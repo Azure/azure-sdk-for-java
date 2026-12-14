@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -233,12 +232,8 @@ public final class BatchJobScheduleConfiguration implements JsonSerializable<Bat
      */
     @Generated
     public static BatchJobScheduleConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchJobScheduleConfiguration deserializedBatchJobScheduleConfiguration
-                = new BatchJobScheduleConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            BatchJobScheduleConfiguration::new, (deserializedBatchJobScheduleConfiguration, fieldName, reader) -> {
                 if ("doNotRunUntil".equals(fieldName)) {
                     deserializedBatchJobScheduleConfiguration.doNotRunUntil = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -254,8 +249,6 @@ public final class BatchJobScheduleConfiguration implements JsonSerializable<Bat
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchJobScheduleConfiguration;
-        });
+            });
     }
 }

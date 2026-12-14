@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.recoveryservices.fluent.models.ReplicationUsageInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class ReplicationUsageList implements JsonSerializable<ReplicationU
      * @throws IOException If an error occurs while reading the ReplicationUsageList.
      */
     public static ReplicationUsageList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationUsageList deserializedReplicationUsageList = new ReplicationUsageList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicationUsageList::new, (deserializedReplicationUsageList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ReplicationUsageInner> value
                         = reader.readArray(reader1 -> ReplicationUsageInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class ReplicationUsageList implements JsonSerializable<ReplicationU
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationUsageList;
-        });
+            });
     }
 }

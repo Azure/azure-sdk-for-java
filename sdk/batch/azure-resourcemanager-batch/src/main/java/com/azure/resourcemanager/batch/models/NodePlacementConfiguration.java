@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,21 +84,14 @@ public final class NodePlacementConfiguration implements JsonSerializable<NodePl
      * @throws IOException If an error occurs while reading the NodePlacementConfiguration.
      */
     public static NodePlacementConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NodePlacementConfiguration deserializedNodePlacementConfiguration = new NodePlacementConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NodePlacementConfiguration::new, (deserializedNodePlacementConfiguration, fieldName, reader) -> {
                 if ("policy".equals(fieldName)) {
                     deserializedNodePlacementConfiguration.policy
                         = NodePlacementPolicyType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNodePlacementConfiguration;
-        });
+            });
     }
 }

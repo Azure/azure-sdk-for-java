@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,8 @@ public final class EnclaveEndpointPatchModel implements JsonSerializable<Enclave
      * @throws IOException If an error occurs while reading the EnclaveEndpointPatchModel.
      */
     public static EnclaveEndpointPatchModel fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnclaveEndpointPatchModel deserializedEnclaveEndpointPatchModel = new EnclaveEndpointPatchModel();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnclaveEndpointPatchModel::new, (deserializedEnclaveEndpointPatchModel, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedEnclaveEndpointPatchModel.properties = EnclaveEndpointPatchProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class EnclaveEndpointPatchModel implements JsonSerializable<Enclave
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnclaveEndpointPatchModel;
-        });
+            });
     }
 }

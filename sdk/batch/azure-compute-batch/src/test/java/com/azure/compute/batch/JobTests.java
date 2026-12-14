@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.test.SyncAsyncExtension;
+import com.azure.core.test.TestMode;
 import com.azure.core.test.annotation.SyncAsyncTest;
 import com.azure.core.util.polling.LongRunningOperationStatus;
 import com.azure.core.util.polling.PollResponse;
@@ -31,7 +32,7 @@ public class JobTests extends BatchClientTestBase {
     protected void beforeTest() {
         super.beforeTest();
         poolId = getStringIdWithUserNamePrefix("-testpool");
-        if (livePool == null) {
+        if (getTestMode() != TestMode.PLAYBACK && livePool == null) {
             try {
                 livePool = createIfNotExistIaaSPool(poolId);
             } catch (Exception e) {
@@ -105,7 +106,7 @@ public class JobTests extends BatchClientTestBase {
         }
 
         // Wait for LRO to finish
-        poller.waitForCompletion();
+        poller.waitForCompletion(Duration.ofMinutes(10));
 
         // Final result should expose the last observed job state (the DELETING snapshot) after deletion
         PollResponse<BatchJob> finalResponse = poller.poll();
@@ -171,9 +172,9 @@ public class JobTests extends BatchClientTestBase {
             Assertions.assertEquals(BatchJobState.DISABLING, disableDuringPoll.getState());
         }
 
-        disablePoller.waitForCompletion();
+        disablePoller.waitForCompletion(Duration.ofMinutes(15));
 
-        BatchJob disabledJob = disablePoller.getFinalResult();
+        BatchJob disabledJob = disablePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(disabledJob);
         Assertions.assertEquals(BatchJobState.DISABLED, disabledJob.getState());
         Assertions.assertEquals(BatchAllTasksCompleteMode.NO_ACTION, disabledJob.getAllTasksCompleteMode());
@@ -201,9 +202,9 @@ public class JobTests extends BatchClientTestBase {
             Assertions.assertEquals(BatchJobState.ENABLING, enableDuringPoll.getState());
         }
 
-        enablePoller.waitForCompletion();
+        enablePoller.waitForCompletion(Duration.ofMinutes(15));
 
-        BatchJob enabledJob = enablePoller.getFinalResult();
+        BatchJob enabledJob = enablePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(enabledJob);
         Assertions.assertEquals(BatchJobState.ACTIVE, enabledJob.getState());
 
@@ -225,9 +226,9 @@ public class JobTests extends BatchClientTestBase {
             Assertions.assertEquals(BatchJobState.TERMINATING, pollingJob.getState());
         }
 
-        terminatePoller.waitForCompletion();
+        terminatePoller.waitForCompletion(Duration.ofMinutes(15));
 
-        BatchJob finalJob = terminatePoller.getFinalResult();
+        BatchJob finalJob = terminatePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(finalJob);
         Assertions.assertEquals(BatchJobState.COMPLETED, finalJob.getState());
 
@@ -237,7 +238,7 @@ public class JobTests extends BatchClientTestBase {
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();
@@ -279,7 +280,7 @@ public class JobTests extends BatchClientTestBase {
                 () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
         // Wait for LRO to complete
-        poller.waitForCompletion();
+        poller.waitForCompletion(Duration.ofMinutes(10));
 
         // Confirm job is deleted
         try {

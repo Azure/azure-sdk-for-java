@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -80,12 +79,8 @@ public final class SkuZoneDetails implements JsonSerializable<SkuZoneDetails> {
      * @throws IOException If an error occurs while reading the SkuZoneDetails.
      */
     public static SkuZoneDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuZoneDetails deserializedSkuZoneDetails = new SkuZoneDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuZoneDetails::new, (deserializedSkuZoneDetails, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     List<String> name = reader.readArray(reader1 -> reader1.getString());
                     deserializedSkuZoneDetails.name = name;
@@ -95,9 +90,6 @@ public final class SkuZoneDetails implements JsonSerializable<SkuZoneDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuZoneDetails;
-        });
+            });
     }
 }

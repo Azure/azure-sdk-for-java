@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.AssignedComponentItem;
 import com.azure.resourcemanager.security.models.AssignedStandardItem;
@@ -309,12 +308,8 @@ public final class AssignmentProperties implements JsonSerializable<AssignmentPr
      * @throws IOException If an error occurs while reading the AssignmentProperties.
      */
     public static AssignmentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AssignmentProperties deserializedAssignmentProperties = new AssignmentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AssignmentProperties::new, (deserializedAssignmentProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedAssignmentProperties.displayName = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -338,9 +333,6 @@ public final class AssignmentProperties implements JsonSerializable<AssignmentPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAssignmentProperties;
-        });
+            });
     }
 }

@@ -115,6 +115,14 @@ public final class ReferencedRuntimeBindingProperties extends RuntimeBindingProp
                         .withProvisioningState(ProvisioningState.fromString(reader.getString()));
                 } else if ("providerResourceId".equals(fieldName)) {
                     deserializedReferencedRuntimeBindingProperties.withProviderResourceId(reader.getString());
+                } else if ("state".equals(fieldName)) {
+                    deserializedReferencedRuntimeBindingProperties
+                        .withState(RuntimeState.fromString(reader.getString()));
+                } else if ("ownership".equals(fieldName)) {
+                    deserializedReferencedRuntimeBindingProperties
+                        .withOwnership(RuntimeOwnership.fromString(reader.getString()));
+                } else if ("message".equals(fieldName)) {
+                    deserializedReferencedRuntimeBindingProperties.withMessage(reader.getString());
                 } else if ("identityProfile".equals(fieldName)) {
                     deserializedReferencedRuntimeBindingProperties
                         .withIdentityProfile(RuntimeIdentityProfile.fromJson(reader));

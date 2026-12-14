@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,13 +69,8 @@ public final class ThreatIntelligenceMetricEntity implements JsonSerializable<Th
      * @throws IOException If an error occurs while reading the ThreatIntelligenceMetricEntity.
      */
     public static ThreatIntelligenceMetricEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ThreatIntelligenceMetricEntity deserializedThreatIntelligenceMetricEntity
-                = new ThreatIntelligenceMetricEntity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ThreatIntelligenceMetricEntity::new, (deserializedThreatIntelligenceMetricEntity, fieldName, reader) -> {
                 if ("metricName".equals(fieldName)) {
                     deserializedThreatIntelligenceMetricEntity.metricName = reader.getString();
                 } else if ("metricValue".equals(fieldName)) {
@@ -84,9 +78,6 @@ public final class ThreatIntelligenceMetricEntity implements JsonSerializable<Th
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedThreatIntelligenceMetricEntity;
-        });
+            });
     }
 }

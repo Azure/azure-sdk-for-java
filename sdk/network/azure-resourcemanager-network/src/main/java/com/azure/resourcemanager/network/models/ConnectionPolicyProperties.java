@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -138,12 +137,8 @@ public final class ConnectionPolicyProperties implements JsonSerializable<Connec
      * @throws IOException If an error occurs while reading the ConnectionPolicyProperties.
      */
     public static ConnectionPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionPolicyProperties deserializedConnectionPolicyProperties = new ConnectionPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionPolicyProperties::new, (deserializedConnectionPolicyProperties, fieldName, reader) -> {
                 if ("enableInternetSecurity".equals(fieldName)) {
                     deserializedConnectionPolicyProperties.enableInternetSecurity
                         = reader.getNullable(JsonReader::getBoolean);
@@ -158,9 +153,6 @@ public final class ConnectionPolicyProperties implements JsonSerializable<Connec
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionPolicyProperties;
-        });
+            });
     }
 }

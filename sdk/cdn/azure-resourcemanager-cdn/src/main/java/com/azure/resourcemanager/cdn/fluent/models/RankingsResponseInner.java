@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.RankingsResponseTablesItem;
 import java.io.IOException;
@@ -103,12 +102,8 @@ public final class RankingsResponseInner implements JsonSerializable<RankingsRes
      * @throws IOException If an error occurs while reading the RankingsResponseInner.
      */
     public static RankingsResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RankingsResponseInner deserializedRankingsResponseInner = new RankingsResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RankingsResponseInner::new, (deserializedRankingsResponseInner, fieldName, reader) -> {
                 if ("dateTimeBegin".equals(fieldName)) {
                     deserializedRankingsResponseInner.dateTimeBegin = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -122,9 +117,6 @@ public final class RankingsResponseInner implements JsonSerializable<RankingsRes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRankingsResponseInner;
-        });
+            });
     }
 }

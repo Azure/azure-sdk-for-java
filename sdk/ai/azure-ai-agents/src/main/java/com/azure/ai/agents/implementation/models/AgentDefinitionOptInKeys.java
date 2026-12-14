@@ -49,6 +49,11 @@ public enum AgentDefinitionOptInKeys {
     SKILLS_V1_PREVIEW("Skills=V1Preview"),
 
     /**
+     * Egress credential rules for hosted agents.
+     */
+    EGRESS_CREDENTIAL_RULES_V1_PREVIEW("EgressCredentialRules=V1Preview"),
+
+    /**
      * The Microsoft Copilot V1 preview feature opt-in.
      */
     MICROSOFT_COPILOT_V1_PREVIEW("MicrosoftCopilot=V1Preview");

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networksecurity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -77,24 +76,17 @@ public final class NeuroShieldProtectedResourceIdentityUserAssignedIdentities
      */
     public static NeuroShieldProtectedResourceIdentityUserAssignedIdentities fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            NeuroShieldProtectedResourceIdentityUserAssignedIdentities deserializedNeuroShieldProtectedResourceIdentityUserAssignedIdentities
-                = new NeuroShieldProtectedResourceIdentityUserAssignedIdentities();
-            Map<String, NeuroShieldProtectedResourceUserAssignedIdentity> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if (additionalProperties == null) {
-                    additionalProperties = new LinkedHashMap<>();
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NeuroShieldProtectedResourceIdentityUserAssignedIdentities::new,
+            (deserializedNeuroShieldProtectedResourceIdentityUserAssignedIdentities, fieldName, reader) -> {
+                if (deserializedNeuroShieldProtectedResourceIdentityUserAssignedIdentities.additionalProperties
+                    == null) {
+                    deserializedNeuroShieldProtectedResourceIdentityUserAssignedIdentities.additionalProperties
+                        = new LinkedHashMap<>();
                 }
 
-                additionalProperties.put(fieldName, NeuroShieldProtectedResourceUserAssignedIdentity.fromJson(reader));
-            }
-            deserializedNeuroShieldProtectedResourceIdentityUserAssignedIdentities.additionalProperties
-                = additionalProperties;
-
-            return deserializedNeuroShieldProtectedResourceIdentityUserAssignedIdentities;
-        });
+                deserializedNeuroShieldProtectedResourceIdentityUserAssignedIdentities.additionalProperties
+                    .put(fieldName, NeuroShieldProtectedResourceUserAssignedIdentity.fromJson(reader));
+            });
     }
 }

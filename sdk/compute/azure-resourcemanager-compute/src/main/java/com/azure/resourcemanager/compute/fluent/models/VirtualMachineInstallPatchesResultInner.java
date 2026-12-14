@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.ApiError;
 import com.azure.resourcemanager.compute.models.PatchInstallationDetail;
@@ -242,13 +241,9 @@ public final class VirtualMachineInstallPatchesResultInner
      * @throws IOException If an error occurs while reading the VirtualMachineInstallPatchesResultInner.
      */
     public static VirtualMachineInstallPatchesResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineInstallPatchesResultInner deserializedVirtualMachineInstallPatchesResultInner
-                = new VirtualMachineInstallPatchesResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineInstallPatchesResultInner::new,
+            (deserializedVirtualMachineInstallPatchesResultInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedVirtualMachineInstallPatchesResultInner.status
                         = PatchOperationStatus.fromString(reader.getString());
@@ -287,9 +282,6 @@ public final class VirtualMachineInstallPatchesResultInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineInstallPatchesResultInner;
-        });
+            });
     }
 }

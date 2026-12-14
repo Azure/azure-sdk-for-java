@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.MetricsObjectFirewallsClient;
@@ -160,6 +161,8 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a MetricsObjectFirewallResource.
      * 
@@ -173,11 +176,10 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MetricsObjectFirewallResourceInner>> getWithResponseAsync(String resourceGroupName,
         String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -195,35 +197,15 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
         return getWithResponseAsync(resourceGroupName, firewallName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a MetricsObjectFirewallResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetricsObjectFirewallResourceInner> getWithResponse(String resourceGroupName, String firewallName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, firewallName, accept, context);
+            resourceGroupName, firewallName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a MetricsObjectFirewallResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetricsObjectFirewallResourceInner get(String resourceGroupName, String firewallName) {
         return getWithResponse(resourceGroupName, firewallName, Context.NONE).getValue();
@@ -243,13 +225,9 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String firewallName, MetricsObjectFirewallResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -266,11 +244,7 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String firewallName,
         MetricsObjectFirewallResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, firewallName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, firewallName, resource, Context.NONE);
     }
 
     /**
@@ -288,10 +262,9 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String firewallName,
         MetricsObjectFirewallResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, firewallName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -316,38 +289,15 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
             MetricsObjectFirewallResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of firewall Metrics Object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MetricsObjectFirewallResourceInner>, MetricsObjectFirewallResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String firewallName,
             MetricsObjectFirewallResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, firewallName, resource);
-        return this.client.<MetricsObjectFirewallResourceInner, MetricsObjectFirewallResourceInner>getLroResult(
-            response, MetricsObjectFirewallResourceInner.class, MetricsObjectFirewallResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, firewallName, resource, Context.NONE);
     }
 
-    /**
-     * Create a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of firewall Metrics Object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MetricsObjectFirewallResourceInner>, MetricsObjectFirewallResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String firewallName, MetricsObjectFirewallResourceInner resource,
@@ -375,39 +325,19 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return firewall Metrics Object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetricsObjectFirewallResourceInner createOrUpdate(String resourceGroupName, String firewallName,
         MetricsObjectFirewallResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, firewallName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, firewallName, resource, Context.NONE);
     }
 
-    /**
-     * Create a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return firewall Metrics Object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetricsObjectFirewallResourceInner createOrUpdate(String resourceGroupName, String firewallName,
         MetricsObjectFirewallResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, firewallName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, firewallName, resource, context));
     }
 
     /**
@@ -422,10 +352,10 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String firewallName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -440,8 +370,7 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String firewallName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, firewallName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, firewallName, Context.NONE);
     }
 
     /**
@@ -478,33 +407,13 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
             this.client.getContext());
     }
 
-    /**
-     * Delete a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String firewallName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, firewallName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, firewallName, Context.NONE);
     }
 
-    /**
-     * Delete a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String firewallName,
         Context context) {
@@ -527,33 +436,16 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
         return beginDeleteAsync(resourceGroupName, firewallName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String firewallName) {
-        beginDelete(resourceGroupName, firewallName).getFinalResult();
+        delete(resourceGroupName, firewallName, Context.NONE);
     }
 
-    /**
-     * Delete a MetricsObjectFirewallResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String firewallName, Context context) {
-        beginDelete(resourceGroupName, firewallName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, firewallName, context));
     }
 
     /**
@@ -570,13 +462,12 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricsObjectFirewallResourceInner>>
         listByFirewallsSinglePageAsync(String resourceGroupName, String firewallName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirewalls(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context))
-            .<PagedResponse<MetricsObjectFirewallResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFirewalls(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -602,27 +493,6 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MetricsObjectFirewallResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MetricsObjectFirewallResourceInner> listByFirewallsSinglePage(String resourceGroupName,
-        String firewallName) {
-        final String accept = "application/json";
-        Response<MetricsObjectFirewallResourceListResult> res
-            = service.listByFirewallsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List MetricsObjectFirewallResource resources by Firewalls.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -632,44 +502,20 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricsObjectFirewallResourceInner> listByFirewallsSinglePage(String resourceGroupName,
         String firewallName, Context context) {
-        final String accept = "application/json";
         Response<MetricsObjectFirewallResourceListResult> res
             = service.listByFirewallsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, firewallName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, firewallName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List MetricsObjectFirewallResource resources by Firewalls.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MetricsObjectFirewallResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricsObjectFirewallResourceInner> listByFirewalls(String resourceGroupName,
         String firewallName) {
-        return new PagedIterable<>(() -> listByFirewallsSinglePage(resourceGroupName, firewallName),
-            nextLink -> listByFirewallsNextSinglePage(nextLink));
+        return listByFirewalls(resourceGroupName, firewallName, Context.NONE);
     }
 
-    /**
-     * List MetricsObjectFirewallResource resources by Firewalls.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param firewallName Firewall resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MetricsObjectFirewallResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricsObjectFirewallResourceInner> listByFirewalls(String resourceGroupName,
         String firewallName, Context context) {
@@ -690,12 +536,10 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricsObjectFirewallResourceInner>>
         listByFirewallsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirewallsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MetricsObjectFirewallResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFirewallsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -709,11 +553,7 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricsObjectFirewallResourceInner> listByFirewallsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MetricsObjectFirewallResourceListResult> res
-            = service.listByFirewallsNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFirewallsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -729,10 +569,8 @@ public final class MetricsObjectFirewallsClientImpl implements MetricsObjectFire
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricsObjectFirewallResourceInner> listByFirewallsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<MetricsObjectFirewallResourceListResult> res
-            = service.listByFirewallsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFirewallsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

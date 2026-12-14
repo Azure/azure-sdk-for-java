@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerservicefleet.implementation;
 
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerservicefleet.fluent.FleetUpdateStrategiesClient;
@@ -170,6 +171,8 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a FleetUpdateStrategy.
      * 
@@ -184,11 +187,9 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FleetUpdateStrategyInner>> getWithResponseAsync(String resourceGroupName, String fleetName,
         String updateStrategyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, updateStrategyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, updateStrategyName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -209,37 +210,15 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a FleetUpdateStrategy along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FleetUpdateStrategyInner> getWithResponse(String resourceGroupName, String fleetName,
         String updateStrategyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, fleetName, updateStrategyName, accept, context);
+            resourceGroupName, fleetName, updateStrategyName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a FleetUpdateStrategy.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetUpdateStrategyInner get(String resourceGroupName, String fleetName, String updateStrategyName) {
         return getWithResponse(resourceGroupName, fleetName, updateStrategyName, Context.NONE).getValue();
@@ -263,13 +242,9 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String fleetName,
         String updateStrategyName, FleetUpdateStrategyInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, updateStrategyName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, updateStrategyName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -290,11 +265,8 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String fleetName,
         String updateStrategyName, FleetUpdateStrategyInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, updateStrategyName,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, fleetName, updateStrategyName, resource, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -317,11 +289,9 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String fleetName,
         String updateStrategyName, FleetUpdateStrategyInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, updateStrategyName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -375,71 +345,17 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
             this.client.getContext());
     }
 
-    /**
-     * Create a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines a multi-stage process to perform update operations across
-     * members of a Fleet.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<FleetUpdateStrategyInner>, FleetUpdateStrategyInner> beginCreateOrUpdate(
-        String resourceGroupName, String fleetName, String updateStrategyName, FleetUpdateStrategyInner resource,
-        String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, fleetName, updateStrategyName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<FleetUpdateStrategyInner, FleetUpdateStrategyInner>getLroResult(response,
-            FleetUpdateStrategyInner.class, FleetUpdateStrategyInner.class, Context.NONE);
-    }
-
-    /**
-     * Create a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines a multi-stage process to perform update operations across
-     * members of a Fleet.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FleetUpdateStrategyInner>, FleetUpdateStrategyInner> beginCreateOrUpdate(
         String resourceGroupName, String fleetName, String updateStrategyName, FleetUpdateStrategyInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, fleetName, updateStrategyName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<FleetUpdateStrategyInner, FleetUpdateStrategyInner>getLroResult(response,
-            FleetUpdateStrategyInner.class, FleetUpdateStrategyInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, fleetName, updateStrategyName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines a multi-stage process to perform update operations across
-     * members of a Fleet.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FleetUpdateStrategyInner>, FleetUpdateStrategyInner> beginCreateOrUpdate(
         String resourceGroupName, String fleetName, String updateStrategyName, FleetUpdateStrategyInner resource,
@@ -494,48 +410,23 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
             ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines a multi-stage process to perform update operations across members of a Fleet.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetUpdateStrategyInner createOrUpdate(String resourceGroupName, String fleetName,
         String updateStrategyName, FleetUpdateStrategyInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, fleetName, updateStrategyName, resource, ifMatch, ifNoneMatch)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, fleetName, updateStrategyName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines a multi-stage process to perform update operations across members of a Fleet.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetUpdateStrategyInner createOrUpdate(String resourceGroupName, String fleetName,
         String updateStrategyName, FleetUpdateStrategyInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, fleetName, updateStrategyName, resource, ifMatch, ifNoneMatch,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, fleetName,
+            updateStrategyName, resource, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -553,10 +444,10 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String fleetName,
         String updateStrategyName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateStrategyName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateStrategyName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -574,8 +465,7 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String fleetName,
         String updateStrategyName, String ifMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateStrategyName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, fleetName, updateStrategyName, ifMatch, Context.NONE);
     }
 
     /**
@@ -640,57 +530,15 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
             this.client.getContext());
     }
 
-    /**
-     * Delete a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
-        String updateStrategyName, String ifMatch) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, fleetName, updateStrategyName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String updateStrategyName) {
         final String ifMatch = null;
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, fleetName, updateStrategyName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, fleetName, updateStrategyName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String updateStrategyName, String ifMatch, Context context) {
@@ -736,38 +584,19 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String updateStrategyName) {
         final String ifMatch = null;
-        beginDelete(resourceGroupName, fleetName, updateStrategyName, ifMatch).getFinalResult();
+        delete(resourceGroupName, fleetName, updateStrategyName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a FleetUpdateStrategy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateStrategyName The name of the UpdateStrategy resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String updateStrategyName, String ifMatch,
         Context context) {
-        beginDelete(resourceGroupName, fleetName, updateStrategyName, ifMatch, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, fleetName, updateStrategyName, ifMatch, context));
     }
 
     /**
@@ -786,13 +615,12 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FleetUpdateStrategyInner>> listByFleetSinglePageAsync(String resourceGroupName,
         String fleetName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleet(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, context))
-            .<PagedResponse<FleetUpdateStrategyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFleet(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, fleetName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -839,29 +667,6 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
      * @param fleetName The name of the Fleet resource.
      * @param top The number of result items to return.
      * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FleetUpdateStrategy list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FleetUpdateStrategyInner> listByFleetSinglePage(String resourceGroupName, String fleetName,
-        Integer top, String skipToken) {
-        final String accept = "application/json";
-        Response<FleetUpdateStrategyListResult> res
-            = service.listByFleetSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List FleetUpdateStrategy resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param top The number of result items to return.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -871,45 +676,21 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FleetUpdateStrategyInner> listByFleetSinglePage(String resourceGroupName, String fleetName,
         Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
-        Response<FleetUpdateStrategyListResult> res
-            = service.listByFleetSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<FleetUpdateStrategyListResult> res = service.listByFleetSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List FleetUpdateStrategy resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FleetUpdateStrategy list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FleetUpdateStrategyInner> listByFleet(String resourceGroupName, String fleetName) {
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(() -> listByFleetSinglePage(resourceGroupName, fleetName, top, skipToken),
-            nextLink -> listByFleetNextSinglePage(nextLink));
+        return listByFleet(resourceGroupName, fleetName, top, skipToken, Context.NONE);
     }
 
-    /**
-     * List FleetUpdateStrategy resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param top The number of result items to return.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FleetUpdateStrategy list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FleetUpdateStrategyInner> listByFleet(String resourceGroupName, String fleetName, Integer top,
         String skipToken, Context context) {
@@ -929,12 +710,10 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FleetUpdateStrategyInner>> listByFleetNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FleetUpdateStrategyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -948,11 +727,7 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FleetUpdateStrategyInner> listByFleetNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<FleetUpdateStrategyListResult> res
-            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFleetNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -967,10 +742,8 @@ public final class FleetUpdateStrategiesClientImpl implements FleetUpdateStrateg
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FleetUpdateStrategyInner> listByFleetNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<FleetUpdateStrategyListResult> res
-            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

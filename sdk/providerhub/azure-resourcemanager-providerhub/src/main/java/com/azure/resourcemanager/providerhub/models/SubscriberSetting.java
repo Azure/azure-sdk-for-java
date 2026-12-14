@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,21 +77,14 @@ public final class SubscriberSetting implements JsonSerializable<SubscriberSetti
      * @throws IOException If an error occurs while reading the SubscriberSetting.
      */
     public static SubscriberSetting fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubscriberSetting deserializedSubscriberSetting = new SubscriberSetting();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubscriberSetting::new, (deserializedSubscriberSetting, fieldName, reader) -> {
                 if ("filterRules".equals(fieldName)) {
                     List<FilterRule> filterRules = reader.readArray(reader1 -> FilterRule.fromJson(reader1));
                     deserializedSubscriberSetting.filterRules = filterRules;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubscriberSetting;
-        });
+            });
     }
 }

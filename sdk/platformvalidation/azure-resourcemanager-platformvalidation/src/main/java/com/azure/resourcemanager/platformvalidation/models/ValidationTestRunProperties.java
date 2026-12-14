@@ -9,7 +9,6 @@ import com.azure.core.management.exception.ManagementError;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -188,12 +187,8 @@ public final class ValidationTestRunProperties implements JsonSerializable<Valid
      * @throws IOException If an error occurs while reading the ValidationTestRunProperties.
      */
     public static ValidationTestRunProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ValidationTestRunProperties deserializedValidationTestRunProperties = new ValidationTestRunProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ValidationTestRunProperties::new, (deserializedValidationTestRunProperties, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedValidationTestRunProperties.status
                         = ValidationTestRunStatus.fromString(reader.getString());
@@ -226,9 +221,6 @@ public final class ValidationTestRunProperties implements JsonSerializable<Valid
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedValidationTestRunProperties;
-        });
+            });
     }
 }

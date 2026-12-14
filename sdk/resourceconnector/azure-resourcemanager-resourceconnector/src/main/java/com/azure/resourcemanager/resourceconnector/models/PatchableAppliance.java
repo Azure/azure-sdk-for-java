@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -67,21 +66,14 @@ public final class PatchableAppliance implements JsonSerializable<PatchableAppli
      * @throws IOException If an error occurs while reading the PatchableAppliance.
      */
     public static PatchableAppliance fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PatchableAppliance deserializedPatchableAppliance = new PatchableAppliance();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PatchableAppliance::new, (deserializedPatchableAppliance, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedPatchableAppliance.tags = tags;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPatchableAppliance;
-        });
+            });
     }
 }

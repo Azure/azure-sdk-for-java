@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.privatedns.models.ARecord;
 import com.azure.resourcemanager.privatedns.models.AaaaRecord;
@@ -418,12 +417,8 @@ public final class RecordSetProperties implements JsonSerializable<RecordSetProp
      * @throws IOException If an error occurs while reading the RecordSetProperties.
      */
     public static RecordSetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecordSetProperties deserializedRecordSetProperties = new RecordSetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecordSetProperties::new, (deserializedRecordSetProperties, fieldName, reader) -> {
                 if ("metadata".equals(fieldName)) {
                     Map<String, String> metadata = reader.readMap(reader1 -> reader1.getString());
                     deserializedRecordSetProperties.metadata = metadata;
@@ -463,9 +458,6 @@ public final class RecordSetProperties implements JsonSerializable<RecordSetProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecordSetProperties;
-        });
+            });
     }
 }

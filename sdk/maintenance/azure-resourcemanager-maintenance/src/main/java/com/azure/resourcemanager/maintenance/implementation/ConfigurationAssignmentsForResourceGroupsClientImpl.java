@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.maintenance.implementation;
 
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.maintenance.fluent.ConfigurationAssignmentsForResourceGroupsClient;
 import com.azure.resourcemanager.maintenance.fluent.models.ConfigurationAssignmentInner;
 import reactor.core.publisher.Mono;
@@ -144,6 +145,8 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get configuration assignment for resource..
      * 
@@ -158,11 +161,9 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigurationAssignmentInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String configurationAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -182,35 +183,15 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get configuration assignment for resource..
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration assignment for resource. along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> getByResourceGroupWithResponse(String resourceGroupName,
         String configurationAssignmentName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get configuration assignment for resource..
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration assignment for resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner getByResourceGroup(String resourceGroupName,
         String configurationAssignmentName) {
@@ -231,13 +212,9 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigurationAssignmentInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String configurationAssignmentName, ConfigurationAssignmentInner configurationAssignment) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, contentType, accept,
-                configurationAssignment, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON,
+            APPLICATION_JSON, configurationAssignment, context), () -> this.client.getContext());
     }
 
     /**
@@ -258,39 +235,16 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> createOrUpdateWithResponse(String resourceGroupName,
         String configurationAssignmentName, ConfigurationAssignmentInner configurationAssignment, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, contentType, accept,
-            configurationAssignment, context);
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON,
+            APPLICATION_JSON, configurationAssignment, context);
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner createOrUpdate(String resourceGroupName, String configurationAssignmentName,
         ConfigurationAssignmentInner configurationAssignment) {
@@ -312,13 +266,9 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigurationAssignmentInner>> updateWithResponseAsync(String resourceGroupName,
         String configurationAssignmentName, ConfigurationAssignmentInner configurationAssignment) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, contentType, accept,
-                configurationAssignment, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON,
+            APPLICATION_JSON, configurationAssignment, context), () -> this.client.getContext());
     }
 
     /**
@@ -339,39 +289,16 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> updateWithResponse(String resourceGroupName,
         String configurationAssignmentName, ConfigurationAssignmentInner configurationAssignment, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, contentType, accept,
-            configurationAssignment, context);
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON,
+            APPLICATION_JSON, configurationAssignment, context);
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner update(String resourceGroupName, String configurationAssignmentName,
         ConfigurationAssignmentInner configurationAssignment) {
@@ -392,11 +319,9 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigurationAssignmentInner>> deleteWithResponseAsync(String resourceGroupName,
         String configurationAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -416,35 +341,15 @@ public final class ConfigurationAssignmentsForResourceGroupsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Unregister configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> deleteWithResponse(String resourceGroupName,
         String configurationAssignmentName, Context context) {
-        final String accept = "application/json";
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, configurationAssignmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Unregister configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner delete(String resourceGroupName, String configurationAssignmentName) {
         return deleteWithResponse(resourceGroupName, configurationAssignmentName, Context.NONE).getValue();

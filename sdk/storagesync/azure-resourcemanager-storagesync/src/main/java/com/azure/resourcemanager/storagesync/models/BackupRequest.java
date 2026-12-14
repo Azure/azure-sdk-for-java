@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class BackupRequest implements JsonSerializable<BackupRequest> {
      * @throws IOException If an error occurs while reading the BackupRequest.
      */
     public static BackupRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupRequest deserializedBackupRequest = new BackupRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BackupRequest::new, (deserializedBackupRequest, fieldName, reader) -> {
                 if ("azureFileShare".equals(fieldName)) {
                     deserializedBackupRequest.azureFileShare = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupRequest;
-        });
+            });
     }
 }

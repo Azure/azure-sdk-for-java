@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -101,12 +100,8 @@ public final class Diagnostic implements JsonSerializable<Diagnostic> {
      * @throws IOException If an error occurs while reading the Diagnostic.
      */
     public static Diagnostic fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Diagnostic deserializedDiagnostic = new Diagnostic();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Diagnostic::new, (deserializedDiagnostic, fieldName, reader) -> {
                 if ("solutionId".equals(fieldName)) {
                     deserializedDiagnostic.solutionId = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class Diagnostic implements JsonSerializable<Diagnostic> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiagnostic;
-        });
+            });
     }
 }

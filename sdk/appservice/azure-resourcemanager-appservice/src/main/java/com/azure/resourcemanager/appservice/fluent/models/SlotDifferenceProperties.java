@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,12 +145,8 @@ public final class SlotDifferenceProperties implements JsonSerializable<SlotDiff
      * @throws IOException If an error occurs while reading the SlotDifferenceProperties.
      */
     public static SlotDifferenceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SlotDifferenceProperties deserializedSlotDifferenceProperties = new SlotDifferenceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SlotDifferenceProperties::new, (deserializedSlotDifferenceProperties, fieldName, reader) -> {
                 if ("level".equals(fieldName)) {
                     deserializedSlotDifferenceProperties.level = reader.getString();
                 } else if ("settingType".equals(fieldName)) {
@@ -169,9 +164,6 @@ public final class SlotDifferenceProperties implements JsonSerializable<SlotDiff
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSlotDifferenceProperties;
-        });
+            });
     }
 }

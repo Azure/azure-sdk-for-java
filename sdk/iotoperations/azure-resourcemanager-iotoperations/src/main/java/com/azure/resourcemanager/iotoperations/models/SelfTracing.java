@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class SelfTracing implements JsonSerializable<SelfTracing> {
      * @throws IOException If an error occurs while reading the SelfTracing.
      */
     public static SelfTracing fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SelfTracing deserializedSelfTracing = new SelfTracing();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SelfTracing::new, (deserializedSelfTracing, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedSelfTracing.mode = OperationalMode.fromString(reader.getString());
                 } else if ("intervalSeconds".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class SelfTracing implements JsonSerializable<SelfTracing> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSelfTracing;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.models.IncomingTrafficPolicy;
 import java.io.IOException;
@@ -94,13 +93,9 @@ public final class StorageSyncServiceUpdateProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the StorageSyncServiceUpdateProperties.
      */
     public static StorageSyncServiceUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageSyncServiceUpdateProperties deserializedStorageSyncServiceUpdateProperties
-                = new StorageSyncServiceUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageSyncServiceUpdateProperties::new,
+            (deserializedStorageSyncServiceUpdateProperties, fieldName, reader) -> {
                 if ("incomingTrafficPolicy".equals(fieldName)) {
                     deserializedStorageSyncServiceUpdateProperties.incomingTrafficPolicy
                         = IncomingTrafficPolicy.fromString(reader.getString());
@@ -110,9 +105,6 @@ public final class StorageSyncServiceUpdateProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageSyncServiceUpdateProperties;
-        });
+            });
     }
 }

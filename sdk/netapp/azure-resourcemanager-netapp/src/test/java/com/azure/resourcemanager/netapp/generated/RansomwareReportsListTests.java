@@ -12,8 +12,8 @@ public final class RansomwareReportsListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RansomwareReportsList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"eventTime\":\"2021-08-12T19:36:43Z\",\"state\":\"Active\",\"severity\":\"None\",\"clearedCount\":547890191,\"reportedCount\":313573135,\"suspects\":[{\"extension\":\"qzudphq\",\"resolution\":\"FalsePositive\",\"fileCount\":1460544442,\"suspectFiles\":[{},{},{},{}]},{\"extension\":\"nwcvtbvkayhmtnv\",\"resolution\":\"FalsePositive\",\"fileCount\":686807657,\"suspectFiles\":[{},{},{},{}]},{\"extension\":\"pcnp\",\"resolution\":\"FalsePositive\",\"fileCount\":48409211,\"suspectFiles\":[{},{},{},{}]}],\"provisioningState\":\"vvsccyajguq\"},\"id\":\"wygzlvdnkfxusem\",\"name\":\"wzrmuh\",\"type\":\"pfcqdp\"}],\"nextLink\":\"xqv\"}")
+            "{\"value\":[{\"properties\":{\"eventTime\":\"2021-04-12T02:20:30Z\",\"state\":\"Active\",\"severity\":\"High\",\"clearedCount\":654358924,\"reportedCount\":128848719,\"suspects\":[{\"extension\":\"jw\",\"resolution\":\"PotentialThreat\",\"fileCount\":303130680,\"suspectFiles\":[{},{},{}]}],\"provisioningState\":\"ssxmojms\"},\"id\":\"kjprvk\",\"name\":\"cfzq\",\"type\":\"jyxgtczh\"},{\"properties\":{\"eventTime\":\"2021-08-28T12:38:41Z\",\"state\":\"Resolved\",\"severity\":\"Moderate\",\"clearedCount\":298651884,\"reportedCount\":839107227,\"suspects\":[{\"extension\":\"vbbxuripl\",\"resolution\":\"PotentialThreat\",\"fileCount\":1239776527,\"suspectFiles\":[{},{}]},{\"extension\":\"kgxywr\",\"resolution\":\"FalsePositive\",\"fileCount\":479149992,\"suspectFiles\":[{},{},{},{}]},{\"extension\":\"pluodpv\",\"resolution\":\"FalsePositive\",\"fileCount\":1011910594,\"suspectFiles\":[{}]}],\"provisioningState\":\"bth\"},\"id\":\"tgk\",\"name\":\"stvdxeclz\",\"type\":\"dqbcvhzlhplod\"}],\"nextLink\":\"dlwwqfbumlkxt\"}")
             .toObject(RansomwareReportsList.class);
-        Assertions.assertEquals("xqv", model.nextLink());
+        Assertions.assertEquals("dlwwqfbumlkxt", model.nextLink());
     }
 }

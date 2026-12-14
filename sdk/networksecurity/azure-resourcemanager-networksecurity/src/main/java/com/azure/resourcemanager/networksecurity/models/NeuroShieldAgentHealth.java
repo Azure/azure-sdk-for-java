@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -57,21 +56,14 @@ public final class NeuroShieldAgentHealth implements JsonSerializable<NeuroShiel
      * @throws IOException If an error occurs while reading the NeuroShieldAgentHealth.
      */
     public static NeuroShieldAgentHealth fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NeuroShieldAgentHealth deserializedNeuroShieldAgentHealth = new NeuroShieldAgentHealth();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NeuroShieldAgentHealth::new, (deserializedNeuroShieldAgentHealth, fieldName, reader) -> {
                 if ("lastSeenTime".equals(fieldName)) {
                     deserializedNeuroShieldAgentHealth.lastSeenTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNeuroShieldAgentHealth;
-        });
+            });
     }
 }

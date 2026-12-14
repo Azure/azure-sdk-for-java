@@ -14,23 +14,23 @@ public final class AutoStorageBasePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AutoStorageBaseProperties model = BinaryData.fromString(
-            "{\"storageAccountId\":\"vmgxsab\",\"authenticationMode\":\"BatchAccountManagedIdentity\",\"nodeIdentityReference\":{\"resourceId\":\"ujitcjcz\"}}")
+            "{\"storageAccountId\":\"njbiksqrglssain\",\"authenticationMode\":\"BatchAccountManagedIdentity\",\"nodeIdentityReference\":{\"resourceId\":\"zlljfmppeebvm\"}}")
             .toObject(AutoStorageBaseProperties.class);
-        Assertions.assertEquals("vmgxsab", model.storageAccountId());
+        Assertions.assertEquals("njbiksqrglssain", model.storageAccountId());
         Assertions.assertEquals(AutoStorageAuthenticationMode.BATCH_ACCOUNT_MANAGED_IDENTITY,
             model.authenticationMode());
-        Assertions.assertEquals("ujitcjcz", model.nodeIdentityReference().resourceId());
+        Assertions.assertEquals("zlljfmppeebvm", model.nodeIdentityReference().resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AutoStorageBaseProperties model = new AutoStorageBaseProperties().withStorageAccountId("vmgxsab")
+        AutoStorageBaseProperties model = new AutoStorageBaseProperties().withStorageAccountId("njbiksqrglssain")
             .withAuthenticationMode(AutoStorageAuthenticationMode.BATCH_ACCOUNT_MANAGED_IDENTITY)
-            .withNodeIdentityReference(new ComputeNodeIdentityReference().withResourceId("ujitcjcz"));
+            .withNodeIdentityReference(new ComputeNodeIdentityReference().withResourceId("zlljfmppeebvm"));
         model = BinaryData.fromObject(model).toObject(AutoStorageBaseProperties.class);
-        Assertions.assertEquals("vmgxsab", model.storageAccountId());
+        Assertions.assertEquals("njbiksqrglssain", model.storageAccountId());
         Assertions.assertEquals(AutoStorageAuthenticationMode.BATCH_ACCOUNT_MANAGED_IDENTITY,
             model.authenticationMode());
-        Assertions.assertEquals("ujitcjcz", model.nodeIdentityReference().resourceId());
+        Assertions.assertEquals("zlljfmppeebvm", model.nodeIdentityReference().resourceId());
     }
 }

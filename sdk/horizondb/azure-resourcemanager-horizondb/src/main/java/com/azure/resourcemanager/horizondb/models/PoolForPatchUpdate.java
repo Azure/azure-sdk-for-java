@@ -7,7 +7,6 @@ package com.azure.resourcemanager.horizondb.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class PoolForPatchUpdate implements JsonSerializable<PoolForPatchUp
      * @throws IOException If an error occurs while reading the PoolForPatchUpdate.
      */
     public static PoolForPatchUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolForPatchUpdate deserializedPoolForPatchUpdate = new PoolForPatchUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolForPatchUpdate::new, (deserializedPoolForPatchUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedPoolForPatchUpdate.properties = PoolPropertiesForPatchUpdate.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolForPatchUpdate;
-        });
+            });
     }
 }

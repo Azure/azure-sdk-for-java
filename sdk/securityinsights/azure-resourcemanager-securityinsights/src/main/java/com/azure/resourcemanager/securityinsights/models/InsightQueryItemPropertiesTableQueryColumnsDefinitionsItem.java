@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -88,13 +87,9 @@ public final class InsightQueryItemPropertiesTableQueryColumnsDefinitionsItem
      */
     public static InsightQueryItemPropertiesTableQueryColumnsDefinitionsItem fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            InsightQueryItemPropertiesTableQueryColumnsDefinitionsItem deserializedInsightQueryItemPropertiesTableQueryColumnsDefinitionsItem
-                = new InsightQueryItemPropertiesTableQueryColumnsDefinitionsItem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InsightQueryItemPropertiesTableQueryColumnsDefinitionsItem::new,
+            (deserializedInsightQueryItemPropertiesTableQueryColumnsDefinitionsItem, fieldName, reader) -> {
                 if ("header".equals(fieldName)) {
                     deserializedInsightQueryItemPropertiesTableQueryColumnsDefinitionsItem.headerProperty
                         = reader.getString();
@@ -107,9 +102,6 @@ public final class InsightQueryItemPropertiesTableQueryColumnsDefinitionsItem
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInsightQueryItemPropertiesTableQueryColumnsDefinitionsItem;
-        });
+            });
     }
 }

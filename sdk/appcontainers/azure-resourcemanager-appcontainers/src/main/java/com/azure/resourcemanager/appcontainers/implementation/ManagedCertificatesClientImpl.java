@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.ManagedCertificatesClient;
@@ -198,6 +199,8 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the specified Managed Certificate.
      * 
@@ -212,12 +215,9 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedCertificateInner>> getWithResponseAsync(String resourceGroupName,
         String environmentName, String managedCertificateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -238,37 +238,15 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Managed Certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedCertificateInner> getWithResponse(String resourceGroupName, String environmentName,
         String managedCertificateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, managedCertificateName, accept, context);
+            resourceGroupName, environmentName, managedCertificateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Managed Certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedCertificateInner get(String resourceGroupName, String environmentName,
         String managedCertificateName) {
@@ -292,12 +270,9 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, String managedCertificateName, ManagedCertificateInner managedCertificateEnvelope) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, accept,
-                managedCertificateEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName,
+            APPLICATION_JSON, managedCertificateEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -317,9 +292,7 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         String managedCertificateName, ManagedCertificateInner managedCertificateEnvelope) {
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, accept,
+        return createOrUpdateWithResponse(resourceGroupName, environmentName, managedCertificateName,
             managedCertificateEnvelope, Context.NONE);
     }
 
@@ -341,10 +314,9 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         String managedCertificateName, ManagedCertificateInner managedCertificateEnvelope, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, accept,
-            managedCertificateEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName,
+            APPLICATION_JSON, managedCertificateEnvelope, context);
     }
 
     /**
@@ -396,68 +368,16 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
             this.client.getContext());
     }
 
-    /**
-     * Create or Update a Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Managed Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @param managedCertificateEnvelope Managed Certificate to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 400.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of managed certificates used for Custom Domain bindings of Container
-     * Apps in a Managed Environment.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ManagedCertificateInner>, ManagedCertificateInner> beginCreateOrUpdate(
-        String resourceGroupName, String environmentName, String managedCertificateName,
-        ManagedCertificateInner managedCertificateEnvelope) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, environmentName,
-            managedCertificateName, managedCertificateEnvelope);
-        return this.client.<ManagedCertificateInner, ManagedCertificateInner>getLroResult(response,
-            ManagedCertificateInner.class, ManagedCertificateInner.class, Context.NONE);
-    }
-
-    /**
-     * Create or Update a Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Managed Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 400.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of managed certificates used for Custom Domain bindings of Container
-     * Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedCertificateInner>, ManagedCertificateInner>
         beginCreateOrUpdate(String resourceGroupName, String environmentName, String managedCertificateName) {
         final ManagedCertificateInner managedCertificateEnvelope = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, environmentName,
-            managedCertificateName, managedCertificateEnvelope);
-        return this.client.<ManagedCertificateInner, ManagedCertificateInner>getLroResult(response,
-            ManagedCertificateInner.class, ManagedCertificateInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, environmentName, managedCertificateName,
+            managedCertificateEnvelope, Context.NONE);
     }
 
-    /**
-     * Create or Update a Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Managed Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @param managedCertificateEnvelope Managed Certificate to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 400.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of managed certificates used for Custom Domain bindings of Container
-     * Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedCertificateInner>, ManagedCertificateInner> beginCreateOrUpdate(
         String resourceGroupName, String environmentName, String managedCertificateName,
@@ -510,45 +430,21 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
             managedCertificateEnvelope).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or Update a Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Managed Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 400.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed certificates used for Custom Domain bindings of Container Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedCertificateInner createOrUpdate(String resourceGroupName, String environmentName,
         String managedCertificateName) {
         final ManagedCertificateInner managedCertificateEnvelope = null;
-        return beginCreateOrUpdate(resourceGroupName, environmentName, managedCertificateName,
-            managedCertificateEnvelope).getFinalResult();
+        return createOrUpdate(resourceGroupName, environmentName, managedCertificateName, managedCertificateEnvelope,
+            Context.NONE);
     }
 
-    /**
-     * Create or Update a Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Managed Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @param managedCertificateEnvelope Managed Certificate to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws ManagementException thrown if the request is rejected by server on status code 400.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed certificates used for Custom Domain bindings of Container Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedCertificateInner createOrUpdate(String resourceGroupName, String environmentName,
         String managedCertificateName, ManagedCertificateInner managedCertificateEnvelope, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, environmentName, managedCertificateName,
-            managedCertificateEnvelope, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, environmentName,
+            managedCertificateName, managedCertificateEnvelope, context));
     }
 
     /**
@@ -569,13 +465,11 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedCertificateInner>> updateWithResponseAsync(String resourceGroupName,
         String environmentName, String managedCertificateName, ManagedCertificatePatch managedCertificateEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName,
-                contentType, accept, managedCertificateEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, managedCertificateEnvelope, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -600,46 +494,16 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
             managedCertificateEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update tags of a managed certificate
-     * 
-     * Patches a managed certificate. Oly patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @param managedCertificateEnvelope Properties of a managed certificate that need to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed certificates used for Custom Domain bindings of Container Apps in a Managed Environment along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedCertificateInner> updateWithResponse(String resourceGroupName, String environmentName,
         String managedCertificateName, ManagedCertificatePatch managedCertificateEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, contentType,
-            accept, managedCertificateEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName,
+            APPLICATION_JSON, APPLICATION_JSON, managedCertificateEnvelope, context);
     }
 
-    /**
-     * Update tags of a managed certificate
-     * 
-     * Patches a managed certificate. Oly patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @param managedCertificateEnvelope Properties of a managed certificate that need to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed certificates used for Custom Domain bindings of Container Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedCertificateInner update(String resourceGroupName, String environmentName,
         String managedCertificateName, ManagedCertificatePatch managedCertificateEnvelope) {
@@ -661,10 +525,10 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String environmentName,
         String managedCertificateName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -684,18 +548,7 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the specified Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String environmentName,
         String managedCertificateName, Context context) {
@@ -703,16 +556,7 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
             this.client.getSubscriptionId(), resourceGroupName, environmentName, managedCertificateName, context);
     }
 
-    /**
-     * Deletes the specified Managed Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param managedCertificateName Name of the Managed Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String managedCertificateName) {
         deleteWithResponse(resourceGroupName, environmentName, managedCertificateName, Context.NONE);
@@ -732,13 +576,12 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedCertificateInner>> listSinglePageAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .<PagedResponse<ManagedCertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, environmentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -762,26 +605,6 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param environmentName Name of the Environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Managed Certificates in a given managed environment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedCertificateInner> listSinglePage(String resourceGroupName, String environmentName) {
-        final String accept = "application/json";
-        Response<ManagedCertificateCollection> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get the Managed Certificates in a given managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -791,41 +614,19 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedCertificateInner> listSinglePage(String resourceGroupName, String environmentName,
         Context context) {
-        final String accept = "application/json";
         Response<ManagedCertificateCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, environmentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get the Managed Certificates in a given managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Managed Certificates in a given managed environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedCertificateInner> list(String resourceGroupName, String environmentName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, environmentName, Context.NONE);
     }
 
-    /**
-     * Get the Managed Certificates in a given managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Managed Certificates in a given managed environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedCertificateInner> list(String resourceGroupName, String environmentName,
         Context context) {
@@ -847,11 +648,10 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedCertificateInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedCertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -867,11 +667,7 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedCertificateInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ManagedCertificateCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -888,10 +684,8 @@ public final class ManagedCertificatesClientImpl implements ManagedCertificatesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedCertificateInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ManagedCertificateCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

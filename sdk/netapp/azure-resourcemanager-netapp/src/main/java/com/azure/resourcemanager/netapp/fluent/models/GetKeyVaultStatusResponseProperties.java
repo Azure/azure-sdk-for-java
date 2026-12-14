@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.KeyVaultPrivateEndpoint;
 import java.io.IOException;
@@ -118,13 +117,9 @@ public final class GetKeyVaultStatusResponseProperties
      * @throws IOException If an error occurs while reading the GetKeyVaultStatusResponseProperties.
      */
     public static GetKeyVaultStatusResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GetKeyVaultStatusResponseProperties deserializedGetKeyVaultStatusResponseProperties
-                = new GetKeyVaultStatusResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GetKeyVaultStatusResponseProperties::new,
+            (deserializedGetKeyVaultStatusResponseProperties, fieldName, reader) -> {
                 if ("keyVaultUri".equals(fieldName)) {
                     deserializedGetKeyVaultStatusResponseProperties.keyVaultUri = reader.getString();
                 } else if ("keyName".equals(fieldName)) {
@@ -138,9 +133,6 @@ public final class GetKeyVaultStatusResponseProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGetKeyVaultStatusResponseProperties;
-        });
+            });
     }
 }

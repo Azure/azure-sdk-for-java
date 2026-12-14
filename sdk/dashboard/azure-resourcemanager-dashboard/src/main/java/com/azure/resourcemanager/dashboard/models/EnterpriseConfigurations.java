@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dashboard.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class EnterpriseConfigurations implements JsonSerializable<Enterpri
      * @throws IOException If an error occurs while reading the EnterpriseConfigurations.
      */
     public static EnterpriseConfigurations fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnterpriseConfigurations deserializedEnterpriseConfigurations = new EnterpriseConfigurations();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnterpriseConfigurations::new, (deserializedEnterpriseConfigurations, fieldName, reader) -> {
                 if ("marketplacePlanId".equals(fieldName)) {
                     deserializedEnterpriseConfigurations.marketplacePlanId = reader.getString();
                 } else if ("marketplaceAutoRenew".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class EnterpriseConfigurations implements JsonSerializable<Enterpri
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnterpriseConfigurations;
-        });
+            });
     }
 }

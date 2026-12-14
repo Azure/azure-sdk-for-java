@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ValidateOperationStatusesClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.OperationStatusInner;
 import reactor.core.publisher.Mono;
@@ -78,6 +79,8 @@ public final class ValidateOperationStatusesClientImpl implements ValidateOperat
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Fetches the status of a triggered validate operation. The status can be in progress, completed
      * or failed. You can refer to the OperationStatus enum for all the possible states of the operation.
@@ -94,11 +97,10 @@ public final class ValidateOperationStatusesClientImpl implements ValidateOperat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusInner>> getWithResponseAsync(String vaultName, String resourceGroupName,
         String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), vaultName,
-                resourceGroupName, this.client.getSubscriptionId(), operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), vaultName, resourceGroupName,
+                this.client.getSubscriptionId(), operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -120,41 +122,15 @@ public final class ValidateOperationStatusesClientImpl implements ValidateOperat
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Fetches the status of a triggered validate operation. The status can be in progress, completed
-     * or failed. You can refer to the OperationStatus enum for all the possible states of the operation.
-     * If operation has completed, this method returns the list of errors obtained while validating the operation.
-     * 
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param operationId OperationID represents the operation whose status needs to be fetched.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return operation status along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusInner> getWithResponse(String vaultName, String resourceGroupName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), vaultName, resourceGroupName,
-            this.client.getSubscriptionId(), operationId, accept, context);
+            this.client.getSubscriptionId(), operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Fetches the status of a triggered validate operation. The status can be in progress, completed
-     * or failed. You can refer to the OperationStatus enum for all the possible states of the operation.
-     * If operation has completed, this method returns the list of errors obtained while validating the operation.
-     * 
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param operationId OperationID represents the operation whose status needs to be fetched.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return operation status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusInner get(String vaultName, String resourceGroupName, String operationId) {
         return getWithResponse(vaultName, resourceGroupName, operationId, Context.NONE).getValue();

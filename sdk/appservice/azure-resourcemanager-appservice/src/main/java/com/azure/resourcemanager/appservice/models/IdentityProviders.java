@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -322,12 +321,8 @@ public final class IdentityProviders implements JsonSerializable<IdentityProvide
      * @throws IOException If an error occurs while reading the IdentityProviders.
      */
     public static IdentityProviders fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityProviders deserializedIdentityProviders = new IdentityProviders();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IdentityProviders::new, (deserializedIdentityProviders, fieldName, reader) -> {
                 if ("azureActiveDirectory".equals(fieldName)) {
                     deserializedIdentityProviders.azureActiveDirectory = AzureActiveDirectory.fromJson(reader);
                 } else if ("facebook".equals(fieldName)) {
@@ -351,9 +346,6 @@ public final class IdentityProviders implements JsonSerializable<IdentityProvide
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityProviders;
-        });
+            });
     }
 }

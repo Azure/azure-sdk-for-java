@@ -36,6 +36,8 @@ import javax.servlet.ServletException;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
+import java.net.ProxySelector;
+import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -445,6 +447,17 @@ public class OkHttpHttpClientBuilderTests {
         assertThrows(RuntimeException.class,
             () -> client.send(new HttpRequest().setMethod(HttpMethod.GET).setUri(requestUri)).close(),
             TestEventListenerValidator.EXPECTED_EXCEPTION_MESSAGE);
+    }
+
+    @Test
+    public void proxySelectorUsesConfiguredAddress() {
+        InetSocketAddress proxyAddress = new InetSocketAddress("127.0.0.1", 12345);
+        ProxyOptions proxyOptions = new ProxyOptions(ProxyOptions.Type.HTTP, proxyAddress);
+        OkHttpHttpClient client = (OkHttpHttpClient) new OkHttpHttpClientBuilder().proxy(proxyOptions).build();
+        ProxySelector proxySelector = client.httpClient.proxySelector();
+
+        assertNotNull(proxySelector);
+        assertEquals(proxyAddress, proxySelector.select(URI.create("https://proxy-target.invalid")).get(0).address());
     }
 
     private static Stream<Arguments> buildWithProxySupplier() {

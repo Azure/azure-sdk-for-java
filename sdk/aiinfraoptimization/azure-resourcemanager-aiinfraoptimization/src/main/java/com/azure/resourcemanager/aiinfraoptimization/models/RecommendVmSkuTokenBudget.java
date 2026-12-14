@@ -7,7 +7,6 @@ package com.azure.resourcemanager.aiinfraoptimization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class RecommendVmSkuTokenBudget implements JsonSerializable<Recomme
      * @throws IOException If an error occurs while reading the RecommendVmSkuTokenBudget.
      */
     public static RecommendVmSkuTokenBudget fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecommendVmSkuTokenBudget deserializedRecommendVmSkuTokenBudget = new RecommendVmSkuTokenBudget();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.aiinfraoptimization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecommendVmSkuTokenBudget::new, (deserializedRecommendVmSkuTokenBudget, fieldName, reader) -> {
                 if ("promptTokens".equals(fieldName)) {
                     deserializedRecommendVmSkuTokenBudget.promptTokens = reader.getNullable(JsonReader::getInt);
                 } else if ("maxOutputTokens".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class RecommendVmSkuTokenBudget implements JsonSerializable<Recomme
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecommendVmSkuTokenBudget;
-        });
+            });
     }
 }

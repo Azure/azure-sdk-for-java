@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -145,12 +144,8 @@ public final class AccessControlListActionPatch implements JsonSerializable<Acce
      * @throws IOException If an error occurs while reading the AccessControlListActionPatch.
      */
     public static AccessControlListActionPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessControlListActionPatch deserializedAccessControlListActionPatch = new AccessControlListActionPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessControlListActionPatch::new, (deserializedAccessControlListActionPatch, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedAccessControlListActionPatch.type = AclActionType.fromString(reader.getString());
                 } else if ("counterName".equals(fieldName)) {
@@ -163,9 +158,6 @@ public final class AccessControlListActionPatch implements JsonSerializable<Acce
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessControlListActionPatch;
-        });
+            });
     }
 }

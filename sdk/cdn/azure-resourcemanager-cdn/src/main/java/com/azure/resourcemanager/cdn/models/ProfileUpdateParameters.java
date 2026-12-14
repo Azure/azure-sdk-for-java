@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.fluent.models.ProfilePropertiesUpdateParameters;
 import java.io.IOException;
@@ -171,12 +170,8 @@ public final class ProfileUpdateParameters implements JsonSerializable<ProfileUp
      * @throws IOException If an error occurs while reading the ProfileUpdateParameters.
      */
     public static ProfileUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProfileUpdateParameters deserializedProfileUpdateParameters = new ProfileUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProfileUpdateParameters::new, (deserializedProfileUpdateParameters, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedProfileUpdateParameters.tags = tags;
@@ -188,9 +183,6 @@ public final class ProfileUpdateParameters implements JsonSerializable<ProfileUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProfileUpdateParameters;
-        });
+            });
     }
 }

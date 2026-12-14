@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -256,12 +255,8 @@ public final class JobQueryParameter implements JsonSerializable<JobQueryParamet
      * @throws IOException If an error occurs while reading the JobQueryParameter.
      */
     public static JobQueryParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobQueryParameter deserializedJobQueryParameter = new JobQueryParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, JobQueryParameter::new, (deserializedJobQueryParameter, fieldName, reader) -> {
                 if ("startTime".equals(fieldName)) {
                     deserializedJobQueryParameter.startTime = reader.getString();
                 } else if ("endTime".equals(fieldName)) {
@@ -282,9 +277,6 @@ public final class JobQueryParameter implements JsonSerializable<JobQueryParamet
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobQueryParameter;
-        });
+            });
     }
 }

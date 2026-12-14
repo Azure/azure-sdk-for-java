@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.models.LicenseProfileProductType;
 import com.azure.resourcemanager.hybridcompute.models.LicenseProfileSubscriptionStatus;
@@ -213,13 +212,9 @@ public final class LicenseProfileMachineInstanceViewInner
      * @throws IOException If an error occurs while reading the LicenseProfileMachineInstanceViewInner.
      */
     public static LicenseProfileMachineInstanceViewInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LicenseProfileMachineInstanceViewInner deserializedLicenseProfileMachineInstanceViewInner
-                = new LicenseProfileMachineInstanceViewInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LicenseProfileMachineInstanceViewInner::new,
+            (deserializedLicenseProfileMachineInstanceViewInner, fieldName, reader) -> {
                 if ("licenseStatus".equals(fieldName)) {
                     deserializedLicenseProfileMachineInstanceViewInner.licenseStatus
                         = LicenseStatus.fromString(reader.getString());
@@ -237,9 +232,6 @@ public final class LicenseProfileMachineInstanceViewInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLicenseProfileMachineInstanceViewInner;
-        });
+            });
     }
 }

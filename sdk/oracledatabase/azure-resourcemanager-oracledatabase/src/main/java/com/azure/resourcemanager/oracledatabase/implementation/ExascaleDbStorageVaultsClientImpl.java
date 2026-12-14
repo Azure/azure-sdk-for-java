@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.oracledatabase.fluent.ExascaleDbStorageVaultsClient;
@@ -218,6 +219,8 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ExascaleDbStorageVault.
      * 
@@ -231,11 +234,9 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExascaleDbStorageVaultInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String exascaleDbStorageVaultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -255,35 +256,15 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ExascaleDbStorageVault along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExascaleDbStorageVaultInner> getByResourceGroupWithResponse(String resourceGroupName,
         String exascaleDbStorageVaultName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ExascaleDbStorageVault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExascaleDbStorageVaultInner getByResourceGroup(String resourceGroupName, String exascaleDbStorageVaultName) {
         return getByResourceGroupWithResponse(resourceGroupName, exascaleDbStorageVaultName, Context.NONE).getValue();
@@ -304,13 +285,9 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String exascaleDbStorageVaultName, ExascaleDbStorageVaultInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -327,11 +304,7 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, contentType, accept,
-            resource, Context.NONE);
+        return createWithResponse(resourceGroupName, exascaleDbStorageVaultName, resource, Context.NONE);
     }
 
     /**
@@ -349,11 +322,9 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -377,37 +348,14 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             this.client.getContext());
     }
 
-    /**
-     * Create a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExascaleDbStorageVaultInner>, ExascaleDbStorageVaultInner>
         beginCreate(String resourceGroupName, String exascaleDbStorageVaultName, ExascaleDbStorageVaultInner resource) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, exascaleDbStorageVaultName, resource);
-        return this.client.<ExascaleDbStorageVaultInner, ExascaleDbStorageVaultInner>getLroResult(response,
-            ExascaleDbStorageVaultInner.class, ExascaleDbStorageVaultInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, exascaleDbStorageVaultName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExascaleDbStorageVaultInner>, ExascaleDbStorageVaultInner> beginCreate(
         String resourceGroupName, String exascaleDbStorageVaultName, ExascaleDbStorageVaultInner resource,
@@ -436,39 +384,19 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExascaleDbStorageVaultInner create(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultInner resource) {
-        return beginCreate(resourceGroupName, exascaleDbStorageVaultName, resource).getFinalResult();
+        return create(resourceGroupName, exascaleDbStorageVaultName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExascaleDbStorageVaultInner create(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultInner resource, Context context) {
-        return beginCreate(resourceGroupName, exascaleDbStorageVaultName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreate(resourceGroupName, exascaleDbStorageVaultName, resource, context));
     }
 
     /**
@@ -486,13 +414,9 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String exascaleDbStorageVaultName, ExascaleDbStorageVaultTagsUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -509,11 +433,7 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultTagsUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, exascaleDbStorageVaultName, properties, Context.NONE);
     }
 
     /**
@@ -531,11 +451,9 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultTagsUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -559,37 +477,14 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             this.client.getContext());
     }
 
-    /**
-     * Update a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExascaleDbStorageVaultInner>, ExascaleDbStorageVaultInner> beginUpdate(
         String resourceGroupName, String exascaleDbStorageVaultName, ExascaleDbStorageVaultTagsUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, exascaleDbStorageVaultName, properties);
-        return this.client.<ExascaleDbStorageVaultInner, ExascaleDbStorageVaultInner>getLroResult(response,
-            ExascaleDbStorageVaultInner.class, ExascaleDbStorageVaultInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, exascaleDbStorageVaultName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExascaleDbStorageVaultInner>, ExascaleDbStorageVaultInner> beginUpdate(
         String resourceGroupName, String exascaleDbStorageVaultName, ExascaleDbStorageVaultTagsUpdate properties,
@@ -618,39 +513,19 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExascaleDbStorageVaultInner update(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultTagsUpdate properties) {
-        return beginUpdate(resourceGroupName, exascaleDbStorageVaultName, properties).getFinalResult();
+        return update(resourceGroupName, exascaleDbStorageVaultName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exascaleDbStorageVault resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExascaleDbStorageVaultInner update(String resourceGroupName, String exascaleDbStorageVaultName,
         ExascaleDbStorageVaultTagsUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, exascaleDbStorageVaultName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, exascaleDbStorageVaultName, properties, context));
     }
 
     /**
@@ -666,10 +541,10 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String exascaleDbStorageVaultName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -684,8 +559,7 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String exascaleDbStorageVaultName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exascaleDbStorageVaultName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, exascaleDbStorageVaultName, Context.NONE);
     }
 
     /**
@@ -724,33 +598,13 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             this.client.getContext());
     }
 
-    /**
-     * Delete a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String exascaleDbStorageVaultName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, exascaleDbStorageVaultName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, exascaleDbStorageVaultName, Context.NONE);
     }
 
-    /**
-     * Delete a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String exascaleDbStorageVaultName,
         Context context) {
@@ -774,33 +628,16 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String exascaleDbStorageVaultName) {
-        beginDelete(resourceGroupName, exascaleDbStorageVaultName).getFinalResult();
+        delete(resourceGroupName, exascaleDbStorageVaultName, Context.NONE);
     }
 
-    /**
-     * Delete a ExascaleDbStorageVault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exascaleDbStorageVaultName The name of the ExascaleDbStorageVault.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String exascaleDbStorageVaultName, Context context) {
-        beginDelete(resourceGroupName, exascaleDbStorageVaultName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, exascaleDbStorageVaultName, context));
     }
 
     /**
@@ -816,13 +653,12 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExascaleDbStorageVaultInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ExascaleDbStorageVaultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -844,24 +680,6 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      * List ExascaleDbStorageVault resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExascaleDbStorageVault list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExascaleDbStorageVaultInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<ExascaleDbStorageVaultListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ExascaleDbStorageVault resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -871,38 +689,18 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExascaleDbStorageVaultInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ExascaleDbStorageVaultListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ExascaleDbStorageVault resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExascaleDbStorageVault list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExascaleDbStorageVaultInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List ExascaleDbStorageVault resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExascaleDbStorageVault list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExascaleDbStorageVaultInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -919,13 +717,12 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExascaleDbStorageVaultInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ExascaleDbStorageVaultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -944,22 +741,6 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     /**
      * List ExascaleDbStorageVault resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExascaleDbStorageVault list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExascaleDbStorageVaultInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ExascaleDbStorageVaultListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ExascaleDbStorageVault resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -968,34 +749,18 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExascaleDbStorageVaultInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ExascaleDbStorageVaultListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ExascaleDbStorageVault resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExascaleDbStorageVault list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExascaleDbStorageVaultInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List ExascaleDbStorageVault resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExascaleDbStorageVault list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExascaleDbStorageVaultInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1014,13 +779,10 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExascaleDbStorageVaultInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExascaleDbStorageVaultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1034,11 +796,7 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExascaleDbStorageVaultInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ExascaleDbStorageVaultListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1054,11 +812,9 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExascaleDbStorageVaultInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ExascaleDbStorageVaultListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1073,13 +829,10 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExascaleDbStorageVaultInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExascaleDbStorageVaultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1093,11 +846,7 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExascaleDbStorageVaultInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ExascaleDbStorageVaultListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1113,10 +862,8 @@ public final class ExascaleDbStorageVaultsClientImpl implements ExascaleDbStorag
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExascaleDbStorageVaultInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ExascaleDbStorageVaultListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

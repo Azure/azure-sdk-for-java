@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.security.keyvault.certificates.models.CertificateKeyUsage;
 import com.azure.security.keyvault.certificates.models.SubjectAlternativeNames;
@@ -193,12 +192,8 @@ public final class X509CertificateProperties implements JsonSerializable<X509Cer
      */
     @Generated
     public static X509CertificateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            X509CertificateProperties deserializedX509CertificateProperties = new X509CertificateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
+            X509CertificateProperties::new, (deserializedX509CertificateProperties, fieldName, reader) -> {
                 if ("subject".equals(fieldName)) {
                     deserializedX509CertificateProperties.subject = reader.getString();
                 } else if ("ekus".equals(fieldName)) {
@@ -216,9 +211,6 @@ public final class X509CertificateProperties implements JsonSerializable<X509Cer
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedX509CertificateProperties;
-        });
+            });
     }
 }

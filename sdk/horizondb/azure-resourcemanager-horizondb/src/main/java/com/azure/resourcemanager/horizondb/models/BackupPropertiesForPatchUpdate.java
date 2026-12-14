@@ -7,7 +7,6 @@ package com.azure.resourcemanager.horizondb.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,13 @@ public final class BackupPropertiesForPatchUpdate implements JsonSerializable<Ba
      * @throws IOException If an error occurs while reading the BackupPropertiesForPatchUpdate.
      */
     public static BackupPropertiesForPatchUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupPropertiesForPatchUpdate deserializedBackupPropertiesForPatchUpdate
-                = new BackupPropertiesForPatchUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BackupPropertiesForPatchUpdate::new, (deserializedBackupPropertiesForPatchUpdate, fieldName, reader) -> {
                 if ("retentionDays".equals(fieldName)) {
                     deserializedBackupPropertiesForPatchUpdate.retentionDays = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupPropertiesForPatchUpdate;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,11 +104,8 @@ public final class ExitOptions implements JsonSerializable<ExitOptions> {
      */
     @Generated
     public static ExitOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExitOptions deserializedExitOptions = new ExitOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, ExitOptions::new,
+            (deserializedExitOptions, fieldName, reader) -> {
                 if ("jobAction".equals(fieldName)) {
                     deserializedExitOptions.jobAction = BatchJobActionKind.fromString(reader.getString());
                 } else if ("dependencyAction".equals(fieldName)) {
@@ -117,9 +113,7 @@ public final class ExitOptions implements JsonSerializable<ExitOptions> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedExitOptions;
-        });
+            });
     }
 
     /**

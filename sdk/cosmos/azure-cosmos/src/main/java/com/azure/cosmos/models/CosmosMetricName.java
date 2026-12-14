@@ -355,6 +355,13 @@ public final class CosmosMetricName {
         CosmosMetricCategory.DIRECT_REQUESTS);
 
     /**
+     * Number of partition range entries the client's per-partition circuit breaker observed
+     * as unavailable in at least one region, by client and container (Gauge).
+     */
+    public static final CosmosMetricName PPCB_FAILED_OVER_PARTITIONS = new CosmosMetricName(
+        nameOf("ppcb.failed_over_partitions"), CosmosMetricCategory.OPERATION_SUMMARY);
+
+    /**
      * Avg. system-wide CPU load (DistributionSummary)
      */
     public static final CosmosMetricName SYSTEM_CPU = new CosmosMetricName(
@@ -459,6 +466,7 @@ public final class CosmosMetricName {
 
     private static Map<String, CosmosMetricName> createMeterNameMap() {
         Map<String, CosmosMetricName> map = new HashMap<>();
+        map.put(PPCB_FAILED_OVER_PARTITIONS.toString(), PPCB_FAILED_OVER_PARTITIONS);
         map.put(nameOf("op.latency"), CosmosMetricName.OPERATION_SUMMARY_LATENCY);
         map.put(nameOf("op.calls"), CosmosMetricName.OPERATION_SUMMARY_CALLS);
         map.put(nameOf("op.rus"), CosmosMetricName.OPERATION_SUMMARY_REQUEST_CHARGE);

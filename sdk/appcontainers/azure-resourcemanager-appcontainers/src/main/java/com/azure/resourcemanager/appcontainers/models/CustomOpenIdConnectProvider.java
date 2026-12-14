@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,12 +121,8 @@ public final class CustomOpenIdConnectProvider implements JsonSerializable<Custo
      * @throws IOException If an error occurs while reading the CustomOpenIdConnectProvider.
      */
     public static CustomOpenIdConnectProvider fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomOpenIdConnectProvider deserializedCustomOpenIdConnectProvider = new CustomOpenIdConnectProvider();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomOpenIdConnectProvider::new, (deserializedCustomOpenIdConnectProvider, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedCustomOpenIdConnectProvider.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("registration".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class CustomOpenIdConnectProvider implements JsonSerializable<Custo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomOpenIdConnectProvider;
-        });
+            });
     }
 }

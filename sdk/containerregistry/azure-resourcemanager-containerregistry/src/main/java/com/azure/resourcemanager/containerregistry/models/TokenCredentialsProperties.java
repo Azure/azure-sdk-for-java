@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -107,12 +106,8 @@ public final class TokenCredentialsProperties implements JsonSerializable<TokenC
      * @throws IOException If an error occurs while reading the TokenCredentialsProperties.
      */
     public static TokenCredentialsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TokenCredentialsProperties deserializedTokenCredentialsProperties = new TokenCredentialsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TokenCredentialsProperties::new, (deserializedTokenCredentialsProperties, fieldName, reader) -> {
                 if ("certificates".equals(fieldName)) {
                     List<TokenCertificate> certificates
                         = reader.readArray(reader1 -> TokenCertificate.fromJson(reader1));
@@ -123,9 +118,6 @@ public final class TokenCredentialsProperties implements JsonSerializable<TokenC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTokenCredentialsProperties;
-        });
+            });
     }
 }

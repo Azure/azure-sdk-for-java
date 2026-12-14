@@ -11,7 +11,7 @@ public final class SnapshotPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SnapshotProperties model = BinaryData.fromString(
-            "{\"snapshotId\":\"gwq\",\"created\":\"2021-02-20T01:03:23Z\",\"provisioningState\":\"dgfbcvkcvqvpke\"}")
+            "{\"snapshotId\":\"imrzrtuzqog\",\"created\":\"2021-10-01T08:47:38Z\",\"provisioningState\":\"evfdnwnwm\"}")
             .toObject(SnapshotProperties.class);
     }
 

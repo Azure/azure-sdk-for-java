@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.LoadBalancerVipSwapRequestFrontendIpConfigurationProperties;
 import java.io.IOException;
@@ -118,13 +117,9 @@ public final class LoadBalancerVipSwapRequestFrontendIpConfiguration
      * @throws IOException If an error occurs while reading the LoadBalancerVipSwapRequestFrontendIpConfiguration.
      */
     public static LoadBalancerVipSwapRequestFrontendIpConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LoadBalancerVipSwapRequestFrontendIpConfiguration deserializedLoadBalancerVipSwapRequestFrontendIpConfiguration
-                = new LoadBalancerVipSwapRequestFrontendIpConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LoadBalancerVipSwapRequestFrontendIpConfiguration::new,
+            (deserializedLoadBalancerVipSwapRequestFrontendIpConfiguration, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedLoadBalancerVipSwapRequestFrontendIpConfiguration.id = reader.getString();
                 } else if ("properties".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class LoadBalancerVipSwapRequestFrontendIpConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLoadBalancerVipSwapRequestFrontendIpConfiguration;
-        });
+            });
     }
 }

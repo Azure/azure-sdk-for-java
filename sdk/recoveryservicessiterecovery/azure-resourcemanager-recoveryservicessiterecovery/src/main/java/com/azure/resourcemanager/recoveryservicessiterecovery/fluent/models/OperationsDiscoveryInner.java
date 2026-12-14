@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.recoveryservicessiterecovery.models.Display;
 import java.io.IOException;
@@ -140,12 +139,8 @@ public final class OperationsDiscoveryInner implements JsonSerializable<Operatio
      * @throws IOException If an error occurs while reading the OperationsDiscoveryInner.
      */
     public static OperationsDiscoveryInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationsDiscoveryInner deserializedOperationsDiscoveryInner = new OperationsDiscoveryInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, OperationsDiscoveryInner::new, (deserializedOperationsDiscoveryInner, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedOperationsDiscoveryInner.name = reader.getString();
                 } else if ("display".equals(fieldName)) {
@@ -158,9 +153,6 @@ public final class OperationsDiscoveryInner implements JsonSerializable<Operatio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationsDiscoveryInner;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.implementation;
 
+import static com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.RuntimeBindingsClient;
@@ -184,6 +185,8 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a runtime binding.
      * 
@@ -198,11 +201,10 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RuntimeBindingInner>> getWithResponseAsync(String resourceGroupName, String spaceName,
         String bindingName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -222,37 +224,15 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a runtime binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime binding along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RuntimeBindingInner> getWithResponse(String resourceGroupName, String spaceName, String bindingName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, spaceName, bindingName, accept, context);
+            resourceGroupName, spaceName, bindingName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a runtime binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime binding.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeBindingInner get(String resourceGroupName, String spaceName, String bindingName) {
         return getWithResponse(resourceGroupName, spaceName, bindingName, Context.NONE).getValue();
@@ -274,13 +254,9 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String spaceName,
         String bindingName, RuntimeBindingInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -298,11 +274,7 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String spaceName,
         String bindingName, RuntimeBindingInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, spaceName, bindingName, resource, Context.NONE);
     }
 
     /**
@@ -321,11 +293,9 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String spaceName,
         String bindingName, RuntimeBindingInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -349,39 +319,14 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             RuntimeBindingInner.class, RuntimeBindingInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or replaces a runtime binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeBindingInner>, RuntimeBindingInner> beginCreateOrUpdate(
         String resourceGroupName, String spaceName, String bindingName, RuntimeBindingInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, spaceName, bindingName, resource);
-        return this.client.<RuntimeBindingInner, RuntimeBindingInner>getLroResult(response, RuntimeBindingInner.class,
-            RuntimeBindingInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, spaceName, bindingName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or replaces a runtime binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeBindingInner>, RuntimeBindingInner> beginCreateOrUpdate(
         String resourceGroupName, String spaceName, String bindingName, RuntimeBindingInner resource, Context context) {
@@ -410,41 +355,19 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or replaces a runtime binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeBindingInner createOrUpdate(String resourceGroupName, String spaceName, String bindingName,
         RuntimeBindingInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, spaceName, bindingName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, spaceName, bindingName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or replaces a runtime binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeBindingInner createOrUpdate(String resourceGroupName, String spaceName, String bindingName,
         RuntimeBindingInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, spaceName, bindingName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, spaceName, bindingName, resource, context));
     }
 
     /**
@@ -463,13 +386,9 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String spaceName,
         String bindingName, RuntimeBindingUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -487,11 +406,7 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String spaceName, String bindingName,
         RuntimeBindingUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, spaceName, bindingName, properties, Context.NONE);
     }
 
     /**
@@ -510,11 +425,9 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String spaceName, String bindingName,
         RuntimeBindingUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -538,39 +451,14 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             RuntimeBindingInner.class, RuntimeBindingInner.class, this.client.getContext());
     }
 
-    /**
-     * Updates mutable runtime binding properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeBindingInner>, RuntimeBindingInner> beginUpdate(String resourceGroupName,
         String spaceName, String bindingName, RuntimeBindingUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, spaceName, bindingName, properties);
-        return this.client.<RuntimeBindingInner, RuntimeBindingInner>getLroResult(response, RuntimeBindingInner.class,
-            RuntimeBindingInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, spaceName, bindingName, properties, Context.NONE);
     }
 
-    /**
-     * Updates mutable runtime binding properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeBindingInner>, RuntimeBindingInner> beginUpdate(String resourceGroupName,
         String spaceName, String bindingName, RuntimeBindingUpdate properties, Context context) {
@@ -599,41 +487,19 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates mutable runtime binding properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeBindingInner update(String resourceGroupName, String spaceName, String bindingName,
         RuntimeBindingUpdate properties) {
-        return beginUpdate(resourceGroupName, spaceName, bindingName, properties).getFinalResult();
+        return update(resourceGroupName, spaceName, bindingName, properties, Context.NONE);
     }
 
-    /**
-     * Updates mutable runtime binding properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime participant in a workload space.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeBindingInner update(String resourceGroupName, String spaceName, String bindingName,
         RuntimeBindingUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, spaceName, bindingName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, spaceName, bindingName, properties, context));
     }
 
     /**
@@ -650,10 +516,10 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String spaceName,
         String bindingName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -669,8 +535,7 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String spaceName, String bindingName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, bindingName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, spaceName, bindingName, Context.NONE);
     }
 
     /**
@@ -711,36 +576,14 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes a runtime binding without deleting customer-owned referenced resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String spaceName,
         String bindingName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, spaceName, bindingName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, spaceName, bindingName, Context.NONE);
     }
 
-    /**
-     * Deletes a runtime binding without deleting customer-owned referenced resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String spaceName,
         String bindingName, Context context) {
@@ -765,35 +608,16 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a runtime binding without deleting customer-owned referenced resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String spaceName, String bindingName) {
-        beginDelete(resourceGroupName, spaceName, bindingName).getFinalResult();
+        delete(resourceGroupName, spaceName, bindingName, Context.NONE);
     }
 
-    /**
-     * Deletes a runtime binding without deleting customer-owned referenced resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param bindingName The name of the RuntimeBinding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String spaceName, String bindingName, Context context) {
-        beginDelete(resourceGroupName, spaceName, bindingName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, spaceName, bindingName, context));
     }
 
     /**
@@ -810,13 +634,12 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuntimeBindingInner>> listByWorkloadSpaceSinglePageAsync(String resourceGroupName,
         String spaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkloadSpace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, accept, context))
-            .<PagedResponse<RuntimeBindingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByWorkloadSpace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, spaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -840,27 +663,6 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param spaceName The name of the WorkloadSpace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RuntimeBinding list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RuntimeBindingInner> listByWorkloadSpaceSinglePage(String resourceGroupName,
-        String spaceName) {
-        final String accept = "application/json";
-        Response<RuntimeBindingListResult> res
-            = service.listByWorkloadSpaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists runtime bindings in a workload space.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -870,41 +672,19 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RuntimeBindingInner> listByWorkloadSpaceSinglePage(String resourceGroupName, String spaceName,
         Context context) {
-        final String accept = "application/json";
         Response<RuntimeBindingListResult> res
             = service.listByWorkloadSpaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, spaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists runtime bindings in a workload space.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RuntimeBinding list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RuntimeBindingInner> listByWorkloadSpace(String resourceGroupName, String spaceName) {
-        return new PagedIterable<>(() -> listByWorkloadSpaceSinglePage(resourceGroupName, spaceName),
-            nextLink -> listByWorkloadSpaceNextSinglePage(nextLink));
+        return listByWorkloadSpace(resourceGroupName, spaceName, Context.NONE);
     }
 
-    /**
-     * Lists runtime bindings in a workload space.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RuntimeBinding list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RuntimeBindingInner> listByWorkloadSpace(String resourceGroupName, String spaceName,
         Context context) {
@@ -924,13 +704,10 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuntimeBindingInner>> listByWorkloadSpaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByWorkloadSpaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RuntimeBindingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWorkloadSpaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -944,11 +721,7 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RuntimeBindingInner> listByWorkloadSpaceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<RuntimeBindingListResult> res
-            = service.listByWorkloadSpaceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByWorkloadSpaceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -963,10 +736,8 @@ public final class RuntimeBindingsClientImpl implements RuntimeBindingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RuntimeBindingInner> listByWorkloadSpaceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RuntimeBindingListResult> res
-            = service.listByWorkloadSpaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByWorkloadSpaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elastic.models.ElasticTrafficFilter;
 import java.io.IOException;
@@ -57,13 +56,9 @@ public final class ElasticTrafficFilterResponseInner implements JsonSerializable
      * @throws IOException If an error occurs while reading the ElasticTrafficFilterResponseInner.
      */
     public static ElasticTrafficFilterResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticTrafficFilterResponseInner deserializedElasticTrafficFilterResponseInner
-                = new ElasticTrafficFilterResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticTrafficFilterResponseInner::new,
+            (deserializedElasticTrafficFilterResponseInner, fieldName, reader) -> {
                 if ("rulesets".equals(fieldName)) {
                     List<ElasticTrafficFilter> rulesets
                         = reader.readArray(reader1 -> ElasticTrafficFilter.fromJson(reader1));
@@ -71,9 +66,6 @@ public final class ElasticTrafficFilterResponseInner implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticTrafficFilterResponseInner;
-        });
+            });
     }
 }

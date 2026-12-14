@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -147,11 +146,8 @@ public final class GraphQueryDiagnostic implements JsonSerializable<GraphQueryDi
      */
     @Generated
     public static GraphQueryDiagnostic fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GraphQueryDiagnostic deserializedGraphQueryDiagnostic = new GraphQueryDiagnostic();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, GraphQueryDiagnostic::new,
+            (deserializedGraphQueryDiagnostic, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedGraphQueryDiagnostic.code = reader.getString();
                 } else if ("severity".equals(fieldName)) {
@@ -169,8 +165,6 @@ public final class GraphQueryDiagnostic implements JsonSerializable<GraphQueryDi
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedGraphQueryDiagnostic;
-        });
+            });
     }
 }

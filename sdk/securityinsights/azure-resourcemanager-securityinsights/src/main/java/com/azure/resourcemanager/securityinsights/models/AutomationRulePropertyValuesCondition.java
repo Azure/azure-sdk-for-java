@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -123,13 +122,9 @@ public final class AutomationRulePropertyValuesCondition
      * @throws IOException If an error occurs while reading the AutomationRulePropertyValuesCondition.
      */
     public static AutomationRulePropertyValuesCondition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomationRulePropertyValuesCondition deserializedAutomationRulePropertyValuesCondition
-                = new AutomationRulePropertyValuesCondition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutomationRulePropertyValuesCondition::new,
+            (deserializedAutomationRulePropertyValuesCondition, fieldName, reader) -> {
                 if ("propertyName".equals(fieldName)) {
                     deserializedAutomationRulePropertyValuesCondition.propertyName
                         = AutomationRulePropertyConditionSupportedProperty.fromString(reader.getString());
@@ -142,9 +137,6 @@ public final class AutomationRulePropertyValuesCondition
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutomationRulePropertyValuesCondition;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -382,12 +381,8 @@ public final class RunProperties implements JsonSerializable<RunProperties> {
      * @throws IOException If an error occurs while reading the RunProperties.
      */
     public static RunProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RunProperties deserializedRunProperties = new RunProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils
+            .readObject(jsonReader, RunProperties::new, (deserializedRunProperties, fieldName, reader) -> {
                 if ("runId".equals(fieldName)) {
                     deserializedRunProperties.runId = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -441,9 +436,6 @@ public final class RunProperties implements JsonSerializable<RunProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRunProperties;
-        });
+            });
     }
 }

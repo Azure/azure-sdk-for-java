@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class RaiMonitorConfig implements JsonSerializable<RaiMonitorConfig
      * @throws IOException If an error occurs while reading the RaiMonitorConfig.
      */
     public static RaiMonitorConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RaiMonitorConfig deserializedRaiMonitorConfig = new RaiMonitorConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RaiMonitorConfig::new, (deserializedRaiMonitorConfig, fieldName, reader) -> {
                 if ("adxStorageResourceId".equals(fieldName)) {
                     deserializedRaiMonitorConfig.adxStorageResourceId = reader.getString();
                 } else if ("identityClientId".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class RaiMonitorConfig implements JsonSerializable<RaiMonitorConfig
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRaiMonitorConfig;
-        });
+            });
     }
 }

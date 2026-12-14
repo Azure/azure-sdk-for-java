@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computeschedule.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class VirtualMachineIpTag implements JsonSerializable<VirtualMachin
      * @throws IOException If an error occurs while reading the VirtualMachineIpTag.
      */
     public static VirtualMachineIpTag fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineIpTag deserializedVirtualMachineIpTag = new VirtualMachineIpTag();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computeschedule.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineIpTag::new, (deserializedVirtualMachineIpTag, fieldName, reader) -> {
                 if ("ipTagType".equals(fieldName)) {
                     deserializedVirtualMachineIpTag.ipTagType = reader.getString();
                 } else if ("tag".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class VirtualMachineIpTag implements JsonSerializable<VirtualMachin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineIpTag;
-        });
+            });
     }
 }

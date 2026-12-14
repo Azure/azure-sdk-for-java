@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -185,12 +184,8 @@ public final class SecurityProfileProperties implements JsonSerializable<Securit
      * @throws IOException If an error occurs while reading the SecurityProfileProperties.
      */
     public static SecurityProfileProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecurityProfileProperties deserializedSecurityProfileProperties = new SecurityProfileProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SecurityProfileProperties::new, (deserializedSecurityProfileProperties, fieldName, reader) -> {
                 if ("targetVmSecurityType".equals(fieldName)) {
                     deserializedSecurityProfileProperties.targetVmSecurityType
                         = SecurityType.fromString(reader.getString());
@@ -209,9 +204,6 @@ public final class SecurityProfileProperties implements JsonSerializable<Securit
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecurityProfileProperties;
-        });
+            });
     }
 }

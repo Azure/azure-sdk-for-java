@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class AdhocBackupTriggerOption implements JsonSerializable<AdhocBac
      * @throws IOException If an error occurs while reading the AdhocBackupTriggerOption.
      */
     public static AdhocBackupTriggerOption fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdhocBackupTriggerOption deserializedAdhocBackupTriggerOption = new AdhocBackupTriggerOption();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdhocBackupTriggerOption::new, (deserializedAdhocBackupTriggerOption, fieldName, reader) -> {
                 if ("retentionTagOverride".equals(fieldName)) {
                     deserializedAdhocBackupTriggerOption.retentionTagOverride = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdhocBackupTriggerOption;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -288,11 +287,8 @@ public final class SessionResponse implements JsonSerializable<SessionResponse> 
      */
     @Generated
     public static SessionResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionResponse deserializedSessionResponse = new SessionResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.voicelive.implementation.ClientUtils.readObject(jsonReader, SessionResponse::new,
+            (deserializedSessionResponse, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedSessionResponse.id = reader.getString();
                 } else if ("object".equals(fieldName)) {
@@ -329,9 +325,7 @@ public final class SessionResponse implements JsonSerializable<SessionResponse> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSessionResponse;
-        });
+            });
     }
 
     /*

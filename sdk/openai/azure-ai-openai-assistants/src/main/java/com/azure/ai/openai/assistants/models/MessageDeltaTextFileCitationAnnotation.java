@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -79,12 +78,9 @@ public final class MessageDeltaTextFileCitationAnnotation
      */
     @Generated
     public static MessageDeltaTextFileCitationAnnotation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MessageDeltaTextFileCitationAnnotation deserializedMessageDeltaTextFileCitationAnnotation
-                = new MessageDeltaTextFileCitationAnnotation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader,
+            MessageDeltaTextFileCitationAnnotation::new,
+            (deserializedMessageDeltaTextFileCitationAnnotation, fieldName, reader) -> {
                 if ("file_id".equals(fieldName)) {
                     deserializedMessageDeltaTextFileCitationAnnotation.fileId = reader.getString();
                 } else if ("quote".equals(fieldName)) {
@@ -92,8 +88,6 @@ public final class MessageDeltaTextFileCitationAnnotation
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedMessageDeltaTextFileCitationAnnotation;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -151,12 +150,8 @@ public final class InstructionStep implements JsonSerializable<InstructionStep> 
      * @throws IOException If an error occurs while reading the InstructionStep.
      */
     public static InstructionStep fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InstructionStep deserializedInstructionStep = new InstructionStep();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InstructionStep::new, (deserializedInstructionStep, fieldName, reader) -> {
                 if ("title".equals(fieldName)) {
                     deserializedInstructionStep.title = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -171,9 +166,6 @@ public final class InstructionStep implements JsonSerializable<InstructionStep> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInstructionStep;
-        });
+            });
     }
 }

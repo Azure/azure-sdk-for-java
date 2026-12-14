@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.models.ScopedResourceKind;
 import com.azure.resourcemanager.monitor.models.ScopedResourceProvisioningState;
@@ -144,12 +143,8 @@ public final class ScopedResourceProperties implements JsonSerializable<ScopedRe
      * @throws IOException If an error occurs while reading the ScopedResourceProperties.
      */
     public static ScopedResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScopedResourceProperties deserializedScopedResourceProperties = new ScopedResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScopedResourceProperties::new, (deserializedScopedResourceProperties, fieldName, reader) -> {
                 if ("kind".equals(fieldName)) {
                     deserializedScopedResourceProperties.kind = ScopedResourceKind.fromString(reader.getString());
                 } else if ("linkedResourceId".equals(fieldName)) {
@@ -162,9 +157,6 @@ public final class ScopedResourceProperties implements JsonSerializable<ScopedRe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScopedResourceProperties;
-        });
+            });
     }
 }

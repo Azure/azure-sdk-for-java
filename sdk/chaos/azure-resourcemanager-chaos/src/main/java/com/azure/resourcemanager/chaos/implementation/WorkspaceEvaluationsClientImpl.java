@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.chaos.implementation;
 
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.chaos.fluent.WorkspaceEvaluationsClient;
 import com.azure.resourcemanager.chaos.fluent.models.WorkspaceEvaluationInner;
 import com.azure.resourcemanager.chaos.implementation.models.WorkspaceEvaluationListResult;
@@ -117,6 +118,8 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a retained template evaluation by its ID, or uses latest to select the most recently durably admitted GA
      * template evaluation. Returns 200 with the current representation while processing or terminal. Returns 404 if no
@@ -137,11 +140,9 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceEvaluationInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String evaluationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, evaluationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, evaluationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -168,49 +169,15 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a retained template evaluation by its ID, or uses latest to select the most recently durably admitted GA
-     * template evaluation. Returns 200 with the current representation while processing or terminal. Returns 404 if no
-     * qualifying retained result exists; scenario-backed legacy operations are not substituted. This is not an LRO
-     * polling endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param evaluationName The stable service-generated evaluation result ID in hyphenated GUID form. Use latest in
-     * the request path for the most recently durably admitted GA template evaluation; responses contain the canonical
-     * result ID, not the protected polling identifier.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a retained template evaluation by its ID, or uses latest to select the most recently durably admitted GA
-     * template evaluation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceEvaluationInner> getWithResponse(String resourceGroupName, String workspaceName,
         String evaluationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, evaluationName, accept, context);
+            resourceGroupName, workspaceName, evaluationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a retained template evaluation by its ID, or uses latest to select the most recently durably admitted GA
-     * template evaluation. Returns 200 with the current representation while processing or terminal. Returns 404 if no
-     * qualifying retained result exists; scenario-backed legacy operations are not substituted. This is not an LRO
-     * polling endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param evaluationName The stable service-generated evaluation result ID in hyphenated GUID form. Use latest in
-     * the request path for the most recently durably admitted GA template evaluation; responses contain the canonical
-     * result ID, not the protected polling identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a retained template evaluation by its ID, or uses latest to select the most recently durably admitted GA
-     * template evaluation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceEvaluationInner get(String resourceGroupName, String workspaceName, String evaluationName) {
         return getWithResponse(resourceGroupName, workspaceName, evaluationName, Context.NONE).getValue();
@@ -233,13 +200,12 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceEvaluationInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName, String continuationToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, continuationToken, accept, context))
-            .<PagedResponse<WorkspaceEvaluationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, continuationToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -289,30 +255,6 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName String that represents a Workspace resource name.
      * @param continuationToken Opaque continuation token supplied by the returned nextLink.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkspaceEvaluation list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkspaceEvaluationInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String continuationToken) {
-        final String accept = "application/json";
-        Response<WorkspaceEvaluationListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, continuationToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists retained GA template evaluations under the workspace. Each result has its canonical ID; latest is an alias
-     * and is not a separate collection entry. This operation does not extend retention or convert scenario-backed
-     * legacy evaluations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param continuationToken Opaque continuation token supplied by the returned nextLink.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -322,47 +264,20 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceEvaluationInner> listSinglePage(String resourceGroupName, String workspaceName,
         String continuationToken, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceEvaluationListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, continuationToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, continuationToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists retained GA template evaluations under the workspace. Each result has its canonical ID; latest is an alias
-     * and is not a separate collection entry. This operation does not extend retention or convert scenario-backed
-     * legacy evaluations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkspaceEvaluation list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceEvaluationInner> list(String resourceGroupName, String workspaceName) {
         final String continuationToken = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName, continuationToken),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, continuationToken, Context.NONE);
     }
 
-    /**
-     * Lists retained GA template evaluations under the workspace. Each result has its canonical ID; latest is an alias
-     * and is not a separate collection entry. This operation does not extend retention or convert scenario-backed
-     * legacy evaluations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param continuationToken Opaque continuation token supplied by the returned nextLink.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkspaceEvaluation list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceEvaluationInner> list(String resourceGroupName, String workspaceName,
         String continuationToken, Context context) {
@@ -382,11 +297,10 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceEvaluationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkspaceEvaluationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -400,11 +314,7 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceEvaluationInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkspaceEvaluationListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -419,10 +329,8 @@ public final class WorkspaceEvaluationsClientImpl implements WorkspaceEvaluation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceEvaluationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceEvaluationListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

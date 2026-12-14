@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,13 +103,9 @@ public final class SwitchProviderInputProperties implements JsonSerializable<Swi
      * @throws IOException If an error occurs while reading the SwitchProviderInputProperties.
      */
     public static SwitchProviderInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SwitchProviderInputProperties deserializedSwitchProviderInputProperties
-                = new SwitchProviderInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SwitchProviderInputProperties::new,
+            (deserializedSwitchProviderInputProperties, fieldName, reader) -> {
                 if ("targetInstanceType".equals(fieldName)) {
                     deserializedSwitchProviderInputProperties.targetInstanceType = reader.getString();
                 } else if ("providerSpecificDetails".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class SwitchProviderInputProperties implements JsonSerializable<Swi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSwitchProviderInputProperties;
-        });
+            });
     }
 }

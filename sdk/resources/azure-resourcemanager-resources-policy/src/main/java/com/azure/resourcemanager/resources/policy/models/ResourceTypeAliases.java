@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.policy.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,12 +70,8 @@ public final class ResourceTypeAliases implements JsonSerializable<ResourceTypeA
      * @throws IOException If an error occurs while reading the ResourceTypeAliases.
      */
     public static ResourceTypeAliases fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceTypeAliases deserializedResourceTypeAliases = new ResourceTypeAliases();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceTypeAliases::new, (deserializedResourceTypeAliases, fieldName, reader) -> {
                 if ("resourceType".equals(fieldName)) {
                     deserializedResourceTypeAliases.resourceType = reader.getString();
                 } else if ("aliases".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class ResourceTypeAliases implements JsonSerializable<ResourceTypeA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceTypeAliases;
-        });
+            });
     }
 }

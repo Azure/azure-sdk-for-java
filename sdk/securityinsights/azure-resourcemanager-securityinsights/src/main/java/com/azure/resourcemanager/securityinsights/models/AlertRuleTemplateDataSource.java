@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,12 +70,8 @@ public final class AlertRuleTemplateDataSource implements JsonSerializable<Alert
      * @throws IOException If an error occurs while reading the AlertRuleTemplateDataSource.
      */
     public static AlertRuleTemplateDataSource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertRuleTemplateDataSource deserializedAlertRuleTemplateDataSource = new AlertRuleTemplateDataSource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertRuleTemplateDataSource::new, (deserializedAlertRuleTemplateDataSource, fieldName, reader) -> {
                 if ("connectorId".equals(fieldName)) {
                     deserializedAlertRuleTemplateDataSource.connectorId = reader.getString();
                 } else if ("dataTypes".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class AlertRuleTemplateDataSource implements JsonSerializable<Alert
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlertRuleTemplateDataSource;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,12 +98,9 @@ public final class RecoveryPointRehydrationInfo implements JsonSerializable<Reco
      * @throws IOException If an error occurs while reading the RecoveryPointRehydrationInfo.
      */
     public static RecoveryPointRehydrationInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecoveryPointRehydrationInfo deserializedRecoveryPointRehydrationInfo = new RecoveryPointRehydrationInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RecoveryPointRehydrationInfo::new,
+            (deserializedRecoveryPointRehydrationInfo, fieldName, reader) -> {
                 if ("rehydrationRetentionDuration".equals(fieldName)) {
                     deserializedRecoveryPointRehydrationInfo.rehydrationRetentionDuration = reader.getString();
                 } else if ("rehydrationPriority".equals(fieldName)) {
@@ -113,9 +109,6 @@ public final class RecoveryPointRehydrationInfo implements JsonSerializable<Reco
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecoveryPointRehydrationInfo;
-        });
+            });
     }
 }

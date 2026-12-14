@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.GalleryImageVersionsClient;
@@ -137,52 +139,45 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Retrieves information about a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<GalleryImageVersionInner>> getWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, ReplicationStatusTypes expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, galleryName, galleryImageName, galleryImageVersionName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -203,49 +198,29 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GalleryImageVersionInner>> getWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, ReplicationStatusTypes expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, galleryImageName, galleryImageVersionName, expand, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves information about a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<GalleryImageVersionInner> getAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName) {
@@ -254,21 +229,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves information about a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param expand The expand expression to apply on the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GalleryImageVersionInner> getWithResponse(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, ReplicationStatusTypes expand, Context context) {
@@ -276,18 +237,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             context).block();
     }
 
-    /**
-     * Retrieves information about a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GalleryImageVersionInner get(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName) {
@@ -296,61 +246,37 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             Context.NONE).getValue();
     }
 
-    /**
-     * Create or update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the create or update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String galleryName, String galleryImageName, String galleryImageVersionName,
         GalleryImageVersionInner galleryImageVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        if (galleryImageVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersion, "galleryImageVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryImageVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
                 this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName,
-                galleryImageVersionName, contentType, accept, galleryImageVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                galleryImageVersionName, APPLICATION_JSON, APPLICATION_JSON, galleryImageVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -372,58 +298,34 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String galleryName, String galleryImageName, String galleryImageVersionName,
         GalleryImageVersionInner galleryImageVersion, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        if (galleryImageVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersion, "galleryImageVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryImageVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, galleryName, galleryImageName, galleryImageVersionName, contentType, accept,
-            galleryImageVersion, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            APPLICATION_JSON, APPLICATION_JSON, galleryImageVersion, context);
     }
 
-    /**
-     * Create or update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the create or update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the gallery image version that you want
-     * to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<GalleryImageVersionInner>, GalleryImageVersionInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String galleryName, String galleryImageName, String galleryImageVersionName,
@@ -461,20 +363,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             this.client.getHttpPipeline(), GalleryImageVersionInner.class, GalleryImageVersionInner.class, context);
     }
 
-    /**
-     * Create or update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the create or update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the gallery image version that you want
-     * to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GalleryImageVersionInner>, GalleryImageVersionInner> beginCreateOrUpdate(
         String resourceGroupName, String galleryName, String galleryImageName, String galleryImageVersionName,
@@ -485,21 +374,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .getSyncPoller();
     }
 
-    /**
-     * Create or update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the create or update gallery image version operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the gallery image version that you want
-     * to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GalleryImageVersionInner>, GalleryImageVersionInner> beginCreateOrUpdate(
         String resourceGroupName, String galleryName, String galleryImageName, String galleryImageVersionName,
@@ -510,20 +385,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .getSyncPoller();
     }
 
-    /**
-     * Create or update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the create or update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<GalleryImageVersionInner> createOrUpdateAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, GalleryImageVersionInner galleryImageVersion) {
@@ -554,19 +416,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             galleryImageVersion, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the create or update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GalleryImageVersionInner createOrUpdate(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, GalleryImageVersionInner galleryImageVersion) {
@@ -574,20 +424,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             galleryImageVersion).block();
     }
 
-    /**
-     * Create or update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the create or update gallery image version operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GalleryImageVersionInner createOrUpdate(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, GalleryImageVersionInner galleryImageVersion,
@@ -596,60 +433,36 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             galleryImageVersion, context).block();
     }
 
-    /**
-     * Update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, GalleryImageVersionUpdate galleryImageVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        if (galleryImageVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersion, "galleryImageVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryImageVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
                 this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName,
-                galleryImageVersionName, contentType, accept, galleryImageVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                galleryImageVersionName, APPLICATION_JSON, APPLICATION_JSON, galleryImageVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -671,57 +484,34 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, GalleryImageVersionUpdate galleryImageVersion,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        if (galleryImageVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersion, "galleryImageVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryImageVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, galleryImageName, galleryImageVersionName, contentType, accept, galleryImageVersion, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            APPLICATION_JSON, APPLICATION_JSON, galleryImageVersion, context);
     }
 
-    /**
-     * Update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of specifies information about the gallery image version that you want
-     * to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<GalleryImageVersionInner>, GalleryImageVersionInner> beginUpdateAsync(
         String resourceGroupName, String galleryName, String galleryImageName, String galleryImageVersionName,
@@ -759,20 +549,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             this.client.getHttpPipeline(), GalleryImageVersionInner.class, GalleryImageVersionInner.class, context);
     }
 
-    /**
-     * Update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the gallery image version that you want
-     * to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GalleryImageVersionInner>, GalleryImageVersionInner> beginUpdate(
         String resourceGroupName, String galleryName, String galleryImageName, String galleryImageVersionName,
@@ -783,21 +560,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .getSyncPoller();
     }
 
-    /**
-     * Update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the update gallery image version operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of specifies information about the gallery image version that you want
-     * to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GalleryImageVersionInner>, GalleryImageVersionInner> beginUpdate(
         String resourceGroupName, String galleryName, String galleryImageName, String galleryImageVersionName,
@@ -808,20 +571,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .getSyncPoller();
     }
 
-    /**
-     * Update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<GalleryImageVersionInner> updateAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, GalleryImageVersionUpdate galleryImageVersion) {
@@ -852,19 +602,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             galleryImageVersion, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the update gallery image version operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GalleryImageVersionInner update(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName, GalleryImageVersionUpdate galleryImageVersion) {
@@ -872,20 +610,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             galleryImageVersion).block();
     }
 
-    /**
-     * Update a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param galleryImageVersion Parameters supplied to the update gallery image version operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specifies information about the gallery image version that you want to create or update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GalleryImageVersionInner update(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName, GalleryImageVersionUpdate galleryImageVersion, Context context) {
@@ -893,54 +618,29 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             galleryImageVersion, context).block();
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param bypassSoftDelete Specifies whether to bypass the gallery's soft-delete policy and permanently delete the
-     * gallery image version. If true, the version is not retained in the recycle bin and cannot be restored. If false
-     * or omitted, the version is soft-deleted when the gallery's soft-delete policy is enabled and permanently deleted
-     * when the policy is disabled.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, Boolean bypassSoftDelete) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName,
-                galleryImageVersionName, bypassSoftDelete, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            bypassSoftDelete, context), () -> this.client.getContext());
     }
 
     /**
@@ -963,33 +663,26 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, Boolean bypassSoftDelete, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, galleryImageName, galleryImageVersionName, bypassSoftDelete, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            bypassSoftDelete, context);
     }
 
     /**
@@ -1008,99 +701,56 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
         final Boolean bypassSoftDelete = null;
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, galleryImageName, galleryImageVersionName, bypassSoftDelete, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            bypassSoftDelete, context);
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageVersionName, "galleryImageVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryImageVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
         final Boolean bypassSoftDelete = null;
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName,
-                galleryImageVersionName, bypassSoftDelete, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, galleryImageVersionName,
+            bypassSoftDelete, context), () -> this.client.getContext());
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param bypassSoftDelete Specifies whether to bypass the gallery's soft-delete policy and permanently delete the
-     * gallery image version. If true, the version is not retained in the recycle bin and cannot be restored. If false
-     * or omitted, the version is soft-deleted when the gallery's soft-delete policy is enabled and permanently deleted
-     * when the policy is disabled.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, Boolean bypassSoftDelete) {
@@ -1110,18 +760,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             this.client.getContext());
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName) {
@@ -1182,18 +821,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             context);
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName) {
@@ -1204,23 +832,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .getSyncPoller();
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param bypassSoftDelete Specifies whether to bypass the gallery's soft-delete policy and permanently delete the
-     * gallery image version. If true, the version is not retained in the recycle bin and cannot be restored. If false
-     * or omitted, the version is soft-deleted when the gallery's soft-delete policy is enabled and permanently deleted
-     * when the policy is disabled.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, Boolean bypassSoftDelete, Context context) {
@@ -1230,19 +842,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .getSyncPoller();
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String galleryName,
         String galleryImageName, String galleryImageVersionName, Context context) {
@@ -1250,22 +850,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .getSyncPoller();
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param bypassSoftDelete Specifies whether to bypass the gallery's soft-delete policy and permanently delete the
-     * gallery image version. If true, the version is not retained in the recycle bin and cannot be restored. If false
-     * or omitted, the version is soft-deleted when the gallery's soft-delete policy is enabled and permanently deleted
-     * when the policy is disabled.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName, Boolean bypassSoftDelete) {
@@ -1273,18 +858,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             bypassSoftDelete).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName) {
@@ -1338,17 +912,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName) {
@@ -1357,22 +921,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             .block();
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param bypassSoftDelete Specifies whether to bypass the gallery's soft-delete policy and permanently delete the
-     * gallery image version. If true, the version is not retained in the recycle bin and cannot be restored. If false
-     * or omitted, the version is soft-deleted when the gallery's soft-delete policy is enabled and permanently deleted
-     * when the policy is disabled.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName, Boolean bypassSoftDelete, Context context) {
@@ -1380,18 +929,7 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             context).block();
     }
 
-    /**
-     * Delete a gallery image version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param galleryImageVersionName The name of the gallery image version to be retrieved.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String galleryName, String galleryImageName,
         String galleryImageVersionName, Context context) {
@@ -1413,33 +951,26 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryImageVersionInner>> listByGalleryImageSinglePageAsync(String resourceGroupName,
         String galleryName, String galleryImageName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByGalleryImage(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, accept, context))
-            .<PagedResponse<GalleryImageVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByGalleryImage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+                    this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1458,46 +989,28 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryImageVersionInner>> listByGalleryImageSinglePageAsync(String resourceGroupName,
         String galleryName, String galleryImageName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryImageName, "galleryImageName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryImageName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryImageName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByGalleryImage(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, galleryName, galleryImageName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByGalleryImage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+                this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryImageName, APPLICATION_JSON,
+                context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * List gallery image versions in a gallery image definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Gallery Image version operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<GalleryImageVersionInner> listByGalleryImageAsync(String resourceGroupName, String galleryName,
         String galleryImageName) {
@@ -1526,35 +1039,14 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
             nextLink -> listByGalleryImageNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List gallery image versions in a gallery image definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Gallery Image version operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GalleryImageVersionInner> listByGalleryImage(String resourceGroupName, String galleryName,
         String galleryImageName) {
         return new PagedIterable<>(listByGalleryImageAsync(resourceGroupName, galleryName, galleryImageName));
     }
 
-    /**
-     * List gallery image versions in a gallery image definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param galleryName The name of the Shared Image Gallery.
-     * @param galleryImageName The name of the gallery image definition to be retrieved.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Gallery Image version operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GalleryImageVersionInner> listByGalleryImage(String resourceGroupName, String galleryName,
         String galleryImageName, Context context) {
@@ -1573,20 +1065,17 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryImageVersionInner>> listByGalleryImageNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByGalleryImageNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GalleryImageVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByGalleryImageNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1603,17 +1092,15 @@ public final class GalleryImageVersionsClientImpl implements GalleryImageVersion
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryImageVersionInner>> listByGalleryImageNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByGalleryImageNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByGalleryImageNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

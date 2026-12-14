@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
      * @throws IOException If an error occurs while reading the AccountProperties.
      */
     public static AccountProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountProperties deserializedAccountProperties = new AccountProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils
+            .readObject(jsonReader, AccountProperties::new, (deserializedAccountProperties, fieldName, reader) -> {
                 if ("organizationId".equals(fieldName)) {
                     deserializedAccountProperties.organizationId = reader.getString();
                 } else if ("accountId".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountProperties;
-        });
+            });
     }
 }

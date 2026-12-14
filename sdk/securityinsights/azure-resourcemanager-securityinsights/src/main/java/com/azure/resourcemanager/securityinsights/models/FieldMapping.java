@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class FieldMapping implements JsonSerializable<FieldMapping> {
      * @throws IOException If an error occurs while reading the FieldMapping.
      */
     public static FieldMapping fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FieldMapping deserializedFieldMapping = new FieldMapping();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FieldMapping::new, (deserializedFieldMapping, fieldName, reader) -> {
                 if ("identifier".equals(fieldName)) {
                     deserializedFieldMapping.identifier = reader.getString();
                 } else if ("columnName".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class FieldMapping implements JsonSerializable<FieldMapping> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFieldMapping;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.newrelicobservability.models.AccountCreationSource;
 import com.azure.resourcemanager.newrelicobservability.models.NewRelicAccountProperties;
@@ -207,13 +206,9 @@ public final class NewRelicMonitorResourceUpdateProperties
      * @throws IOException If an error occurs while reading the NewRelicMonitorResourceUpdateProperties.
      */
     public static NewRelicMonitorResourceUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NewRelicMonitorResourceUpdateProperties deserializedNewRelicMonitorResourceUpdateProperties
-                = new NewRelicMonitorResourceUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.readObject(
+            jsonReader, NewRelicMonitorResourceUpdateProperties::new,
+            (deserializedNewRelicMonitorResourceUpdateProperties, fieldName, reader) -> {
                 if ("newRelicAccountProperties".equals(fieldName)) {
                     deserializedNewRelicMonitorResourceUpdateProperties.newRelicAccountProperties
                         = NewRelicAccountProperties.fromJson(reader);
@@ -232,9 +227,6 @@ public final class NewRelicMonitorResourceUpdateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNewRelicMonitorResourceUpdateProperties;
-        });
+            });
     }
 }

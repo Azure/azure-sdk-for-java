@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,11 +117,8 @@ public final class HybridSearch implements JsonSerializable<HybridSearch> {
      */
     @Generated
     public static HybridSearch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HybridSearch deserializedHybridSearch = new HybridSearch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, HybridSearch::new,
+            (deserializedHybridSearch, fieldName, reader) -> {
                 if ("maxTextRecallSize".equals(fieldName)) {
                     deserializedHybridSearch.maxTextRecallSize = reader.getNullable(JsonReader::getInt);
                 } else if ("countAndFacetMode".equals(fieldName)) {
@@ -130,8 +126,6 @@ public final class HybridSearch implements JsonSerializable<HybridSearch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedHybridSearch;
-        });
+            });
     }
 }

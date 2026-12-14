@@ -495,6 +495,7 @@ class CosmosCatalogBase
 
         this.viewRepository match {
             case Some(viewRepositorySnapshot) =>
+                containerProperties.keys.foreach(CosmosConfigNames.validateConfigName)
                 val userProvidedSchema = if (schema != null && schema.length > 0) {
                     Some(schema)
                 } else {
@@ -518,6 +519,15 @@ class CosmosCatalogBase
                     case None => Array(viewDefinition)
                 }
 
+                val effectiveOptions = tableOptions ++ viewDefinition.options
+                val viewTable = new ItemsReadOnlyTable(
+                    sparkSession,
+                    partitions,
+                    None,
+                    None,
+                    effectiveOptions.asJava,
+                    userProvidedSchema)
+
                 if (viewRepositorySnapshot.add(
                     lastBatchId + 1,
                     ViewDefinitionEnvelopeSerializer.toJson(newViewDefinitionsSnapshot))) {
@@ -525,15 +535,8 @@ class CosmosCatalogBase
                     logInfo(s"LatestBatchId: ${viewRepositorySnapshot.getLatestBatchId().getOrElse(-1)}")
                     viewRepositorySnapshot.purge(lastBatchId)
                     logInfo(s"LatestBatchId: ${viewRepositorySnapshot.getLatestBatchId().getOrElse(-1)}")
-                    val effectiveOptions = tableOptions ++ viewDefinition.options
 
-                    new ItemsReadOnlyTable(
-                        sparkSession,
-                        partitions,
-                        None,
-                        None,
-                        effectiveOptions.asJava,
-                        userProvidedSchema)
+                    viewTable
                 } else {
                     createViewTable(ident, databaseName, viewName, schema, partitions, containerProperties)
                 }
@@ -715,10 +718,8 @@ class CosmosCatalogBase
 
 
     private def redactAuthInfo(cfg: Map[String, String]): Map[String, String] = {
-        cfg.filter((kvp) => !CosmosConfigNames.AccountEndpoint.equalsIgnoreCase(kvp._1) &&
-            !CosmosConfigNames.AccountKey.equalsIgnoreCase(kvp._1) &&
-            !kvp._1.toLowerCase.contains(CosmosConfigNames.AccountEndpoint.toLowerCase()) &&
-            !kvp._1.toLowerCase.contains(CosmosConfigNames.AccountKey.toLowerCase())
+        cfg.filter((kvp) => CosmosConfigNames.isSafeToLog(kvp._1) &&
+            !CosmosConfigNames.AccountEndpoint.equalsIgnoreCase(kvp._1)
         )
     }
 }

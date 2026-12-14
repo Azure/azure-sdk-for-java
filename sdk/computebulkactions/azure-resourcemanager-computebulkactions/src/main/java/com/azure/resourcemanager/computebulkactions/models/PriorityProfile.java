@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computebulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,12 +145,8 @@ public final class PriorityProfile implements JsonSerializable<PriorityProfile> 
      * @throws IOException If an error occurs while reading the PriorityProfile.
      */
     public static PriorityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PriorityProfile deserializedPriorityProfile = new PriorityProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computebulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PriorityProfile::new, (deserializedPriorityProfile, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedPriorityProfile.type = VirtualMachineType.fromString(reader.getString());
                 } else if ("maxPricePerVM".equals(fieldName)) {
@@ -163,9 +158,6 @@ public final class PriorityProfile implements JsonSerializable<PriorityProfile> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPriorityProfile;
-        });
+            });
     }
 }

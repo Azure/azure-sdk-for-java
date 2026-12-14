@@ -197,6 +197,14 @@ public final class EventGridSenderClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_CLOUDEVENTS_JSON_CHARSET_UTF_8
+        = "application/cloudevents+json; charset=utf-8";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_CLOUDEVENTS_BATCH_JSON_CHARSET_UTF_8
+        = "application/cloudevents-batch+json; charset=utf-8";
+
     /**
      * Publish a single Cloud Event to a namespace topic.
      * <p><strong>Request Body Schema</strong></p>
@@ -239,10 +247,8 @@ public final class EventGridSenderClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> sendWithResponseAsync(String topicName, BinaryData event,
         RequestOptions requestOptions) {
-        final String contentType = "application/cloudevents+json; charset=utf-8";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.send(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            topicName, contentType, accept, event, requestOptions, context));
+            topicName, APPLICATION_CLOUDEVENTS_JSON_CHARSET_UTF_8, APPLICATION_JSON, event, requestOptions, context));
     }
 
     /**
@@ -286,10 +292,8 @@ public final class EventGridSenderClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> sendWithResponse(String topicName, BinaryData event, RequestOptions requestOptions) {
-        final String contentType = "application/cloudevents+json; charset=utf-8";
-        final String accept = "application/json";
-        return service.sendSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName, contentType,
-            accept, event, requestOptions, Context.NONE);
+        return service.sendSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
+            APPLICATION_CLOUDEVENTS_JSON_CHARSET_UTF_8, APPLICATION_JSON, event, requestOptions, Context.NONE);
     }
 
     /**
@@ -336,10 +340,9 @@ public final class EventGridSenderClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> sendEventsWithResponseAsync(String topicName, BinaryData events,
         RequestOptions requestOptions) {
-        final String contentType = "application/cloudevents-batch+json; charset=utf-8";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.sendEvents(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), topicName, contentType, accept, events, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.sendEvents(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
+                APPLICATION_CLOUDEVENTS_BATCH_JSON_CHARSET_UTF_8, APPLICATION_JSON, events, requestOptions, context));
     }
 
     /**
@@ -386,9 +389,7 @@ public final class EventGridSenderClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> sendEventsWithResponse(String topicName, BinaryData events,
         RequestOptions requestOptions) {
-        final String contentType = "application/cloudevents-batch+json; charset=utf-8";
-        final String accept = "application/json";
-        return service.sendEventsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName, contentType,
-            accept, events, requestOptions, Context.NONE);
+        return service.sendEventsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
+            APPLICATION_CLOUDEVENTS_BATCH_JSON_CHARSET_UTF_8, APPLICATION_JSON, events, requestOptions, Context.NONE);
     }
 }

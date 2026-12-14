@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BooleanEnum;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.HealthStatus;
@@ -145,12 +144,8 @@ public final class FirewallStatusProperty implements JsonSerializable<FirewallSt
      * @throws IOException If an error occurs while reading the FirewallStatusProperty.
      */
     public static FirewallStatusProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FirewallStatusProperty deserializedFirewallStatusProperty = new FirewallStatusProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.readObject(
+            jsonReader, FirewallStatusProperty::new, (deserializedFirewallStatusProperty, fieldName, reader) -> {
                 if ("isPanoramaManaged".equals(fieldName)) {
                     deserializedFirewallStatusProperty.isPanoramaManaged = BooleanEnum.fromString(reader.getString());
                 } else if ("healthStatus".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class FirewallStatusProperty implements JsonSerializable<FirewallSt
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFirewallStatusProperty;
-        });
+            });
     }
 }

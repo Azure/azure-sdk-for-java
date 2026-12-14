@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridconnectivity.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -151,12 +150,8 @@ public final class IngressGatewayResourceInner implements JsonSerializable<Ingre
      * @throws IOException If an error occurs while reading the IngressGatewayResourceInner.
      */
     public static IngressGatewayResourceInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IngressGatewayResourceInner deserializedIngressGatewayResourceInner = new IngressGatewayResourceInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IngressGatewayResourceInner::new, (deserializedIngressGatewayResourceInner, fieldName, reader) -> {
                 if ("relay".equals(fieldName)) {
                     deserializedIngressGatewayResourceInner.innerRelay
                         = RelayNamespaceAccessProperties.fromJson(reader);
@@ -165,9 +160,6 @@ public final class IngressGatewayResourceInner implements JsonSerializable<Ingre
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIngressGatewayResourceInner;
-        });
+            });
     }
 }

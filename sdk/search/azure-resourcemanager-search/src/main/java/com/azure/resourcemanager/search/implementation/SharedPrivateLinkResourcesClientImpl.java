@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.search.implementation;
 
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.search.fluent.SharedPrivateLinkResourcesClient;
@@ -121,48 +123,41 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the details of the shared private link resource managed by the search service in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the shared private link resource managed by the search service in the given resource group
-     * along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SharedPrivateLinkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -182,45 +177,26 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedPrivateLinkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, searchServiceName, sharedPrivateLinkResourceName, accept, context);
+            resourceGroupName, searchServiceName, sharedPrivateLinkResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the details of the shared private link resource managed by the search service in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the shared private link resource managed by the search service in the given resource group
-     * on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SharedPrivateLinkResourceInner> getAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName) {
@@ -228,20 +204,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the details of the shared private link resource managed by the search service in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the shared private link resource managed by the search service in the given resource group
-     * along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedPrivateLinkResourceInner> getWithResponse(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName, Context context) {
@@ -249,19 +212,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .block();
     }
 
-    /**
-     * Gets the details of the shared private link resource managed by the search service in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the shared private link resource managed by the search service in the given resource
-     * group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner get(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName) {
@@ -269,58 +220,35 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .getValue();
     }
 
-    /**
-     * Initiates the creation or update of a shared private link resource managed by the search service in the given
-     * resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param sharedPrivateLinkResource The definition of the shared private link resource to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a shared private link resource managed by the Azure AI Search service along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName,
         SharedPrivateLinkResourceInner sharedPrivateLinkResource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        if (sharedPrivateLinkResource == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedPrivateLinkResource is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResource, "sharedPrivateLinkResource")) != null) {
+            return Mono.error(validationError);
         } else {
             sharedPrivateLinkResource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-                contentType, accept, sharedPrivateLinkResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, sharedPrivateLinkResource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -343,55 +271,32 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName,
         SharedPrivateLinkResourceInner sharedPrivateLinkResource, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        if (sharedPrivateLinkResource == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedPrivateLinkResource is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResource, "sharedPrivateLinkResource")) != null) {
+            return Mono.error(validationError);
         } else {
             sharedPrivateLinkResource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-            contentType, accept, sharedPrivateLinkResource, context);
+            APPLICATION_JSON, APPLICATION_JSON, sharedPrivateLinkResource, context);
     }
 
-    /**
-     * Initiates the creation or update of a shared private link resource managed by the search service in the given
-     * resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param sharedPrivateLinkResource The definition of the shared private link resource to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a shared private link resource managed by the Azure AI
-     * Search service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<SharedPrivateLinkResourceInner>, SharedPrivateLinkResourceInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String searchServiceName,
@@ -432,21 +337,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             context);
     }
 
-    /**
-     * Initiates the creation or update of a shared private link resource managed by the search service in the given
-     * resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param sharedPrivateLinkResource The definition of the shared private link resource to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a shared private link resource managed by the Azure AI
-     * Search service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharedPrivateLinkResourceInner>, SharedPrivateLinkResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String searchServiceName, String sharedPrivateLinkResourceName,
@@ -457,22 +348,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .getSyncPoller();
     }
 
-    /**
-     * Initiates the creation or update of a shared private link resource managed by the search service in the given
-     * resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param sharedPrivateLinkResource The definition of the shared private link resource to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a shared private link resource managed by the Azure AI
-     * Search service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharedPrivateLinkResourceInner>, SharedPrivateLinkResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String searchServiceName, String sharedPrivateLinkResourceName,
@@ -483,21 +359,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .getSyncPoller();
     }
 
-    /**
-     * Initiates the creation or update of a shared private link resource managed by the search service in the given
-     * resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param sharedPrivateLinkResource The definition of the shared private link resource to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a shared private link resource managed by the Azure AI Search service on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SharedPrivateLinkResourceInner> createOrUpdateAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner sharedPrivateLinkResource) {
@@ -529,20 +391,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             sharedPrivateLinkResource, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Initiates the creation or update of a shared private link resource managed by the search service in the given
-     * resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param sharedPrivateLinkResource The definition of the shared private link resource to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a shared private link resource managed by the Azure AI Search service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner createOrUpdate(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner sharedPrivateLinkResource) {
@@ -550,21 +399,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             sharedPrivateLinkResource).block();
     }
 
-    /**
-     * Initiates the creation or update of a shared private link resource managed by the search service in the given
-     * resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param sharedPrivateLinkResource The definition of the shared private link resource to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a shared private link resource managed by the Azure AI Search service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner createOrUpdate(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner sharedPrivateLinkResource,
@@ -573,50 +408,27 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             sharedPrivateLinkResource, context).block();
     }
 
-    /**
-     * Initiates the deletion of the shared private link resource from the search service.
-     * Returns 202 (Accepted) for asynchronous deletion, 204 (No Content) if the service exists but the shared private
-     * link is not found, or 404 (Not Found) if the service is not found.
-     * NOTE: The behavior of returning 404 is inconsistent with ARM guidelines. Clients should expect a 204 response in
-     * future versions and avoid new dependencies on the 404 response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -639,47 +451,26 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, searchServiceName, sharedPrivateLinkResourceName, context);
     }
 
-    /**
-     * Initiates the deletion of the shared private link resource from the search service.
-     * Returns 202 (Accepted) for asynchronous deletion, 204 (No Content) if the service exists but the shared private
-     * link is not found, or 404 (Not Found) if the service is not found.
-     * NOTE: The behavior of returning 404 is inconsistent with ARM guidelines. Clients should expect a 204 response in
-     * future versions and avoid new dependencies on the 404 response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName) {
@@ -716,22 +507,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             context);
     }
 
-    /**
-     * Initiates the deletion of the shared private link resource from the search service.
-     * Returns 202 (Accepted) for asynchronous deletion, 204 (No Content) if the service exists but the shared private
-     * link is not found, or 404 (Not Found) if the service is not found.
-     * NOTE: The behavior of returning 404 is inconsistent with ARM guidelines. Clients should expect a 204 response in
-     * future versions and avoid new dependencies on the 404 response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName) {
@@ -739,23 +515,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .getSyncPoller();
     }
 
-    /**
-     * Initiates the deletion of the shared private link resource from the search service.
-     * Returns 202 (Accepted) for asynchronous deletion, 204 (No Content) if the service exists but the shared private
-     * link is not found, or 404 (Not Found) if the service is not found.
-     * NOTE: The behavior of returning 404 is inconsistent with ARM guidelines. Clients should expect a 204 response in
-     * future versions and avoid new dependencies on the 404 response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName, Context context) {
@@ -763,22 +523,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .getSyncPoller();
     }
 
-    /**
-     * Initiates the deletion of the shared private link resource from the search service.
-     * Returns 202 (Accepted) for asynchronous deletion, 204 (No Content) if the service exists but the shared private
-     * link is not found, or 404 (Not Found) if the service is not found.
-     * NOTE: The behavior of returning 404 is inconsistent with ARM guidelines. Clients should expect a 204 response in
-     * future versions and avoid new dependencies on the 404 response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName) {
@@ -810,42 +555,13 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Initiates the deletion of the shared private link resource from the search service.
-     * Returns 202 (Accepted) for asynchronous deletion, 204 (No Content) if the service exists but the shared private
-     * link is not found, or 404 (Not Found) if the service is not found.
-     * NOTE: The behavior of returning 404 is inconsistent with ARM guidelines. Clients should expect a 204 response in
-     * future versions and avoid new dependencies on the 404 response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String searchServiceName, String sharedPrivateLinkResourceName) {
         deleteAsync(resourceGroupName, searchServiceName, sharedPrivateLinkResourceName).block();
     }
 
-    /**
-     * Initiates the deletion of the shared private link resource from the search service.
-     * Returns 202 (Accepted) for asynchronous deletion, 204 (No Content) if the service exists but the shared private
-     * link is not found, or 404 (Not Found) if the service is not found.
-     * NOTE: The behavior of returning 404 is inconsistent with ARM guidelines. Clients should expect a 204 response in
-     * future versions and avoid new dependencies on the 404 response.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param sharedPrivateLinkResourceName The name of the shared private link resource managed by the Azure AI Search
-     * service within the specified resource group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String searchServiceName, String sharedPrivateLinkResourceName,
         Context context) {
@@ -866,29 +582,22 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceSinglePageAsync(String resourceGroupName,
         String searchServiceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByService(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByService(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, searchServiceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -906,42 +615,24 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceSinglePageAsync(String resourceGroupName,
         String searchServiceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByService(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, searchServiceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, searchServiceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets a list of all shared private link resources managed by the given service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all shared private link resources managed by the given service as paginated response with
-     * {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<SharedPrivateLinkResourceInner> listByServiceAsync(String resourceGroupName,
         String searchServiceName) {
@@ -968,35 +659,14 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             nextLink -> listByServiceNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets a list of all shared private link resources managed by the given service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all shared private link resources managed by the given service as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedPrivateLinkResourceInner> listByService(String resourceGroupName,
         String searchServiceName) {
         return new PagedIterable<>(listByServiceAsync(resourceGroupName, searchServiceName));
     }
 
-    /**
-     * Gets a list of all shared private link resources managed by the given service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param searchServiceName The name of the Azure AI Search service associated with the specified resource group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all shared private link resources managed by the given service as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedPrivateLinkResourceInner> listByService(String resourceGroupName,
         String searchServiceName, Context context) {
@@ -1015,19 +685,17 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServiceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServiceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1044,17 +712,15 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByServiceNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByServiceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

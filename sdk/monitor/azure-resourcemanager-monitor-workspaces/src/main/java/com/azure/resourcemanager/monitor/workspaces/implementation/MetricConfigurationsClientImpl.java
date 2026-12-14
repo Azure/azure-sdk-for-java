@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.workspaces.implementation;
 
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.workspaces.fluent.MetricConfigurationsClient;
 import com.azure.resourcemanager.monitor.workspaces.fluent.models.MetricConfigurationResourceInner;
 import com.azure.resourcemanager.monitor.workspaces.implementation.models.MetricConfigurationResourceListResult;
@@ -223,6 +224,8 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a metric configuration.
      * 
@@ -244,12 +247,9 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     private Mono<Response<MetricConfigurationResourceInner>> getWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace,
         String encodedMetricName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
-                encodedMetricNamespace, encodedMetricName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
+            encodedMetricNamespace, encodedMetricName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -276,51 +276,17 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
             encodedMetricNamespace, encodedMetricName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a metric configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param encodedMetricName Tilde encoding is used for the metric name in the URL path. It is similar to percent
-     * encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. The original metric name is provided
-     * in `properties.metricName`.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a metric configuration along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetricConfigurationResourceInner> getWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace,
         String encodedMetricName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace,
-            encodedMetricName, accept, context);
+            encodedMetricName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a metric configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param encodedMetricName Tilde encoding is used for the metric name in the URL path. It is similar to percent
-     * encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. The original metric name is provided
-     * in `properties.metricName`.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a metric configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetricConfigurationResourceInner get(String resourceGroupName, String azureMonitorWorkspaceName,
         String metricsContainerName, String encodedMetricNamespace, String encodedMetricName) {
@@ -351,13 +317,11 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     private Mono<Response<MetricConfigurationResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace,
         String encodedMetricName, MetricConfigurationResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
-                encodedMetricNamespace, encodedMetricName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                encodedMetricNamespace, encodedMetricName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -387,54 +351,17 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
             encodedMetricNamespace, encodedMetricName, resource).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a metric configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param encodedMetricName Tilde encoding is used for the metric name in the URL path. It is similar to percent
-     * encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. The original metric name is provided
-     * in `properties.metricName`.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a metric configuration in an Azure Monitor Workspace metric namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetricConfigurationResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace,
         String encodedMetricName, MetricConfigurationResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
-            encodedMetricNamespace, encodedMetricName, contentType, accept, resource, context);
+            encodedMetricNamespace, encodedMetricName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Creates or updates a metric configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param encodedMetricName Tilde encoding is used for the metric name in the URL path. It is similar to percent
-     * encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. The original metric name is provided
-     * in `properties.metricName`.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a metric configuration in an Azure Monitor Workspace metric namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetricConfigurationResourceInner createOrUpdate(String resourceGroupName, String azureMonitorWorkspaceName,
         String metricsContainerName, String encodedMetricNamespace, String encodedMetricName,
@@ -463,11 +390,9 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String azureMonitorWorkspaceName,
         String metricsContainerName, String encodedMetricNamespace, String encodedMetricName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
-                encodedMetricNamespace, encodedMetricName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
+            encodedMetricNamespace, encodedMetricName, context), () -> this.client.getContext());
     }
 
     /**
@@ -494,24 +419,7 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
             encodedMetricNamespace, encodedMetricName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a metric configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param encodedMetricName Tilde encoding is used for the metric name in the URL path. It is similar to percent
-     * encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. The original metric name is provided
-     * in `properties.metricName`.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String azureMonitorWorkspaceName,
         String metricsContainerName, String encodedMetricNamespace, String encodedMetricName, Context context) {
@@ -520,22 +428,7 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
             encodedMetricNamespace, encodedMetricName, context);
     }
 
-    /**
-     * Deletes a metric configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param encodedMetricName Tilde encoding is used for the metric name in the URL path. It is similar to percent
-     * encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. The original metric name is provided
-     * in `properties.metricName`.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String azureMonitorWorkspaceName, String metricsContainerName,
         String encodedMetricNamespace, String encodedMetricName) {
@@ -564,14 +457,13 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     private Mono<PagedResponse<MetricConfigurationResourceInner>> listByMetricNamespaceSinglePageAsync(
         String resourceGroupName, String azureMonitorWorkspaceName, String metricsContainerName,
         String encodedMetricNamespace, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByMetricNamespace(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace, filter, accept, context))
-            .<PagedResponse<MetricConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByMetricNamespace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
+                    encodedMetricNamespace, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -624,33 +516,6 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
             () -> listByMetricNamespaceSinglePageAsync(resourceGroupName, azureMonitorWorkspaceName,
                 metricsContainerName, encodedMetricNamespace, filter),
             nextLink -> listByMetricNamespaceNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists metrics in a metric namespace. Resource properties may be omitted
-     * in collection responses.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param filter An OData filter for source metric resource IDs.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MetricConfigurationResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MetricConfigurationResourceInner> listByMetricNamespaceSinglePage(String resourceGroupName,
-        String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace, String filter) {
-        final String accept = "application/json";
-        Response<MetricConfigurationResourceListResult> res = service.listByMetricNamespaceSync(
-            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace, filter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -674,57 +539,22 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     private PagedResponse<MetricConfigurationResourceInner> listByMetricNamespaceSinglePage(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace, String filter,
         Context context) {
-        final String accept = "application/json";
         Response<MetricConfigurationResourceListResult> res = service.listByMetricNamespaceSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists metrics in a metric namespace. Resource properties may be omitted
-     * in collection responses.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MetricConfigurationResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricConfigurationResourceInner> listByMetricNamespace(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace) {
         final String filter = null;
-        return new PagedIterable<>(() -> listByMetricNamespaceSinglePage(resourceGroupName, azureMonitorWorkspaceName,
-            metricsContainerName, encodedMetricNamespace, filter),
-            nextLink -> listByMetricNamespaceNextSinglePage(nextLink));
+        return listByMetricNamespace(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
+            encodedMetricNamespace, filter, Context.NONE);
     }
 
-    /**
-     * Lists metrics in a metric namespace. Resource properties may be omitted
-     * in collection responses.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param encodedMetricNamespace Tilde encoding is used for the metric namespace in the URL path. It is similar to
-     * percent encoding but uses `~` instead of `%`. For example, `/` is encoded as `~2F`. Metric configurations provide
-     * the original namespace in `properties.namespace`.
-     * @param filter An OData filter for source metric resource IDs.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MetricConfigurationResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricConfigurationResourceInner> listByMetricNamespace(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String encodedMetricNamespace, String filter,
@@ -752,14 +582,13 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricConfigurationResourceInner>> listByMetricsContainerSinglePageAsync(
         String resourceGroupName, String azureMonitorWorkspaceName, String metricsContainerName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByMetricsContainer(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                azureMonitorWorkspaceName, metricsContainerName, filter, accept, context))
-            .<PagedResponse<MetricConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByMetricsContainer(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
+                    filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -800,30 +629,6 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
         final String filter = null;
         return new PagedFlux<>(() -> listByMetricsContainerSinglePageAsync(resourceGroupName, azureMonitorWorkspaceName,
             metricsContainerName, filter), nextLink -> listByMetricsContainerNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists metrics across all namespaces in a metrics container. Resource
-     * properties may be omitted in collection responses.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param filter An OData filter for source metric resource IDs.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of MetricConfigurationResource items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MetricConfigurationResourceInner> listByMetricsContainerSinglePage(String resourceGroupName,
-        String azureMonitorWorkspaceName, String metricsContainerName, String filter) {
-        final String accept = "application/json";
-        Response<PagedMetricConfigurationResource> res = service.listByMetricsContainerSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName,
-            metricsContainerName, filter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -843,48 +648,22 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricConfigurationResourceInner> listByMetricsContainerSinglePage(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String filter, Context context) {
-        final String accept = "application/json";
         Response<PagedMetricConfigurationResource> res = service.listByMetricsContainerSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName,
-            metricsContainerName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            metricsContainerName, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists metrics across all namespaces in a metrics container. Resource
-     * properties may be omitted in collection responses.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of MetricConfigurationResource items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricConfigurationResourceInner> listByMetricsContainer(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName) {
         final String filter = null;
-        return new PagedIterable<>(() -> listByMetricsContainerSinglePage(resourceGroupName, azureMonitorWorkspaceName,
-            metricsContainerName, filter), nextLink -> listByMetricsContainerNextSinglePage(nextLink));
+        return listByMetricsContainer(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName, filter,
+            Context.NONE);
     }
 
-    /**
-     * Lists metrics across all namespaces in a metrics container. Resource
-     * properties may be omitted in collection responses.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @param metricsContainerName The name of the MetricsContainer.
-     * @param filter An OData filter for source metric resource IDs.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of MetricConfigurationResource items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricConfigurationResourceInner> listByMetricsContainer(String resourceGroupName,
         String azureMonitorWorkspaceName, String metricsContainerName, String filter, Context context) {
@@ -906,13 +685,10 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricConfigurationResourceInner>>
         listByMetricNamespaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByMetricNamespaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MetricConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByMetricNamespaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -926,11 +702,7 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricConfigurationResourceInner> listByMetricNamespaceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MetricConfigurationResourceListResult> res
-            = service.listByMetricNamespaceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByMetricNamespaceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -946,11 +718,9 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricConfigurationResourceInner> listByMetricNamespaceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<MetricConfigurationResourceListResult> res
-            = service.listByMetricNamespaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByMetricNamespaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -966,13 +736,11 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricConfigurationResourceInner>>
         listByMetricsContainerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByMetricsContainerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MetricConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByMetricsContainerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -986,11 +754,7 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricConfigurationResourceInner> listByMetricsContainerNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PagedMetricConfigurationResource> res
-            = service.listByMetricsContainerNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByMetricsContainerNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1006,10 +770,8 @@ public final class MetricConfigurationsClientImpl implements MetricConfiguration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetricConfigurationResourceInner> listByMetricsContainerNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<PagedMetricConfigurationResource> res
-            = service.listByMetricsContainerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByMetricsContainerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

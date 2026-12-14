@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,20 +67,13 @@ public final class DestinationMetadata implements JsonSerializable<DestinationMe
      * @throws IOException If an error occurs while reading the DestinationMetadata.
      */
     public static DestinationMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DestinationMetadata deserializedDestinationMetadata = new DestinationMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DestinationMetadata::new, (deserializedDestinationMetadata, fieldName, reader) -> {
                 if ("eventHubName".equals(fieldName)) {
                     deserializedDestinationMetadata.eventHubName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDestinationMetadata;
-        });
+            });
     }
 }

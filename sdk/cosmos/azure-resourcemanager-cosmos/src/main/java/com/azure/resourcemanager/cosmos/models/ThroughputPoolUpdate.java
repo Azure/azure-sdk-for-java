@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.ThroughputPoolProperties;
 import java.io.IOException;
@@ -113,20 +112,13 @@ public final class ThroughputPoolUpdate implements JsonSerializable<ThroughputPo
      * @throws IOException If an error occurs while reading the ThroughputPoolUpdate.
      */
     public static ThroughputPoolUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ThroughputPoolUpdate deserializedThroughputPoolUpdate = new ThroughputPoolUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ThroughputPoolUpdate::new, (deserializedThroughputPoolUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedThroughputPoolUpdate.innerProperties = ThroughputPoolProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedThroughputPoolUpdate;
-        });
+            });
     }
 }

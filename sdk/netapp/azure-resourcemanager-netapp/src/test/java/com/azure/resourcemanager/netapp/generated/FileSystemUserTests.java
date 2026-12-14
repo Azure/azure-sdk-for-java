@@ -14,21 +14,21 @@ public final class FileSystemUserTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FileSystemUser model = BinaryData.fromString(
-            "{\"nfsUser\":{\"userId\":7973708904011670408,\"groupId\":3934291710122169990},\"cifsUser\":{\"username\":\"b\"}}")
+            "{\"nfsUser\":{\"userId\":8694268558248664798,\"groupId\":5930186203336174884},\"cifsUser\":{\"username\":\"ovibrxkp\"}}")
             .toObject(FileSystemUser.class);
-        Assertions.assertEquals(7973708904011670408L, model.nfsUser().userId());
-        Assertions.assertEquals(3934291710122169990L, model.nfsUser().groupId());
-        Assertions.assertEquals("b", model.cifsUser().username());
+        Assertions.assertEquals(8694268558248664798L, model.nfsUser().userId());
+        Assertions.assertEquals(5930186203336174884L, model.nfsUser().groupId());
+        Assertions.assertEquals("ovibrxkp", model.cifsUser().username());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FileSystemUser model = new FileSystemUser()
-            .withNfsUser(new NfsUser().withUserId(7973708904011670408L).withGroupId(3934291710122169990L))
-            .withCifsUser(new CifsUser().withUsername("b"));
+            .withNfsUser(new NfsUser().withUserId(8694268558248664798L).withGroupId(5930186203336174884L))
+            .withCifsUser(new CifsUser().withUsername("ovibrxkp"));
         model = BinaryData.fromObject(model).toObject(FileSystemUser.class);
-        Assertions.assertEquals(7973708904011670408L, model.nfsUser().userId());
-        Assertions.assertEquals(3934291710122169990L, model.nfsUser().groupId());
-        Assertions.assertEquals("b", model.cifsUser().username());
+        Assertions.assertEquals(8694268558248664798L, model.nfsUser().userId());
+        Assertions.assertEquals(5930186203336174884L, model.nfsUser().groupId());
+        Assertions.assertEquals("ovibrxkp", model.cifsUser().username());
     }
 }

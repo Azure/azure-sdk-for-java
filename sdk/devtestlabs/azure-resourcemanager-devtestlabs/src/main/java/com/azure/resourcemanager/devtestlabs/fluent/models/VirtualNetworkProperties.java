@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.models.ExternalSubnet;
 import com.azure.resourcemanager.devtestlabs.models.Subnet;
@@ -208,12 +207,8 @@ public final class VirtualNetworkProperties implements JsonSerializable<VirtualN
      * @throws IOException If an error occurs while reading the VirtualNetworkProperties.
      */
     public static VirtualNetworkProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkProperties deserializedVirtualNetworkProperties = new VirtualNetworkProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkProperties::new, (deserializedVirtualNetworkProperties, fieldName, reader) -> {
                 if ("allowedSubnets".equals(fieldName)) {
                     List<Subnet> allowedSubnets = reader.readArray(reader1 -> Subnet.fromJson(reader1));
                     deserializedVirtualNetworkProperties.allowedSubnets = allowedSubnets;
@@ -239,9 +234,6 @@ public final class VirtualNetworkProperties implements JsonSerializable<VirtualN
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkProperties;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -245,13 +244,8 @@ public final class ActivityRun implements JsonSerializable<ActivityRun> {
      * @throws IOException If an error occurs while reading the ActivityRun.
      */
     public static ActivityRun fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActivityRun deserializedActivityRun = new ActivityRun();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActivityRun::new, (deserializedActivityRun, fieldName, reader) -> {
                 if ("pipelineName".equals(fieldName)) {
                     deserializedActivityRun.pipelineName = reader.getString();
                 } else if ("pipelineRunId".equals(fieldName)) {
@@ -281,16 +275,12 @@ public final class ActivityRun implements JsonSerializable<ActivityRun> {
                 } else if ("error".equals(fieldName)) {
                     deserializedActivityRun.error = reader.readUntyped();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedActivityRun.additionalProperties == null) {
+                        deserializedActivityRun.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedActivityRun.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedActivityRun.additionalProperties = additionalProperties;
-
-            return deserializedActivityRun;
-        });
+            });
     }
 }

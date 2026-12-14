@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.models.KubernetesClusterFeatureAvailabilityLifecycle;
 import com.azure.resourcemanager.networkcloud.models.KubernetesClusterFeatureDetailedStatus;
@@ -158,13 +157,9 @@ public final class KubernetesClusterFeatureProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the KubernetesClusterFeatureProperties.
      */
     public static KubernetesClusterFeatureProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KubernetesClusterFeatureProperties deserializedKubernetesClusterFeatureProperties
-                = new KubernetesClusterFeatureProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KubernetesClusterFeatureProperties::new,
+            (deserializedKubernetesClusterFeatureProperties, fieldName, reader) -> {
                 if ("options".equals(fieldName)) {
                     List<StringKeyValuePair> options
                         = reader.readArray(reader1 -> StringKeyValuePair.fromJson(reader1));
@@ -188,9 +183,6 @@ public final class KubernetesClusterFeatureProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKubernetesClusterFeatureProperties;
-        });
+            });
     }
 }

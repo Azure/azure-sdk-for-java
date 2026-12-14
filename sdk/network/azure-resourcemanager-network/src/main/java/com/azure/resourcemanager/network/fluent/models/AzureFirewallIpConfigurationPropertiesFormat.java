@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import java.io.IOException;
@@ -137,13 +136,9 @@ public final class AzureFirewallIpConfigurationPropertiesFormat
      * @throws IOException If an error occurs while reading the AzureFirewallIpConfigurationPropertiesFormat.
      */
     public static AzureFirewallIpConfigurationPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureFirewallIpConfigurationPropertiesFormat deserializedAzureFirewallIpConfigurationPropertiesFormat
-                = new AzureFirewallIpConfigurationPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureFirewallIpConfigurationPropertiesFormat::new,
+            (deserializedAzureFirewallIpConfigurationPropertiesFormat, fieldName, reader) -> {
                 if ("privateIPAddress".equals(fieldName)) {
                     deserializedAzureFirewallIpConfigurationPropertiesFormat.privateIpAddress = reader.getString();
                 } else if ("subnet".equals(fieldName)) {
@@ -157,9 +152,6 @@ public final class AzureFirewallIpConfigurationPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureFirewallIpConfigurationPropertiesFormat;
-        });
+            });
     }
 }

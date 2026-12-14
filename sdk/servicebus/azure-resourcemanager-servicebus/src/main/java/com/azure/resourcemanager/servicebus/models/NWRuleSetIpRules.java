@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class NWRuleSetIpRules implements JsonSerializable<NWRuleSetIpRules
      * @throws IOException If an error occurs while reading the NWRuleSetIpRules.
      */
     public static NWRuleSetIpRules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NWRuleSetIpRules deserializedNWRuleSetIpRules = new NWRuleSetIpRules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NWRuleSetIpRules::new, (deserializedNWRuleSetIpRules, fieldName, reader) -> {
                 if ("ipMask".equals(fieldName)) {
                     deserializedNWRuleSetIpRules.ipMask = reader.getString();
                 } else if ("action".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class NWRuleSetIpRules implements JsonSerializable<NWRuleSetIpRules
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNWRuleSetIpRules;
-        });
+            });
     }
 }

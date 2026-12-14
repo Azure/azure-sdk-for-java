@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,13 +102,9 @@ public final class ExecuteDataFlowActivityTypePropertiesCompute
      * @throws IOException If an error occurs while reading the ExecuteDataFlowActivityTypePropertiesCompute.
      */
     public static ExecuteDataFlowActivityTypePropertiesCompute fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExecuteDataFlowActivityTypePropertiesCompute deserializedExecuteDataFlowActivityTypePropertiesCompute
-                = new ExecuteDataFlowActivityTypePropertiesCompute();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExecuteDataFlowActivityTypePropertiesCompute::new,
+            (deserializedExecuteDataFlowActivityTypePropertiesCompute, fieldName, reader) -> {
                 if ("computeType".equals(fieldName)) {
                     deserializedExecuteDataFlowActivityTypePropertiesCompute.computeType = reader.readUntyped();
                 } else if ("coreCount".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class ExecuteDataFlowActivityTypePropertiesCompute
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExecuteDataFlowActivityTypePropertiesCompute;
-        });
+            });
     }
 }

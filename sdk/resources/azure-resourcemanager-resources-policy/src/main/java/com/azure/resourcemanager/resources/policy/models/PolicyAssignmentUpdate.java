@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.policy.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.policy.fluent.models.PolicyAssignmentUpdateProperties;
 import java.io.IOException;
@@ -179,12 +178,8 @@ public final class PolicyAssignmentUpdate implements JsonSerializable<PolicyAssi
      * @throws IOException If an error occurs while reading the PolicyAssignmentUpdate.
      */
     public static PolicyAssignmentUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyAssignmentUpdate deserializedPolicyAssignmentUpdate = new PolicyAssignmentUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyAssignmentUpdate::new, (deserializedPolicyAssignmentUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedPolicyAssignmentUpdate.innerProperties
                         = PolicyAssignmentUpdateProperties.fromJson(reader);
@@ -195,9 +190,6 @@ public final class PolicyAssignmentUpdate implements JsonSerializable<PolicyAssi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyAssignmentUpdate;
-        });
+            });
     }
 }

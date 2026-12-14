@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -272,12 +271,9 @@ public final class VoiceAgentSubagentResponsePolicy implements JsonSerializable<
      */
     @Generated
     public static VoiceAgentSubagentResponsePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VoiceAgentSubagentResponsePolicy deserializedVoiceAgentSubagentResponsePolicy
-                = new VoiceAgentSubagentResponsePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader,
+            VoiceAgentSubagentResponsePolicy::new,
+            (deserializedVoiceAgentSubagentResponsePolicy, fieldName, reader) -> {
                 if ("immediate_ack".equals(fieldName)) {
                     deserializedVoiceAgentSubagentResponsePolicy.immediateAck
                         = reader.getNullable(JsonReader::getBoolean);
@@ -299,8 +295,6 @@ public final class VoiceAgentSubagentResponsePolicy implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedVoiceAgentSubagentResponsePolicy;
-        });
+            });
     }
 }

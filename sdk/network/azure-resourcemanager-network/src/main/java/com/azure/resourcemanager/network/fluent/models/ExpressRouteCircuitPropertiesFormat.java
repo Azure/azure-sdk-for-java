@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRouteCircuitServiceProviderProperties;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -575,13 +574,9 @@ public final class ExpressRouteCircuitPropertiesFormat
      * @throws IOException If an error occurs while reading the ExpressRouteCircuitPropertiesFormat.
      */
     public static ExpressRouteCircuitPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteCircuitPropertiesFormat deserializedExpressRouteCircuitPropertiesFormat
-                = new ExpressRouteCircuitPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteCircuitPropertiesFormat::new,
+            (deserializedExpressRouteCircuitPropertiesFormat, fieldName, reader) -> {
                 if ("allowClassicOperations".equals(fieldName)) {
                     deserializedExpressRouteCircuitPropertiesFormat.allowClassicOperations
                         = reader.getNullable(JsonReader::getBoolean);
@@ -639,9 +634,6 @@ public final class ExpressRouteCircuitPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteCircuitPropertiesFormat;
-        });
+            });
     }
 }

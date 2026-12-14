@@ -8,6 +8,7 @@ import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.WorkloadSpaceInner;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentity;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpace;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceUpdate;
@@ -48,6 +49,10 @@ public final class WorkloadSpaceImpl implements WorkloadSpace, WorkloadSpace.Def
         return this.innerModel().properties();
     }
 
+    public SystemAssignedServiceIdentity identity() {
+        return this.innerModel().identity();
+    }
+
     public SystemData systemData() {
         return this.innerModel().systemData();
     }
@@ -84,10 +89,7 @@ public final class WorkloadSpaceImpl implements WorkloadSpace, WorkloadSpace.Def
     }
 
     public WorkloadSpace create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getWorkloadSpaces()
-            .createOrUpdate(resourceGroupName, spaceName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public WorkloadSpace create(Context context) {
@@ -110,10 +112,7 @@ public final class WorkloadSpaceImpl implements WorkloadSpace, WorkloadSpace.Def
     }
 
     public WorkloadSpace apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getWorkloadSpaces()
-            .update(resourceGroupName, spaceName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public WorkloadSpace apply(Context context) {
@@ -136,11 +135,7 @@ public final class WorkloadSpaceImpl implements WorkloadSpace, WorkloadSpace.Def
     }
 
     public WorkloadSpace refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getWorkloadSpaces()
-            .getByResourceGroupWithResponse(resourceGroupName, spaceName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public WorkloadSpace refresh(Context context) {
@@ -174,6 +169,16 @@ public final class WorkloadSpaceImpl implements WorkloadSpace, WorkloadSpace.Def
     public WorkloadSpaceImpl withProperties(WorkloadSpaceProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
+    }
+
+    public WorkloadSpaceImpl withIdentity(SystemAssignedServiceIdentity identity) {
+        if (isInCreateMode()) {
+            this.innerModel().withIdentity(identity);
+            return this;
+        } else {
+            this.updateProperties.withIdentity(identity);
+            return this;
+        }
     }
 
     private boolean isInCreateMode() {

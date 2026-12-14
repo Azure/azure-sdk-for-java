@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -67,22 +66,15 @@ public final class AutonomousDatabaseBackupUpdateProperties
      * @throws IOException If an error occurs while reading the AutonomousDatabaseBackupUpdateProperties.
      */
     public static AutonomousDatabaseBackupUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutonomousDatabaseBackupUpdateProperties deserializedAutonomousDatabaseBackupUpdateProperties
-                = new AutonomousDatabaseBackupUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutonomousDatabaseBackupUpdateProperties::new,
+            (deserializedAutonomousDatabaseBackupUpdateProperties, fieldName, reader) -> {
                 if ("retentionPeriodInDays".equals(fieldName)) {
                     deserializedAutonomousDatabaseBackupUpdateProperties.retentionPeriodInDays
                         = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutonomousDatabaseBackupUpdateProperties;
-        });
+            });
     }
 }

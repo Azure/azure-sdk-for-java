@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -102,12 +101,8 @@ public final class SubscriptionStateRule implements JsonSerializable<Subscriptio
      * @throws IOException If an error occurs while reading the SubscriptionStateRule.
      */
     public static SubscriptionStateRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubscriptionStateRule deserializedSubscriptionStateRule = new SubscriptionStateRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubscriptionStateRule::new, (deserializedSubscriptionStateRule, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedSubscriptionStateRule.state = SubscriptionState.fromString(reader.getString());
                 } else if ("allowedActions".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class SubscriptionStateRule implements JsonSerializable<Subscriptio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubscriptionStateRule;
-        });
+            });
     }
 }

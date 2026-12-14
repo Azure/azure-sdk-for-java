@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.VirtualNetworkUsageName;
 import java.io.IOException;
@@ -122,12 +121,8 @@ public final class VirtualNetworkUsageInner implements JsonSerializable<VirtualN
      * @throws IOException If an error occurs while reading the VirtualNetworkUsageInner.
      */
     public static VirtualNetworkUsageInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkUsageInner deserializedVirtualNetworkUsageInner = new VirtualNetworkUsageInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkUsageInner::new, (deserializedVirtualNetworkUsageInner, fieldName, reader) -> {
                 if ("currentValue".equals(fieldName)) {
                     deserializedVirtualNetworkUsageInner.currentValue = reader.getNullable(JsonReader::getDouble);
                 } else if ("id".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class VirtualNetworkUsageInner implements JsonSerializable<VirtualN
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkUsageInner;
-        });
+            });
     }
 }

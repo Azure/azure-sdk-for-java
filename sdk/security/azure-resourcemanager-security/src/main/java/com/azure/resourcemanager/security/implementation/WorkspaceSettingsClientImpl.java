@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.WorkspaceSettingsClient;
 import com.azure.resourcemanager.security.fluent.models.WorkspaceSettingInner;
 import com.azure.resourcemanager.security.implementation.models.WorkspaceSettingList;
@@ -117,6 +119,22 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW = "2017-08-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Settings about where we should store your security data and logs. If the result is empty, it means that no
      * custom-workspace configuration was set.
@@ -130,24 +148,17 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceSettingInner>> getWithResponseAsync(String workspaceSettingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        final String apiVersion = "2017-08-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                workspaceSettingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), workspaceSettingName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -164,23 +175,16 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceSettingInner>> getWithResponseAsync(String workspaceSettingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        final String apiVersion = "2017-08-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), workspaceSettingName,
-            accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), workspaceSettingName, APPLICATION_JSON, context);
     }
 
     /**
@@ -199,32 +203,13 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
         return getWithResponseAsync(workspaceSettingName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Settings about where we should store your security data and logs. If the result is empty, it means that no
-     * custom-workspace configuration was set.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configures where to store the OMS agent data for workspaces under a scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceSettingInner> getWithResponse(String workspaceSettingName, Context context) {
         return getWithResponseAsync(workspaceSettingName, context).block();
     }
 
-    /**
-     * Settings about where we should store your security data and logs. If the result is empty, it means that no
-     * custom-workspace configuration was set.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configures where to store the OMS agent data for workspaces under a scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceSettingInner get(String workspaceSettingName) {
         return getWithResponse(workspaceSettingName, Context.NONE).getValue();
@@ -244,31 +229,21 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceSettingInner>> createWithResponseAsync(String workspaceSettingName,
         WorkspaceSettingInner workspaceSetting) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        if (workspaceSetting == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSetting, "workspaceSetting")) != null) {
+            return Mono.error(validationError);
         } else {
             workspaceSetting.validate();
         }
-        final String apiVersion = "2017-08-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), workspaceSettingName, contentType, accept, workspaceSetting, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(),
+            TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), workspaceSettingName,
+            APPLICATION_JSON, APPLICATION_JSON, workspaceSetting, context), () -> this.client.getContext());
     }
 
     /**
@@ -286,30 +261,22 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceSettingInner>> createWithResponseAsync(String workspaceSettingName,
         WorkspaceSettingInner workspaceSetting, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        if (workspaceSetting == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSetting, "workspaceSetting")) != null) {
+            return Mono.error(validationError);
         } else {
             workspaceSetting.validate();
         }
-        final String apiVersion = "2017-08-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            workspaceSettingName, contentType, accept, workspaceSetting, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), workspaceSettingName, APPLICATION_JSON, APPLICATION_JSON, workspaceSetting,
+            context);
     }
 
     /**
@@ -330,33 +297,14 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * creating settings about where we should store your security data and logs.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @param workspaceSetting Security data setting object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configures where to store the OMS agent data for workspaces under a scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceSettingInner> createWithResponse(String workspaceSettingName,
         WorkspaceSettingInner workspaceSetting, Context context) {
         return createWithResponseAsync(workspaceSettingName, workspaceSetting, context).block();
     }
 
-    /**
-     * creating settings about where we should store your security data and logs.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @param workspaceSetting Security data setting object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configures where to store the OMS agent data for workspaces under a scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceSettingInner create(String workspaceSettingName, WorkspaceSettingInner workspaceSetting) {
         return createWithResponse(workspaceSettingName, workspaceSetting, Context.NONE).getValue();
@@ -376,31 +324,21 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceSettingInner>> updateWithResponseAsync(String workspaceSettingName,
         WorkspaceSettingInner workspaceSetting) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        if (workspaceSetting == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSetting, "workspaceSetting")) != null) {
+            return Mono.error(validationError);
         } else {
             workspaceSetting.validate();
         }
-        final String apiVersion = "2017-08-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), workspaceSettingName, contentType, accept, workspaceSetting, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), workspaceSettingName,
+            APPLICATION_JSON, APPLICATION_JSON, workspaceSetting, context), () -> this.client.getContext());
     }
 
     /**
@@ -418,30 +356,22 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceSettingInner>> updateWithResponseAsync(String workspaceSettingName,
         WorkspaceSettingInner workspaceSetting, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        if (workspaceSetting == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSetting, "workspaceSetting")) != null) {
+            return Mono.error(validationError);
         } else {
             workspaceSetting.validate();
         }
-        final String apiVersion = "2017-08-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            workspaceSettingName, contentType, accept, workspaceSetting, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), workspaceSettingName, APPLICATION_JSON, APPLICATION_JSON, workspaceSetting,
+            context);
     }
 
     /**
@@ -462,33 +392,14 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Settings about where we should store your security data and logs.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @param workspaceSetting Security data setting object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configures where to store the OMS agent data for workspaces under a scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceSettingInner> updateWithResponse(String workspaceSettingName,
         WorkspaceSettingInner workspaceSetting, Context context) {
         return updateWithResponseAsync(workspaceSettingName, workspaceSetting, context).block();
     }
 
-    /**
-     * Settings about where we should store your security data and logs.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @param workspaceSetting Security data setting object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configures where to store the OMS agent data for workspaces under a scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceSettingInner update(String workspaceSettingName, WorkspaceSettingInner workspaceSetting) {
         return updateWithResponse(workspaceSettingName, workspaceSetting, Context.NONE).getValue();
@@ -505,23 +416,17 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String workspaceSettingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        final String apiVersion = "2017-08-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), workspaceSettingName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), workspaceSettingName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -536,22 +441,16 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String workspaceSettingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(workspaceSettingName, "workspaceSettingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (workspaceSettingName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter workspaceSettingName is required and cannot be null."));
-        }
-        final String apiVersion = "2017-08-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            workspaceSettingName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), workspaceSettingName, context);
     }
 
     /**
@@ -568,29 +467,13 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
         return deleteWithResponseAsync(workspaceSettingName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the custom workspace settings for this subscription. new VMs will report to the default workspace.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String workspaceSettingName, Context context) {
         return deleteWithResponseAsync(workspaceSettingName, context).block();
     }
 
-    /**
-     * Deletes the custom workspace settings for this subscription. new VMs will report to the default workspace.
-     * 
-     * @param workspaceSettingName Name of the security setting.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String workspaceSettingName) {
         deleteWithResponse(workspaceSettingName, Context.NONE);
@@ -607,22 +490,16 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceSettingInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2017-08-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<WorkspaceSettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -638,20 +515,15 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceSettingInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2017-08-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -683,29 +555,13 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Settings about where we should store your security data and logs. If the result is empty, it means that no
-     * custom-workspace configuration was set.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of workspace settings response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceSettingInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Settings about where we should store your security data and logs. If the result is empty, it means that no
-     * custom-workspace configuration was set.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of workspace settings response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceSettingInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -723,18 +579,17 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceSettingInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkspaceSettingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -750,17 +605,15 @@ public final class WorkspaceSettingsClientImpl implements WorkspaceSettingsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceSettingInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

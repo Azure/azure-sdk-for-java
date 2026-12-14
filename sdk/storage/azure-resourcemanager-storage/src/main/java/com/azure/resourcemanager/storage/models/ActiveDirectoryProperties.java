@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -315,12 +314,8 @@ public final class ActiveDirectoryProperties implements JsonSerializable<ActiveD
      * @throws IOException If an error occurs while reading the ActiveDirectoryProperties.
      */
     public static ActiveDirectoryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActiveDirectoryProperties deserializedActiveDirectoryProperties = new ActiveDirectoryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActiveDirectoryProperties::new, (deserializedActiveDirectoryProperties, fieldName, reader) -> {
                 if ("domainName".equals(fieldName)) {
                     deserializedActiveDirectoryProperties.domainName = reader.getString();
                 } else if ("netBiosDomainName".equals(fieldName)) {
@@ -341,9 +336,6 @@ public final class ActiveDirectoryProperties implements JsonSerializable<ActiveD
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActiveDirectoryProperties;
-        });
+            });
     }
 }

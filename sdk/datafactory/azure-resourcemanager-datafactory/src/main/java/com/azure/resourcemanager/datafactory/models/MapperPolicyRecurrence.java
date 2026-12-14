@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class MapperPolicyRecurrence implements JsonSerializable<MapperPoli
      * @throws IOException If an error occurs while reading the MapperPolicyRecurrence.
      */
     public static MapperPolicyRecurrence fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MapperPolicyRecurrence deserializedMapperPolicyRecurrence = new MapperPolicyRecurrence();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MapperPolicyRecurrence::new, (deserializedMapperPolicyRecurrence, fieldName, reader) -> {
                 if ("frequency".equals(fieldName)) {
                     deserializedMapperPolicyRecurrence.frequency = FrequencyType.fromString(reader.getString());
                 } else if ("interval".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class MapperPolicyRecurrence implements JsonSerializable<MapperPoli
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMapperPolicyRecurrence;
-        });
+            });
     }
 }

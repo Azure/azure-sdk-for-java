@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class RawCertificateData implements JsonSerializable<RawCertificate
      * @throws IOException If an error occurs while reading the RawCertificateData.
      */
     public static RawCertificateData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RawCertificateData deserializedRawCertificateData = new RawCertificateData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RawCertificateData::new, (deserializedRawCertificateData, fieldName, reader) -> {
                 if ("authType".equals(fieldName)) {
                     deserializedRawCertificateData.authType = AuthType.fromString(reader.getString());
                 } else if ("certificate".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class RawCertificateData implements JsonSerializable<RawCertificate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRawCertificateData;
-        });
+            });
     }
 }

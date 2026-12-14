@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,12 +104,8 @@ public final class AccountUsageElements implements JsonSerializable<AccountUsage
      * @throws IOException If an error occurs while reading the AccountUsageElements.
      */
     public static AccountUsageElements fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountUsageElements deserializedAccountUsageElements = new AccountUsageElements();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountUsageElements::new, (deserializedAccountUsageElements, fieldName, reader) -> {
                 if ("fileShareCount".equals(fieldName)) {
                     deserializedAccountUsageElements.fileShareCount = reader.getNullable(JsonReader::getInt);
                 } else if ("provisionedStorageGiB".equals(fieldName)) {
@@ -123,9 +118,6 @@ public final class AccountUsageElements implements JsonSerializable<AccountUsage
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountUsageElements;
-        });
+            });
     }
 }

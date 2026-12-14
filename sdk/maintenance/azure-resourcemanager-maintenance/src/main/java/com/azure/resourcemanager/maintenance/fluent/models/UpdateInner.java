@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.maintenance.models.ImpactType;
 import com.azure.resourcemanager.maintenance.models.MaintenanceScope;
@@ -148,12 +147,8 @@ public final class UpdateInner implements JsonSerializable<UpdateInner> {
      * @throws IOException If an error occurs while reading the UpdateInner.
      */
     public static UpdateInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateInner deserializedUpdateInner = new UpdateInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateInner::new, (deserializedUpdateInner, fieldName, reader) -> {
                 if ("maintenanceScope".equals(fieldName)) {
                     deserializedUpdateInner.maintenanceScope = MaintenanceScope.fromString(reader.getString());
                 } else if ("impactType".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class UpdateInner implements JsonSerializable<UpdateInner> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateInner;
-        });
+            });
     }
 }

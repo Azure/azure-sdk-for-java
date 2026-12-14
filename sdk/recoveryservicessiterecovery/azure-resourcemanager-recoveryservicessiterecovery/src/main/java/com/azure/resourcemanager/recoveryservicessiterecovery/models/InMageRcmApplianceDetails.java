@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -227,12 +226,8 @@ public final class InMageRcmApplianceDetails implements JsonSerializable<InMageR
      * @throws IOException If an error occurs while reading the InMageRcmApplianceDetails.
      */
     public static InMageRcmApplianceDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageRcmApplianceDetails deserializedInMageRcmApplianceDetails = new InMageRcmApplianceDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageRcmApplianceDetails::new, (deserializedInMageRcmApplianceDetails, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedInMageRcmApplianceDetails.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -261,9 +256,6 @@ public final class InMageRcmApplianceDetails implements JsonSerializable<InMageR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageRcmApplianceDetails;
-        });
+            });
     }
 }

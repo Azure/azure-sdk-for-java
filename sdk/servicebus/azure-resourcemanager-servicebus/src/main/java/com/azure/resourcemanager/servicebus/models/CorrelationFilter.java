@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -309,12 +308,8 @@ public final class CorrelationFilter implements JsonSerializable<CorrelationFilt
      * @throws IOException If an error occurs while reading the CorrelationFilter.
      */
     public static CorrelationFilter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CorrelationFilter deserializedCorrelationFilter = new CorrelationFilter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CorrelationFilter::new, (deserializedCorrelationFilter, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     Map<String, String> properties = reader.readMap(reader1 -> reader1.getString());
                     deserializedCorrelationFilter.properties = properties;
@@ -339,9 +334,6 @@ public final class CorrelationFilter implements JsonSerializable<CorrelationFilt
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCorrelationFilter;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.databasewatcher.implementation;
 
+import static com.azure.resourcemanager.databasewatcher.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.databasewatcher.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.databasewatcher.fluent.AlertRuleResourcesClient;
 import com.azure.resourcemanager.databasewatcher.fluent.models.AlertRuleResourceInner;
 import com.azure.resourcemanager.databasewatcher.implementation.models.AlertRuleResourceListResult;
@@ -158,6 +159,8 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AlertRuleResource.
      * 
@@ -172,10 +175,9 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertRuleResourceInner>> getWithResponseAsync(String resourceGroupName, String watcherName,
         String alertRuleResourceName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -196,37 +198,15 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a AlertRuleResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param alertRuleResourceName The alert rule proxy resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AlertRuleResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertRuleResourceInner> getWithResponse(String resourceGroupName, String watcherName,
         String alertRuleResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, watcherName, alertRuleResourceName, accept, context);
+            resourceGroupName, watcherName, alertRuleResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a AlertRuleResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param alertRuleResourceName The alert rule proxy resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AlertRuleResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AlertRuleResourceInner get(String resourceGroupName, String watcherName, String alertRuleResourceName) {
         return getWithResponse(resourceGroupName, watcherName, alertRuleResourceName, Context.NONE).getValue();
@@ -248,13 +228,9 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertRuleResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String watcherName, String alertRuleResourceName, AlertRuleResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -277,42 +253,16 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create a AlertRuleResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param alertRuleResourceName The alert rule proxy resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertRuleResourceInner> createOrUpdateWithResponse(String resourceGroupName, String watcherName,
         String alertRuleResourceName, AlertRuleResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Create a AlertRuleResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param alertRuleResourceName The alert rule proxy resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AlertRuleResourceInner createOrUpdate(String resourceGroupName, String watcherName,
         String alertRuleResourceName, AlertRuleResourceInner resource) {
@@ -334,10 +284,10 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String watcherName,
         String alertRuleResourceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -357,18 +307,7 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a AlertRuleResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param alertRuleResourceName The alert rule proxy resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String watcherName, String alertRuleResourceName,
         Context context) {
@@ -376,16 +315,7 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
             this.client.getSubscriptionId(), resourceGroupName, watcherName, alertRuleResourceName, context);
     }
 
-    /**
-     * Delete a AlertRuleResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param alertRuleResourceName The alert rule proxy resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String watcherName, String alertRuleResourceName) {
         deleteWithResponse(resourceGroupName, watcherName, alertRuleResourceName, Context.NONE);
@@ -405,13 +335,12 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertRuleResourceInner>> listByParentSinglePageAsync(String resourceGroupName,
         String watcherName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, context))
-            .<PagedResponse<AlertRuleResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, watcherName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -435,26 +364,6 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param watcherName The database watcher name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AlertRuleResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AlertRuleResourceInner> listByParentSinglePage(String resourceGroupName, String watcherName) {
-        final String accept = "application/json";
-        Response<AlertRuleResourceListResult> res
-            = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AlertRuleResource resources by Watcher.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -464,41 +373,19 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AlertRuleResourceInner> listByParentSinglePage(String resourceGroupName, String watcherName,
         Context context) {
-        final String accept = "application/json";
         Response<AlertRuleResourceListResult> res
             = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, watcherName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AlertRuleResource resources by Watcher.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AlertRuleResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertRuleResourceInner> listByParent(String resourceGroupName, String watcherName) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, watcherName),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, watcherName, Context.NONE);
     }
 
-    /**
-     * List AlertRuleResource resources by Watcher.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AlertRuleResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertRuleResourceInner> listByParent(String resourceGroupName, String watcherName,
         Context context) {
@@ -518,12 +405,10 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertRuleResourceInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AlertRuleResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -537,11 +422,7 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AlertRuleResourceInner> listByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AlertRuleResourceListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -556,10 +437,8 @@ public final class AlertRuleResourcesClientImpl implements AlertRuleResourcesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AlertRuleResourceInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AlertRuleResourceListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

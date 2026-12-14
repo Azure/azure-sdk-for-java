@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class OperationMetricAvailability implements JsonSerializable<Opera
      * @throws IOException If an error occurs while reading the OperationMetricAvailability.
      */
     public static OperationMetricAvailability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationMetricAvailability deserializedOperationMetricAvailability = new OperationMetricAvailability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationMetricAvailability::new, (deserializedOperationMetricAvailability, fieldName, reader) -> {
                 if ("timeGrain".equals(fieldName)) {
                     deserializedOperationMetricAvailability.timeGrain = reader.getString();
                 } else if ("blobDuration".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class OperationMetricAvailability implements JsonSerializable<Opera
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationMetricAvailability;
-        });
+            });
     }
 }

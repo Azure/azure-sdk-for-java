@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -151,12 +150,8 @@ public final class SoftEvictionThreshold implements JsonSerializable<SoftEvictio
      * @throws IOException If an error occurs while reading the SoftEvictionThreshold.
      */
     public static SoftEvictionThreshold fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftEvictionThreshold deserializedSoftEvictionThreshold = new SoftEvictionThreshold();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftEvictionThreshold::new, (deserializedSoftEvictionThreshold, fieldName, reader) -> {
                 if ("memoryAvailable".equals(fieldName)) {
                     deserializedSoftEvictionThreshold.memoryAvailable = reader.getString();
                 } else if ("nodeFsAvailable".equals(fieldName)) {
@@ -166,9 +161,6 @@ public final class SoftEvictionThreshold implements JsonSerializable<SoftEvictio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftEvictionThreshold;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.IpsecPolicy;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -520,12 +519,8 @@ public final class VpnConnectionProperties implements JsonSerializable<VpnConnec
      * @throws IOException If an error occurs while reading the VpnConnectionProperties.
      */
     public static VpnConnectionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VpnConnectionProperties deserializedVpnConnectionProperties = new VpnConnectionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VpnConnectionProperties::new, (deserializedVpnConnectionProperties, fieldName, reader) -> {
                 if ("remoteVpnSite".equals(fieldName)) {
                     deserializedVpnConnectionProperties.remoteVpnSite = SubResource.fromJson(reader);
                 } else if ("routingWeight".equals(fieldName)) {
@@ -580,9 +575,6 @@ public final class VpnConnectionProperties implements JsonSerializable<VpnConnec
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVpnConnectionProperties;
-        });
+            });
     }
 }

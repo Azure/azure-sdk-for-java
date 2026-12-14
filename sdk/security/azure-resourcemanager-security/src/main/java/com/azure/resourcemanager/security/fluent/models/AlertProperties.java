@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.AlertEntity;
 import com.azure.resourcemanager.security.models.AlertPropertiesSupportingEvidence;
@@ -465,12 +464,8 @@ public final class AlertProperties implements JsonSerializable<AlertProperties> 
      * @throws IOException If an error occurs while reading the AlertProperties.
      */
     public static AlertProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertProperties deserializedAlertProperties = new AlertProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertProperties::new, (deserializedAlertProperties, fieldName, reader) -> {
                 if ("version".equals(fieldName)) {
                     deserializedAlertProperties.version = reader.getString();
                 } else if ("alertType".equals(fieldName)) {
@@ -541,9 +536,6 @@ public final class AlertProperties implements JsonSerializable<AlertProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlertProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -87,12 +86,8 @@ public final class SupportedFeature implements JsonSerializable<SupportedFeature
      * @throws IOException If an error occurs while reading the SupportedFeature.
      */
     public static SupportedFeature fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SupportedFeature deserializedSupportedFeature = new SupportedFeature();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SupportedFeature::new, (deserializedSupportedFeature, fieldName, reader) -> {
                 if ("featureName".equals(fieldName)) {
                     deserializedSupportedFeature.featureName = reader.getString();
                 } else if ("supportStatus".equals(fieldName)) {
@@ -103,9 +98,6 @@ public final class SupportedFeature implements JsonSerializable<SupportedFeature
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSupportedFeature;
-        });
+            });
     }
 }

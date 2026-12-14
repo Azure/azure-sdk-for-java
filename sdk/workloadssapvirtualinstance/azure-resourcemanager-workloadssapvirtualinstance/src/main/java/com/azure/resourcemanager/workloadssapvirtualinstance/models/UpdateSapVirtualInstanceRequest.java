@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -119,13 +118,9 @@ public final class UpdateSapVirtualInstanceRequest implements JsonSerializable<U
      * @throws IOException If an error occurs while reading the UpdateSapVirtualInstanceRequest.
      */
     public static UpdateSapVirtualInstanceRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateSapVirtualInstanceRequest deserializedUpdateSapVirtualInstanceRequest
-                = new UpdateSapVirtualInstanceRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
+            jsonReader, UpdateSapVirtualInstanceRequest::new,
+            (deserializedUpdateSapVirtualInstanceRequest, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedUpdateSapVirtualInstanceRequest.tags = tags;
@@ -137,9 +132,6 @@ public final class UpdateSapVirtualInstanceRequest implements JsonSerializable<U
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateSapVirtualInstanceRequest;
-        });
+            });
     }
 }

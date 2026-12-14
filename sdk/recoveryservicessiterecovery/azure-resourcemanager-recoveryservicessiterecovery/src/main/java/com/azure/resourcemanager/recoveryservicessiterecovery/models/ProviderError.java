@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -123,12 +122,8 @@ public final class ProviderError implements JsonSerializable<ProviderError> {
      * @throws IOException If an error occurs while reading the ProviderError.
      */
     public static ProviderError fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProviderError deserializedProviderError = new ProviderError();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ProviderError::new, (deserializedProviderError, fieldName, reader) -> {
                 if ("errorCode".equals(fieldName)) {
                     deserializedProviderError.errorCode = reader.getNullable(JsonReader::getInt);
                 } else if ("errorMessage".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class ProviderError implements JsonSerializable<ProviderError> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProviderError;
-        });
+            });
     }
 }

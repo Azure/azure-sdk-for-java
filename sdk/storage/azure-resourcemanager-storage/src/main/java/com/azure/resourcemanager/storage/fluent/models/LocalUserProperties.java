@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.PermissionScope;
 import com.azure.resourcemanager.storage.models.SshPublicKey;
@@ -357,12 +356,8 @@ public final class LocalUserProperties implements JsonSerializable<LocalUserProp
      * @throws IOException If an error occurs while reading the LocalUserProperties.
      */
     public static LocalUserProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LocalUserProperties deserializedLocalUserProperties = new LocalUserProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LocalUserProperties::new, (deserializedLocalUserProperties, fieldName, reader) -> {
                 if ("permissionScopes".equals(fieldName)) {
                     List<PermissionScope> permissionScopes
                         = reader.readArray(reader1 -> PermissionScope.fromJson(reader1));
@@ -394,9 +389,6 @@ public final class LocalUserProperties implements JsonSerializable<LocalUserProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLocalUserProperties;
-        });
+            });
     }
 }

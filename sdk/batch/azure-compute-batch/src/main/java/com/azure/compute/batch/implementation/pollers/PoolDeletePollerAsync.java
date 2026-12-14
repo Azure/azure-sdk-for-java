@@ -4,9 +4,8 @@
 package com.azure.compute.batch.implementation.pollers;
 
 import com.azure.compute.batch.BatchAsyncClient;
+import com.azure.compute.batch.models.BatchErrorException;
 import com.azure.compute.batch.models.BatchPool;
-import com.azure.compute.batch.models.BatchPoolState;
-import com.azure.core.exception.HttpResponseException;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.LongRunningOperationStatus;
@@ -46,11 +45,20 @@ public final class PoolDeletePollerAsync {
     /**
      * Activation operation to start the delete.
      *
-     * @return A function that initiates the delete request and returns a PollResponse with IN_PROGRESS status.
+     * @return A function that starts or resumes deletion, or completes if the pool no longer exists.
      */
     public Function<PollingContext<BatchPool>, Mono<PollResponse<BatchPool>>> getActivationOperation() {
         return context -> batchAsyncClient.deletePoolWithResponse(poolId, options)
-            .thenReturn(new PollResponse<>(LongRunningOperationStatus.IN_PROGRESS, null));
+            .thenReturn(new PollResponse<BatchPool>(LongRunningOperationStatus.IN_PROGRESS, null))
+            .onErrorResume(BatchErrorException.class, ex -> {
+                if (isPoolError(ex, 409, "PoolBeingDeleted")) {
+                    return Mono.just(new PollResponse<>(LongRunningOperationStatus.IN_PROGRESS, null));
+                }
+                if (isPoolError(ex, 404, "PoolNotFound")) {
+                    return Mono.just(new PollResponse<>(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, null));
+                }
+                return Mono.error(ex);
+            });
     }
 
     /**
@@ -64,18 +72,21 @@ public final class PoolDeletePollerAsync {
             return batchAsyncClient.getPoolWithResponse(poolId, pollOptions).map(response -> {
                 BatchPool pool = response.getValue().toObject(BatchPool.class);
 
-                LongRunningOperationStatus status = BatchPoolState.DELETING.equals(pool.getState())
-                    ? LongRunningOperationStatus.IN_PROGRESS
-                    : LongRunningOperationStatus.SUCCESSFULLY_COMPLETED;
-
-                return new PollResponse<>(status, pool);
+                return new PollResponse<>(LongRunningOperationStatus.IN_PROGRESS, pool);
             })
-                .onErrorResume(HttpResponseException.class,
-                    ex -> ex.getResponse() != null && ex.getResponse().getStatusCode() == 404
+                .onErrorResume(BatchErrorException.class,
+                    ex -> isPoolError(ex, 404, "PoolNotFound")
                         ? Mono.just(new PollResponse<>(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED,
                             context.getLatestResponse() == null ? null : context.getLatestResponse().getValue()))
                         : Mono.error(ex));
         };
+    }
+
+    private static boolean isPoolError(BatchErrorException exception, int statusCode, String errorCode) {
+        return exception.getResponse() != null
+            && exception.getResponse().getStatusCode() == statusCode
+            && exception.getValue() != null
+            && errorCode.equals(exception.getValue().getCode());
     }
 
     /**

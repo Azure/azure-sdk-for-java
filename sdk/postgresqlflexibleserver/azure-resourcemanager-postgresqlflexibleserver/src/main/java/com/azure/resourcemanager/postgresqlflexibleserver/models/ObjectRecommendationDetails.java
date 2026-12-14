@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -147,12 +146,9 @@ public final class ObjectRecommendationDetails implements JsonSerializable<Objec
      * @throws IOException If an error occurs while reading the ObjectRecommendationDetails.
      */
     public static ObjectRecommendationDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ObjectRecommendationDetails deserializedObjectRecommendationDetails = new ObjectRecommendationDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ObjectRecommendationDetails::new,
+            (deserializedObjectRecommendationDetails, fieldName, reader) -> {
                 if ("databaseName".equals(fieldName)) {
                     deserializedObjectRecommendationDetails.databaseName = reader.getString();
                 } else if ("schema".equals(fieldName)) {
@@ -172,9 +168,6 @@ public final class ObjectRecommendationDetails implements JsonSerializable<Objec
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedObjectRecommendationDetails;
-        });
+            });
     }
 }

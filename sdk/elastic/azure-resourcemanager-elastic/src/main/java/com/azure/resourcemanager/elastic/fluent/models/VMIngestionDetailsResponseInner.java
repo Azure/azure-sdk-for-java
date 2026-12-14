@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,13 +69,8 @@ public final class VMIngestionDetailsResponseInner implements JsonSerializable<V
      * @throws IOException If an error occurs while reading the VMIngestionDetailsResponseInner.
      */
     public static VMIngestionDetailsResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMIngestionDetailsResponseInner deserializedVMIngestionDetailsResponseInner
-                = new VMIngestionDetailsResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VMIngestionDetailsResponseInner::new, (deserializedVMIngestionDetailsResponseInner, fieldName, reader) -> {
                 if ("cloudId".equals(fieldName)) {
                     deserializedVMIngestionDetailsResponseInner.cloudId = reader.getString();
                 } else if ("ingestionKey".equals(fieldName)) {
@@ -84,9 +78,6 @@ public final class VMIngestionDetailsResponseInner implements JsonSerializable<V
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMIngestionDetailsResponseInner;
-        });
+            });
     }
 }

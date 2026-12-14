@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.IncidentsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.IncidentAlertListInner;
 import com.azure.resourcemanager.securityinsights.fluent.models.IncidentBookmarkListInner;
@@ -237,6 +238,8 @@ public final class IncidentsClientImpl implements IncidentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a given incident.
      * 
@@ -251,11 +254,9 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncidentInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String incidentId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -275,37 +276,15 @@ public final class IncidentsClientImpl implements IncidentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a given incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a given incident along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncidentInner> getWithResponse(String resourceGroupName, String workspaceName, String incidentId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, incidentId, accept, context);
+            resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a given incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a given incident.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncidentInner get(String resourceGroupName, String workspaceName, String incidentId) {
         return getWithResponse(resourceGroupName, workspaceName, incidentId, Context.NONE).getValue();
@@ -327,13 +306,9 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncidentInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String incidentId, IncidentInner incident) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, contentType, accept,
-                incident, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON,
+            APPLICATION_JSON, incident, context), () -> this.client.getContext());
     }
 
     /**
@@ -355,41 +330,16 @@ public final class IncidentsClientImpl implements IncidentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @param incident The incident.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an incident in Azure Security Insights along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncidentInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String incidentId, IncidentInner incident, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, contentType, accept,
-            incident, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON,
+            APPLICATION_JSON, incident, context);
     }
 
-    /**
-     * Creates or updates an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @param incident The incident.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an incident in Azure Security Insights.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncidentInner createOrUpdate(String resourceGroupName, String workspaceName, String incidentId,
         IncidentInner incident) {
@@ -411,10 +361,10 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String incidentId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -433,18 +383,7 @@ public final class IncidentsClientImpl implements IncidentsClient {
         return deleteWithResponseAsync(resourceGroupName, workspaceName, incidentId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a given incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String workspaceName, String incidentId,
         Context context) {
@@ -452,16 +391,7 @@ public final class IncidentsClientImpl implements IncidentsClient {
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, context);
     }
 
-    /**
-     * Deletes a given incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String incidentId) {
         deleteWithResponse(resourceGroupName, workspaceName, incidentId, Context.NONE);
@@ -486,14 +416,12 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncidentInner>> listSinglePageAsync(String resourceGroupName, String workspaceName,
         String filter, String orderby, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, filter, orderby, top, skipToken,
-                accept, context))
-            .<PagedResponse<IncidentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, filter, orderby, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -552,33 +480,6 @@ public final class IncidentsClientImpl implements IncidentsClient {
      * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
      * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
      * a starting point to use for subsequent calls. Optional.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all incidents along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IncidentInner> listSinglePage(String resourceGroupName, String workspaceName, String filter,
-        String orderby, Integer top, String skipToken) {
-        final String accept = "application/json";
-        Response<IncidentList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, filter, orderby, top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all incidents.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param filter Filters the results, based on a Boolean condition. Optional.
-     * @param orderby Sorts the results. Optional.
-     * @param top Returns only the first n results. Optional.
-     * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls. Optional.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -588,52 +489,23 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncidentInner> listSinglePage(String resourceGroupName, String workspaceName, String filter,
         String orderby, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<IncidentList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, filter, orderby, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, filter, orderby, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all incidents.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all incidents as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IncidentInner> list(String resourceGroupName, String workspaceName) {
         final String filter = null;
         final String orderby = null;
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(
-            () -> listSinglePage(resourceGroupName, workspaceName, filter, orderby, top, skipToken),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, filter, orderby, top, skipToken, Context.NONE);
     }
 
-    /**
-     * Gets all incidents.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param filter Filters the results, based on a Boolean condition. Optional.
-     * @param orderby Sorts the results. Optional.
-     * @param top Returns only the first n results. Optional.
-     * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls. Optional.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all incidents as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IncidentInner> list(String resourceGroupName, String workspaceName, String filter,
         String orderby, Integer top, String skipToken, Context context) {
@@ -657,12 +529,9 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Object>> runPlaybookWithResponseAsync(String resourceGroupName, String workspaceName,
         String incidentIdentifier, ManualTriggerRequestBody requestBody) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.runPlaybook(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentIdentifier, accept,
-                requestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.runPlaybook(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentIdentifier, APPLICATION_JSON,
+            requestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -683,39 +552,16 @@ public final class IncidentsClientImpl implements IncidentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Triggers playbook on a specific incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param incidentIdentifier The incident identifier.
-     * @param requestBody Describes the request body for triggering a playbook on an incident.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return anything along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Object> runPlaybookWithResponse(String resourceGroupName, String workspaceName,
         String incidentIdentifier, ManualTriggerRequestBody requestBody, Context context) {
-        final String accept = "application/json";
         return service.runPlaybookSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentIdentifier, accept, requestBody,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentIdentifier, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * Triggers playbook on a specific incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param incidentIdentifier The incident identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return anything.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Object runPlaybook(String resourceGroupName, String workspaceName, String incidentIdentifier) {
         final ManualTriggerRequestBody requestBody = null;
@@ -737,11 +583,9 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncidentAlertListInner>> listAlertsWithResponseAsync(String resourceGroupName,
         String workspaceName, String incidentId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAlerts(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAlerts(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -762,37 +606,15 @@ public final class IncidentsClientImpl implements IncidentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets all alerts for an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all alerts for an incident along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncidentAlertListInner> listAlertsWithResponse(String resourceGroupName, String workspaceName,
         String incidentId, Context context) {
-        final String accept = "application/json";
         return service.listAlertsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets all alerts for an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all alerts for an incident.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncidentAlertListInner listAlerts(String resourceGroupName, String workspaceName, String incidentId) {
         return listAlertsWithResponse(resourceGroupName, workspaceName, incidentId, Context.NONE).getValue();
@@ -812,11 +634,9 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncidentBookmarkListInner>> listBookmarksWithResponseAsync(String resourceGroupName,
         String workspaceName, String incidentId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBookmarks(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listBookmarks(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -837,37 +657,15 @@ public final class IncidentsClientImpl implements IncidentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets all bookmarks for an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all bookmarks for an incident along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncidentBookmarkListInner> listBookmarksWithResponse(String resourceGroupName, String workspaceName,
         String incidentId, Context context) {
-        final String accept = "application/json";
         return service.listBookmarksSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets all bookmarks for an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all bookmarks for an incident.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncidentBookmarkListInner listBookmarks(String resourceGroupName, String workspaceName, String incidentId) {
         return listBookmarksWithResponse(resourceGroupName, workspaceName, incidentId, Context.NONE).getValue();
@@ -887,11 +685,9 @@ public final class IncidentsClientImpl implements IncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IncidentEntitiesResponseInner>> listEntitiesWithResponseAsync(String resourceGroupName,
         String workspaceName, String incidentId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listEntities(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listEntities(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -912,37 +708,15 @@ public final class IncidentsClientImpl implements IncidentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets all entities for an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all entities for an incident along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IncidentEntitiesResponseInner> listEntitiesWithResponse(String resourceGroupName,
         String workspaceName, String incidentId, Context context) {
-        final String accept = "application/json";
         return service.listEntitiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, incidentId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets all entities for an incident.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param incidentId Incident ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all entities for an incident.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IncidentEntitiesResponseInner listEntities(String resourceGroupName, String workspaceName,
         String incidentId) {
@@ -960,11 +734,10 @@ public final class IncidentsClientImpl implements IncidentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IncidentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IncidentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -978,10 +751,7 @@ public final class IncidentsClientImpl implements IncidentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncidentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<IncidentList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -996,9 +766,8 @@ public final class IncidentsClientImpl implements IncidentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IncidentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<IncidentList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<IncidentList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.workloadorchestration.implementation;
 
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadorchestration.fluent.SolutionTemplateVersionsClient;
@@ -179,6 +180,8 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Solution Template Version Resource.
      * 
@@ -194,12 +197,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionTemplateVersionInner>> getWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -220,37 +220,15 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Solution Template Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Solution Template Version Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SolutionTemplateVersionInner> getWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, solutionTemplateName, solutionTemplateVersionName, accept, context);
+            resourceGroupName, solutionTemplateName, solutionTemplateVersionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Solution Template Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Solution Template Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SolutionTemplateVersionInner get(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName) {
@@ -272,14 +250,12 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SolutionTemplateVersionInner>>
         listBySolutionTemplateSinglePageAsync(String resourceGroupName, String solutionTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySolutionTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, accept, context))
-            .<PagedResponse<SolutionTemplateVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySolutionTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -304,27 +280,6 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param solutionTemplateName The name of the SolutionTemplate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SolutionTemplateVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SolutionTemplateVersionInner> listBySolutionTemplateSinglePage(String resourceGroupName,
-        String solutionTemplateName) {
-        final String accept = "application/json";
-        Response<SolutionTemplateVersionListResult> res
-            = service.listBySolutionTemplateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Solution Template Version Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -334,44 +289,20 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SolutionTemplateVersionInner> listBySolutionTemplateSinglePage(String resourceGroupName,
         String solutionTemplateName, Context context) {
-        final String accept = "application/json";
         Response<SolutionTemplateVersionListResult> res
             = service.listBySolutionTemplateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Solution Template Version Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SolutionTemplateVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SolutionTemplateVersionInner> listBySolutionTemplate(String resourceGroupName,
         String solutionTemplateName) {
-        return new PagedIterable<>(() -> listBySolutionTemplateSinglePage(resourceGroupName, solutionTemplateName),
-            nextLink -> listBySolutionTemplateNextSinglePage(nextLink));
+        return listBySolutionTemplate(resourceGroupName, solutionTemplateName, Context.NONE);
     }
 
-    /**
-     * List Solution Template Version Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SolutionTemplateVersion list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SolutionTemplateVersionInner> listBySolutionTemplate(String resourceGroupName,
         String solutionTemplateName, Context context) {
@@ -395,12 +326,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> bulkDeploySolutionWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkDeploySolutionParameter body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkDeploySolution(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkDeploySolution(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -418,10 +346,8 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> bulkDeploySolutionWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkDeploySolutionParameter body) {
-        final String contentType = "application/json";
-        return service.bulkDeploySolutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, body, Context.NONE);
+        return bulkDeploySolutionWithResponse(resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            body, Context.NONE);
     }
 
     /**
@@ -440,10 +366,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> bulkDeploySolutionWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkDeploySolutionParameter body, Context context) {
-        final String contentType = "application/json";
         return service.bulkDeploySolutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, body, context);
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -467,39 +392,15 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
             this.client.getContext());
     }
 
-    /**
-     * Post request for bulk deploy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginBulkDeploySolution(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkDeploySolutionParameter body) {
-        Response<BinaryData> response = bulkDeploySolutionWithResponse(resourceGroupName, solutionTemplateName,
-            solutionTemplateVersionName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginBulkDeploySolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body,
+            Context.NONE);
     }
 
-    /**
-     * Post request for bulk deploy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginBulkDeploySolution(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkDeploySolutionParameter body,
@@ -529,41 +430,19 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Post request for bulk deploy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void bulkDeploySolution(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkDeploySolutionParameter body) {
-        beginBulkDeploySolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body)
-            .getFinalResult();
+        bulkDeploySolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body, Context.NONE);
     }
 
-    /**
-     * Post request for bulk deploy.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void bulkDeploySolution(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkDeploySolutionParameter body, Context context) {
-        beginBulkDeploySolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(beginBulkDeploySolution(resourceGroupName, solutionTemplateName,
+            solutionTemplateVersionName, body, context));
     }
 
     /**
@@ -581,12 +460,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> bulkPublishSolutionWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkPublishSolutionParameter body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkPublishSolution(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkPublishSolution(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName,
+            solutionTemplateVersionName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -604,10 +480,8 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> bulkPublishSolutionWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkPublishSolutionParameter body) {
-        final String contentType = "application/json";
-        return service.bulkPublishSolutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, body, Context.NONE);
+        return bulkPublishSolutionWithResponse(resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            body, Context.NONE);
     }
 
     /**
@@ -626,10 +500,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> bulkPublishSolutionWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkPublishSolutionParameter body, Context context) {
-        final String contentType = "application/json";
         return service.bulkPublishSolutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, body, context);
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -653,39 +526,15 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
             this.client.getContext());
     }
 
-    /**
-     * Post request for bulk publish.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginBulkPublishSolution(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkPublishSolutionParameter body) {
-        Response<BinaryData> response = bulkPublishSolutionWithResponse(resourceGroupName, solutionTemplateName,
-            solutionTemplateVersionName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginBulkPublishSolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body,
+            Context.NONE);
     }
 
-    /**
-     * Post request for bulk publish.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginBulkPublishSolution(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkPublishSolutionParameter body,
@@ -715,41 +564,19 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Post request for bulk publish.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void bulkPublishSolution(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkPublishSolutionParameter body) {
-        beginBulkPublishSolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body)
-            .getFinalResult();
+        bulkPublishSolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body, Context.NONE);
     }
 
-    /**
-     * Post request for bulk publish.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
-     * @param solutionTemplateVersionName The name of the SolutionTemplateVersion.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void bulkPublishSolution(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkPublishSolutionParameter body, Context context) {
-        beginBulkPublishSolution(resourceGroupName, solutionTemplateName, solutionTemplateVersionName, body, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(beginBulkPublishSolution(resourceGroupName, solutionTemplateName,
+            solutionTemplateVersionName, body, context));
     }
 
     /**
@@ -765,13 +592,11 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SolutionTemplateVersionInner>>
         listBySolutionTemplateNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySolutionTemplateNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SolutionTemplateVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySolutionTemplateNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -785,11 +610,7 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SolutionTemplateVersionInner> listBySolutionTemplateNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SolutionTemplateVersionListResult> res
-            = service.listBySolutionTemplateNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySolutionTemplateNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -805,10 +626,8 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SolutionTemplateVersionInner> listBySolutionTemplateNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SolutionTemplateVersionListResult> res
-            = service.listBySolutionTemplateNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySolutionTemplateNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

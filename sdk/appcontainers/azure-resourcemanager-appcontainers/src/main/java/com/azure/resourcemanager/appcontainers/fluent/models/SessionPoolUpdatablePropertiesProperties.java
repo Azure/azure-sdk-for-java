@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcontainers.models.CustomContainerTemplate;
 import com.azure.resourcemanager.appcontainers.models.DynamicPoolConfiguration;
@@ -182,13 +181,9 @@ public final class SessionPoolUpdatablePropertiesProperties
      * @throws IOException If an error occurs while reading the SessionPoolUpdatablePropertiesProperties.
      */
     public static SessionPoolUpdatablePropertiesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionPoolUpdatablePropertiesProperties deserializedSessionPoolUpdatablePropertiesProperties
-                = new SessionPoolUpdatablePropertiesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SessionPoolUpdatablePropertiesProperties::new,
+            (deserializedSessionPoolUpdatablePropertiesProperties, fieldName, reader) -> {
                 if ("scaleConfiguration".equals(fieldName)) {
                     deserializedSessionPoolUpdatablePropertiesProperties.scaleConfiguration
                         = ScaleConfiguration.fromJson(reader);
@@ -207,9 +202,6 @@ public final class SessionPoolUpdatablePropertiesProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSessionPoolUpdatablePropertiesProperties;
-        });
+            });
     }
 }

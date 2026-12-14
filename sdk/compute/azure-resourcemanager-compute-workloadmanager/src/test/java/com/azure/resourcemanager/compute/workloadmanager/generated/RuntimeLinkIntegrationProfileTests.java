@@ -11,17 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class RuntimeLinkIntegrationProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RuntimeLinkIntegrationProfile model
-            = BinaryData.fromString("{\"managedIdentityResourceId\":\"ifiyipjxsqwpgrj\"}")
-                .toObject(RuntimeLinkIntegrationProfile.class);
-        Assertions.assertEquals("ifiyipjxsqwpgrj", model.managedIdentityResourceId());
+        RuntimeLinkIntegrationProfile model = BinaryData.fromString("{\"managedIdentityResourceId\":\"iuaod\"}")
+            .toObject(RuntimeLinkIntegrationProfile.class);
+        Assertions.assertEquals("iuaod", model.managedIdentityResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RuntimeLinkIntegrationProfile model
-            = new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("ifiyipjxsqwpgrj");
+            = new RuntimeLinkIntegrationProfile().withManagedIdentityResourceId("iuaod");
         model = BinaryData.fromObject(model).toObject(RuntimeLinkIntegrationProfile.class);
-        Assertions.assertEquals("ifiyipjxsqwpgrj", model.managedIdentityResourceId());
+        Assertions.assertEquals("iuaod", model.managedIdentityResourceId());
     }
 }

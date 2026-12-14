@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class RoutingTwinProperties implements JsonSerializable<RoutingTwin
      * @throws IOException If an error occurs while reading the RoutingTwinProperties.
      */
     public static RoutingTwinProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoutingTwinProperties deserializedRoutingTwinProperties = new RoutingTwinProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoutingTwinProperties::new, (deserializedRoutingTwinProperties, fieldName, reader) -> {
                 if ("desired".equals(fieldName)) {
                     deserializedRoutingTwinProperties.desired = reader.readUntyped();
                 } else if ("reported".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class RoutingTwinProperties implements JsonSerializable<RoutingTwin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoutingTwinProperties;
-        });
+            });
     }
 }

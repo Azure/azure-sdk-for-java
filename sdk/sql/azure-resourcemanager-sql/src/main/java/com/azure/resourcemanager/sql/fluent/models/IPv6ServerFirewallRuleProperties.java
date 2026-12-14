@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,13 +101,9 @@ public final class IPv6ServerFirewallRuleProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the IPv6ServerFirewallRuleProperties.
      */
     public static IPv6ServerFirewallRuleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IPv6ServerFirewallRuleProperties deserializedIPv6ServerFirewallRuleProperties
-                = new IPv6ServerFirewallRuleProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IPv6ServerFirewallRuleProperties::new,
+            (deserializedIPv6ServerFirewallRuleProperties, fieldName, reader) -> {
                 if ("startIPv6Address".equals(fieldName)) {
                     deserializedIPv6ServerFirewallRuleProperties.startIPv6Address = reader.getString();
                 } else if ("endIPv6Address".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class IPv6ServerFirewallRuleProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIPv6ServerFirewallRuleProperties;
-        });
+            });
     }
 }

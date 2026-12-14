@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -125,12 +124,8 @@ public final class VpnOptionBPatchProperties implements JsonSerializable<VpnOpti
      * @throws IOException If an error occurs while reading the VpnOptionBPatchProperties.
      */
     public static VpnOptionBPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VpnOptionBPatchProperties deserializedVpnOptionBPatchProperties = new VpnOptionBPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VpnOptionBPatchProperties::new, (deserializedVpnOptionBPatchProperties, fieldName, reader) -> {
                 if ("importRouteTargets".equals(fieldName)) {
                     List<String> importRouteTargets = reader.readArray(reader1 -> reader1.getString());
                     deserializedVpnOptionBPatchProperties.importRouteTargets = importRouteTargets;
@@ -142,9 +137,6 @@ public final class VpnOptionBPatchProperties implements JsonSerializable<VpnOpti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVpnOptionBPatchProperties;
-        });
+            });
     }
 }

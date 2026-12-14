@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -200,13 +199,8 @@ public final class ControlPlaneAclMatchCondition implements JsonSerializable<Con
      * @throws IOException If an error occurs while reading the ControlPlaneAclMatchCondition.
      */
     public static ControlPlaneAclMatchCondition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ControlPlaneAclMatchCondition deserializedControlPlaneAclMatchCondition
-                = new ControlPlaneAclMatchCondition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ControlPlaneAclMatchCondition::new, (deserializedControlPlaneAclMatchCondition, fieldName, reader) -> {
                 if ("protocolTypes".equals(fieldName)) {
                     deserializedControlPlaneAclMatchCondition.protocolTypes = reader.getString();
                 } else if ("ipCondition".equals(fieldName)) {
@@ -227,9 +221,6 @@ public final class ControlPlaneAclMatchCondition implements JsonSerializable<Con
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedControlPlaneAclMatchCondition;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,12 +118,8 @@ public final class AuthConfigForPatch implements JsonSerializable<AuthConfigForP
      * @throws IOException If an error occurs while reading the AuthConfigForPatch.
      */
     public static AuthConfigForPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthConfigForPatch deserializedAuthConfigForPatch = new AuthConfigForPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, AuthConfigForPatch::new, (deserializedAuthConfigForPatch, fieldName, reader) -> {
                 if ("activeDirectoryAuth".equals(fieldName)) {
                     deserializedAuthConfigForPatch.activeDirectoryAuth
                         = MicrosoftEntraAuth.fromString(reader.getString());
@@ -135,9 +130,6 @@ public final class AuthConfigForPatch implements JsonSerializable<AuthConfigForP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthConfigForPatch;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.oracledatabase.fluent.DbVersionsClient;
 import com.azure.resourcemanager.oracledatabase.fluent.models.DbVersionInner;
 import com.azure.resourcemanager.oracledatabase.implementation.models.DbVersionListResult;
@@ -128,6 +129,8 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DbVersion.
      * 
@@ -140,11 +143,10 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DbVersionInner>> getWithResponseAsync(String location, String dbversionsname) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, dbversionsname, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, dbversionsname, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -162,34 +164,14 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
         return getWithResponseAsync(location, dbversionsname).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a DbVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param dbversionsname DbVersion name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DbVersion along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DbVersionInner> getWithResponse(String location, String dbversionsname, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, dbversionsname, accept, context);
+            location, dbversionsname, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a DbVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param dbversionsname DbVersion name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DbVersion.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DbVersionInner get(String location, String dbversionsname) {
         return getWithResponse(location, dbversionsname, Context.NONE).getValue();
@@ -221,14 +203,13 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
     private Mono<PagedResponse<DbVersionInner>> listByLocationSinglePageAsync(String location,
         BaseDbSystemShapes dbSystemShape, String dbSystemId, StorageManagementType storageManagement,
         Boolean isUpgradeSupported, Boolean isDatabaseSoftwareImageSupported, ShapeFamilyType shapeFamily) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByLocation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, dbSystemShape, dbSystemId, storageManagement,
-                isUpgradeSupported, isDatabaseSoftwareImageSupported, shapeFamily, accept, context))
-            .<PagedResponse<DbVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByLocation(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    location, dbSystemShape, dbSystemId, storageManagement, isUpgradeSupported,
+                    isDatabaseSoftwareImageSupported, shapeFamily, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -301,39 +282,6 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
      * are supported for the database software images.
      * @param shapeFamily If provided, filters the results to the set of database versions which are supported for the
      * given shape family.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DbVersionInner> listByLocationSinglePage(String location, BaseDbSystemShapes dbSystemShape,
-        String dbSystemId, StorageManagementType storageManagement, Boolean isUpgradeSupported,
-        Boolean isDatabaseSoftwareImageSupported, ShapeFamilyType shapeFamily) {
-        final String accept = "application/json";
-        Response<DbVersionListResult> res = service.listByLocationSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, dbSystemShape, dbSystemId,
-            storageManagement, isUpgradeSupported, isDatabaseSoftwareImageSupported, shapeFamily, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DbVersion resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @param dbSystemShape If provided, filters the results to the set of database versions which are supported for the
-     * given shape. e.g., VM.Standard.E5.Flex.
-     * @param dbSystemId The DB system AzureId. If provided, filters the results to the set of database versions which
-     * are supported for the DB system.
-     * @param storageManagement The DB system storage management option. Used to list database versions available for
-     * that storage manager. Valid values are ASM and LVM.
-     * @param isUpgradeSupported If true, filters the results to the set of database versions which are supported for
-     * Upgrade.
-     * @param isDatabaseSoftwareImageSupported If true, filters the results to the set of Oracle Database versions that
-     * are supported for the database software images.
-     * @param shapeFamily If provided, filters the results to the set of database versions which are supported for the
-     * given shape family.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -344,23 +292,14 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
     private PagedResponse<DbVersionInner> listByLocationSinglePage(String location, BaseDbSystemShapes dbSystemShape,
         String dbSystemId, StorageManagementType storageManagement, Boolean isUpgradeSupported,
         Boolean isDatabaseSoftwareImageSupported, ShapeFamilyType shapeFamily, Context context) {
-        final String accept = "application/json";
-        Response<DbVersionListResult> res = service.listByLocationSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, dbSystemShape, dbSystemId,
-            storageManagement, isUpgradeSupported, isDatabaseSoftwareImageSupported, shapeFamily, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DbVersionListResult> res
+            = service.listByLocationSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, dbSystemShape, dbSystemId, storageManagement,
+                isUpgradeSupported, isDatabaseSoftwareImageSupported, shapeFamily, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DbVersion resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DbVersionInner> listByLocation(String location) {
         final BaseDbSystemShapes dbSystemShape = null;
@@ -369,33 +308,11 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
         final Boolean isUpgradeSupported = null;
         final Boolean isDatabaseSoftwareImageSupported = null;
         final ShapeFamilyType shapeFamily = null;
-        return new PagedIterable<>(() -> listByLocationSinglePage(location, dbSystemShape, dbSystemId,
-            storageManagement, isUpgradeSupported, isDatabaseSoftwareImageSupported, shapeFamily),
-            nextLink -> listByLocationNextSinglePage(nextLink));
+        return listByLocation(location, dbSystemShape, dbSystemId, storageManagement, isUpgradeSupported,
+            isDatabaseSoftwareImageSupported, shapeFamily, Context.NONE);
     }
 
-    /**
-     * List DbVersion resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @param dbSystemShape If provided, filters the results to the set of database versions which are supported for the
-     * given shape. e.g., VM.Standard.E5.Flex.
-     * @param dbSystemId The DB system AzureId. If provided, filters the results to the set of database versions which
-     * are supported for the DB system.
-     * @param storageManagement The DB system storage management option. Used to list database versions available for
-     * that storage manager. Valid values are ASM and LVM.
-     * @param isUpgradeSupported If true, filters the results to the set of database versions which are supported for
-     * Upgrade.
-     * @param isDatabaseSoftwareImageSupported If true, filters the results to the set of Oracle Database versions that
-     * are supported for the database software images.
-     * @param shapeFamily If provided, filters the results to the set of database versions which are supported for the
-     * given shape family.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DbVersionInner> listByLocation(String location, BaseDbSystemShapes dbSystemShape,
         String dbSystemId, StorageManagementType storageManagement, Boolean isUpgradeSupported,
@@ -418,12 +335,10 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DbVersionInner>> listByLocationNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByLocationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DbVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByLocationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -437,11 +352,7 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbVersionInner> listByLocationNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DbVersionListResult> res
-            = service.listByLocationNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByLocationNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -456,10 +367,8 @@ public final class DbVersionsClientImpl implements DbVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbVersionInner> listByLocationNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DbVersionListResult> res
-            = service.listByLocationNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByLocationNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

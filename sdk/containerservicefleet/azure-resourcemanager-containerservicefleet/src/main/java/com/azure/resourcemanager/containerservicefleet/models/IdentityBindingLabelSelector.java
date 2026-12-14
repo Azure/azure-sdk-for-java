@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -104,12 +103,9 @@ public final class IdentityBindingLabelSelector implements JsonSerializable<Iden
      * @throws IOException If an error occurs while reading the IdentityBindingLabelSelector.
      */
     public static IdentityBindingLabelSelector fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityBindingLabelSelector deserializedIdentityBindingLabelSelector = new IdentityBindingLabelSelector();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, IdentityBindingLabelSelector::new,
+            (deserializedIdentityBindingLabelSelector, fieldName, reader) -> {
                 if ("matchLabels".equals(fieldName)) {
                     List<String> matchLabels = reader.readArray(reader1 -> reader1.getString());
                     deserializedIdentityBindingLabelSelector.matchLabels = matchLabels;
@@ -120,9 +116,6 @@ public final class IdentityBindingLabelSelector implements JsonSerializable<Iden
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityBindingLabelSelector;
-        });
+            });
     }
 }

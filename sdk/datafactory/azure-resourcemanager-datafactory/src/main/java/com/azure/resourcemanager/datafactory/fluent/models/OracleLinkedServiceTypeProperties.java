@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.AzureKeyVaultSecretReference;
 import com.azure.resourcemanager.datafactory.models.OracleAuthenticationType;
@@ -569,13 +568,9 @@ public final class OracleLinkedServiceTypeProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the OracleLinkedServiceTypeProperties.
      */
     public static OracleLinkedServiceTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OracleLinkedServiceTypeProperties deserializedOracleLinkedServiceTypeProperties
-                = new OracleLinkedServiceTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OracleLinkedServiceTypeProperties::new,
+            (deserializedOracleLinkedServiceTypeProperties, fieldName, reader) -> {
                 if ("connectionString".equals(fieldName)) {
                     deserializedOracleLinkedServiceTypeProperties.connectionString = reader.readUntyped();
                 } else if ("server".equals(fieldName)) {
@@ -615,9 +610,6 @@ public final class OracleLinkedServiceTypeProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOracleLinkedServiceTypeProperties;
-        });
+            });
     }
 }

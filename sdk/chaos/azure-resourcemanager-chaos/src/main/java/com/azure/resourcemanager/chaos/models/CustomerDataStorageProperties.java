@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,13 +93,8 @@ public final class CustomerDataStorageProperties implements JsonSerializable<Cus
      * @throws IOException If an error occurs while reading the CustomerDataStorageProperties.
      */
     public static CustomerDataStorageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomerDataStorageProperties deserializedCustomerDataStorageProperties
-                = new CustomerDataStorageProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomerDataStorageProperties::new, (deserializedCustomerDataStorageProperties, fieldName, reader) -> {
                 if ("storageAccountResourceId".equals(fieldName)) {
                     deserializedCustomerDataStorageProperties.storageAccountResourceId = reader.getString();
                 } else if ("blobContainerName".equals(fieldName)) {
@@ -108,9 +102,6 @@ public final class CustomerDataStorageProperties implements JsonSerializable<Cus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomerDataStorageProperties;
-        });
+            });
     }
 }

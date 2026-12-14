@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -236,12 +235,8 @@ public final class ReprotectAgentDetails implements JsonSerializable<ReprotectAg
      * @throws IOException If an error occurs while reading the ReprotectAgentDetails.
      */
     public static ReprotectAgentDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReprotectAgentDetails deserializedReprotectAgentDetails = new ReprotectAgentDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ReprotectAgentDetails::new, (deserializedReprotectAgentDetails, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedReprotectAgentDetails.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -275,9 +270,6 @@ public final class ReprotectAgentDetails implements JsonSerializable<ReprotectAg
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReprotectAgentDetails;
-        });
+            });
     }
 }

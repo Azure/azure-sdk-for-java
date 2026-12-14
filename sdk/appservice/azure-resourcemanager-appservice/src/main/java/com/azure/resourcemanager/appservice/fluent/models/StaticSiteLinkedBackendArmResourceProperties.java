@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -131,13 +130,9 @@ public final class StaticSiteLinkedBackendArmResourceProperties
      * @throws IOException If an error occurs while reading the StaticSiteLinkedBackendArmResourceProperties.
      */
     public static StaticSiteLinkedBackendArmResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StaticSiteLinkedBackendArmResourceProperties deserializedStaticSiteLinkedBackendArmResourceProperties
-                = new StaticSiteLinkedBackendArmResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StaticSiteLinkedBackendArmResourceProperties::new,
+            (deserializedStaticSiteLinkedBackendArmResourceProperties, fieldName, reader) -> {
                 if ("backendResourceId".equals(fieldName)) {
                     deserializedStaticSiteLinkedBackendArmResourceProperties.backendResourceId = reader.getString();
                 } else if ("region".equals(fieldName)) {
@@ -150,9 +145,6 @@ public final class StaticSiteLinkedBackendArmResourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStaticSiteLinkedBackendArmResourceProperties;
-        });
+            });
     }
 }
