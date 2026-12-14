@@ -22,6 +22,8 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -33,10 +35,13 @@ import org.springframework.core.env.Environment;
 import com.azure.core.credential.TokenCredential;
 import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.data.appconfiguration.ConfigurationClientBuilder;
+import com.azure.data.appconfiguration.FeatureFlagClientBuilder;
 import com.azure.spring.cloud.appconfiguration.config.ConfigurationClientCustomizer;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.BaseAppConfigurationPolicy;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.ConfigStore;
+import com.azure.spring.cloud.autoconfigure.implementation.appconfiguration.AzureAppConfigurationProperties;
 import com.azure.spring.cloud.service.implementation.appconfiguration.ConfigurationClientBuilderFactory;
+import com.azure.spring.cloud.service.implementation.appconfiguration.FeatureFlagClientBuilderFactory;
 
 public class AppConfigurationReplicaClientBuilderTest {
 
@@ -65,6 +70,7 @@ public class AppConfigurationReplicaClientBuilderTest {
     public void setup() {
         MockitoAnnotations.openMocks(this);
         session = Mockito.mockitoSession().initMocks(this).strictness(Strictness.STRICT_STUBS).startMocking();
+        Mockito.lenient().when(builderMock.retryPolicy(Mockito.any())).thenReturn(builderMock);
 
         configStore = new ConfigStore();
         configStore.setEndpoint(TEST_ENDPOINT);
@@ -117,6 +123,97 @@ public class AppConfigurationReplicaClientBuilderTest {
         assertEquals(TEST_ENDPOINT, clients.get(0).getEndpoint());
         assertEquals(0, clients.get(0).getFailedAttempts());
         assertEquals(1, clients.size());
+    }
+
+    @Test
+    public void enhancedFeatureFlagClientsUseEachReplicaConnectionString() {
+        configStore.setConnectionStrings(List.of(TEST_CONN_STRING, TEST_CONN_STRING_GEO));
+        configStore.getFeatureFlags().setEnabled(true);
+        configStore.validateAndInit();
+
+        AzureAppConfigurationProperties properties = new AzureAppConfigurationProperties();
+        List<FeatureFlagClientBuilder> featureFlagBuilders = new ArrayList<>();
+        FeatureFlagClientBuilderFactory featureFlagFactory = new FeatureFlagClientBuilderFactory(properties) {
+            @Override
+            protected FeatureFlagClientBuilder createBuilderInstance() {
+                FeatureFlagClientBuilder builder = Mockito.spy(new FeatureFlagClientBuilder());
+                featureFlagBuilders.add(builder);
+                return builder;
+            }
+        };
+        AppConfigurationReplicaClientsBuilder realClientBuilder = new AppConfigurationReplicaClientsBuilder(
+            new ConfigurationClientBuilderFactory(properties), featureFlagFactory, null, false, false);
+
+        List<AppConfigurationReplicaClient> clients = realClientBuilder.buildClients(configStore);
+        String failoverEndpoint = "https://failover.test.config.io";
+        AppConfigurationReplicaClient failoverClient = realClientBuilder.buildClient(failoverEndpoint, configStore);
+
+        assertEquals(2, clients.size());
+        assertEquals(failoverEndpoint, failoverClient.getEndpoint());
+        verify(featureFlagBuilders.get(0), atLeastOnce()).connectionString(TEST_CONN_STRING);
+        verify(featureFlagBuilders.get(1)).connectionString(TEST_CONN_STRING_GEO);
+        verify(featureFlagBuilders.get(2))
+            .connectionString(TEST_CONN_STRING.replace(TEST_ENDPOINT, failoverEndpoint));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void enhancedFeatureFlagClientsShareEndpointCredentials(boolean connectionStringFirst) {
+        AzureAppConfigurationProperties properties = new AzureAppConfigurationProperties();
+        List<ConfigurationClientBuilder> configurationBuilders = new ArrayList<>();
+        ConfigurationClientBuilderFactory configurationFactory = new ConfigurationClientBuilderFactory(properties) {
+            @Override
+            protected ConfigurationClientBuilder createBuilderInstance() {
+                ConfigurationClientBuilder builder = Mockito.spy(new ConfigurationClientBuilder());
+                configurationBuilders.add(builder);
+                return builder;
+            }
+        };
+        List<FeatureFlagClientBuilder> featureFlagBuilders = new ArrayList<>();
+        FeatureFlagClientBuilderFactory featureFlagFactory = new FeatureFlagClientBuilderFactory(properties) {
+            @Override
+            protected FeatureFlagClientBuilder createBuilderInstance() {
+                FeatureFlagClientBuilder builder = Mockito.spy(new FeatureFlagClientBuilder());
+                featureFlagBuilders.add(builder);
+                return builder;
+            }
+        };
+        AppConfigurationReplicaClientsBuilder realClientBuilder = new AppConfigurationReplicaClientsBuilder(
+            configurationFactory, featureFlagFactory, modifierMock, false, false);
+
+        if (connectionStringFirst) {
+            ConfigStore connectionStringStore = new ConfigStore();
+            connectionStringStore.setConnectionString(TEST_CONN_STRING);
+            connectionStringStore.getFeatureFlags().setEnabled(true);
+            connectionStringStore.validateAndInit();
+            realClientBuilder.buildClients(connectionStringStore);
+            configurationBuilders.clear();
+            featureFlagBuilders.clear();
+        }
+
+        configStore.setEndpoints(List.of(TEST_ENDPOINT, TEST_ENDPOINT_GEO));
+        configStore.getFeatureFlags().setEnabled(true);
+        configStore.validateAndInit();
+        List<AppConfigurationReplicaClient> clients = realClientBuilder.buildClients(configStore);
+        String failoverEndpoint = "https://failover.test.config.io";
+        AppConfigurationReplicaClient failoverClient = realClientBuilder.buildClient(failoverEndpoint, configStore);
+
+        assertEquals(2, clients.size());
+        assertEquals(failoverEndpoint, failoverClient.getEndpoint());
+        ArgumentCaptor<TokenCredential> credentials = ArgumentCaptor.forClass(TokenCredential.class);
+        verify(configurationBuilders.get(0), atLeastOnce()).credential(credentials.capture());
+        TokenCredential sharedCredential = credentials.getValue();
+        for (int i = 0; i < clients.size(); i++) {
+            String endpoint = clients.get(i).getEndpoint();
+            verify(configurationBuilders.get(i), atLeastOnce()).credential(sharedCredential);
+            verify(featureFlagBuilders.get(i), atLeastOnce()).credential(sharedCredential);
+            verify(modifierMock).customize(configurationBuilders.get(i), endpoint);
+            verify(modifierMock).customize(featureFlagBuilders.get(i), endpoint);
+        }
+        verify(configurationBuilders.get(2), atLeastOnce()).credential(credentials.capture());
+        verify(featureFlagBuilders.get(2), atLeastOnce()).credential(credentials.getValue());
+        verify(modifierMock).customize(configurationBuilders.get(2), failoverEndpoint);
+        verify(modifierMock).customize(featureFlagBuilders.get(2), failoverEndpoint);
     }
 
     @Test

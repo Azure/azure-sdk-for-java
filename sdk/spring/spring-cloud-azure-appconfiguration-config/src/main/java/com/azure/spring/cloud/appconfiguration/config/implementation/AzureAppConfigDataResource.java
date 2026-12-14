@@ -65,7 +65,8 @@ public class AzureAppConfigDataResource extends ConfigDataResource {
         this.configStoreEnabled = appConfigEnabled && configStore.isEnabled();
         this.endpoint = configStore.getEndpoint();
         this.selects = configStore.getSelects();
-        this.featureFlagSelects = configStore.getFeatureFlags().getSelects();
+        this.featureFlagSelects = configStore.getFeatureFlags().getEnabled()
+            ? configStore.getFeatureFlags().getSelects() : List.of();
         this.trimKeyPrefix = configStore.getTrimKeyPrefix();
         this.monitoring = configStore.getMonitoring();
         this.profiles = profiles;

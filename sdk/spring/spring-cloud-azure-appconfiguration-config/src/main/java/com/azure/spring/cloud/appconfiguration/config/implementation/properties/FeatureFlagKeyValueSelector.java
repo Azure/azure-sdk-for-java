@@ -24,6 +24,11 @@ public final class FeatureFlagKeyValueSelector {
     private String keyFilter = "";
 
     /**
+     * Filters dedicated feature flag resources by name. When unset, the key filter is used as the name filter.
+     */
+    private String nameFilter;
+
+    /**
      * Filters feature flags by label. When unset, defaults to the active Spring
      * profiles, or no label if no profiles are active. Multiple labels can be
      * specified as a comma-separated string. Must not contain asterisks ({@code *}).
@@ -54,6 +59,26 @@ public final class FeatureFlagKeyValueSelector {
      */
     public FeatureFlagKeyValueSelector setKeyFilter(String keyFilter) {
         this.keyFilter = keyFilter;
+        return this;
+    }
+
+    /**
+     * Returns the name filter for dedicated feature flag resources.
+     *
+     * @return the name filter, or {@code null} if unset
+     */
+    public String getNameFilter() {
+        return nameFilter;
+    }
+
+    /**
+     * Sets the name filter for dedicated feature flag resources.
+     *
+     * @param nameFilter the feature flag name filter
+     * @return this {@link FeatureFlagKeyValueSelector} for chaining
+     */
+    public FeatureFlagKeyValueSelector setNameFilter(String nameFilter) {
+        this.nameFilter = nameFilter;
         return this;
     }
 

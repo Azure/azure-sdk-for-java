@@ -5,6 +5,7 @@ package com.azure.spring.cloud.appconfiguration.config.implementation.feature.en
 import java.util.List;
 
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
+import com.azure.data.appconfiguration.models.FeatureFlagFilter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -56,6 +57,26 @@ public final class Feature {
         this.conditions = new Conditions(featureFlag.getClientFilters(), requirementType);
 
         this.setTelemetry(telemetry);
+    }
+
+    /**
+     * Creates a feature from a dedicated feature flag resource.
+     *
+     * @param id the feature name
+     * @param description the feature description
+     * @param enabled whether the feature is enabled
+     * @param filters the feature filters
+     * @param requirementType how filters are combined
+     * @param telemetry the telemetry configuration
+     */
+    public Feature(String id, String description, boolean enabled,
+        List<FeatureFlagFilter> filters, String requirementType,
+        FeatureTelemetry telemetry) {
+        this.id = id;
+        this.description = description;
+        this.enabled = enabled;
+        this.conditions = new Conditions(filters, requirementType);
+        this.telemetry = telemetry;
     }
 
     /**

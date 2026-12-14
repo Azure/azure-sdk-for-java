@@ -4,6 +4,9 @@
 
 ### Features Added
 
+- Added support for Snapshot References in App Configuration stores. Snapshot reference settings are now automatically resolved, loading the referenced snapshot's configuration settings as properties.
+- Added support for loading dedicated feature flag resources alongside key-value feature flags. Dedicated resources take precedence when names overlap and are included in polling refresh checks, but do not support push refresh. Customize their clients using the `FeatureFlagClientBuilder` overload of `ConfigurationClientCustomizer`, independently of configuration-client bootstrap customizers.
+
 ### Breaking Changes
 
 ### Bugs Fixed
@@ -13,6 +16,7 @@
 ### Other Changes
 
 - Property-source names now list labels in load order (lowest to highest priority) instead of reverse order.
+
 ## 7.5.0 (2026-11-24)
 
 Please refer to [spring/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/spring/CHANGELOG.md#750-2026-11-24) for more details.

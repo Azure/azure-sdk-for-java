@@ -14,6 +14,7 @@ import org.springframework.util.StringUtils;
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
+import com.azure.data.appconfiguration.models.FeatureFlagSelector;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.PUSH_REFRESH;
 import com.azure.spring.cloud.appconfiguration.config.implementation.autofailover.ReplicaLookUp;
 import com.azure.spring.cloud.appconfiguration.config.implementation.configuration.WatchedConfigurationSettings;
@@ -356,6 +357,13 @@ public class AppConfigurationRefreshUtil {
                 }
 
             }
+            for (FeatureFlagSelector selector : state.getResourceWatchSelectors()) {
+                if (client.checkFeatureFlagWatch(selector, context)) {
+                    LOGGER.info("Configuration Refresh Event triggered by {}", FEATURE_FLAG_PREFIX);
+                    eventData.setMessage(FEATURE_FLAG_PREFIX);
+                    return;
+                }
+            }
 
             stateHolder.updateFeatureFlagStateRefresh(state, refreshInterval);
         }
@@ -384,6 +392,13 @@ public class AppConfigurationRefreshUtil {
                 return;
             }
 
+        }
+        for (FeatureFlagSelector selector : watchKeys.getResourceWatchSelectors()) {
+            if (client.checkFeatureFlagWatch(selector, context)) {
+                LOGGER.info("Configuration Refresh Event triggered by {}", FEATURE_FLAG_PREFIX);
+                eventData.setMessage(FEATURE_FLAG_PREFIX);
+                return;
+            }
         }
     }
 

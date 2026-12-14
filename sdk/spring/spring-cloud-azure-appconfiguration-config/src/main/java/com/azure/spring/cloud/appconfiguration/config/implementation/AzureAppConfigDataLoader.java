@@ -64,9 +64,9 @@ public class AzureAppConfigDataLoader implements ConfigDataLoader<AzureAppConfig
     private StateHolder storeState;
 
     /**
-     * Client for handling feature flag operations.
+     * Loader for feature flags.
      */
-    private FeatureFlagClient featureFlagClient;
+    private FeatureFlagLoader featureFlagLoader;
 
     /**
      * Request context for tracking operations and telemetry.
@@ -120,14 +120,14 @@ public class AzureAppConfigDataLoader implements ConfigDataLoader<AzureAppConfig
         storeState = context.getBootstrapContext().get(StateHolder.class);
         storeState.setNextForcedRefresh(resource.getRefreshInterval());
 
-        if (context.getBootstrapContext().isRegistered(FeatureFlagClient.class)) {
-            featureFlagClient = context.getBootstrapContext().get(FeatureFlagClient.class);
+        if (context.getBootstrapContext().isRegistered(FeatureFlagLoader.class)) {
+            featureFlagLoader = context.getBootstrapContext().get(FeatureFlagLoader.class);
         } else {
-            featureFlagClient = new FeatureFlagClient();
-            context.getBootstrapContext().registerIfAbsent(FeatureFlagClient.class,
-                InstanceSupplier.from(() -> featureFlagClient));
+            featureFlagLoader = new FeatureFlagLoader();
+            context.getBootstrapContext().registerIfAbsent(FeatureFlagLoader.class,
+                InstanceSupplier.from(() -> featureFlagLoader));
         }
-        featureFlagClient.resetTelemetry();
+        featureFlagLoader.resetTelemetry();
 
         List<EnumerablePropertySource<?>> sourceList = new ArrayList<>();
         if (resource.isConfigStoreEnabled()) {
@@ -146,8 +146,8 @@ public class AzureAppConfigDataLoader implements ConfigDataLoader<AzureAppConfig
             }
         }
 
-        if (!featureFlagClient.getFeatureFlags().isEmpty()) {
-            sourceList.add(new AppConfigurationFeatureManagementPropertySource(featureFlagClient));
+        if (!featureFlagLoader.getFeatureFlags().isEmpty()) {
+            sourceList.add(new AppConfigurationFeatureManagementPropertySource(featureFlagLoader));
         }
         return new ConfigData(sourceList);
     }
@@ -264,11 +264,12 @@ public class AzureAppConfigDataLoader implements ConfigDataLoader<AzureAppConfig
 
             try {
                 tempSourceList.addAll(createSettings(currentClient));
-                List<WatchedConfigurationSettings> featureFlags = createFeatureFlags(currentClient);
+                FeatureFlagLoadResult featureFlags = createFeatureFlags(currentClient);
 
                 AppConfigurationStoreMonitoring monitoring = resource.getMonitoring();
 
-                storeState.setStateFeatureFlag(resource.getEndpoint(), featureFlags,
+                storeState.setStateFeatureFlag(resource.getEndpoint(), featureFlags.getKeyValueWatchKeys(),
+                    featureFlags.getResourceWatchSelectors(),
                     monitoring.getFeatureFlagRefreshInterval());
 
                 if (monitoring.isEnabled()) {
@@ -375,12 +376,12 @@ public class AzureAppConfigDataLoader implements ConfigDataLoader<AzureAppConfig
             if (StringUtils.hasText(selectedKeys.getSnapshotName())) {
                 propertySource = new AppConfigurationSnapshotPropertySource(
                     selectedKeys.getSnapshotName() + "/" + resource.getEndpoint(), client, keyVaultClientFactory,
-                    selectedKeys.getSnapshotName(), featureFlagClient);
+                    selectedKeys.getSnapshotName(), featureFlagLoader);
             } else {
                 propertySource = new AppConfigurationApplicationSettingPropertySource(
                     selectedKeys.getKeyFilter() + resource.getEndpoint() + "/", client, keyVaultClientFactory,
                     selectedKeys.getKeyFilter(), selectedKeys.getLabelFilter(profiles),
-                    selectedKeys.getTagsFilter(), featureFlagClient);
+                    selectedKeys.getTagsFilter(), featureFlagLoader);
             }
             propertySource.initProperties(resource.getTrimKeyPrefix(), requestContext);
             sourceList.add(propertySource);
@@ -395,19 +396,24 @@ public class AzureAppConfigDataLoader implements ConfigDataLoader<AzureAppConfig
      * @return a list of WatchedConfigurationSettings
      * @throws Exception creating feature flags failed
      */
-    private List<WatchedConfigurationSettings> createFeatureFlags(AppConfigurationReplicaClient client)
+    private FeatureFlagLoadResult createFeatureFlags(AppConfigurationReplicaClient client)
         throws Exception {
         List<WatchedConfigurationSettings> featureFlagWatchKeys = new ArrayList<>();
+        List<com.azure.data.appconfiguration.models.FeatureFlagSelector> resourceWatchSelectors = new ArrayList<>();
         List<String> profiles = resource.getProfiles().getActive();
 
         for (FeatureFlagKeyValueSelector selectedKeys : resource.getFeatureFlagSelects()) {
-            List<WatchedConfigurationSettings> storesFeatureFlags = featureFlagClient.loadFeatureFlags(client,
+            List<WatchedConfigurationSettings> storesFeatureFlags = featureFlagLoader.loadFeatureFlags(client,
                 selectedKeys.getKeyFilter(), selectedKeys.getLabelFilter(profiles),
                 selectedKeys.getTagsFilter(), requestContext);
             featureFlagWatchKeys.addAll(storesFeatureFlags);
         }
+        for (FeatureFlagKeyValueSelector selectedKeys : resource.getFeatureFlagSelects()) {
+            resourceWatchSelectors.addAll(featureFlagLoader.loadEnhancedFeatureFlags(client, selectedKeys,
+                selectedKeys.getLabelFilter(profiles), selectedKeys.getTagsFilter(), requestContext));
+        }
 
-        return featureFlagWatchKeys;
+        return new FeatureFlagLoadResult(featureFlagWatchKeys, resourceWatchSelectors);
     }
 
     /**

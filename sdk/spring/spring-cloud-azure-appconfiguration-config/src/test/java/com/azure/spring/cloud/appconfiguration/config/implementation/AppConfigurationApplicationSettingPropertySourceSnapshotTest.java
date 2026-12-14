@@ -93,7 +93,7 @@ public class AppConfigurationApplicationSettingPropertySourceSnapshotTest {
     @Mock
     private Context contextMock;
     
-    FeatureFlagClient featureFlagLoader = new FeatureFlagClient();
+    FeatureFlagLoader featureFlagLoader = new FeatureFlagLoader();
     
     private MockitoSession session;
 

@@ -4,6 +4,7 @@ package com.azure.spring.cloud.appconfiguration.config.implementation.properties
 
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -65,6 +66,10 @@ public class FeatureFlagKeyValueSelectorTest {
         assertEquals(2, labels.length);
         assertEquals("test1", labels[0]);
         assertEquals("test2", labels[1]);
+
+        selector.setLabelFilter("test1,test1,test2");
+        labels = selector.getLabelFilter(profiles);
+        assertArrayEquals(new String[] { "test1", "test1", "test2" }, labels);
 
         // Multiple Labels, Ending with a comma results in a null label
         selector.setLabelFilter("test1,");

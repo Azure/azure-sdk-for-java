@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.azure.data.appconfiguration.models.FeatureFlagSelector;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.spring.cloud.appconfiguration.config.implementation.configuration.WatchedConfigurationSettings;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.FeatureFlagState;
@@ -119,8 +120,21 @@ public class StateHolder {
      */
     public void setStateFeatureFlag(String originEndpoint, List<WatchedConfigurationSettings> watchKeys,
         Duration duration) {
+        setStateFeatureFlag(originEndpoint, watchKeys, List.of(), duration);
+    }
+
+    /**
+     * Sets the feature flag refresh state for a configuration store.
+     * @param originEndpoint the store's origin endpoint
+     * @param watchKeys key-value feature flag watch keys
+     * @param resourceWatchSelectors dedicated feature flag resource selectors
+     * @param duration refresh duration
+     */
+    public void setStateFeatureFlag(String originEndpoint, List<WatchedConfigurationSettings> watchKeys,
+        List<FeatureFlagSelector> resourceWatchSelectors, Duration duration) {
         featureFlagState.put(originEndpoint,
-            new FeatureFlagState(watchKeys, Math.toIntExact(duration.getSeconds()), originEndpoint));
+            new FeatureFlagState(watchKeys, resourceWatchSelectors, Math.toIntExact(duration.getSeconds()),
+                originEndpoint));
     }
 
     /**
