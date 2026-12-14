@@ -420,13 +420,13 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
     public Mono<RxDocumentServiceResponse> performRequestInternal(RxDocumentServiceRequest request, URI requestUri) {
         if (this.shouldScopeCompoundSessionToken(request)) {
             return this.prepareCompoundSessionToken(request)
-                .then(Mono.defer(() -> this.performRequestInternalAfterCompoundToken(request, requestUri)));
+                .then(Mono.defer(() -> this.executePreparedRequest(request, requestUri)));
         }
 
-        return this.performRequestInternalAfterCompoundToken(request, requestUri);
+        return this.executePreparedRequest(request, requestUri);
     }
 
-    private Mono<RxDocumentServiceResponse> performRequestInternalAfterCompoundToken(
+    protected Mono<RxDocumentServiceResponse> executePreparedRequest(
         RxDocumentServiceRequest request,
         URI requestUri) {
 

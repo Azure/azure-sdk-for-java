@@ -25,6 +25,7 @@ import static com.azure.cosmos.implementation.Utils.ValueHolder;
 public class SessionTokenHelper {
 
     private static final Logger logger = LoggerFactory.getLogger(SessionTokenHelper.class);
+    static final int MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH = 512;
 
     public static boolean isCompoundSessionToken(String sessionToken) {
         return sessionToken != null && sessionToken.indexOf(',') >= 0;
@@ -138,8 +139,6 @@ public class SessionTokenHelper {
 
         return highestSessionToken;
     }
-
-    static final int MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH = 512;
 
     public static void recordUnmatchedSessionToken(
         RxDocumentServiceRequest request, String globalSessionToken, String partitionKeyRangeId) {

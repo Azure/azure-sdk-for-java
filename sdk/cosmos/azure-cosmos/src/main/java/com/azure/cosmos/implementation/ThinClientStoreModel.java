@@ -210,15 +210,11 @@ public class ThinClientStoreModel extends RxGatewayStoreModel {
     }
 
     @Override
-    public Mono<RxDocumentServiceResponse> performRequestInternal(RxDocumentServiceRequest request, URI requestUri) {
+    protected Mono<RxDocumentServiceResponse> executePreparedRequest(RxDocumentServiceRequest request, URI requestUri) {
         // Ensure partitionKeyDefinition is resolved from the collection cache before
         // reaching wrapInHttpRequest, which needs it for client-side EPK computation.
         // This handles cases where clone() or other code paths didn't propagate partitionKeyDefinition.
-        // Skip when compound session token scoping will run in super.performRequestInternal,
-        // since it already resolves and sets partitionKeyDefinition.
-        if (!this.shouldScopeCompoundSessionToken(request)
-            && request.getPartitionKeyInternal() != null
-            && request.getPartitionKeyDefinition() == null) {
+        if (request.getPartitionKeyInternal() != null && request.getPartitionKeyDefinition() == null) {
             RxClientCollectionCache cache = this.getCollectionCache();
             if (cache != null) {
                 return cache
@@ -234,12 +230,12 @@ public class ThinClientStoreModel extends RxGatewayStoreModel {
                                     + request.getResourceAddress()
                                     + ". Cannot resolve partitionKeyDefinition for client-side EPK computation.");
                         }
-                        return super.performRequestInternal(request, requestUri);
+                        return super.executePreparedRequest(request, requestUri);
                     });
             }
         }
 
-        return super.performRequestInternal(request, requestUri);
+        return super.executePreparedRequest(request, requestUri);
     }
 
     @Override
