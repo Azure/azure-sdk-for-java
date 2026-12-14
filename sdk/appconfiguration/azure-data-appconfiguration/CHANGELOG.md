@@ -12,6 +12,8 @@
 
 ### Other Changes
 
+- Promoted API-compatible feature flag, snapshot, and label models to generated public models without changing the existing public API.
+
 ## 1.13.0-beta.1 (2026-11-25)
 
 ### Features Added
