@@ -43,11 +43,15 @@ Describe "GeneratePatch release versions" {
         $script:patchInfo.PipelineName = "example"
 
         Mock GetCurrentBranchName { "release/patch/test" }
-        Mock git { $global:LASTEXITCODE = 0 }
+        Mock git {
+            $global:LASTEXITCODE = 0
+            if ($args -contains 'show') {
+                '<project><dependencies><dependency><artifactId>azure-sibling</artifactId><version>2.3.8</version></dependency></dependencies></project>'
+            }
+        }
         Mock GitCommit {}
         Mock SetCurrentVersion { $global:LASTEXITCODE = 0 }
         Mock UpdateDependencyOfClientSDK { $global:LASTEXITCODE = 0 }
-        Mock GetDependencyToVersion { @{ "azure-sibling" = "2.3.8" } }
         Mock GetResolvedDependencyVersions { @{ "azure-sibling" = "2.4.0" } }
         Mock Get-ChangeLogEntries { [ordered]@{} }
         Mock UpdateChangeLogEntry {}
@@ -80,6 +84,29 @@ Describe "GeneratePatch release versions" {
         GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin" -IncrementMinorVersion
 
         Should -Invoke SetCurrentVersion -Times 1 -Exactly -ParameterFilter { $Version -eq "1.2.0" }
+    }
+
+    It "Uses the published dependency baseline when the working POM was updated and sources are not reset" {
+        $script:patchInfo.CurrentPomFileVersion = "1.0.4"
+        @'
+<project>
+  <version>1.0.4</version>
+  <dependencies>
+    <dependency>
+      <artifactId>azure-sibling</artifactId>
+      <version>2.4.0</version>
+    </dependency>
+  </dependencies>
+</project>
+'@ | Set-Content -LiteralPath (Join-Path $TestDrive 'pom.xml')
+
+        GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin"
+
+        Should -Invoke git -Times 1 -Exactly -ParameterFilter { $args -contains 'com.azure+azure-example_1.0.4:./pom.xml' }
+        Should -Invoke git -Times 0 -Exactly -ParameterFilter { $args -contains 'restore' }
+        Should -Invoke UpdateChangeLogEntry -Times 1 -Exactly -ParameterFilter {
+            $Content -contains '- Upgraded `azure-sibling` from `2.3.8` to version `2.4.0`.'
+        }
     }
 
     It "Forwards minor mode through GeneratePatches" {

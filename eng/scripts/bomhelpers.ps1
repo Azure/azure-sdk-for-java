@@ -237,11 +237,9 @@ class ArtifactPatchInfo {
   [string]$PipelineName
 }
 
-# Parse dependencies from a given pom file.
-function GetDependencyToVersion($PomFilePath) {
+function GetDependencyToVersion([xml]$Pom) {
   $dependencyNameToVersion = @{}
-  $pomFileContent = [xml](Get-Content -Path $PomFilePath)
-  foreach ($dependency in $pomFileContent.project.dependencies.dependency) {
+  foreach ($dependency in $Pom.project.dependencies.dependency) {
     $scope = $dependency.scope
     if ($scope -ne 'test') {
       $dependencyNameToVersion[$dependency.artifactId] = $dependency.version
@@ -505,27 +503,33 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
     exit 1
   }
 
-  if ($currentPomFileVersion -ne $releaseVersion) {
-    Write-Output "Hard resetting the sources for $artifactId to version $releaseVersion using release tag: $releaseTag."
-    Write-Output "Fetching all the tags from $RemoteName"
-    Write-Host "git fetch $RemoteName $releaseTag"
-    $cmdOutput = git fetch $RemoteName $releaseTag
+  Write-Host "git fetch $RemoteName $releaseTag"
+  $cmdOutput = git fetch $RemoteName $releaseTag
+
+  if ($LASTEXITCODE -ne 0) {
+    # Fall back to old tag format: <artifactId>_<version>
+    $oldReleaseTag = "$($artifactId)_$($releaseVersion)"
+    Write-Output "Failed to fetch new tag format. Trying old tag format: $oldReleaseTag"
+    Write-Host "git fetch $RemoteName $oldReleaseTag"
+    $cmdOutput = git fetch $RemoteName $oldReleaseTag
 
     if ($LASTEXITCODE -ne 0) {
-      # Fall back to old tag format: <artifactId>_<version>
-      $oldReleaseTag = "$($artifactId)_$($releaseVersion)"
-      Write-Output "Failed to fetch new tag format. Trying old tag format: $oldReleaseTag"
-      Write-Host "git fetch $RemoteName $oldReleaseTag"
-      $cmdOutput = git fetch $RemoteName $oldReleaseTag
-
-      if ($LASTEXITCODE -ne 0) {
-        LogError "Could not restore the tags for release tag $releaseTag or $oldReleaseTag"
-        exit $LASTEXITCODE
-      }
-
-      $releaseTag = $oldReleaseTag
+      LogError "Could not fetch either release tag $releaseTag or $oldReleaseTag"
+      exit $LASTEXITCODE
     }
 
+    $releaseTag = $oldReleaseTag
+  }
+
+  # A sibling patch can rewrite this package's working POM even when its source reset is skipped.
+  $releasePom = git -C $artifactDirPath show "${releaseTag}:./pom.xml"
+  if ($LASTEXITCODE -ne 0) {
+    throw "Could not read the previous release POM for '$GroupId`:$artifactId' from '$releaseTag'."
+  }
+  $oldDependencyNameToVersion = GetDependencyToVersion -Pom ([xml]($releasePom -join "`n"))
+
+  if ($currentPomFileVersion -ne $releaseVersion) {
+    Write-Output "Hard resetting the sources for $artifactId to version $releaseVersion using release tag: $releaseTag."
     Write-Host "git restore --source $releaseTag -W -S -- $artifactDirPath"
     $cmdOutput = git restore --source $releaseTag -W -S -- $artifactDirPath
     if ($LASTEXITCODE -ne 0) {
@@ -538,7 +542,6 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
   }
 
   $pomFilePath = Join-Path $artifactDirPath "pom.xml"
-  $oldDependencyNameToVersion = GetDependencyToVersion -PomFilePath $pomFilePath
   $cmdOutput = SetCurrentVersion -GroupId $GroupId -ArtifactId $artifactId -Version $patchVersion
   if ($LASTEXITCODE -ne 0) {
     LogError "Could not set the dependencies for $artifactId"
