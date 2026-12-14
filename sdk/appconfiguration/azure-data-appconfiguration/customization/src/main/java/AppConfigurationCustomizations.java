@@ -78,6 +78,8 @@ public class AppConfigurationCustomizations extends Customization {
         promoteSinglePageMethodsToPublic(editor, logger);
         patchModuleInfo(editor, logger);
         addKeyValueSetKey(editor, logger);
+        addDefensiveAllocationCopies(editor, logger);
+        preserveConfigurationSettingsFilterKeyValidation(editor, logger);
     }
 
     // typespec-java emits implementation/AzureAppConfigurationImpl.java with class AzureAppConfigurationImpl
@@ -154,6 +156,73 @@ public class AppConfigurationCustomizations extends Customization {
         String updated = content.substring(0, idx) + setter + content.substring(idx);
         editor.replaceFile(path, updated);
         logger.info("Injected KeyValue.setKey(String).");
+    }
+
+    private static void addDefensiveAllocationCopies(Editor editor, Logger logger) {
+        addDefensiveListCopy(editor, logger, "GroupAllocation", "groups");
+        addDefensiveListCopy(editor, logger, "UserAllocation", "users");
+    }
+
+    private static void addDefensiveListCopy(Editor editor, Logger logger, String modelName, String fieldName) {
+        String path = ROOT_FILE_PATH + "models/" + modelName + ".java";
+        String content = editor.getContents().get(path);
+        if (content == null) {
+            throw new IllegalStateException("Expected generated model was not found: " + path);
+        }
+
+        String copiedAssignment = "        this." + fieldName + " = " + fieldName
+            + " == null ? null : Collections.unmodifiableList(new ArrayList<>(" + fieldName + "));";
+        if (content.contains(copiedAssignment)) {
+            return;
+        }
+
+        String assignment = "        this." + fieldName + " = " + fieldName + ";";
+        if (!content.contains(assignment)) {
+            throw new IllegalStateException("Expected constructor assignment was not found in " + path);
+        }
+
+        if (!content.contains("import java.util.ArrayList;") || !content.contains("import java.util.Collections;")) {
+            String listImport = "import java.util.List;";
+            if (!content.contains(listImport)) {
+                throw new IllegalStateException("Expected collection imports were not found in " + path);
+            }
+            String lineEnding = content.contains("\r\n") ? "\r\n" : "\n";
+            content = content.replace(listImport, "import java.util.ArrayList;" + lineEnding
+                + "import java.util.Collections;" + lineEnding
+                + listImport);
+        }
+
+        editor.replaceFile(path, content.replace(assignment, copiedAssignment));
+        logger.info("Added a defensive list copy to {}.", path);
+    }
+
+    private static void preserveConfigurationSettingsFilterKeyValidation(Editor editor, Logger logger) {
+        String path = ROOT_FILE_PATH + "models/ConfigurationSettingsFilter.java";
+        String content = editor.getContents().get(path);
+        if (content == null) {
+            throw new IllegalStateException("Expected generated model was not found: " + path);
+        }
+        if (content.contains("if (!keyFound)")) {
+            return;
+        }
+
+        String keyDeclaration = "            String key = null;";
+        String keyAssignment = "                    key = reader.getString();";
+        String constructor = "            ConfigurationSettingsFilter deserializedConfigurationSettingsFilter"
+            + " = new ConfigurationSettingsFilter(key);";
+        if (!content.contains(keyDeclaration) || !content.contains(keyAssignment) || !content.contains(constructor)) {
+            throw new IllegalStateException("Expected key deserialization statements were not found in " + path);
+        }
+
+        content = content.replace(keyDeclaration, "            boolean keyFound = false;\n" + keyDeclaration);
+        content = content.replace(keyAssignment,
+            keyAssignment + "\n                    keyFound = true;");
+        content = content.replace(constructor, "            if (!keyFound) {\n"
+            + "                throw new IllegalStateException(\"Missing required property: key\");\n"
+            + "            }\n"
+            + constructor);
+        editor.replaceFile(path, content);
+        logger.info("Preserved required-key validation in {}.", path);
     }
 
     private static void patchModuleInfo(Editor editor, Logger logger) {

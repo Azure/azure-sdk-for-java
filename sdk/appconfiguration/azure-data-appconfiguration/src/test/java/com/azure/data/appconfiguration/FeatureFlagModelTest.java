@@ -18,8 +18,10 @@ import com.azure.data.appconfiguration.models.UserAllocation;
 import org.junit.jupiter.api.Test;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -174,6 +176,25 @@ class FeatureFlagModelTest {
         assertEquals(Collections.emptyList(), actual.getAllocation().getPercentile());
         assertEquals(Collections.emptyList(), actual.getAllocation().getUser());
         assertEquals(Collections.emptyList(), actual.getAllocation().getGroup());
+    }
+
+    @Test
+    void allocationListsAreDefensivelyCopied() {
+        List<String> groups = new ArrayList<>(Arrays.asList("beta", "staff"));
+        GroupAllocation groupAllocation = new GroupAllocation("control", groups);
+        groups.add("ops");
+
+        assertEquals(Arrays.asList("beta", "staff"), groupAllocation.getGroups());
+        assertThrows(UnsupportedOperationException.class, () -> groupAllocation.getGroups().add("ops"));
+        assertNull(new GroupAllocation("control", null).getGroups());
+
+        List<String> users = new ArrayList<>(Arrays.asList("alice", "bob"));
+        UserAllocation userAllocation = new UserAllocation("treatment", users);
+        users.add("carol");
+
+        assertEquals(Arrays.asList("alice", "bob"), userAllocation.getUsers());
+        assertThrows(UnsupportedOperationException.class, () -> userAllocation.getUsers().add("carol"));
+        assertNull(new UserAllocation("treatment", null).getUsers());
     }
 
     @Test

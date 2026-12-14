@@ -7,6 +7,9 @@ package com.azure.data.appconfiguration.implementation.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
+import com.azure.data.appconfiguration.models.ConfigurationSettingsFilter;
+import com.azure.data.appconfiguration.models.ConfigurationSnapshotStatus;
+import com.azure.data.appconfiguration.models.SnapshotComposition;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
@@ -31,13 +34,13 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
      * The current status of the snapshot.
      */
     @Generated
-    private SnapshotStatus status;
+    private ConfigurationSnapshotStatus status;
 
     /*
      * A list of filters used to filter the key-values included in the snapshot.
      */
     @Generated
-    private final List<KeyValueFilter> filters;
+    private final List<ConfigurationSettingsFilter> filters;
 
     /*
      * The composition type describes how the key-values within the snapshot are
@@ -46,7 +49,7 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
      * two key-values containing the same key and label.
      */
     @Generated
-    private CompositionType compositionType;
+    private SnapshotComposition compositionType;
 
     /*
      * The time that the snapshot was created.
@@ -105,7 +108,7 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
      * @param filters the filters value to set.
      */
     @Generated
-    public Snapshot(List<KeyValueFilter> filters) {
+    public Snapshot(List<ConfigurationSettingsFilter> filters) {
         this.filters = filters;
     }
 
@@ -125,7 +128,7 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
      * @return the status value.
      */
     @Generated
-    public SnapshotStatus getStatus() {
+    public ConfigurationSnapshotStatus getStatus() {
         return this.status;
     }
 
@@ -135,7 +138,7 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
      * @return the filters value.
      */
     @Generated
-    public List<KeyValueFilter> getFilters() {
+    public List<ConfigurationSettingsFilter> getFilters() {
         return this.filters;
     }
 
@@ -148,7 +151,7 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
      * @return the compositionType value.
      */
     @Generated
-    public CompositionType getCompositionType() {
+    public SnapshotComposition getCompositionType() {
         return this.compositionType;
     }
 
@@ -162,7 +165,7 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
      * @return the Snapshot object itself.
      */
     @Generated
-    public Snapshot setCompositionType(CompositionType compositionType) {
+    public Snapshot setCompositionType(SnapshotComposition compositionType) {
         this.compositionType = compositionType;
         return this;
     }
@@ -318,9 +321,9 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
     public static Snapshot fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String name = null;
-            List<KeyValueFilter> filters = null;
-            SnapshotStatus status = null;
-            CompositionType compositionType = null;
+            List<ConfigurationSettingsFilter> filters = null;
+            ConfigurationSnapshotStatus status = null;
+            SnapshotComposition compositionType = null;
             OffsetDateTime created = null;
             OffsetDateTime expires = null;
             Long retentionPeriod = null;
@@ -336,11 +339,11 @@ public final class Snapshot implements JsonSerializable<Snapshot> {
                 if ("name".equals(fieldName)) {
                     name = reader.getString();
                 } else if ("filters".equals(fieldName)) {
-                    filters = reader.readArray(reader1 -> KeyValueFilter.fromJson(reader1));
+                    filters = reader.readArray(reader1 -> ConfigurationSettingsFilter.fromJson(reader1));
                 } else if ("status".equals(fieldName)) {
-                    status = SnapshotStatus.fromString(reader.getString());
+                    status = ConfigurationSnapshotStatus.fromString(reader.getString());
                 } else if ("composition_type".equals(fieldName)) {
-                    compositionType = CompositionType.fromString(reader.getString());
+                    compositionType = SnapshotComposition.fromString(reader.getString());
                 } else if ("created".equals(fieldName)) {
                     created = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
