@@ -82,6 +82,8 @@ These can also be used independently when their inputs are available.
 | Record selected tests and verify playback | [azure-storage-test-recording](azure-storage-test-recording/SKILL.md) |
 | Reconcile the whole feature and verify regeneration | [azure-storage-parity-reconciliation](azure-storage-parity-reconciliation/SKILL.md) |
 | Validate every package in the full PR before pushing | [azure-storage-pre-push-checks](azure-storage-pre-push-checks/SKILL.md) |
+| Independently review Java behavior and tests against the complete .NET PR | [azure-storage-parity-review](azure-storage-parity-review/SKILL.md) |
+| Explain the change, engineering decisions, and remaining gaps for human review | [azure-storage-parity-explanation](azure-storage-parity-explanation/SKILL.md) |
 
 ## Execution boundaries
 

@@ -24,7 +24,9 @@ language's raw-header implementation is not an exception to this prerequisite.
    Name the concrete Java files and signatures, shared state and lifetime,
    defaults, failures, compatibility constraints, and how the generated layer
    is called. Link each behavior to its source requirement and existing Java
-   precedent. Keep the plan and evolving decisions in the session store.
+   precedent. Keep the plan and evolving decisions in the session store,
+   including material alternatives when making a decision rather than
+   reconstructing a rationale at handoff.
 
 2. Trace the real production path from public methods through shared/base
    clients, transforms, generated calls, and response construction. Check all
@@ -76,3 +78,6 @@ Every planned production behavior has a concrete Java implementation or an
 explicit unresolved item, compile/quality results are recorded, and public
 documentation matches the behavior. A successful compile alone does not prove
 runtime parity; continue with test implementation and verification.
+Before handing a stage to the user for review, use
+[the explanation skill](../azure-storage-parity-explanation/SKILL.md) to describe
+the changes and material decisions without implying unperformed verification.

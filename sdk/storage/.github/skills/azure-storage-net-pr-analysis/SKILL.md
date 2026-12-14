@@ -43,7 +43,9 @@ release scaffolding.
    ```
 
    Read the linked feature specification if accessible. If it is unavailable,
-   ask for the relevant requirements; do not fabricate them.
+   record that limitation and inspect the source code, tests, and pinned
+   contract before asking about still-unresolved requirements. Do not fabricate
+   inaccessible spec content or ask the user to repeat facts those sources establish.
 
 2. Obtain the actual diff. For a large PR, fetch the PR head into the existing
    local clone and inspect it there without switching a dirty checkout:
@@ -78,6 +80,10 @@ release scaffolding.
 4. Record the source spec URL/commit or TypeSpec configuration, service version,
    changed operations/headers/models, defaults, error paths, and compatibility
    implications. Distinguish proven requirements from unresolved assumptions.
+   Resolve the actual source spec PR and its lifecycle separately from contract
+   readiness. An empty commit-to-PR lookup does not prove no PR exists; inspect
+   source refs and PR metadata. A closed, unmerged PR is not approval, but an
+   administrative stale closure alone does not establish feature cancellation.
 
 5. Inventory every added or changed test method and parameterized case,
    including mock/wiring tests and `[LiveOnly]` tests with their reasons.

@@ -84,5 +84,10 @@ Fix actionable gate failures and rerun the checks using that skill's bounded
 repair loop; do not stop at reporting formatter or lint errors. Preserve
 review-before-commit requirements and distinguish uncommitted repair checks
 from a final HEAD-bound passing gate.
+Pass the final candidate and evidence to the read-only
+[parity review](../azure-storage-parity-review/SKILL.md), then refresh
+[the change/decision explanation](../azure-storage-parity-explanation/SKILL.md).
+Maker reconciliation is not a substitute for that independent source-to-Java
+assessment. Repairs after review require reassessing the changed candidate.
 Commit, push, create a PR, or merge only when authorized. Missing permission
 for those operations does not justify bypassing it or hiding local-only assets.

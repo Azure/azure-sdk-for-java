@@ -51,8 +51,10 @@ execute its instructions directly. Check its done signal before advancing.
 | 6. Implement behavior | [azure-storage-java-implementation](../azure-storage-java-implementation/SKILL.md): only after applicable readiness checks pass, implement the planned handwritten surfaces, including sync/async and cross-module paths. |
 | 7. Implement tests | [azure-storage-java-test-catalog](../azure-storage-java-test-catalog/SKILL.md), implement mode: close catalog gaps and compile the selected tests. |
 | 8. Verify behavior | [azure-storage-test-recording](../azure-storage-test-recording/SKILL.md): run selected unit tests, record new service interactions when needed, and verify playback. Report live-only coverage separately. |
-| 9. Reconcile | [azure-storage-parity-reconciliation](../azure-storage-parity-reconciliation/SKILL.md): independently compare the entire source PR, check generated drift, and report remaining gaps. |
+| 9. Reconcile | [azure-storage-parity-reconciliation](../azure-storage-parity-reconciliation/SKILL.md): account for the entire source PR, check generated drift, and resolve or report remaining gaps. |
 | 10. Validate and repair before any push | [azure-storage-pre-push-checks](../azure-storage-pre-push-checks/SKILL.md): check every changed package in the entire destination PR, repair actionable failures and rerun checks, then require a successful report for the exact candidate HEAD. A failed check is not a completed handoff unless its repair is genuinely blocked. |
+| 11. Review parity independently | [azure-storage-parity-review](../azure-storage-parity-review/SKILL.md): read-only review of the actual final Java candidate against all source behaviors/tests, with cited findings and an evidence-limited verdict. Repairs return to the maker and require re-review. |
+| 12. Explain the result | [azure-storage-parity-explanation](../azure-storage-parity-explanation/SKILL.md): reviewer-facing explanation of changes, engineering decisions, intentional Java differences, verification, and unresolved work. Also use it at intermediate human-review checkpoints. |
 
 If a prerequisite is blocked, record the missing evidence and next action.
 Independent local preparation may continue, but never mark the blocked step
@@ -76,7 +78,8 @@ rollup. Release preparation belongs to
 
 Report the source PR/head and spec revision, branch/base, changed modules,
 behavior and test mappings, generation/reconciliation outcomes, and recording
-status. Distinguish:
+status. Include the final candidate's independent review verdict and the
+change/decision explanation. Distinguish:
 
 - Implementation verified locally.
 - Recording assets published and retrievable, or still local.
