@@ -35,7 +35,10 @@ workflow rather than this handwritten-spec workflow.
 Ask for anything missing, one question at a time:
 
 1. **Package:** Blob or File Share. Ask only if it is not already clear.
-2. **STG number,** e.g. `105`.
+2. **STG number,** e.g. `105`. Reuse the supplied or previously resolved value.
+   If missing and a .NET PR is available, apply
+   [PR-based STG resolution](../azure-storage-net-pr-analysis/SKILL.md#resolve-the-stg-number)
+   before asking. Ask only if still missing or unclear.
 3. **Target service version:** the new version for normal integration, or the
    actual consumed version for a post-beta/pre-GA follow-up.
 4. **Feature short name** for the branch, in kebab-case, e.g. `creation-time`.

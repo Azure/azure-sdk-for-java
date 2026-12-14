@@ -35,7 +35,7 @@ Before editing code, determine these values:
 
 | Input | Example | How to get it |
 |------|---------|---------------|
-| STG number | `103` | Ask the user if not explicit in the request |
+| STG number | `103` | Reuse the supplied or previously resolved value. If missing and a .NET PR is available, apply [PR-based STG resolution](../azure-storage-net-pr-analysis/SKILL.md#resolve-the-stg-number) before asking. Ask only if still missing or unclear. |
 | Service version | `2026-10-06` | Ask the user if not explicit; if the team OneNote/SharePoint source is accessible, use it, otherwise ask |
 | Enum value | `V2026_10_06` | Derive from service version by replacing `-` with `_` and prefixing `V` |
 | Repo | `azure-sdk-for-java` | Use the current repo when already inside it; otherwise ask or use the registered Java SDK path |

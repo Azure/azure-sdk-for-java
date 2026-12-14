@@ -13,13 +13,32 @@ The `Azure/azure-sdk-for-net` PR number, relevant Storage modules, and feature
 requirements. Use an existing local .NET clone when available; do not assume a
 checkout path, remote name, or access to internal specifications.
 
+## Resolve the STG number
+
+When the requested workflow needs an STG number, reuse one already supplied
+by the user or resolved by the calling workflow. If it is missing, inspect the
+.NET PR's title, body, labels, and head/base branch names using the metadata
+command below **before asking**.
+Look for explicit, case-insensitive identifiers such as `STG105`, `STG-105`,
+or `STG 105`. Use an unambiguous release designation without asking for
+confirmation; unrelated historical STG references are not release evidence.
+Do not infer the STG from the PR number or service-version date.
+
+Record the resolved number and its evidence (the exact PR field/text or user
+input) in the session checkpoint, and pass them to downstream skills without
+asking again. Ask only if the STG is absent, the PR cannot be read, or the
+evidence is unclear or conflicting, including a conflict with explicit user
+input. Resolve that uncertainty before deriving STG branch names or preparing
+release scaffolding.
+
 ## Steps
 
-1. Capture the PR metadata, full changed-file list, and head SHA:
+1. Capture the PR metadata, full changed-file list, and head SHA. For STG work,
+   resolve the STG number using the rule above:
 
    ```powershell
    gh pr view <NET_PR> --repo Azure/azure-sdk-for-net `
-     --json title,body,state,baseRefOid,headRefOid,url
+     --json title,body,labels,state,baseRefName,headRefName,baseRefOid,headRefOid,url
    gh pr diff <NET_PR> --repo Azure/azure-sdk-for-net --name-only
    ```
 
@@ -75,8 +94,9 @@ checkout path, remote name, or access to internal specifications.
 
 Return the source PR/head and comparison boundary, classification method and
 uncertainties, complete behavior/API inventory, test inventory, spec pin, and
-module scope. Every source file has a classification; an inaccessible file or
-unresolved requirement is a reported blocker, not a silent omission.
+module scope. For STG work, include the resolved STG number and its evidence.
+Every source file has a classification; an inaccessible file or unresolved
+requirement is a reported blocker, not a silent omission.
 
 Pass these outputs to
 [azure-storage-java-codegen](../azure-storage-java-codegen/SKILL.md) and

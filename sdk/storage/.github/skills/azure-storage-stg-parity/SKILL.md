@@ -16,6 +16,12 @@ Establish the Java checkout, .NET PR, STG number, target modules, service versio
 and feature branch suffix. Infer only from concrete source or repository
 evidence; ask for missing requirements rather than guessing.
 
+An omitted STG number is not a reason to stop before reading the .NET PR.
+Apply [PR-based STG resolution](../azure-storage-net-pr-analysis/SKILL.md#resolve-the-stg-number):
+use the PR's unambiguous STG designation without confirmation, and ask only
+when it is missing or unclear. Pass the resolved number and evidence to the
+versioning and Swagger workflows rather than asking again.
+
 Inspect the current branch and uncommitted changes before creating a branch.
 Resolve an explicitly supplied PR's repository, head, and base before inferring
 a branch from the STG number or a similar historical feature.
@@ -23,11 +29,11 @@ Select the normal STG or post-beta/pre-GA route using
 [release-phase routing](../README.md#release-phase-routing).
 Apply the [coordinated release hold](../README.md#coordinated-release-merge-hold):
 development can use pinned unmerged dependencies; do not merge them to proceed.
-Keep a checkpoint in the session store with the source PR head SHA, spec
-revision, target modules, completed steps, decisions, changed paths, and exact
-verification commands/results. On resumption, recheck those revisions and the
-worktree; do not repeat already verified work or assume stale evidence still
-applies.
+Keep a checkpoint in the session store with the resolved STG number and its
+evidence, source PR head SHA, spec revision, target modules, completed steps,
+decisions, changed paths, and exact verification commands/results. On
+resumption, recheck those revisions and the worktree; do not repeat already
+verified work or assume stale evidence still applies.
 
 ## Steps
 
@@ -37,7 +43,7 @@ execute its instructions directly. Check its done signal before advancing.
 
 | Step | Skill and required result |
 |---|---|
-| 1. Understand the source | [azure-storage-net-pr-analysis](../azure-storage-net-pr-analysis/SKILL.md): complete changed-file classification, behavior inventory, test inventory, and spec revision. |
+| 1. Understand the source | [azure-storage-net-pr-analysis](../azure-storage-net-pr-analysis/SKILL.md): resolved STG number and evidence, complete changed-file classification, behavior inventory, test inventory, and spec revision. |
 | 2. Verify release scaffolding | For normal STG integration, use the development checkpoint in [azure-storage-stg-version](../azure-storage-stg-version/SKILL.md), including declared unmerged version dependencies. For a confirmed post-beta/pre-GA follow-up, verify the existing code and versions on `main`; do not recreate scaffolding or merge PRs to unblock a feature. |
 | 3. Verify spec readiness | [azure-storage-spec-readiness](../azure-storage-spec-readiness/SKILL.md): trace every manual Swagger change to the actual TypeSpec PR delta, then verify the affected operation/header contract. Missing parity evidence or unsupported contracts block generation and implementation until resolved. |
 | 4. Synchronize generation | [azure-storage-java-codegen](../azure-storage-java-codegen/SKILL.md): use the verified branch/input, produce reproducible generated changes, then repeat the readiness gate. Handwritten header implementation requires a ready result, not merely a clean regeneration diff. |
