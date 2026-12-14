@@ -40,14 +40,14 @@ import java.util.stream.Collectors;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in BetaSkills.
+ * An instance of this class provides access to all the operations defined in Skills.
  */
-public final class BetaSkillsImpl {
+public final class SkillsImpl {
 
     /**
      * The proxy service used to perform REST calls.
      */
-    private final BetaSkillsService service;
+    private final SkillsService service;
 
     /**
      * The service client containing this operation class.
@@ -55,13 +55,12 @@ public final class BetaSkillsImpl {
     private final AIProjectClientImpl client;
 
     /**
-     * Initializes an instance of BetaSkillsImpl.
+     * Initializes an instance of SkillsImpl.
      *
      * @param client the instance of the service client containing this operation class.
      */
-    BetaSkillsImpl(AIProjectClientImpl client) {
-        this.service
-            = RestProxy.create(BetaSkillsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
+    SkillsImpl(AIProjectClientImpl client) {
+        this.service = RestProxy.create(SkillsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
@@ -75,12 +74,12 @@ public final class BetaSkillsImpl {
     }
 
     /**
-     * The interface defining all the services for AIProjectClientBetaSkills to be used by the proxy service to perform
-     * REST calls.
+     * The interface defining all the services for AIProjectClientSkills to be used by the proxy service to perform REST
+     * calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "AIProjectClientBetaSkills")
-    public interface BetaSkillsService {
+    @ServiceInterface(name = "AIProjectClientSkills")
+    public interface SkillsService {
 
         @Get("/skills/{name}")
         @ExpectedResponses({ 200 })
@@ -824,9 +823,6 @@ public final class BetaSkillsImpl {
      *         metadata (Optional): {
      *             String: String (Required)
      *         }
-     *         allowed_tools (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      *     default: Boolean (Optional)
      * }
@@ -882,9 +878,6 @@ public final class BetaSkillsImpl {
      *         metadata (Optional): {
      *             String: String (Required)
      *         }
-     *         allowed_tools (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      *     default: Boolean (Optional)
      * }

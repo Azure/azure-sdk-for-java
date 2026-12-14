@@ -20,7 +20,6 @@ import java.util.Map;
  * and authentication details, then calls the endpoint for each evaluation row.
  */
 @Fluent
-@Beta(warningText = "Preview API. Evaluations=V1Preview")
 public final class EndpointBasedEvaluatorDefinition extends EvaluatorDefinition {
 
     /*
@@ -188,6 +187,7 @@ public final class EndpointBasedEvaluatorDefinition extends EvaluatorDefinition 
      * exactly one metric, of type `ordinal` or `continuous`.
      */
     @Generated
+    @Beta(warningText = "Preview API. Evaluations=V1Preview")
     private EndpointEvaluatorSchemaVersion schemaVersion;
 
     /**
@@ -200,6 +200,7 @@ public final class EndpointBasedEvaluatorDefinition extends EvaluatorDefinition 
      * @return the schemaVersion value.
      */
     @Generated
+    @Beta(warningText = "Preview API. Evaluations=V1Preview")
     public EndpointEvaluatorSchemaVersion getSchemaVersion() {
         return this.schemaVersion;
     }
@@ -215,6 +216,7 @@ public final class EndpointBasedEvaluatorDefinition extends EvaluatorDefinition 
      * @return the EndpointBasedEvaluatorDefinition object itself.
      */
     @Generated
+    @Beta(warningText = "Preview API. Evaluations=V1Preview")
     public EndpointBasedEvaluatorDefinition setSchemaVersion(EndpointEvaluatorSchemaVersion schemaVersion) {
         this.schemaVersion = schemaVersion;
         return this;

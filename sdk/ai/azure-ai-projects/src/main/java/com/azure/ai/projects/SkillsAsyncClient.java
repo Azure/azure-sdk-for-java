@@ -4,11 +4,10 @@
 package com.azure.ai.projects;
 
 import com.azure.ai.agents.models.PageOrder;
-import com.azure.ai.projects.implementation.BetaSkillsImpl;
 import com.azure.ai.projects.implementation.MultipartFormDataHelper;
+import com.azure.ai.projects.implementation.SkillsImpl;
 import com.azure.ai.projects.implementation.models.CreateSkillVersionRequest;
 import com.azure.ai.projects.implementation.models.UpdateSkillRequest;
-import com.azure.ai.projects.implementation.utils.Beta;
 import com.azure.ai.projects.models.CreateSkillVersionFromFilesBody;
 import com.azure.ai.projects.models.SkillDetails;
 import com.azure.ai.projects.models.SkillFileDetails;
@@ -27,7 +26,7 @@ import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
-import com.azure.core.http.rest.SimpleResponse;
+import com.azure.core.http.rest.ResponseBase;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.FluxUtil;
 import java.util.Objects;
@@ -39,75 +38,19 @@ import reactor.core.publisher.Mono;
  * Initializes a new instance of the asynchronous AIProjectClient type.
  */
 @ServiceClient(builder = AIProjectClientBuilder.class, isAsync = true)
-@Beta(warningText = "This class is in preview and may change in future releases.")
-public final class BetaSkillsAsyncClient {
+public final class SkillsAsyncClient {
 
     @Generated
-    private final BetaSkillsImpl serviceClient;
+    private final SkillsImpl serviceClient;
 
     /**
-     * Initializes an instance of BetaSkillsAsyncClient class.
+     * Initializes an instance of SkillsAsyncClient class.
      *
      * @param serviceClient the service client implementation.
      */
     @Generated
-    BetaSkillsAsyncClient(BetaSkillsImpl serviceClient) {
+    SkillsAsyncClient(SkillsImpl serviceClient) {
         this.serviceClient = serviceClient;
-    }
-
-    /**
-     * Deletes a skill and its associated versions.
-     *
-     * @param name The unique name of the skill.
-     * @throws HttpResponseException if the request is rejected by the server.
-     * @return a {@link Mono} that completes when the skill is deleted.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteSkill(String name) {
-        return deleteSkillWithResponse(name, new RequestOptions()).then();
-    }
-
-    /**
-     * Deletes a skill and its associated versions.
-     *
-     * @param name The unique name of the skill.
-     * @param requestOptions The options to configure the HTTP request.
-     * @throws HttpResponseException if the request is rejected by the server.
-     * @return the response without the deletion-confirmation body on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> deleteSkillWithResponse(String name, RequestOptions requestOptions) {
-        return internalDeleteSkillWithResponse(name, requestOptions)
-            .map(response -> new SimpleResponse<>(response, null));
-    }
-
-    /**
-     * Deletes a specific version of a skill.
-     *
-     * @param name The unique name of the skill.
-     * @param version The version of the skill.
-     * @throws HttpResponseException if the request is rejected by the server.
-     * @return a {@link Mono} that completes when the skill version is deleted.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteSkillVersion(String name, String version) {
-        return deleteSkillVersionWithResponse(name, version, new RequestOptions()).then();
-    }
-
-    /**
-     * Deletes a specific version of a skill.
-     *
-     * @param name The unique name of the skill.
-     * @param version The version of the skill.
-     * @param requestOptions The options to configure the HTTP request.
-     * @throws HttpResponseException if the request is rejected by the server.
-     * @return the response without the deletion-confirmation body on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> deleteSkillVersionWithResponse(String name, String version,
-        RequestOptions requestOptions) {
-        return internalDeleteSkillVersionWithResponse(name, version, requestOptions)
-            .map(response -> new SimpleResponse<>(response, null));
     }
 
     /**
@@ -287,9 +230,6 @@ public final class BetaSkillsAsyncClient {
      *         metadata (Optional): {
      *             String: String (Required)
      *         }
-     *         allowed_tools (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      *     default: Boolean (Optional)
      * }
@@ -943,5 +883,82 @@ public final class BetaSkillsAsyncClient {
         // Generated convenience method for getSkillVersionContentWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return getSkillVersionContentWithResponse(name, version, requestOptions).flatMap(FluxUtil::toMono);
+    }
+
+    /**
+     * Delete a skill
+     *
+     * Removes the specified skill and its associated versions.
+     *
+     * @param name The unique name of the skill.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the HTTP response without the deletion receipt on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> deleteSkillWithResponse(String name, RequestOptions requestOptions) {
+        return internalDeleteSkillWithResponse(name, requestOptions)
+            .map(response -> new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(),
+                null, null));
+    }
+
+    /**
+     * Delete a skill
+     *
+     * Removes the specified skill and its associated versions.
+     *
+     * @param name The unique name of the skill.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a completion signal on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> deleteSkill(String name) {
+        return deleteSkillWithResponse(name, new RequestOptions()).then();
+    }
+
+    /**
+     * Delete a specific version of a skill
+     *
+     * Removes the specified version of a skill.
+     *
+     * @param name The name of the skill.
+     * @param version The version identifier to delete.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the HTTP response without the deletion receipt on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> deleteSkillVersionWithResponse(String name, String version,
+        RequestOptions requestOptions) {
+        return internalDeleteSkillVersionWithResponse(name, version, requestOptions)
+            .map(response -> new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(),
+                null, null));
+    }
+
+    /**
+     * Delete a specific version of a skill
+     *
+     * Removes the specified version of a skill.
+     *
+     * @param name The name of the skill.
+     * @param version The version identifier to delete.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a completion signal on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> deleteSkillVersion(String name, String version) {
+        return deleteSkillVersionWithResponse(name, version, new RequestOptions()).then();
     }
 }

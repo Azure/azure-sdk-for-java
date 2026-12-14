@@ -4,11 +4,10 @@
 package com.azure.ai.projects;
 
 import com.azure.ai.agents.models.PageOrder;
-import com.azure.ai.projects.implementation.BetaSkillsImpl;
 import com.azure.ai.projects.implementation.MultipartFormDataHelper;
+import com.azure.ai.projects.implementation.SkillsImpl;
 import com.azure.ai.projects.implementation.models.CreateSkillVersionRequest;
 import com.azure.ai.projects.implementation.models.UpdateSkillRequest;
-import com.azure.ai.projects.implementation.utils.Beta;
 import com.azure.ai.projects.models.CreateSkillVersionFromFilesBody;
 import com.azure.ai.projects.models.SkillDetails;
 import com.azure.ai.projects.models.SkillFileDetails;
@@ -25,7 +24,7 @@ import com.azure.core.exception.ResourceNotFoundException;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
-import com.azure.core.http.rest.SimpleResponse;
+import com.azure.core.http.rest.ResponseBase;
 import com.azure.core.util.BinaryData;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -34,70 +33,19 @@ import java.util.stream.Collectors;
  * Initializes a new instance of the synchronous AIProjectClient type.
  */
 @ServiceClient(builder = AIProjectClientBuilder.class)
-@Beta(warningText = "This class is in preview and may change in future releases.")
-public final class BetaSkillsClient {
+public final class SkillsClient {
 
     @Generated
-    private final BetaSkillsImpl serviceClient;
+    private final SkillsImpl serviceClient;
 
     /**
-     * Initializes an instance of BetaSkillsClient class.
+     * Initializes an instance of SkillsClient class.
      *
      * @param serviceClient the service client implementation.
      */
     @Generated
-    BetaSkillsClient(BetaSkillsImpl serviceClient) {
+    SkillsClient(SkillsImpl serviceClient) {
         this.serviceClient = serviceClient;
-    }
-
-    /**
-     * Deletes a skill and its associated versions.
-     *
-     * @param name The unique name of the skill.
-     * @throws HttpResponseException if the request is rejected by the server.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteSkill(String name) {
-        deleteSkillWithResponse(name, new RequestOptions());
-    }
-
-    /**
-     * Deletes a skill and its associated versions.
-     *
-     * @param name The unique name of the skill.
-     * @param requestOptions The options to configure the HTTP request.
-     * @throws HttpResponseException if the request is rejected by the server.
-     * @return the response without the deletion-confirmation body.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteSkillWithResponse(String name, RequestOptions requestOptions) {
-        return new SimpleResponse<>(internalDeleteSkillWithResponse(name, requestOptions), null);
-    }
-
-    /**
-     * Deletes a specific version of a skill.
-     *
-     * @param name The unique name of the skill.
-     * @param version The version of the skill.
-     * @throws HttpResponseException if the request is rejected by the server.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteSkillVersion(String name, String version) {
-        deleteSkillVersionWithResponse(name, version, new RequestOptions());
-    }
-
-    /**
-     * Deletes a specific version of a skill.
-     *
-     * @param name The unique name of the skill.
-     * @param version The version of the skill.
-     * @param requestOptions The options to configure the HTTP request.
-     * @throws HttpResponseException if the request is rejected by the server.
-     * @return the response without the deletion-confirmation body.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteSkillVersionWithResponse(String name, String version, RequestOptions requestOptions) {
-        return new SimpleResponse<>(internalDeleteSkillVersionWithResponse(name, version, requestOptions), null);
     }
 
     /**
@@ -277,9 +225,6 @@ public final class BetaSkillsClient {
      *         metadata (Optional): {
      *             String: String (Required)
      *         }
-     *         allowed_tools (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      *     default: Boolean (Optional)
      * }
@@ -857,5 +802,77 @@ public final class BetaSkillsClient {
         // Generated convenience method for getSkillVersionContentWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return getSkillVersionContentWithResponse(name, version, requestOptions).getValue();
+    }
+
+    /**
+     * Delete a skill
+     *
+     * Removes the specified skill and its associated versions.
+     *
+     * @param name The unique name of the skill.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the HTTP response without the deletion receipt.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Void> deleteSkillWithResponse(String name, RequestOptions requestOptions) {
+        Response<BinaryData> response = internalDeleteSkillWithResponse(name, requestOptions);
+        return new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(), null, null);
+    }
+
+    /**
+     * Delete a skill
+     *
+     * Removes the specified skill and its associated versions.
+     *
+     * @param name The unique name of the skill.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void deleteSkill(String name) {
+        deleteSkillWithResponse(name, new RequestOptions());
+    }
+
+    /**
+     * Delete a specific version of a skill
+     *
+     * Removes the specified version of a skill.
+     *
+     * @param name The name of the skill.
+     * @param version The version identifier to delete.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the HTTP response without the deletion receipt.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Void> deleteSkillVersionWithResponse(String name, String version, RequestOptions requestOptions) {
+        Response<BinaryData> response = internalDeleteSkillVersionWithResponse(name, version, requestOptions);
+        return new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(), null, null);
+    }
+
+    /**
+     * Delete a specific version of a skill
+     *
+     * Removes the specified version of a skill.
+     *
+     * @param name The name of the skill.
+     * @param version The version identifier to delete.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void deleteSkillVersion(String name, String version) {
+        deleteSkillVersionWithResponse(name, version, new RequestOptions());
     }
 }
