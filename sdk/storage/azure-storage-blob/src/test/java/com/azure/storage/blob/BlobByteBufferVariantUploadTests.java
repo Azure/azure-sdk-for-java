@@ -4,29 +4,44 @@
 package com.azure.storage.blob;
 
 import com.azure.core.http.HttpClient;
+import com.azure.core.http.HttpHeaderName;
+import com.azure.core.http.HttpHeaders;
+import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipelineBuilder;
+import com.azure.core.http.HttpRequest;
+import com.azure.core.http.HttpResponse;
+import com.azure.core.test.http.MockHttpResponse;
 import com.azure.core.test.utils.TestUtils;
 import com.azure.core.util.BinaryData;
+import com.azure.core.util.FluxUtil;
 import com.azure.storage.blob.models.PageRange;
 import com.azure.storage.blob.models.ParallelTransferOptions;
 import com.azure.storage.blob.options.BlobParallelUploadOptions;
 import com.azure.storage.common.test.shared.ByteBufferState;
 import com.azure.storage.common.test.shared.TestByteBufferVariant;
-import com.azure.storage.common.test.shared.http.MockBlobTransferHttpClient;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
+import java.io.ByteArrayOutputStream;
+import java.io.UncheckedIOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +55,7 @@ public class BlobByteBufferVariantUploadTests {
     // Small sizes keep the tests fast; the partitioning logic doesn't depend on the absolute sizes.
     private static final int BLOCK_SIZE = 1024;
     private static final int PAGE_SIZE = 512;
+    private static final Pattern LATEST_BLOCK_PATTERN = Pattern.compile("<Latest>([^<]+)</Latest>");
 
     /**
      * The ways to pass the caller's buffers to a partitioned upload. The sync and async clients share an
@@ -55,7 +71,7 @@ public class BlobByteBufferVariantUploadTests {
         int expectedStagedBlocks) {
         byte[] content = randomBytes(length);
         ByteBufferState source = variant.wrap(content);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient();
 
         upload(method, httpClient, Collections.singletonList(source.getBuffer()), length);
 
@@ -83,7 +99,7 @@ public class BlobByteBufferVariantUploadTests {
         List<ByteBufferState> sources = TestByteBufferVariant.mixed(content, 700);
         List<ByteBuffer> buffers = new ArrayList<>();
         sources.forEach(source -> buffers.add(source.getBuffer()));
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient();
 
         upload(method, httpClient, buffers, content.length);
 
@@ -105,7 +121,7 @@ public class BlobByteBufferVariantUploadTests {
             TestByteBufferVariant.READ_ONLY.wrap(Arrays.copyOfRange(content, 700 + oversizedLength, content.length)));
         List<ByteBuffer> buffers = new ArrayList<>();
         sources.forEach(source -> buffers.add(source.getBuffer()));
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient();
 
         upload(method, httpClient, buffers, content.length);
 
@@ -148,7 +164,7 @@ public class BlobByteBufferVariantUploadTests {
     public void putBlobSendsOnlyExposedBytes(TestByteBufferVariant variant) {
         byte[] content = randomBytes(BLOCK_SIZE + 100);
         ByteBufferState source = variant.wrap(content);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient();
 
         blobAsyncClient(httpClient).getBlockBlobAsyncClient()
             .upload(Flux.just(source.getBuffer()), content.length, true)
@@ -163,7 +179,7 @@ public class BlobByteBufferVariantUploadTests {
     public void stageBlockSendsOnlyExposedBytes(TestByteBufferVariant variant) {
         byte[] content = randomBytes(BLOCK_SIZE + 100);
         ByteBufferState source = variant.wrap(content);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient();
         String blockId = Base64.getEncoder().encodeToString("block".getBytes(StandardCharsets.UTF_8));
 
         blobAsyncClient(httpClient).getBlockBlobAsyncClient()
@@ -179,7 +195,7 @@ public class BlobByteBufferVariantUploadTests {
     public void appendBlockSendsOnlyExposedBytes(TestByteBufferVariant variant) {
         byte[] content = randomBytes(BLOCK_SIZE + 100);
         ByteBufferState source = variant.wrap(content);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient();
 
         blobAsyncClient(httpClient).getAppendBlobAsyncClient()
             .appendBlock(Flux.just(source.getBuffer()), content.length)
@@ -194,7 +210,7 @@ public class BlobByteBufferVariantUploadTests {
     public void uploadPagesSendsOnlyExposedBytes(TestByteBufferVariant variant) {
         byte[] content = randomBytes(2 * PAGE_SIZE);
         ByteBufferState source = variant.wrap(content);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient();
 
         blobAsyncClient(httpClient).getPageBlobAsyncClient()
             .uploadPages(new PageRange().setStart(0).setEnd(content.length - 1), Flux.just(source.getBuffer()))
@@ -228,5 +244,84 @@ public class BlobByteBufferVariantUploadTests {
             .containerName("container")
             .blobName("blob")
             .pipeline(new HttpPipelineBuilder().httpClient(httpClient).build());
+    }
+
+    /*
+     * Captures the content of each PUT request, by its "comp" query parameter, and the content of staged blocks.
+     */
+    private static final class RequestCapturingHttpClient implements HttpClient {
+        private final Map<String, byte[]> bodies = new HashMap<>();
+        private final Map<String, byte[]> stagedBlocks = new HashMap<>();
+
+        @Override
+        public Mono<HttpResponse> send(HttpRequest request) {
+            if (request.getHttpMethod() != HttpMethod.PUT) {
+                return Mono.error(new IllegalStateException("Unexpected request: " + request.getHttpMethod()));
+            }
+
+            Mono<byte[]> body = request.getBody() == null
+                ? Mono.just(new byte[0])
+                : FluxUtil.collectBytesInByteBufferStream(request.getBody());
+            return body.map(bytes -> {
+                String comp = getQueryParameter(request, "comp");
+                synchronized (this) {
+                    bodies.put(comp, bytes);
+                    if ("block".equals(comp)) {
+                        stagedBlocks.put(getQueryParameter(request, "blockid"), bytes);
+                    }
+                }
+                // Some upload responses must say whether the content was encrypted by the service.
+                return new MockHttpResponse(request, 201,
+                    new HttpHeaders().set(HttpHeaderName.fromString("x-ms-request-server-encrypted"), "true"));
+            });
+        }
+
+        /*
+         * Gets the content of the last request with the given "comp" query parameter, or of the last Put Blob request
+         * when null.
+         */
+        synchronized byte[] getBody(String comp) {
+            return bodies.get(comp);
+        }
+
+        synchronized int getStagedBlockCount() {
+            return stagedBlocks.size();
+        }
+
+        /*
+         * Gets the content of the blob as it would be after the upload, from either the Put Blob request or the staged
+         * blocks in the order they were committed.
+         */
+        synchronized byte[] getBlobContent() {
+            String commitBody
+                = bodies.containsKey("blocklist") ? new String(bodies.get("blocklist"), StandardCharsets.UTF_8) : null;
+            if (commitBody == null) {
+                return bodies.get(null);
+            }
+            ByteArrayOutputStream content = new ByteArrayOutputStream();
+            Matcher matcher = LATEST_BLOCK_PATTERN.matcher(commitBody);
+            while (matcher.find()) {
+                byte[] block = stagedBlocks.get(matcher.group(1));
+                content.write(block, 0, block.length);
+            }
+            return content.toByteArray();
+        }
+
+        private static String getQueryParameter(HttpRequest request, String name) {
+            String query = request.getUrl().getQuery();
+            if (query == null) {
+                return null;
+            }
+            for (String parameter : query.split("&")) {
+                if (parameter.startsWith(name + "=")) {
+                    try {
+                        return URLDecoder.decode(parameter.substring(name.length() + 1), "UTF-8");
+                    } catch (UnsupportedEncodingException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                }
+            }
+            return null;
+        }
     }
 }

@@ -4,16 +4,23 @@
 package com.azure.storage.blob.nio;
 
 import com.azure.core.http.HttpClient;
+import com.azure.core.http.HttpHeaderName;
+import com.azure.core.http.HttpHeaders;
+import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipelineBuilder;
+import com.azure.core.http.HttpRequest;
+import com.azure.core.http.HttpResponse;
+import com.azure.core.test.http.MockHttpResponse;
+import com.azure.core.util.FluxUtil;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobClientBuilder;
 import com.azure.storage.blob.options.BlobInputStreamOptions;
 import com.azure.storage.common.test.shared.ByteBufferState;
 import com.azure.storage.common.test.shared.TestByteBufferVariant;
-import com.azure.storage.common.test.shared.http.MockBlobTransferHttpClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -21,9 +28,12 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static com.azure.core.test.utils.TestUtils.assertArraysEqual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Offline tests verifying that {@link AzureSeekableByteChannel} reads into and writes from only the bytes between a
@@ -35,19 +45,21 @@ public class AzureSeekableByteChannelByteBufferVariantTests {
     private static final Path PATH = Paths.get("blob");
     private static final int DATA_LENGTH = 10_000;
     private static final int READ_BLOCK_SIZE = 4096;
+    private static final HttpHeaderName X_MS_RANGE = HttpHeaderName.fromString("x-ms-range");
+    private static final Pattern RANGE_PATTERN = Pattern.compile("bytes=(\\d+)-(\\d+)");
 
     @ParameterizedTest
     @EnumSource(TestByteBufferVariant.class)
     public void writeUploadsOnlyExposedBytes(TestByteBufferVariant variant) throws IOException {
         byte[] content = randomBytes(DATA_LENGTH, 1);
         ByteBufferState src = variant.wrap(content);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient(null);
 
         AzureSeekableByteChannel channel = writeChannel(httpClient);
         assertEquals(DATA_LENGTH, channel.write(src.getBuffer()));
         channel.close();
 
-        assertArraysEqual(content, httpClient.getBlobContent());
+        assertArraysEqual(content, httpClient.getUploadedContent());
         // The source buffer is consumed, but its data is not modified.
         src.assertNoBytesChanged();
         src.assertPositionAndLimit(src.getOriginalLimit(), src.getOriginalLimit());
@@ -57,7 +69,7 @@ public class AzureSeekableByteChannelByteBufferVariantTests {
     public void writeUploadsOnlyExposedBytesOfMixedBuffers() throws IOException {
         byte[] content = randomBytes(DATA_LENGTH, 2);
         List<ByteBufferState> sources = TestByteBufferVariant.mixed(content, 1000);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient();
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient(null);
 
         AzureSeekableByteChannel channel = writeChannel(httpClient);
         for (ByteBufferState src : sources) {
@@ -65,7 +77,7 @@ public class AzureSeekableByteChannelByteBufferVariantTests {
         }
         channel.close();
 
-        assertArraysEqual(content, httpClient.getBlobContent());
+        assertArraysEqual(content, httpClient.getUploadedContent());
         for (ByteBufferState src : sources) {
             src.assertNoBytesChanged();
         }
@@ -76,7 +88,7 @@ public class AzureSeekableByteChannelByteBufferVariantTests {
     public void readFillsOnlyExposedBytes(TestByteBufferVariant variant) throws IOException {
         byte[] blobContent = randomBytes(DATA_LENGTH, 3);
         ByteBufferState dst = variant.allocate(DATA_LENGTH);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient(blobContent);
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient(blobContent);
 
         assertEquals(DATA_LENGTH, readChannel(httpClient).read(dst.getBuffer()));
 
@@ -88,7 +100,7 @@ public class AzureSeekableByteChannelByteBufferVariantTests {
     @Test
     public void readFillsOnlyExposedBytesOfMixedBuffers() throws IOException {
         byte[] blobContent = randomBytes(DATA_LENGTH, 4);
-        MockBlobTransferHttpClient httpClient = new MockBlobTransferHttpClient(blobContent);
+        RequestCapturingHttpClient httpClient = new RequestCapturingHttpClient(blobContent);
         AzureSeekableByteChannel channel = readChannel(httpClient);
 
         List<TestByteBufferVariant> variants = TestByteBufferVariant.writableVariants();
@@ -127,5 +139,49 @@ public class AzureSeekableByteChannelByteBufferVariantTests {
             .blobName("blob")
             .pipeline(new HttpPipelineBuilder().httpClient(httpClient).build())
             .buildClient();
+    }
+
+    /*
+     * Serves range downloads of the given blob content, and captures the content of an upload.
+     */
+    private static final class RequestCapturingHttpClient implements HttpClient {
+        private final byte[] blobContent;
+        private byte[] uploadedContent;
+
+        RequestCapturingHttpClient(byte[] blobContent) {
+            this.blobContent = blobContent;
+        }
+
+        @Override
+        public Mono<HttpResponse> send(HttpRequest request) {
+            if (request.getHttpMethod() == HttpMethod.GET) {
+                Matcher matcher = RANGE_PATTERN.matcher(request.getHeaders().getValue(X_MS_RANGE));
+                assertTrue(matcher.matches());
+                int start = Integer.parseInt(matcher.group(1));
+                int end = Math.min(Integer.parseInt(matcher.group(2)), blobContent.length - 1);
+                byte[] body = Arrays.copyOfRange(blobContent, start, end + 1);
+                HttpHeaders headers = new HttpHeaders().set(HttpHeaderName.ETAG, "\"0x8D000000000000\"")
+                    .set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(body.length))
+                    .set(HttpHeaderName.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + blobContent.length)
+                    .set(HttpHeaderName.fromString("x-ms-blob-type"), "BlockBlob");
+                return Mono.just(new MockHttpResponse(request, 206, headers, body));
+            } else if (request.getHttpMethod() == HttpMethod.PUT) {
+                String query = request.getUrl().getQuery();
+                if (query != null && query.contains("comp=")) {
+                    return Mono.error(new IllegalStateException("Expected a single Put Blob request: " + query));
+                }
+                return FluxUtil.collectBytesInByteBufferStream(request.getBody()).map(bytes -> {
+                    synchronized (this) {
+                        uploadedContent = bytes;
+                    }
+                    return new MockHttpResponse(request, 201);
+                });
+            }
+            return Mono.error(new IllegalStateException("Unexpected request: " + request.getHttpMethod()));
+        }
+
+        synchronized byte[] getUploadedContent() {
+            return uploadedContent;
+        }
     }
 }
