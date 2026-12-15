@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed the native-image proxy registration to reference the App Configuration service interface used by the client.
+
 ### Other Changes
 
 ## 1.12.1 (2026-11-19)
