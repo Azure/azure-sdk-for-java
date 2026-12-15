@@ -13,18 +13,18 @@ public final class SoftDeleteSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SoftDeleteSettings model
-            = BinaryData.fromString("{\"state\":\"AlwaysOn\",\"retentionDurationInDays\":5.932637684243247}")
+            = BinaryData.fromString("{\"state\":\"AlwaysOn\",\"retentionDurationInDays\":52.90295761213342}")
                 .toObject(SoftDeleteSettings.class);
         Assertions.assertEquals(SoftDeleteState.ALWAYS_ON, model.state());
-        Assertions.assertEquals(5.932637684243247D, model.retentionDurationInDays());
+        Assertions.assertEquals(52.90295761213342D, model.retentionDurationInDays());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SoftDeleteSettings model = new SoftDeleteSettings().withState(SoftDeleteState.ALWAYS_ON)
-            .withRetentionDurationInDays(5.932637684243247D);
+            .withRetentionDurationInDays(52.90295761213342D);
         model = BinaryData.fromObject(model).toObject(SoftDeleteSettings.class);
         Assertions.assertEquals(SoftDeleteState.ALWAYS_ON, model.state());
-        Assertions.assertEquals(5.932637684243247D, model.retentionDurationInDays());
+        Assertions.assertEquals(52.90295761213342D, model.retentionDurationInDays());
     }
 }

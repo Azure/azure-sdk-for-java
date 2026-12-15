@@ -21,7 +21,7 @@ public final class ResourceGuardsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Failed\",\"allowAutoApprovals\":false,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"joylh\",\"requestResourceType\":\"muoyxprimr\"}],\"vaultCriticalOperationExclusionList\":[\"teecjmeislst\",\"asylwx\"],\"description\":\"aumweoohguufu\"},\"eTag\":\"oyjathwtzol\",\"location\":\"emwmdxmebwjs\",\"tags\":{\"mqt\":\"ahlxveabfqxnm\"},\"id\":\"bxyijddtvq\",\"name\":\"ttadijae\",\"type\":\"kmr\"}";
+            = "{\"properties\":{\"provisioningState\":\"Updating\",\"allowAutoApprovals\":true,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"vhpsylkkshkbffmb\",\"requestResourceType\":\"zjrgyww\"},{\"vaultCriticalOperation\":\"jx\",\"requestResourceType\":\"ptfujgicgaaoept\"},{\"vaultCriticalOperation\":\"qutdewemxs\",\"requestResourceType\":\"ruunzzjgehkf\"}],\"vaultCriticalOperationExclusionList\":[\"rtixokff\"],\"description\":\"inljqepqwhixmo\"},\"eTag\":\"tshi\",\"location\":\"gvelfc\",\"tags\":{\"ds\":\"ccbi\",\"b\":\"uwc\",\"nghgshej\":\"egstmninwjizci\"},\"id\":\"tbxqmuluxlxq\",\"name\":\"vnersbycucrw\",\"type\":\"amikzebrqbsm\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class ResourceGuardsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ResourceGuardResource response = manager.resourceGuards()
-            .getByResourceGroupWithResponse("llibphbqzmizak", "kan", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("qkc", "cxwaxfewz", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("emwmdxmebwjs", response.location());
-        Assertions.assertEquals("ahlxveabfqxnm", response.tags().get("mqt"));
-        Assertions.assertEquals("teecjmeislst", response.properties().vaultCriticalOperationExclusionList().get(0));
-        Assertions.assertEquals("oyjathwtzol", response.etag());
+        Assertions.assertEquals("gvelfc", response.location());
+        Assertions.assertEquals("ccbi", response.tags().get("ds"));
+        Assertions.assertEquals("rtixokff", response.properties().vaultCriticalOperationExclusionList().get(0));
+        Assertions.assertEquals("tshi", response.etag());
     }
 }
