@@ -244,7 +244,7 @@ public final class CosmosAsyncClient implements Closeable {
                         effectiveTelemetryConfig));
             }
             try {
-                gwVersionMetrics = new GatewayVersionMetrics(
+                gwVersionMetrics = GatewayVersionMetrics.create(
                     this.clientMetricRegistrySnapshot,
                     this.clientCorrelationTag,
                     effectiveTelemetryConfig,

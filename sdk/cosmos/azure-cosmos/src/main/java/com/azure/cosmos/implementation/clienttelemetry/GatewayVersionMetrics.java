@@ -32,32 +32,40 @@ public final class GatewayVersionMetrics implements AutoCloseable {
     private Gauge gauge;
     private volatile boolean closed;
 
-    /**
-     * Creates and best-effort registers the {@code cosmos.client.gw.v2.enabled} gauge on {@code registry}
-     * if {@link MetricCategory#System} and {@link CosmosMetricName#GATEWAY_V2_ENABLED} are enabled.
-     *
-     * @param registry the client's Micrometer {@link MeterRegistry}.
-     * @param clientTag the client's escaped {@code ClientCorrelationId} tag.
-     * @param telemetryConfig the client's telemetry configuration.
-     * @param isGatewayV2ActiveSupplier zero-I/O supplier reporting whether Gateway V2 is currently active.
-     */
-    public GatewayVersionMetrics(
+    private GatewayVersionMetrics(
         MeterRegistry registry,
-        Tag clientTag,
         CosmosClientTelemetryConfig telemetryConfig,
         BooleanSupplier isGatewayV2ActiveSupplier) {
 
         this.registry = registry;
         this.telemetryConfig = telemetryConfig;
         this.isGatewayV2ActiveSupplier = isGatewayV2ActiveSupplier;
+    }
+
+    /**
+     * Best-effort creates and registers the {@code cosmos.client.gw.v2.enabled} gauge on {@code registry}
+     * if {@link MetricCategory#System} and {@link CosmosMetricName#GATEWAY_V2_ENABLED} are enabled.
+     *
+     * @param registry the client's Micrometer {@link MeterRegistry}.
+     * @param clientTag the client's escaped {@code ClientCorrelationId} tag.
+     * @param telemetryConfig the client's telemetry configuration.
+     * @param isGatewayV2ActiveSupplier zero-I/O supplier reporting whether Gateway V2 is currently active.
+     * @return a registered {@link GatewayVersionMetrics} instance, or {@code null} if disabled, skipped due to an
+     *     existing active gauge with the same correlation ID, or if registration fails.
+     */
+    public static GatewayVersionMetrics create(
+        MeterRegistry registry,
+        Tag clientTag,
+        CosmosClientTelemetryConfig telemetryConfig,
+        BooleanSupplier isGatewayV2ActiveSupplier) {
 
         if (registry == null || clientTag == null || isGatewayV2ActiveSupplier == null) {
-            return;
+            return null;
         }
 
         try {
-            if (!this.isMetricEnabled()) {
-                return;
+            if (!isMetricEnabled(telemetryConfig)) {
+                return null;
             }
 
             String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
@@ -73,20 +81,23 @@ public final class GatewayVersionMetrics implements AutoCloseable {
                         meterName,
                         clientTag.getKey(),
                         clientTag.getValue());
-                    return;
+                    return null;
                 }
             }
 
-            this.gauge = Gauge.builder(
+            GatewayVersionMetrics instance = new GatewayVersionMetrics(
+                registry, telemetryConfig, isGatewayV2ActiveSupplier);
+            instance.gauge = Gauge.builder(
                     meterName,
-                    this,
+                    instance,
                     GatewayVersionMetrics::sampleValue)
                 .description("Indicates whether Gateway V2 (thin client) routing is currently active for the client (1.0 = active, 0.0 = inactive)")
                 .tags(Tags.of(clientTag))
                 .register(registry);
+            return instance;
         } catch (Throwable t) {
             LOGGER.warn("Could not register '{}' gauge", CosmosMetricName.GATEWAY_V2_ENABLED, t);
-            this.gauge = null;
+            return null;
         }
     }
 
@@ -94,19 +105,19 @@ public final class GatewayVersionMetrics implements AutoCloseable {
         return ImplementationBridgeHelpers.CosmosClientTelemetryConfigHelper.getCosmosClientTelemetryConfigAccessor();
     }
 
-    private boolean isMetricEnabled() {
-        if (this.closed || this.telemetryConfig == null) {
+    private static boolean isMetricEnabled(CosmosClientTelemetryConfig telemetryConfig) {
+        if (telemetryConfig == null) {
             return false;
         }
-        if (!telemetryConfigAccessor().isClientMetricsEnabled(this.telemetryConfig)) {
+        if (!telemetryConfigAccessor().isClientMetricsEnabled(telemetryConfig)) {
             return false;
         }
-        EnumSet<MetricCategory> categories = telemetryConfigAccessor().getMetricCategories(this.telemetryConfig);
+        EnumSet<MetricCategory> categories = telemetryConfigAccessor().getMetricCategories(telemetryConfig);
         if (categories == null || !categories.contains(MetricCategory.System)) {
             return false;
         }
         CosmosMeterOptions meterOptions = telemetryConfigAccessor().getMeterOptions(
-            this.telemetryConfig,
+            telemetryConfig,
             CosmosMetricName.GATEWAY_V2_ENABLED);
         return meterOptions != null && meterOptions.isEnabled();
     }
@@ -116,7 +127,7 @@ public final class GatewayVersionMetrics implements AutoCloseable {
             return Double.NaN;
         }
         try {
-            if (!this.isMetricEnabled()) {
+            if (!isMetricEnabled(this.telemetryConfig)) {
                 return Double.NaN;
             }
             boolean active = this.isGatewayV2ActiveSupplier.getAsBoolean();

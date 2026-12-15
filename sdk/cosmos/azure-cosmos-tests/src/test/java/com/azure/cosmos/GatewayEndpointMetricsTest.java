@@ -723,9 +723,10 @@ public class GatewayEndpointMetricsTest {
 
             RxDocumentClientImpl rxClient = createUnitRxClient(mode, http2Enabled, authMode, config, gem);
             Tag tag = Tag.of(corrKey, ClientTelemetryMetrics.escape("client #1/" + authMode));
-            try (GatewayVersionMetrics metrics = new GatewayVersionMetrics(
+            try (GatewayVersionMetrics metrics = GatewayVersionMetrics.create(
                 registry, tag, config, rxClient::isGatewayV2Active)) {
 
+                assertThat(metrics).isNotNull();
                 Gauge gauge = registry.get(meterName).tag(corrKey, tag.getValue()).gauge();
                 assertThat(gauge.getId().getTags()).containsExactly(tag);
                 assertThat(gauge.value()).isEqualTo(expectedValue);
@@ -761,9 +762,10 @@ public class GatewayEndpointMetricsTest {
                         true, hasLocations.get(), null, probeDecision.get());
                 }
 
-                try (GatewayVersionMetrics metrics = new GatewayVersionMetrics(
+                try (GatewayVersionMetrics metrics = GatewayVersionMetrics.create(
                     registry, Tag.of(corrKey, "auto-probe"), config, activeSupplier)) {
 
+                    assertThat(metrics).isNotNull();
                     Gauge gauge = registry.get(meterName).tag(corrKey, "auto-probe").gauge();
                     assertThat(gauge.value()).isEqualTo(0.0d); // probe = null
                     probeDecision.set(Boolean.FALSE);
@@ -798,29 +800,26 @@ public class GatewayEndpointMetricsTest {
                 .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry1).setEnabled(true)
                     .configureMeter(CosmosMetricName.GATEWAY_V2_ENABLED,
                         new CosmosMicrometerMeterOptions().setEnabled(false)));
-            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
-                registry1, Tag.of(corrKey, "opt-out"), disabledMeterConfig, () -> true)) {
-                assertThat(registry1.find(meterName).gauges()).isEmpty();
-            }
+            assertThat(GatewayVersionMetrics.create(
+                registry1, Tag.of(corrKey, "opt-out"), disabledMeterConfig, () -> true)).isNull();
+            assertThat(registry1.find(meterName).gauges()).isEmpty();
 
             // Excluding MetricCategory.System
             CosmosMicrometerMetricsOptions noSystemOptions = new CosmosMicrometerMetricsOptions()
                 .meterRegistry(registry1).setEnabled(true);
             FieldUtils.writeField(noSystemOptions, "metricCategories",
                 EnumSet.of(MetricCategory.OperationSummary), true);
-            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
+            assertThat(GatewayVersionMetrics.create(
                 registry1, Tag.of(corrKey, "no-system"),
-                new CosmosClientTelemetryConfig().metricsOptions(noSystemOptions), () -> true)) {
-                assertThat(registry1.find(meterName).gauges()).isEmpty();
-            }
+                new CosmosClientTelemetryConfig().metricsOptions(noSystemOptions), () -> true)).isNull();
+            assertThat(registry1.find(meterName).gauges()).isEmpty();
 
             // Whole-client metrics disabled
             CosmosClientTelemetryConfig allDisabledConfig = new CosmosClientTelemetryConfig()
                 .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry1).setEnabled(false));
-            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
-                registry1, Tag.of(corrKey, "all-disabled"), allDisabledConfig, () -> true)) {
-                assertThat(registry1.find(meterName).gauges()).isEmpty();
-            }
+            assertThat(GatewayVersionMetrics.create(
+                registry1, Tag.of(corrKey, "all-disabled"), allDisabledConfig, () -> true)).isNull();
+            assertThat(registry1.find(meterName).gauges()).isEmpty();
 
             // Duplicate ClientCorrelationId on shared registry protects live owner + separate registries stay isolated
             CosmosMicrometerMetricsOptions liveOptions1 = new CosmosMicrometerMetricsOptions()
@@ -830,17 +829,18 @@ public class GatewayEndpointMetricsTest {
                 .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry2).setEnabled(true));
             Tag sameTag = Tag.of(corrKey, "shared-id");
 
-            GatewayVersionMetrics owner1 = new GatewayVersionMetrics(registry1, sameTag, config1, () -> true);
-            GatewayVersionMetrics duplicate = new GatewayVersionMetrics(registry1, sameTag, config1, () -> false);
-            GatewayVersionMetrics otherRegistryOwner = new GatewayVersionMetrics(registry2, sameTag, config2, () -> false);
+            GatewayVersionMetrics owner1 = GatewayVersionMetrics.create(registry1, sameTag, config1, () -> true);
+            GatewayVersionMetrics duplicate = GatewayVersionMetrics.create(registry1, sameTag, config1, () -> false);
+            GatewayVersionMetrics otherRegistryOwner = GatewayVersionMetrics.create(registry2, sameTag, config2, () -> false);
             try {
+                assertThat(owner1).isNotNull();
+                assertThat(duplicate).isNull();
+                assertThat(otherRegistryOwner).isNotNull();
                 assertThat(registry1.find(meterName).gauges()).hasSize(1);
                 assertThat(registry1.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(1.0d);
                 assertThat(registry2.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(0.0d);
 
-                // Closing duplicate must not remove owner1's gauge; runtime opt-out stops emitting 1.0/0.0.
-                duplicate.close();
-                assertThat(registry1.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(1.0d);
+                // Runtime opt-out stops emitting 1.0/0.0.
                 liveOptions1.configureMeter(CosmosMetricName.GATEWAY_V2_ENABLED,
                     new CosmosMicrometerMeterOptions().setEnabled(false));
                 assertThat(registry1.get(meterName).tag(corrKey, "shared-id").gauge().value()).isNaN();
@@ -851,9 +851,12 @@ public class GatewayEndpointMetricsTest {
                 assertThat(registry1.find(meterName).gauges()).isEmpty();
                 assertThat(registry2.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(0.0d);
             } finally {
-                owner1.close();
-                duplicate.close();
-                otherRegistryOwner.close();
+                if (owner1 != null) {
+                    owner1.close();
+                }
+                if (otherRegistryOwner != null) {
+                    otherRegistryOwner.close();
+                }
             }
             assertThat(registry2.find(meterName).gauges()).isEmpty();
         } finally {
@@ -868,11 +871,7 @@ public class GatewayEndpointMetricsTest {
         String corrKey = TagName.ClientCorrelationId.toString();
         Tag tag = Tag.of(corrKey, "resilient-client");
 
-        assertThatCode(() -> {
-            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(null, null, null, null)) {
-                // no-op
-            }
-        }).doesNotThrowAnyException();
+        assertThat(GatewayVersionMetrics.create(null, null, null, null)).isNull();
 
         // Throwing registry on register and remove
         AtomicBoolean failRegister = new AtomicBoolean(true);
@@ -897,22 +896,19 @@ public class GatewayEndpointMetricsTest {
         CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
             .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(flakyRegistry).setEnabled(true));
         try {
-            assertThatCode(() -> {
-                try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
-                    flakyRegistry, tag, config, () -> true)) {
-                    assertThat(flakyRegistry.find(meterName).gauges()).isEmpty();
-                }
-            }).doesNotThrowAnyException();
+            assertThat(GatewayVersionMetrics.create(flakyRegistry, tag, config, () -> true)).isNull();
+            assertThat(flakyRegistry.find(meterName).gauges()).isEmpty();
 
             // Throwing supplier during scrape returns NaN and recovers cleanly; throwing remove on close never throws.
             failRegister.set(false);
             AtomicInteger calls = new AtomicInteger(0);
-            GatewayVersionMetrics first = new GatewayVersionMetrics(flakyRegistry, tag, config, () -> {
+            GatewayVersionMetrics first = GatewayVersionMetrics.create(flakyRegistry, tag, config, () -> {
                 if (calls.incrementAndGet() <= 2) {
                     throw new RuntimeException("simulated scrape failure");
                 }
                 return true;
             });
+            assertThat(first).isNotNull();
             Gauge gauge = flakyRegistry.get(meterName).tag(corrKey, "resilient-client").gauge();
             assertThat(gauge.value()).isNaN();
             assertThat(gauge.value()).isNaN();
@@ -923,7 +919,8 @@ public class GatewayEndpointMetricsTest {
 
             // Closed gauge evaluates to NaN, so subsequent registration replaces it once remove succeeds.
             failRemove.set(false);
-            try (GatewayVersionMetrics second = new GatewayVersionMetrics(flakyRegistry, tag, config, () -> false)) {
+            try (GatewayVersionMetrics second = GatewayVersionMetrics.create(flakyRegistry, tag, config, () -> false)) {
+                assertThat(second).isNotNull();
                 assertThat(flakyRegistry.get(meterName).tag(corrKey, "resilient-client").gauge().value())
                     .isEqualTo(0.0d);
             }
@@ -947,8 +944,9 @@ public class GatewayEndpointMetricsTest {
             assertThat(registry.get(meterName).tag(corrKey, "abandoned-gw-client").gauge().value()).isNaN();
 
             AtomicBoolean active = new AtomicBoolean(false);
-            try (GatewayVersionMetrics replacement = new GatewayVersionMetrics(
+            try (GatewayVersionMetrics replacement = GatewayVersionMetrics.create(
                 registry, sharedTag, config, active::get)) {
+                assertThat(replacement).isNotNull();
                 assertThat(registry.find(meterName).gauges()).hasSize(1);
                 Gauge replacementGauge = registry.get(meterName).tag(corrKey, "abandoned-gw-client").gauge();
                 assertThat(replacementGauge.value()).isEqualTo(0.0d);
@@ -1056,8 +1054,9 @@ public class GatewayEndpointMetricsTest {
 
         Object simulatedClientState = new Object();
         AtomicBoolean state = new AtomicBoolean(true);
-        GatewayVersionMetrics abandoned = new GatewayVersionMetrics(
+        GatewayVersionMetrics abandoned = GatewayVersionMetrics.create(
             registry, tag, config, () -> simulatedClientState.hashCode() != 0 && state.get());
+        assertThat(abandoned).isNotNull();
         assertThat(registry.get(CosmosMetricName.GATEWAY_V2_ENABLED.toString())
             .tag(tag.getKey(), tag.getValue()).gauge().value()).isEqualTo(1.0d);
         return new WeakReference<?>[] {
@@ -1070,11 +1069,12 @@ public class GatewayEndpointMetricsTest {
         SimpleMeterRegistry temporaryRegistry = new SimpleMeterRegistry();
         CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
             .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(temporaryRegistry).setEnabled(true));
-        GatewayVersionMetrics metrics = new GatewayVersionMetrics(
+        GatewayVersionMetrics metrics = GatewayVersionMetrics.create(
             temporaryRegistry,
             Tag.of(TagName.ClientCorrelationId.toString(), "temp-reg-client"),
             config,
             () -> true);
+        assertThat(metrics).isNotNull();
         assertThat(temporaryRegistry.get(CosmosMetricName.GATEWAY_V2_ENABLED.toString())
             .tag(TagName.ClientCorrelationId.toString(), "temp-reg-client").gauge().value()).isEqualTo(1.0d);
         return new WeakReference<?>[] {
