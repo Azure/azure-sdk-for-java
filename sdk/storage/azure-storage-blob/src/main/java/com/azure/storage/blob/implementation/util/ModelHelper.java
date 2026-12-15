@@ -152,19 +152,12 @@ public final class ModelHelper {
             return DEFAULT_LISTING_BODY_BUFFER_SIZE;
         }
 
-        String value = contentLength.trim();
-        int length = 0;
-        for (int i = 0; i < value.length(); i++) {
-            int digit = value.charAt(i) - '0';
-            if (digit < 0 || digit > 9) {
-                return DEFAULT_LISTING_BODY_BUFFER_SIZE;
-            }
-            length = length * 10 + digit;
-            if (length > MAX_LISTING_BODY_SIZE_HINT) {
-                return DEFAULT_LISTING_BODY_BUFFER_SIZE;
-            }
+        try {
+            long length = Long.parseLong(contentLength.trim());
+            return length > 0 && length <= MAX_LISTING_BODY_SIZE_HINT ? (int) length : DEFAULT_LISTING_BODY_BUFFER_SIZE;
+        } catch (NumberFormatException ignored) {
+            return DEFAULT_LISTING_BODY_BUFFER_SIZE;
         }
-        return length > 0 ? length : DEFAULT_LISTING_BODY_BUFFER_SIZE;
     }
 
     /**
