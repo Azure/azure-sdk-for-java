@@ -4,6 +4,9 @@
 package com.azure.cosmos;
 
 import com.azure.cosmos.implementation.ClientSideRequestStatistics;
+import com.azure.cosmos.implementation.Configs;
+import com.azure.cosmos.implementation.ConnectionPolicy;
+import com.azure.cosmos.implementation.Constants;
 import com.azure.cosmos.implementation.DiagnosticsClientContext;
 import com.azure.cosmos.implementation.FeedResponseDiagnostics;
 import com.azure.cosmos.implementation.HttpConstants;
@@ -11,13 +14,18 @@ import com.azure.cosmos.implementation.GlobalEndpointManager;
 import com.azure.cosmos.implementation.ImplementationBridgeHelpers;
 import com.azure.cosmos.implementation.OperationType;
 import com.azure.cosmos.implementation.PartitionKeyRange;
+import com.azure.cosmos.implementation.Permission;
 import com.azure.cosmos.implementation.QueryCompatibilityMode;
 import com.azure.cosmos.implementation.RequestTimeline;
 import com.azure.cosmos.implementation.ResourceType;
+import com.azure.cosmos.implementation.RxDocumentClientImpl;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.RxGatewayStoreModel;
+import com.azure.cosmos.implementation.ThinClientConnectivityConfig;
 import com.azure.cosmos.implementation.ThinClientStoreModel;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
+import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.StoreResponse;
 import com.azure.cosmos.implementation.directconnectivity.StoreResponseDiagnostics;
@@ -33,31 +41,43 @@ import com.azure.cosmos.models.CosmosMicrometerMetricsOptions;
 import com.azure.cosmos.test.faultinjection.FaultInjectionServerErrorType;
 import com.azure.cosmos.test.implementation.faultinjection.FaultInjectionServerErrorResultInternal;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Clock;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.config.MeterFilter;
+import io.micrometer.core.instrument.simple.SimpleConfig;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import java.lang.ref.WeakReference;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class GatewayEndpointMetricsTest {
     private static final String SERVICE_ENDPOINT = TagName.ServiceEndpoint.toString();
@@ -654,6 +674,427 @@ public class GatewayEndpointMetricsTest {
             assertThat(state.registry.get(CosmosMetricName.REQUEST_SUMMARY_GATEWAY_REQUESTS.toString())
                 .tag(SERVICE_ENDPOINT, "NONE").counter().count()).isEqualTo(1);
         }
+    }
+
+    @Test(groups = {"unit"})
+    public void gatewayV2MetricNameFromStringIsCaseInsensitiveAndSystemCategory() {
+        assertThat(CosmosMetricName.GATEWAY_V2_ENABLED.toString()).isEqualTo("cosmos.client.gw.v2.enabled");
+        assertThat(CosmosMetricName.GATEWAY_V2_ENABLED.getCategory()).isSameAs(CosmosMetricCategory.SYSTEM);
+        assertThat(CosmosMetricName.fromString("cosmos.client.gw.v2.enabled"))
+            .isSameAs(CosmosMetricName.GATEWAY_V2_ENABLED);
+        assertThat(CosmosMetricName.fromString(
+            CosmosMetricName.GATEWAY_V2_ENABLED.toString().toUpperCase(Locale.ROOT)))
+            .isSameAs(CosmosMetricName.GATEWAY_V2_ENABLED);
+    }
+
+    @DataProvider(name = "gatewayV2DecisionTable")
+    public Object[][] gatewayV2DecisionTable() {
+        return new Object[][] {
+            // mode, http2, thinClientProp, hasLocations, probe, authMode, expectedGauge
+            {ConnectionMode.GATEWAY, true, "true", true, null, "master", 1.0d},
+            {ConnectionMode.GATEWAY, true, "true", false, Boolean.TRUE, "master", 0.0d},
+            {ConnectionMode.GATEWAY, false, "true", true, Boolean.TRUE, "master", 0.0d},
+            {ConnectionMode.GATEWAY, true, "false", true, Boolean.TRUE, "master", 0.0d},
+            {ConnectionMode.GATEWAY, true, "true", true, Boolean.TRUE, "resourceToken", 0.0d},
+            {ConnectionMode.GATEWAY, true, "true", true, Boolean.TRUE, "permissionFeed", 0.0d},
+            {ConnectionMode.DIRECT, true, "true", true, Boolean.TRUE, "master", 0.0d}
+        };
+    }
+
+    @Test(groups = {"unit"}, dataProvider = "gatewayV2DecisionTable")
+    public void gatewayV2GaugeReflectsClientDecisionTableWithZeroRequests(
+        ConnectionMode mode,
+        boolean http2Enabled,
+        String thinClientProp,
+        boolean hasLocations,
+        Boolean probeDecision,
+        String authMode,
+        double expectedValue) throws Exception {
+
+        String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
+        String corrKey = TagName.ClientCorrelationId.toString();
+        withThinClientEnabledProperty(thinClientProp, () -> {
+            SimpleMeterRegistry registry = new SimpleMeterRegistry();
+            CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
+                .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
+            GlobalEndpointManager gem = mock(GlobalEndpointManager.class);
+            when(gem.hasThinClientReadLocations()).thenReturn(hasLocations);
+            when(gem.getProxyProbeDecision()).thenReturn(probeDecision);
+
+            RxDocumentClientImpl rxClient = createUnitRxClient(mode, http2Enabled, authMode, config, gem);
+            Tag tag = Tag.of(corrKey, ClientTelemetryMetrics.escape("client #1/" + authMode));
+            try (GatewayVersionMetrics metrics = new GatewayVersionMetrics(
+                registry, tag, config, rxClient::isGatewayV2Active)) {
+
+                Gauge gauge = registry.get(meterName).tag(corrKey, tag.getValue()).gauge();
+                assertThat(gauge.getId().getTags()).containsExactly(tag);
+                assertThat(gauge.value()).isEqualTo(expectedValue);
+            } finally {
+                rxClient.close();
+                registry.close();
+            }
+            assertThat(registry.find(meterName).gauges()).isEmpty();
+        });
+    }
+
+    @Test(groups = {"unit"})
+    public void gatewayV2GaugeReflectsDynamicAutoProbeAndLocationTransitions() throws Exception {
+        String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
+        String corrKey = TagName.ClientCorrelationId.toString();
+        withThinClientEnabledProperty(null, () -> {
+            SimpleMeterRegistry registry = new SimpleMeterRegistry();
+            CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
+                .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
+            AtomicBoolean hasLocations = new AtomicBoolean(true);
+            AtomicReference<Boolean> probeDecision = new AtomicReference<>(null);
+            RxDocumentClientImpl rxClient = null;
+            try {
+                java.util.function.BooleanSupplier activeSupplier;
+                if (Configs.isThinClientEnabled() == null) {
+                    GlobalEndpointManager gem = mock(GlobalEndpointManager.class);
+                    when(gem.hasThinClientReadLocations()).thenAnswer(ignored -> hasLocations.get());
+                    when(gem.getProxyProbeDecision()).thenAnswer(ignored -> probeDecision.get());
+                    rxClient = createUnitRxClient(ConnectionMode.GATEWAY, true, "master", config, gem);
+                    activeSupplier = rxClient::isGatewayV2Active;
+                } else {
+                    activeSupplier = () -> ThinClientConnectivityConfig.isThinClientActiveForClient(
+                        true, hasLocations.get(), null, probeDecision.get());
+                }
+
+                try (GatewayVersionMetrics metrics = new GatewayVersionMetrics(
+                    registry, Tag.of(corrKey, "auto-probe"), config, activeSupplier)) {
+
+                    Gauge gauge = registry.get(meterName).tag(corrKey, "auto-probe").gauge();
+                    assertThat(gauge.value()).isEqualTo(0.0d); // probe = null
+                    probeDecision.set(Boolean.FALSE);
+                    assertThat(gauge.value()).isEqualTo(0.0d); // probe = FALSE
+                    probeDecision.set(Boolean.TRUE);
+                    assertThat(gauge.value()).isEqualTo(1.0d); // probe = TRUE
+                    hasLocations.set(false);
+                    assertThat(gauge.value()).isEqualTo(0.0d); // thin-client locations dropped
+                    hasLocations.set(true);
+                    assertThat(gauge.value()).isEqualTo(1.0d);
+                    probeDecision.set(Boolean.FALSE);
+                    assertThat(gauge.value()).isEqualTo(0.0d); // probe reverted to FALSE
+                }
+            } finally {
+                if (rxClient != null) {
+                    rxClient.close();
+                }
+                registry.close();
+            }
+        });
+    }
+
+    @Test(groups = {"unit"})
+    public void gatewayV2GaugeSupportsOptOutDuplicateProtectionAndRegistryIsolation() throws Exception {
+        String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
+        String corrKey = TagName.ClientCorrelationId.toString();
+        SimpleMeterRegistry registry1 = new SimpleMeterRegistry();
+        SimpleMeterRegistry registry2 = new SimpleMeterRegistry();
+        try {
+            // Per-meter opt-out
+            CosmosClientTelemetryConfig disabledMeterConfig = new CosmosClientTelemetryConfig()
+                .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry1).setEnabled(true)
+                    .configureMeter(CosmosMetricName.GATEWAY_V2_ENABLED,
+                        new CosmosMicrometerMeterOptions().setEnabled(false)));
+            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
+                registry1, Tag.of(corrKey, "opt-out"), disabledMeterConfig, () -> true)) {
+                assertThat(registry1.find(meterName).gauges()).isEmpty();
+            }
+
+            // Excluding MetricCategory.System
+            CosmosMicrometerMetricsOptions noSystemOptions = new CosmosMicrometerMetricsOptions()
+                .meterRegistry(registry1).setEnabled(true);
+            FieldUtils.writeField(noSystemOptions, "metricCategories",
+                EnumSet.of(MetricCategory.OperationSummary), true);
+            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
+                registry1, Tag.of(corrKey, "no-system"),
+                new CosmosClientTelemetryConfig().metricsOptions(noSystemOptions), () -> true)) {
+                assertThat(registry1.find(meterName).gauges()).isEmpty();
+            }
+
+            // Whole-client metrics disabled
+            CosmosClientTelemetryConfig allDisabledConfig = new CosmosClientTelemetryConfig()
+                .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry1).setEnabled(false));
+            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
+                registry1, Tag.of(corrKey, "all-disabled"), allDisabledConfig, () -> true)) {
+                assertThat(registry1.find(meterName).gauges()).isEmpty();
+            }
+
+            // Duplicate ClientCorrelationId on shared registry protects live owner + separate registries stay isolated
+            CosmosMicrometerMetricsOptions liveOptions1 = new CosmosMicrometerMetricsOptions()
+                .meterRegistry(registry1).setEnabled(true);
+            CosmosClientTelemetryConfig config1 = new CosmosClientTelemetryConfig().metricsOptions(liveOptions1);
+            CosmosClientTelemetryConfig config2 = new CosmosClientTelemetryConfig()
+                .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry2).setEnabled(true));
+            Tag sameTag = Tag.of(corrKey, "shared-id");
+
+            GatewayVersionMetrics owner1 = new GatewayVersionMetrics(registry1, sameTag, config1, () -> true);
+            GatewayVersionMetrics duplicate = new GatewayVersionMetrics(registry1, sameTag, config1, () -> false);
+            GatewayVersionMetrics otherRegistryOwner = new GatewayVersionMetrics(registry2, sameTag, config2, () -> false);
+            try {
+                assertThat(registry1.find(meterName).gauges()).hasSize(1);
+                assertThat(registry1.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(1.0d);
+                assertThat(registry2.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(0.0d);
+
+                // Closing duplicate must not remove owner1's gauge; runtime opt-out stops emitting 1.0/0.0.
+                duplicate.close();
+                assertThat(registry1.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(1.0d);
+                liveOptions1.configureMeter(CosmosMetricName.GATEWAY_V2_ENABLED,
+                    new CosmosMicrometerMeterOptions().setEnabled(false));
+                assertThat(registry1.get(meterName).tag(corrKey, "shared-id").gauge().value()).isNaN();
+
+                // Closing owner1 leaves registry2 completely unaffected.
+                owner1.close();
+                owner1.close();
+                assertThat(registry1.find(meterName).gauges()).isEmpty();
+                assertThat(registry2.get(meterName).tag(corrKey, "shared-id").gauge().value()).isEqualTo(0.0d);
+            } finally {
+                owner1.close();
+                duplicate.close();
+                otherRegistryOwner.close();
+            }
+            assertThat(registry2.find(meterName).gauges()).isEmpty();
+        } finally {
+            registry1.close();
+            registry2.close();
+        }
+    }
+
+    @Test(groups = {"unit"})
+    public void gatewayV2GaugeIsBestEffortOnRegisterScrapeAndCloseFailures() {
+        String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
+        String corrKey = TagName.ClientCorrelationId.toString();
+        Tag tag = Tag.of(corrKey, "resilient-client");
+
+        assertThatCode(() -> {
+            try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(null, null, null, null)) {
+                // no-op
+            }
+        }).doesNotThrowAnyException();
+
+        // Throwing registry on register and remove
+        AtomicBoolean failRegister = new AtomicBoolean(true);
+        AtomicBoolean failRemove = new AtomicBoolean(false);
+        SimpleMeterRegistry flakyRegistry = new SimpleMeterRegistry(SimpleConfig.DEFAULT, Clock.SYSTEM) {
+            @Override
+            protected <T> Gauge newGauge(Meter.Id id, T obj, java.util.function.ToDoubleFunction<T> valueFunction) {
+                if (failRegister.get()) {
+                    throw new IllegalStateException("simulated register failure");
+                }
+                return super.newGauge(id, obj, valueFunction);
+            }
+
+            @Override
+            public Meter remove(Meter.Id mappedId) {
+                if (failRemove.get()) {
+                    throw new RuntimeException("simulated remove failure");
+                }
+                return super.remove(mappedId);
+            }
+        };
+        CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
+            .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(flakyRegistry).setEnabled(true));
+        try {
+            assertThatCode(() -> {
+                try (GatewayVersionMetrics ignored = new GatewayVersionMetrics(
+                    flakyRegistry, tag, config, () -> true)) {
+                    assertThat(flakyRegistry.find(meterName).gauges()).isEmpty();
+                }
+            }).doesNotThrowAnyException();
+
+            // Throwing supplier during scrape returns NaN and recovers cleanly; throwing remove on close never throws.
+            failRegister.set(false);
+            AtomicInteger calls = new AtomicInteger(0);
+            GatewayVersionMetrics first = new GatewayVersionMetrics(flakyRegistry, tag, config, () -> {
+                if (calls.incrementAndGet() <= 2) {
+                    throw new RuntimeException("simulated scrape failure");
+                }
+                return true;
+            });
+            Gauge gauge = flakyRegistry.get(meterName).tag(corrKey, "resilient-client").gauge();
+            assertThat(gauge.value()).isNaN();
+            assertThat(gauge.value()).isNaN();
+            assertThat(gauge.value()).isEqualTo(1.0d);
+
+            failRemove.set(true);
+            assertThatCode(first::close).doesNotThrowAnyException();
+
+            // Closed gauge evaluates to NaN, so subsequent registration replaces it once remove succeeds.
+            failRemove.set(false);
+            try (GatewayVersionMetrics second = new GatewayVersionMetrics(flakyRegistry, tag, config, () -> false)) {
+                assertThat(flakyRegistry.get(meterName).tag(corrKey, "resilient-client").gauge().value())
+                    .isEqualTo(0.0d);
+            }
+        } finally {
+            flakyRegistry.close();
+        }
+    }
+
+    @Test(groups = {"unit"})
+    public void gatewayV2GaugeAllowsGcWithoutCloseAndReplacesOrphanedGauge() throws Exception {
+        String meterName = CosmosMetricName.GATEWAY_V2_ENABLED.toString();
+        String corrKey = TagName.ClientCorrelationId.toString();
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
+            .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
+        Tag sharedTag = Tag.of(corrKey, "abandoned-gw-client");
+        try {
+            WeakReference<?>[] abandonedRefs = registerAbandonedGatewayVersionMetrics(registry, sharedTag, config);
+            assertGarbageCollected(abandonedRefs[0], "GatewayVersionMetrics");
+            assertGarbageCollected(abandonedRefs[1], "captured client state");
+            assertThat(registry.get(meterName).tag(corrKey, "abandoned-gw-client").gauge().value()).isNaN();
+
+            AtomicBoolean active = new AtomicBoolean(false);
+            try (GatewayVersionMetrics replacement = new GatewayVersionMetrics(
+                registry, sharedTag, config, active::get)) {
+                assertThat(registry.find(meterName).gauges()).hasSize(1);
+                Gauge replacementGauge = registry.get(meterName).tag(corrKey, "abandoned-gw-client").gauge();
+                assertThat(replacementGauge.value()).isEqualTo(0.0d);
+                active.set(true);
+                assertThat(replacementGauge.value()).isEqualTo(1.0d);
+            }
+            assertThat(registry.find(meterName).gauges()).isEmpty();
+        } finally {
+            registry.close();
+        }
+
+        // Discarded MeterRegistry without close() is also GC-eligible (no static registry retention).
+        WeakReference<?>[] tempRegistryRefs = registerGatewayVersionMetricsOnTemporaryRegistry();
+        assertGarbageCollected(tempRegistryRefs[0], "discarded MeterRegistry");
+        assertGarbageCollected(tempRegistryRefs[1], "GatewayVersionMetrics on discarded registry");
+    }
+
+    private static RxDocumentClientImpl createUnitRxClient(
+        ConnectionMode mode,
+        boolean http2Enabled,
+        String authMode,
+        CosmosClientTelemetryConfig telemetryConfig,
+        GlobalEndpointManager mockGem) throws Exception {
+
+        ConnectionPolicy policy;
+        if (mode == ConnectionMode.DIRECT) {
+            policy = new ConnectionPolicy(DirectConnectionConfig.getDefaultConfig());
+        } else {
+            GatewayConnectionConfig gwConfig = new GatewayConnectionConfig();
+            gwConfig.getHttp2ConnectionConfig().setEnabled(http2Enabled);
+            policy = new ConnectionPolicy(gwConfig);
+        }
+
+        String masterOrResourceToken = null;
+        List<Permission> permissionFeed = null;
+        if ("master".equals(authMode)) {
+            masterOrResourceToken =
+                "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==";
+        } else if ("resourceToken".equals(authMode)) {
+            masterOrResourceToken = "type=resource&ver=1&sig=testSignature";
+        } else if ("permissionFeed".equals(authMode)) {
+            Permission permission = new Permission();
+            permission.setResourceLink("dbs/testDb/colls/testColl");
+            permission.set(Constants.Properties.TOKEN, "type=resource&ver=1&sig=testSignature");
+            permissionFeed = Collections.singletonList(permission);
+        }
+
+        RxDocumentClientImpl client = new RxDocumentClientImpl(
+            URI.create("https://testaccount.documents.azure.com:443/"),
+            masterOrResourceToken,
+            permissionFeed,
+            policy,
+            ConsistencyLevel.SESSION,
+            null,
+            new Configs(),
+            null,
+            null,
+            null,
+            false,
+            false,
+            false,
+            null,
+            null,
+            telemetryConfig,
+            "test-client",
+            null,
+            null,
+            null,
+            CosmosItemSerializer.DEFAULT_SERIALIZER,
+            false,
+            null,
+            false,
+            null);
+        FieldUtils.writeField(client, "globalEndpointManager", mockGem, true);
+        return client;
+    }
+
+    private static void withThinClientEnabledProperty(String value, ThrowingRunnable action) throws Exception {
+        String previous = System.getProperty("COSMOS.THINCLIENT_ENABLED");
+        try {
+            if (value == null) {
+                System.clearProperty("COSMOS.THINCLIENT_ENABLED");
+            } else {
+                System.setProperty("COSMOS.THINCLIENT_ENABLED", value);
+            }
+            action.run();
+        } finally {
+            if (previous == null) {
+                System.clearProperty("COSMOS.THINCLIENT_ENABLED");
+            } else {
+                System.setProperty("COSMOS.THINCLIENT_ENABLED", previous);
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface ThrowingRunnable {
+        void run() throws Exception;
+    }
+
+    private static WeakReference<?>[] registerAbandonedGatewayVersionMetrics(
+        MeterRegistry registry,
+        Tag tag,
+        CosmosClientTelemetryConfig config) {
+
+        Object simulatedClientState = new Object();
+        AtomicBoolean state = new AtomicBoolean(true);
+        GatewayVersionMetrics abandoned = new GatewayVersionMetrics(
+            registry, tag, config, () -> simulatedClientState.hashCode() != 0 && state.get());
+        assertThat(registry.get(CosmosMetricName.GATEWAY_V2_ENABLED.toString())
+            .tag(tag.getKey(), tag.getValue()).gauge().value()).isEqualTo(1.0d);
+        return new WeakReference<?>[] {
+            new WeakReference<>(abandoned),
+            new WeakReference<>(simulatedClientState)
+        };
+    }
+
+    private static WeakReference<?>[] registerGatewayVersionMetricsOnTemporaryRegistry() {
+        SimpleMeterRegistry temporaryRegistry = new SimpleMeterRegistry();
+        CosmosClientTelemetryConfig config = new CosmosClientTelemetryConfig()
+            .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(temporaryRegistry).setEnabled(true));
+        GatewayVersionMetrics metrics = new GatewayVersionMetrics(
+            temporaryRegistry,
+            Tag.of(TagName.ClientCorrelationId.toString(), "temp-reg-client"),
+            config,
+            () -> true);
+        assertThat(temporaryRegistry.get(CosmosMetricName.GATEWAY_V2_ENABLED.toString())
+            .tag(TagName.ClientCorrelationId.toString(), "temp-reg-client").gauge().value()).isEqualTo(1.0d);
+        return new WeakReference<?>[] {
+            new WeakReference<>(temporaryRegistry),
+            new WeakReference<>(metrics)
+        };
+    }
+
+    private static void assertGarbageCollected(WeakReference<?> ref, String description) throws InterruptedException {
+        for (int i = 0; i < 60 && ref.get() != null; i++) {
+            System.gc();
+            byte[] allocation = new byte[256 * 1024];
+            if (allocation.length == 0) {
+                throw new AssertionError("unreachable");
+            }
+            Thread.sleep(50);
+        }
+        assertThat(ref.get())
+            .as("Expected %s to be eligible for GC without close()", description)
+            .isNull();
     }
 
     private static final class TestState implements AutoCloseable {

@@ -170,4 +170,25 @@ public class ThinClientRoutingGateTests {
         Mockito.when(request.isExecuteStoredProcedureBasedRequest()).thenReturn(true);
         assertThat(ThinClientConnectivityConfig.shouldUseThinClientStoreModel(true, true, null, Boolean.FALSE, request)).isFalse();
     }
+
+    @Test(groups = "unit")
+    public void isThinClientActiveForClient_matchesRoutingGateTruthTable() {
+        RxDocumentServiceRequest eligibleRead = mockDocumentRequest(OperationType.Read);
+        for (boolean canBeUsed : new boolean[] {false, true}) {
+            for (boolean hasLocations : new boolean[] {false, true}) {
+                for (Boolean enabled : new Boolean[] {null, Boolean.FALSE, Boolean.TRUE}) {
+                    for (Boolean probe : new Boolean[] {null, Boolean.FALSE, Boolean.TRUE}) {
+                        boolean clientActive = ThinClientConnectivityConfig.isThinClientActiveForClient(
+                            canBeUsed, hasLocations, enabled, probe);
+                        boolean requestRouted = ThinClientConnectivityConfig.shouldUseThinClientStoreModel(
+                            canBeUsed, hasLocations, enabled, probe, eligibleRead);
+                        assertThat(clientActive)
+                            .as("canBeUsed=%s, hasLocations=%s, enabled=%s, probe=%s",
+                                canBeUsed, hasLocations, enabled, probe)
+                            .isEqualTo(requestRouted);
+                    }
+                }
+            }
+        }
+    }
 }
