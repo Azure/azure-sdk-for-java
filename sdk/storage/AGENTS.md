@@ -54,7 +54,7 @@ Before assuming `src/main/java/**/models/` is generated, check the file header; 
 
 If a bug exists in generated code, the fix must be made upstream (in the TypeSpec/OpenAPI spec or the AutoRest/TypeSpec-Java emitter configuration), not in the generated file itself.
 
-Each module's codegen configuration is documented in its swagger/README.md (e.g. azure-storage-blob/swagger/README.md). Refer to this file to understand the spec source, AutoRest configuration, and how to trigger regeneration. (This reference will need to be updated when the TypeSpec implementation is released and replaces the swagger-based pipeline.)
+Modules generated from TypeSpec (e.g. azure-storage-file-share, azure-storage-queue) have a `tsp-location.yaml` naming the spec and commit, and their post-generation edits live in `customization/src/main/java/`; regenerate them with `tsp-client update` from the module directory. Modules still generated with AutoRest (e.g. azure-storage-blob, azure-storage-file-datalake) document their configuration in swagger/README.md. Refer to these files to understand the spec source, generator configuration, and how to trigger regeneration.
 
 ### 2. Preserve Cross-Service API Consistency
 
