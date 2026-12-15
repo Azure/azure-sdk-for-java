@@ -93,7 +93,8 @@ Run in this order:
    current CHANGELOG section as the main source. Produce candidates, not final
    items. Assign only the severity declared by each rule.
 6. **Self-verification.** For unresolved candidates, re-read cited evidence
-   in the snapshot and confirm it was introduced by this PR, not necessarily
+   in the workflow snapshot or, in interactive reviews, at the pinned head SHA
+   through GitHub MCP. Confirm it was introduced by this PR, not necessarily
    its latest push. For `Resolved`, verify that the original condition no
    longer applies, including removed or moved paths, or that an authoritative
    reply answers a Warning's verification request. Resolved items supply

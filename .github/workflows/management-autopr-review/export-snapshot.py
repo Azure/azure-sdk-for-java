@@ -8,6 +8,8 @@ import subprocess
 AUTHORS = {"azure-sdk", "azure-sdk-automation[bot]", "app/azure-sdk-automation"}
 TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 LIMIT = 5_000_000
+JAVA_TYPE = r"[A-Za-z_$][\w$]*"
+LIST_RETURN = re.compile(rf"\b({JAVA_TYPE}(?:\.{JAVA_TYPE})*(?:\s*<[^;{{}}()]{{1,512}}>)?)\s+list[\w$]*\s*\(")
 
 
 def git(*args, input=None):
@@ -53,7 +55,31 @@ def tree(revision, paths):
             if kind == "blob" and mode in {"100644", "100755"} and reviewable(path)}
 
 
-def export(pr_endpoint, comments_endpoint, repo, number, output):
+def review_history(repo, number, author):
+    history = []
+    endpoints = {
+        "conversation": f"issues/{number}/comments",
+        "review": f"pulls/{number}/reviews",
+        "inline": f"pulls/{number}/comments",
+    }
+    for kind, endpoint in endpoints.items():
+        for page in api_pages(f"repos/{repo}/{endpoint}?per_page=100"):
+            for item in page:
+                user = (item["user"] or {}).get("login")
+                if (item["author_association"] not in TRUSTED_ASSOCIATIONS
+                        and user not in {author, "github-actions[bot]"}):
+                    continue
+                history.append({"kind": kind, "author": user} | {
+                    key: item[key] for key in (
+                        "id", "in_reply_to_id", "pull_request_review_id", "path", "state",
+                        "commit_id", "original_commit_id", "author_association", "body",
+                        "created_at", "updated_at", "submitted_at", "html_url",
+                    ) if key in item
+                })
+    return history
+
+
+def export(pr_endpoint, repo, number, output):
     def read_pr():
         pages = api_pages(pr_endpoint)
         if len(pages) != 1:
@@ -100,43 +126,53 @@ def export(pr_endpoint, comments_endpoint, repo, number, output):
 
         modules = sorted({value for path in paths if (value := module(path))})
         supporting = [f"{folder}/{name}" for folder in modules
-                      for name in ("pom.xml", "CHANGELOG.md", "_metadata.json", "ci.yml")]
+                      for name in ("pom.xml", "CHANGELOG.md", "ci.yml",
+                                   f"src/main/resources/META-INF/{PurePosixPath(folder).name}_metadata.json")]
         candidates = sorted(set(supporting) | {
-            path for path in paths if path.endswith((".java", "/pom.xml", "/CHANGELOG.md", "/_metadata.json", "/ci.yml"))
+            path for path in paths if path.endswith((".java", "/pom.xml", "/CHANGELOG.md", "_metadata.json", "/ci.yml"))
         })
-        old, new = tree(merge_base, candidates), tree(head, candidates)
         evidence = {}
+        return_models = {}
         partial = git("config", "--default", "false", "--get", "remote.origin.promisor").strip() == b"true"
-        for start in range(0, len(candidates), 32):
-            batch = candidates[start:start + 32]
-            if partial:
-                # Match Git's promisor fetch: object IDs are blobs, not negotiation tips.
-                objects = sorted({blobs[path] for path in batch for blobs in (old, new) if path in blobs})
-                if objects:
-                    git("-c", "fetch.negotiationAlgorithm=noop", *fetch, "--quiet",
-                        "--no-write-fetch-head", "origin", "--stdin",
-                        input=("\n".join(objects) + "\n").encode())
-            for i, path in enumerate(batch, start):
-                entry = {}
-                for label, blobs in (("base", old), ("head", new)):
-                    if path in blobs:
-                        oid = blobs[path]
+
+        def export_files(files, collect_models=False):
+            old, new = tree(merge_base, files), tree(head, files)
+            for start in range(0, len(files), 32):
+                batch = files[start:start + 32]
+                if partial:
+                    # Match Git's promisor fetch: object IDs are blobs, not negotiation tips.
+                    objects = sorted({blobs[path] for path in batch for blobs in (old, new) if path in blobs})
+                    if objects:
+                        git("-c", "fetch.negotiationAlgorithm=noop", *fetch, "--quiet",
+                            "--no-write-fetch-head", "origin", "--stdin",
+                            input=("\n".join(objects) + "\n").encode())
+                for path in batch:
+                    entry = {}
+                    i = len(evidence)
+                    for label, oid in (("head", new.get(path)), ("base", old.get(path))):
+                        if oid is None:
+                            continue
+                        if label == "base" and oid == new.get(path):
+                            entry["base"] = entry["head"]
+                            continue
                         if int(git("cat-file", "-s", oid)) > budget:
                             raise ValueError("Review snapshot exceeds the size limit")
                         name = f"{i}-{label}.txt"
-                        write(name, git("cat-file", "blob", oid))
+                        data = git("cat-file", "blob", oid)
+                        write(name, data)
                         entry[label] = name
-                evidence[path] = entry
+                        folder = module(path)
+                        if collect_models and label == "head" and folder and path.endswith(".java"):
+                            for match in LIST_RETURN.findall(data.decode("utf-8", errors="replace")):
+                                return_models.setdefault(folder, set()).update(re.findall(JAVA_TYPE, match))
+                    evidence[path] = entry
 
-        comments = []
-        for page in api_pages(comments_endpoint):
-            for item in page:
-                user = (item["user"] or {}).get("login")
-                if (item["author_association"] in TRUSTED_ASSOCIATIONS
-                        or user == pr["user"]["login"] or user == "github-actions[bot]"):
-                    comments.append({key: item[key] for key in
-                                     ("author_association", "body", "created_at", "updated_at", "html_url")}
-                                    | {"author": user})
+        export_files(candidates, collect_models=True)
+        sources = tree(head, [f"{folder}/src/main/java" for folder in return_models])
+        export_files(sorted(path for path in sources if path not in evidence and path.endswith(".java")
+                            and PurePosixPath(path).stem in return_models.get(module(path), ())))
+
+        comments = review_history(repo, number, pr["user"]["login"])
         current = read_pr()
         if any(current[key]["sha"] != pr[key]["sha"] for key in ("head", "base")):
             raise ValueError("PR changed during snapshot export")
@@ -155,8 +191,7 @@ def main():
     number = int(os.environ["PR_NUMBER"])
     if repo.lower() != "azure/azure-sdk-for-java" or number < 1:
         raise ValueError("Expected an Azure SDK for Java PR number")
-    index = export(f"repos/{repo}/pulls/{number}", f"repos/{repo}/issues/{number}/comments?per_page=100",
-                   repo, number, Path(os.environ["SNAPSHOT_DIR"]))
+    index = export(f"repos/{repo}/pulls/{number}", repo, number, Path(os.environ["SNAPSHOT_DIR"]))
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
         print(f"head={index['head']}\nbase={index['base']}", file=outputs)
 
