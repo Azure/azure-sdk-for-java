@@ -14,25 +14,28 @@ public final class NativeIpv4PrefixLimitPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NativeIpv4PrefixLimitProperties model = BinaryData.fromString(
-            "{\"prefixLimits\":[{\"maximumRoutes\":2110581374,\"threshold\":968967519,\"idleTimeExpiry\":1672449978},{\"maximumRoutes\":253020685,\"threshold\":1677397559,\"idleTimeExpiry\":547557787}]}")
+            "{\"prefixLimits\":[{\"maximumRoutes\":985340508,\"threshold\":306972090,\"idleTimeExpiry\":658482742},{\"maximumRoutes\":69943210,\"threshold\":1817008025,\"idleTimeExpiry\":862744814},{\"maximumRoutes\":389262921,\"threshold\":370422484,\"idleTimeExpiry\":166341864}]}")
             .toObject(NativeIpv4PrefixLimitProperties.class);
-        Assertions.assertEquals(2110581374, model.prefixLimits().get(0).maximumRoutes());
-        Assertions.assertEquals(968967519, model.prefixLimits().get(0).threshold());
-        Assertions.assertEquals(1672449978, model.prefixLimits().get(0).idleTimeExpiry());
+        Assertions.assertEquals(985340508, model.prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(306972090, model.prefixLimits().get(0).threshold());
+        Assertions.assertEquals(658482742, model.prefixLimits().get(0).idleTimeExpiry());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NativeIpv4PrefixLimitProperties model = new NativeIpv4PrefixLimitProperties().withPrefixLimits(Arrays.asList(
-            new PrefixLimitProperties().withMaximumRoutes(2110581374)
-                .withThreshold(968967519)
-                .withIdleTimeExpiry(1672449978),
-            new PrefixLimitProperties().withMaximumRoutes(253020685)
-                .withThreshold(1677397559)
-                .withIdleTimeExpiry(547557787)));
+            new PrefixLimitProperties().withMaximumRoutes(985340508)
+                .withThreshold(306972090)
+                .withIdleTimeExpiry(658482742),
+            new PrefixLimitProperties().withMaximumRoutes(69943210)
+                .withThreshold(1817008025)
+                .withIdleTimeExpiry(862744814),
+            new PrefixLimitProperties().withMaximumRoutes(389262921)
+                .withThreshold(370422484)
+                .withIdleTimeExpiry(166341864)));
         model = BinaryData.fromObject(model).toObject(NativeIpv4PrefixLimitProperties.class);
-        Assertions.assertEquals(2110581374, model.prefixLimits().get(0).maximumRoutes());
-        Assertions.assertEquals(968967519, model.prefixLimits().get(0).threshold());
-        Assertions.assertEquals(1672449978, model.prefixLimits().get(0).idleTimeExpiry());
+        Assertions.assertEquals(985340508, model.prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(306972090, model.prefixLimits().get(0).threshold());
+        Assertions.assertEquals(658482742, model.prefixLimits().get(0).idleTimeExpiry());
     }
 }

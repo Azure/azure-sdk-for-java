@@ -14,24 +14,24 @@ public final class StorageAccountConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageAccountConfiguration model = BinaryData.fromString(
-            "{\"storageAccountId\":\"xclfrs\",\"storageAccountIdentity\":{\"identityType\":\"UserAssignedIdentity\",\"userAssignedIdentityResourceId\":\"muvwvp\"}}")
+            "{\"storageAccountId\":\"jzcxxvzjoy\",\"storageAccountIdentity\":{\"identityType\":\"UserAssignedIdentity\",\"userAssignedIdentityResourceId\":\"hxuerrd\"}}")
             .toObject(StorageAccountConfiguration.class);
-        Assertions.assertEquals("xclfrs", model.storageAccountId());
+        Assertions.assertEquals("jzcxxvzjoy", model.storageAccountId());
         Assertions.assertEquals(ManagedServiceIdentitySelectorType.USER_ASSIGNED_IDENTITY,
             model.storageAccountIdentity().identityType());
-        Assertions.assertEquals("muvwvp", model.storageAccountIdentity().userAssignedIdentityResourceId());
+        Assertions.assertEquals("hxuerrd", model.storageAccountIdentity().userAssignedIdentityResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StorageAccountConfiguration model = new StorageAccountConfiguration().withStorageAccountId("xclfrs")
+        StorageAccountConfiguration model = new StorageAccountConfiguration().withStorageAccountId("jzcxxvzjoy")
             .withStorageAccountIdentity(
                 new IdentitySelector().withIdentityType(ManagedServiceIdentitySelectorType.USER_ASSIGNED_IDENTITY)
-                    .withUserAssignedIdentityResourceId("muvwvp"));
+                    .withUserAssignedIdentityResourceId("hxuerrd"));
         model = BinaryData.fromObject(model).toObject(StorageAccountConfiguration.class);
-        Assertions.assertEquals("xclfrs", model.storageAccountId());
+        Assertions.assertEquals("jzcxxvzjoy", model.storageAccountId());
         Assertions.assertEquals(ManagedServiceIdentitySelectorType.USER_ASSIGNED_IDENTITY,
             model.storageAccountIdentity().identityType());
-        Assertions.assertEquals("muvwvp", model.storageAccountIdentity().userAssignedIdentityResourceId());
+        Assertions.assertEquals("hxuerrd", model.storageAccountIdentity().userAssignedIdentityResourceId());
     }
 }

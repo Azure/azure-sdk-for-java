@@ -14,27 +14,27 @@ public final class NetworkTapRuleActionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkTapRuleActionPatch model = BinaryData.fromString(
-            "{\"type\":\"Drop\",\"truncate\":\"kmzv\",\"isTimestampEnabled\":\"True\",\"destinationId\":\"fblsxyfqgtodg\",\"matchConfigurationName\":\"lefmizdcsr\"}")
+            "{\"type\":\"Goto\",\"truncate\":\"y\",\"isTimestampEnabled\":\"True\",\"destinationId\":\"dpzbrxbm\",\"matchConfigurationName\":\"rjyfjleuxix\"}")
             .toObject(NetworkTapRuleActionPatch.class);
-        Assertions.assertEquals(TapRuleActionType.DROP, model.type());
-        Assertions.assertEquals("kmzv", model.truncate());
+        Assertions.assertEquals(TapRuleActionType.GOTO, model.type());
+        Assertions.assertEquals("y", model.truncate());
         Assertions.assertEquals(BooleanEnumProperty.TRUE, model.isTimestampEnabled());
-        Assertions.assertEquals("fblsxyfqgtodg", model.destinationId());
-        Assertions.assertEquals("lefmizdcsr", model.matchConfigurationName());
+        Assertions.assertEquals("dpzbrxbm", model.destinationId());
+        Assertions.assertEquals("rjyfjleuxix", model.matchConfigurationName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkTapRuleActionPatch model = new NetworkTapRuleActionPatch().withType(TapRuleActionType.DROP)
-            .withTruncate("kmzv")
+        NetworkTapRuleActionPatch model = new NetworkTapRuleActionPatch().withType(TapRuleActionType.GOTO)
+            .withTruncate("y")
             .withIsTimestampEnabled(BooleanEnumProperty.TRUE)
-            .withDestinationId("fblsxyfqgtodg")
-            .withMatchConfigurationName("lefmizdcsr");
+            .withDestinationId("dpzbrxbm")
+            .withMatchConfigurationName("rjyfjleuxix");
         model = BinaryData.fromObject(model).toObject(NetworkTapRuleActionPatch.class);
-        Assertions.assertEquals(TapRuleActionType.DROP, model.type());
-        Assertions.assertEquals("kmzv", model.truncate());
+        Assertions.assertEquals(TapRuleActionType.GOTO, model.type());
+        Assertions.assertEquals("y", model.truncate());
         Assertions.assertEquals(BooleanEnumProperty.TRUE, model.isTimestampEnabled());
-        Assertions.assertEquals("fblsxyfqgtodg", model.destinationId());
-        Assertions.assertEquals("lefmizdcsr", model.matchConfigurationName());
+        Assertions.assertEquals("dpzbrxbm", model.destinationId());
+        Assertions.assertEquals("rjyfjleuxix", model.matchConfigurationName());
     }
 }

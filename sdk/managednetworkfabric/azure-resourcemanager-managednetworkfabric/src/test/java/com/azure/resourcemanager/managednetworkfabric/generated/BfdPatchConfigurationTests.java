@@ -13,18 +13,18 @@ public final class BfdPatchConfigurationTests {
     public void testDeserialize() throws Exception {
         BfdPatchConfiguration model = BinaryData
             .fromString(
-                "{\"administrativeState\":\"RMA\",\"intervalInMilliSeconds\":1462544860,\"multiplier\":1759946929}")
+                "{\"administrativeState\":\"Enabled\",\"intervalInMilliSeconds\":634974335,\"multiplier\":1138894622}")
             .toObject(BfdPatchConfiguration.class);
-        Assertions.assertEquals(1462544860, model.intervalInMilliSeconds());
-        Assertions.assertEquals(1759946929, model.multiplier());
+        Assertions.assertEquals(634974335, model.intervalInMilliSeconds());
+        Assertions.assertEquals(1138894622, model.multiplier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         BfdPatchConfiguration model
-            = new BfdPatchConfiguration().withIntervalInMilliSeconds(1462544860).withMultiplier(1759946929);
+            = new BfdPatchConfiguration().withIntervalInMilliSeconds(634974335).withMultiplier(1138894622);
         model = BinaryData.fromObject(model).toObject(BfdPatchConfiguration.class);
-        Assertions.assertEquals(1462544860, model.intervalInMilliSeconds());
-        Assertions.assertEquals(1759946929, model.multiplier());
+        Assertions.assertEquals(634974335, model.intervalInMilliSeconds());
+        Assertions.assertEquals(1138894622, model.multiplier());
     }
 }

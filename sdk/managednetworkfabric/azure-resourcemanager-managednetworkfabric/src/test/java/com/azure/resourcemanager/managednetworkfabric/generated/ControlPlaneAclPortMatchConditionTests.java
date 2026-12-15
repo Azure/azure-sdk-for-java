@@ -15,25 +15,25 @@ public final class ControlPlaneAclPortMatchConditionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ControlPlaneAclPortMatchCondition model = BinaryData.fromString(
-            "{\"sourcePorts\":{\"ports\":[\"epgfew\",\"twly\"],\"portMatchType\":\"gt\"},\"destinationPorts\":{\"ports\":[\"kxhdjhlimmbcx\",\"h\"],\"portMatchType\":\"range\"}}")
+            "{\"sourcePorts\":{\"ports\":[\"zshq\"],\"portMatchType\":\"lt\"},\"destinationPorts\":{\"ports\":[\"vfgmblrrilby\"],\"portMatchType\":\"lt\"}}")
             .toObject(ControlPlaneAclPortMatchCondition.class);
-        Assertions.assertEquals("epgfew", model.sourcePorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.GREATER_THAN, model.sourcePorts().portMatchType());
-        Assertions.assertEquals("kxhdjhlimmbcx", model.destinationPorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.RANGE, model.destinationPorts().portMatchType());
+        Assertions.assertEquals("zshq", model.sourcePorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.LESSER_THAN, model.sourcePorts().portMatchType());
+        Assertions.assertEquals("vfgmblrrilby", model.destinationPorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.LESSER_THAN, model.destinationPorts().portMatchType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ControlPlaneAclPortMatchCondition model = new ControlPlaneAclPortMatchCondition()
-            .withSourcePorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("epgfew", "twly"))
-                .withPortMatchType(ControlPlaneAclPortMatchType.GREATER_THAN))
-            .withDestinationPorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("kxhdjhlimmbcx", "h"))
-                .withPortMatchType(ControlPlaneAclPortMatchType.RANGE));
+            .withSourcePorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("zshq"))
+                .withPortMatchType(ControlPlaneAclPortMatchType.LESSER_THAN))
+            .withDestinationPorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("vfgmblrrilby"))
+                .withPortMatchType(ControlPlaneAclPortMatchType.LESSER_THAN));
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclPortMatchCondition.class);
-        Assertions.assertEquals("epgfew", model.sourcePorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.GREATER_THAN, model.sourcePorts().portMatchType());
-        Assertions.assertEquals("kxhdjhlimmbcx", model.destinationPorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.RANGE, model.destinationPorts().portMatchType());
+        Assertions.assertEquals("zshq", model.sourcePorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.LESSER_THAN, model.sourcePorts().portMatchType());
+        Assertions.assertEquals("vfgmblrrilby", model.destinationPorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.LESSER_THAN, model.destinationPorts().portMatchType());
     }
 }

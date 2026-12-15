@@ -13,18 +13,18 @@ public final class ControlPlaneAclTtlMatchConditionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ControlPlaneAclTtlMatchCondition model
-            = BinaryData.fromString("{\"ttlValue\":\"wpchwahf\",\"ttlMatchType\":\"gt\"}")
+            = BinaryData.fromString("{\"ttlValue\":\"ubiipuipwoqonma\",\"ttlMatchType\":\"eq\"}")
                 .toObject(ControlPlaneAclTtlMatchCondition.class);
-        Assertions.assertEquals("wpchwahf", model.ttlValue());
-        Assertions.assertEquals(ControlPlaneAclTtlMatchType.GREATER_THAN, model.ttlMatchType());
+        Assertions.assertEquals("ubiipuipwoqonma", model.ttlValue());
+        Assertions.assertEquals(ControlPlaneAclTtlMatchType.EQUALS, model.ttlMatchType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ControlPlaneAclTtlMatchCondition model = new ControlPlaneAclTtlMatchCondition().withTtlValue("wpchwahf")
-            .withTtlMatchType(ControlPlaneAclTtlMatchType.GREATER_THAN);
+        ControlPlaneAclTtlMatchCondition model = new ControlPlaneAclTtlMatchCondition().withTtlValue("ubiipuipwoqonma")
+            .withTtlMatchType(ControlPlaneAclTtlMatchType.EQUALS);
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclTtlMatchCondition.class);
-        Assertions.assertEquals("wpchwahf", model.ttlValue());
-        Assertions.assertEquals(ControlPlaneAclTtlMatchType.GREATER_THAN, model.ttlMatchType());
+        Assertions.assertEquals("ubiipuipwoqonma", model.ttlValue());
+        Assertions.assertEquals(ControlPlaneAclTtlMatchType.EQUALS, model.ttlMatchType());
     }
 }

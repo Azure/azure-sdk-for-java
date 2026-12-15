@@ -13,21 +13,21 @@ public final class NetworkRackPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkRackProperties model = BinaryData.fromString(
-            "{\"networkRackType\":\"Aggregate\",\"networkFabricId\":\"n\",\"networkDevices\":[\"jno\"],\"lastOperation\":{\"details\":\"jydgseb\"},\"provisioningState\":\"Accepted\",\"configurationState\":\"PendingAdministrativeUpdate\",\"annotation\":\"vaebzmwywhrjke\"}")
+            "{\"networkRackType\":\"Combined\",\"networkFabricId\":\"qolnthbbn\",\"networkDevices\":[\"ukwdrnzkjthfce\",\"jncjmlfuyfjbp\",\"iddhlrufzc\"],\"lastOperation\":{\"details\":\"mq\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"Deprovisioned\",\"annotation\":\"uselqkrs\"}")
             .toObject(NetworkRackProperties.class);
-        Assertions.assertEquals("vaebzmwywhrjke", model.annotation());
-        Assertions.assertEquals(NetworkRackType.AGGREGATE, model.networkRackType());
-        Assertions.assertEquals("n", model.networkFabricId());
+        Assertions.assertEquals("uselqkrs", model.annotation());
+        Assertions.assertEquals(NetworkRackType.COMBINED, model.networkRackType());
+        Assertions.assertEquals("qolnthbbn", model.networkFabricId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkRackProperties model = new NetworkRackProperties().withAnnotation("vaebzmwywhrjke")
-            .withNetworkRackType(NetworkRackType.AGGREGATE)
-            .withNetworkFabricId("n");
+        NetworkRackProperties model = new NetworkRackProperties().withAnnotation("uselqkrs")
+            .withNetworkRackType(NetworkRackType.COMBINED)
+            .withNetworkFabricId("qolnthbbn");
         model = BinaryData.fromObject(model).toObject(NetworkRackProperties.class);
-        Assertions.assertEquals("vaebzmwywhrjke", model.annotation());
-        Assertions.assertEquals(NetworkRackType.AGGREGATE, model.networkRackType());
-        Assertions.assertEquals("n", model.networkFabricId());
+        Assertions.assertEquals("uselqkrs", model.annotation());
+        Assertions.assertEquals(NetworkRackType.COMBINED, model.networkRackType());
+        Assertions.assertEquals("qolnthbbn", model.networkFabricId());
     }
 }

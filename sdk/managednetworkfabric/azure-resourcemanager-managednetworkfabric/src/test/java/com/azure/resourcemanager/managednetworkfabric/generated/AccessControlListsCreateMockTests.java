@@ -40,7 +40,7 @@ public final class AccessControlListsCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"dzpx\",\"configurationType\":\"Inline\",\"aclsUrl\":\"qlvbkzai\",\"defaultAction\":\"Deny\",\"matchConfigurations\":[{\"matchConfigurationName\":\"iviniyoizuwwzc\",\"sequenceNumber\":3424445099708255376,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{}],\"actions\":[{},{},{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{},{},{},{}],\"vlanGroups\":[{},{},{},{}],\"portGroups\":[{},{},{}]},{\"ipGroups\":[{},{},{},{}],\"vlanGroups\":[{}],\"portGroups\":[{},{}]}],\"lastSyncedTime\":\"2020-12-25T11:24:20Z\",\"aclType\":\"Management\",\"deviceRole\":\"ManagementSwitch\",\"globalAccessControlListActions\":{\"enableCount\":\"True\"},\"lastOperation\":{\"details\":\"ypcuri\"},\"networkFabricIds\":[\"xtclveqdqtzsh\",\"lwjxrymiysgh\",\"cmqdlkkwbdek\"],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{},{},{},{}]},{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{},{},{}]}],\"configurationState\":\"Succeeded\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"MAT\"},\"location\":\"qhwcxx\",\"tags\":{\"tpzriknoscl\":\"gfvozaiyvrex\"},\"id\":\"jywwumbusnawbnc\",\"name\":\"jkhmsobua\",\"type\":\"okiclrmmudvo\"}";
+            = "{\"properties\":{\"annotation\":\"ljpzauugdar\",\"configurationType\":\"File\",\"aclsUrl\":\"itj\",\"defaultAction\":\"Deny\",\"matchConfigurations\":[{\"matchConfigurationName\":\"kfdybvywbgmjrv\",\"sequenceNumber\":7755135063268306361,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{}],\"actions\":[{},{}]},{\"matchConfigurationName\":\"ylc\",\"sequenceNumber\":6145556943645516839,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{},{}],\"actions\":[{},{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{},{},{},{}],\"vlanGroups\":[{},{}],\"portGroups\":[{},{},{}]}],\"lastSyncedTime\":\"2021-05-31T00:17:12Z\",\"aclType\":\"ControlPlaneTrafficPolicy\",\"deviceRole\":\"CE\",\"globalAccessControlListActions\":{\"enableCount\":\"True\"},\"lastOperation\":{\"details\":\"wtev\"},\"networkFabricIds\":[\"gcwtsz\",\"x\",\"swvfrymqqfks\"],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{},{},{},{}]}],\"configurationState\":\"Provisioned\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"RMA\"},\"location\":\"baxygwv\",\"tags\":{\"yuqdsjjqz\":\"q\",\"loabc\":\"rpjmeipfotaaqyx\",\"v\":\"xqa\"},\"id\":\"krepqasviy\",\"name\":\"bvolivianklqclft\",\"type\":\"neouxpdnlbp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -49,67 +49,58 @@ public final class AccessControlListsCreateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        AccessControlList response
-            = manager.accessControlLists()
-                .define("ewgglq")
-                .withRegion("yafa")
-                .withExistingResourceGroup("qlyoor")
-                .withConfigurationType(ConfigurationType.INLINE)
-                .withTags(mapOf("ctilbxn", "lvtiploaws", "ohvdbncdrchue", "ynjtudfhpelza", "lvobctitexrbalv",
-                    "xliqcbonqjoekcjc", "pdyrqlazfjl", "fdqilprqhxfqk"))
-                .withAnnotation("ykckyhxuzn")
-                .withAclsUrl("iadj")
-                .withDefaultAction(CommunityActionTypes.PERMIT)
-                .withMatchConfigurations(
-                    Arrays.asList(
-                        new AccessControlListMatchConfiguration().withMatchConfigurationName("lcd")
-                            .withSequenceNumber(2236492543838566009L)
-                            .withIpAddressType(IpAddressType.IPV6)
-                            .withMatchConditions(Arrays.asList(new AccessControlListMatchCondition(),
-                                new AccessControlListMatchCondition(), new AccessControlListMatchCondition(),
-                                new AccessControlListMatchCondition()))
-                            .withActions(Arrays.asList(new AccessControlListAction(), new AccessControlListAction(),
-                                new AccessControlListAction())),
-                        new AccessControlListMatchConfiguration().withMatchConfigurationName("ygmtbiv")
-                            .withSequenceNumber(2231968140941111534L)
-                            .withIpAddressType(IpAddressType.IPV4)
-                            .withMatchConditions(Arrays.asList(new AccessControlListMatchCondition(),
-                                new AccessControlListMatchCondition(), new AccessControlListMatchCondition()))
-                            .withActions(Arrays.asList(new AccessControlListAction(), new AccessControlListAction()))))
-                .withDynamicMatchConfigurations(Arrays.asList(new CommonDynamicMatchConfiguration()
-                    .withIpGroups(Arrays.asList(new IpGroupProperties(), new IpGroupProperties(),
-                        new IpGroupProperties(), new IpGroupProperties()))
+        AccessControlList response = manager.accessControlLists()
+            .define("f")
+            .withRegion("oxqbozezxzwinr")
+            .withExistingResourceGroup("plamdgffvxnisoor")
+            .withConfigurationType(ConfigurationType.INLINE)
+            .withTags(mapOf("rbnjkcolo", "qobovqlltqlqufkr", "kufzqvvkujzofy", "qlyputawdmd", "vfojcvnhpebuiy", "dxkz"))
+            .withAnnotation("jpsjwlpc")
+            .withAclsUrl("zzcdrgtu")
+            .withDefaultAction(CommunityActionTypes.PERMIT)
+            .withMatchConfigurations(
+                Arrays.asList(new AccessControlListMatchConfiguration().withMatchConfigurationName("afaxv")
+                    .withSequenceNumber(8720556993622556534L)
+                    .withIpAddressType(IpAddressType.IPV4)
+                    .withMatchConditions(
+                        Arrays.asList(new AccessControlListMatchCondition(), new AccessControlListMatchCondition(),
+                            new AccessControlListMatchCondition(), new AccessControlListMatchCondition()))
+                    .withActions(Arrays.asList(new AccessControlListAction(), new AccessControlListAction(),
+                        new AccessControlListAction(), new AccessControlListAction()))))
+            .withDynamicMatchConfigurations(Arrays.asList(
+                new CommonDynamicMatchConfiguration().withIpGroups(Arrays.asList(new IpGroupProperties()))
                     .withVlanGroups(Arrays.asList(new VlanGroupProperties(), new VlanGroupProperties(),
                         new VlanGroupProperties(), new VlanGroupProperties()))
-                    .withPortGroups(Arrays.asList(new PortGroupProperties()))))
-                .withAclType(AclType.CP)
-                .withDeviceRole(DeviceRole.MANAGEMENT_SWITCH)
-                .withGlobalAccessControlListActions(
-                    new GlobalAccessControlListActionProperties().withEnableCount(BooleanEnumProperty.TRUE))
-                .withControlPlaneAclConfiguration(Arrays.asList(
-                    new ControlPlaneAclProperties().withIpAddressType(IpAddressType.IPV6)
-                        .withMatchConfigurations(Arrays.asList(new ControlPlaneAclMatchConfigurationProperties(),
-                            new ControlPlaneAclMatchConfigurationProperties(),
-                            new ControlPlaneAclMatchConfigurationProperties())),
-                    new ControlPlaneAclProperties().withIpAddressType(IpAddressType.IPV4)
-                        .withMatchConfigurations(Arrays.asList(new ControlPlaneAclMatchConfigurationProperties())),
-                    new ControlPlaneAclProperties().withIpAddressType(IpAddressType.IPV6)
-                        .withMatchConfigurations(Arrays.asList(new ControlPlaneAclMatchConfigurationProperties()))))
-                .create();
+                    .withPortGroups(
+                        Arrays.asList(new PortGroupProperties(), new PortGroupProperties(), new PortGroupProperties())),
+                new CommonDynamicMatchConfiguration().withIpGroups(Arrays.asList(new IpGroupProperties()))
+                    .withVlanGroups(Arrays.asList(new VlanGroupProperties()))
+                    .withPortGroups(Arrays.asList(new PortGroupProperties(), new PortGroupProperties()))))
+            .withAclType(AclType.MANAGEMENT)
+            .withDeviceRole(DeviceRole.NPB)
+            .withGlobalAccessControlListActions(
+                new GlobalAccessControlListActionProperties().withEnableCount(BooleanEnumProperty.TRUE))
+            .withControlPlaneAclConfiguration(Arrays.asList(
+                new ControlPlaneAclProperties().withIpAddressType(IpAddressType.IPV6)
+                    .withMatchConfigurations(Arrays.asList(new ControlPlaneAclMatchConfigurationProperties())),
+                new ControlPlaneAclProperties().withIpAddressType(IpAddressType.IPV6)
+                    .withMatchConfigurations(Arrays.asList(new ControlPlaneAclMatchConfigurationProperties(),
+                        new ControlPlaneAclMatchConfigurationProperties()))))
+            .create();
 
-        Assertions.assertEquals("qhwcxx", response.location());
-        Assertions.assertEquals("gfvozaiyvrex", response.tags().get("tpzriknoscl"));
-        Assertions.assertEquals("dzpx", response.annotation());
-        Assertions.assertEquals(ConfigurationType.INLINE, response.configurationType());
-        Assertions.assertEquals("qlvbkzai", response.aclsUrl());
+        Assertions.assertEquals("baxygwv", response.location());
+        Assertions.assertEquals("q", response.tags().get("yuqdsjjqz"));
+        Assertions.assertEquals("ljpzauugdar", response.annotation());
+        Assertions.assertEquals(ConfigurationType.FILE, response.configurationType());
+        Assertions.assertEquals("itj", response.aclsUrl());
         Assertions.assertEquals(CommunityActionTypes.DENY, response.defaultAction());
-        Assertions.assertEquals("iviniyoizuwwzc", response.matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(3424445099708255376L, response.matchConfigurations().get(0).sequenceNumber());
+        Assertions.assertEquals("kfdybvywbgmjrv", response.matchConfigurations().get(0).matchConfigurationName());
+        Assertions.assertEquals(7755135063268306361L, response.matchConfigurations().get(0).sequenceNumber());
         Assertions.assertEquals(IpAddressType.IPV6, response.matchConfigurations().get(0).ipAddressType());
-        Assertions.assertEquals(AclType.MANAGEMENT, response.aclType());
-        Assertions.assertEquals(DeviceRole.MANAGEMENT_SWITCH, response.deviceRole());
+        Assertions.assertEquals(AclType.CP, response.aclType());
+        Assertions.assertEquals(DeviceRole.CE, response.deviceRole());
         Assertions.assertEquals(BooleanEnumProperty.TRUE, response.globalAccessControlListActions().enableCount());
-        Assertions.assertEquals(IpAddressType.IPV4, response.controlPlaneAclConfiguration().get(0).ipAddressType());
+        Assertions.assertEquals(IpAddressType.IPV6, response.controlPlaneAclConfiguration().get(0).ipAddressType());
     }
 
     // Use "Map.of" if available

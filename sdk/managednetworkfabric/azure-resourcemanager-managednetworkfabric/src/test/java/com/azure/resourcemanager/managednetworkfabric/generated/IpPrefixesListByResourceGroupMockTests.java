@@ -24,7 +24,7 @@ public final class IpPrefixesListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"zhxothfyifjufzlg\",\"networkFabricId\":\"smt\",\"ipPrefixRules\":[{\"action\":\"Permit\",\"sequenceNumber\":3404549607837020735,\"networkPrefix\":\"zyycqsxy\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"ezpryc\"},{\"action\":\"Deny\",\"sequenceNumber\":7174890691377290019,\"networkPrefix\":\"yamochpwwykfyt\",\"condition\":\"LesserThanOrEqualTo\",\"subnetMaskLength\":\"dckwqvckh\"},{\"action\":\"Deny\",\"sequenceNumber\":6846764562735599449,\"networkPrefix\":\"mcad\",\"condition\":\"Range\",\"subnetMaskLength\":\"uvmj\"}],\"lastOperation\":{\"details\":\"az\"},\"configurationState\":\"ErrorDeprovisioning\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"ffkg\",\"tags\":{\"jmwaapzrkhp\":\"dl\",\"qeoajnaotav\":\"yhz\"},\"id\":\"m\",\"name\":\"fqtdgdfecjuecyrw\",\"type\":\"oohmcwxbaczypslf\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"hipgfx\",\"networkFabricId\":\"wa\",\"ipPrefixRules\":[{\"action\":\"Deny\",\"sequenceNumber\":802473872829533677,\"networkPrefix\":\"nouuujliti\",\"condition\":\"Range\",\"subnetMaskLength\":\"qxgjz\"},{\"action\":\"Deny\",\"sequenceNumber\":3182805590413083107,\"networkPrefix\":\"pyqxipbxspvk\",\"condition\":\"Range\",\"subnetMaskLength\":\"ocnwnjmiitlamf\"}],\"lastOperation\":{\"details\":\"k\"},\"configurationState\":\"ErrorProvisioning\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"MAT\"},\"location\":\"syetbff\",\"tags\":{\"etfdpurvz\":\"zvwznwcqoapdtjkl\",\"sfu\":\"tjb\",\"qhbwsv\":\"edsaafk\",\"szsveguxaxijp\":\"vqkyaghfvub\"},\"id\":\"ym\",\"name\":\"jrsdiufqx\",\"type\":\"lzijosuzegmcmlzm\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,17 +34,16 @@ public final class IpPrefixesListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<IpPrefix> response
-            = manager.ipPrefixes().listByResourceGroup("lh", com.azure.core.util.Context.NONE);
+            = manager.ipPrefixes().listByResourceGroup("vftlbskinmxanjgu", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ffkg", response.iterator().next().location());
-        Assertions.assertEquals("dl", response.iterator().next().tags().get("jmwaapzrkhp"));
-        Assertions.assertEquals("zhxothfyifjufzlg", response.iterator().next().annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT,
-            response.iterator().next().ipPrefixRules().get(0).action());
-        Assertions.assertEquals(3404549607837020735L,
+        Assertions.assertEquals("syetbff", response.iterator().next().location());
+        Assertions.assertEquals("zvwznwcqoapdtjkl", response.iterator().next().tags().get("etfdpurvz"));
+        Assertions.assertEquals("hipgfx", response.iterator().next().annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, response.iterator().next().ipPrefixRules().get(0).action());
+        Assertions.assertEquals(802473872829533677L,
             response.iterator().next().ipPrefixRules().get(0).sequenceNumber());
-        Assertions.assertEquals("zyycqsxy", response.iterator().next().ipPrefixRules().get(0).networkPrefix());
-        Assertions.assertEquals(Condition.EQUAL_TO, response.iterator().next().ipPrefixRules().get(0).condition());
-        Assertions.assertEquals("ezpryc", response.iterator().next().ipPrefixRules().get(0).subnetMaskLength());
+        Assertions.assertEquals("nouuujliti", response.iterator().next().ipPrefixRules().get(0).networkPrefix());
+        Assertions.assertEquals(Condition.RANGE, response.iterator().next().ipPrefixRules().get(0).condition());
+        Assertions.assertEquals("qxgjz", response.iterator().next().ipPrefixRules().get(0).subnetMaskLength());
     }
 }

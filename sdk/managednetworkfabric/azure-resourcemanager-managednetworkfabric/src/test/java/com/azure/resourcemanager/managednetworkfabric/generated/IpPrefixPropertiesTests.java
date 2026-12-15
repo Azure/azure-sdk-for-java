@@ -16,46 +16,30 @@ public final class IpPrefixPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpPrefixProperties model = BinaryData.fromString(
-            "{\"annotation\":\"pvelszerqze\",\"networkFabricId\":\"o\",\"ipPrefixRules\":[{\"action\":\"Permit\",\"sequenceNumber\":3527539741753718294,\"networkPrefix\":\"xwaljgl\",\"condition\":\"Range\",\"subnetMaskLength\":\"qwaafrqulhm\"},{\"action\":\"Permit\",\"sequenceNumber\":1237200805001740489,\"networkPrefix\":\"hdvafjrqpjiyrqjc\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"wmzwdfkbnrzorpdl\"},{\"action\":\"Permit\",\"sequenceNumber\":7502311595298203245,\"networkPrefix\":\"tqjfgxxsaet\",\"condition\":\"GreaterThanOrEqualTo\",\"subnetMaskLength\":\"vpyigdaqq\"},{\"action\":\"Deny\",\"sequenceNumber\":5236877755933058202,\"networkPrefix\":\"cduwjoedx\",\"condition\":\"Range\",\"subnetMaskLength\":\"aifpaurwwgil\"}],\"lastOperation\":{\"details\":\"qacdmkxwxdcvjwcy\"},\"configurationState\":\"ErrorDeprovisioning\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"UnderMaintenance\"}")
+            "{\"annotation\":\"jqut\",\"networkFabricId\":\"hlenntrvrkp\",\"ipPrefixRules\":[{\"action\":\"Deny\",\"sequenceNumber\":342312187959948278,\"networkPrefix\":\"xvzmlghny\",\"condition\":\"GreaterThanOrEqualTo\",\"subnetMaskLength\":\"yeuuk\"}],\"lastOperation\":{\"details\":\"ixqbolxvhhyqqeg\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Updating\",\"administrativeState\":\"RMA\"}")
             .toObject(IpPrefixProperties.class);
-        Assertions.assertEquals("pvelszerqze", model.annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipPrefixRules().get(0).action());
-        Assertions.assertEquals(3527539741753718294L, model.ipPrefixRules().get(0).sequenceNumber());
-        Assertions.assertEquals("xwaljgl", model.ipPrefixRules().get(0).networkPrefix());
-        Assertions.assertEquals(Condition.RANGE, model.ipPrefixRules().get(0).condition());
-        Assertions.assertEquals("qwaafrqulhm", model.ipPrefixRules().get(0).subnetMaskLength());
+        Assertions.assertEquals("jqut", model.annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.ipPrefixRules().get(0).action());
+        Assertions.assertEquals(342312187959948278L, model.ipPrefixRules().get(0).sequenceNumber());
+        Assertions.assertEquals("xvzmlghny", model.ipPrefixRules().get(0).networkPrefix());
+        Assertions.assertEquals(Condition.GREATER_THAN_OR_EQUAL_TO, model.ipPrefixRules().get(0).condition());
+        Assertions.assertEquals("yeuuk", model.ipPrefixRules().get(0).subnetMaskLength());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpPrefixProperties model = new IpPrefixProperties().withAnnotation("pvelszerqze")
-            .withIpPrefixRules(Arrays.asList(
-                new IpPrefixRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(3527539741753718294L)
-                    .withNetworkPrefix("xwaljgl")
-                    .withCondition(Condition.RANGE)
-                    .withSubnetMaskLength("qwaafrqulhm"),
-                new IpPrefixRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(1237200805001740489L)
-                    .withNetworkPrefix("hdvafjrqpjiyrqjc")
-                    .withCondition(Condition.EQUAL_TO)
-                    .withSubnetMaskLength("wmzwdfkbnrzorpdl"),
-                new IpPrefixRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(7502311595298203245L)
-                    .withNetworkPrefix("tqjfgxxsaet")
-                    .withCondition(Condition.GREATER_THAN_OR_EQUAL_TO)
-                    .withSubnetMaskLength("vpyigdaqq"),
-                new IpPrefixRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(5236877755933058202L)
-                    .withNetworkPrefix("cduwjoedx")
-                    .withCondition(Condition.RANGE)
-                    .withSubnetMaskLength("aifpaurwwgil")));
+        IpPrefixProperties model = new IpPrefixProperties().withAnnotation("jqut")
+            .withIpPrefixRules(Arrays.asList(new IpPrefixRule().withAction(CommunityActionTypes.DENY)
+                .withSequenceNumber(342312187959948278L)
+                .withNetworkPrefix("xvzmlghny")
+                .withCondition(Condition.GREATER_THAN_OR_EQUAL_TO)
+                .withSubnetMaskLength("yeuuk")));
         model = BinaryData.fromObject(model).toObject(IpPrefixProperties.class);
-        Assertions.assertEquals("pvelszerqze", model.annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipPrefixRules().get(0).action());
-        Assertions.assertEquals(3527539741753718294L, model.ipPrefixRules().get(0).sequenceNumber());
-        Assertions.assertEquals("xwaljgl", model.ipPrefixRules().get(0).networkPrefix());
-        Assertions.assertEquals(Condition.RANGE, model.ipPrefixRules().get(0).condition());
-        Assertions.assertEquals("qwaafrqulhm", model.ipPrefixRules().get(0).subnetMaskLength());
+        Assertions.assertEquals("jqut", model.annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.ipPrefixRules().get(0).action());
+        Assertions.assertEquals(342312187959948278L, model.ipPrefixRules().get(0).sequenceNumber());
+        Assertions.assertEquals("xvzmlghny", model.ipPrefixRules().get(0).networkPrefix());
+        Assertions.assertEquals(Condition.GREATER_THAN_OR_EQUAL_TO, model.ipPrefixRules().get(0).condition());
+        Assertions.assertEquals("yeuuk", model.ipPrefixRules().get(0).subnetMaskLength());
     }
 }

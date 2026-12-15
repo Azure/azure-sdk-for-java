@@ -23,7 +23,7 @@ public final class IpPrefixesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"wzvdfeyaevzjqfx\",\"networkFabricId\":\"yjzu\",\"ipPrefixRules\":[{\"action\":\"Permit\",\"sequenceNumber\":1312800485302260834,\"networkPrefix\":\"vtjmdymdyps\",\"condition\":\"Range\",\"subnetMaskLength\":\"fyevhurklow\"},{\"action\":\"Permit\",\"sequenceNumber\":2362975858933710127,\"networkPrefix\":\"zclilyoixeeiznqi\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"hsmtxjcajhs\"}],\"lastOperation\":{\"details\":\"qtzrnubodg\"},\"configurationState\":\"Deprovisioned\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"Enabled\"},\"location\":\"gugrjxx\",\"tags\":{\"vumwnbzslm\":\"o\",\"pxtipk\":\"fcttkprx\",\"amdvnc\":\"bebafiqxomevke\",\"tytoainign\":\"tnb\"},\"id\":\"hzqgbaqvqeyla\",\"name\":\"kobkrg\",\"type\":\"yfnbxw\"}";
+            = "{\"properties\":{\"annotation\":\"qurrgxq\",\"networkFabricId\":\"nox\",\"ipPrefixRules\":[{\"action\":\"Deny\",\"sequenceNumber\":2522148955449556395,\"networkPrefix\":\"hmmwbvr\",\"condition\":\"GreaterThanOrEqualTo\",\"subnetMaskLength\":\"iigxxrezpu\"},{\"action\":\"Deny\",\"sequenceNumber\":4922926735103142184,\"networkPrefix\":\"gifinoysdtlpshx\",\"condition\":\"GreaterThanOrEqualTo\",\"subnetMaskLength\":\"skooalc\"},{\"action\":\"Deny\",\"sequenceNumber\":6488222464994834080,\"networkPrefix\":\"sqvfyoksstal\",\"condition\":\"Range\",\"subnetMaskLength\":\"xjjltu\"}],\"lastOperation\":{\"details\":\"aaqhscaan\"},\"configurationState\":\"ErrorDeprovisioning\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"cvaflsbyjgdj\",\"tags\":{\"fteklgsnpvq\":\"lasdprknu\",\"b\":\"zpkooaolthowcsu\"},\"id\":\"jgp\",\"name\":\"uimtx\",\"type\":\"djexargukoirn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,16 +33,16 @@ public final class IpPrefixesGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         IpPrefix response = manager.ipPrefixes()
-            .getByResourceGroupWithResponse("jbpzdwhxputka", "l", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("dyk", "vounbyv", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("gugrjxx", response.location());
-        Assertions.assertEquals("o", response.tags().get("vumwnbzslm"));
-        Assertions.assertEquals("wzvdfeyaevzjqfx", response.annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, response.ipPrefixRules().get(0).action());
-        Assertions.assertEquals(1312800485302260834L, response.ipPrefixRules().get(0).sequenceNumber());
-        Assertions.assertEquals("vtjmdymdyps", response.ipPrefixRules().get(0).networkPrefix());
-        Assertions.assertEquals(Condition.RANGE, response.ipPrefixRules().get(0).condition());
-        Assertions.assertEquals("fyevhurklow", response.ipPrefixRules().get(0).subnetMaskLength());
+        Assertions.assertEquals("cvaflsbyjgdj", response.location());
+        Assertions.assertEquals("lasdprknu", response.tags().get("fteklgsnpvq"));
+        Assertions.assertEquals("qurrgxq", response.annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, response.ipPrefixRules().get(0).action());
+        Assertions.assertEquals(2522148955449556395L, response.ipPrefixRules().get(0).sequenceNumber());
+        Assertions.assertEquals("hmmwbvr", response.ipPrefixRules().get(0).networkPrefix());
+        Assertions.assertEquals(Condition.GREATER_THAN_OR_EQUAL_TO, response.ipPrefixRules().get(0).condition());
+        Assertions.assertEquals("iigxxrezpu", response.ipPrefixRules().get(0).subnetMaskLength());
     }
 }

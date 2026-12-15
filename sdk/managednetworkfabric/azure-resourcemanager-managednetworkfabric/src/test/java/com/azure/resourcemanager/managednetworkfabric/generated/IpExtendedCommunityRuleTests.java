@@ -13,22 +13,23 @@ import org.junit.jupiter.api.Assertions;
 public final class IpExtendedCommunityRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpExtendedCommunityRule model = BinaryData.fromString(
-            "{\"action\":\"Permit\",\"sequenceNumber\":606765941095041442,\"routeTargets\":[\"ybfueqfrojsydgr\",\"ydkygywezskieca\"]}")
+        IpExtendedCommunityRule model = BinaryData
+            .fromString(
+                "{\"action\":\"Deny\",\"sequenceNumber\":4601089035652257017,\"routeTargets\":[\"whrialiwrycgn\"]}")
             .toObject(IpExtendedCommunityRule.class);
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.action());
-        Assertions.assertEquals(606765941095041442L, model.sequenceNumber());
-        Assertions.assertEquals("ybfueqfrojsydgr", model.routeTargets().get(0));
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.action());
+        Assertions.assertEquals(4601089035652257017L, model.sequenceNumber());
+        Assertions.assertEquals("whrialiwrycgn", model.routeTargets().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpExtendedCommunityRule model = new IpExtendedCommunityRule().withAction(CommunityActionTypes.PERMIT)
-            .withSequenceNumber(606765941095041442L)
-            .withRouteTargets(Arrays.asList("ybfueqfrojsydgr", "ydkygywezskieca"));
+        IpExtendedCommunityRule model = new IpExtendedCommunityRule().withAction(CommunityActionTypes.DENY)
+            .withSequenceNumber(4601089035652257017L)
+            .withRouteTargets(Arrays.asList("whrialiwrycgn"));
         model = BinaryData.fromObject(model).toObject(IpExtendedCommunityRule.class);
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.action());
-        Assertions.assertEquals(606765941095041442L, model.sequenceNumber());
-        Assertions.assertEquals("ybfueqfrojsydgr", model.routeTargets().get(0));
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.action());
+        Assertions.assertEquals(4601089035652257017L, model.sequenceNumber());
+        Assertions.assertEquals("whrialiwrycgn", model.routeTargets().get(0));
     }
 }

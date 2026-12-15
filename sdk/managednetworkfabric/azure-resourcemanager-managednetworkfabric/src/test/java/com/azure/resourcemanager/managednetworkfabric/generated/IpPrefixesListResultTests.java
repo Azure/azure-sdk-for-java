@@ -14,16 +14,16 @@ public final class IpPrefixesListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpPrefixesListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"annotation\":\"vxisimjcea\",\"networkFabricId\":\"jqvlsumywz\",\"ipPrefixRules\":[{\"action\":\"Deny\",\"sequenceNumber\":2662781090324647591,\"networkPrefix\":\"onoyjf\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"b\"},{\"action\":\"Deny\",\"sequenceNumber\":293197962792845943,\"networkPrefix\":\"lkfk\",\"condition\":\"GreaterThanOrEqualTo\",\"subnetMaskLength\":\"vop\"}],\"lastOperation\":{\"details\":\"uoqujlyeg\"},\"configurationState\":\"Succeeded\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"qqbtny\",\"tags\":{\"baevwjcnkottl\":\"lxdbfvabmvms\"},\"id\":\"uhvajmailfemjjza\",\"name\":\"zwjiqullq\",\"type\":\"bdmvrscmqerndbr\"}],\"nextLink\":\"eof\"}")
+            "{\"value\":[{\"properties\":{\"annotation\":\"uz\",\"networkFabricId\":\"jecooyvhtu\",\"ipPrefixRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5699254727138506657,\"networkPrefix\":\"nii\",\"condition\":\"Range\",\"subnetMaskLength\":\"agdvcdqhftz\"},{\"action\":\"Deny\",\"sequenceNumber\":7743995472352666780,\"networkPrefix\":\"a\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"phtnc\"},{\"action\":\"Permit\",\"sequenceNumber\":6306390384612421806,\"networkPrefix\":\"obzrfpriz\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"yftcvbzwgwhg\"},{\"action\":\"Permit\",\"sequenceNumber\":6890310553135835048,\"networkPrefix\":\"auoors\",\"condition\":\"Range\",\"subnetMaskLength\":\"ybipufdmx\"}],\"lastOperation\":{\"details\":\"dqn\"},\"configurationState\":\"CommitStaged\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"fqayopbtsix\",\"tags\":{\"arxneibpgbr\":\"bhxmndztgsqjayq\"},\"id\":\"bjdqkn\",\"name\":\"qnm\",\"type\":\"tpuwnnohmmzngocf\"}],\"nextLink\":\"uypwyiulaynos\"}")
             .toObject(IpPrefixesListResult.class);
-        Assertions.assertEquals("qqbtny", model.value().get(0).location());
-        Assertions.assertEquals("lxdbfvabmvms", model.value().get(0).tags().get("baevwjcnkottl"));
-        Assertions.assertEquals("vxisimjcea", model.value().get(0).annotation());
-        Assertions.assertEquals(CommunityActionTypes.DENY, model.value().get(0).ipPrefixRules().get(0).action());
-        Assertions.assertEquals(2662781090324647591L, model.value().get(0).ipPrefixRules().get(0).sequenceNumber());
-        Assertions.assertEquals("onoyjf", model.value().get(0).ipPrefixRules().get(0).networkPrefix());
-        Assertions.assertEquals(Condition.EQUAL_TO, model.value().get(0).ipPrefixRules().get(0).condition());
-        Assertions.assertEquals("b", model.value().get(0).ipPrefixRules().get(0).subnetMaskLength());
-        Assertions.assertEquals("eof", model.nextLink());
+        Assertions.assertEquals("fqayopbtsix", model.value().get(0).location());
+        Assertions.assertEquals("bhxmndztgsqjayq", model.value().get(0).tags().get("arxneibpgbr"));
+        Assertions.assertEquals("uz", model.value().get(0).annotation());
+        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.value().get(0).ipPrefixRules().get(0).action());
+        Assertions.assertEquals(5699254727138506657L, model.value().get(0).ipPrefixRules().get(0).sequenceNumber());
+        Assertions.assertEquals("nii", model.value().get(0).ipPrefixRules().get(0).networkPrefix());
+        Assertions.assertEquals(Condition.RANGE, model.value().get(0).ipPrefixRules().get(0).condition());
+        Assertions.assertEquals("agdvcdqhftz", model.value().get(0).ipPrefixRules().get(0).subnetMaskLength());
+        Assertions.assertEquals("uypwyiulaynos", model.nextLink());
     }
 }

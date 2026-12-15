@@ -19,48 +19,50 @@ public final class InternetGatewayRuleInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternetGatewayRuleInner model = BinaryData.fromString(
-            "{\"properties\":{\"ruleProperties\":{\"action\":\"Deny\",\"addressList\":[\"nbm\",\"wbjijkgq\"],\"condition\":\"And\",\"destinationAddressList\":[\"keznjaujvaa\",\"nggiycwkdtaa\"],\"sourceAddressList\":[\"fe\",\"aumrrqmbzmqkrat\",\"nxwbjsidbirkfp\"],\"headerAddressList\":[{\"headerName\":\"dgo\",\"addressList\":[\"ijymrhbguzozky\",\"wnf\"]},{\"headerName\":\"hhhqosm\",\"addressList\":[\"kutycyarnroohgua\",\"zoghktdpyczhc\",\"eocnhzqrottj\"]}]},\"lastOperation\":{\"details\":\"yjzp\"},\"provisioningState\":\"Accepted\",\"internetGatewayIds\":[\"h\",\"pqinf\",\"zpyglqdhmrj\"],\"annotation\":\"alcxpjbyy\"},\"location\":\"joqcjenkyhfqzvsq\",\"tags\":{\"uwyvcacoyvi\":\"jelgcmpzqjhhhq\"},\"id\":\"bsizus\",\"name\":\"szlbscm\",\"type\":\"lzijiufehgmvflnw\"}")
+            "{\"properties\":{\"ruleProperties\":{\"action\":\"Deny\",\"addressList\":[\"zacfpztgazw\",\"qejg\",\"aokctgkp\"],\"condition\":\"Or\",\"destinationAddressList\":[\"kcy\",\"mffngdyfcixr\",\"lcqvhoejgoiutgw\",\"mkahpqha\"],\"sourceAddressList\":[\"tac\",\"hncogmipnml\"],\"headerAddressList\":[{\"headerName\":\"lbhik\",\"addressList\":[\"grvgpomxp\",\"pdtsdfjyiesocwi\"]},{\"headerName\":\"uoutmpy\",\"addressList\":[\"eofjs\",\"gbww\"]},{\"headerName\":\"dajfwnncfma\",\"addressList\":[\"gjj\",\"l\",\"iqlwixvtbou\",\"uxtndopgjttbasua\"]},{\"headerName\":\"pdlndbeaqbkixvv\",\"addressList\":[\"npbbfqv\",\"fjmsp\",\"gzfeuzj\",\"jmphfkyezolgj\"]}]},\"lastOperation\":{\"details\":\"cuydoccnxshanz\"},\"provisioningState\":\"Updating\",\"internetGatewayIds\":[\"hbatecaatsdohzni\"],\"annotation\":\"bdaombwi\"},\"location\":\"jdllwktle\",\"tags\":{\"xu\":\"avv\",\"ulynkgfcfd\":\"jgcq\",\"kxx\":\"uws\",\"gbzsxebrslt\":\"clhuulriqbyokv\"},\"id\":\"fyhcdjw\",\"name\":\"uoard\",\"type\":\"agttpufpb\"}")
             .toObject(InternetGatewayRuleInner.class);
-        Assertions.assertEquals("joqcjenkyhfqzvsq", model.location());
-        Assertions.assertEquals("jelgcmpzqjhhhq", model.tags().get("uwyvcacoyvi"));
+        Assertions.assertEquals("jdllwktle", model.location());
+        Assertions.assertEquals("avv", model.tags().get("xu"));
         Assertions.assertEquals(Action.DENY, model.ruleProperties().action());
-        Assertions.assertEquals("nbm", model.ruleProperties().addressList().get(0));
-        Assertions.assertEquals(RuleCondition.AND, model.ruleProperties().condition());
-        Assertions.assertEquals("keznjaujvaa", model.ruleProperties().destinationAddressList().get(0));
-        Assertions.assertEquals("fe", model.ruleProperties().sourceAddressList().get(0));
-        Assertions.assertEquals("dgo", model.ruleProperties().headerAddressList().get(0).headerName());
-        Assertions.assertEquals("ijymrhbguzozky",
-            model.ruleProperties().headerAddressList().get(0).addressList().get(0));
-        Assertions.assertEquals("alcxpjbyy", model.annotation());
+        Assertions.assertEquals("zacfpztgazw", model.ruleProperties().addressList().get(0));
+        Assertions.assertEquals(RuleCondition.OR, model.ruleProperties().condition());
+        Assertions.assertEquals("kcy", model.ruleProperties().destinationAddressList().get(0));
+        Assertions.assertEquals("tac", model.ruleProperties().sourceAddressList().get(0));
+        Assertions.assertEquals("lbhik", model.ruleProperties().headerAddressList().get(0).headerName());
+        Assertions.assertEquals("grvgpomxp", model.ruleProperties().headerAddressList().get(0).addressList().get(0));
+        Assertions.assertEquals("bdaombwi", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InternetGatewayRuleInner model = new InternetGatewayRuleInner().withLocation("joqcjenkyhfqzvsq")
-            .withTags(mapOf("uwyvcacoyvi", "jelgcmpzqjhhhq"))
+        InternetGatewayRuleInner model = new InternetGatewayRuleInner().withLocation("jdllwktle")
+            .withTags(mapOf("xu", "avv", "ulynkgfcfd", "jgcq", "kxx", "uws", "gbzsxebrslt", "clhuulriqbyokv"))
             .withRuleProperties(new RuleProperties().withAction(Action.DENY)
-                .withAddressList(Arrays.asList("nbm", "wbjijkgq"))
-                .withCondition(RuleCondition.AND)
-                .withDestinationAddressList(Arrays.asList("keznjaujvaa", "nggiycwkdtaa"))
-                .withSourceAddressList(Arrays.asList("fe", "aumrrqmbzmqkrat", "nxwbjsidbirkfp"))
+                .withAddressList(Arrays.asList("zacfpztgazw", "qejg", "aokctgkp"))
+                .withCondition(RuleCondition.OR)
+                .withDestinationAddressList(Arrays.asList("kcy", "mffngdyfcixr", "lcqvhoejgoiutgw", "mkahpqha"))
+                .withSourceAddressList(Arrays.asList("tac", "hncogmipnml"))
                 .withHeaderAddressList(Arrays.asList(
-                    new HeaderAddressProperties().withHeaderName("dgo")
-                        .withAddressList(Arrays.asList("ijymrhbguzozky", "wnf")),
-                    new HeaderAddressProperties().withHeaderName("hhhqosm")
-                        .withAddressList(Arrays.asList("kutycyarnroohgua", "zoghktdpyczhc", "eocnhzqrottj")))))
-            .withAnnotation("alcxpjbyy");
+                    new HeaderAddressProperties().withHeaderName("lbhik")
+                        .withAddressList(Arrays.asList("grvgpomxp", "pdtsdfjyiesocwi")),
+                    new HeaderAddressProperties().withHeaderName("uoutmpy")
+                        .withAddressList(Arrays.asList("eofjs", "gbww")),
+                    new HeaderAddressProperties().withHeaderName("dajfwnncfma")
+                        .withAddressList(Arrays.asList("gjj", "l", "iqlwixvtbou", "uxtndopgjttbasua")),
+                    new HeaderAddressProperties().withHeaderName("pdlndbeaqbkixvv")
+                        .withAddressList(Arrays.asList("npbbfqv", "fjmsp", "gzfeuzj", "jmphfkyezolgj")))))
+            .withAnnotation("bdaombwi");
         model = BinaryData.fromObject(model).toObject(InternetGatewayRuleInner.class);
-        Assertions.assertEquals("joqcjenkyhfqzvsq", model.location());
-        Assertions.assertEquals("jelgcmpzqjhhhq", model.tags().get("uwyvcacoyvi"));
+        Assertions.assertEquals("jdllwktle", model.location());
+        Assertions.assertEquals("avv", model.tags().get("xu"));
         Assertions.assertEquals(Action.DENY, model.ruleProperties().action());
-        Assertions.assertEquals("nbm", model.ruleProperties().addressList().get(0));
-        Assertions.assertEquals(RuleCondition.AND, model.ruleProperties().condition());
-        Assertions.assertEquals("keznjaujvaa", model.ruleProperties().destinationAddressList().get(0));
-        Assertions.assertEquals("fe", model.ruleProperties().sourceAddressList().get(0));
-        Assertions.assertEquals("dgo", model.ruleProperties().headerAddressList().get(0).headerName());
-        Assertions.assertEquals("ijymrhbguzozky",
-            model.ruleProperties().headerAddressList().get(0).addressList().get(0));
-        Assertions.assertEquals("alcxpjbyy", model.annotation());
+        Assertions.assertEquals("zacfpztgazw", model.ruleProperties().addressList().get(0));
+        Assertions.assertEquals(RuleCondition.OR, model.ruleProperties().condition());
+        Assertions.assertEquals("kcy", model.ruleProperties().destinationAddressList().get(0));
+        Assertions.assertEquals("tac", model.ruleProperties().sourceAddressList().get(0));
+        Assertions.assertEquals("lbhik", model.ruleProperties().headerAddressList().get(0).headerName());
+        Assertions.assertEquals("grvgpomxp", model.ruleProperties().headerAddressList().get(0).addressList().get(0));
+        Assertions.assertEquals("bdaombwi", model.annotation());
     }
 
     // Use "Map.of" if available

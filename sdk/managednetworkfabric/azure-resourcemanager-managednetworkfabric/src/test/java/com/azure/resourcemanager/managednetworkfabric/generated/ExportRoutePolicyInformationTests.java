@@ -12,18 +12,18 @@ public final class ExportRoutePolicyInformationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExportRoutePolicyInformation model
-            = BinaryData.fromString("{\"exportIpv4RoutePolicyId\":\"a\",\"exportIpv6RoutePolicyId\":\"eiancsqoac\"}")
+            = BinaryData.fromString("{\"exportIpv4RoutePolicyId\":\"zz\",\"exportIpv6RoutePolicyId\":\"jv\"}")
                 .toObject(ExportRoutePolicyInformation.class);
-        Assertions.assertEquals("a", model.exportIpv4RoutePolicyId());
-        Assertions.assertEquals("eiancsqoac", model.exportIpv6RoutePolicyId());
+        Assertions.assertEquals("zz", model.exportIpv4RoutePolicyId());
+        Assertions.assertEquals("jv", model.exportIpv6RoutePolicyId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ExportRoutePolicyInformation model = new ExportRoutePolicyInformation().withExportIpv4RoutePolicyId("a")
-            .withExportIpv6RoutePolicyId("eiancsqoac");
+        ExportRoutePolicyInformation model
+            = new ExportRoutePolicyInformation().withExportIpv4RoutePolicyId("zz").withExportIpv6RoutePolicyId("jv");
         model = BinaryData.fromObject(model).toObject(ExportRoutePolicyInformation.class);
-        Assertions.assertEquals("a", model.exportIpv4RoutePolicyId());
-        Assertions.assertEquals("eiancsqoac", model.exportIpv6RoutePolicyId());
+        Assertions.assertEquals("zz", model.exportIpv4RoutePolicyId());
+        Assertions.assertEquals("jv", model.exportIpv6RoutePolicyId());
     }
 }

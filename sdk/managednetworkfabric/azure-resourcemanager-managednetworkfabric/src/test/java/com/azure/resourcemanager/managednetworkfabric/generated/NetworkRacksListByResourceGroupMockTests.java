@@ -23,7 +23,7 @@ public final class NetworkRacksListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"networkRackType\":\"Aggregate\",\"networkFabricId\":\"wsyqxfowfnsyyeyt\",\"networkDevices\":[\"ojhmgvmee\",\"jazqlmigkxtgs\",\"a\",\"nholkoyxm\"],\"lastOperation\":{\"details\":\"dsqwvzunrqvu\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"ErrorProvisioning\",\"annotation\":\"qzdfjwo\"},\"location\":\"zifrmoftilhoyemh\",\"tags\":{\"rcdtkv\":\"pgdd\",\"ubmhsxtry\":\"rifcqmfv\"},\"id\":\"rvwmmuovturdhnn\",\"name\":\"hrizwmptsygqztn\",\"type\":\"vuei\"}]}";
+            = "{\"value\":[{\"properties\":{\"networkRackType\":\"Aggregate\",\"networkFabricId\":\"zccqh\",\"networkDevices\":[\"rfsrfxrg\",\"xymtcwacavz\"],\"lastOperation\":{\"details\":\"bh\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"CommitStaged\",\"annotation\":\"idastuihn\"},\"location\":\"e\",\"tags\":{\"haoviwuttlmfcn\":\"wgpjri\",\"pihqmmmbokdqkf\":\"tgai\"},\"id\":\"pfzxniv\",\"name\":\"uwrvg\",\"type\":\"l\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class NetworkRacksListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<NetworkRack> response
-            = manager.networkRacks().listByResourceGroup("itkwokefdeep", com.azure.core.util.Context.NONE);
+            = manager.networkRacks().listByResourceGroup("tcijuntm", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("zifrmoftilhoyemh", response.iterator().next().location());
-        Assertions.assertEquals("pgdd", response.iterator().next().tags().get("rcdtkv"));
+        Assertions.assertEquals("e", response.iterator().next().location());
+        Assertions.assertEquals("wgpjri", response.iterator().next().tags().get("haoviwuttlmfcn"));
         Assertions.assertEquals(NetworkRackType.AGGREGATE, response.iterator().next().networkRackType());
-        Assertions.assertEquals("wsyqxfowfnsyyeyt", response.iterator().next().networkFabricId());
-        Assertions.assertEquals("qzdfjwo", response.iterator().next().annotation());
+        Assertions.assertEquals("zccqh", response.iterator().next().networkFabricId());
+        Assertions.assertEquals("idastuihn", response.iterator().next().annotation());
     }
 }

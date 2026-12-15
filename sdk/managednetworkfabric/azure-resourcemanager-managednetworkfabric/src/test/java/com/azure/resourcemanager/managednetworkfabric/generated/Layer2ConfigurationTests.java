@@ -13,19 +13,18 @@ public final class Layer2ConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Layer2Configuration model = BinaryData
-            .fromString(
-                "{\"mtu\":1668427039,\"interfaces\":[\"wevsfgdrmnszdosm\",\"sqsvzvmxtc\",\"ghndae\",\"hgsulwvgs\"]}")
+            .fromString("{\"mtu\":1625847998,\"interfaces\":[\"rqqcls\",\"qifepdureeviv\",\"iglioklsuff\"]}")
             .toObject(Layer2Configuration.class);
-        Assertions.assertEquals(1668427039, model.mtu());
-        Assertions.assertEquals("wevsfgdrmnszdosm", model.interfaces().get(0));
+        Assertions.assertEquals(1625847998, model.mtu());
+        Assertions.assertEquals("rqqcls", model.interfaces().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Layer2Configuration model = new Layer2Configuration().withMtu(1668427039)
-            .withInterfaces(Arrays.asList("wevsfgdrmnszdosm", "sqsvzvmxtc", "ghndae", "hgsulwvgs"));
+        Layer2Configuration model = new Layer2Configuration().withMtu(1625847998)
+            .withInterfaces(Arrays.asList("rqqcls", "qifepdureeviv", "iglioklsuff"));
         model = BinaryData.fromObject(model).toObject(Layer2Configuration.class);
-        Assertions.assertEquals(1668427039, model.mtu());
-        Assertions.assertEquals("wevsfgdrmnszdosm", model.interfaces().get(0));
+        Assertions.assertEquals(1625847998, model.mtu());
+        Assertions.assertEquals("rqqcls", model.interfaces().get(0));
     }
 }

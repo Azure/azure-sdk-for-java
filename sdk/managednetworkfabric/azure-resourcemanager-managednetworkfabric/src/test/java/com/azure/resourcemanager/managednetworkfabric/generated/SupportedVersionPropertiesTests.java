@@ -13,11 +13,11 @@ public final class SupportedVersionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SupportedVersionProperties model = BinaryData.fromString(
-            "{\"version\":\"aklwzlwee\",\"vendorOsVersion\":\"nejzltkaszfjsxs\",\"vendorFirmwareVersion\":\"dux\",\"isDefault\":\"False\"}")
+            "{\"version\":\"gdnxqeon\",\"vendorOsVersion\":\"rjjaojpz\",\"vendorFirmwareVersion\":\"d\",\"isDefault\":\"False\"}")
             .toObject(SupportedVersionProperties.class);
-        Assertions.assertEquals("aklwzlwee", model.version());
-        Assertions.assertEquals("nejzltkaszfjsxs", model.vendorOsVersion());
-        Assertions.assertEquals("dux", model.vendorFirmwareVersion());
+        Assertions.assertEquals("gdnxqeon", model.version());
+        Assertions.assertEquals("rjjaojpz", model.vendorOsVersion());
+        Assertions.assertEquals("d", model.vendorFirmwareVersion());
         Assertions.assertEquals(BooleanEnumProperty.FALSE, model.isDefault());
     }
 }

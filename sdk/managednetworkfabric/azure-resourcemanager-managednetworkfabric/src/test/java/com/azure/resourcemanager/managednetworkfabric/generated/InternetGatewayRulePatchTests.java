@@ -13,18 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class InternetGatewayRulePatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        InternetGatewayRulePatch model = BinaryData.fromString(
-            "{\"tags\":{\"carvvlfntymtpoi\":\"qusybwptd\",\"kdnwqapfgsdpcve\":\"enazerohzrsqals\",\"kva\":\"smzhhkuuipldqqct\"}}")
-            .toObject(InternetGatewayRulePatch.class);
-        Assertions.assertEquals("qusybwptd", model.tags().get("carvvlfntymtpoi"));
+        InternetGatewayRulePatch model
+            = BinaryData.fromString("{\"tags\":{\"gpucdocfq\":\"ktirzka\",\"xwr\":\"lwgofm\",\"vbgikyj\":\"lvzkl\"}}")
+                .toObject(InternetGatewayRulePatch.class);
+        Assertions.assertEquals("ktirzka", model.tags().get("gpucdocfq"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InternetGatewayRulePatch model = new InternetGatewayRulePatch().withTags(
-            mapOf("carvvlfntymtpoi", "qusybwptd", "kdnwqapfgsdpcve", "enazerohzrsqals", "kva", "smzhhkuuipldqqct"));
+        InternetGatewayRulePatch model = new InternetGatewayRulePatch()
+            .withTags(mapOf("gpucdocfq", "ktirzka", "xwr", "lwgofm", "vbgikyj", "lvzkl"));
         model = BinaryData.fromObject(model).toObject(InternetGatewayRulePatch.class);
-        Assertions.assertEquals("qusybwptd", model.tags().get("carvvlfntymtpoi"));
+        Assertions.assertEquals("ktirzka", model.tags().get("gpucdocfq"));
     }
 
     // Use "Map.of" if available

@@ -12,16 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class IpExtendedCommunityIdListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpExtendedCommunityIdList model = BinaryData.fromString("{\"ipExtendedCommunityIds\":[\"vfvhrqxrqgh\"]}")
+        IpExtendedCommunityIdList model = BinaryData
+            .fromString(
+                "{\"ipExtendedCommunityIds\":[\"woupmqffgjsqqq\",\"irooglwujobdq\",\"uppavqo\",\"ijpmegnkrv\"]}")
             .toObject(IpExtendedCommunityIdList.class);
-        Assertions.assertEquals("vfvhrqxrqgh", model.ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("woupmqffgjsqqq", model.ipExtendedCommunityIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpExtendedCommunityIdList model
-            = new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("vfvhrqxrqgh"));
+        IpExtendedCommunityIdList model = new IpExtendedCommunityIdList()
+            .withIpExtendedCommunityIds(Arrays.asList("woupmqffgjsqqq", "irooglwujobdq", "uppavqo", "ijpmegnkrv"));
         model = BinaryData.fromObject(model).toObject(IpExtendedCommunityIdList.class);
-        Assertions.assertEquals("vfvhrqxrqgh", model.ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("woupmqffgjsqqq", model.ipExtendedCommunityIds().get(0));
     }
 }

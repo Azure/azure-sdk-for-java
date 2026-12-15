@@ -15,29 +15,28 @@ public final class NetworkRackInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkRackInner model = BinaryData.fromString(
-            "{\"properties\":{\"networkRackType\":\"Combined\",\"networkFabricId\":\"wsicvwqzoc\",\"networkDevices\":[\"hennmsgpywdib\",\"gvnrgalvwrhr\",\"ibrbknuubxc\",\"ojtu\"],\"lastOperation\":{\"details\":\"vnpyeevffifujgtd\"},\"provisioningState\":\"Updating\",\"configurationState\":\"Provisioning\",\"annotation\":\"efc\"},\"location\":\"bpchrtc\",\"tags\":{\"djlgkuirxxeuwii\":\"cujyznvyrj\",\"dviw\":\"rcvnfg\",\"xbvxgx\":\"ohktxagfujdbqjny\",\"asfeooq\":\"q\"},\"id\":\"tpvev\",\"name\":\"arp\",\"type\":\"klqlii\"}")
+            "{\"properties\":{\"networkRackType\":\"Compute\",\"networkFabricId\":\"otypcjxh\",\"networkDevices\":[\"locjhz\",\"p\",\"brbm\"],\"lastOperation\":{\"details\":\"o\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"CommitStaged\",\"annotation\":\"vapes\"},\"location\":\"zllejrwwsfvtghq\",\"tags\":{\"bxjtezujtou\":\"blmfcleuovelvsp\",\"emt\":\"odexwmvssrjciexu\",\"cgskscb\":\"tgebym\"},\"id\":\"x\",\"name\":\"ha\",\"type\":\"icjo\"}")
             .toObject(NetworkRackInner.class);
-        Assertions.assertEquals("bpchrtc", model.location());
-        Assertions.assertEquals("cujyznvyrj", model.tags().get("djlgkuirxxeuwii"));
-        Assertions.assertEquals(NetworkRackType.COMBINED, model.networkRackType());
-        Assertions.assertEquals("wsicvwqzoc", model.networkFabricId());
-        Assertions.assertEquals("efc", model.annotation());
+        Assertions.assertEquals("zllejrwwsfvtghq", model.location());
+        Assertions.assertEquals("blmfcleuovelvsp", model.tags().get("bxjtezujtou"));
+        Assertions.assertEquals(NetworkRackType.COMPUTE, model.networkRackType());
+        Assertions.assertEquals("otypcjxh", model.networkFabricId());
+        Assertions.assertEquals("vapes", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkRackInner model = new NetworkRackInner().withLocation("bpchrtc")
-            .withTags(
-                mapOf("djlgkuirxxeuwii", "cujyznvyrj", "dviw", "rcvnfg", "xbvxgx", "ohktxagfujdbqjny", "asfeooq", "q"))
-            .withNetworkRackType(NetworkRackType.COMBINED)
-            .withNetworkFabricId("wsicvwqzoc")
-            .withAnnotation("efc");
+        NetworkRackInner model = new NetworkRackInner().withLocation("zllejrwwsfvtghq")
+            .withTags(mapOf("bxjtezujtou", "blmfcleuovelvsp", "emt", "odexwmvssrjciexu", "cgskscb", "tgebym"))
+            .withNetworkRackType(NetworkRackType.COMPUTE)
+            .withNetworkFabricId("otypcjxh")
+            .withAnnotation("vapes");
         model = BinaryData.fromObject(model).toObject(NetworkRackInner.class);
-        Assertions.assertEquals("bpchrtc", model.location());
-        Assertions.assertEquals("cujyznvyrj", model.tags().get("djlgkuirxxeuwii"));
-        Assertions.assertEquals(NetworkRackType.COMBINED, model.networkRackType());
-        Assertions.assertEquals("wsicvwqzoc", model.networkFabricId());
-        Assertions.assertEquals("efc", model.annotation());
+        Assertions.assertEquals("zllejrwwsfvtghq", model.location());
+        Assertions.assertEquals("blmfcleuovelvsp", model.tags().get("bxjtezujtou"));
+        Assertions.assertEquals(NetworkRackType.COMPUTE, model.networkRackType());
+        Assertions.assertEquals("otypcjxh", model.networkFabricId());
+        Assertions.assertEquals("vapes", model.annotation());
     }
 
     // Use "Map.of" if available

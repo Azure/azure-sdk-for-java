@@ -25,7 +25,7 @@ public final class RoutePoliciesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"rctco\",\"defaultAction\":\"Permit\",\"statements\":[{\"sequenceNumber\":9168688154509726931,\"condition\":{\"ipCommunityIds\":[\"rbqc\"],\"ipExtendedCommunityIds\":[\"wbcycwasmrf\",\"wsicmhhvbovb\",\"xfylez\",\"dp\"],\"type\":\"And\",\"ipPrefixId\":\"emny\"},\"action\":{\"localPreference\":4440331383296213551,\"actionType\":\"Deny\",\"ipCommunityProperties\":{},\"ipExtendedCommunityProperties\":{}},\"annotation\":\"ezszlr\"}],\"networkFabricId\":\"z\",\"addressFamilyType\":\"IPv6\",\"lastOperation\":{\"details\":\"ijnpkx\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Updating\",\"administrativeState\":\"Enabled\"},\"location\":\"hj\",\"tags\":{\"jkqlruhhkkbfgrms\":\"l\"},\"id\":\"bmdrbtg\",\"name\":\"fpd\",\"type\":\"ed\"}";
+            = "{\"properties\":{\"annotation\":\"jufljqz\",\"defaultAction\":\"Deny\",\"statements\":[{\"sequenceNumber\":7032050118712534719,\"condition\":{\"ipCommunityIds\":[\"vuvh\"],\"ipExtendedCommunityIds\":[\"jrcxyxepll\",\"neepfjib\",\"spli\"],\"type\":\"And\",\"ipPrefixId\":\"weigywj\"},\"action\":{\"localPreference\":111398377186741955,\"actionType\":\"Deny\",\"ipCommunityProperties\":{},\"ipExtendedCommunityProperties\":{}},\"annotation\":\"wse\"},{\"sequenceNumber\":4679711511952252946,\"condition\":{\"ipCommunityIds\":[\"uaoml\"],\"ipExtendedCommunityIds\":[\"yjdcvnanejmc\"],\"type\":\"Or\",\"ipPrefixId\":\"cquofgyhkvtof\"},\"action\":{\"localPreference\":2201731024622552725,\"actionType\":\"Deny\",\"ipCommunityProperties\":{},\"ipExtendedCommunityProperties\":{}},\"annotation\":\"prpognqv\"},{\"sequenceNumber\":2733303166633620319,\"condition\":{\"ipCommunityIds\":[\"yghcmpyk\",\"gochp\",\"cgsapklfnstvtbpw\",\"otkzesfdrsgf\"],\"ipExtendedCommunityIds\":[\"hdwivepmt\",\"rfunmkcjiyoc\"],\"type\":\"And\",\"ipPrefixId\":\"ukrjjfnexuqal\"},\"action\":{\"localPreference\":7828286203290356109,\"actionType\":\"Permit\",\"ipCommunityProperties\":{},\"ipExtendedCommunityProperties\":{}},\"annotation\":\"zemdffy\"}],\"networkFabricId\":\"jdcehlgr\",\"addressFamilyType\":\"IPv4\",\"lastOperation\":{\"details\":\"fotgivp\"},\"configurationState\":\"PendingAdministrativeUpdate\",\"provisioningState\":\"Updating\",\"administrativeState\":\"Enabled\"},\"location\":\"yffttsdtn\",\"tags\":{\"uqcinjejyinlys\":\"gtrjzimxz\",\"mgtbqzftmpgibm\":\"uladdujzenagmh\"},\"id\":\"gb\",\"name\":\"qcprbwsndloldx\",\"type\":\"gy\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,23 +35,22 @@ public final class RoutePoliciesGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RoutePolicy response = manager.routePolicies()
-            .getByResourceGroupWithResponse("sdnobxcdxpnrae", "dixoflxvsu", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("cqjgcdl", "wlpuurjxkphaqt", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("hj", response.location());
-        Assertions.assertEquals("l", response.tags().get("jkqlruhhkkbfgrms"));
-        Assertions.assertEquals("rctco", response.annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, response.defaultAction());
-        Assertions.assertEquals("ezszlr", response.statements().get(0).annotation());
-        Assertions.assertEquals(9168688154509726931L, response.statements().get(0).sequenceNumber());
-        Assertions.assertEquals("rbqc", response.statements().get(0).condition().ipCommunityIds().get(0));
-        Assertions.assertEquals("wbcycwasmrf",
-            response.statements().get(0).condition().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("yffttsdtn", response.location());
+        Assertions.assertEquals("gtrjzimxz", response.tags().get("uqcinjejyinlys"));
+        Assertions.assertEquals("jufljqz", response.annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, response.defaultAction());
+        Assertions.assertEquals("wse", response.statements().get(0).annotation());
+        Assertions.assertEquals(7032050118712534719L, response.statements().get(0).sequenceNumber());
+        Assertions.assertEquals("vuvh", response.statements().get(0).condition().ipCommunityIds().get(0));
+        Assertions.assertEquals("jrcxyxepll", response.statements().get(0).condition().ipExtendedCommunityIds().get(0));
         Assertions.assertEquals(RoutePolicyConditionType.AND, response.statements().get(0).condition().type());
-        Assertions.assertEquals("emny", response.statements().get(0).condition().ipPrefixId());
-        Assertions.assertEquals(4440331383296213551L, response.statements().get(0).action().localPreference());
+        Assertions.assertEquals("weigywj", response.statements().get(0).condition().ipPrefixId());
+        Assertions.assertEquals(111398377186741955L, response.statements().get(0).action().localPreference());
         Assertions.assertEquals(RoutePolicyActionType.DENY, response.statements().get(0).action().actionType());
-        Assertions.assertEquals("z", response.networkFabricId());
-        Assertions.assertEquals(AddressFamilyType.IPV6, response.addressFamilyType());
+        Assertions.assertEquals("jdcehlgr", response.networkFabricId());
+        Assertions.assertEquals(AddressFamilyType.IPV4, response.addressFamilyType());
     }
 }

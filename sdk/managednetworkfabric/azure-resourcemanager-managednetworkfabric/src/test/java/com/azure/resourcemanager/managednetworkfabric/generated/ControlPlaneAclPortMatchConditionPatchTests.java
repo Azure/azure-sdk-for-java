@@ -15,26 +15,26 @@ public final class ControlPlaneAclPortMatchConditionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ControlPlaneAclPortMatchConditionPatch model = BinaryData.fromString(
-            "{\"sourcePorts\":{\"ports\":[\"ulopmjnlexwhcb\",\"pibkephuu\",\"erctatoyin\",\"qpbrlc\"],\"portMatchType\":\"neq\"},\"destinationPorts\":{\"ports\":[\"kg\",\"fxyfsrucvcrrpcj\"],\"portMatchType\":\"eq\"}}")
+            "{\"sourcePorts\":{\"ports\":[\"sekwefc\",\"o\",\"nwoqartwy\",\"qicladv\"],\"portMatchType\":\"neq\"},\"destinationPorts\":{\"ports\":[\"qm\"],\"portMatchType\":\"range\"}}")
             .toObject(ControlPlaneAclPortMatchConditionPatch.class);
-        Assertions.assertEquals("ulopmjnlexwhcb", model.sourcePorts().ports().get(0));
+        Assertions.assertEquals("sekwefc", model.sourcePorts().ports().get(0));
         Assertions.assertEquals(ControlPlaneAclPortMatchType.NOT_EQUALS, model.sourcePorts().portMatchType());
-        Assertions.assertEquals("kg", model.destinationPorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.EQUALS, model.destinationPorts().portMatchType());
+        Assertions.assertEquals("qm", model.destinationPorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.RANGE, model.destinationPorts().portMatchType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ControlPlaneAclPortMatchConditionPatch model = new ControlPlaneAclPortMatchConditionPatch()
-            .withSourcePorts(new ControlPlaneAclPortCondition()
-                .withPorts(Arrays.asList("ulopmjnlexwhcb", "pibkephuu", "erctatoyin", "qpbrlc"))
-                .withPortMatchType(ControlPlaneAclPortMatchType.NOT_EQUALS))
-            .withDestinationPorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("kg", "fxyfsrucvcrrpcj"))
-                .withPortMatchType(ControlPlaneAclPortMatchType.EQUALS));
+            .withSourcePorts(
+                new ControlPlaneAclPortCondition().withPorts(Arrays.asList("sekwefc", "o", "nwoqartwy", "qicladv"))
+                    .withPortMatchType(ControlPlaneAclPortMatchType.NOT_EQUALS))
+            .withDestinationPorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("qm"))
+                .withPortMatchType(ControlPlaneAclPortMatchType.RANGE));
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclPortMatchConditionPatch.class);
-        Assertions.assertEquals("ulopmjnlexwhcb", model.sourcePorts().ports().get(0));
+        Assertions.assertEquals("sekwefc", model.sourcePorts().ports().get(0));
         Assertions.assertEquals(ControlPlaneAclPortMatchType.NOT_EQUALS, model.sourcePorts().portMatchType());
-        Assertions.assertEquals("kg", model.destinationPorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.EQUALS, model.destinationPorts().portMatchType());
+        Assertions.assertEquals("qm", model.destinationPorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.RANGE, model.destinationPorts().portMatchType());
     }
 }

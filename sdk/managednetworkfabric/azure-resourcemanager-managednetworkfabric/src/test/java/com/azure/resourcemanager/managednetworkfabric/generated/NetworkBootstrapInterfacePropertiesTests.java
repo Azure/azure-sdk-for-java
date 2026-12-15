@@ -12,22 +12,22 @@ public final class NetworkBootstrapInterfacePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkBootstrapInterfaceProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Succeeded\",\"administrativeState\":\"UnderMaintenance\",\"configurationState\":\"Provisioning\",\"physicalIdentifier\":\"xbejhxopehely\",\"connectedTo\":\"khdapxdiibjjwuek\",\"interfaceType\":\"Management\",\"description\":\"hxhuhhnrmmfzfkh\",\"additionalDescription\":\"zjf\",\"ipv4Address\":\"jhtvbskgciedlqv\",\"ipv6Address\":\"trlsmsr\",\"serialNumber\":\"fgb\",\"annotation\":\"gchjtpszcawf\"}")
+            "{\"provisioningState\":\"Deleting\",\"administrativeState\":\"MAT\",\"configurationState\":\"Failed\",\"physicalIdentifier\":\"orxipmlnfyzavfr\",\"connectedTo\":\"picdbk\",\"interfaceType\":\"Data\",\"description\":\"aq\",\"additionalDescription\":\"mqazpdgonjh\",\"ipv4Address\":\"h\",\"ipv6Address\":\"mgpczqulptkbvc\",\"serialNumber\":\"tzhigqqbtim\",\"operationalState\":\"Unknown\",\"annotation\":\"lornsihqh\"}")
             .toObject(NetworkBootstrapInterfaceProperties.class);
-        Assertions.assertEquals("gchjtpszcawf", model.annotation());
-        Assertions.assertEquals("zjf", model.additionalDescription());
-        Assertions.assertEquals("fgb", model.serialNumber());
+        Assertions.assertEquals("lornsihqh", model.annotation());
+        Assertions.assertEquals("mqazpdgonjh", model.additionalDescription());
+        Assertions.assertEquals("tzhigqqbtim", model.serialNumber());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkBootstrapInterfaceProperties model
-            = new NetworkBootstrapInterfaceProperties().withAnnotation("gchjtpszcawf")
-                .withAdditionalDescription("zjf")
-                .withSerialNumber("fgb");
+            = new NetworkBootstrapInterfaceProperties().withAnnotation("lornsihqh")
+                .withAdditionalDescription("mqazpdgonjh")
+                .withSerialNumber("tzhigqqbtim");
         model = BinaryData.fromObject(model).toObject(NetworkBootstrapInterfaceProperties.class);
-        Assertions.assertEquals("gchjtpszcawf", model.annotation());
-        Assertions.assertEquals("zjf", model.additionalDescription());
-        Assertions.assertEquals("fgb", model.serialNumber());
+        Assertions.assertEquals("lornsihqh", model.annotation());
+        Assertions.assertEquals("mqazpdgonjh", model.additionalDescription());
+        Assertions.assertEquals("tzhigqqbtim", model.serialNumber());
     }
 }

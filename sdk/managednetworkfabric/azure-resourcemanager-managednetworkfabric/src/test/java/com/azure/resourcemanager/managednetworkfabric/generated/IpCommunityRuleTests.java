@@ -15,25 +15,24 @@ public final class IpCommunityRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpCommunityRule model = BinaryData.fromString(
-            "{\"action\":\"Permit\",\"sequenceNumber\":5680566642026176857,\"wellKnownCommunities\":[\"NoAdvertise\",\"NoExport\",\"Internet\",\"NoExport\"],\"communityMembers\":[\"tta\",\"jyosxwwh\"]}")
+            "{\"action\":\"Deny\",\"sequenceNumber\":5087095809337747533,\"wellKnownCommunities\":[\"NoExport\",\"NoExport\"],\"communityMembers\":[\"wb\",\"qhdgsjsatmrn\",\"mazdfsqxh\"]}")
             .toObject(IpCommunityRule.class);
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.action());
-        Assertions.assertEquals(5680566642026176857L, model.sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.NO_ADVERTISE, model.wellKnownCommunities().get(0));
-        Assertions.assertEquals("tta", model.communityMembers().get(0));
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.action());
+        Assertions.assertEquals(5087095809337747533L, model.sequenceNumber());
+        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT, model.wellKnownCommunities().get(0));
+        Assertions.assertEquals("wb", model.communityMembers().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpCommunityRule model = new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
-            .withSequenceNumber(5680566642026176857L)
-            .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE, WellKnownCommunities.NO_EXPORT,
-                WellKnownCommunities.INTERNET, WellKnownCommunities.NO_EXPORT))
-            .withCommunityMembers(Arrays.asList("tta", "jyosxwwh"));
+        IpCommunityRule model = new IpCommunityRule().withAction(CommunityActionTypes.DENY)
+            .withSequenceNumber(5087095809337747533L)
+            .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_EXPORT, WellKnownCommunities.NO_EXPORT))
+            .withCommunityMembers(Arrays.asList("wb", "qhdgsjsatmrn", "mazdfsqxh"));
         model = BinaryData.fromObject(model).toObject(IpCommunityRule.class);
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.action());
-        Assertions.assertEquals(5680566642026176857L, model.sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.NO_ADVERTISE, model.wellKnownCommunities().get(0));
-        Assertions.assertEquals("tta", model.communityMembers().get(0));
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.action());
+        Assertions.assertEquals(5087095809337747533L, model.sequenceNumber());
+        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT, model.wellKnownCommunities().get(0));
+        Assertions.assertEquals("wb", model.communityMembers().get(0));
     }
 }

@@ -13,11 +13,11 @@ public final class InternalNetworkUpdateBgpAdministrativeStateResponseProperties
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternalNetworkUpdateBgpAdministrativeStateResponseProperties model = BinaryData.fromString(
-            "{\"neighborAddressAdministrativeStatus\":[{\"neighborAddress\":\"zqfsgnwdxzed\",\"administrativeState\":\"Enabled\",\"error\":\"fb\"},{\"neighborAddress\":\"xi\",\"administrativeState\":\"Enabled\",\"error\":\"fyzavfrbypicdb\"}]}")
+            "{\"neighborAddressAdministrativeStatus\":[{\"neighborAddress\":\"iovslvivqsuvwt\",\"administrativeState\":\"Disabled\",\"error\":\"pijpkhc\"}]}")
             .toObject(InternalNetworkUpdateBgpAdministrativeStateResponseProperties.class);
-        Assertions.assertEquals("zqfsgnwdxzed", model.neighborAddressAdministrativeStatus().get(0).neighborAddress());
-        Assertions.assertEquals(BgpAdministrativeState.ENABLED,
+        Assertions.assertEquals("iovslvivqsuvwt", model.neighborAddressAdministrativeStatus().get(0).neighborAddress());
+        Assertions.assertEquals(BgpAdministrativeState.DISABLED,
             model.neighborAddressAdministrativeStatus().get(0).administrativeState());
-        Assertions.assertEquals("fb", model.neighborAddressAdministrativeStatus().get(0).error());
+        Assertions.assertEquals("pijpkhc", model.neighborAddressAdministrativeStatus().get(0).error());
     }
 }

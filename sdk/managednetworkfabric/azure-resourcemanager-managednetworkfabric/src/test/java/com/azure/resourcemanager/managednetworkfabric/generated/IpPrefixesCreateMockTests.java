@@ -27,7 +27,7 @@ public final class IpPrefixesCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"iohdxyuk\",\"networkFabricId\":\"lfwykrpojenpsff\",\"ipPrefixRules\":[{\"action\":\"Permit\",\"sequenceNumber\":7399253583141122308,\"networkPrefix\":\"ajgblehxp\",\"condition\":\"Range\",\"subnetMaskLength\":\"vxfnzcevfbie\"},{\"action\":\"Permit\",\"sequenceNumber\":3938687823131203074,\"networkPrefix\":\"jdkzfkneckv\",\"condition\":\"Range\",\"subnetMaskLength\":\"szr\"},{\"action\":\"Permit\",\"sequenceNumber\":5134733880986488302,\"networkPrefix\":\"jhyrzzxqtc\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"hzcicitykzyi\"}],\"lastOperation\":{\"details\":\"ingnfunhtzgxsyi\"},\"configurationState\":\"PendingAdministrativeUpdate\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"Enabled\"},\"location\":\"jztbw\",\"tags\":{\"hznh\":\"qzqw\"},\"id\":\"zdb\",\"name\":\"lkdsbekvprkwpvx\",\"type\":\"e\"}";
+            = "{\"properties\":{\"annotation\":\"bxtkghrrxauuhd\",\"networkFabricId\":\"kizyx\",\"ipPrefixRules\":[{\"action\":\"Deny\",\"sequenceNumber\":894850433513550643,\"networkPrefix\":\"ubjwipfr\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"ezzyrp\"},{\"action\":\"Deny\",\"sequenceNumber\":3782540844261141776,\"networkPrefix\":\"fpqxse\",\"condition\":\"Range\",\"subnetMaskLength\":\"pdmm\"}],\"lastOperation\":{\"details\":\"tfrq\"},\"configurationState\":\"CommitStageFailed\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"efekfxmgjywwidnr\",\"tags\":{\"disypgapfdwhwbe\":\"kvhuiadyh\",\"njay\":\"dokuqnkoskf\"},\"id\":\"rjee\",\"name\":\"mbh\",\"type\":\"m\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,33 +37,27 @@ public final class IpPrefixesCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         IpPrefix response = manager.ipPrefixes()
-            .define("lcrzdweb")
-            .withRegion("erzpggsyeydctjn")
-            .withExistingResourceGroup("guykrpzpmwz")
-            .withIpPrefixRules(Arrays.asList(
-                new IpPrefixRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(3075134906773649974L)
-                    .withNetworkPrefix("hcfeqjkacu")
-                    .withCondition(Condition.LESSER_THAN_OR_EQUAL_TO)
-                    .withSubnetMaskLength("ckojqo"),
-                new IpPrefixRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(3305075751206916520L)
-                    .withNetworkPrefix("hvfdosq")
-                    .withCondition(Condition.RANGE)
-                    .withSubnetMaskLength("qbp")))
-            .withTags(mapOf("yvjispkgkhvpvbz", "hztlzbw", "hxstxsfztlvsdm", "yo", "yfgtwxmjdbzfiac", "shhcdlsowyhxwh",
-                "mch", "wmce"))
-            .withAnnotation("spk")
+            .define("dvfjvbwawyma")
+            .withRegion("yvdjoorbuuhbcckb")
+            .withExistingResourceGroup("jcmpoh")
+            .withIpPrefixRules(Arrays.asList(new IpPrefixRule().withAction(CommunityActionTypes.PERMIT)
+                .withSequenceNumber(5092090281100412481L)
+                .withNetworkPrefix("upbzqww")
+                .withCondition(Condition.RANGE)
+                .withSubnetMaskLength("yiwuvery")))
+            .withTags(mapOf("mdrmasvghphlbk", "e", "mviaasdexsrglxlj", "uhmblni", "spdipdxq", "yvkkpovz", "wvilky",
+                "pdjomddadwosjxy"))
+            .withAnnotation("oindiuyqdjkugc")
             .create();
 
-        Assertions.assertEquals("jztbw", response.location());
-        Assertions.assertEquals("qzqw", response.tags().get("hznh"));
-        Assertions.assertEquals("iohdxyuk", response.annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, response.ipPrefixRules().get(0).action());
-        Assertions.assertEquals(7399253583141122308L, response.ipPrefixRules().get(0).sequenceNumber());
-        Assertions.assertEquals("ajgblehxp", response.ipPrefixRules().get(0).networkPrefix());
-        Assertions.assertEquals(Condition.RANGE, response.ipPrefixRules().get(0).condition());
-        Assertions.assertEquals("vxfnzcevfbie", response.ipPrefixRules().get(0).subnetMaskLength());
+        Assertions.assertEquals("efekfxmgjywwidnr", response.location());
+        Assertions.assertEquals("kvhuiadyh", response.tags().get("disypgapfdwhwbe"));
+        Assertions.assertEquals("bxtkghrrxauuhd", response.annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, response.ipPrefixRules().get(0).action());
+        Assertions.assertEquals(894850433513550643L, response.ipPrefixRules().get(0).sequenceNumber());
+        Assertions.assertEquals("ubjwipfr", response.ipPrefixRules().get(0).networkPrefix());
+        Assertions.assertEquals(Condition.EQUAL_TO, response.ipPrefixRules().get(0).condition());
+        Assertions.assertEquals("ezzyrp", response.ipPrefixRules().get(0).subnetMaskLength());
     }
 
     // Use "Map.of" if available

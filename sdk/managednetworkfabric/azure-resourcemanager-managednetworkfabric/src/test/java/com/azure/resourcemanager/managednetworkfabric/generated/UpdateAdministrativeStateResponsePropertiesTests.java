@@ -12,9 +12,9 @@ public final class UpdateAdministrativeStateResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdateAdministrativeStateResponseProperties model = BinaryData.fromString(
-            "{\"successfulResources\":[\"vboclzhzjk\",\"yuxgvttxpnrupz\",\"amrdixtrekidswys\",\"br\"],\"failedResources\":[\"gllukkutvlxhrpqh\",\"mblcouqehbhbcds\",\"iryr\"]}")
+            "{\"successfulResources\":[\"hnijmriprlkdneyt\",\"lrcxivcbkut\"],\"failedResources\":[\"ltw\",\"fluxynbpvz\",\"qywauyqnjc\",\"hmocgjshg\"]}")
             .toObject(UpdateAdministrativeStateResponseProperties.class);
-        Assertions.assertEquals("vboclzhzjk", model.successfulResources().get(0));
-        Assertions.assertEquals("gllukkutvlxhrpqh", model.failedResources().get(0));
+        Assertions.assertEquals("hnijmriprlkdneyt", model.successfulResources().get(0));
+        Assertions.assertEquals("ltw", model.failedResources().get(0));
     }
 }

@@ -18,32 +18,32 @@ public final class AccessControlListActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessControlListAction model = BinaryData.fromString(
-            "{\"type\":\"Remark\",\"counterName\":\"vokqdzfv\",\"remarkComment\":\"ivjlfrqttbajlka\",\"policeRateConfiguration\":{\"bitRate\":{\"rate\":5021220265156889425,\"unit\":\"Mbps\"},\"burstSize\":{\"size\":5236890965900963665,\"unit\":\"Bytes\"}}}")
+            "{\"type\":\"Log\",\"counterName\":\"on\",\"remarkComment\":\"yhgfipnsx\",\"policeRateConfiguration\":{\"bitRate\":{\"rate\":495468390827494168,\"unit\":\"Mbps\"},\"burstSize\":{\"size\":4753379128237183611,\"unit\":\"KBytes\"}}}")
             .toObject(AccessControlListAction.class);
-        Assertions.assertEquals(AclActionType.REMARK, model.type());
-        Assertions.assertEquals("vokqdzfv", model.counterName());
-        Assertions.assertEquals("ivjlfrqttbajlka", model.remarkComment());
-        Assertions.assertEquals(5021220265156889425L, model.policeRateConfiguration().bitRate().rate());
+        Assertions.assertEquals(AclActionType.LOG, model.type());
+        Assertions.assertEquals("on", model.counterName());
+        Assertions.assertEquals("yhgfipnsx", model.remarkComment());
+        Assertions.assertEquals(495468390827494168L, model.policeRateConfiguration().bitRate().rate());
         Assertions.assertEquals(BitRateUnit.MBPS, model.policeRateConfiguration().bitRate().unit());
-        Assertions.assertEquals(5236890965900963665L, model.policeRateConfiguration().burstSize().size());
-        Assertions.assertEquals(BurstSizeUnit.BYTES, model.policeRateConfiguration().burstSize().unit());
+        Assertions.assertEquals(4753379128237183611L, model.policeRateConfiguration().burstSize().size());
+        Assertions.assertEquals(BurstSizeUnit.KBYTES, model.policeRateConfiguration().burstSize().unit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AccessControlListAction model = new AccessControlListAction().withType(AclActionType.REMARK)
-            .withCounterName("vokqdzfv")
-            .withRemarkComment("ivjlfrqttbajlka")
+        AccessControlListAction model = new AccessControlListAction().withType(AclActionType.LOG)
+            .withCounterName("on")
+            .withRemarkComment("yhgfipnsx")
             .withPoliceRateConfiguration(new PoliceRateConfigurationProperties()
-                .withBitRate(new BitRate().withRate(5021220265156889425L).withUnit(BitRateUnit.MBPS))
-                .withBurstSize(new BurstSize().withSize(5236890965900963665L).withUnit(BurstSizeUnit.BYTES)));
+                .withBitRate(new BitRate().withRate(495468390827494168L).withUnit(BitRateUnit.MBPS))
+                .withBurstSize(new BurstSize().withSize(4753379128237183611L).withUnit(BurstSizeUnit.KBYTES)));
         model = BinaryData.fromObject(model).toObject(AccessControlListAction.class);
-        Assertions.assertEquals(AclActionType.REMARK, model.type());
-        Assertions.assertEquals("vokqdzfv", model.counterName());
-        Assertions.assertEquals("ivjlfrqttbajlka", model.remarkComment());
-        Assertions.assertEquals(5021220265156889425L, model.policeRateConfiguration().bitRate().rate());
+        Assertions.assertEquals(AclActionType.LOG, model.type());
+        Assertions.assertEquals("on", model.counterName());
+        Assertions.assertEquals("yhgfipnsx", model.remarkComment());
+        Assertions.assertEquals(495468390827494168L, model.policeRateConfiguration().bitRate().rate());
         Assertions.assertEquals(BitRateUnit.MBPS, model.policeRateConfiguration().bitRate().unit());
-        Assertions.assertEquals(5236890965900963665L, model.policeRateConfiguration().burstSize().size());
-        Assertions.assertEquals(BurstSizeUnit.BYTES, model.policeRateConfiguration().burstSize().unit());
+        Assertions.assertEquals(4753379128237183611L, model.policeRateConfiguration().burstSize().size());
+        Assertions.assertEquals(BurstSizeUnit.KBYTES, model.policeRateConfiguration().burstSize().unit());
     }
 }

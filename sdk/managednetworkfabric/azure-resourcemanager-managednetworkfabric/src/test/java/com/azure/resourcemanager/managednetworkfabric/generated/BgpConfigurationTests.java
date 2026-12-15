@@ -23,67 +23,65 @@ public final class BgpConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BgpConfiguration model = BinaryData.fromString(
-            "{\"bfdConfiguration\":{\"administrativeState\":\"Disabled\",\"intervalInMilliSeconds\":1684190073,\"multiplier\":417743478},\"defaultRouteOriginate\":\"True\",\"allowAS\":1136445930,\"allowASOverride\":\"Disable\",\"fabricASN\":4456587067686960599,\"peerASN\":5963284589021239728,\"ipv4ListenRangePrefixes\":[\"ekaj\"],\"ipv6ListenRangePrefixes\":[\"zg\",\"norbjgmnzjot\",\"mrxkhlobvv\",\"bhvhdiqay\"],\"ipv4NeighborAddress\":[{\"address\":\"yu\",\"bfdAdministrativeState\":\"Enabled\",\"bgpAdministrativeState\":\"Enabled\",\"configurationState\":\"Accepted\"},{\"address\":\"lvhyibdrqrswhbu\",\"bfdAdministrativeState\":\"Disabled\",\"bgpAdministrativeState\":\"Enabled\",\"configurationState\":\"Failed\"}],\"ipv6NeighborAddress\":[{\"address\":\"xztfwfqchvczevj\",\"bfdAdministrativeState\":\"Enabled\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Deprovisioning\"},{\"address\":\"v\",\"bfdAdministrativeState\":\"Disabled\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Provisioned\"},{\"address\":\"z\",\"bfdAdministrativeState\":\"RMA\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Rejected\"},{\"address\":\"hqyhwqw\",\"bfdAdministrativeState\":\"Enabled\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Succeeded\"}],\"bmpConfiguration\":{\"neighborIpExclusions\":[\"zeoxin\",\"greohtwhlpuzjp\",\"eezn\"],\"bmpConfigurationState\":\"Enabled\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"All\"]}},\"v4OverV6BgpSession\":\"Disabled\",\"v6OverV4BgpSession\":\"Disabled\",\"annotation\":\"zlbciphmse\"}")
+            "{\"bfdConfiguration\":{\"administrativeState\":\"RMA\",\"intervalInMilliSeconds\":1841362943,\"multiplier\":1268074194},\"defaultRouteOriginate\":\"True\",\"allowAS\":1723467853,\"allowASOverride\":\"Disable\",\"fabricASN\":2449684316932514476,\"peerASN\":3359893942207943937,\"ipv4ListenRangePrefixes\":[\"aderltfokyk\",\"yimyccgrvk\",\"xzznnui\",\"ersejeg\"],\"ipv6ListenRangePrefixes\":[\"jguwrjmwvv\",\"tu\",\"kxxi\",\"wgxql\"],\"ipv4NeighborAddress\":[{\"address\":\"tjgxieqfky\",\"bfdAdministrativeState\":\"MAT\",\"bgpAdministrativeState\":\"Enabled\",\"configurationState\":\"PendingCommit\"}],\"ipv6NeighborAddress\":[{\"address\":\"by\",\"bfdAdministrativeState\":\"Enabled\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Succeeded\"},{\"address\":\"bmgeumexmjbxcbc\",\"bfdAdministrativeState\":\"Enabled\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Provisioning\"}],\"bmpConfiguration\":{\"neighborIpExclusions\":[\"qis\"],\"bmpConfigurationState\":\"Enabled\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Pre-Policy\",\"Post-Policy\",\"Pre-Policy\",\"Post-Policy\"]}},\"v4OverV6BgpSession\":\"Disabled\",\"v6OverV4BgpSession\":\"Enabled\",\"annotation\":\"ahuqi\"}")
             .toObject(BgpConfiguration.class);
-        Assertions.assertEquals("zlbciphmse", model.annotation());
-        Assertions.assertEquals(1684190073, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(417743478, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("ahuqi", model.annotation());
+        Assertions.assertEquals(1841362943, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(1268074194, model.bfdConfiguration().multiplier());
         Assertions.assertEquals(BooleanEnumProperty.TRUE, model.defaultRouteOriginate());
-        Assertions.assertEquals(1136445930, model.allowAS());
+        Assertions.assertEquals(1723467853, model.allowAS());
         Assertions.assertEquals(AllowASOverride.DISABLE, model.allowASOverride());
-        Assertions.assertEquals(5963284589021239728L, model.peerAsn());
-        Assertions.assertEquals("ekaj", model.ipv4ListenRangePrefixes().get(0));
-        Assertions.assertEquals("zg", model.ipv6ListenRangePrefixes().get(0));
-        Assertions.assertEquals("yu", model.ipv4NeighborAddress().get(0).address());
-        Assertions.assertEquals("xztfwfqchvczevj", model.ipv6NeighborAddress().get(0).address());
-        Assertions.assertEquals("zeoxin", model.bmpConfiguration().neighborIpExclusions().get(0));
+        Assertions.assertEquals(3359893942207943937L, model.peerAsn());
+        Assertions.assertEquals("aderltfokyk", model.ipv4ListenRangePrefixes().get(0));
+        Assertions.assertEquals("jguwrjmwvv", model.ipv6ListenRangePrefixes().get(0));
+        Assertions.assertEquals("tjgxieqfky", model.ipv4NeighborAddress().get(0).address());
+        Assertions.assertEquals("by", model.ipv6NeighborAddress().get(0).address());
+        Assertions.assertEquals("qis", model.bmpConfiguration().neighborIpExclusions().get(0));
         Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfiguration().bmpConfigurationState());
-        Assertions.assertEquals(BmpExportPolicy.ALL,
+        Assertions.assertEquals(BmpExportPolicy.PRE_POLICY,
             model.bmpConfiguration().exportPolicyConfiguration().exportPolicies().get(0));
         Assertions.assertEquals(V4OverV6BgpSessionState.DISABLED, model.v4OverV6BgpSession());
-        Assertions.assertEquals(V6OverV4BgpSessionState.DISABLED, model.v6OverV4BgpSession());
+        Assertions.assertEquals(V6OverV4BgpSessionState.ENABLED, model.v6OverV4BgpSession());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BgpConfiguration model = new BgpConfiguration().withAnnotation("zlbciphmse")
+        BgpConfiguration model = new BgpConfiguration().withAnnotation("ahuqi")
             .withBfdConfiguration(
-                new BfdConfiguration().withIntervalInMilliSeconds(1684190073).withMultiplier(417743478))
+                new BfdConfiguration().withIntervalInMilliSeconds(1841362943).withMultiplier(1268074194))
             .withDefaultRouteOriginate(BooleanEnumProperty.TRUE)
-            .withAllowAS(1136445930)
+            .withAllowAS(1723467853)
             .withAllowASOverride(AllowASOverride.DISABLE)
-            .withPeerAsn(5963284589021239728L)
-            .withIpv4ListenRangePrefixes(Arrays.asList("ekaj"))
-            .withIpv6ListenRangePrefixes(Arrays.asList("zg", "norbjgmnzjot", "mrxkhlobvv", "bhvhdiqay"))
-            .withIpv4NeighborAddress(Arrays.asList(new NeighborAddress().withAddress("yu"),
-                new NeighborAddress().withAddress("lvhyibdrqrswhbu")))
-            .withIpv6NeighborAddress(Arrays.asList(new NeighborAddress().withAddress("xztfwfqchvczevj"),
-                new NeighborAddress().withAddress("v"), new NeighborAddress().withAddress("z"),
-                new NeighborAddress().withAddress("hqyhwqw")))
-            .withBmpConfiguration(new InternalNetworkBmpProperties()
-                .withNeighborIpExclusions(Arrays.asList("zeoxin", "greohtwhlpuzjp", "eezn"))
+            .withPeerAsn(3359893942207943937L)
+            .withIpv4ListenRangePrefixes(Arrays.asList("aderltfokyk", "yimyccgrvk", "xzznnui", "ersejeg"))
+            .withIpv6ListenRangePrefixes(Arrays.asList("jguwrjmwvv", "tu", "kxxi", "wgxql"))
+            .withIpv4NeighborAddress(Arrays.asList(new NeighborAddress().withAddress("tjgxieqfky")))
+            .withIpv6NeighborAddress(Arrays.asList(new NeighborAddress().withAddress("by"),
+                new NeighborAddress().withAddress("bmgeumexmjbxcbc")))
+            .withBmpConfiguration(new InternalNetworkBmpProperties().withNeighborIpExclusions(Arrays.asList("qis"))
                 .withBmpConfigurationState(BmpConfigurationState.ENABLED)
                 .withExportPolicyConfiguration(
-                    new BmpExportPolicyProperties().withExportPolicies(Arrays.asList(BmpExportPolicy.ALL))))
+                    new BmpExportPolicyProperties().withExportPolicies(Arrays.asList(BmpExportPolicy.PRE_POLICY,
+                        BmpExportPolicy.POST_POLICY, BmpExportPolicy.PRE_POLICY, BmpExportPolicy.POST_POLICY))))
             .withV4OverV6BgpSession(V4OverV6BgpSessionState.DISABLED)
-            .withV6OverV4BgpSession(V6OverV4BgpSessionState.DISABLED);
+            .withV6OverV4BgpSession(V6OverV4BgpSessionState.ENABLED);
         model = BinaryData.fromObject(model).toObject(BgpConfiguration.class);
-        Assertions.assertEquals("zlbciphmse", model.annotation());
-        Assertions.assertEquals(1684190073, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(417743478, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("ahuqi", model.annotation());
+        Assertions.assertEquals(1841362943, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(1268074194, model.bfdConfiguration().multiplier());
         Assertions.assertEquals(BooleanEnumProperty.TRUE, model.defaultRouteOriginate());
-        Assertions.assertEquals(1136445930, model.allowAS());
+        Assertions.assertEquals(1723467853, model.allowAS());
         Assertions.assertEquals(AllowASOverride.DISABLE, model.allowASOverride());
-        Assertions.assertEquals(5963284589021239728L, model.peerAsn());
-        Assertions.assertEquals("ekaj", model.ipv4ListenRangePrefixes().get(0));
-        Assertions.assertEquals("zg", model.ipv6ListenRangePrefixes().get(0));
-        Assertions.assertEquals("yu", model.ipv4NeighborAddress().get(0).address());
-        Assertions.assertEquals("xztfwfqchvczevj", model.ipv6NeighborAddress().get(0).address());
-        Assertions.assertEquals("zeoxin", model.bmpConfiguration().neighborIpExclusions().get(0));
+        Assertions.assertEquals(3359893942207943937L, model.peerAsn());
+        Assertions.assertEquals("aderltfokyk", model.ipv4ListenRangePrefixes().get(0));
+        Assertions.assertEquals("jguwrjmwvv", model.ipv6ListenRangePrefixes().get(0));
+        Assertions.assertEquals("tjgxieqfky", model.ipv4NeighborAddress().get(0).address());
+        Assertions.assertEquals("by", model.ipv6NeighborAddress().get(0).address());
+        Assertions.assertEquals("qis", model.bmpConfiguration().neighborIpExclusions().get(0));
         Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfiguration().bmpConfigurationState());
-        Assertions.assertEquals(BmpExportPolicy.ALL,
+        Assertions.assertEquals(BmpExportPolicy.PRE_POLICY,
             model.bmpConfiguration().exportPolicyConfiguration().exportPolicies().get(0));
         Assertions.assertEquals(V4OverV6BgpSessionState.DISABLED, model.v4OverV6BgpSession());
-        Assertions.assertEquals(V6OverV4BgpSessionState.DISABLED, model.v6OverV4BgpSession());
+        Assertions.assertEquals(V6OverV4BgpSessionState.ENABLED, model.v6OverV4BgpSession());
     }
 }

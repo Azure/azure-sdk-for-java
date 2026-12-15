@@ -19,32 +19,34 @@ public final class NeighborGroupPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NeighborGroupPatch model = BinaryData.fromString(
-            "{\"properties\":{\"annotation\":\"cbgvsbt\",\"destination\":{\"ipv4Addresses\":[\"oxa\",\"hxuvjhxm\",\"rqstjcme\",\"wmlgicvnpv\"],\"ipv6Addresses\":[\"gjnaqyqipsl\",\"mvcdsvmwbitek\"]}},\"identity\":{\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"ybfzdqekivycp\":{\"principalId\":\"iy\",\"clientId\":\"qich\"},\"lpryf\":{\"principalId\":\"vdizulrqtbh\",\"clientId\":\"ezp\"},\"cgndjgdp\":{\"principalId\":\"mdutzfk\",\"clientId\":\"lnoud\"},\"htujcyohigimwdc\":{\"principalId\":\"ggqqyeqfcb\",\"clientId\":\"lpyuflqjf\"}}},\"tags\":{\"uyrzw\":\"kqnqvkixnmbzme\"}}")
+            "{\"properties\":{\"annotation\":\"b\",\"destination\":{\"ipv4Addresses\":[\"xigdhxiidlope\",\"bwdpyqyyb\",\"ubmdnafcbqwre\"],\"ipv6Addresses\":[\"laqacigele\"]}},\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"soqfyiaseqchkrt\":{\"principalId\":\"wzkjopwbeonrlkw\",\"clientId\":\"qybxceakxcp\"},\"xbsojkli\":{\"principalId\":\"razisg\",\"clientId\":\"iuemvanbwzohmnr\"},\"vjgp\":{\"principalId\":\"mdptys\",\"clientId\":\"qsgnzxojpsl\"},\"dzbenri\":{\"principalId\":\"ufiqwoyxqvapcohh\",\"clientId\":\"cqpqojxcxzrzdc\"}}},\"tags\":{\"namtuatmzw\":\"wetzqddtjwfljh\",\"cqtjzmi\":\"jj\"}}")
             .toObject(NeighborGroupPatch.class);
-        Assertions.assertEquals("kqnqvkixnmbzme", model.tags().get("uyrzw"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("cbgvsbt", model.annotation());
-        Assertions.assertEquals("oxa", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("gjnaqyqipsl", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("wetzqddtjwfljh", model.tags().get("namtuatmzw"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("b", model.annotation());
+        Assertions.assertEquals("xigdhxiidlope", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("laqacigele", model.destination().ipv6Addresses().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NeighborGroupPatch model = new NeighborGroupPatch().withTags(mapOf("uyrzw", "kqnqvkixnmbzme"))
-            .withIdentity(new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentities(
-                    mapOf("ybfzdqekivycp", new UserAssignedIdentity(), "lpryf", new UserAssignedIdentity(), "cgndjgdp",
-                        new UserAssignedIdentity(), "htujcyohigimwdc", new UserAssignedIdentity())))
-            .withAnnotation("cbgvsbt")
-            .withDestination(new NeighborGroupDestinationPatch()
-                .withIpv4Addresses(Arrays.asList("oxa", "hxuvjhxm", "rqstjcme", "wmlgicvnpv"))
-                .withIpv6Addresses(Arrays.asList("gjnaqyqipsl", "mvcdsvmwbitek")));
+        NeighborGroupPatch model
+            = new NeighborGroupPatch().withTags(mapOf("namtuatmzw", "wetzqddtjwfljh", "cqtjzmi", "jj"))
+                .withIdentity(
+                    new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                        .withUserAssignedIdentities(
+                            mapOf("soqfyiaseqchkrt", new UserAssignedIdentity(), "xbsojkli", new UserAssignedIdentity(),
+                                "vjgp", new UserAssignedIdentity(), "dzbenri", new UserAssignedIdentity())))
+                .withAnnotation("b")
+                .withDestination(new NeighborGroupDestinationPatch()
+                    .withIpv4Addresses(Arrays.asList("xigdhxiidlope", "bwdpyqyyb", "ubmdnafcbqwre"))
+                    .withIpv6Addresses(Arrays.asList("laqacigele")));
         model = BinaryData.fromObject(model).toObject(NeighborGroupPatch.class);
-        Assertions.assertEquals("kqnqvkixnmbzme", model.tags().get("uyrzw"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("cbgvsbt", model.annotation());
-        Assertions.assertEquals("oxa", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("gjnaqyqipsl", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("wetzqddtjwfljh", model.tags().get("namtuatmzw"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("b", model.annotation());
+        Assertions.assertEquals("xigdhxiidlope", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("laqacigele", model.destination().ipv6Addresses().get(0));
     }
 
     // Use "Map.of" if available

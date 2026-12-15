@@ -13,19 +13,19 @@ public final class GlobalNetworkTapRuleActionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GlobalNetworkTapRuleActionProperties model
-            = BinaryData.fromString("{\"enableCount\":\"True\",\"truncate\":\"dpvhwirilam\"}")
+            = BinaryData.fromString("{\"enableCount\":\"False\",\"truncate\":\"eaqkg\"}")
                 .toObject(GlobalNetworkTapRuleActionProperties.class);
-        Assertions.assertEquals(BooleanEnumProperty.TRUE, model.enableCount());
-        Assertions.assertEquals("dpvhwirilam", model.truncate());
+        Assertions.assertEquals(BooleanEnumProperty.FALSE, model.enableCount());
+        Assertions.assertEquals("eaqkg", model.truncate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GlobalNetworkTapRuleActionProperties model
-            = new GlobalNetworkTapRuleActionProperties().withEnableCount(BooleanEnumProperty.TRUE)
-                .withTruncate("dpvhwirilam");
+            = new GlobalNetworkTapRuleActionProperties().withEnableCount(BooleanEnumProperty.FALSE)
+                .withTruncate("eaqkg");
         model = BinaryData.fromObject(model).toObject(GlobalNetworkTapRuleActionProperties.class);
-        Assertions.assertEquals(BooleanEnumProperty.TRUE, model.enableCount());
-        Assertions.assertEquals("dpvhwirilam", model.truncate());
+        Assertions.assertEquals(BooleanEnumProperty.FALSE, model.enableCount());
+        Assertions.assertEquals("eaqkg", model.truncate());
     }
 }

@@ -16,45 +16,46 @@ public final class IpCommunityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpCommunityProperties model = BinaryData.fromString(
-            "{\"annotation\":\"wvua\",\"networkFabricId\":\"wbqamteuliy\",\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":6587094493738850881,\"wellKnownCommunities\":[\"Internet\"],\"communityMembers\":[\"auxxepmyw\"]},{\"action\":\"Permit\",\"sequenceNumber\":6860341300408282511,\"wellKnownCommunities\":[\"NoAdvertise\",\"NoExport\",\"LocalAS\"],\"communityMembers\":[\"ijqpkzfbojxjmcs\"]},{\"action\":\"Deny\",\"sequenceNumber\":2240819145094168645,\"wellKnownCommunities\":[\"NoAdvertise\"],\"communityMembers\":[\"pwnkwywzwo\"]},{\"action\":\"Deny\",\"sequenceNumber\":8736317778676807202,\"wellKnownCommunities\":[\"LocalAS\",\"NoAdvertise\",\"NoAdvertise\",\"NoExport\"],\"communityMembers\":[\"tamtyv\",\"kn\",\"rwzawnvs\",\"cfhzagxnvhycv\"]}],\"lastOperation\":{\"details\":\"wrzregzgyufu\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"UnderMaintenance\"}")
+            "{\"annotation\":\"dgzwdyd\",\"networkFabricId\":\"isvpztdivykpxkqe\",\"ipCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":570057963591036235,\"wellKnownCommunities\":[\"Internet\",\"NoExport\",\"GShut\",\"NoExport\"],\"communityMembers\":[\"shxuknsykdtoi\",\"oancdrco\",\"nvxuldxonckb\",\"lblfxlupibaqzizx\"]},{\"action\":\"Deny\",\"sequenceNumber\":4668121570163483930,\"wellKnownCommunities\":[\"NoExport\",\"GShut\"],\"communityMembers\":[\"wbogvgfklqiy\",\"dve\",\"elsbfvd\",\"trkzxsgtznsvlrds\"]},{\"action\":\"Permit\",\"sequenceNumber\":2538082115634921363,\"wellKnownCommunities\":[\"LocalAS\",\"Internet\"],\"communityMembers\":[\"noxaxnrqaqotnndx\"]},{\"action\":\"Deny\",\"sequenceNumber\":321441534524762329,\"wellKnownCommunities\":[\"NoAdvertise\",\"Internet\",\"LocalAS\",\"NoExport\"],\"communityMembers\":[\"qmawzjdrpizfu\"]}],\"lastOperation\":{\"details\":\"ctsdbtqgkujds\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"Enabled\"}")
             .toObject(IpCommunityProperties.class);
-        Assertions.assertEquals("wvua", model.annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(6587094493738850881L, model.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("dgzwdyd", model.annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.ipCommunityRules().get(0).action());
+        Assertions.assertEquals(570057963591036235L, model.ipCommunityRules().get(0).sequenceNumber());
         Assertions.assertEquals(WellKnownCommunities.INTERNET,
             model.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("auxxepmyw", model.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("shxuknsykdtoi", model.ipCommunityRules().get(0).communityMembers().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpCommunityProperties model = new IpCommunityProperties().withAnnotation("wvua")
+        IpCommunityProperties model = new IpCommunityProperties().withAnnotation("dgzwdyd")
             .withIpCommunityRules(Arrays.asList(
-                new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(6587094493738850881L)
-                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.INTERNET))
-                    .withCommunityMembers(Arrays.asList("auxxepmyw")),
-                new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(6860341300408282511L)
-                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE,
-                        WellKnownCommunities.NO_EXPORT, WellKnownCommunities.LOCAL_AS))
-                    .withCommunityMembers(Arrays.asList("ijqpkzfbojxjmcs")),
                 new IpCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(2240819145094168645L)
-                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE))
-                    .withCommunityMembers(Arrays.asList("pwnkwywzwo")),
+                    .withSequenceNumber(570057963591036235L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.INTERNET,
+                        WellKnownCommunities.NO_EXPORT, WellKnownCommunities.GSHUT, WellKnownCommunities.NO_EXPORT))
+                    .withCommunityMembers(
+                        Arrays.asList("shxuknsykdtoi", "oancdrco", "nvxuldxonckb", "lblfxlupibaqzizx")),
                 new IpCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(8736317778676807202L)
+                    .withSequenceNumber(4668121570163483930L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_EXPORT, WellKnownCommunities.GSHUT))
+                    .withCommunityMembers(Arrays.asList("wbogvgfklqiy", "dve", "elsbfvd", "trkzxsgtznsvlrds")),
+                new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
+                    .withSequenceNumber(2538082115634921363L)
                     .withWellKnownCommunities(
-                        Arrays.asList(WellKnownCommunities.LOCAL_AS, WellKnownCommunities.NO_ADVERTISE,
-                            WellKnownCommunities.NO_ADVERTISE, WellKnownCommunities.NO_EXPORT))
-                    .withCommunityMembers(Arrays.asList("tamtyv", "kn", "rwzawnvs", "cfhzagxnvhycv"))));
+                        Arrays.asList(WellKnownCommunities.LOCAL_AS, WellKnownCommunities.INTERNET))
+                    .withCommunityMembers(Arrays.asList("noxaxnrqaqotnndx")),
+                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(321441534524762329L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE,
+                        WellKnownCommunities.INTERNET, WellKnownCommunities.LOCAL_AS, WellKnownCommunities.NO_EXPORT))
+                    .withCommunityMembers(Arrays.asList("qmawzjdrpizfu"))));
         model = BinaryData.fromObject(model).toObject(IpCommunityProperties.class);
-        Assertions.assertEquals("wvua", model.annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(6587094493738850881L, model.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("dgzwdyd", model.annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY, model.ipCommunityRules().get(0).action());
+        Assertions.assertEquals(570057963591036235L, model.ipCommunityRules().get(0).sequenceNumber());
         Assertions.assertEquals(WellKnownCommunities.INTERNET,
             model.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("auxxepmyw", model.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("shxuknsykdtoi", model.ipCommunityRules().get(0).communityMembers().get(0));
     }
 }

@@ -12,18 +12,18 @@ public final class NetworkInterfacePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkInterfaceProperties model = BinaryData.fromString(
-            "{\"physicalIdentifier\":\"rgjjktfinfhoksmm\",\"connectedTo\":\"lwkqic\",\"interfaceType\":\"Management\",\"ipv4Address\":\"krjflsgaojb\",\"ipv6Address\":\"pqsdoc\",\"description\":\"zpujzflmcdsg\",\"additionalDescription\":\"elujiswl\",\"lastOperation\":{\"details\":\"nxhfwlfxzfwu\"},\"networkFabricId\":\"upcknecexkgrvfp\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"MAT\",\"configurationState\":\"Deprovisioning\",\"annotation\":\"tqpdzfyxcnwawoxc\"}")
+            "{\"physicalIdentifier\":\"p\",\"connectedTo\":\"ltassaekewna\",\"interfaceType\":\"Management\",\"ipv4Address\":\"bkajlcyizy\",\"ipv6Address\":\"cvxodkrvfsxxby\",\"description\":\"sqlv\",\"additionalDescription\":\"cpwgoljtzxnmxsd\",\"lastOperation\":{\"details\":\"googxq\"},\"networkFabricId\":\"j\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"RMA\",\"configurationState\":\"CommitStageFailed\",\"operationalState\":\"Unknown\",\"annotation\":\"ao\"}")
             .toObject(NetworkInterfaceProperties.class);
-        Assertions.assertEquals("tqpdzfyxcnwawoxc", model.annotation());
-        Assertions.assertEquals("elujiswl", model.additionalDescription());
+        Assertions.assertEquals("ao", model.annotation());
+        Assertions.assertEquals("cpwgoljtzxnmxsd", model.additionalDescription());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkInterfaceProperties model
-            = new NetworkInterfaceProperties().withAnnotation("tqpdzfyxcnwawoxc").withAdditionalDescription("elujiswl");
+            = new NetworkInterfaceProperties().withAnnotation("ao").withAdditionalDescription("cpwgoljtzxnmxsd");
         model = BinaryData.fromObject(model).toObject(NetworkInterfaceProperties.class);
-        Assertions.assertEquals("tqpdzfyxcnwawoxc", model.annotation());
-        Assertions.assertEquals("elujiswl", model.additionalDescription());
+        Assertions.assertEquals("ao", model.annotation());
+        Assertions.assertEquals("cpwgoljtzxnmxsd", model.additionalDescription());
     }
 }

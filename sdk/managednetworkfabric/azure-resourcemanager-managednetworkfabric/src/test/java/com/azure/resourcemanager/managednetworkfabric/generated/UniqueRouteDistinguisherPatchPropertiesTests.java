@@ -15,11 +15,11 @@ public final class UniqueRouteDistinguisherPatchPropertiesTests {
     public void testDeserialize() throws Exception {
         UniqueRouteDistinguisherPatchProperties model = BinaryData
             .fromString(
-                "{\"uniqueRdConfigurationState\":\"Disabled\",\"nniDerivedUniqueRdConfigurationState\":\"Disabled\"}")
+                "{\"uniqueRdConfigurationState\":\"Disabled\",\"nniDerivedUniqueRdConfigurationState\":\"Enabled\"}")
             .toObject(UniqueRouteDistinguisherPatchProperties.class);
         Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.DISABLED,
             model.uniqueRdConfigurationState());
-        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED,
+        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.ENABLED,
             model.nniDerivedUniqueRdConfigurationState());
     }
 
@@ -27,11 +27,11 @@ public final class UniqueRouteDistinguisherPatchPropertiesTests {
     public void testSerialize() throws Exception {
         UniqueRouteDistinguisherPatchProperties model = new UniqueRouteDistinguisherPatchProperties()
             .withUniqueRdConfigurationState(UniqueRouteDistinguisherConfigurationState.DISABLED)
-            .withNniDerivedUniqueRdConfigurationState(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED);
+            .withNniDerivedUniqueRdConfigurationState(NNIDerivedUniqueRouteDistinguisherConfigurationState.ENABLED);
         model = BinaryData.fromObject(model).toObject(UniqueRouteDistinguisherPatchProperties.class);
         Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.DISABLED,
             model.uniqueRdConfigurationState());
-        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED,
+        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.ENABLED,
             model.nniDerivedUniqueRdConfigurationState());
     }
 }
