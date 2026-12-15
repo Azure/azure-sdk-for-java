@@ -1,6 +1,6 @@
 ---
 name: azure-storage-pr-feedback
-description: 'Address existing review feedback on Storage PRs directly in the current agent session: inspect comments, implement focused fixes, validate, and propose replies. No separate Copilot CLI or Copilot token is required. Not for new read-only PR reviews.'
+description: 'Address existing review feedback on Storage PRs directly in the current agent session: implement and validate focused fixes, explain the changes, assessment, and remaining investigation in chat, and propose replies. No separate Copilot CLI or Copilot token is required. Not for new read-only PR reviews.'
 ---
 
 # Storage PR feedback
@@ -53,6 +53,8 @@ target unless the user explicitly requests that operation.
 
 4. **Map comments to concrete changes.** Record each actionable item, affected
    files, intended behavior, and focused verification in the session store.
+   Record the reasoning for accepting, adapting, or declining the feedback
+   and any unresolved questions while making those decisions.
    Classify items as addressed, needing clarification, declined with rationale,
    or skipped. Inspect enough unchanged context and tests to validate the
    reviewer's concern. Group comments with the same root cause; do not turn
@@ -73,11 +75,42 @@ target unless the user explicitly requests that operation.
    pushing. Commit only the intended changes, verify the resulting revision,
    and do not create an empty commit or include unrelated local work.
 
-7. **Prepare responses and stop for review.** Map each proposed reply to its
-   source comment and actual changed files or commit. Keep clarification and
-   declined items open. Do not post replies or resolve threads merely because
-   fixes were committed or pushed. Retain the response plan and reviewed SHA
-   in session state.
+7. **Explain the resolution in chat, prepare responses, and stop for review.**
+   Provide the required chat explanation below, not just a commit link or list
+   of changed files. Map each proposed reply to its source comment and actual
+   changed files or commit. Keep clarification and declined items open. Do not
+   post replies or resolve threads merely because fixes were committed or
+   pushed. Retain the response plan and reviewed SHA in session state.
+
+## Required chat explanation
+
+At each human-review checkpoint and final handoff, explain the feedback
+resolution in chat, even if the changes have already been committed or pushed.
+An explanation only in a diff, commit message, proposed PR reply, or session
+artifact is not sufficient.
+
+For each independent concern, or group of comments with the same root cause,
+cover:
+
+- **Feedback:** What the reviewer was concerned about and why it matters.
+- **Change and rationale:** What changed, how it addresses the concern, and
+  why that approach fits the code. Distinguish behavior changes from internal
+  refactoring, test improvements, and documentation updates.
+- **Assessment:** Whether the feedback and resulting change make sense for
+  the actual implementation, with concrete reasons and material tradeoffs or
+  risks. Do not automatically endorse a suggestion or your own fix.
+  Distinguish confirmed facts from assumptions; do not invent author intent
+  or equate a successful check with proof of overall correctness.
+- **Further investigation:** Remaining questions, evidence gaps, or blockers,
+  why they matter, and the next step that would resolve them. If none are
+  identified within the addressed scope, say so explicitly rather than
+  inventing follow-up work or implying the entire PR is risk-free.
+
+Keep the explanation scoped and concise, but understandable without reopening
+the diff or original review. Link supporting symbols, files, or commits rather
+than using links as a substitute for explanation. Keep this user-facing
+explanation separate from proposed reviewer replies; publication authorization
+is unchanged.
 
 ## Connection failures and offline work
 
@@ -112,4 +145,7 @@ Report actual publication results; preparation alone is not publication.
 Record the source/reviewed head, feedback dispositions, changed files, validation
 evidence, and proposed responses. State whether changes are local, committed,
 or pushed, and whether responses were actually published. Distinguish completed
-fixes from unverified or blocked work.
+fixes from unverified or blocked work. The chat handoff must make the changes,
+their rationale and assessment, and any further investigation understandable
+without requiring the user to reconstruct them from the diff. Refresh it after
+material fixes.
