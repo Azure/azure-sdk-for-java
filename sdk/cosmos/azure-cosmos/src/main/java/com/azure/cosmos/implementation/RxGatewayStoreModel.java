@@ -587,27 +587,17 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
         RxDocumentServiceResponse response,
         CosmosException error) {
 
-        if (response != null) {
-            return request.isReadOnlyRequest();
-        }
-
-        if (error == null) {
+        if (!request.isReadOnlyRequest()) {
             return false;
         }
 
-        boolean isNonSessionNotFound = error.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND
-            && !Exceptions.isSubStatusCode(error, HttpConstants.SubStatusCodes.READ_SESSION_NOT_AVAILABLE);
-
-        if (request.isReadOnlyRequest()) {
-            return isNonSessionNotFound;
+        if (response != null) {
+            return true;
         }
 
-        OperationType operationType = request.getOperationType();
-        return this.useMultipleWriteLocations
-            && (operationType == OperationType.Replace
-                || operationType == OperationType.Patch
-                || operationType == OperationType.Delete)
-            && (isNonSessionNotFound || error.getStatusCode() == HttpConstants.StatusCodes.PRECONDITION_FAILED);
+        return error != null
+            && error.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND
+            && !Exceptions.isSubStatusCode(error, HttpConstants.SubStatusCodes.READ_SESSION_NOT_AVAILABLE);
     }
 
     private static String extractResponsePartitionKeyRangeId(Map<String, String> responseHeaders) {

@@ -2536,84 +2536,16 @@ public class RxGatewayStoreModelTest {
             Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
     }
 
-    @DataProvider(name = "step5MultiMasterWriteRetryCases")
-    public Object[][] step5MultiMasterWriteRetryCases() {
-        return new Object[][] {
-            {OperationType.Replace, 404, true, true},
-            {OperationType.Replace, 412, true, true},
-            {OperationType.Patch, 404, true, true},
-            {OperationType.Patch, 412, true, true},
-            {OperationType.Delete, 404, true, true},
-            {OperationType.Delete, 412, true, true},
-            {OperationType.Replace, 404, false, false},
-            {OperationType.Delete, 412, false, false}
-        };
-    }
-
-    @Test(groups = "unit", dataProvider = "step5MultiMasterWriteRetryCases")
-    public void step5StaleParentSplitMultiMasterWriteErrorsRetryOnce(
-        OperationType operationType,
-        int firstStatusCode,
-        boolean useMultipleWriteLocations,
-        boolean expectRetry) throws Exception {
-
-        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
-        List<HttpRequest> sentRequests = new ArrayList<>();
-        HttpHeaders errHeaders = new HttpHeaders();
-        errHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
-        errHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
-        HttpHeaders okHeaders = new HttpHeaders();
-        okHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
-        okHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#200#1=200");
-
-        List<HttpResponse> responses = expectRetry
-            ? Arrays.asList(
-                mockHttpResponse(firstStatusCode, errHeaders, Unpooled.wrappedBuffer("{\"code\":\"Err\"}".getBytes(StandardCharsets.UTF_8))),
-                mockHttpResponse(200, okHeaders, Unpooled.EMPTY_BUFFER))
-            : Collections.singletonList(
-                mockHttpResponse(firstStatusCode, errHeaders, Unpooled.wrappedBuffer("{\"code\":\"Err\"}".getBytes(StandardCharsets.UTF_8))));
-
-        HttpClient httpClient = mockSequenceHttpClient(sentRequests, responses);
-        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
-            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
-        storeModel.setUseMultipleWriteLocations(useMultipleWriteLocations);
-        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(
-            storeModel, "0", "1", Collections.singletonList("0"), false);
-
-        String originalToken = "0:1#100#1=100,1:1#200#1=200";
-        RxDocumentServiceRequest request = createPointRequest(clientContext, operationType, originalToken);
-
-        if (expectRetry) {
-            RxDocumentServiceResponse response = storeModel
-                .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
-                .block();
-            assertThat(response).isNotNull();
-            assertThat(response.getStatusCode()).isEqualTo(200);
-            assertThat(sentRequests).hasSize(2);
-            assertThat(sentRequests.get(0).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
-                .isEqualTo("0:1#100#1=100");
-            assertThat(sentRequests.get(1).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
-                .isEqualTo("1:1#200#1=200");
-            Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
-                Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
-        } else {
-            StepVerifier.create(storeModel.performRequestInternal(
-                    request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")))
-                .expectErrorSatisfies(t -> {
-                    assertThat(t).isInstanceOf(CosmosException.class);
-                    assertThat(((CosmosException) t).getStatusCode()).isEqualTo(firstStatusCode);
-                })
-                .verify(Duration.ofMillis(TIMEOUT));
-            assertThat(sentRequests).hasSize(1);
-            Mockito.verify(rangeCache, Mockito.never()).tryLookupAsync(
-                Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
-        }
-    }
-
     @DataProvider(name = "step5NonRetryableWriteCases")
     public Object[][] step5NonRetryableWriteCases() {
         return new Object[][] {
             {OperationType.Replace, 200},
+            {OperationType.Replace, 404},
+            {OperationType.Replace, 412},
+            {OperationType.Patch, 404},
+            {OperationType.Patch, 412},
+            {OperationType.Delete, 404},
+            {OperationType.Delete, 412},
             {OperationType.Create, 201},
             {OperationType.Create, 409},
             {OperationType.Create, 404},
@@ -2624,7 +2556,7 @@ public class RxGatewayStoreModelTest {
     }
 
     @Test(groups = "unit", dataProvider = "step5NonRetryableWriteCases")
-    public void step5NeverRetriesCommittedWritesOrNonIdempotentWriteErrors(
+    public void step5NeverRetriesAnyWriteOperation(
         OperationType operationType,
         int statusCode) throws Exception {
 
