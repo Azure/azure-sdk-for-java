@@ -47,8 +47,6 @@ import java.util.Set;
 final class BlobListArrowStreamReader {
     // This is hex representation of the maximum value of an unsigned 32-bit integer.
     private static final int CONTINUATION_MARKER = 0xFFFFFFFF;
-    private static final int DEFAULT_BUFFER_SIZE = 8192;
-    private static final int MAX_INITIAL_BUFFER_SIZE = 16 * 1024 * 1024;
     private static final int MAX_ARRAY_SIZE = Integer.MAX_VALUE - 8;
 
     private BlobListArrowStreamReader() {
@@ -347,7 +345,7 @@ final class BlobListArrowStreamReader {
     }
 
     private static ByteBuffer readAll(InputStream stream, String contentLength) throws IOException {
-        byte[] bytes = new byte[initialBufferSize(contentLength)];
+        byte[] bytes = new byte[ModelHelper.listingResponseBodyInitialCapacity(contentLength)];
         int length = 0;
         while (true) {
             if (length == bytes.length) {
@@ -378,20 +376,6 @@ final class BlobListArrowStreamReader {
             }
         }
         return ByteBuffer.wrap(bytes, 0, length);
-    }
-
-    private static int initialBufferSize(String contentLength) {
-        if (contentLength != null) {
-            try {
-                long length = Long.parseLong(contentLength);
-                if (length > 0 && length <= MAX_INITIAL_BUFFER_SIZE) {
-                    return (int) length;
-                }
-            } catch (NumberFormatException ignored) {
-                // An unusable size hint must not prevent decoding an otherwise valid response.
-            }
-        }
-        return DEFAULT_BUFFER_SIZE;
     }
 
     /**

@@ -67,8 +67,9 @@ public class BlobListArrowGoldenDecodeTests {
         assertEquals("nextPage", result.getNextMarker());
     }
 
-    @Test
-    public void accurateLengthReadsDirectlyIntoRetainedBuffer() throws IOException {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void accurateLengthReadsDirectlyIntoRetainedBuffer(boolean padded) throws IOException {
         byte[] bytes;
         try (InputStream fixture = openFixture("representative.arrow.base64")) {
             bytes = readAll(fixture);
@@ -84,8 +85,8 @@ public class BlobListArrowGoldenDecodeTests {
                 return super.read(destination, offset, Math.min(7, length));
             }
         };
-        BlobListArrowStreamReader.DecodedArrowStream decoded
-            = BlobListArrowStreamReader.read(stream, String.valueOf(bytes.length));
+        String contentLength = padded ? " " + bytes.length + " " : String.valueOf(bytes.length);
+        BlobListArrowStreamReader.DecodedArrowStream decoded = BlobListArrowStreamReader.read(stream, contentLength);
         assertEquals(bytes.length, destinationBuffer.get().length);
         assertSame(destinationBuffer.get(), decoded.getBatches().get(0).getColumn("Name").body.array());
     }

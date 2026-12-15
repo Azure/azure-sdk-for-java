@@ -42,23 +42,27 @@ public class ModelHelperTests {
     @ParameterizedTest
     @CsvSource(
         value = {
-            "NULL,0",
-            "'',0",
-            "not-a-number,0",
-            "-1,0",
-            "0,0",
+            "NULL,8192",
+            "'',8192",
+            "not-a-number,8192",
+            "-1,8192",
+            "+16777216,8192",
+            "\u0661,8192",
+            "0,8192",
             "1,1",
             "' 42 ',42",
             "16777216,16777216",
-            "16777217,16777216",
-            "9999999999,16777216" },
+            "16777217,8192",
+            "9223372036854775807,8192",
+            "9223372036854775808,8192" },
         nullValues = "NULL")
-    public void listingResponseBodySizeHintUsesOnlyPositiveBoundedContentLength(String contentLength, int expected) {
-        assertEquals(expected, ModelHelper.listingResponseBodySizeHint(contentLength));
+    public void listingResponseBodyInitialCapacityUsesOnlyPositiveBoundedContentLength(String contentLength,
+        int expected) {
+        assertEquals(expected, ModelHelper.listingResponseBodyInitialCapacity(contentLength));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "1", "6", "7", "100", "0", "not-a-number" })
+    @ValueSource(strings = { "1", "6", "7", "100", "0", "not-a-number", "16777217" })
     public void collectListingResponseBodyCollectsEntireStreamRegardlessOfContentLength(String contentLength) {
         Flux<ByteBuffer> body = Flux.just(ByteBuffer.wrap(new byte[] { 1, 2, 3 }), ByteBuffer.wrap(new byte[0]),
             ByteBuffer.wrap(new byte[] { 4, 5, 6, 7 }));

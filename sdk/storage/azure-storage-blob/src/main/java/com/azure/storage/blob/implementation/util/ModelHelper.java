@@ -124,15 +124,12 @@ public final class ModelHelper {
         = "Layout-aware routing was enabled, but this client does not support data locality. "
             + "The download will use the configured endpoint.";
 
-    /*
-     * Upper bound on the initial buffer presized from a listing response's Content-Length, so a large or incorrect
-     * header can't force a large allocation before any body bytes arrive. Larger bodies still collect in full.
-     */
-    static final int MAX_LISTING_BODY_SIZE_HINT = 16 * Constants.MB;
+    private static final int DEFAULT_LISTING_BODY_BUFFER_SIZE = 8 * 1024;
+    private static final int MAX_LISTING_BODY_SIZE_HINT = 16 * Constants.MB;
 
     /**
      * Collects a blob listing response body into a byte array, presizing the buffer from the response's
-     * {@code Content-Length} when it is a positive number.
+     * {@code Content-Length} when it is positive and no greater than 16 MiB.
      * <p>
      * The body stream is always consumed in full: the length is only a capacity hint, so a body that is longer or
      * shorter than the header (including a {@code Content-Length} of 0) is returned with its actual size.
@@ -142,26 +139,32 @@ public final class ModelHelper {
      * @return A Mono which emits the bytes of the response body.
      */
     public static Mono<byte[]> collectListingResponseBody(Flux<ByteBuffer> body, HttpHeaders headers) {
-        int sizeHint = listingResponseBodySizeHint(headers.getValue(HttpHeaderName.CONTENT_LENGTH));
-        return sizeHint > 0
-            ? FluxUtil.collectBytesInByteBufferStream(body, sizeHint)
-            : FluxUtil.collectBytesInByteBufferStream(body);
+        return FluxUtil.collectBytesInByteBufferStream(body,
+            listingResponseBodyInitialCapacity(headers.getValue(HttpHeaderName.CONTENT_LENGTH)));
     }
 
     /*
-     * Returns the initial buffer size to use for a listing response body, or 0 when Content-Length is absent,
-     * malformed, or not positive.
+     * Ignore oversized hints rather than capping them: an inaccurate header should not force a large initial
+     * allocation. Both collectors can still grow as needed to read the full body.
      */
-    static int listingResponseBodySizeHint(String contentLength) {
+    static int listingResponseBodyInitialCapacity(String contentLength) {
         if (contentLength == null) {
-            return 0;
+            return DEFAULT_LISTING_BODY_BUFFER_SIZE;
         }
-        try {
-            long length = Long.parseLong(contentLength.trim());
-            return length <= 0 ? 0 : (int) Math.min(length, MAX_LISTING_BODY_SIZE_HINT);
-        } catch (NumberFormatException e) {
-            return 0;
+
+        String value = contentLength.trim();
+        int length = 0;
+        for (int i = 0; i < value.length(); i++) {
+            int digit = value.charAt(i) - '0';
+            if (digit < 0 || digit > 9) {
+                return DEFAULT_LISTING_BODY_BUFFER_SIZE;
+            }
+            length = length * 10 + digit;
+            if (length > MAX_LISTING_BODY_SIZE_HINT) {
+                return DEFAULT_LISTING_BODY_BUFFER_SIZE;
+            }
         }
+        return length > 0 ? length : DEFAULT_LISTING_BODY_BUFFER_SIZE;
     }
 
     /**

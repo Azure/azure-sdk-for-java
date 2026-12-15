@@ -42,15 +42,15 @@ import java.util.stream.Collectors;
  * Deserializes an Apache Arrow IPC stream from the ListBlobs response into a list of {@link BlobItemInternal} objects.
  */
 public final class ArrowBlobListDeserializer {
+    private static final ColumnName[] COLUMN_NAMES = ColumnName.values();
 
     /**
      * The authoritative set of Arrow column names this deserializer knows how to read. It must mirror exactly the
-     * field names requested by {@link #readRow(BoundColumns, int)}; the {@code alltypes} golden fixture drift-guard
+     * field names requested by {@link #readRow(BoundColumns, int)}; the {@code allcolumns} golden fixture drift-guard
      * test asserts they stay in sync. Any column present in the response schema but absent from this set means the
      * service has emitted a field this SDK version does not understand, which {@link #validateKnownColumns(Batch)}
      * rejects.
      */
-    private static final ColumnName[] COLUMN_NAMES = ColumnName.values();
     private static final Set<String> KNOWN_COLUMNS = Collections
         .unmodifiableSet(Arrays.stream(COLUMN_NAMES).map(column -> column.fieldName).collect(Collectors.toSet()));
 
