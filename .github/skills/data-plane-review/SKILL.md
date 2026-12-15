@@ -9,7 +9,8 @@ Use only for non-draft `Azure/azure-sdk-for-java` PRs targeting `main` that
 change a Java data-plane client library under `sdk/`. Exclude management
 libraries (`com.azure.resourcemanager` or `azure-resourcemanager-*`), Spring
 libraries, examples-only repositories, and changes with no affected data-plane
-package.
+package. Also exclude clientcore-based v2 libraries; these rules target
+Azure Core v1 APIs, not `io.clientcore` APIs.
 
 Review a PR only when it changes a package's public Java surface, implementation
 behavior, POM, version metadata, CHANGELOG, README, samples, tests, generated
