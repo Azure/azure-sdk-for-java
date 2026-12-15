@@ -49,6 +49,24 @@ Describe "GeneratePatch release versions" {
                 '<project><dependencies><dependency><artifactId>azure-sibling</artifactId><version>2.3.8</version></dependency></dependencies></project>'
             }
         }
+        Mock Invoke-WebRequest {
+            @{
+                Content = @'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <dependencies>
+    <dependency>
+      <artifactId>azure-sibling</artifactId>
+      <version>2.3.9</version>
+    </dependency>
+    <dependency>
+      <artifactId>azure-removed</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+  </dependencies>
+</project>
+'@
+            }
+        }
         Mock GitCommit {}
         Mock SetCurrentVersion { $global:LASTEXITCODE = 0 }
         Mock UpdateDependencyOfClientSDK { $global:LASTEXITCODE = 0 }
@@ -68,8 +86,9 @@ Describe "GeneratePatch release versions" {
 
         Should -Invoke SetCurrentVersion -Times 1 -Exactly -ParameterFilter { $Version -eq $Expected }
         Should -Invoke UpdateChangeLogEntry -Times 1 -Exactly -ParameterFilter {
-            $PatchVersion -eq $Expected -and $Content -match "2.4.0"
+            $PatchVersion -eq $Expected -and $Content -contains '- Upgraded `azure-sibling` from `2.3.9` to version `2.4.0`.'
         }
+        Should -Invoke git -Times 0 -Exactly -ParameterFilter { $args -contains 'show' }
         Should -Invoke GitCommit -Times 1 -Exactly -ParameterFilter {
             $Message -eq "Reset sources for azure-example to the release version 1.0.4."
         }
@@ -100,13 +119,28 @@ Describe "GeneratePatch release versions" {
 </project>
 '@ | Set-Content -LiteralPath (Join-Path $TestDrive 'pom.xml')
 
-        GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin"
+        GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin" `
+            -GroupId "com.azure.resourcemanager"
 
-        Should -Invoke git -Times 1 -Exactly -ParameterFilter { $args -contains 'com.azure+azure-example_1.0.4:./pom.xml' }
-        Should -Invoke git -Times 0 -Exactly -ParameterFilter { $args -contains 'restore' }
-        Should -Invoke UpdateChangeLogEntry -Times 1 -Exactly -ParameterFilter {
-            $Content -contains '- Upgraded `azure-sibling` from `2.3.8` to version `2.4.0`.'
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+            $Uri.AbsolutePath -like '*/com/azure/resourcemanager/azure-example/1.0.4/azure-example-1.0.4.pom'
         }
+        Should -Invoke git -Times 0 -Exactly
+        Should -Invoke UpdateChangeLogEntry -Times 1 -Exactly -ParameterFilter {
+            $Content -contains '- Upgraded `azure-sibling` from `2.3.9` to version `2.4.0`.'
+        }
+    }
+
+    It "Stops before changing the package when the published POM is unavailable" {
+        Mock Invoke-WebRequest { throw "POM not found" }
+
+        {
+            GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin"
+        } | Should -Throw "*published POM*com.azure:azure-example:1.0.4*"
+
+        Should -Invoke git -Times 0 -Exactly
+        Should -Invoke SetCurrentVersion -Times 0 -Exactly
+        Should -Invoke UpdateChangeLogEntry -Times 0 -Exactly
     }
 
     It "Forwards minor mode through GeneratePatches" {

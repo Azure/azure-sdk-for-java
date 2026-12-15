@@ -64,10 +64,12 @@ all patch artifacts have been prepared. Each entry records the artifact
 coordinate, repository-relative changelog path, released patch or minor version, and the
 exact markdown block generated for that release.
 
-The "from" versions in each dependency update come from that package's POM at
-its previous stable release tag, even when preparation does not reset the
-package's sources. The starting branch's dependency catalog can already contain
-the new versions and is not used as the baseline.
+The "from" versions in each dependency update come from that package's previous
+stable POM published to the Azure SDK Maven feed. The release build can rewrite
+dependency versions after checkout, so the tagged source POM is used only to reset
+sources, not to determine what shipped. Preparation fails if it cannot read the
+published POM rather than falling back to the tag or the starting branch's
+dependency catalog.
 
 Manifest generation copies the prepared entries without changing either
 version and fails if a dependency update has identical "from" and "to" versions.

@@ -156,6 +156,30 @@ function GetVersionInfoForAnArtifactId([String]$GroupId = "com.azure", [String]$
   return $mavenArtifactInfo
 }
 
+function Get-PublishedMavenPom([string]$GroupId, [string]$ArtifactId, [string]$Version) {
+  $groupPath = $GroupId.Replace('.', '/')
+  # The release pipeline also publishes to this feed, which the build agents can reach.
+  $pomUri = "$PackageRepositoryUri/$groupPath/$ArtifactId/$Version/$ArtifactId-$Version.pom"
+  $headers = @{}
+  if ($env:SYSTEM_ACCESSTOKEN -and $PackageRepositoryUri -match "pkgs.dev.azure.com") {
+    $headers["Authorization"] = "Bearer $env:SYSTEM_ACCESSTOKEN"
+  }
+
+  try {
+    $response = Invoke-WebRequest -Uri $pomUri -UserAgent "azure-sdk-for-java" -Headers $headers -ErrorAction Stop
+    $pom = [xml]$response.Content
+  }
+  catch {
+    throw [System.InvalidOperationException]::new("Could not read the published POM for '${GroupId}:${ArtifactId}:${Version}' at '$pomUri'.", $_.Exception)
+  }
+
+  if ($pom.DocumentElement.LocalName -ne 'project') {
+    throw "Invalid published POM for '${GroupId}:${ArtifactId}:${Version}' at '$pomUri': expected a Maven project."
+  }
+
+  return $pom
+}
+
 # Get the next dependency-update release version; patch is the default.
 function GetPatchVersion([String]$ReleaseVersion, [switch]$IncrementMinorVersion) {
   $ParsedSemver = [AzureEngSemanticVersion]::new($ReleaseVersion)
@@ -356,6 +380,10 @@ function GetChangeLogEntryForPatch($NewDependencyNameToVersion, $OldDependencyNa
 function GetDependencyUpgradeChangeLogMessage($NewDependencyNameToVersion, $OldDependencyNameToVersion) {
   $content = @()
   foreach ($key in $OldDependencyNameToVersion.Keys) {
+    if (!$NewDependencyNameToVersion.ContainsKey($key)) {
+      continue
+    }
+
     $oldVersion = $($OldDependencyNameToVersion[$key]).Trim()
     $newVersion = $($NewDependencyNameToVersion[$key]).Trim()
     if ($oldVersion -ne $newVersion) {
@@ -478,7 +506,6 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
     Write-Output "Release version is: $patchVersion"
   }
 
-  $releaseTag = "$($GroupId)+$($artifactId)_$($releaseVersion)"
   if (!$currentPomFileVersion -or !$artifactDirPath -or !$changelogPath) {
     $pkgProperties = [PackageProps](Get-PkgProperties -PackageName $artifactId -ServiceDirectory $serviceDirectoryName -GroupId $GroupId)
     # Only fill in fields that weren't supplied by the caller. In particular, do NOT overwrite
@@ -503,32 +530,30 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
     exit 1
   }
 
-  Write-Host "git fetch $RemoteName $releaseTag"
-  $cmdOutput = git fetch $RemoteName $releaseTag
-
-  if ($LASTEXITCODE -ne 0) {
-    # Fall back to old tag format: <artifactId>_<version>
-    $oldReleaseTag = "$($artifactId)_$($releaseVersion)"
-    Write-Output "Failed to fetch new tag format. Trying old tag format: $oldReleaseTag"
-    Write-Host "git fetch $RemoteName $oldReleaseTag"
-    $cmdOutput = git fetch $RemoteName $oldReleaseTag
-
-    if ($LASTEXITCODE -ne 0) {
-      LogError "Could not fetch either release tag $releaseTag or $oldReleaseTag"
-      exit $LASTEXITCODE
-    }
-
-    $releaseTag = $oldReleaseTag
-  }
-
-  # A sibling patch can rewrite this package's working POM even when its source reset is skipped.
-  $releasePom = git -C $artifactDirPath show "${releaseTag}:./pom.xml"
-  if ($LASTEXITCODE -ne 0) {
-    throw "Could not read the previous release POM for '$GroupId`:$artifactId' from '$releaseTag'."
-  }
-  $oldDependencyNameToVersion = GetDependencyToVersion -Pom ([xml]($releasePom -join "`n"))
+  # Release builds can rewrite dependency versions after checkout, so the tag's source POM is not the baseline.
+  $releasePom = Get-PublishedMavenPom -GroupId $GroupId -ArtifactId $artifactId -Version $releaseVersion
+  $oldDependencyNameToVersion = GetDependencyToVersion -Pom $releasePom
 
   if ($currentPomFileVersion -ne $releaseVersion) {
+    $releaseTag = "$($GroupId)+$($artifactId)_$($releaseVersion)"
+    Write-Host "git fetch $RemoteName $releaseTag"
+    $cmdOutput = git fetch $RemoteName $releaseTag
+
+    if ($LASTEXITCODE -ne 0) {
+      # Fall back to old tag format: <artifactId>_<version>
+      $oldReleaseTag = "$($artifactId)_$($releaseVersion)"
+      Write-Output "Failed to fetch new tag format. Trying old tag format: $oldReleaseTag"
+      Write-Host "git fetch $RemoteName $oldReleaseTag"
+      $cmdOutput = git fetch $RemoteName $oldReleaseTag
+
+      if ($LASTEXITCODE -ne 0) {
+        LogError "Could not fetch either release tag $releaseTag or $oldReleaseTag"
+        exit $LASTEXITCODE
+      }
+
+      $releaseTag = $oldReleaseTag
+    }
+
     Write-Output "Hard resetting the sources for $artifactId to version $releaseVersion using release tag: $releaseTag."
     Write-Host "git restore --source $releaseTag -W -S -- $artifactDirPath"
     $cmdOutput = git restore --source $releaseTag -W -S -- $artifactDirPath
