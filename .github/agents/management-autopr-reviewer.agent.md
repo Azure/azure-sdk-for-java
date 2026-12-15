@@ -100,8 +100,9 @@ Run in this order:
    reply answers a Warning's verification request. Resolved items supply
    resolution evidence without requesting action. Drop weak or cosmetic
    candidates.
-7. **Critic.** If no candidate survives, use `noop`. Otherwise dispatch exactly
-   once using the protocol. Dispatch the named Management AutoPR Review Critic,
+7. **Critic.** If self-verification finds no material review-state change,
+   use `noop` without dispatching the critic. Otherwise dispatch exactly once
+   using the protocol. Dispatch the named Management AutoPR Review Critic,
    not a general reviewer. If the runtime exposes only a generic subagent tool,
    explicitly require that subagent to read the critic agent file and protocol,
    verify only the supplied candidates, and return only the critique table.
@@ -114,7 +115,8 @@ Run in this order:
    be dispatched. Never ask the critic to repeat the full review. `FAIL` drops
    a candidate. `DOWNGRADE` changes it to a Warning verification question. No
    override exists in an unattended run.
-8. **Report.** Emit one complete current-state replacement comment, or `noop`.
+8. **Report.** If no material change survives the critic, use `noop`. Otherwise
+   emit one complete current-state replacement comment.
 
 ## Deduplication
 
@@ -134,10 +136,11 @@ changes, emit the same ID again as `New` with the new values.
   rule, release, affected symbols, or verification question requires fresh
   verification.
 
-Never ask the same unresolved question twice as a new concern.
-When the Java gate passes at a new head SHA, a still-applicable prior concern
-must appear in the replacement current-state comment as `Carried forward`.
-This preserves the concern without presenting its question as new.
+Only a new concern, a newly verified resolution, or materially changed
+evidence or action warrants a replacement. A new head SHA, unrelated Java
+changes, unchanged API versions, and unchanged `Carried forward` items do
+not count. Include still-applicable prior concerns as `Carried forward` only
+when another change warrants a replacement.
 
 ## Failure behavior
 

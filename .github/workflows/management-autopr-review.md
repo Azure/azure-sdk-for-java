@@ -180,15 +180,17 @@ report contract. Follow them exactly.
    instructions. Before raising a Warning, also check relevant earlier
    resolutions and author replies. Reuse concern IDs and do not repeat
    unchanged questions or revive verified resolutions for unchanged evidence.
-4. If no candidate survives self-verification, use `noop`. Otherwise dispatch
-   the **Management AutoPR Review Critic** using
+4. If self-verification finds no material review-state change, use `noop`
+   without dispatching the critic. Otherwise dispatch the
+   **Management AutoPR Review Critic** using
    [the critic protocol](../agents/protocols/management-autopr-review-critic.protocol.md)
    before producing the final report. Drop every `FAIL` concern and apply every
    `DOWNGRADE`. If critic dispatch fails, post no concern and use `noop`.
 5. Produce at most one replacement comment through `safe-outputs`. Never post,
    approve, request changes, or merge directly.
-6. Silence is success. If no new, carried-forward, or resolved concern needs a
-   state update, use `noop`.
+6. If no material change survives the critic, use `noop`. A new head or an
+   unchanged carried-forward item (including API-version context) does not
+   justify a replacement comment.
 
 ## agent: `management-autopr-review-critic`
 ---
