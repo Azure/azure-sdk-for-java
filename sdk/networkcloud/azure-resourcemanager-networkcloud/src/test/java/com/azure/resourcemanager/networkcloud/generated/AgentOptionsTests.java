@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class AgentOptionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AgentOptions model = BinaryData.fromString("{\"hugepagesCount\":5748509254911669409,\"hugepagesSize\":\"2M\"}")
+        AgentOptions model = BinaryData.fromString("{\"hugepagesCount\":2513004869091946992,\"hugepagesSize\":\"2M\"}")
             .toObject(AgentOptions.class);
-        Assertions.assertEquals(5748509254911669409L, model.hugepagesCount());
+        Assertions.assertEquals(2513004869091946992L, model.hugepagesCount());
         Assertions.assertEquals(HugepagesSize.TWOM, model.hugepagesSize());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AgentOptions model
-            = new AgentOptions().withHugepagesCount(5748509254911669409L).withHugepagesSize(HugepagesSize.TWOM);
+            = new AgentOptions().withHugepagesCount(2513004869091946992L).withHugepagesSize(HugepagesSize.TWOM);
         model = BinaryData.fromObject(model).toObject(AgentOptions.class);
-        Assertions.assertEquals(5748509254911669409L, model.hugepagesCount());
+        Assertions.assertEquals(2513004869091946992L, model.hugepagesCount());
         Assertions.assertEquals(HugepagesSize.TWOM, model.hugepagesSize());
     }
 }

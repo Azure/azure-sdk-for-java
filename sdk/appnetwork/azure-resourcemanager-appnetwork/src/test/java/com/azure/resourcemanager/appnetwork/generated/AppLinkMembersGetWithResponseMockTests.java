@@ -25,7 +25,7 @@ public final class AppLinkMembersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"gmifthnzd\"},\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Stable\"},\"selfManagedUpgradeProfile\":{\"version\":\"ayqigynduhav\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"thuma\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"External\"},\"privateConnect\":{\"subnetResourceId\":\"ycduier\"}},\"provisioningState\":\"Canceled\"},\"location\":\"y\",\"tags\":{\"mdnbbglzpswiy\":\"olpsslqlf\",\"mnvdfzn\":\"mcwyhzdxssadb\"},\"id\":\"daodvxzbncblyl\",\"name\":\"stdbhhxsrzdzu\",\"type\":\"erscdntne\"}";
+            = "{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"ekg\"},\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"kfpbs\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"dxluu\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"External\"},\"privateConnect\":{\"subnetResourceId\":\"uwaboekqvke\"},\"network\":\"smv\",\"controlPlaneFqdn\":\"wyjsflhhcaalnjix\"},\"provisioningState\":\"Canceled\"},\"location\":\"awjoyaqcslyjp\",\"tags\":{\"rzt\":\"dzyexznelixh\",\"hb\":\"o\",\"dtpnapnyiropuhp\":\"xknalaulppg\",\"gqgitxmedjvcsl\":\"gvpgy\"},\"id\":\"n\",\"name\":\"wwncwzzhxgk\",\"type\":\"rmgucnap\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,21 +35,21 @@ public final class AppLinkMembersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AppLinkMember response = manager.appLinkMembers()
-            .getWithResponse("taruoujmkcj", "wqytjrybnwjewgdr", "ervnaenqpehi", com.azure.core.util.Context.NONE)
+            .getWithResponse("hnnpr", "xipeilpjzuaejx", "ultskzbbtdz", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("y", response.location());
-        Assertions.assertEquals("olpsslqlf", response.tags().get("mdnbbglzpswiy"));
+        Assertions.assertEquals("awjoyaqcslyjp", response.location());
+        Assertions.assertEquals("dzyexznelixh", response.tags().get("rzt"));
         Assertions.assertEquals(ClusterType.AKS, response.properties().clusterType());
-        Assertions.assertEquals("gmifthnzd", response.properties().metadata().resourceId());
+        Assertions.assertEquals("ekg", response.properties().metadata().resourceId());
         Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, response.properties().upgradeProfile().mode());
-        Assertions.assertEquals(UpgradeReleaseChannel.STABLE,
+        Assertions.assertEquals(UpgradeReleaseChannel.RAPID,
             response.properties().upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("ayqigynduhav",
-            response.properties().upgradeProfile().selfManagedUpgradeProfile().version());
+        Assertions.assertEquals("kfpbs", response.properties().upgradeProfile().selfManagedUpgradeProfile().version());
         Assertions.assertEquals(EastWestGatewayVisibility.EXTERNAL,
             response.properties().connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("ycduier",
+        Assertions.assertEquals("uwaboekqvke",
             response.properties().connectivityProfile().privateConnect().subnetResourceId());
+        Assertions.assertEquals("smv", response.properties().connectivityProfile().network());
     }
 }

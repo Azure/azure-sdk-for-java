@@ -12,8 +12,8 @@ public final class AdvancedThreatProtectionSettingsListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdvancedThreatProtectionSettingsList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"state\":\"Disabled\",\"creationTime\":\"2021-09-09T06:37:18Z\"},\"id\":\"wogfnzjvu\",\"name\":\"fzldmozu\",\"type\":\"ylfsbtk\"},{\"properties\":{\"state\":\"Enabled\",\"creationTime\":\"2021-03-28T22:59:24Z\"},\"id\":\"wn\",\"name\":\"tgkbugrjqctojc\",\"type\":\"isofieypefojyqd\"},{\"properties\":{\"state\":\"Enabled\",\"creationTime\":\"2021-01-18T11:32:45Z\"},\"id\":\"plcwkhi\",\"name\":\"ihlhzdsqtzb\",\"type\":\"rgnowcjhfgm\"},{\"properties\":{\"state\":\"Enabled\",\"creationTime\":\"2021-01-09T06:40:14Z\"},\"id\":\"xmwoteyowcluqo\",\"name\":\"ekqvgqouwif\",\"type\":\"mpjw\"}],\"nextLink\":\"vqikfxcvhrfsphu\"}")
+            "{\"value\":[{\"properties\":{\"state\":\"Enabled\",\"creationTime\":\"2021-06-23T19:28:26Z\"},\"id\":\"lajrnwxacevehj\",\"name\":\"uyxoaf\",\"type\":\"aoqltfaey\"},{\"properties\":{\"state\":\"Enabled\",\"creationTime\":\"2021-10-05T07:22:28Z\"},\"id\":\"vxirpghriypo\",\"name\":\"eyhlqhykprl\",\"type\":\"yznuciqd\"},{\"properties\":{\"state\":\"Enabled\",\"creationTime\":\"2021-05-19T04:46:27Z\"},\"id\":\"tdfuxt\",\"name\":\"asiibmiybnnust\",\"type\":\"nlj\"},{\"properties\":{\"state\":\"Disabled\",\"creationTime\":\"2021-10-23T06:06:10Z\"},\"id\":\"hcmavmqfo\",\"name\":\"dorhcgyyp\",\"type\":\"otwypundmb\"}],\"nextLink\":\"ugcmjkavlgorb\"}")
             .toObject(AdvancedThreatProtectionSettingsList.class);
-        Assertions.assertEquals("vqikfxcvhrfsphu", model.nextLink());
+        Assertions.assertEquals("ugcmjkavlgorb", model.nextLink());
     }
 }

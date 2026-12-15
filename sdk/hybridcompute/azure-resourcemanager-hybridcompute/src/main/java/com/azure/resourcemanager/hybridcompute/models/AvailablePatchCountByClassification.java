@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -167,13 +166,9 @@ public final class AvailablePatchCountByClassification
      * @throws IOException If an error occurs while reading the AvailablePatchCountByClassification.
      */
     public static AvailablePatchCountByClassification fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AvailablePatchCountByClassification deserializedAvailablePatchCountByClassification
-                = new AvailablePatchCountByClassification();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AvailablePatchCountByClassification::new,
+            (deserializedAvailablePatchCountByClassification, fieldName, reader) -> {
                 if ("security".equals(fieldName)) {
                     deserializedAvailablePatchCountByClassification.security = reader.getNullable(JsonReader::getInt);
                 } else if ("critical".equals(fieldName)) {
@@ -198,9 +193,6 @@ public final class AvailablePatchCountByClassification
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAvailablePatchCountByClassification;
-        });
+            });
     }
 }

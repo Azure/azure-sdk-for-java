@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -36,6 +35,11 @@ public final class HardwareProfileUpdate implements JsonSerializable<HardwarePro
      * virtualMachineGPUs - updated list of GPUs on the virtual machine instance
      */
     private List<VirtualMachineInstancePropertiesHardwareProfileVirtualMachineGPU> virtualMachineGPUs;
+
+    /*
+     * Dynamic memory config for day-2 updates and static-to-dynamic conversion of the virtual machine instance.
+     */
+    private VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig dynamicMemoryConfig;
 
     /**
      * Creates an instance of HardwareProfileUpdate class.
@@ -125,6 +129,29 @@ public final class HardwareProfileUpdate implements JsonSerializable<HardwarePro
     }
 
     /**
+     * Get the dynamicMemoryConfig property: Dynamic memory config for day-2 updates and static-to-dynamic conversion of
+     * the virtual machine instance.
+     * 
+     * @return the dynamicMemoryConfig value.
+     */
+    public VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig dynamicMemoryConfig() {
+        return this.dynamicMemoryConfig;
+    }
+
+    /**
+     * Set the dynamicMemoryConfig property: Dynamic memory config for day-2 updates and static-to-dynamic conversion of
+     * the virtual machine instance.
+     * 
+     * @param dynamicMemoryConfig the dynamicMemoryConfig value to set.
+     * @return the HardwareProfileUpdate object itself.
+     */
+    public HardwareProfileUpdate withDynamicMemoryConfig(
+        VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig dynamicMemoryConfig) {
+        this.dynamicMemoryConfig = dynamicMemoryConfig;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -135,6 +162,7 @@ public final class HardwareProfileUpdate implements JsonSerializable<HardwarePro
         jsonWriter.writeNumberField("memoryMB", this.memoryMB);
         jsonWriter.writeArrayField("virtualMachineGPUs", this.virtualMachineGPUs,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeJsonField("dynamicMemoryConfig", this.dynamicMemoryConfig);
         return jsonWriter.writeEndObject();
     }
 
@@ -147,12 +175,8 @@ public final class HardwareProfileUpdate implements JsonSerializable<HardwarePro
      * @throws IOException If an error occurs while reading the HardwareProfileUpdate.
      */
     public static HardwareProfileUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HardwareProfileUpdate deserializedHardwareProfileUpdate = new HardwareProfileUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HardwareProfileUpdate::new, (deserializedHardwareProfileUpdate, fieldName, reader) -> {
                 if ("vmSize".equals(fieldName)) {
                     deserializedHardwareProfileUpdate.vmSize = VmSizeEnum.fromString(reader.getString());
                 } else if ("processors".equals(fieldName)) {
@@ -164,12 +188,12 @@ public final class HardwareProfileUpdate implements JsonSerializable<HardwarePro
                         = reader.readArray(reader1 -> VirtualMachineInstancePropertiesHardwareProfileVirtualMachineGPU
                             .fromJson(reader1));
                     deserializedHardwareProfileUpdate.virtualMachineGPUs = virtualMachineGPUs;
+                } else if ("dynamicMemoryConfig".equals(fieldName)) {
+                    deserializedHardwareProfileUpdate.dynamicMemoryConfig
+                        = VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHardwareProfileUpdate;
-        });
+            });
     }
 }

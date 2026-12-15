@@ -8,6 +8,7 @@
 # Dev route (EmitterVersion is 'none'): builds the emitter dev package from source instead
 # - from the typespec-azure PR or branch given by PRIdOrBranch, or from the default branch (main)
 #   when PRIdOrBranch is 'none'.
+# Specs-pinned designated libraries resolve pnpm catalogs at the same specs commit.
 trigger: none
 pr: none
 
@@ -22,11 +23,15 @@ parameters:
   displayName: 'typespec-azure PR ID or branch — used only when Emitter Version is none (e.g. 43321 or my-branch; none = main)'
   type: string
   default: 'none'
+- name: UpgradeDesignatedLibraries
+  displayName: 'Upgrade designated TypeSpec libraries'
+  type: boolean
+  default: true
 
 jobs:
 - job: Generate_SDK
 
-  timeoutInMinutes: 120
+  timeoutInMinutes: 240
 
   variables:
   - template: /eng/pipelines/templates/variables/globals.yml
@@ -67,6 +72,13 @@ jobs:
     displayName: 'Install Node.js $(NodeVersion)'
     inputs:
       versionSpec: '$(NodeVersion)'
+
+  - task: JavaToolInstaller@0
+    displayName: Use Java 17
+    inputs:
+      versionSpec: '17'
+      jdkArchitectureOption: x64
+      jdkSourceOption: PreInstalled
 
   - template: /eng/pipelines/templates/steps/maven-authenticate.yml
     parameters:
@@ -109,7 +121,7 @@ jobs:
   # Build the emitter dev package (.tgz) from the typespec-azure PR.
   # The run-all filter builds typespec-java and its workspace dependencies. The typespec-java
   # package build invokes its TypeScript build scripts, including build-generator.ts, which needs
-  # JDK 11+ and Maven. Pack separately so the .tgz is next to package.json for sync_emitter.py.
+  # JDK 17 and Maven. Pack separately so the .tgz is next to package.json for sync_emitter.py.
   - task: PowerShell@2
     retryCountOnTaskFailure: 1
     condition: and(succeeded(), eq('${{ parameters.EmitterVersion }}', 'none'))
@@ -142,7 +154,8 @@ jobs:
       workingDirectory: $(TypeSpecAzureDirectory)
 
   - script: |
-      python3 ./eng/pipelines/scripts/sync_emitter.py --sdk-root=$(Build.SourcesDirectory) --emitter-version='${{ parameters.EmitterVersion }}' --package-json-path=$(TypeSpecAzureDirectory)/packages/typespec-java/package.json
+      python3 -m pip install "PyYAML~=6.0" &&
+      python3 ./eng/pipelines/scripts/sync_emitter.py --sdk-root=$(Build.SourcesDirectory) --emitter-version='${{ parameters.EmitterVersion }}' --package-json-path=$(TypeSpecAzureDirectory)/packages/typespec-java/package.json --upgrade-designated-libraries='${{ parameters.UpgradeDesignatedLibraries }}'
     displayName: 'Generate SDK'
     workingDirectory: $(Build.SourcesDirectory)
 
@@ -156,5 +169,5 @@ jobs:
       BaseBranchName: 'refs/heads/main'
       PRBranchName: typespec-java-generation-$(Build.BuildId)
       CommitMsg: '[Automation] Generate SDK based on TypeSpec $(PackageVersion)$(PullRequestTitleSuffix)'
-      PRTitle: '[Automation] Generate SDK based on TypeSpec $(PackageVersion)$(PullRequestTitleSuffix)'
+      PRTitle: '[skip ci] [Automation] Generate SDK based on TypeSpec $(PackageVersion)$(PullRequestTitleSuffix)'
       OpenAsDraft: 'true'

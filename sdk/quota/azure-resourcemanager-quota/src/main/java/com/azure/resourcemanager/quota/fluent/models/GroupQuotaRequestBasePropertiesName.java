@@ -7,7 +7,6 @@ package com.azure.resourcemanager.quota.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,13 +69,9 @@ public final class GroupQuotaRequestBasePropertiesName
      * @throws IOException If an error occurs while reading the GroupQuotaRequestBasePropertiesName.
      */
     public static GroupQuotaRequestBasePropertiesName fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GroupQuotaRequestBasePropertiesName deserializedGroupQuotaRequestBasePropertiesName
-                = new GroupQuotaRequestBasePropertiesName();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GroupQuotaRequestBasePropertiesName::new,
+            (deserializedGroupQuotaRequestBasePropertiesName, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedGroupQuotaRequestBasePropertiesName.value = reader.getString();
                 } else if ("localizedValue".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class GroupQuotaRequestBasePropertiesName
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGroupQuotaRequestBasePropertiesName;
-        });
+            });
     }
 }

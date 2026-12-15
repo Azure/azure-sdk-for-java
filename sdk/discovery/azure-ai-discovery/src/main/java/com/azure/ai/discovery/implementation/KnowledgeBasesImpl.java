@@ -4,6 +4,8 @@
 
 package com.azure.ai.discovery.implementation;
 
+import static com.azure.ai.discovery.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.ai.discovery.DiscoveryServiceVersion;
 import com.azure.ai.discovery.models.KnowledgeBase;
 import com.azure.ai.discovery.models.KnowledgeBaseOperationResponse;
@@ -30,7 +32,6 @@ import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -286,6 +287,10 @@ public final class KnowledgeBasesImpl {
             Context context);
     }
 
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Creates or updates a KnowledgeBase.
      * <p><strong>Request Body Schema</strong></p>
@@ -408,11 +413,9 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> createOrUpdateWithResponseAsync(String knowledgeBaseName, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                knowledgeBaseName, contentType, accept, resource, requestOptions, context));
+                knowledgeBaseName, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -537,10 +540,8 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String knowledgeBaseName, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            knowledgeBaseName, contentType, accept, resource, requestOptions, Context.NONE);
+            knowledgeBaseName, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -1143,9 +1144,9 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String knowledgeBaseName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), knowledgeBaseName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                knowledgeBaseName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1214,9 +1215,8 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String knowledgeBaseName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            knowledgeBaseName, accept, requestOptions, Context.NONE);
+            knowledgeBaseName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1285,12 +1285,11 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.list(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1430,11 +1429,10 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1539,10 +1537,9 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getOperationStatusWithResponseAsync(String knowledgeBaseName, String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getOperationStatus(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), knowledgeBaseName, operationId, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), knowledgeBaseName, operationId, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1574,9 +1571,8 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getOperationStatusWithResponse(String knowledgeBaseName, String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getOperationStatusSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            knowledgeBaseName, operationId, accept, requestOptions, Context.NONE);
+            knowledgeBaseName, operationId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1631,8 +1627,6 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> startIndexingWithResponseAsync(String knowledgeBaseName,
         BinaryData startIndexingRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -1647,9 +1641,9 @@ public final class KnowledgeBasesImpl {
                         DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()));
             }
         });
-        return FluxUtil.withContext(
-            context -> service.startIndexing(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                knowledgeBaseName, contentType, accept, startIndexingRequest, requestOptionsLocal, context));
+        return FluxUtil.withContext(context -> service.startIndexing(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), knowledgeBaseName, APPLICATION_JSON, APPLICATION_JSON,
+            startIndexingRequest, requestOptionsLocal, context));
     }
 
     /**
@@ -1703,8 +1697,6 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startIndexingWithResponse(String knowledgeBaseName, BinaryData startIndexingRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -1720,7 +1712,8 @@ public final class KnowledgeBasesImpl {
             }
         });
         return service.startIndexingSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            knowledgeBaseName, contentType, accept, startIndexingRequest, requestOptionsLocal, Context.NONE);
+            knowledgeBaseName, APPLICATION_JSON, APPLICATION_JSON, startIndexingRequest, requestOptionsLocal,
+            Context.NONE);
     }
 
     /**
@@ -2013,7 +2006,6 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> cancelIndexingWithResponseAsync(String knowledgeBaseName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -2028,8 +2020,9 @@ public final class KnowledgeBasesImpl {
                         DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()));
             }
         });
-        return FluxUtil.withContext(context -> service.cancelIndexing(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), knowledgeBaseName, accept, requestOptionsLocal, context));
+        return FluxUtil.withContext(
+            context -> service.cancelIndexing(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                knowledgeBaseName, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -2070,7 +2063,6 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cancelIndexingWithResponse(String knowledgeBaseName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -2086,7 +2078,7 @@ public final class KnowledgeBasesImpl {
             }
         });
         return service.cancelIndexingSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            knowledgeBaseName, accept, requestOptionsLocal, Context.NONE);
+            knowledgeBaseName, APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -2338,8 +2330,6 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> searchWithResponseAsync(String knowledgeBaseName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -2356,7 +2346,7 @@ public final class KnowledgeBasesImpl {
         });
         return FluxUtil.withContext(
             context -> service.search(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                knowledgeBaseName, contentType, accept, body, requestOptionsLocal, context));
+                knowledgeBaseName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptionsLocal, context));
     }
 
     /**
@@ -2406,8 +2396,6 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> searchWithResponse(String knowledgeBaseName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -2423,7 +2411,7 @@ public final class KnowledgeBasesImpl {
             }
         });
         return service.searchSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            knowledgeBaseName, contentType, accept, body, requestOptionsLocal, Context.NONE);
+            knowledgeBaseName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -2688,9 +2676,9 @@ public final class KnowledgeBasesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> deleteWithResponseAsync(String knowledgeBaseName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), knowledgeBaseName, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                knowledgeBaseName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2719,9 +2707,8 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String knowledgeBaseName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            knowledgeBaseName, accept, requestOptions, Context.NONE);
+            knowledgeBaseName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2943,12 +2930,10 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNextSinglePageAsync(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listNext(nextLink, this.client.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3017,11 +3002,10 @@ public final class KnowledgeBasesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

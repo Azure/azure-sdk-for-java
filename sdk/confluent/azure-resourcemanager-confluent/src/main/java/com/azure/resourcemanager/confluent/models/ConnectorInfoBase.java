@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -172,12 +171,8 @@ public final class ConnectorInfoBase implements JsonSerializable<ConnectorInfoBa
      * @throws IOException If an error occurs while reading the ConnectorInfoBase.
      */
     public static ConnectorInfoBase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectorInfoBase deserializedConnectorInfoBase = new ConnectorInfoBase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectorInfoBase::new, (deserializedConnectorInfoBase, fieldName, reader) -> {
                 if ("connectorType".equals(fieldName)) {
                     deserializedConnectorInfoBase.connectorType = ConnectorType.fromString(reader.getString());
                 } else if ("connectorClass".equals(fieldName)) {
@@ -191,9 +186,6 @@ public final class ConnectorInfoBase implements JsonSerializable<ConnectorInfoBa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectorInfoBase;
-        });
+            });
     }
 }

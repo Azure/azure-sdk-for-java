@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class DataFlowDebugCommandRequest implements JsonSerializable<DataF
      * @throws IOException If an error occurs while reading the DataFlowDebugCommandRequest.
      */
     public static DataFlowDebugCommandRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataFlowDebugCommandRequest deserializedDataFlowDebugCommandRequest = new DataFlowDebugCommandRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataFlowDebugCommandRequest::new, (deserializedDataFlowDebugCommandRequest, fieldName, reader) -> {
                 if ("sessionId".equals(fieldName)) {
                     deserializedDataFlowDebugCommandRequest.sessionId = reader.getString();
                 } else if ("command".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class DataFlowDebugCommandRequest implements JsonSerializable<DataF
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataFlowDebugCommandRequest;
-        });
+            });
     }
 }

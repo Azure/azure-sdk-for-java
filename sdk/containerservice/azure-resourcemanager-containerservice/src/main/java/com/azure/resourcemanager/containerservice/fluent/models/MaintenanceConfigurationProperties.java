@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.MaintenanceWindow;
 import com.azure.resourcemanager.containerservice.models.TimeInWeek;
@@ -30,6 +29,14 @@ public final class MaintenanceConfigurationProperties implements JsonSerializabl
      * Time slots on which upgrade is not allowed.
      */
     private List<TimeSpan> notAllowedTime;
+
+    /*
+     * The fully qualified resource ID of the maintenance window that this maintenance configuration is linked to. When
+     * set, the schedule is derived read-only from the linked maintenance window — maintenanceWindow becomes a computed
+     * field. When absent (the default), the schedule is defined inline via the maintenanceWindow property. The caller
+     * must have read access to the target maintenance window.
+     */
+    private String maintenanceWindowId;
 
     /*
      * Maintenance window for the maintenance configuration.
@@ -85,6 +92,32 @@ public final class MaintenanceConfigurationProperties implements JsonSerializabl
     }
 
     /**
+     * Get the maintenanceWindowId property: The fully qualified resource ID of the maintenance window that this
+     * maintenance configuration is linked to. When set, the schedule is derived read-only from the linked maintenance
+     * window — maintenanceWindow becomes a computed field. When absent (the default), the schedule is defined inline
+     * via the maintenanceWindow property. The caller must have read access to the target maintenance window.
+     * 
+     * @return the maintenanceWindowId value.
+     */
+    public String maintenanceWindowId() {
+        return this.maintenanceWindowId;
+    }
+
+    /**
+     * Set the maintenanceWindowId property: The fully qualified resource ID of the maintenance window that this
+     * maintenance configuration is linked to. When set, the schedule is derived read-only from the linked maintenance
+     * window — maintenanceWindow becomes a computed field. When absent (the default), the schedule is defined inline
+     * via the maintenanceWindow property. The caller must have read access to the target maintenance window.
+     * 
+     * @param maintenanceWindowId the maintenanceWindowId value to set.
+     * @return the MaintenanceConfigurationProperties object itself.
+     */
+    public MaintenanceConfigurationProperties withMaintenanceWindowId(String maintenanceWindowId) {
+        this.maintenanceWindowId = maintenanceWindowId;
+        return this;
+    }
+
+    /**
      * Get the maintenanceWindow property: Maintenance window for the maintenance configuration.
      * 
      * @return the maintenanceWindow value.
@@ -130,6 +163,7 @@ public final class MaintenanceConfigurationProperties implements JsonSerializabl
         jsonWriter.writeArrayField("timeInWeek", this.timeInWeek, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("notAllowedTime", this.notAllowedTime,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeStringField("maintenanceWindowId", this.maintenanceWindowId);
         jsonWriter.writeJsonField("maintenanceWindow", this.maintenanceWindow);
         return jsonWriter.writeEndObject();
     }
@@ -143,28 +177,23 @@ public final class MaintenanceConfigurationProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the MaintenanceConfigurationProperties.
      */
     public static MaintenanceConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceConfigurationProperties deserializedMaintenanceConfigurationProperties
-                = new MaintenanceConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceConfigurationProperties::new,
+            (deserializedMaintenanceConfigurationProperties, fieldName, reader) -> {
                 if ("timeInWeek".equals(fieldName)) {
                     List<TimeInWeek> timeInWeek = reader.readArray(reader1 -> TimeInWeek.fromJson(reader1));
                     deserializedMaintenanceConfigurationProperties.timeInWeek = timeInWeek;
                 } else if ("notAllowedTime".equals(fieldName)) {
                     List<TimeSpan> notAllowedTime = reader.readArray(reader1 -> TimeSpan.fromJson(reader1));
                     deserializedMaintenanceConfigurationProperties.notAllowedTime = notAllowedTime;
+                } else if ("maintenanceWindowId".equals(fieldName)) {
+                    deserializedMaintenanceConfigurationProperties.maintenanceWindowId = reader.getString();
                 } else if ("maintenanceWindow".equals(fieldName)) {
                     deserializedMaintenanceConfigurationProperties.maintenanceWindow
                         = MaintenanceWindow.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceConfigurationProperties;
-        });
+            });
     }
 }

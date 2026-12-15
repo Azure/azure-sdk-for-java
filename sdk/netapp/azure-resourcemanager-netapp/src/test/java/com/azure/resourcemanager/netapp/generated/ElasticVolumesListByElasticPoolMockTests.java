@@ -30,7 +30,7 @@ public final class ElasticVolumesListByElasticPoolMockTests {
     @Test
     public void testListByElasticPool() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"filePath\":\"raudsvhlcdcul\",\"size\":7103232548689363972,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":1371553792,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"gyshqrdgrtwmewj\",\"lp\"],\"rootAccess\":\"Enabled\"},{\"ruleIndex\":1886973151,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"rzrr\",\"nsyby\",\"polwzrghsrlei\",\"kfscjfncjwv\"],\"rootAccess\":\"Disabled\"},{\"ruleIndex\":1509328014,\"unixAccessRule\":\"ReadOnly\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"reuptrk\"],\"rootAccess\":\"Enabled\"},{\"ruleIndex\":1008629589,\"unixAccessRule\":\"ReadOnly\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"vaghmpy\"],\"rootAccess\":\"Disabled\"}]},\"protocolTypes\":[\"NFSv3\",\"SMB\",\"SMB\"],\"provisioningState\":\"Patching\",\"availabilityStatus\":\"Online\",\"snapshotResourceId\":\"cvbxqlapsnss\",\"mountTargets\":[{\"ipAddress\":\"pavidnievwffc\",\"smbServerFqdn\":\"yezslpu\"},{\"ipAddress\":\"cbdsvalpnptwtrk\",\"smbServerFqdn\":\"pazwug\"},{\"ipAddress\":\"qvn\",\"smbServerFqdn\":\"bfe\"}],\"dataProtection\":{\"snapshot\":{\"snapshotPolicyResourceId\":\"iuhzzgqlmfa\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"giudjpxpq\",\"policyEnforcement\":\"Enforced\",\"elasticBackupVaultResourceId\":\"hnmhkrezsdsux\"}},\"snapshotDirectoryVisibility\":\"Hidden\",\"smbProperties\":{\"smbEncryption\":\"Disabled\"},\"backupResourceId\":\"uxsp\",\"restorationState\":\"Restored\"},\"eTag\":\"m\",\"zones\":[\"okmikpa\",\"fbmjxuvji\"],\"location\":\"dvhaxdvw\",\"tags\":{\"etatlakf\":\"hpphthdklm\",\"vtooxrpo\":\"oixwgiksb\",\"chgjtnhtukfacih\":\"wp\",\"bnuvwcg\":\"bfntumeezbxvq\"},\"id\":\"sgomtmjz\",\"name\":\"xuqgovsxpwwztj\",\"type\":\"mkkhtgfredml\"}]}";
+            = "{\"value\":[{\"properties\":{\"filePath\":\"awi\",\"size\":3778511005639733059,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":1669108053,\"unixAccessRule\":\"ReadOnly\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"ohewjj\",\"ajnkdflqionswae\",\"kzfzqxjosho\",\"totryegpkhxrme\"],\"rootAccess\":\"Disabled\"},{\"ruleIndex\":1447130983,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"upzerufgjblcd\",\"myfc\",\"mftzgyy\",\"y\"],\"rootAccess\":\"Enabled\"},{\"ruleIndex\":673237748,\"unixAccessRule\":\"NoAccess\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"wdowrczfjjn\"],\"rootAccess\":\"Enabled\"}]},\"protocolTypes\":[\"SMB\",\"NFSv3\",\"NFSv4\"],\"provisioningState\":\"Accepted\",\"availabilityStatus\":\"Offline\",\"snapshotResourceId\":\"lwe\",\"mountTargets\":[{\"ipAddress\":\"ifrhjulrsul\",\"smbServerFqdn\":\"pflu\"},{\"ipAddress\":\"awmhh\",\"smbServerFqdn\":\"ot\"},{\"ipAddress\":\"iyrgkoek\",\"smbServerFqdn\":\"wxxyxhighctx\"},{\"ipAddress\":\"molpcqyde\",\"smbServerFqdn\":\"vskiczd\"}],\"dataProtection\":{\"snapshot\":{\"snapshotPolicyResourceId\":\"izikgqaboohxbm\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"cqsxrmdvewu\",\"policyEnforcement\":\"NotEnforced\",\"elasticBackupVaultResourceId\":\"ohpjhgejkbv\"}},\"snapshotDirectoryVisibility\":\"Hidden\",\"smbProperties\":{\"smbEncryption\":\"Enabled\"},\"backupResourceId\":\"hoo\",\"restorationState\":\"Restored\"},\"eTag\":\"bkhxj\",\"zones\":[\"ezlqxrkdknkobek\"],\"location\":\"b\",\"tags\":{\"zamicb\":\"m\",\"zseznuxkeuairaa\":\"gwcd\",\"lqjbedpfixlhupmo\":\"m\"},\"id\":\"ihzbdnpxpk\",\"name\":\"dpr\",\"type\":\"yxelyicghflr\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -40,40 +40,40 @@ public final class ElasticVolumesListByElasticPoolMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ElasticVolume> response = manager.elasticVolumes()
-            .listByElasticPool("anizerwgudasmxub", "fbngfcocef", "priylfmp", com.azure.core.util.Context.NONE);
+            .listByElasticPool("c", "ymlcfnzhmhsurlg", "qkpmmzpstau", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("dvhaxdvw", response.iterator().next().location());
-        Assertions.assertEquals("hpphthdklm", response.iterator().next().tags().get("etatlakf"));
-        Assertions.assertEquals("raudsvhlcdcul", response.iterator().next().properties().filePath());
-        Assertions.assertEquals(7103232548689363972L, response.iterator().next().properties().size());
-        Assertions.assertEquals(1371553792,
+        Assertions.assertEquals("b", response.iterator().next().location());
+        Assertions.assertEquals("m", response.iterator().next().tags().get("zamicb"));
+        Assertions.assertEquals("awi", response.iterator().next().properties().filePath());
+        Assertions.assertEquals(3778511005639733059L, response.iterator().next().properties().size());
+        Assertions.assertEquals(1669108053,
             response.iterator().next().properties().exportPolicy().rules().get(0).ruleIndex());
-        Assertions.assertEquals(ElasticUnixAccessRule.READ_WRITE,
+        Assertions.assertEquals(ElasticUnixAccessRule.READ_ONLY,
             response.iterator().next().properties().exportPolicy().rules().get(0).unixAccessRule());
-        Assertions.assertEquals(ElasticNfsv3Access.ENABLED,
+        Assertions.assertEquals(ElasticNfsv3Access.DISABLED,
             response.iterator().next().properties().exportPolicy().rules().get(0).nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.DISABLED,
             response.iterator().next().properties().exportPolicy().rules().get(0).nfsv4());
-        Assertions.assertEquals("gyshqrdgrtwmewj",
+        Assertions.assertEquals("ohewjj",
             response.iterator().next().properties().exportPolicy().rules().get(0).allowedClients().get(0));
-        Assertions.assertEquals(ElasticRootAccess.ENABLED,
+        Assertions.assertEquals(ElasticRootAccess.DISABLED,
             response.iterator().next().properties().exportPolicy().rules().get(0).rootAccess());
-        Assertions.assertEquals(ElasticProtocolType.NFSV3,
+        Assertions.assertEquals(ElasticProtocolType.SMB,
             response.iterator().next().properties().protocolTypes().get(0));
-        Assertions.assertEquals("cvbxqlapsnss", response.iterator().next().properties().snapshotResourceId());
-        Assertions.assertEquals("iuhzzgqlmfa",
+        Assertions.assertEquals("lwe", response.iterator().next().properties().snapshotResourceId());
+        Assertions.assertEquals("izikgqaboohxbm",
             response.iterator().next().properties().dataProtection().snapshot().snapshotPolicyResourceId());
-        Assertions.assertEquals("giudjpxpq",
+        Assertions.assertEquals("cqsxrmdvewu",
             response.iterator().next().properties().dataProtection().backup().elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED,
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED,
             response.iterator().next().properties().dataProtection().backup().policyEnforcement());
-        Assertions.assertEquals("hnmhkrezsdsux",
+        Assertions.assertEquals("ohpjhgejkbv",
             response.iterator().next().properties().dataProtection().backup().elasticBackupVaultResourceId());
         Assertions.assertEquals(SnapshotDirectoryVisibility.HIDDEN,
             response.iterator().next().properties().snapshotDirectoryVisibility());
-        Assertions.assertEquals(ElasticSmbEncryption.DISABLED,
+        Assertions.assertEquals(ElasticSmbEncryption.ENABLED,
             response.iterator().next().properties().smbProperties().smbEncryption());
-        Assertions.assertEquals("uxsp", response.iterator().next().properties().backupResourceId());
-        Assertions.assertEquals("okmikpa", response.iterator().next().zones().get(0));
+        Assertions.assertEquals("hoo", response.iterator().next().properties().backupResourceId());
+        Assertions.assertEquals("ezlqxrkdknkobek", response.iterator().next().zones().get(0));
     }
 }

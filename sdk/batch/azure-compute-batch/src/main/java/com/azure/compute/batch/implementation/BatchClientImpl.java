@@ -4,6 +4,8 @@
 
 package com.azure.compute.batch.implementation;
 
+import static com.azure.compute.batch.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.compute.batch.BatchServiceVersion;
 import com.azure.compute.batch.models.BatchErrorException;
 import com.azure.core.annotation.BodyParam;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -183,20 +184,6 @@ public final class BatchClientImpl {
         Response<BinaryData> getApplicationSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("applicationId") String applicationId,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("/poolusagemetrics")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(BatchErrorException.class)
-        Mono<Response<BinaryData>> listPoolUsageMetrics(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            RequestOptions requestOptions, Context context);
-
-        @Get("/poolusagemetrics")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(BatchErrorException.class)
-        Response<BinaryData> listPoolUsageMetricsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            RequestOptions requestOptions, Context context);
 
         @Post("/pools")
         @ExpectedResponses({ 201 })
@@ -985,7 +972,7 @@ public final class BatchClientImpl {
         @UnexpectedResponseExceptionType(BatchErrorException.class)
         Mono<Response<Void>> deleteNodeUser(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("poolId") String poolId,
-            @PathParam("nodeId") String nodeId, @PathParam("userName") String userName, RequestOptions requestOptions,
+            @PathParam("nodeId") String nodeId, @PathParam("userName") String username, RequestOptions requestOptions,
             Context context);
 
         @Delete("/pools/{poolId}/nodes/{nodeId}/users/{userName}")
@@ -993,7 +980,7 @@ public final class BatchClientImpl {
         @UnexpectedResponseExceptionType(BatchErrorException.class)
         Response<Void> deleteNodeUserSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("poolId") String poolId,
-            @PathParam("nodeId") String nodeId, @PathParam("userName") String userName, RequestOptions requestOptions,
+            @PathParam("nodeId") String nodeId, @PathParam("userName") String username, RequestOptions requestOptions,
             Context context);
 
         @Put("/pools/{poolId}/nodes/{nodeId}/users/{userName}")
@@ -1002,7 +989,7 @@ public final class BatchClientImpl {
         Mono<Response<Void>> replaceNodeUser(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("content-type") String contentType,
             @PathParam("poolId") String poolId, @PathParam("nodeId") String nodeId,
-            @PathParam("userName") String userName,
+            @PathParam("userName") String username,
             @BodyParam("application/json; odata=minimalmetadata") BinaryData parameters, RequestOptions requestOptions,
             Context context);
 
@@ -1012,7 +999,7 @@ public final class BatchClientImpl {
         Response<Void> replaceNodeUserSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("content-type") String contentType,
             @PathParam("poolId") String poolId, @PathParam("nodeId") String nodeId,
-            @PathParam("userName") String userName,
+            @PathParam("userName") String username,
             @BodyParam("application/json; odata=minimalmetadata") BinaryData parameters, RequestOptions requestOptions,
             Context context);
 
@@ -1279,20 +1266,6 @@ public final class BatchClientImpl {
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(BatchErrorException.class)
-        Mono<Response<BinaryData>> listPoolUsageMetricsNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(BatchErrorException.class)
-        Response<BinaryData> listPoolUsageMetricsNextSync(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(BatchErrorException.class)
         Mono<Response<BinaryData>> listPoolsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
@@ -1473,6 +1446,12 @@ public final class BatchClientImpl {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_JSON_ODATA_MINIMALMETADATA = "application/json; odata=minimalmetadata";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
     /**
      * Lists all of the applications available in the specified Account.
      * 
@@ -1514,12 +1493,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listApplicationsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listApplications(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -1630,11 +1608,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listApplicationsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listApplicationsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -1765,9 +1742,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getApplicationWithResponseAsync(String applicationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getApplication(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), applicationId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), applicationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1828,292 +1804,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getApplicationWithResponse(String applicationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getApplicationSync(this.getEndpoint(), this.getServiceVersion().getVersion(), applicationId,
-            accept, requestOptions, Context.NONE);
-    }
-
-    /**
-     * Lists the usage metrics, aggregated by Pool across individual time intervals,
-     * for the specified Account.
-     * 
-     * If you do not specify a $filter clause including a poolId, the response
-     * includes all Pools that existed in the Account in the time range of the
-     * returned aggregation intervals. If you do not specify a $filter clause
-     * including a startTime or endTime these filters default to the start and end
-     * times of the last aggregation interval currently available; that is, only the
-     * last aggregation interval is returned.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>timeOut</td><td>Duration</td><td>No</td><td>The maximum time that the server can spend processing the
-     * request, in seconds. The default is 30 seconds. If the value is larger than 30, the default will be used
-     * instead.".</td></tr>
-     * <tr><td>maxresults</td><td>Integer</td><td>No</td><td>The maximum number of items to return in the response. A
-     * maximum of 1000
-     * applications can be returned.</td></tr>
-     * <tr><td>startTime</td><td>OffsetDateTime</td><td>No</td><td>The earliest time from which to include metrics. This
-     * must be at least two and
-     * a half hours before the current time. If not specified this defaults to the
-     * start time of the last aggregation interval currently available.</td></tr>
-     * <tr><td>endtime</td><td>OffsetDateTime</td><td>No</td><td>The latest time from which to include metrics. This
-     * must be at least two hours
-     * before the current time. If not specified this defaults to the end time of the
-     * last aggregation interval currently available.</td></tr>
-     * <tr><td>$filter</td><td>String</td><td>No</td><td>An OData $filter clause. For more information on constructing
-     * this filter, see
-     * https://learn.microsoft.com/rest/api/batchservice/odata-filters-in-batch#list-account-usage-metrics.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     poolId: String (Required)
-     *     startTime: OffsetDateTime (Required)
-     *     endTime: OffsetDateTime (Required)
-     *     vmSize: String (Required)
-     *     totalCoreHours: double (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws BatchErrorException thrown if the request is rejected by server.
-     * @return the result of a listing the usage metrics for an Account along with {@link PagedResponse} on successful
-     * completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listPoolUsageMetricsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPoolUsageMetrics(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
-    }
-
-    /**
-     * Lists the usage metrics, aggregated by Pool across individual time intervals,
-     * for the specified Account.
-     * 
-     * If you do not specify a $filter clause including a poolId, the response
-     * includes all Pools that existed in the Account in the time range of the
-     * returned aggregation intervals. If you do not specify a $filter clause
-     * including a startTime or endTime these filters default to the start and end
-     * times of the last aggregation interval currently available; that is, only the
-     * last aggregation interval is returned.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>timeOut</td><td>Duration</td><td>No</td><td>The maximum time that the server can spend processing the
-     * request, in seconds. The default is 30 seconds. If the value is larger than 30, the default will be used
-     * instead.".</td></tr>
-     * <tr><td>maxresults</td><td>Integer</td><td>No</td><td>The maximum number of items to return in the response. A
-     * maximum of 1000
-     * applications can be returned.</td></tr>
-     * <tr><td>startTime</td><td>OffsetDateTime</td><td>No</td><td>The earliest time from which to include metrics. This
-     * must be at least two and
-     * a half hours before the current time. If not specified this defaults to the
-     * start time of the last aggregation interval currently available.</td></tr>
-     * <tr><td>endtime</td><td>OffsetDateTime</td><td>No</td><td>The latest time from which to include metrics. This
-     * must be at least two hours
-     * before the current time. If not specified this defaults to the end time of the
-     * last aggregation interval currently available.</td></tr>
-     * <tr><td>$filter</td><td>String</td><td>No</td><td>An OData $filter clause. For more information on constructing
-     * this filter, see
-     * https://learn.microsoft.com/rest/api/batchservice/odata-filters-in-batch#list-account-usage-metrics.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     poolId: String (Required)
-     *     startTime: OffsetDateTime (Required)
-     *     endTime: OffsetDateTime (Required)
-     *     vmSize: String (Required)
-     *     totalCoreHours: double (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws BatchErrorException thrown if the request is rejected by server.
-     * @return the result of a listing the usage metrics for an Account as paginated response with {@link PagedFlux}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listPoolUsageMetricsAsync(RequestOptions requestOptions) {
-        RequestOptions requestOptionsForNextPage = new RequestOptions();
-        requestOptionsForNextPage.setContext(
-            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>((pageSize) -> {
-            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
-            if (pageSize != null) {
-                requestOptionsLocal.addRequestCallback(requestLocal -> {
-                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
-                    urlBuilder.setQueryParameter("maxresults", String.valueOf(pageSize));
-                    requestLocal.setUrl(urlBuilder.toString());
-                });
-            }
-            return listPoolUsageMetricsSinglePageAsync(requestOptionsLocal);
-        }, (nextLink, pageSize) -> {
-            RequestOptions requestOptionsLocal = new RequestOptions();
-            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
-            if (pageSize != null) {
-                requestOptionsLocal.addRequestCallback(requestLocal -> {
-                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
-                    urlBuilder.setQueryParameter("maxresults", String.valueOf(pageSize));
-                    requestLocal.setUrl(urlBuilder.toString());
-                });
-            }
-            return listPoolUsageMetricsNextSinglePageAsync(nextLink, requestOptionsLocal);
-        });
-    }
-
-    /**
-     * Lists the usage metrics, aggregated by Pool across individual time intervals,
-     * for the specified Account.
-     * 
-     * If you do not specify a $filter clause including a poolId, the response
-     * includes all Pools that existed in the Account in the time range of the
-     * returned aggregation intervals. If you do not specify a $filter clause
-     * including a startTime or endTime these filters default to the start and end
-     * times of the last aggregation interval currently available; that is, only the
-     * last aggregation interval is returned.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>timeOut</td><td>Duration</td><td>No</td><td>The maximum time that the server can spend processing the
-     * request, in seconds. The default is 30 seconds. If the value is larger than 30, the default will be used
-     * instead.".</td></tr>
-     * <tr><td>maxresults</td><td>Integer</td><td>No</td><td>The maximum number of items to return in the response. A
-     * maximum of 1000
-     * applications can be returned.</td></tr>
-     * <tr><td>startTime</td><td>OffsetDateTime</td><td>No</td><td>The earliest time from which to include metrics. This
-     * must be at least two and
-     * a half hours before the current time. If not specified this defaults to the
-     * start time of the last aggregation interval currently available.</td></tr>
-     * <tr><td>endtime</td><td>OffsetDateTime</td><td>No</td><td>The latest time from which to include metrics. This
-     * must be at least two hours
-     * before the current time. If not specified this defaults to the end time of the
-     * last aggregation interval currently available.</td></tr>
-     * <tr><td>$filter</td><td>String</td><td>No</td><td>An OData $filter clause. For more information on constructing
-     * this filter, see
-     * https://learn.microsoft.com/rest/api/batchservice/odata-filters-in-batch#list-account-usage-metrics.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     poolId: String (Required)
-     *     startTime: OffsetDateTime (Required)
-     *     endTime: OffsetDateTime (Required)
-     *     vmSize: String (Required)
-     *     totalCoreHours: double (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws BatchErrorException thrown if the request is rejected by server.
-     * @return the result of a listing the usage metrics for an Account along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listPoolUsageMetricsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listPoolUsageMetricsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
-    }
-
-    /**
-     * Lists the usage metrics, aggregated by Pool across individual time intervals,
-     * for the specified Account.
-     * 
-     * If you do not specify a $filter clause including a poolId, the response
-     * includes all Pools that existed in the Account in the time range of the
-     * returned aggregation intervals. If you do not specify a $filter clause
-     * including a startTime or endTime these filters default to the start and end
-     * times of the last aggregation interval currently available; that is, only the
-     * last aggregation interval is returned.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>timeOut</td><td>Duration</td><td>No</td><td>The maximum time that the server can spend processing the
-     * request, in seconds. The default is 30 seconds. If the value is larger than 30, the default will be used
-     * instead.".</td></tr>
-     * <tr><td>maxresults</td><td>Integer</td><td>No</td><td>The maximum number of items to return in the response. A
-     * maximum of 1000
-     * applications can be returned.</td></tr>
-     * <tr><td>startTime</td><td>OffsetDateTime</td><td>No</td><td>The earliest time from which to include metrics. This
-     * must be at least two and
-     * a half hours before the current time. If not specified this defaults to the
-     * start time of the last aggregation interval currently available.</td></tr>
-     * <tr><td>endtime</td><td>OffsetDateTime</td><td>No</td><td>The latest time from which to include metrics. This
-     * must be at least two hours
-     * before the current time. If not specified this defaults to the end time of the
-     * last aggregation interval currently available.</td></tr>
-     * <tr><td>$filter</td><td>String</td><td>No</td><td>An OData $filter clause. For more information on constructing
-     * this filter, see
-     * https://learn.microsoft.com/rest/api/batchservice/odata-filters-in-batch#list-account-usage-metrics.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     poolId: String (Required)
-     *     startTime: OffsetDateTime (Required)
-     *     endTime: OffsetDateTime (Required)
-     *     vmSize: String (Required)
-     *     totalCoreHours: double (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws BatchErrorException thrown if the request is rejected by server.
-     * @return the result of a listing the usage metrics for an Account as paginated response with
-     * {@link PagedIterable}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listPoolUsageMetrics(RequestOptions requestOptions) {
-        RequestOptions requestOptionsForNextPage = new RequestOptions();
-        requestOptionsForNextPage.setContext(
-            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>((pageSize) -> {
-            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
-            if (pageSize != null) {
-                requestOptionsLocal.addRequestCallback(requestLocal -> {
-                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
-                    urlBuilder.setQueryParameter("maxresults", String.valueOf(pageSize));
-                    requestLocal.setUrl(urlBuilder.toString());
-                });
-            }
-            return listPoolUsageMetricsSinglePage(requestOptionsLocal);
-        }, (nextLink, pageSize) -> {
-            RequestOptions requestOptionsLocal = new RequestOptions();
-            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
-            if (pageSize != null) {
-                requestOptionsLocal.addRequestCallback(requestLocal -> {
-                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
-                    urlBuilder.setQueryParameter("maxresults", String.valueOf(pageSize));
-                    requestLocal.setUrl(urlBuilder.toString());
-                });
-            }
-            return listPoolUsageMetricsNextSinglePage(nextLink, requestOptionsLocal);
-        });
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2249,6 +1941,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     targetDedicatedNodes: Integer (Optional)
@@ -2450,9 +2169,9 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createPoolWithResponseAsync(BinaryData pool, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.createPool(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, pool, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createPool(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, pool, requestOptions, context));
     }
 
     /**
@@ -2588,6 +2307,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     targetDedicatedNodes: Integer (Optional)
@@ -2789,9 +2535,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createPoolWithResponse(BinaryData pool, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.createPoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, pool,
-            requestOptions, Context.NONE);
+        return service.createPoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, pool, requestOptions, Context.NONE);
     }
 
     /**
@@ -2941,6 +2686,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -3092,11 +2864,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -3184,12 +2951,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listPoolsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listPools(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+            .withContext(context -> service.listPools(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -3339,6 +3105,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -3490,11 +3283,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -3755,6 +3543,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -3906,11 +3721,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -3997,11 +3807,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listPoolsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -4151,6 +3960,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -4302,11 +4138,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -4861,6 +4692,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -5012,11 +4870,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -5122,9 +4975,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getPoolWithResponseAsync(String poolId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getPool(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), poolId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), poolId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5290,6 +5142,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -5441,11 +5320,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -5550,8 +5424,7 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getPoolWithResponse(String poolId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getPoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId, accept,
+        return service.getPoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -5763,6 +5636,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     taskSlotsPerNode: Integer (Optional)
      *     taskSchedulingPolicy (Optional): {
@@ -5906,9 +5806,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> updatePoolWithResponseAsync(String poolId, BinaryData pool,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.updatePool(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, poolId, pool, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.updatePool(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, pool, requestOptions, context));
     }
 
     /**
@@ -6119,6 +6019,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     taskSlotsPerNode: Integer (Optional)
      *     taskSchedulingPolicy (Optional): {
@@ -6261,9 +6188,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updatePoolWithResponse(String poolId, BinaryData pool, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.updatePoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, poolId,
-            pool, requestOptions, Context.NONE);
+        return service.updatePoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, pool, requestOptions, Context.NONE);
     }
 
     /**
@@ -6424,9 +6350,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> enablePoolAutoScaleWithResponseAsync(String poolId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.enablePoolAutoScale(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, poolId, parameters, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.enablePoolAutoScale(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, parameters, requestOptions, context));
     }
 
     /**
@@ -6507,9 +6433,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> enablePoolAutoScaleWithResponse(String poolId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.enablePoolAutoScaleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            poolId, parameters, requestOptions, Context.NONE);
+        return service.enablePoolAutoScaleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -6589,10 +6514,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> evaluatePoolAutoScaleWithResponseAsync(String poolId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.evaluatePoolAutoScale(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, poolId, accept, parameters, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.evaluatePoolAutoScale(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -6671,10 +6595,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> evaluatePoolAutoScaleWithResponse(String poolId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        final String accept = "application/json";
-        return service.evaluatePoolAutoScaleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            poolId, accept, parameters, requestOptions, Context.NONE);
+        return service.evaluatePoolAutoScaleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -6726,7 +6648,7 @@ public final class BatchClientImpl {
      *     targetDedicatedNodes: Integer (Optional)
      *     targetLowPriorityNodes: Integer (Optional)
      *     resizeTimeout: Duration (Optional)
-     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -6758,9 +6680,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resizePoolWithResponseAsync(String poolId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.resizePool(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, poolId, parameters, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.resizePool(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, parameters, requestOptions, context));
     }
 
     /**
@@ -6812,7 +6734,7 @@ public final class BatchClientImpl {
      *     targetDedicatedNodes: Integer (Optional)
      *     targetLowPriorityNodes: Integer (Optional)
      *     resizeTimeout: Duration (Optional)
-     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -6843,9 +6765,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resizePoolWithResponse(String poolId, BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.resizePoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, poolId,
-            parameters, requestOptions, Context.NONE);
+        return service.resizePoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -7099,9 +7020,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> replacePoolPropertiesWithResponseAsync(String poolId, BinaryData pool,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.replacePoolProperties(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, poolId, pool, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.replacePoolProperties(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, pool, requestOptions, context));
     }
 
     /**
@@ -7215,9 +7136,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> replacePoolPropertiesWithResponse(String poolId, BinaryData pool,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.replacePoolPropertiesSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            poolId, pool, requestOptions, Context.NONE);
+        return service.replacePoolPropertiesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, pool, requestOptions, Context.NONE);
     }
 
     /**
@@ -7266,7 +7186,7 @@ public final class BatchClientImpl {
      *         String (Required)
      *     ]
      *     resizeTimeout: Duration (Optional)
-     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -7298,9 +7218,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeNodesWithResponseAsync(String poolId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.removeNodes(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, poolId, parameters, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.removeNodes(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, parameters, requestOptions, context));
     }
 
     /**
@@ -7349,7 +7269,7 @@ public final class BatchClientImpl {
      *         String (Required)
      *     ]
      *     resizeTimeout: Duration (Optional)
-     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeDeallocationOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -7380,9 +7300,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeNodesWithResponse(String poolId, BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.removeNodesSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, poolId,
-            parameters, requestOptions, Context.NONE);
+        return service.removeNodesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -7435,12 +7354,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSupportedImagesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listSupportedImages(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -7568,11 +7486,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSupportedImagesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listSupportedImagesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -7708,12 +7625,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listPoolNodeCountsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listPoolNodeCounts(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -7853,11 +7769,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolNodeCountsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listPoolNodeCountsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -8221,11 +8136,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -8371,6 +8281,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -8586,9 +8514,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            jobId, accept, requestOptions, context));
+            jobId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -8733,11 +8660,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -8883,6 +8805,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -9098,8 +9038,7 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getJobWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
+        return service.getJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -9270,6 +9209,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -9485,9 +9442,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> updateJobWithResponseAsync(String jobId, BinaryData job,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.updateJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobId, job, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.updateJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, job, requestOptions, context));
     }
 
     /**
@@ -9657,6 +9614,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -9871,9 +9846,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateJobWithResponse(String jobId, BinaryData job, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.updateJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, jobId, job,
-            requestOptions, Context.NONE);
+        return service.updateJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, job, requestOptions, Context.NONE);
     }
 
     /**
@@ -10018,11 +9992,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -10168,6 +10137,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -10386,9 +10373,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> replaceJobWithResponseAsync(String jobId, BinaryData job,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.replaceJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobId, job, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.replaceJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, job, requestOptions, context));
     }
 
     /**
@@ -10533,11 +10520,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -10683,6 +10665,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -10900,9 +10900,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> replaceJobWithResponse(String jobId, BinaryData job, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.replaceJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, jobId,
-            job, requestOptions, Context.NONE);
+        return service.replaceJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, job, requestOptions, Context.NONE);
     }
 
     /**
@@ -10984,9 +10983,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> disableJobWithResponseAsync(String jobId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.disableJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobId, parameters, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.disableJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, parameters, requestOptions, context));
     }
 
     /**
@@ -11067,9 +11066,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> disableJobWithResponse(String jobId, BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.disableJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, jobId,
-            parameters, requestOptions, Context.NONE);
+        return service.disableJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -11506,11 +11504,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -11656,6 +11649,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -11839,9 +11850,9 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createJobWithResponseAsync(BinaryData job, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.createJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, job, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, job, requestOptions, context));
     }
 
     /**
@@ -11962,11 +11973,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -12112,6 +12118,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -12295,9 +12319,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createJobWithResponse(BinaryData job, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.createJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, job,
-            requestOptions, Context.NONE);
+        return service.createJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, job, requestOptions, Context.NONE);
     }
 
     /**
@@ -12426,11 +12449,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -12576,6 +12594,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -12774,12 +12810,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listJobs(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+            .withContext(context -> service.listJobs(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -12908,11 +12943,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -13058,6 +13088,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -13408,11 +13456,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -13558,6 +13601,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -13755,11 +13816,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listJobsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -13888,11 +13948,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -14038,6 +14093,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -14388,11 +14461,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -14538,6 +14606,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -14738,12 +14824,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsFromScheduleSinglePageAsync(String jobScheduleId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listJobsFromSchedule(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), jobScheduleId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                this.getServiceVersion().getVersion(), jobScheduleId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -14872,11 +14957,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -15022,6 +15102,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -15373,11 +15471,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -15523,6 +15616,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -15722,11 +15833,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsFromScheduleSinglePage(String jobScheduleId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listJobsFromScheduleSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobScheduleId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            this.getServiceVersion().getVersion(), jobScheduleId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -15855,11 +15965,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -16005,6 +16110,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -16316,12 +16439,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobPreparationAndReleaseTaskStatusSinglePageAsync(String jobId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listJobPreparationAndReleaseTaskStatus(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -16523,11 +16645,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobPreparationAndReleaseTaskStatusSinglePage(String jobId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listJobPreparationAndReleaseTaskStatusSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -16710,9 +16831,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getJobTaskCountsWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getJobTaskCounts(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -16781,9 +16901,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getJobTaskCountsWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getJobTaskCountsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
-            requestOptions, Context.NONE);
+        return service.getJobTaskCountsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -17212,11 +17331,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -17362,6 +17476,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -17568,9 +17700,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getJobScheduleWithResponseAsync(String jobScheduleId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getJobSchedule(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobScheduleId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobScheduleId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -17729,11 +17860,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -17879,6 +18005,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -18083,9 +18227,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getJobScheduleWithResponse(String jobScheduleId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getJobScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobScheduleId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -18236,11 +18379,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -18386,6 +18524,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -18569,9 +18725,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> updateJobScheduleWithResponseAsync(String jobScheduleId, BinaryData jobSchedule,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.updateJobSchedule(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobScheduleId, jobSchedule, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.updateJobSchedule(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobScheduleId, jobSchedule, requestOptions, context));
     }
 
     /**
@@ -18722,11 +18878,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -18872,6 +19023,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -19055,9 +19224,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateJobScheduleWithResponse(String jobScheduleId, BinaryData jobSchedule,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.updateJobScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            jobScheduleId, jobSchedule, requestOptions, Context.NONE);
+        return service.updateJobScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobScheduleId, jobSchedule, requestOptions, Context.NONE);
     }
 
     /**
@@ -19218,11 +19386,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -19368,6 +19531,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -19575,9 +19756,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> replaceJobScheduleWithResponseAsync(String jobScheduleId, BinaryData jobSchedule,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.replaceJobSchedule(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobScheduleId, jobSchedule, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.replaceJobSchedule(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobScheduleId, jobSchedule, requestOptions, context));
     }
 
     /**
@@ -19738,11 +19919,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -19888,6 +20064,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -20095,9 +20289,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> replaceJobScheduleWithResponse(String jobScheduleId, BinaryData jobSchedule,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.replaceJobScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            jobScheduleId, jobSchedule, requestOptions, Context.NONE);
+        return service.replaceJobScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobScheduleId, jobSchedule, requestOptions, Context.NONE);
     }
 
     /**
@@ -20605,11 +20798,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -20755,6 +20943,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -20937,9 +21143,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createJobScheduleWithResponseAsync(BinaryData jobSchedule,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.createJobSchedule(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobSchedule, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createJobSchedule(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobSchedule, requestOptions, context));
     }
 
     /**
@@ -21064,11 +21270,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -21214,6 +21415,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -21395,9 +21614,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createJobScheduleWithResponse(BinaryData jobSchedule, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.createJobScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            jobSchedule, requestOptions, Context.NONE);
+        return service.createJobScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobSchedule, requestOptions, Context.NONE);
     }
 
     /**
@@ -21540,11 +21758,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -21690,6 +21903,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -21877,12 +22108,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobSchedulesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listJobSchedules(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -22025,11 +22255,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -22175,6 +22400,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -22528,11 +22771,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -22678,6 +22916,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -22864,11 +23120,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobSchedulesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listJobSchedulesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -23011,11 +23266,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -23161,6 +23411,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -23515,11 +23783,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -23551,9 +23814,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createTaskWithResponseAsync(String jobId, BinaryData task,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.createTask(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobId, task, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createTask(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, task, requestOptions, context));
     }
 
     /**
@@ -23697,11 +23960,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -23732,9 +23990,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createTaskWithResponse(String jobId, BinaryData task, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.createTaskSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, jobId,
-            task, requestOptions, Context.NONE);
+        return service.createTaskSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, task, requestOptions, Context.NONE);
     }
 
     /**
@@ -23943,11 +24200,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -23960,12 +24212,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTasksSinglePageAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTasks(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -24174,11 +24425,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -24423,11 +24669,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -24439,11 +24680,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTasksSinglePage(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTasksSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            jobId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            jobId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -24652,11 +24892,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -24849,11 +25084,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *         }
      *     ]
      * }
@@ -24918,11 +25148,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createTaskCollectionWithResponseAsync(String jobId, BinaryData taskCollection,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.createTaskCollection(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                contentType, jobId, accept, taskCollection, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createTaskCollection(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, APPLICATION_JSON,
+            taskCollection, requestOptions, context));
     }
 
     /**
@@ -25079,11 +25307,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *         }
      *     ]
      * }
@@ -25147,10 +25370,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createTaskCollectionWithResponse(String jobId, BinaryData taskCollection,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        final String accept = "application/json";
-        return service.createTaskCollectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            jobId, accept, taskCollection, requestOptions, Context.NONE);
+        return service.createTaskCollectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, APPLICATION_JSON, taskCollection, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -25504,11 +25726,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -25543,9 +25760,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTaskWithResponseAsync(String jobId, String taskId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTask(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, taskId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, taskId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -25770,11 +25986,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -25808,9 +26019,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTaskWithResponse(String jobId, String taskId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getTaskSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, taskId, accept,
-            requestOptions, Context.NONE);
+        return service.getTaskSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, taskId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -26027,11 +26237,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -26064,9 +26269,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> replaceTaskWithResponseAsync(String jobId, String taskId, BinaryData task,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.replaceTask(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, jobId, taskId, task, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.replaceTask(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, taskId, task, requestOptions, context));
     }
 
     /**
@@ -26283,11 +26488,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -26320,9 +26520,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> replaceTaskWithResponse(String jobId, String taskId, BinaryData task,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.replaceTaskSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, jobId,
-            taskId, task, requestOptions, Context.NONE);
+        return service.replaceTaskSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, jobId, taskId, task, requestOptions, Context.NONE);
     }
 
     /**
@@ -26393,12 +26592,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSubTasksSinglePageAsync(String jobId, String taskId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listSubTasks(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                jobId, taskId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                jobId, taskId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -26541,11 +26739,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSubTasksSinglePage(String jobId, String taskId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listSubTasksSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            jobId, taskId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            jobId, taskId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -27055,9 +27252,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTaskFileWithResponseAsync(String jobId, String taskId, String filePath,
         RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return FluxUtil.withContext(context -> service.getTaskFile(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, taskId, filePath, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getTaskFile(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                jobId, taskId, filePath, APPLICATION_OCTET_STREAM, requestOptions, context));
     }
 
     /**
@@ -27128,9 +27325,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTaskFileWithResponse(String jobId, String taskId, String filePath,
         RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
         return service.getTaskFileSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, taskId,
-            filePath, accept, requestOptions, Context.NONE);
+            filePath, APPLICATION_OCTET_STREAM, requestOptions, Context.NONE);
     }
 
     /**
@@ -27305,12 +27501,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTaskFilesSinglePageAsync(String jobId, String taskId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTaskFiles(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                jobId, taskId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                jobId, taskId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -27437,11 +27632,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTaskFilesSinglePage(String jobId, String taskId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTaskFilesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            jobId, taskId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            jobId, taskId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -27576,9 +27770,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createNodeUserWithResponseAsync(String poolId, String nodeId, BinaryData user,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return FluxUtil.withContext(context -> service.createNodeUser(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, poolId, nodeId, user, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createNodeUser(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, nodeId, user, requestOptions, context));
     }
 
     /**
@@ -27638,9 +27832,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createNodeUserWithResponse(String poolId, String nodeId, BinaryData user,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.createNodeUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            poolId, nodeId, user, requestOptions, Context.NONE);
+        return service.createNodeUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, nodeId, user, requestOptions, Context.NONE);
     }
 
     /**
@@ -27674,16 +27867,16 @@ public final class BatchClientImpl {
      * 
      * @param poolId The ID of the Pool that contains the Compute Node.
      * @param nodeId The ID of the machine on which you want to delete a user Account.
-     * @param userName The name of the user Account to delete.
+     * @param username The name of the user Account to delete.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws BatchErrorException thrown if the request is rejected by server.
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> deleteNodeUserWithResponseAsync(String poolId, String nodeId, String userName,
+    public Mono<Response<Void>> deleteNodeUserWithResponseAsync(String poolId, String nodeId, String username,
         RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.deleteNodeUser(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), poolId, nodeId, userName, requestOptions, context));
+            this.getServiceVersion().getVersion(), poolId, nodeId, username, requestOptions, context));
     }
 
     /**
@@ -27717,16 +27910,16 @@ public final class BatchClientImpl {
      * 
      * @param poolId The ID of the Pool that contains the Compute Node.
      * @param nodeId The ID of the machine on which you want to delete a user Account.
-     * @param userName The name of the user Account to delete.
+     * @param username The name of the user Account to delete.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws BatchErrorException thrown if the request is rejected by server.
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteNodeUserWithResponse(String poolId, String nodeId, String userName,
+    public Response<Void> deleteNodeUserWithResponse(String poolId, String nodeId, String username,
         RequestOptions requestOptions) {
         return service.deleteNodeUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId, nodeId,
-            userName, requestOptions, Context.NONE);
+            username, requestOptions, Context.NONE);
     }
 
     /**
@@ -27777,19 +27970,18 @@ public final class BatchClientImpl {
      * 
      * @param poolId The ID of the Pool that contains the Compute Node.
      * @param nodeId The ID of the machine on which you want to update a user Account.
-     * @param userName The name of the user Account to update.
+     * @param username The name of the user Account to update.
      * @param parameters The options to use for updating the user.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws BatchErrorException thrown if the request is rejected by server.
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> replaceNodeUserWithResponseAsync(String poolId, String nodeId, String userName,
+    public Mono<Response<Void>> replaceNodeUserWithResponseAsync(String poolId, String nodeId, String username,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
         return FluxUtil
             .withContext(context -> service.replaceNodeUser(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                contentType, poolId, nodeId, userName, parameters, requestOptions, context));
+                APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, nodeId, username, parameters, requestOptions, context));
     }
 
     /**
@@ -27840,18 +28032,17 @@ public final class BatchClientImpl {
      * 
      * @param poolId The ID of the Pool that contains the Compute Node.
      * @param nodeId The ID of the machine on which you want to update a user Account.
-     * @param userName The name of the user Account to update.
+     * @param username The name of the user Account to update.
      * @param parameters The options to use for updating the user.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws BatchErrorException thrown if the request is rejected by server.
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> replaceNodeUserWithResponse(String poolId, String nodeId, String userName,
+    public Response<Void> replaceNodeUserWithResponse(String poolId, String nodeId, String username,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        return service.replaceNodeUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            poolId, nodeId, userName, parameters, requestOptions, Context.NONE);
+        return service.replaceNodeUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, nodeId, username, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -27881,6 +28072,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -28051,9 +28244,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getNodeWithResponseAsync(String poolId, String nodeId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getNode(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), poolId, nodeId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), poolId, nodeId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -28083,6 +28275,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -28251,9 +28445,8 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getNodeWithResponse(String poolId, String nodeId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getNodeSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId, nodeId, accept,
-            requestOptions, Context.NONE);
+        return service.getNodeSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId, nodeId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -28282,7 +28475,7 @@ public final class BatchClientImpl {
      * <pre>
      * {@code
      * {
-     *     nodeRebootOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeRebootOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -28350,7 +28543,7 @@ public final class BatchClientImpl {
      * <pre>
      * {@code
      * {
-     *     nodeRebootOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeRebootOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -28506,7 +28699,7 @@ public final class BatchClientImpl {
      * <pre>
      * {@code
      * {
-     *     nodeReimageOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeReimageOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -28576,7 +28769,7 @@ public final class BatchClientImpl {
      * <pre>
      * {@code
      * {
-     *     nodeReimageOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeReimageOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -28643,7 +28836,7 @@ public final class BatchClientImpl {
      * <pre>
      * {@code
      * {
-     *     nodeDeallocateOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeDeallocateOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -28711,7 +28904,7 @@ public final class BatchClientImpl {
      * <pre>
      * {@code
      * {
-     *     nodeDeallocateOption: String(requeue/terminate/taskcompletion/retaineddata) (Optional)
+     *     nodeDeallocateOption: String(requeue/terminate/taskcompletion) (Optional)
      * }
      * }
      * </pre>
@@ -29038,9 +29231,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getNodeRemoteLoginSettingsWithResponseAsync(String poolId, String nodeId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getNodeRemoteLoginSettings(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), poolId, nodeId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), poolId, nodeId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -29100,9 +29292,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getNodeRemoteLoginSettingsWithResponse(String poolId, String nodeId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getNodeRemoteLoginSettingsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId,
-            nodeId, accept, requestOptions, Context.NONE);
+            nodeId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -29177,11 +29368,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> uploadNodeLogsWithResponseAsync(String poolId, String nodeId,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.uploadNodeLogs(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                contentType, poolId, nodeId, accept, parameters, requestOptions, context));
+        return FluxUtil.withContext(context -> service.uploadNodeLogs(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, nodeId,
+            APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -29255,10 +29444,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> uploadNodeLogsWithResponse(String poolId, String nodeId, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json; odata=minimalmetadata";
-        final String accept = "application/json";
-        return service.uploadNodeLogsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            poolId, nodeId, accept, parameters, requestOptions, Context.NONE);
+        return service.uploadNodeLogsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_MINIMALMETADATA, poolId, nodeId, APPLICATION_JSON, parameters, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -29294,6 +29482,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -29445,12 +29635,11 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNodesSinglePageAsync(String poolId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listNodes(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId,
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -29486,6 +29675,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -29696,6 +29887,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -29846,11 +30039,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNodesSinglePage(String poolId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listNodesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            poolId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            poolId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -29886,6 +30078,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -30146,9 +30340,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getNodeExtensionWithResponseAsync(String poolId, String nodeId,
         String extensionName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getNodeExtension(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), poolId, nodeId, extensionName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getNodeExtension(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                poolId, nodeId, extensionName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -30233,9 +30427,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getNodeExtensionWithResponse(String poolId, String nodeId, String extensionName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getNodeExtensionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId, nodeId,
-            extensionName, accept, requestOptions, Context.NONE);
+            extensionName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -30306,12 +30499,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNodeExtensionsSinglePageAsync(String poolId, String nodeId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listNodeExtensions(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), poolId, nodeId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                this.getServiceVersion().getVersion(), poolId, nodeId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -30474,11 +30666,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNodeExtensionsSinglePage(String poolId, String nodeId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listNodeExtensionsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), poolId, nodeId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            this.getServiceVersion().getVersion(), poolId, nodeId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -30729,9 +30920,9 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getNodeFileWithResponseAsync(String poolId, String nodeId, String filePath,
         RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return FluxUtil.withContext(context -> service.getNodeFile(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), poolId, nodeId, filePath, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getNodeFile(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                poolId, nodeId, filePath, APPLICATION_OCTET_STREAM, requestOptions, context));
     }
 
     /**
@@ -30802,9 +30993,8 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getNodeFileWithResponse(String poolId, String nodeId, String filePath,
         RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
         return service.getNodeFileSync(this.getEndpoint(), this.getServiceVersion().getVersion(), poolId, nodeId,
-            filePath, accept, requestOptions, Context.NONE);
+            filePath, APPLICATION_OCTET_STREAM, requestOptions, Context.NONE);
     }
 
     /**
@@ -30977,12 +31167,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNodeFilesSinglePageAsync(String poolId, String nodeId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listNodeFiles(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                poolId, nodeId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                poolId, nodeId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -31105,11 +31294,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNodeFilesSinglePage(String poolId, String nodeId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listNodeFilesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            poolId, nodeId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            poolId, nodeId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -31212,12 +31400,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listApplicationsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listApplicationsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+            .withContext(context -> service.listApplicationsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -31245,80 +31432,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listApplicationsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listApplicationsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
-    }
-
-    /**
-     * Lists the usage metrics, aggregated by Pool across individual time intervals,
-     * for the specified Account.
-     * 
-     * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     poolId: String (Required)
-     *     startTime: OffsetDateTime (Required)
-     *     endTime: OffsetDateTime (Required)
-     *     vmSize: String (Required)
-     *     totalCoreHours: double (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws BatchErrorException thrown if the request is rejected by server.
-     * @return the result of a listing the usage metrics for an Account along with {@link PagedResponse} on successful
-     * completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listPoolUsageMetricsNextSinglePageAsync(String nextLink,
-        RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listPoolUsageMetricsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
-    }
-
-    /**
-     * Lists the usage metrics, aggregated by Pool across individual time intervals,
-     * for the specified Account.
-     * 
-     * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     poolId: String (Required)
-     *     startTime: OffsetDateTime (Required)
-     *     endTime: OffsetDateTime (Required)
-     *     vmSize: String (Required)
-     *     totalCoreHours: double (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws BatchErrorException thrown if the request is rejected by server.
-     * @return the result of a listing the usage metrics for an Account along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listPoolUsageMetricsNextSinglePage(String nextLink,
-        RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listPoolUsageMetricsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listApplicationsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -31451,6 +31568,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -31602,11 +31746,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -31696,12 +31835,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listPoolsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listPoolsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listPoolsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -31834,6 +31971,33 @@ public final class BatchClientImpl {
      *         serviceArtifactReference (Optional): {
      *             id: String (Required)
      *         }
+     *         hardwareProfile (Optional): {
+     *             vmSizeProperties (Optional): {
+     *                 vCPUsAvailable: Integer (Optional)
+     *                 vCPUsPerCore: Integer (Optional)
+     *             }
+     *         }
+     *         placement (Optional): {
+     *             zonePlacementPolicy: String(Auto) (Required)
+     *         }
+     *         resiliencyPolicy (Optional): {
+     *             zoneAllocationPolicy (Required): {
+     *                 maxZoneCount: Integer (Optional)
+     *                 maxInstancePercentPerZonePolicy (Optional): {
+     *                     enabled: Boolean (Optional)
+     *                     value: int (Required)
+     *                 }
+     *             }
+     *         }
+     *     }
+     *     vmSkuProfile (Optional): {
+     *         vmSizes (Optional): [
+     *              (Optional){
+     *                 name: String (Required)
+     *                 rank: Integer (Optional)
+     *             }
+     *         ]
+     *         allocationStrategy: String(lowestPrice/capacityOptimized/prioritized) (Optional)
      *     }
      *     resizeTimeout: Duration (Optional)
      *     resizeErrors (Optional): [
@@ -31985,11 +32149,6 @@ public final class BatchClientImpl {
      *         url: String (Required)
      *         startTime: OffsetDateTime (Required)
      *         lastUpdateTime: OffsetDateTime (Required)
-     *         usageStats (Optional): {
-     *             startTime: OffsetDateTime (Required)
-     *             lastUpdateTime: OffsetDateTime (Required)
-     *             dedicatedCoreTime: Duration (Required)
-     *         }
      *         resourceStats (Optional): {
      *             startTime: OffsetDateTime (Required)
      *             lastUpdateTime: OffsetDateTime (Required)
@@ -32077,11 +32236,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listPoolsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            = service.listPoolsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -32123,11 +32281,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSupportedImagesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listSupportedImagesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listSupportedImagesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -32168,11 +32326,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSupportedImagesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listSupportedImagesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listSupportedImagesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -32216,11 +32373,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listPoolNodeCountsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listPoolNodeCountsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listPoolNodeCountsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -32262,11 +32419,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolNodeCountsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listPoolNodeCountsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listPoolNodeCountsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -32378,11 +32534,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -32528,6 +32679,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -32728,11 +32897,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listJobsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listJobsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -32844,11 +33012,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -32994,6 +33157,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -33192,11 +33373,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listJobsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            = service.listJobsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -33308,11 +33488,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -33458,6 +33633,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -33658,11 +33851,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsFromScheduleNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listJobsFromScheduleNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listJobsFromScheduleNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -33774,11 +33967,6 @@ public final class BatchClientImpl {
      *                 version: String (Optional)
      *             }
      *         ]
-     *         authenticationTokenSettings (Optional): {
-     *             access (Optional): [
-     *                 String(job) (Optional)
-     *             ]
-     *         }
      *         allowLowPriorityNode: Boolean (Optional)
      *     }
      *     jobPreparationTask (Optional): {
@@ -33924,6 +34112,24 @@ public final class BatchClientImpl {
      *                     }
      *                     serviceArtifactReference (Optional): {
      *                         id: String (Required)
+     *                     }
+     *                     hardwareProfile (Optional): {
+     *                         vmSizeProperties (Optional): {
+     *                             vCPUsAvailable: Integer (Optional)
+     *                             vCPUsPerCore: Integer (Optional)
+     *                         }
+     *                     }
+     *                     placement (Optional): {
+     *                         zonePlacementPolicy: String(Auto) (Required)
+     *                     }
+     *                     resiliencyPolicy (Optional): {
+     *                         zoneAllocationPolicy (Required): {
+     *                             maxZoneCount: Integer (Optional)
+     *                             maxInstancePercentPerZonePolicy (Optional): {
+     *                                 enabled: Boolean (Optional)
+     *                                 value: int (Required)
+     *                             }
+     *                         }
      *                     }
      *                 }
      *                 taskSlotsPerNode: Integer (Optional)
@@ -34123,11 +34329,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsFromScheduleNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listJobsFromScheduleNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listJobsFromScheduleNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -34194,12 +34399,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobPreparationAndReleaseTaskStatusNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listJobPreparationAndReleaseTaskStatusNext(nextLink, this.getEndpoint(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -34266,11 +34470,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobPreparationAndReleaseTaskStatusNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listJobPreparationAndReleaseTaskStatusNextSync(nextLink, this.getEndpoint(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -34396,11 +34599,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -34546,6 +34744,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -34735,12 +34951,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobSchedulesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listJobSchedulesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+            .withContext(context -> service.listJobSchedulesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -34866,11 +35081,6 @@ public final class BatchClientImpl {
      *                     version: String (Optional)
      *                 }
      *             ]
-     *             authenticationTokenSettings (Optional): {
-     *                 access (Optional): [
-     *                     String(job) (Optional)
-     *                 ]
-     *             }
      *             allowLowPriorityNode: Boolean (Optional)
      *         }
      *         jobPreparationTask (Optional): {
@@ -35016,6 +35226,24 @@ public final class BatchClientImpl {
      *                         }
      *                         serviceArtifactReference (Optional): {
      *                             id: String (Required)
+     *                         }
+     *                         hardwareProfile (Optional): {
+     *                             vmSizeProperties (Optional): {
+     *                                 vCPUsAvailable: Integer (Optional)
+     *                                 vCPUsPerCore: Integer (Optional)
+     *                             }
+     *                         }
+     *                         placement (Optional): {
+     *                             zonePlacementPolicy: String(Auto) (Required)
+     *                         }
+     *                         resiliencyPolicy (Optional): {
+     *                             zoneAllocationPolicy (Required): {
+     *                                 maxZoneCount: Integer (Optional)
+     *                                 maxInstancePercentPerZonePolicy (Optional): {
+     *                                     enabled: Boolean (Optional)
+     *                                     value: int (Required)
+     *                                 }
+     *                             }
      *                         }
      *                     }
      *                     taskSlotsPerNode: Integer (Optional)
@@ -35203,11 +35431,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobSchedulesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listJobSchedulesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listJobSchedulesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -35395,11 +35622,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -35413,12 +35635,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTasksNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listTasksNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listTasksNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -35606,11 +35826,6 @@ public final class BatchClientImpl {
      *             version: String (Optional)
      *         }
      *     ]
-     *     authenticationTokenSettings (Optional): {
-     *         access (Optional): [
-     *             String(job) (Optional)
-     *         ]
-     *     }
      * }
      * }
      * </pre>
@@ -35622,11 +35837,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTasksNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listTasksNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            = service.listTasksNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -35685,12 +35899,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSubTasksNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listSubTasksNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+            .withContext(context -> service.listSubTasksNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -35747,11 +35960,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSubTasksNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listSubTasksNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listSubTasksNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -35786,12 +35998,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTaskFilesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listTaskFilesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+            .withContext(context -> service.listTaskFilesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -35825,11 +36036,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTaskFilesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listTaskFilesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listTaskFilesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -35850,6 +36060,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -36002,12 +36214,10 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNodesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listNodesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listNodesNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -36028,6 +36238,8 @@ public final class BatchClientImpl {
      *     allocationTime: OffsetDateTime (Required)
      *     ipAddress: String (Required)
      *     ipv6Address: String (Required)
+     *     publicIPAddress: String (Optional)
+     *     publicIPv6Address: String (Optional)
      *     affinityId: String (Required)
      *     vmSize: String (Required)
      *     totalTasksRun: int (Required)
@@ -36178,11 +36390,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNodesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listNodesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+            = service.listNodesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -36240,11 +36451,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNodeExtensionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listNodeExtensionsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listNodeExtensionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -36300,11 +36511,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNodeExtensionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listNodeExtensionsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listNodeExtensionsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     /**
@@ -36339,12 +36549,11 @@ public final class BatchClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNodeFilesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listNodeFilesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null));
+            .withContext(context -> service.listNodeFilesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "odata.nextLink"), null));
     }
 
     /**
@@ -36378,11 +36587,10 @@ public final class BatchClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNodeFilesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listNodeFilesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "odata.nextLink"), null);
+        Response<BinaryData> res = service.listNodeFilesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "odata.nextLink"), null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.redis.implementation;
 
+import static com.azure.resourcemanager.redis.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.redis.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.redis.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.redis.fluent.LinkedServersClient;
@@ -118,45 +120,41 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the detailed information about a linked server of a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information about a linked server of a redis cache (requires Premium SKU) along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RedisLinkedServerWithPropertiesInner>> getWithResponseAsync(String resourceGroupName,
         String name, String linkedServerName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
+        if ((validationError = validateNotNull(linkedServerName, "linkedServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkedServerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkedServerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, linkedServerName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, name, linkedServerName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -175,43 +173,25 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RedisLinkedServerWithPropertiesInner>> getWithResponseAsync(String resourceGroupName,
         String name, String linkedServerName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
+        if ((validationError = validateNotNull(linkedServerName, "linkedServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkedServerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkedServerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, name, linkedServerName, accept, context);
+            resourceGroupName, name, linkedServerName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the detailed information about a linked server of a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information about a linked server of a redis cache (requires Premium SKU) on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RedisLinkedServerWithPropertiesInner> getAsync(String resourceGroupName, String name,
         String linkedServerName) {
@@ -219,88 +199,44 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the detailed information about a linked server of a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information about a linked server of a redis cache (requires Premium SKU) along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RedisLinkedServerWithPropertiesInner> getWithResponse(String resourceGroupName, String name,
         String linkedServerName, Context context) {
         return getWithResponseAsync(resourceGroupName, name, linkedServerName, context).block();
     }
 
-    /**
-     * Gets the detailed information about a linked server of a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the detailed information about a linked server of a redis cache (requires Premium SKU).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RedisLinkedServerWithPropertiesInner get(String resourceGroupName, String name, String linkedServerName) {
         return getWithResponse(resourceGroupName, name, linkedServerName, Context.NONE).getValue();
     }
 
-    /**
-     * Adds a linked server to the Redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param parameters Parameters supplied to the Create Linked server operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response to put/get linked server (with properties) for Redis cache along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String name,
         String linkedServerName, RedisLinkedServerCreateParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
+        if ((validationError = validateNotNull(linkedServerName, "linkedServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkedServerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkedServerName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, linkedServerName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, name, linkedServerName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -320,50 +256,30 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String name,
         String linkedServerName, RedisLinkedServerCreateParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
+        if ((validationError = validateNotNull(linkedServerName, "linkedServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkedServerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkedServerName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, name, linkedServerName, contentType, accept, parameters, context);
+            resourceGroupName, name, linkedServerName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Adds a linked server to the Redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param parameters Parameters supplied to the Create Linked server operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of response to put/get linked server (with properties) for Redis
-     * cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<RedisLinkedServerWithPropertiesInner>, RedisLinkedServerWithPropertiesInner>
         beginCreateAsync(String resourceGroupName, String name, String linkedServerName,
@@ -401,19 +317,7 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
             RedisLinkedServerWithPropertiesInner.class, context);
     }
 
-    /**
-     * Adds a linked server to the Redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param parameters Parameters supplied to the Create Linked server operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response to put/get linked server (with properties) for Redis
-     * cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RedisLinkedServerWithPropertiesInner>, RedisLinkedServerWithPropertiesInner>
         beginCreate(String resourceGroupName, String name, String linkedServerName,
@@ -421,20 +325,7 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
         return this.beginCreateAsync(resourceGroupName, name, linkedServerName, parameters).getSyncPoller();
     }
 
-    /**
-     * Adds a linked server to the Redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param parameters Parameters supplied to the Create Linked server operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response to put/get linked server (with properties) for Redis
-     * cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RedisLinkedServerWithPropertiesInner>, RedisLinkedServerWithPropertiesInner>
         beginCreate(String resourceGroupName, String name, String linkedServerName,
@@ -442,19 +333,7 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
         return this.beginCreateAsync(resourceGroupName, name, linkedServerName, parameters, context).getSyncPoller();
     }
 
-    /**
-     * Adds a linked server to the Redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param parameters Parameters supplied to the Create Linked server operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response to put/get linked server (with properties) for Redis cache on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RedisLinkedServerWithPropertiesInner> createAsync(String resourceGroupName, String name,
         String linkedServerName, RedisLinkedServerCreateParameters parameters) {
@@ -483,80 +362,41 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Adds a linked server to the Redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param parameters Parameters supplied to the Create Linked server operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response to put/get linked server (with properties) for Redis cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RedisLinkedServerWithPropertiesInner create(String resourceGroupName, String name, String linkedServerName,
         RedisLinkedServerCreateParameters parameters) {
         return createAsync(resourceGroupName, name, linkedServerName, parameters).block();
     }
 
-    /**
-     * Adds a linked server to the Redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param parameters Parameters supplied to the Create Linked server operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response to put/get linked server (with properties) for Redis cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RedisLinkedServerWithPropertiesInner create(String resourceGroupName, String name, String linkedServerName,
         RedisLinkedServerCreateParameters parameters, Context context) {
         return createAsync(resourceGroupName, name, linkedServerName, parameters, context).block();
     }
 
-    /**
-     * Deletes the linked server from a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String name,
         String linkedServerName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
+        if ((validationError = validateNotNull(linkedServerName, "linkedServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkedServerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkedServerName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, linkedServerName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, name, linkedServerName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -574,41 +414,25 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String name,
         String linkedServerName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
-        }
-        if (linkedServerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkedServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkedServerName, "linkedServerName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, name, linkedServerName, context);
     }
 
-    /**
-     * Deletes the linked server from a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String name,
         String linkedServerName) {
@@ -639,52 +463,21 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
             context);
     }
 
-    /**
-     * Deletes the linked server from a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String name,
         String linkedServerName) {
         return this.beginDeleteAsync(resourceGroupName, name, linkedServerName).getSyncPoller();
     }
 
-    /**
-     * Deletes the linked server from a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String name,
         String linkedServerName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, name, linkedServerName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes the linked server from a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String name, String linkedServerName) {
         return beginDeleteAsync(resourceGroupName, name, linkedServerName).last()
@@ -709,32 +502,13 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the linked server from a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String name, String linkedServerName) {
         deleteAsync(resourceGroupName, name, linkedServerName).block();
     }
 
-    /**
-     * Deletes the linked server from a redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param linkedServerName The name of the RedisLinkedServerWithProperties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String name, String linkedServerName, Context context) {
         deleteAsync(resourceGroupName, name, linkedServerName, context).block();
@@ -754,28 +528,22 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RedisLinkedServerWithPropertiesInner>> listSinglePageAsync(String resourceGroupName,
         String name) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, accept, context))
-            .<PagedResponse<RedisLinkedServerWithPropertiesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, name, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -793,41 +561,24 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RedisLinkedServerWithPropertiesInner>> listSinglePageAsync(String resourceGroupName,
         String name, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
         }
-        if (name == null) {
-            return Mono.error(new IllegalArgumentException("Parameter name is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, name, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, name, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets the list of linked servers associated with this redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of linked servers associated with this redis cache (requires Premium SKU) as paginated response
-     * with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<RedisLinkedServerWithPropertiesInner> listAsync(String resourceGroupName, String name) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, name),
@@ -853,34 +604,13 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets the list of linked servers associated with this redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of linked servers associated with this redis cache (requires Premium SKU) as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RedisLinkedServerWithPropertiesInner> list(String resourceGroupName, String name) {
         return new PagedIterable<>(listAsync(resourceGroupName, name));
     }
 
-    /**
-     * Gets the list of linked servers associated with this redis cache (requires Premium SKU).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the redis cache.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of linked servers associated with this redis cache (requires Premium SKU) as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RedisLinkedServerWithPropertiesInner> list(String resourceGroupName, String name,
         Context context) {
@@ -899,18 +629,17 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RedisLinkedServerWithPropertiesInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RedisLinkedServerWithPropertiesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -927,17 +656,15 @@ public final class LinkedServersClientImpl implements LinkedServersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RedisLinkedServerWithPropertiesInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

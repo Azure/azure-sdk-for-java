@@ -14,7 +14,7 @@ class KafkaPropertiesBeanPostProcessor extends AbstractKafkaPropertiesBeanPostPr
 
     @Override
     protected Map<String, Object> getMergedProducerProperties(KafkaProperties properties) {
-        return invokeBuildKafkaProperties(properties, "buildProducerProperties");
+        return buildClientProperties(properties, ClientType.PRODUCER);
     }
 
     @Override
@@ -24,7 +24,7 @@ class KafkaPropertiesBeanPostProcessor extends AbstractKafkaPropertiesBeanPostPr
 
     @Override
     protected Map<String, Object> getMergedConsumerProperties(KafkaProperties properties) {
-        return invokeBuildKafkaProperties(properties, "buildConsumerProperties");
+        return buildClientProperties(properties, ClientType.CONSUMER);
     }
 
     @Override
@@ -34,8 +34,7 @@ class KafkaPropertiesBeanPostProcessor extends AbstractKafkaPropertiesBeanPostPr
 
     @Override
     protected Map<String, Object> getMergedAdminProperties(KafkaProperties properties) {
-        return invokeBuildKafkaProperties(properties, "buildAdminProperties");
-
+        return buildClientProperties(properties, ClientType.ADMIN);
     }
 
     @Override

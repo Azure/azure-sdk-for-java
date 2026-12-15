@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.confluent.implementation;
 
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.confluent.fluent.ValidationsClient;
 import com.azure.resourcemanager.confluent.fluent.models.OrganizationResourceInner;
 import com.azure.resourcemanager.confluent.fluent.models.ValidationResponseInner;
@@ -99,6 +100,8 @@ public final class ValidationsClientImpl implements ValidationsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Organization Validate proxy resource.
      * 
@@ -113,13 +116,9 @@ public final class ValidationsClientImpl implements ValidationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OrganizationResourceInner>> validateOrganizationWithResponseAsync(String resourceGroupName,
         String organizationName, OrganizationResourceInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateOrganization(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateOrganization(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -140,38 +139,16 @@ public final class ValidationsClientImpl implements ValidationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Organization Validate proxy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param body Organization resource model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return organization resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OrganizationResourceInner> validateOrganizationWithResponse(String resourceGroupName,
         String organizationName, OrganizationResourceInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateOrganizationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
-    /**
-     * Organization Validate proxy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param body Organization resource model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return organization resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OrganizationResourceInner validateOrganization(String resourceGroupName, String organizationName,
         OrganizationResourceInner body) {
@@ -193,13 +170,9 @@ public final class ValidationsClientImpl implements ValidationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidationResponseInner>> validateOrganizationV2WithResponseAsync(String resourceGroupName,
         String organizationName, OrganizationResourceInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateOrganizationV2(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateOrganizationV2(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -220,38 +193,16 @@ public final class ValidationsClientImpl implements ValidationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Organization Validate proxy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param body Organization resource model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return validation response from the provider along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidationResponseInner> validateOrganizationV2WithResponse(String resourceGroupName,
         String organizationName, OrganizationResourceInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateOrganizationV2Sync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
-    /**
-     * Organization Validate proxy resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param body Organization resource model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return validation response from the provider.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidationResponseInner validateOrganizationV2(String resourceGroupName, String organizationName,
         OrganizationResourceInner body) {

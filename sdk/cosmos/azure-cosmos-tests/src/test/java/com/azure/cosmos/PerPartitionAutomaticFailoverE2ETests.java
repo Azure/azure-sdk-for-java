@@ -3,6 +3,7 @@
 
 package com.azure.cosmos;
 
+import com.azure.cosmos.implementation.ClientSideRequestStatistics;
 import com.azure.cosmos.implementation.Configs;
 import com.azure.cosmos.implementation.ConnectionPolicy;
 import com.azure.cosmos.implementation.DatabaseAccount;
@@ -23,6 +24,7 @@ import com.azure.cosmos.implementation.ServiceUnavailableException;
 import com.azure.cosmos.implementation.StoreResponseBuilder;
 import com.azure.cosmos.implementation.TestConfigurations;
 import com.azure.cosmos.implementation.Utils;
+import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.ConsistencyReader;
 import com.azure.cosmos.implementation.directconnectivity.ConsistencyWriter;
 import com.azure.cosmos.implementation.directconnectivity.ReflectionUtils;
@@ -63,7 +65,10 @@ import com.azure.cosmos.test.faultinjection.FaultInjectionRuleBuilder;
 import com.azure.cosmos.test.faultinjection.FaultInjectionServerErrorResult;
 import com.azure.cosmos.test.faultinjection.FaultInjectionServerErrorType;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.Tags;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufUtil;
@@ -85,6 +90,7 @@ import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -264,6 +270,7 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
 
         assertThat(cosmosDiagnosticsValueHolder.v).isNotNull();
         CosmosDiagnostics cosmosDiagnostics = cosmosDiagnosticsValueHolder.v;
+        getPpafBookmarks(responseWrapper);
 
         assertThat(cosmosDiagnostics.getDiagnosticsContext()).isNotNull();
         assertThat(cosmosDiagnostics.getDiagnosticsContext().getContactedRegionNames()).isNotNull();
@@ -1388,6 +1395,11 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
 
                 ResponseWrapper<?> responseAfterFailover = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseAfterFailover, expectedResponseCharacteristicsAfterFailover);
+                JsonNode bookmarkAfterFailover = assertPpafOverride(responseAfterFailover, preferredRegions.get(1));
+                ResponseWrapper<?> responseWithReusedOverride = dataPlaneOperation.apply(operationInvocationParamsWrapper);
+                this.validateExpectedResponseCharacteristics.accept(responseWithReusedOverride, expectedResponseCharacteristicsAfterFailover);
+                assertThat(assertPpafOverride(responseWithReusedOverride, preferredRegions.get(1)))
+                    .isEqualTo(bookmarkAfterFailover);
             } catch (Exception e) {
                 Assertions.fail("The test ran into an exception {}", e);
             } finally {
@@ -1502,6 +1514,11 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
 
                 ResponseWrapper<?> responseAfterFailover = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseAfterFailover, expectedResponseCharacteristicsAfterFailover);
+                JsonNode bookmarkAfterFailover = assertPpafOverride(responseAfterFailover, preferredRegions.get(1));
+                ResponseWrapper<?> responseWithReusedOverride = dataPlaneOperation.apply(operationInvocationParamsWrapper);
+                this.validateExpectedResponseCharacteristics.accept(responseWithReusedOverride, expectedResponseCharacteristicsAfterFailover);
+                assertThat(assertPpafOverride(responseWithReusedOverride, preferredRegions.get(1)))
+                    .isEqualTo(bookmarkAfterFailover);
             } catch (Exception e) {
                 Assertions.fail("The test ran into an exception {}", e);
             } finally {
@@ -1648,18 +1665,22 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
                 globalEndpointManager.refreshLocationAsync(null, true).block();
                 ResponseWrapper<?> responseWithPpafDisabled = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseWithPpafDisabled, expectedResponseCharacteristicsWhenPpafIsDisabled);
+                assertThat(getPpafBookmarks(responseWithPpafDisabled)).allMatch(JsonNode::isEmpty);
 
                 // Phase 2: PPAF enabled -> expect characteristics provided for ENABLED
                 ppafEnabledRef.set(Boolean.TRUE);
                 globalEndpointManager.refreshLocationAsync(null, true).block();
                 ResponseWrapper<?> responseWithPpafEnabled = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseWithPpafEnabled, expectedResponseCharacteristicsWhenPpafIsEnabled);
+                JsonNode enabledBookmark = assertPpafOverride(responseWithPpafEnabled, preferredRegions.get(1));
 
                 // Phase 3: PPAF disabled again -> confirm behavior reverts
                 ppafEnabledRef.set(Boolean.FALSE);
                 globalEndpointManager.refreshLocationAsync(null, true).block();
                 responseWithPpafDisabled = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseWithPpafDisabled, expectedResponseCharacteristicsWhenPpafIsDisabled);
+                assertThat(getPpafBookmarks(responseWithPpafDisabled)).allMatch(JsonNode::isEmpty);
+                assertThat(assertPpafOverride(responseWithPpafEnabled, preferredRegions.get(1))).isEqualTo(enabledBookmark);
             } catch (Exception e) {
                 Assertions.fail("The test ran into an exception {}", e);
             } finally {
@@ -1673,6 +1694,7 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
             List<String> preferredRegions = this.accountLevelLocationReadableLocationContext.serviceOrderedReadableRegions;
             Map<String, String> readableRegionNameToEndpoint = this.accountLevelLocationReadableLocationContext.regionNameToEndpoint;
             Utils.ValueHolder<CosmosAsyncClient> cosmosAsyncClientValueHolder = new Utils.ValueHolder<>();
+            FailoverMetricsTestHelper metrics = new FailoverMetricsTestHelper();
 
             try {
                 CosmosClientBuilder cosmosClientBuilder = getClientBuilder();
@@ -1681,7 +1703,8 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
                     cosmosClientBuilder.endToEndOperationLatencyPolicyConfig(THREE_SEC_E2E_TIMEOUT_POLICY);
                 }
 
-                CosmosAsyncClient asyncClient = cosmosClientBuilder.buildAsyncClient();
+                CosmosAsyncClient asyncClient = cosmosClientBuilder
+                    .clientTelemetryConfig(metrics.createTelemetryConfig()).buildAsyncClient();
                 cosmosAsyncClientValueHolder.v = asyncClient;
 
                 CosmosAsyncContainer asyncContainer = asyncClient
@@ -1693,6 +1716,10 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
 
                 RxDocumentClientImpl rxDocumentClient = (RxDocumentClientImpl) ReflectionUtils.getAsyncDocumentClient(asyncClient);
                 RxStoreModel rxStoreModel = ReflectionUtils.getGatewayProxy(rxDocumentClient);
+                Utils.ValueHolder<List<PartitionKeyRange>> partitionKeyRangesForContainer =
+                    getPartitionKeyRangesForContainer(asyncContainer, rxDocumentClient).block();
+                assertThat(partitionKeyRangesForContainer.v).isNotEmpty();
+                String partitionKeyRangeId = partitionKeyRangesForContainer.v.get(0).getId();
 
                 // Swap GlobalEndpointManager.owner to a delegating wrapper that toggles PPAF flag on DatabaseAccount
                 GlobalEndpointManager globalEndpointManager = ReflectionUtils.getGlobalEndpointManager(rxDocumentClient);
@@ -1757,22 +1784,40 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
                 globalEndpointManager.refreshLocationAsync(null, true).block();
                 ResponseWrapper<?> responseWithPpafDisabled = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseWithPpafDisabled, expectedResponseCharacteristicsWhenPpafIsDisabled);
+                assertThat(getPpafBookmarks(responseWithPpafDisabled)).allMatch(JsonNode::isEmpty);
 
                 // Phase 2: PPAF enabled -> expect characteristics provided for ENABLED
                 ppafEnabledRef.set(Boolean.TRUE);
                 globalEndpointManager.refreshLocationAsync(null, true).block();
+                Map<Meter.Id, Double> baseline = metrics.snapshotRequestCounts();
                 ResponseWrapper<?> responseWithPpafEnabled = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseWithPpafEnabled, expectedResponseCharacteristicsWhenPpafIsEnabled);
+                JsonNode enabledBookmark = assertPpafOverride(responseWithPpafEnabled, preferredRegions.get(1));
+                Tags partitionTags = Tags.of(TagName.PartitionKeyRangeId.toString(), partitionKeyRangeId,
+                    TagName.RequestOperationType.toString(), "Document/" + operationType);
+                metrics.assertRequestCountIncreased(connectionMode,
+                    partitionTags.and(FailoverMetricsTestHelper.serviceEndpointTag(readableRegionNameToEndpoint.get(regionWithIssues)))
+                        .and(TagName.RequestStatusCode.toString(), errorStatusCodeToMockFromPartitionInUnhealthyRegion
+                            + "/" + errorSubStatusCodeToMockFromPartitionInUnhealthyRegion),
+                    baseline);
+                metrics.assertRequestCountIncreased(connectionMode,
+                    partitionTags.and(FailoverMetricsTestHelper.serviceEndpointTag(readableRegionNameToEndpoint.get(preferredRegions.get(1))))
+                        .and(TagName.RequestStatusCode.toString(), successStatusCode + "/0"),
+                    baseline);
+                metrics.assertNoFailedOverPartitionsGauge();
 
                 // Phase 3: PPAF disabled again -> confirm behavior reverts
                 ppafEnabledRef.set(Boolean.FALSE);
                 globalEndpointManager.refreshLocationAsync(null, true).block();
                 responseWithPpafDisabled = dataPlaneOperation.apply(operationInvocationParamsWrapper);
                 this.validateExpectedResponseCharacteristics.accept(responseWithPpafDisabled, expectedResponseCharacteristicsWhenPpafIsDisabled);
+                assertThat(getPpafBookmarks(responseWithPpafDisabled)).allMatch(JsonNode::isEmpty);
+                assertThat(assertPpafOverride(responseWithPpafEnabled, preferredRegions.get(1))).isEqualTo(enabledBookmark);
             } catch (Exception e) {
                 Assertions.fail("The test ran into an exception {}", e);
             } finally {
                 safeClose(cosmosAsyncClientValueHolder.v);
+                metrics.close();
             }
         }
     }
@@ -2134,6 +2179,53 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
         // Stabilized post-window request
         ResponseWrapper<?> postWindow = dataPlaneOperation.apply(params);
         this.validateExpectedResponseCharacteristics.accept(postWindow, expectedAfterWindow);
+    }
+
+    private static List<JsonNode> getPpafBookmarks(ResponseWrapper<?> response) {
+        CosmosDiagnostics diagnostics = extractDiagnostics(response);
+        assertThat(diagnostics).isNotNull();
+        List<JsonNode> bookmarks = new ArrayList<>();
+        for (ClientSideRequestStatistics statistics : diagnostics.getClientSideRequestStatistics()) {
+            JsonNode statisticsJson = OBJECT_MAPPER.valueToTree(statistics);
+            for (String statisticsList : Arrays.asList("responseStatisticsList", "gatewayStatisticsList")) {
+                for (JsonNode attempt : statisticsJson.path(statisticsList)) {
+                    assertThat(attempt.has("perPartitionAutomaticFailoverInfoHolder")).isFalse();
+                    JsonNode bookmark = attempt.path("ppaf");
+                    assertThat(bookmark.isObject()).as("ppaf must be an object in %s", attempt).isTrue();
+                    if (!bookmark.isEmpty()) {
+                        assertThat(bookmark.size()).isEqualTo(3);
+                        assertThat(bookmark.path("currWriteRegion").isTextual()).isTrue();
+                        assertThat(bookmark.path("currWriteRegion").asText()).isNotBlank();
+                        JsonNode failedRegions = bookmark.path("failedRegions");
+                        assertThat(failedRegions.isArray()).isTrue();
+                        assertThat(failedRegions).isNotEmpty();
+                        for (JsonNode failedRegion : failedRegions) {
+                            assertThat(failedRegion.isTextual()).isTrue();
+                            assertThat(failedRegion.asText()).isNotBlank();
+                        }
+                        assertThat(bookmark.path("since").isTextual()).isTrue();
+                        assertThat(Instant.parse(bookmark.path("since").asText())).isBeforeOrEqualTo(Instant.now());
+                    }
+                    bookmarks.add(bookmark);
+                }
+            }
+        }
+        assertThat(bookmarks).as("PPAF attempt diagnostics must be present").isNotEmpty();
+        return bookmarks;
+    }
+
+    private static JsonNode assertPpafOverride(ResponseWrapper<?> response, String expectedRegion) {
+        List<JsonNode> populatedBookmarks = new ArrayList<>();
+        for (JsonNode bookmark : getPpafBookmarks(response)) {
+            if (!bookmark.isEmpty()) {
+                assertThat(bookmark.path("currWriteRegion").asText()).isEqualToIgnoringCase(expectedRegion);
+                populatedBookmarks.add(bookmark);
+            }
+        }
+        assertThat(populatedBookmarks).as("A designated PPAF override must be recorded").isNotEmpty();
+        JsonNode firstBookmark = populatedBookmarks.get(0);
+        assertThat(populatedBookmarks).allMatch(firstBookmark::equals);
+        return firstBookmark;
     }
 
     private static CosmosDiagnostics extractDiagnostics(ResponseWrapper<?> response) {

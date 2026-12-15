@@ -7,6 +7,7 @@ import com.azure.core.exception.UnexpectedLengthException;
 import com.azure.core.http.HttpAuthorization;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpHeaders;
+import com.azure.core.http.HttpMethod;
 import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.TestMode;
@@ -44,12 +45,17 @@ import com.azure.storage.blob.models.DownloadRetryOptions;
 import com.azure.storage.blob.models.FileShareTokenIntent;
 import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
+import com.azure.storage.blob.models.ListBlobsOptions;
 import com.azure.storage.blob.models.ObjectReplicationPolicy;
 import com.azure.storage.blob.models.ObjectReplicationStatus;
 import com.azure.storage.blob.models.ParallelTransferOptions;
 import com.azure.storage.blob.models.RehydratePriority;
+import com.azure.storage.blob.models.StorageResponseSerializationFormat;
+import com.azure.storage.blob.SessionContext.SessionMode;
 import com.azure.storage.blob.options.BlobBeginCopyOptions;
 import com.azure.storage.blob.options.BlobCopyFromUrlOptions;
+import com.azure.storage.blob.options.BlobDownloadContentOptions;
+import com.azure.storage.blob.options.BlobDownloadStreamOptions;
 import com.azure.storage.blob.options.BlobDownloadToFileOptions;
 import com.azure.storage.blob.options.BlobGetTagsOptions;
 import com.azure.storage.blob.options.BlobParallelUploadOptions;
@@ -62,12 +68,14 @@ import com.azure.storage.blob.specialized.BlobAsyncClientBase;
 import com.azure.storage.blob.specialized.BlockBlobAsyncClient;
 import com.azure.storage.blob.specialized.PageBlobAsyncClient;
 import com.azure.storage.blob.specialized.SpecializedBlobClientBuilder;
+import com.azure.storage.common.ContentValidationAlgorithm;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.test.shared.TestDataFactory;
 import com.azure.storage.common.test.shared.extensions.LiveOnly;
 import com.azure.storage.common.test.shared.extensions.PlaybackOnly;
 import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.common.test.shared.policy.MockFailureResponsePolicy;
 import com.azure.storage.common.test.shared.policy.MockRetryRangeResponsePolicy;
 import com.azure.storage.common.test.shared.policy.TransientFailureInjectingHttpPipelinePolicy;
@@ -76,6 +84,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -102,6 +111,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
@@ -110,9 +120,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -380,6 +393,190 @@ public class BlobAsyncApiTests extends BlobTestBase {
                 TestUtils.assertArraysEqual(DATA.getDefaultBytes(), r.getValue().toBytes());
             })
             .verifyComplete();
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-10-06")
+    @Test
+    public void downloadSmartAccessTierHeaders() {
+        Mono<BlobDownloadContentAsyncResponse> response = bc.setAccessTier(AccessTier.SMART)
+            .then(bc.downloadStreamWithResponse(null, null, null, false))
+            .flatMap(r -> {
+                assertSmartAccessTierHeaders(r.getDeserializedHeaders());
+                return FluxUtil.collectBytesInByteBufferStream(r.getValue());
+            })
+            .flatMap(r -> {
+                TestUtils.assertArraysEqual(DATA.getDefaultBytes(), r);
+                return bc.downloadContentWithResponse(null, null);
+            });
+
+        StepVerifier.create(response).assertNext(r -> {
+            assertSmartAccessTierHeaders(r.getDeserializedHeaders());
+            TestUtils.assertArraysEqual(DATA.getDefaultBytes(), r.getValue().toBytes());
+        }).verifyComplete();
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-10-06")
+    @Test
+    public void downloadRangeWithOptionsAccessTierHeaders() {
+        BlobRange range = new BlobRange(0, 5L);
+        byte[] expected = Arrays.copyOf(DATA.getDefaultBytes(), 5);
+
+        Mono<BlobDownloadContentAsyncResponse> response = bc.setAccessTier(AccessTier.COOL)
+            .then(bc.downloadStreamWithResponse(new BlobDownloadStreamOptions().setRange(range)))
+            .flatMap(r -> {
+                assertEquals(206, r.getStatusCode());
+                assertExplicitAccessTierHeaders(AccessTier.COOL, r.getDeserializedHeaders());
+                return FluxUtil.collectBytesInByteBufferStream(r.getValue());
+            })
+            .flatMap(r -> {
+                TestUtils.assertArraysEqual(expected, r);
+                return bc.downloadContentWithResponse(new BlobDownloadContentOptions().setRange(range));
+            });
+
+        StepVerifier.create(response).assertNext(r -> {
+            assertEquals(206, r.getStatusCode());
+            assertExplicitAccessTierHeaders(AccessTier.COOL, r.getDeserializedHeaders());
+            TestUtils.assertArraysEqual(expected, r.getValue().toBytes());
+        }).verifyComplete();
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-10-06")
+    @Test
+    public void downloadInferredAccessTierHeaders() {
+        Mono<BlobDownloadContentAsyncResponse> response
+            = bc.downloadStreamWithResponse(null, null, null, false).flatMap(r -> {
+                assertInferredAccessTierHeaders(r.getDeserializedHeaders());
+                return FluxUtil.collectBytesInByteBufferStream(r.getValue());
+            }).then(bc.downloadContentWithResponse(null, null));
+
+        StepVerifier.create(response)
+            .assertNext(r -> assertInferredAccessTierHeaders(r.getDeserializedHeaders()))
+            .verifyComplete();
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-10-06")
+    @ParameterizedTest
+    @MethodSource("downloadExplicitAccessTierHeadersSupplier")
+    public void downloadExplicitAccessTierHeaders(AccessTier tier) {
+        Mono<BlobDownloadContentAsyncResponse> response
+            = bc.setAccessTier(tier).then(bc.downloadStreamWithResponse(null, null, null, false)).flatMap(r -> {
+                assertExplicitAccessTierHeaders(tier, r.getDeserializedHeaders());
+                return FluxUtil.collectBytesInByteBufferStream(r.getValue());
+            }).then(bc.downloadContentWithResponse(null, null));
+
+        StepVerifier.create(response)
+            .assertNext(r -> assertExplicitAccessTierHeaders(tier, r.getDeserializedHeaders()))
+            .verifyComplete();
+    }
+
+    private static Stream<AccessTier> downloadExplicitAccessTierHeadersSupplier() {
+        return Stream.of(AccessTier.HOT, AccessTier.COOL, AccessTier.COLD);
+    }
+
+    private static void assertSmartAccessTierHeaders(BlobDownloadHeaders headers) {
+        assertEquals(AccessTier.SMART, headers.getAccessTier());
+        assertNotNull(headers.getSmartAccessTier());
+        assertNotEquals(AccessTier.SMART, headers.getSmartAccessTier());
+        assertNull(headers.isAccessTierInferred());
+        assertNotNull(headers.getAccessTierChangeTime());
+    }
+
+    private static void assertInferredAccessTierHeaders(BlobDownloadHeaders headers) {
+        assertEquals(AccessTier.HOT, headers.getAccessTier());
+        assertTrue(headers.isAccessTierInferred());
+        assertNull(headers.getSmartAccessTier());
+        assertNull(headers.getAccessTierChangeTime());
+    }
+
+    private static void assertExplicitAccessTierHeaders(AccessTier expectedTier, BlobDownloadHeaders headers) {
+        assertEquals(expectedTier, headers.getAccessTier());
+        assertNull(headers.isAccessTierInferred());
+        assertNull(headers.getSmartAccessTier());
+        assertNotNull(headers.getAccessTierChangeTime());
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-10-06")
+    @Test
+    public void downloadToFilePropertiesInferredAccessTier() throws IOException {
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+
+        try {
+            StepVerifier.create(bc.downloadToFileWithResponse(new BlobDownloadToFileOptions(testFile.getPath())))
+                .assertNext(r -> {
+                    BlobProperties properties = r.getValue();
+                    assertEquals(AccessTier.HOT, properties.getAccessTier());
+                    assertTrue(properties.isAccessTierInferred());
+                    assertNull(properties.getSmartAccessTier());
+                    assertNull(properties.getAccessTierChangeTime());
+                })
+                .verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-10-06")
+    @Test
+    public void downloadToFilePropertiesExplicitAccessTier() throws IOException {
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+
+        try {
+            StepVerifier
+                .create(bc.setAccessTier(AccessTier.COOL)
+                    .then(bc.downloadToFileWithResponse(new BlobDownloadToFileOptions(testFile.getPath()))))
+                .assertNext(r -> {
+                    BlobProperties properties = r.getValue();
+                    assertEquals(AccessTier.COOL, properties.getAccessTier());
+                    assertNull(properties.isAccessTierInferred());
+                    assertNull(properties.getSmartAccessTier());
+                    assertNotNull(properties.getAccessTierChangeTime());
+                })
+                .verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
+    @Test
+    public void downloadToFilePropertiesContentMd5MatchesGetProperties() throws IOException {
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+
+        try {
+            StepVerifier
+                .create(Mono.zip(bc.getProperties(),
+                    bc.downloadToFileWithResponse(new BlobDownloadToFileOptions(testFile.getPath()))))
+                .assertNext(tuple -> {
+                    assertNotNull(tuple.getT1().getContentMd5());
+                    assertArrayEquals(tuple.getT1().getContentMd5(), tuple.getT2().getValue().getContentMd5());
+                })
+                .verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
+    @Test
+    public void downloadToFileChunkedWithRangeMd5PropertiesContentMd5MatchesGetProperties() throws IOException {
+        // The blob spans several chunks and range MD5 is requested, so the first response's Content-MD5 is the MD5 of
+        // the first chunk only, not of the blob.
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+        BlobDownloadToFileOptions options = new BlobDownloadToFileOptions(testFile.getPath())
+            .setParallelTransferOptions(new com.azure.storage.common.ParallelTransferOptions().setBlockSizeLong(256L))
+            .setRetrieveContentRangeMd5(true);
+
+        try {
+            StepVerifier.create(bc.upload(BinaryData.fromBytes(getRandomByteArray(Constants.KB)), true)
+                .then(Mono.zip(bc.getProperties(), bc.downloadToFileWithResponse(options)))).assertNext(tuple -> {
+                    assertNotNull(tuple.getT1().getContentMd5());
+                    assertArrayEquals(tuple.getT1().getContentMd5(), tuple.getT2().getValue().getContentMd5());
+                }).verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
     }
 
     @Test
@@ -2457,7 +2654,8 @@ public class BlobAsyncApiTests extends BlobTestBase {
             PageBlobAsyncClient bc = cc.getBlobAsyncClient(generateBlobName()).getPageBlobAsyncClient();
             return bc.create(512).then(bc.setAccessTier(tier)).then(bc.getProperties()).flatMapMany(r -> {
                 assertEquals(tier, r.getAccessTier());
-                return cc.listBlobs();
+                return cc.listBlobs(new ListBlobsOptions()
+                    .setStorageResponseSerializationFormat(StorageResponseSerializationFormat.XML));
             });
         });
 
@@ -2579,6 +2777,7 @@ public class BlobAsyncApiTests extends BlobTestBase {
 
     @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-02-06")
     @Test
+    @Disabled("Smart tier tests released with STG102 are temporarily disabled.")
     public void uploadStreamAccessTierSmart() {
         bc = ccAsync.getBlobAsyncClient(generateBlobName());
         BlobParallelUploadOptions options
@@ -2963,6 +3162,127 @@ public class BlobAsyncApiTests extends BlobTestBase {
             .buildAsyncClient();
 
         StepVerifier.create(aadBlob.getProperties()).assertNext(Assertions::assertNotNull).verifyComplete();
+    }
+
+    @Test
+    @LiveOnly
+    @ResourceLock("BlobSessionAuth")
+    public void sharedSessionContextUsesSameLiveTokenAcrossIndependentClients() {
+        String blobName = generateBlobName();
+        String content = "shared-session-context";
+        ccAsync.getBlobAsyncClient(blobName).upload(BinaryData.fromString(content), true).block();
+
+        AtomicInteger sessionDownloads = new AtomicInteger();
+        AtomicReference<String> sharedSessionToken = new AtomicReference<>();
+        AtomicBoolean sessionTokenMismatch = new AtomicBoolean();
+        WireTapHttpClient inspect = new WireTapHttpClient(getHttpClient(), request -> {
+            String path = request.getUrl().getPath();
+            if (request.getHttpMethod() == HttpMethod.GET && path != null && path.endsWith("/" + blobName)) {
+                String authorization = request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
+                if (authorization != null && authorization.startsWith("Session ")) {
+                    sessionDownloads.incrementAndGet();
+                    int signatureDelimiter = authorization.lastIndexOf(':');
+                    if (signatureDelimiter <= "Session ".length()) {
+                        sessionTokenMismatch.set(true);
+                        return;
+                    }
+                    String sessionToken = authorization.substring("Session ".length(), signatureDelimiter);
+                    String firstToken = sharedSessionToken.get();
+                    if (firstToken == null) {
+                        if (!sharedSessionToken.compareAndSet(null, sessionToken)
+                            && !sessionToken.equals(sharedSessionToken.get())) {
+                            sessionTokenMismatch.set(true);
+                        }
+                    } else if (!sessionToken.equals(firstToken)) {
+                        sessionTokenMismatch.set(true);
+                    }
+                }
+            }
+        });
+        SessionContext sharedContext
+            = new SessionContext().setSessionMode(SessionMode.ENABLED).setAccountName(ccAsync.getAccountName());
+
+        BlobAsyncClient first = getOAuthServiceAsyncClient(sharedContext, inspect)
+            .getBlobContainerAsyncClient(ccAsync.getBlobContainerName())
+            .getBlobAsyncClient(blobName);
+        BlobAsyncClient second = getOAuthServiceAsyncClient(sharedContext, inspect)
+            .getBlobContainerAsyncClient(ccAsync.getBlobContainerName())
+            .getBlobAsyncClient(blobName);
+
+        StepVerifier.create(first.downloadContent())
+            .assertNext(download -> assertEquals(content, download.toString()))
+            .verifyComplete();
+        assertEquals(1, sessionDownloads.get(), "The first client should use session authentication.");
+        StepVerifier.create(second.downloadContent())
+            .assertNext(download -> assertEquals(content, download.toString()))
+            .verifyComplete();
+        assertEquals(2, sessionDownloads.get(), "The second client should also use session authentication.");
+        assertNotNull(sharedSessionToken.get(), "A live session token must have been captured.");
+        assertFalse(sessionTokenMismatch.get(), "The independent clients used different live session tokens.");
+    }
+
+    @Test
+    @LiveOnly
+    @ResourceLock("BlobSessionAuth")
+    public void downloadBlobToFileInChunksOverSessionAuth() throws IOException {
+        String blobName = generateBlobName();
+        byte[] data = getRandomByteArray(4 * Constants.KB + 17);
+        int downloadBlockSize = Constants.KB;
+
+        BlobAsyncClient blobClient = ccAsync.getBlobAsyncClient(blobName);
+        blobClient.upload(BinaryData.fromBytes(data), true).block();
+
+        Map<String, List<String>> downloadAttemptsByRange = Collections.synchronizedMap(new HashMap<>());
+        BlobAsyncClient sessionBlob
+            = getOAuthServiceAsyncClient(new SessionContext().setSessionMode(SessionMode.ENABLED),
+                getBlobDownloadAttemptRecorder(blobName, downloadAttemptsByRange))
+                    .getBlobContainerAsyncClient(ccAsync.getBlobContainerName())
+                    .getBlobAsyncClient(blobName);
+
+        File outFile = new File(prefix + "-session-download.tmp");
+        createdFiles.add(outFile);
+        Files.deleteIfExists(outFile.toPath());
+
+        StepVerifier.create(sessionBlob.downloadToFileWithResponse(outFile.toPath().toString(), null,
+            new ParallelTransferOptions().setBlockSizeLong((long) downloadBlockSize).setMaxConcurrency(2), null, null,
+            false)).expectNextCount(1).verifyComplete();
+
+        Assertions.assertArrayEquals(data, Files.readAllBytes(outFile.toPath()));
+        assertEveryDownloadAttempt(downloadAttemptsByRange, "Session");
+    }
+
+    @Test
+    @LiveOnly
+    @ResourceLock("BlobSessionAuth")
+    public void downloadBlobToFileInChunksWithContentValidationOverSessionAuth() throws IOException {
+        String blobName = generateBlobName();
+        byte[] data = getRandomByteArray(4 * Constants.KB + 17);
+        int downloadBlockSize = Constants.KB;
+
+        ccAsync.getBlobAsyncClient(blobName).upload(BinaryData.fromBytes(data), true).block();
+
+        Map<String, List<String>> downloadAttemptsByRange = Collections.synchronizedMap(new HashMap<>());
+        BlobAsyncClient sessionBlob
+            = getOAuthServiceAsyncClient(new SessionContext().setSessionMode(SessionMode.ENABLED),
+                getBlobDownloadAttemptRecorder(blobName, downloadAttemptsByRange))
+                    .getBlobContainerAsyncClient(ccAsync.getBlobContainerName())
+                    .getBlobAsyncClient(blobName);
+
+        File outFile = new File(prefix + "-session-cv-download.tmp");
+        createdFiles.add(outFile);
+        Files.deleteIfExists(outFile.toPath());
+
+        StepVerifier
+            .create(sessionBlob.downloadToFileWithResponse(
+                new BlobDownloadToFileOptions(outFile.toPath().toString()).setParallelTransferOptions(
+                    new com.azure.storage.common.ParallelTransferOptions().setBlockSizeLong((long) downloadBlockSize)
+                        .setMaxConcurrency(2))
+                    .setContentValidationAlgorithm(ContentValidationAlgorithm.CRC64)))
+            .expectNextCount(1)
+            .verifyComplete();
+
+        Assertions.assertArrayEquals(data, Files.readAllBytes(outFile.toPath()));
+        assertEveryDownloadAttempt(downloadAttemptsByRange, "Session+StructuredMessage");
     }
 
     @Test

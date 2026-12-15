@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,6 +24,11 @@ public final class DefaultRuleSetPropertyFormat implements JsonSerializable<Defa
      * The version of the web application firewall rule set type.
      */
     private String ruleSetVersion;
+
+    /*
+     * Human-readable display name for the managed rule set version (e.g., 'Default Ruleset 2.2 (Latest, Recommended)').
+     */
+    private String displayName;
 
     /**
      * Creates an instance of DefaultRuleSetPropertyFormat class.
@@ -51,6 +55,16 @@ public final class DefaultRuleSetPropertyFormat implements JsonSerializable<Defa
     }
 
     /**
+     * Get the displayName property: Human-readable display name for the managed rule set version (e.g., 'Default
+     * Ruleset 2.2 (Latest, Recommended)').
+     * 
+     * @return the displayName value.
+     */
+    public String displayName() {
+        return this.displayName;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -66,6 +80,7 @@ public final class DefaultRuleSetPropertyFormat implements JsonSerializable<Defa
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("ruleSetType", this.ruleSetType);
         jsonWriter.writeStringField("ruleSetVersion", this.ruleSetVersion);
+        jsonWriter.writeStringField("displayName", this.displayName);
         return jsonWriter.writeEndObject();
     }
 
@@ -78,22 +93,17 @@ public final class DefaultRuleSetPropertyFormat implements JsonSerializable<Defa
      * @throws IOException If an error occurs while reading the DefaultRuleSetPropertyFormat.
      */
     public static DefaultRuleSetPropertyFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefaultRuleSetPropertyFormat deserializedDefaultRuleSetPropertyFormat = new DefaultRuleSetPropertyFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefaultRuleSetPropertyFormat::new, (deserializedDefaultRuleSetPropertyFormat, fieldName, reader) -> {
                 if ("ruleSetType".equals(fieldName)) {
                     deserializedDefaultRuleSetPropertyFormat.ruleSetType = reader.getString();
                 } else if ("ruleSetVersion".equals(fieldName)) {
                     deserializedDefaultRuleSetPropertyFormat.ruleSetVersion = reader.getString();
+                } else if ("displayName".equals(fieldName)) {
+                    deserializedDefaultRuleSetPropertyFormat.displayName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefaultRuleSetPropertyFormat;
-        });
+            });
     }
 }

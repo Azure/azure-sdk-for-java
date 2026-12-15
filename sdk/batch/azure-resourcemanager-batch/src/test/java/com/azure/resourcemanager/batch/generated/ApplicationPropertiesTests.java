@@ -11,22 +11,21 @@ import org.junit.jupiter.api.Assertions;
 public final class ApplicationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ApplicationProperties model = BinaryData
-            .fromString("{\"displayName\":\"civfsnkymuctq\",\"allowUpdates\":true,\"defaultVersion\":\"ebrjcxe\"}")
-            .toObject(ApplicationProperties.class);
-        Assertions.assertEquals("civfsnkymuctq", model.displayName());
+        ApplicationProperties model
+            = BinaryData.fromString("{\"displayName\":\"leyyvx\",\"allowUpdates\":true,\"defaultVersion\":\"k\"}")
+                .toObject(ApplicationProperties.class);
+        Assertions.assertEquals("leyyvx", model.displayName());
         Assertions.assertTrue(model.allowUpdates());
-        Assertions.assertEquals("ebrjcxe", model.defaultVersion());
+        Assertions.assertEquals("k", model.defaultVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ApplicationProperties model = new ApplicationProperties().withDisplayName("civfsnkymuctq")
-            .withAllowUpdates(true)
-            .withDefaultVersion("ebrjcxe");
+        ApplicationProperties model
+            = new ApplicationProperties().withDisplayName("leyyvx").withAllowUpdates(true).withDefaultVersion("k");
         model = BinaryData.fromObject(model).toObject(ApplicationProperties.class);
-        Assertions.assertEquals("civfsnkymuctq", model.displayName());
+        Assertions.assertEquals("leyyvx", model.displayName());
         Assertions.assertTrue(model.allowUpdates());
-        Assertions.assertEquals("ebrjcxe", model.defaultVersion());
+        Assertions.assertEquals("k", model.defaultVersion());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -191,13 +190,8 @@ public final class PolybaseSettings implements JsonSerializable<PolybaseSettings
      * @throws IOException If an error occurs while reading the PolybaseSettings.
      */
     public static PolybaseSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolybaseSettings deserializedPolybaseSettings = new PolybaseSettings();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolybaseSettings::new, (deserializedPolybaseSettings, fieldName, reader) -> {
                 if ("rejectType".equals(fieldName)) {
                     deserializedPolybaseSettings.rejectType = PolybaseSettingsRejectType.fromString(reader.getString());
                 } else if ("rejectValue".equals(fieldName)) {
@@ -207,16 +201,12 @@ public final class PolybaseSettings implements JsonSerializable<PolybaseSettings
                 } else if ("useTypeDefault".equals(fieldName)) {
                     deserializedPolybaseSettings.useTypeDefault = reader.readUntyped();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedPolybaseSettings.additionalProperties == null) {
+                        deserializedPolybaseSettings.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedPolybaseSettings.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedPolybaseSettings.additionalProperties = additionalProperties;
-
-            return deserializedPolybaseSettings;
-        });
+            });
     }
 }

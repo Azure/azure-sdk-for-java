@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -91,12 +90,8 @@ public final class ElasticAccountProperties implements JsonSerializable<ElasticA
      * @throws IOException If an error occurs while reading the ElasticAccountProperties.
      */
     public static ElasticAccountProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticAccountProperties deserializedElasticAccountProperties = new ElasticAccountProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticAccountProperties::new, (deserializedElasticAccountProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedElasticAccountProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -105,9 +100,6 @@ public final class ElasticAccountProperties implements JsonSerializable<ElasticA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticAccountProperties;
-        });
+            });
     }
 }

@@ -9,19 +9,35 @@ import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.LocationBasedBulkCreateCustomInner;
 import com.azure.resourcemanager.compute.bulkactions.models.BulkCreateCustomProperties;
+import com.azure.resourcemanager.compute.bulkactions.models.ExtendedLocation;
 import com.azure.resourcemanager.compute.bulkactions.models.LocationBasedBulkCreateCustom;
 import com.azure.resourcemanager.compute.bulkactions.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.compute.bulkactions.models.Placement;
 import com.azure.resourcemanager.compute.bulkactions.models.Plan;
 import com.azure.resourcemanager.compute.bulkactions.models.ResourceOperation;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
-public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBulkCreateCustom,
-    LocationBasedBulkCreateCustom.Definition, LocationBasedBulkCreateCustom.Update {
+public final class LocationBasedBulkCreateCustomImpl
+    implements LocationBasedBulkCreateCustom, LocationBasedBulkCreateCustom.Definition {
     private LocationBasedBulkCreateCustomInner innerObject;
 
     private final com.azure.resourcemanager.compute.bulkactions.ComputeBulkActionsManager serviceManager;
+
+    LocationBasedBulkCreateCustomImpl(LocationBasedBulkCreateCustomInner innerObject,
+        com.azure.resourcemanager.compute.bulkactions.ComputeBulkActionsManager serviceManager) {
+        this.innerObject = innerObject;
+        this.serviceManager = serviceManager;
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/bulkCreateCustom/{name}",
+            "resourceGroupName");
+        this.location = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/bulkCreateCustom/{name}",
+            "location");
+        this.name = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/bulkCreateCustom/{name}",
+            "name");
+    }
 
     public String id() {
         return this.innerModel().id();
@@ -48,13 +64,12 @@ public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBul
         }
     }
 
-    public Map<String, String> tags() {
-        Map<String, String> inner = this.innerModel().tags();
-        if (inner != null) {
-            return Collections.unmodifiableMap(inner);
-        } else {
-            return Collections.emptyMap();
-        }
+    public ExtendedLocation extendedLocation() {
+        return this.innerModel().extendedLocation();
+    }
+
+    public Placement placement() {
+        return this.innerModel().placement();
     }
 
     public ManagedServiceIdentity identity() {
@@ -67,10 +82,6 @@ public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBul
 
     public SystemData systemData() {
         return this.innerModel().systemData();
-    }
-
-    public String resourceGroupName() {
-        return resourceGroupName;
     }
 
     public LocationBasedBulkCreateCustomInner innerModel() {
@@ -94,16 +105,13 @@ public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBul
     }
 
     public LocationBasedBulkCreateCustom create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getBulkCreateCustoms()
-            .createOrUpdate(resourceGroupName, location, name, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public LocationBasedBulkCreateCustom create(Context context) {
         this.innerObject = serviceManager.serviceClient()
             .getBulkCreateCustoms()
-            .createOrUpdate(resourceGroupName, location, name, this.innerModel(), context);
+            .create(resourceGroupName, location, name, this.innerModel(), context);
         return this;
     }
 
@@ -114,39 +122,8 @@ public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBul
         this.name = name;
     }
 
-    public LocationBasedBulkCreateCustomImpl update() {
-        return this;
-    }
-
-    public LocationBasedBulkCreateCustom apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getBulkCreateCustoms()
-            .createOrUpdate(resourceGroupName, location, name, this.innerModel(), Context.NONE);
-        return this;
-    }
-
-    public LocationBasedBulkCreateCustom apply(Context context) {
-        this.innerObject = serviceManager.serviceClient()
-            .getBulkCreateCustoms()
-            .createOrUpdate(resourceGroupName, location, name, this.innerModel(), context);
-        return this;
-    }
-
-    LocationBasedBulkCreateCustomImpl(LocationBasedBulkCreateCustomInner innerObject,
-        com.azure.resourcemanager.compute.bulkactions.ComputeBulkActionsManager serviceManager) {
-        this.innerObject = innerObject;
-        this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.location = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "locations");
-        this.name = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "bulkCreateCustom");
-    }
-
     public LocationBasedBulkCreateCustom refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getBulkCreateCustoms()
-            .getWithResponse(resourceGroupName, location, name, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public LocationBasedBulkCreateCustom refresh(Context context) {
@@ -155,14 +132,6 @@ public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBul
             .getWithResponse(resourceGroupName, location, name, context)
             .getValue();
         return this;
-    }
-
-    public void cancel() {
-        serviceManager.bulkCreateCustoms().cancel(resourceGroupName, location, name);
-    }
-
-    public void cancel(Context context) {
-        serviceManager.bulkCreateCustoms().cancel(resourceGroupName, location, name, context);
     }
 
     public PagedIterable<ResourceOperation> virtualMachinesGetOperationStatus() {
@@ -174,11 +143,6 @@ public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBul
             .virtualMachinesGetOperationStatus(resourceGroupName, location, name, context);
     }
 
-    public LocationBasedBulkCreateCustomImpl withTags(Map<String, String> tags) {
-        this.innerModel().withTags(tags);
-        return this;
-    }
-
     public LocationBasedBulkCreateCustomImpl withProperties(BulkCreateCustomProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
@@ -186,6 +150,16 @@ public final class LocationBasedBulkCreateCustomImpl implements LocationBasedBul
 
     public LocationBasedBulkCreateCustomImpl withZones(List<String> zones) {
         this.innerModel().withZones(zones);
+        return this;
+    }
+
+    public LocationBasedBulkCreateCustomImpl withExtendedLocation(ExtendedLocation extendedLocation) {
+        this.innerModel().withExtendedLocation(extendedLocation);
+        return this;
+    }
+
+    public LocationBasedBulkCreateCustomImpl withPlacement(Placement placement) {
+        this.innerModel().withPlacement(placement);
         return this;
     }
 

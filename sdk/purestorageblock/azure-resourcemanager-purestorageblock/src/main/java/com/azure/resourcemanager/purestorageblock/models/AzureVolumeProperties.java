@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -296,12 +295,8 @@ public final class AzureVolumeProperties implements JsonSerializable<AzureVolume
      * @throws IOException If an error occurs while reading the AzureVolumeProperties.
      */
     public static AzureVolumeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureVolumeProperties deserializedAzureVolumeProperties = new AzureVolumeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureVolumeProperties::new, (deserializedAzureVolumeProperties, fieldName, reader) -> {
                 if ("space".equals(fieldName)) {
                     deserializedAzureVolumeProperties.space = Space.fromJson(reader);
                 } else if ("provisionedSize".equals(fieldName)) {
@@ -331,9 +326,6 @@ public final class AzureVolumeProperties implements JsonSerializable<AzureVolume
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureVolumeProperties;
-        });
+            });
     }
 }

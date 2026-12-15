@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,22 +65,14 @@ public final class EnableInteractiveQueryRequest implements JsonSerializable<Ena
      * @throws IOException If an error occurs while reading the EnableInteractiveQueryRequest.
      */
     public static EnableInteractiveQueryRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnableInteractiveQueryRequest deserializedEnableInteractiveQueryRequest
-                = new EnableInteractiveQueryRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnableInteractiveQueryRequest::new, (deserializedEnableInteractiveQueryRequest, fieldName, reader) -> {
                 if ("autoTerminationMinutes".equals(fieldName)) {
                     deserializedEnableInteractiveQueryRequest.autoTerminationMinutes
                         = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnableInteractiveQueryRequest;
-        });
+            });
     }
 }

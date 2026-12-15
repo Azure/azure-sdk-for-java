@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -140,13 +139,8 @@ public final class NGroupContainerGroupProperties implements JsonSerializable<NG
      * @throws IOException If an error occurs while reading the NGroupContainerGroupProperties.
      */
     public static NGroupContainerGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NGroupContainerGroupProperties deserializedNGroupContainerGroupProperties
-                = new NGroupContainerGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NGroupContainerGroupProperties::new, (deserializedNGroupContainerGroupProperties, fieldName, reader) -> {
                 if ("subnetIds".equals(fieldName)) {
                     List<ContainerGroupSubnetId> subnetIds
                         = reader.readArray(reader1 -> ContainerGroupSubnetId.fromJson(reader1));
@@ -162,9 +156,6 @@ public final class NGroupContainerGroupProperties implements JsonSerializable<NG
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNGroupContainerGroupProperties;
-        });
+            });
     }
 }

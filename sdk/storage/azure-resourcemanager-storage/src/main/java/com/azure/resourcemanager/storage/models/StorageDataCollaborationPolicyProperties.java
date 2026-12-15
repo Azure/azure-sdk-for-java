@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -21,6 +20,11 @@ public final class StorageDataCollaborationPolicyProperties
      * Indicates whether storage connectors are allowed to created or managed on the storage account.
      */
     private Boolean allowStorageConnectors;
+
+    /*
+     * Indicates whether Blob Access Point configurations are allowed to be created or managed on the storage account.
+     */
+    private Boolean allowBlobAccessPoints;
 
     /*
      * Indicates whether data shares are allowed to be created or managed on the storage account.
@@ -57,6 +61,28 @@ public final class StorageDataCollaborationPolicyProperties
      */
     public StorageDataCollaborationPolicyProperties withAllowStorageConnectors(Boolean allowStorageConnectors) {
         this.allowStorageConnectors = allowStorageConnectors;
+        return this;
+    }
+
+    /**
+     * Get the allowBlobAccessPoints property: Indicates whether Blob Access Point configurations are allowed to be
+     * created or managed on the storage account.
+     * 
+     * @return the allowBlobAccessPoints value.
+     */
+    public Boolean allowBlobAccessPoints() {
+        return this.allowBlobAccessPoints;
+    }
+
+    /**
+     * Set the allowBlobAccessPoints property: Indicates whether Blob Access Point configurations are allowed to be
+     * created or managed on the storage account.
+     * 
+     * @param allowBlobAccessPoints the allowBlobAccessPoints value to set.
+     * @return the StorageDataCollaborationPolicyProperties object itself.
+     */
+    public StorageDataCollaborationPolicyProperties withAllowBlobAccessPoints(Boolean allowBlobAccessPoints) {
+        this.allowBlobAccessPoints = allowBlobAccessPoints;
         return this;
     }
 
@@ -120,6 +146,7 @@ public final class StorageDataCollaborationPolicyProperties
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeBooleanField("allowStorageConnectors", this.allowStorageConnectors);
+        jsonWriter.writeBooleanField("allowBlobAccessPoints", this.allowBlobAccessPoints);
         jsonWriter.writeBooleanField("allowStorageDataShares", this.allowStorageDataShares);
         jsonWriter.writeBooleanField("allowCrossTenantDataSharing", this.allowCrossTenantDataSharing);
         return jsonWriter.writeEndObject();
@@ -134,15 +161,14 @@ public final class StorageDataCollaborationPolicyProperties
      * @throws IOException If an error occurs while reading the StorageDataCollaborationPolicyProperties.
      */
     public static StorageDataCollaborationPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageDataCollaborationPolicyProperties deserializedStorageDataCollaborationPolicyProperties
-                = new StorageDataCollaborationPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageDataCollaborationPolicyProperties::new,
+            (deserializedStorageDataCollaborationPolicyProperties, fieldName, reader) -> {
                 if ("allowStorageConnectors".equals(fieldName)) {
                     deserializedStorageDataCollaborationPolicyProperties.allowStorageConnectors
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("allowBlobAccessPoints".equals(fieldName)) {
+                    deserializedStorageDataCollaborationPolicyProperties.allowBlobAccessPoints
                         = reader.getNullable(JsonReader::getBoolean);
                 } else if ("allowStorageDataShares".equals(fieldName)) {
                     deserializedStorageDataCollaborationPolicyProperties.allowStorageDataShares
@@ -153,9 +179,6 @@ public final class StorageDataCollaborationPolicyProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageDataCollaborationPolicyProperties;
-        });
+            });
     }
 }

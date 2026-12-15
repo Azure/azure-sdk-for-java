@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -126,12 +125,8 @@ public final class AmlFilesystemArchiveStatus implements JsonSerializable<AmlFil
      * @throws IOException If an error occurs while reading the AmlFilesystemArchiveStatus.
      */
     public static AmlFilesystemArchiveStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AmlFilesystemArchiveStatus deserializedAmlFilesystemArchiveStatus = new AmlFilesystemArchiveStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AmlFilesystemArchiveStatus::new, (deserializedAmlFilesystemArchiveStatus, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedAmlFilesystemArchiveStatus.state = ArchiveStatusType.fromString(reader.getString());
                 } else if ("lastCompletionTime".equals(fieldName)) {
@@ -149,9 +144,6 @@ public final class AmlFilesystemArchiveStatus implements JsonSerializable<AmlFil
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAmlFilesystemArchiveStatus;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class ServicePrincipalProfile implements JsonSerializable<ServicePr
      * @throws IOException If an error occurs while reading the ServicePrincipalProfile.
      */
     public static ServicePrincipalProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServicePrincipalProfile deserializedServicePrincipalProfile = new ServicePrincipalProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServicePrincipalProfile::new, (deserializedServicePrincipalProfile, fieldName, reader) -> {
                 if ("clientId".equals(fieldName)) {
                     deserializedServicePrincipalProfile.clientId = reader.getString();
                 } else if ("clientSecret".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class ServicePrincipalProfile implements JsonSerializable<ServicePr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServicePrincipalProfile;
-        });
+            });
     }
 }

@@ -13,36 +13,36 @@ public final class ConfluentAgreementResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfluentAgreementResourceInner model = BinaryData.fromString(
-            "{\"id\":\"dbeesmie\",\"name\":\"lrariaawiu\",\"type\":\"ydwqfbylyrf\",\"properties\":{\"publisher\":\"tcojocqwo\",\"product\":\"nzjvusfzldm\",\"plan\":\"uxylfsbtkadpy\",\"licenseTextLink\":\"wn\",\"privacyPolicyLink\":\"gkbugrjqct\",\"retrieveDatetime\":\"2021-11-30T05:10:39Z\",\"signature\":\"isofieypefojyqd\",\"accepted\":false}}")
+            "{\"id\":\"zslzojhp\",\"name\":\"fnmdxotn\",\"type\":\"dgug\",\"properties\":{\"publisher\":\"hgrky\",\"product\":\"zabs\",\"plan\":\"fpphoj\",\"licenseTextLink\":\"vyhyhsgzfc\",\"privacyPolicyLink\":\"gomfgbeglq\",\"retrieveDatetime\":\"2021-11-28T19:12:57Z\",\"signature\":\"hibetnluankrr\",\"accepted\":true}}")
             .toObject(ConfluentAgreementResourceInner.class);
-        Assertions.assertEquals("tcojocqwo", model.publisher());
-        Assertions.assertEquals("nzjvusfzldm", model.product());
-        Assertions.assertEquals("uxylfsbtkadpy", model.plan());
-        Assertions.assertEquals("wn", model.licenseTextLink());
-        Assertions.assertEquals("gkbugrjqct", model.privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-30T05:10:39Z"), model.retrieveDatetime());
-        Assertions.assertEquals("isofieypefojyqd", model.signature());
-        Assertions.assertFalse(model.accepted());
+        Assertions.assertEquals("hgrky", model.publisher());
+        Assertions.assertEquals("zabs", model.product());
+        Assertions.assertEquals("fpphoj", model.plan());
+        Assertions.assertEquals("vyhyhsgzfc", model.licenseTextLink());
+        Assertions.assertEquals("gomfgbeglq", model.privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-28T19:12:57Z"), model.retrieveDatetime());
+        Assertions.assertEquals("hibetnluankrr", model.signature());
+        Assertions.assertTrue(model.accepted());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConfluentAgreementResourceInner model = new ConfluentAgreementResourceInner().withPublisher("tcojocqwo")
-            .withProduct("nzjvusfzldm")
-            .withPlan("uxylfsbtkadpy")
-            .withLicenseTextLink("wn")
-            .withPrivacyPolicyLink("gkbugrjqct")
-            .withRetrieveDatetime(OffsetDateTime.parse("2021-11-30T05:10:39Z"))
-            .withSignature("isofieypefojyqd")
-            .withAccepted(false);
+        ConfluentAgreementResourceInner model = new ConfluentAgreementResourceInner().withPublisher("hgrky")
+            .withProduct("zabs")
+            .withPlan("fpphoj")
+            .withLicenseTextLink("vyhyhsgzfc")
+            .withPrivacyPolicyLink("gomfgbeglq")
+            .withRetrieveDatetime(OffsetDateTime.parse("2021-11-28T19:12:57Z"))
+            .withSignature("hibetnluankrr")
+            .withAccepted(true);
         model = BinaryData.fromObject(model).toObject(ConfluentAgreementResourceInner.class);
-        Assertions.assertEquals("tcojocqwo", model.publisher());
-        Assertions.assertEquals("nzjvusfzldm", model.product());
-        Assertions.assertEquals("uxylfsbtkadpy", model.plan());
-        Assertions.assertEquals("wn", model.licenseTextLink());
-        Assertions.assertEquals("gkbugrjqct", model.privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-30T05:10:39Z"), model.retrieveDatetime());
-        Assertions.assertEquals("isofieypefojyqd", model.signature());
-        Assertions.assertFalse(model.accepted());
+        Assertions.assertEquals("hgrky", model.publisher());
+        Assertions.assertEquals("zabs", model.product());
+        Assertions.assertEquals("fpphoj", model.plan());
+        Assertions.assertEquals("vyhyhsgzfc", model.licenseTextLink());
+        Assertions.assertEquals("gomfgbeglq", model.privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-28T19:12:57Z"), model.retrieveDatetime());
+        Assertions.assertEquals("hibetnluankrr", model.signature());
+        Assertions.assertTrue(model.accepted());
     }
 }

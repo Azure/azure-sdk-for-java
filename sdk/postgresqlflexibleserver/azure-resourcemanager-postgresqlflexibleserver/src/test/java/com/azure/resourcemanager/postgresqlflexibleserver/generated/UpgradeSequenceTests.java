@@ -5,16 +5,15 @@
 package com.azure.resourcemanager.postgresqlflexibleserver.generated;
 
 import com.azure.core.util.BinaryData;
-import com.azure.resourcemanager.postgresqlflexibleserver.models.PostgresMajorVersion;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.UpgradeSequence;
 import org.junit.jupiter.api.Assertions;
 
 public final class UpgradeSequenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UpgradeSequence model = BinaryData.fromString("{\"sourceVersion\":\"17\",\"targetVersion\":\"18\"}")
+        UpgradeSequence model = BinaryData.fromString("{\"sourceVersion\":\"ofel\",\"targetVersion\":\"grqmqhldvrii\"}")
             .toObject(UpgradeSequence.class);
-        Assertions.assertEquals(PostgresMajorVersion.ONE_SEVEN, model.sourceVersion());
-        Assertions.assertEquals(PostgresMajorVersion.ONE_EIGHT, model.targetVersion());
+        Assertions.assertEquals("ofel", model.sourceVersion());
+        Assertions.assertEquals("grqmqhldvrii", model.targetVersion());
     }
 }

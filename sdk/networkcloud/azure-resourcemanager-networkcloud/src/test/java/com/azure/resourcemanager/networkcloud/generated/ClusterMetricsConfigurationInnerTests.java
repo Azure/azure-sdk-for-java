@@ -17,31 +17,30 @@ public final class ClusterMetricsConfigurationInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterMetricsConfigurationInner model = BinaryData.fromString(
-            "{\"properties\":{\"enabledMetrics\":[\"pwamcxtczhupeuk\",\"ijdu\",\"yespydjfbocyv\"],\"collectionInterval\":6661930398442284318,\"detailedStatus\":\"Applied\",\"detailedStatusMessage\":\"ywikd\",\"disabledMetrics\":[\"akuflgbhgauacdix\",\"xufrsryjqgdk\",\"nozoeoq\",\"vjhvefgwbm\"],\"provisioningState\":\"Failed\"},\"etag\":\"ntasfaymxbu\",\"extendedLocation\":{\"name\":\"pzealbmqkyojw\",\"type\":\"EdgeZone\"},\"location\":\"kmbtsuahx\",\"tags\":{\"wsdrnpxqwodif\":\"jcmmzrrscub\",\"jogjonmc\":\"jxcjrmmuabwib\",\"oyzbamwineofvf\":\"e\"},\"id\":\"akpoldtvevbo\",\"name\":\"lz\",\"type\":\"zjknyuxg\"}")
+            "{\"properties\":{\"enabledMetrics\":[\"eaesin\",\"qtljqobbpihehc\"],\"collectionInterval\":2085909178897643397,\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"qbr\",\"disabledMetrics\":[\"mpxdlvy\",\"frexcrseqw\",\"ksghudgzhxogjgg\",\"voujkxibdafhrk\"],\"provisioningState\":\"Canceled\"},\"etag\":\"mkxfbvfbhdyir\",\"extendedLocation\":{\"name\":\"pwpgddei\",\"type\":\"EdgeZone\"},\"location\":\"zovgkkumuikj\",\"tags\":{\"snsqowxwcoml\":\"aztb\"},\"id\":\"kytwvcz\",\"name\":\"swkacvej\",\"type\":\"fdv\"}")
             .toObject(ClusterMetricsConfigurationInner.class);
-        Assertions.assertEquals("kmbtsuahx", model.location());
-        Assertions.assertEquals("jcmmzrrscub", model.tags().get("wsdrnpxqwodif"));
-        Assertions.assertEquals("pzealbmqkyojw", model.extendedLocation().name());
+        Assertions.assertEquals("zovgkkumuikj", model.location());
+        Assertions.assertEquals("aztb", model.tags().get("snsqowxwcoml"));
+        Assertions.assertEquals("pwpgddei", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
-        Assertions.assertEquals("pwamcxtczhupeuk", model.enabledMetrics().get(0));
-        Assertions.assertEquals(6661930398442284318L, model.collectionInterval());
+        Assertions.assertEquals("eaesin", model.enabledMetrics().get(0));
+        Assertions.assertEquals(2085909178897643397L, model.collectionInterval());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClusterMetricsConfigurationInner model = new ClusterMetricsConfigurationInner().withLocation("kmbtsuahx")
-            .withTags(mapOf("wsdrnpxqwodif", "jcmmzrrscub", "jogjonmc", "jxcjrmmuabwib", "oyzbamwineofvf", "e"))
-            .withExtendedLocation(
-                new ExtendedLocation().withName("pzealbmqkyojw").withType(ExtendedLocationType.EDGE_ZONE))
-            .withEnabledMetrics(Arrays.asList("pwamcxtczhupeuk", "ijdu", "yespydjfbocyv"))
-            .withCollectionInterval(6661930398442284318L);
+        ClusterMetricsConfigurationInner model = new ClusterMetricsConfigurationInner().withLocation("zovgkkumuikj")
+            .withTags(mapOf("snsqowxwcoml", "aztb"))
+            .withExtendedLocation(new ExtendedLocation().withName("pwpgddei").withType(ExtendedLocationType.EDGE_ZONE))
+            .withEnabledMetrics(Arrays.asList("eaesin", "qtljqobbpihehc"))
+            .withCollectionInterval(2085909178897643397L);
         model = BinaryData.fromObject(model).toObject(ClusterMetricsConfigurationInner.class);
-        Assertions.assertEquals("kmbtsuahx", model.location());
-        Assertions.assertEquals("jcmmzrrscub", model.tags().get("wsdrnpxqwodif"));
-        Assertions.assertEquals("pzealbmqkyojw", model.extendedLocation().name());
+        Assertions.assertEquals("zovgkkumuikj", model.location());
+        Assertions.assertEquals("aztb", model.tags().get("snsqowxwcoml"));
+        Assertions.assertEquals("pwpgddei", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
-        Assertions.assertEquals("pwamcxtczhupeuk", model.enabledMetrics().get(0));
-        Assertions.assertEquals(6661930398442284318L, model.collectionInterval());
+        Assertions.assertEquals("eaesin", model.enabledMetrics().get(0));
+        Assertions.assertEquals(2085909178897643397L, model.collectionInterval());
     }
 
     // Use "Map.of" if available

@@ -11,7 +11,7 @@ public final class MaintenanceEventResourcePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MaintenanceEventResourceProperties model = BinaryData.fromString(
-            "{\"maintenanceEventId\":\"sfraoyzko\",\"maintenanceType\":\"PlannedMaintenance\",\"description\":\"lmnguxaw\",\"status\":\"Rescheduled\",\"startTime\":\"2021-07-04T15:12:18Z\",\"endTime\":\"2021-05-10T21:48:11Z\",\"estimatedDowntime\":\"yuuximerqfobwyzn\",\"deferrable\":false,\"deferralDeadline\":\"2021-06-13T13:26Z\",\"rescheduledFrom\":\"2021-01-17T13:00:38Z\",\"lastUpdatedTime\":\"2021-07-03T19:33:46Z\",\"originalStartTime\":\"2021-09-04T21:24:09Z\"}")
+            "{\"maintenanceEventId\":\"woluhczbwemhair\",\"maintenanceType\":\"PlannedMaintenance\",\"description\":\"gzd\",\"status\":\"Canceled\",\"startTime\":\"2021-04-08T20:59:38Z\",\"endTime\":\"2021-01-05T22:38:32Z\",\"estimatedDowntime\":\"ypqwdxggiccc\",\"deferrable\":false,\"deferralDeadline\":\"2021-08-10T18:32:54Z\",\"rescheduledFrom\":\"2021-04-16T02:26:54Z\",\"lastUpdatedTime\":\"2021-06-05T15:03:13Z\",\"originalStartTime\":\"2021-09-04T17:42:42Z\"}")
             .toObject(MaintenanceEventResourceProperties.class);
     }
 }

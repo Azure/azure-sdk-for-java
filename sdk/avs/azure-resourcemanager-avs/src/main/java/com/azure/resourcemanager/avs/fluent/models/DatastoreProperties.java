@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.models.DatastoreProvisioningState;
 import com.azure.resourcemanager.avs.models.DatastoreStatus;
@@ -198,12 +197,8 @@ public final class DatastoreProperties implements JsonSerializable<DatastoreProp
      * @throws IOException If an error occurs while reading the DatastoreProperties.
      */
     public static DatastoreProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatastoreProperties deserializedDatastoreProperties = new DatastoreProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatastoreProperties::new, (deserializedDatastoreProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedDatastoreProperties.provisioningState
                         = DatastoreProvisioningState.fromString(reader.getString());
@@ -220,9 +215,6 @@ public final class DatastoreProperties implements JsonSerializable<DatastoreProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatastoreProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computebulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,21 +66,14 @@ public final class WinRMConfiguration implements JsonSerializable<WinRMConfigura
      * @throws IOException If an error occurs while reading the WinRMConfiguration.
      */
     public static WinRMConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WinRMConfiguration deserializedWinRMConfiguration = new WinRMConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computebulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WinRMConfiguration::new, (deserializedWinRMConfiguration, fieldName, reader) -> {
                 if ("listeners".equals(fieldName)) {
                     List<WinRMListener> listeners = reader.readArray(reader1 -> WinRMListener.fromJson(reader1));
                     deserializedWinRMConfiguration.listeners = listeners;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWinRMConfiguration;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.loganalytics.fluent.models.StorageInsightInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class StorageInsightListResult implements JsonSerializable<StorageI
      * @throws IOException If an error occurs while reading the StorageInsightListResult.
      */
     public static StorageInsightListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageInsightListResult deserializedStorageInsightListResult = new StorageInsightListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageInsightListResult::new, (deserializedStorageInsightListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<StorageInsightInner> value
                         = reader.readArray(reader1 -> StorageInsightInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class StorageInsightListResult implements JsonSerializable<StorageI
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageInsightListResult;
-        });
+            });
     }
 }

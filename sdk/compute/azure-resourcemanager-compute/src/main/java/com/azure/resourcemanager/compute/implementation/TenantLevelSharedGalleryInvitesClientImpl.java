@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -19,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.TenantLevelSharedGalleryInvitesClient;
@@ -79,40 +81,32 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             @PathParam("sharedGalleryName") String sharedGalleryName, Context context);
     }
 
-    /**
-     * Accept sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> tenantLevelGallerySharingAcceptWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGallerySubscriptionId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGalleryName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-03";
-        return FluxUtil
-            .withContext(context -> service.tenantLevelGallerySharingAccept(this.client.getEndpoint(), apiVersion,
-                location, sharedGallerySubscriptionId, sharedGalleryName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.tenantLevelGallerySharingAccept(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE, location, sharedGallerySubscriptionId, sharedGalleryName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -130,38 +124,25 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> tenantLevelGallerySharingAcceptWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGallerySubscriptionId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGalleryName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-03";
         context = this.client.mergeContext(context);
-        return service.tenantLevelGallerySharingAccept(this.client.getEndpoint(), apiVersion, location,
-            sharedGallerySubscriptionId, sharedGalleryName, context);
+        return service.tenantLevelGallerySharingAccept(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE, location, sharedGallerySubscriptionId, sharedGalleryName, context);
     }
 
-    /**
-     * Accept sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginTenantLevelGallerySharingAcceptAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
@@ -193,17 +174,7 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             context);
     }
 
-    /**
-     * Accept sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginTenantLevelGallerySharingAccept(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
@@ -211,18 +182,7 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             .getSyncPoller();
     }
 
-    /**
-     * Accept sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginTenantLevelGallerySharingAccept(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName, Context context) {
@@ -232,17 +192,7 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             .getSyncPoller();
     }
 
-    /**
-     * Accept sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> tenantLevelGallerySharingAcceptAsync(String location, String sharedGallerySubscriptionId,
         String sharedGalleryName) {
@@ -270,73 +220,40 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Accept sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void tenantLevelGallerySharingAccept(String location, String sharedGallerySubscriptionId,
         String sharedGalleryName) {
         tenantLevelGallerySharingAcceptAsync(location, sharedGallerySubscriptionId, sharedGalleryName).block();
     }
 
-    /**
-     * Accept sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void tenantLevelGallerySharingAccept(String location, String sharedGallerySubscriptionId,
         String sharedGalleryName, Context context) {
         tenantLevelGallerySharingAcceptAsync(location, sharedGallerySubscriptionId, sharedGalleryName, context).block();
     }
 
-    /**
-     * Reject sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> tenantLevelGallerySharingRejectWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGallerySubscriptionId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGalleryName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-03";
-        return FluxUtil
-            .withContext(context -> service.tenantLevelGallerySharingReject(this.client.getEndpoint(), apiVersion,
-                location, sharedGallerySubscriptionId, sharedGalleryName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.tenantLevelGallerySharingReject(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE, location, sharedGallerySubscriptionId, sharedGalleryName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -354,38 +271,25 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> tenantLevelGallerySharingRejectWithResponseAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGallerySubscriptionId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedGallerySubscriptionId is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGallerySubscriptionId, "sharedGallerySubscriptionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (sharedGalleryName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter sharedGalleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedGalleryName, "sharedGalleryName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-03";
         context = this.client.mergeContext(context);
-        return service.tenantLevelGallerySharingReject(this.client.getEndpoint(), apiVersion, location,
-            sharedGallerySubscriptionId, sharedGalleryName, context);
+        return service.tenantLevelGallerySharingReject(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE, location, sharedGallerySubscriptionId, sharedGalleryName, context);
     }
 
-    /**
-     * Reject sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginTenantLevelGallerySharingRejectAsync(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
@@ -417,17 +321,7 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             context);
     }
 
-    /**
-     * Reject sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginTenantLevelGallerySharingReject(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName) {
@@ -435,18 +329,7 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             .getSyncPoller();
     }
 
-    /**
-     * Reject sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginTenantLevelGallerySharingReject(String location,
         String sharedGallerySubscriptionId, String sharedGalleryName, Context context) {
@@ -456,17 +339,7 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             .getSyncPoller();
     }
 
-    /**
-     * Reject sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> tenantLevelGallerySharingRejectAsync(String location, String sharedGallerySubscriptionId,
         String sharedGalleryName) {
@@ -494,33 +367,14 @@ public final class TenantLevelSharedGalleryInvitesClientImpl implements TenantLe
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Reject sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void tenantLevelGallerySharingReject(String location, String sharedGallerySubscriptionId,
         String sharedGalleryName) {
         tenantLevelGallerySharingRejectAsync(location, sharedGallerySubscriptionId, sharedGalleryName).block();
     }
 
-    /**
-     * Reject sharing of a tenant-level shared gallery.
-     * 
-     * @param location The name of the Azure region.
-     * @param sharedGallerySubscriptionId The name of the SharedGallerySubscription.
-     * @param sharedGalleryName The name of the TenantLevelSharedGallerySubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void tenantLevelGallerySharingReject(String location, String sharedGallerySubscriptionId,
         String sharedGalleryName, Context context) {

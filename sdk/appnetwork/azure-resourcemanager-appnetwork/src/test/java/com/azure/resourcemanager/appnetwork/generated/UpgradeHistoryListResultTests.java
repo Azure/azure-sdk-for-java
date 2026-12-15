@@ -13,15 +13,15 @@ public final class UpgradeHistoryListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpgradeHistoryListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"startTimestamp\":\"2021-06-20T14:57:34Z\",\"endTimestamp\":\"2021-04-06T02:20:21Z\",\"initiatedBy\":\"whybcib\",\"fromVersion\":\"yvdcsitynnaa\",\"toVersion\":\"dectehfiqsc\",\"provisioningState\":\"Failed\"},\"id\":\"vhezrkgqhcj\",\"name\":\"efovgmk\",\"type\":\"sle\"},{\"properties\":{\"startTimestamp\":\"2021-11-16T17:16:24Z\",\"endTimestamp\":\"2021-04-09T10:04:55Z\",\"initiatedBy\":\"qjpkcattpngjcrc\",\"fromVersion\":\"zsqpjhvmdajvny\",\"toVersion\":\"ounqecano\",\"provisioningState\":\"Succeeded\"},\"id\":\"fhyhltrpmopjmcma\",\"name\":\"u\",\"type\":\"kthfui\"}],\"nextLink\":\"odsfcpkvxodpuozm\"}")
+            "{\"value\":[{\"properties\":{\"startTimestamp\":\"2021-11-16T00:48:37Z\",\"endTimestamp\":\"2021-06-19T17:30:56Z\",\"initiatedBy\":\"evfyexfwhybcib\",\"fromVersion\":\"yvdcsitynnaa\",\"toVersion\":\"dectehfiqsc\",\"provisioningState\":\"Failed\"},\"id\":\"vhezrkgqhcj\",\"name\":\"efovgmk\",\"type\":\"sle\"}],\"nextLink\":\"vxyqjpkcattpngjc\"}")
             .toObject(UpgradeHistoryListResult.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-20T14:57:34Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-16T00:48:37Z"),
             model.value().get(0).properties().startTimestamp());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-06T02:20:21Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-19T17:30:56Z"),
             model.value().get(0).properties().endTimestamp());
-        Assertions.assertEquals("whybcib", model.value().get(0).properties().initiatedBy());
+        Assertions.assertEquals("evfyexfwhybcib", model.value().get(0).properties().initiatedBy());
         Assertions.assertEquals("yvdcsitynnaa", model.value().get(0).properties().fromVersion());
         Assertions.assertEquals("dectehfiqsc", model.value().get(0).properties().toVersion());
-        Assertions.assertEquals("odsfcpkvxodpuozm", model.nextLink());
+        Assertions.assertEquals("vxyqjpkcattpngjc", model.nextLink());
     }
 }

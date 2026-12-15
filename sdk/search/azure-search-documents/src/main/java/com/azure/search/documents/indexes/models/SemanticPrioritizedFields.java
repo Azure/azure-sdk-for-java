@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -182,11 +181,8 @@ public final class SemanticPrioritizedFields implements JsonSerializable<Semanti
      */
     @Generated
     public static SemanticPrioritizedFields fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SemanticPrioritizedFields deserializedSemanticPrioritizedFields = new SemanticPrioritizedFields();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            SemanticPrioritizedFields::new, (deserializedSemanticPrioritizedFields, fieldName, reader) -> {
                 if ("titleField".equals(fieldName)) {
                     deserializedSemanticPrioritizedFields.titleField = SemanticField.fromJson(reader);
                 } else if ("prioritizedContentFields".equals(fieldName)) {
@@ -198,8 +194,6 @@ public final class SemanticPrioritizedFields implements JsonSerializable<Semanti
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSemanticPrioritizedFields;
-        });
+            });
     }
 }

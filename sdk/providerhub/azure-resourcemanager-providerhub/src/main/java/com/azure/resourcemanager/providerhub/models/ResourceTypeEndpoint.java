@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -89,11 +88,6 @@ public final class ResourceTypeEndpoint implements JsonSerializable<ResourceType
      * List of zones.
      */
     private List<String> zones;
-
-    /*
-     * The dsts configuration.
-     */
-    private ResourceTypeEndpointDstsConfiguration dstsConfiguration;
 
     /*
      * The data boundary.
@@ -389,26 +383,6 @@ public final class ResourceTypeEndpoint implements JsonSerializable<ResourceType
     }
 
     /**
-     * Get the dstsConfiguration property: The dsts configuration.
-     * 
-     * @return the dstsConfiguration value.
-     */
-    public ResourceTypeEndpointDstsConfiguration dstsConfiguration() {
-        return this.dstsConfiguration;
-    }
-
-    /**
-     * Set the dstsConfiguration property: The dsts configuration.
-     * 
-     * @param dstsConfiguration the dstsConfiguration value to set.
-     * @return the ResourceTypeEndpoint object itself.
-     */
-    public ResourceTypeEndpoint withDstsConfiguration(ResourceTypeEndpointDstsConfiguration dstsConfiguration) {
-        this.dstsConfiguration = dstsConfiguration;
-        return this;
-    }
-
-    /**
      * Get the dataBoundary property: The data boundary.
      * 
      * @return the dataBoundary value.
@@ -443,9 +417,6 @@ public final class ResourceTypeEndpoint implements JsonSerializable<ResourceType
         if (tokenAuthConfiguration() != null) {
             tokenAuthConfiguration().validate();
         }
-        if (dstsConfiguration() != null) {
-            dstsConfiguration().validate();
-        }
     }
 
     /**
@@ -469,7 +440,6 @@ public final class ResourceTypeEndpoint implements JsonSerializable<ResourceType
         jsonWriter.writeStringField("endpointUri", this.endpointUri);
         jsonWriter.writeStringField("apiVersion", this.apiVersion);
         jsonWriter.writeArrayField("zones", this.zones, (writer, element) -> writer.writeString(element));
-        jsonWriter.writeJsonField("dstsConfiguration", this.dstsConfiguration);
         jsonWriter.writeStringField("dataBoundary", this.dataBoundary == null ? null : this.dataBoundary.toString());
         return jsonWriter.writeEndObject();
     }
@@ -483,12 +453,8 @@ public final class ResourceTypeEndpoint implements JsonSerializable<ResourceType
      * @throws IOException If an error occurs while reading the ResourceTypeEndpoint.
      */
     public static ResourceTypeEndpoint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceTypeEndpoint deserializedResourceTypeEndpoint = new ResourceTypeEndpoint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceTypeEndpoint::new, (deserializedResourceTypeEndpoint, fieldName, reader) -> {
                 if ("kind".equals(fieldName)) {
                     deserializedResourceTypeEndpoint.kind = ResourceTypeEndpointKind.fromString(reader.getString());
                 } else if ("enabled".equals(fieldName)) {
@@ -525,17 +491,11 @@ public final class ResourceTypeEndpoint implements JsonSerializable<ResourceType
                 } else if ("zones".equals(fieldName)) {
                     List<String> zones = reader.readArray(reader1 -> reader1.getString());
                     deserializedResourceTypeEndpoint.zones = zones;
-                } else if ("dstsConfiguration".equals(fieldName)) {
-                    deserializedResourceTypeEndpoint.dstsConfiguration
-                        = ResourceTypeEndpointDstsConfiguration.fromJson(reader);
                 } else if ("dataBoundary".equals(fieldName)) {
                     deserializedResourceTypeEndpoint.dataBoundary = DataBoundary.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceTypeEndpoint;
-        });
+            });
     }
 }

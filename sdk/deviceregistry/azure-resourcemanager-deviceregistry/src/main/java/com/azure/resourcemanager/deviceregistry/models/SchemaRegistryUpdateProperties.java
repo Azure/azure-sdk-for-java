@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,8 @@ public final class SchemaRegistryUpdateProperties implements JsonSerializable<Sc
      * @throws IOException If an error occurs while reading the SchemaRegistryUpdateProperties.
      */
     public static SchemaRegistryUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SchemaRegistryUpdateProperties deserializedSchemaRegistryUpdateProperties
-                = new SchemaRegistryUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SchemaRegistryUpdateProperties::new, (deserializedSchemaRegistryUpdateProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedSchemaRegistryUpdateProperties.displayName = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -106,9 +100,6 @@ public final class SchemaRegistryUpdateProperties implements JsonSerializable<Sc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSchemaRegistryUpdateProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.AmlFilesystemEncryptionSettings;
 import com.azure.resourcemanager.storagecache.models.AmlFilesystemRootSquashSettings;
@@ -122,13 +121,8 @@ public final class AmlFilesystemUpdateProperties implements JsonSerializable<Aml
      * @throws IOException If an error occurs while reading the AmlFilesystemUpdateProperties.
      */
     public static AmlFilesystemUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AmlFilesystemUpdateProperties deserializedAmlFilesystemUpdateProperties
-                = new AmlFilesystemUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AmlFilesystemUpdateProperties::new, (deserializedAmlFilesystemUpdateProperties, fieldName, reader) -> {
                 if ("encryptionSettings".equals(fieldName)) {
                     deserializedAmlFilesystemUpdateProperties.encryptionSettings
                         = AmlFilesystemEncryptionSettings.fromJson(reader);
@@ -141,9 +135,6 @@ public final class AmlFilesystemUpdateProperties implements JsonSerializable<Aml
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAmlFilesystemUpdateProperties;
-        });
+            });
     }
 }

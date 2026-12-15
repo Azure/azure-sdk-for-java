@@ -18,46 +18,46 @@ public final class AttachedNetworkConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedNetworkConfiguration model = BinaryData.fromString(
-            "{\"l2Networks\":[{\"networkId\":\"byrqufeg\",\"pluginType\":\"IPVLAN\"},{\"networkId\":\"wz\",\"pluginType\":\"DPDK\"},{\"networkId\":\"hlmctlpdngitvgb\",\"pluginType\":\"MACVLAN\"}],\"l3Networks\":[{\"ipamEnabled\":\"False\",\"networkId\":\"myijejvegr\",\"pluginType\":\"SRIOV\"}],\"trunkedNetworks\":[{\"networkId\":\"ixexcc\",\"pluginType\":\"SRIOV\"},{\"networkId\":\"eaxhcexdrrvqahqk\",\"pluginType\":\"MACVLAN\"},{\"networkId\":\"pwijnhy\",\"pluginType\":\"IPVLAN\"},{\"networkId\":\"f\",\"pluginType\":\"DPDK\"}]}")
+            "{\"l2Networks\":[{\"networkId\":\"pwp\",\"pluginType\":\"IPVLAN\"},{\"networkId\":\"wbtlhflsjcdh\",\"pluginType\":\"OSDevice\"},{\"networkId\":\"jvfbgofelja\",\"pluginType\":\"MACVLAN\"}],\"l3Networks\":[{\"ipamEnabled\":\"False\",\"networkId\":\"dvriiiojnal\",\"pluginType\":\"MACVLAN\"}],\"trunkedNetworks\":[{\"networkId\":\"tvsexsowuel\",\"pluginType\":\"IPVLAN\"},{\"networkId\":\"hahhxvrhmzkwpj\",\"pluginType\":\"OSDevice\"},{\"networkId\":\"spughftqsxhq\",\"pluginType\":\"MACVLAN\"},{\"networkId\":\"xukndxdigr\",\"pluginType\":\"DPDK\"}]}")
             .toObject(AttachedNetworkConfiguration.class);
-        Assertions.assertEquals("byrqufeg", model.l2Networks().get(0).networkId());
+        Assertions.assertEquals("pwp", model.l2Networks().get(0).networkId());
         Assertions.assertEquals(KubernetesPluginType.IPVLAN, model.l2Networks().get(0).pluginType());
         Assertions.assertEquals(L3NetworkConfigurationIpamEnabled.FALSE, model.l3Networks().get(0).ipamEnabled());
-        Assertions.assertEquals("myijejvegr", model.l3Networks().get(0).networkId());
-        Assertions.assertEquals(KubernetesPluginType.SRIOV, model.l3Networks().get(0).pluginType());
-        Assertions.assertEquals("ixexcc", model.trunkedNetworks().get(0).networkId());
-        Assertions.assertEquals(KubernetesPluginType.SRIOV, model.trunkedNetworks().get(0).pluginType());
+        Assertions.assertEquals("dvriiiojnal", model.l3Networks().get(0).networkId());
+        Assertions.assertEquals(KubernetesPluginType.MACVLAN, model.l3Networks().get(0).pluginType());
+        Assertions.assertEquals("tvsexsowuel", model.trunkedNetworks().get(0).networkId());
+        Assertions.assertEquals(KubernetesPluginType.IPVLAN, model.trunkedNetworks().get(0).pluginType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AttachedNetworkConfiguration model = new AttachedNetworkConfiguration()
             .withL2Networks(Arrays.asList(
-                new L2NetworkAttachmentConfiguration().withNetworkId("byrqufeg")
-                    .withPluginType(KubernetesPluginType.IPVLAN),
-                new L2NetworkAttachmentConfiguration().withNetworkId("wz").withPluginType(KubernetesPluginType.DPDK),
-                new L2NetworkAttachmentConfiguration().withNetworkId("hlmctlpdngitvgb")
+                new L2NetworkAttachmentConfiguration().withNetworkId("pwp").withPluginType(KubernetesPluginType.IPVLAN),
+                new L2NetworkAttachmentConfiguration().withNetworkId("wbtlhflsjcdh")
+                    .withPluginType(KubernetesPluginType.OSDEVICE),
+                new L2NetworkAttachmentConfiguration().withNetworkId("jvfbgofelja")
                     .withPluginType(KubernetesPluginType.MACVLAN)))
             .withL3Networks(Arrays
                 .asList(new L3NetworkAttachmentConfiguration().withIpamEnabled(L3NetworkConfigurationIpamEnabled.FALSE)
-                    .withNetworkId("myijejvegr")
-                    .withPluginType(KubernetesPluginType.SRIOV)))
+                    .withNetworkId("dvriiiojnal")
+                    .withPluginType(KubernetesPluginType.MACVLAN)))
             .withTrunkedNetworks(Arrays.asList(
-                new TrunkedNetworkAttachmentConfiguration().withNetworkId("ixexcc")
-                    .withPluginType(KubernetesPluginType.SRIOV),
-                new TrunkedNetworkAttachmentConfiguration().withNetworkId("eaxhcexdrrvqahqk")
-                    .withPluginType(KubernetesPluginType.MACVLAN),
-                new TrunkedNetworkAttachmentConfiguration().withNetworkId("pwijnhy")
+                new TrunkedNetworkAttachmentConfiguration().withNetworkId("tvsexsowuel")
                     .withPluginType(KubernetesPluginType.IPVLAN),
-                new TrunkedNetworkAttachmentConfiguration().withNetworkId("f")
+                new TrunkedNetworkAttachmentConfiguration().withNetworkId("hahhxvrhmzkwpj")
+                    .withPluginType(KubernetesPluginType.OSDEVICE),
+                new TrunkedNetworkAttachmentConfiguration().withNetworkId("spughftqsxhq")
+                    .withPluginType(KubernetesPluginType.MACVLAN),
+                new TrunkedNetworkAttachmentConfiguration().withNetworkId("xukndxdigr")
                     .withPluginType(KubernetesPluginType.DPDK)));
         model = BinaryData.fromObject(model).toObject(AttachedNetworkConfiguration.class);
-        Assertions.assertEquals("byrqufeg", model.l2Networks().get(0).networkId());
+        Assertions.assertEquals("pwp", model.l2Networks().get(0).networkId());
         Assertions.assertEquals(KubernetesPluginType.IPVLAN, model.l2Networks().get(0).pluginType());
         Assertions.assertEquals(L3NetworkConfigurationIpamEnabled.FALSE, model.l3Networks().get(0).ipamEnabled());
-        Assertions.assertEquals("myijejvegr", model.l3Networks().get(0).networkId());
-        Assertions.assertEquals(KubernetesPluginType.SRIOV, model.l3Networks().get(0).pluginType());
-        Assertions.assertEquals("ixexcc", model.trunkedNetworks().get(0).networkId());
-        Assertions.assertEquals(KubernetesPluginType.SRIOV, model.trunkedNetworks().get(0).pluginType());
+        Assertions.assertEquals("dvriiiojnal", model.l3Networks().get(0).networkId());
+        Assertions.assertEquals(KubernetesPluginType.MACVLAN, model.l3Networks().get(0).pluginType());
+        Assertions.assertEquals("tvsexsowuel", model.trunkedNetworks().get(0).networkId());
+        Assertions.assertEquals(KubernetesPluginType.IPVLAN, model.trunkedNetworks().get(0).pluginType());
     }
 }

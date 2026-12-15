@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,12 +101,8 @@ public final class IssuerCredentials implements JsonSerializable<IssuerCredentia
      */
     @Generated
     public static IssuerCredentials fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IssuerCredentials deserializedIssuerCredentials = new IssuerCredentials();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
+            IssuerCredentials::new, (deserializedIssuerCredentials, fieldName, reader) -> {
                 if ("account_id".equals(fieldName)) {
                     deserializedIssuerCredentials.accountId = reader.getString();
                 } else if ("pwd".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class IssuerCredentials implements JsonSerializable<IssuerCredentia
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIssuerCredentials;
-        });
+            });
     }
 }

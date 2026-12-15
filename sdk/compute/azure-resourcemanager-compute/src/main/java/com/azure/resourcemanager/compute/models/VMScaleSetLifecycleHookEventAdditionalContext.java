@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -86,21 +85,14 @@ public final class VMScaleSetLifecycleHookEventAdditionalContext
      * @throws IOException If an error occurs while reading the VMScaleSetLifecycleHookEventAdditionalContext.
      */
     public static VMScaleSetLifecycleHookEventAdditionalContext fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMScaleSetLifecycleHookEventAdditionalContext deserializedVMScaleSetLifecycleHookEventAdditionalContext
-                = new VMScaleSetLifecycleHookEventAdditionalContext();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VMScaleSetLifecycleHookEventAdditionalContext::new,
+            (deserializedVMScaleSetLifecycleHookEventAdditionalContext, fieldName, reader) -> {
                 if ("priority".equals(fieldName)) {
                     deserializedVMScaleSetLifecycleHookEventAdditionalContext.priority = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMScaleSetLifecycleHookEventAdditionalContext;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.AdministratorsMicrosoftEntrasClient;
@@ -163,40 +164,19 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets information about a server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a server administrator associated to a Microsoft Entra principal along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AdministratorMicrosoftEntraInner>> getWithResponseAsync(String resourceGroupName,
         String serverName, String objectId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
-    /**
-     * Gets information about a server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a server administrator associated to a Microsoft Entra principal on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AdministratorMicrosoftEntraInner> getAsync(String resourceGroupName, String serverName,
         String objectId) {
@@ -204,65 +184,27 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets information about a server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a server administrator associated to a Microsoft Entra principal along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdministratorMicrosoftEntraInner> getWithResponse(String resourceGroupName, String serverName,
         String objectId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, objectId, accept, context);
+            resourceGroupName, serverName, objectId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets information about a server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a server administrator associated to a Microsoft Entra principal.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdministratorMicrosoftEntraInner get(String resourceGroupName, String serverName, String objectId) {
         return getWithResponse(resourceGroupName, serverName, objectId, Context.NONE).getValue();
     }
 
-    /**
-     * Creates a new server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param parameters Required parameters for adding a server administrator associated to a Microsoft Entra
-     * principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String serverName,
         String objectId, AdministratorMicrosoftEntraAdd parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -281,10 +223,7 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String serverName,
         String objectId, AdministratorMicrosoftEntraAdd parameters) {
-        final String contentType = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, contentType, parameters,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, serverName, objectId, parameters, Context.NONE);
     }
 
     /**
@@ -304,24 +243,12 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String serverName,
         String objectId, AdministratorMicrosoftEntraAdd parameters, Context context) {
-        final String contentType = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, contentType, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, APPLICATION_JSON, parameters,
+            context);
     }
 
-    /**
-     * Creates a new server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param parameters Required parameters for adding a server administrator associated to a Microsoft Entra
-     * principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<AdministratorMicrosoftEntraInner>, AdministratorMicrosoftEntraInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String serverName, String objectId,
@@ -333,42 +260,15 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
             AdministratorMicrosoftEntraInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates a new server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param parameters Required parameters for adding a server administrator associated to a Microsoft Entra
-     * principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AdministratorMicrosoftEntraInner>, AdministratorMicrosoftEntraInner>
         beginCreateOrUpdate(String resourceGroupName, String serverName, String objectId,
             AdministratorMicrosoftEntraAdd parameters) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, serverName, objectId, parameters);
-        return this.client.<AdministratorMicrosoftEntraInner, AdministratorMicrosoftEntraInner>getLroResult(response,
-            AdministratorMicrosoftEntraInner.class, AdministratorMicrosoftEntraInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, serverName, objectId, parameters, Context.NONE);
     }
 
-    /**
-     * Creates a new server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param parameters Required parameters for adding a server administrator associated to a Microsoft Entra
-     * principal.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AdministratorMicrosoftEntraInner>, AdministratorMicrosoftEntraInner>
         beginCreateOrUpdate(String resourceGroupName, String serverName, String objectId,
@@ -379,19 +279,7 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
             AdministratorMicrosoftEntraInner.class, AdministratorMicrosoftEntraInner.class, context);
     }
 
-    /**
-     * Creates a new server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param parameters Required parameters for adding a server administrator associated to a Microsoft Entra
-     * principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AdministratorMicrosoftEntraInner> createOrUpdateAsync(String resourceGroupName, String serverName,
         String objectId, AdministratorMicrosoftEntraAdd parameters) {
@@ -399,63 +287,29 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates a new server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param parameters Required parameters for adding a server administrator associated to a Microsoft Entra
-     * principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdministratorMicrosoftEntraInner createOrUpdate(String resourceGroupName, String serverName, String objectId,
         AdministratorMicrosoftEntraAdd parameters) {
-        return beginCreateOrUpdate(resourceGroupName, serverName, objectId, parameters).getFinalResult();
+        return createOrUpdate(resourceGroupName, serverName, objectId, parameters, Context.NONE);
     }
 
-    /**
-     * Creates a new server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param parameters Required parameters for adding a server administrator associated to a Microsoft Entra
-     * principal.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AdministratorMicrosoftEntraInner createOrUpdate(String resourceGroupName, String serverName, String objectId,
         AdministratorMicrosoftEntraAdd parameters, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, serverName, objectId, parameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, serverName, objectId, parameters, context));
     }
 
-    /**
-     * Deletes an existing server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String serverName,
         String objectId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -471,8 +325,7 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String serverName, String objectId) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, Context.NONE);
+        return deleteWithResponse(resourceGroupName, serverName, objectId, Context.NONE);
     }
 
     /**
@@ -494,17 +347,7 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
             this.client.getSubscriptionId(), resourceGroupName, serverName, objectId, context);
     }
 
-    /**
-     * Deletes an existing server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String serverName,
         String objectId) {
@@ -513,36 +356,14 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
             this.client.getContext());
     }
 
-    /**
-     * Deletes an existing server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String serverName,
         String objectId) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, serverName, objectId);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, serverName, objectId, Context.NONE);
     }
 
-    /**
-     * Deletes an existing server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String serverName, String objectId,
         Context context) {
@@ -550,52 +371,23 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
         return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
     }
 
-    /**
-     * Deletes an existing server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String serverName, String objectId) {
         return beginDeleteAsync(resourceGroupName, serverName, objectId).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes an existing server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String serverName, String objectId) {
-        beginDelete(resourceGroupName, serverName, objectId).getFinalResult();
+        delete(resourceGroupName, serverName, objectId, Context.NONE);
     }
 
-    /**
-     * Deletes an existing server administrator associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param objectId Object identifier of the Microsoft Entra principal.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String serverName, String objectId, Context context) {
-        beginDelete(resourceGroupName, serverName, objectId, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, serverName, objectId, context));
     }
 
     /**
@@ -612,51 +404,19 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdministratorMicrosoftEntraInner>> listByServerSinglePageAsync(String resourceGroupName,
         String serverName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServer(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context))
-            .<PagedResponse<AdministratorMicrosoftEntraInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, serverName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
-    /**
-     * List all server administrators associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of server administrators associated to Microsoft Entra principals as paginated response with
-     * {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<AdministratorMicrosoftEntraInner> listByServerAsync(String resourceGroupName, String serverName) {
         return new PagedFlux<>(() -> listByServerSinglePageAsync(resourceGroupName, serverName),
             nextLink -> listByServerNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * List all server administrators associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of server administrators associated to Microsoft Entra principals along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AdministratorMicrosoftEntraInner> listByServerSinglePage(String resourceGroupName,
-        String serverName) {
-        final String accept = "application/json";
-        Response<AdministratorMicrosoftEntraList> res
-            = service.listByServerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -673,43 +433,19 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdministratorMicrosoftEntraInner> listByServerSinglePage(String resourceGroupName,
         String serverName, Context context) {
-        final String accept = "application/json";
         Response<AdministratorMicrosoftEntraList> res
             = service.listByServerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all server administrators associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of server administrators associated to Microsoft Entra principals as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdministratorMicrosoftEntraInner> listByServer(String resourceGroupName, String serverName) {
-        return new PagedIterable<>(() -> listByServerSinglePage(resourceGroupName, serverName),
-            nextLink -> listByServerNextSinglePage(nextLink));
+        return listByServer(resourceGroupName, serverName, Context.NONE);
     }
 
-    /**
-     * List all server administrators associated to a Microsoft Entra principal.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of server administrators associated to Microsoft Entra principals as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AdministratorMicrosoftEntraInner> listByServer(String resourceGroupName, String serverName,
         Context context) {
@@ -729,12 +465,10 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdministratorMicrosoftEntraInner>> listByServerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AdministratorMicrosoftEntraInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -748,11 +482,7 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdministratorMicrosoftEntraInner> listByServerNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AdministratorMicrosoftEntraList> res
-            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByServerNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -768,10 +498,8 @@ public final class AdministratorsMicrosoftEntrasClientImpl implements Administra
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdministratorMicrosoftEntraInner> listByServerNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AdministratorMicrosoftEntraList> res
-            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

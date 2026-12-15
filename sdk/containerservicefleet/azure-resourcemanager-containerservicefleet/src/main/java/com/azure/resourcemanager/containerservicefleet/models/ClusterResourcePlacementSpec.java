@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -21,6 +20,11 @@ public final class ClusterResourcePlacementSpec implements JsonSerializable<Clus
      * member clusters are selected.
      */
     private PlacementPolicy policy;
+
+    /*
+     * The rollout strategy configuration for the cluster resource placement.
+     */
+    private RolloutStrategy rolloutStrategy;
 
     /**
      * Creates an instance of ClusterResourcePlacementSpec class.
@@ -51,12 +55,33 @@ public final class ClusterResourcePlacementSpec implements JsonSerializable<Clus
     }
 
     /**
+     * Get the rolloutStrategy property: The rollout strategy configuration for the cluster resource placement.
+     * 
+     * @return the rolloutStrategy value.
+     */
+    public RolloutStrategy rolloutStrategy() {
+        return this.rolloutStrategy;
+    }
+
+    /**
+     * Set the rolloutStrategy property: The rollout strategy configuration for the cluster resource placement.
+     * 
+     * @param rolloutStrategy the rolloutStrategy value to set.
+     * @return the ClusterResourcePlacementSpec object itself.
+     */
+    public ClusterResourcePlacementSpec withRolloutStrategy(RolloutStrategy rolloutStrategy) {
+        this.rolloutStrategy = rolloutStrategy;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("policy", this.policy);
+        jsonWriter.writeJsonField("rolloutStrategy", this.rolloutStrategy);
         return jsonWriter.writeEndObject();
     }
 
@@ -69,20 +94,16 @@ public final class ClusterResourcePlacementSpec implements JsonSerializable<Clus
      * @throws IOException If an error occurs while reading the ClusterResourcePlacementSpec.
      */
     public static ClusterResourcePlacementSpec fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterResourcePlacementSpec deserializedClusterResourcePlacementSpec = new ClusterResourcePlacementSpec();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ClusterResourcePlacementSpec::new,
+            (deserializedClusterResourcePlacementSpec, fieldName, reader) -> {
                 if ("policy".equals(fieldName)) {
                     deserializedClusterResourcePlacementSpec.policy = PlacementPolicy.fromJson(reader);
+                } else if ("rolloutStrategy".equals(fieldName)) {
+                    deserializedClusterResourcePlacementSpec.rolloutStrategy = RolloutStrategy.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterResourcePlacementSpec;
-        });
+            });
     }
 }

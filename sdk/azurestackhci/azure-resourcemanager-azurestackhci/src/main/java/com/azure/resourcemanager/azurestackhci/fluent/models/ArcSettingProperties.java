@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.models.ArcConnectivityProperties;
 import com.azure.resourcemanager.azurestackhci.models.ArcSettingAggregateState;
@@ -260,12 +259,8 @@ public final class ArcSettingProperties implements JsonSerializable<ArcSettingPr
      * @throws IOException If an error occurs while reading the ArcSettingProperties.
      */
     public static ArcSettingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArcSettingProperties deserializedArcSettingProperties = new ArcSettingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArcSettingProperties::new, (deserializedArcSettingProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedArcSettingProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -295,9 +290,6 @@ public final class ArcSettingProperties implements JsonSerializable<ArcSettingPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArcSettingProperties;
-        });
+            });
     }
 }

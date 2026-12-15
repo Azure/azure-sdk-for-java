@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,20 +61,13 @@ public final class AzureResourceLink implements JsonSerializable<AzureResourceLi
      * @throws IOException If an error occurs while reading the AzureResourceLink.
      */
     public static AzureResourceLink fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureResourceLink deserializedAzureResourceLink = new AzureResourceLink();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureResourceLink::new, (deserializedAzureResourceLink, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedAzureResourceLink.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureResourceLink;
-        });
+            });
     }
 }

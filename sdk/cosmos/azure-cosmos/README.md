@@ -95,6 +95,24 @@ A Cosmos DB account contains zero or more databases, a database (DB) contains ze
 You may read more about databases, containers and items [here](https://learn.microsoft.com/azure/cosmos-db/databases-containers-items).
 A few important properties defined at the level of the container, among them are provisioned throughput and partition key.
 
+### Direct-mode epoll on the Java module path
+
+When a named-module application uses Cosmos DB direct mode on JDK 11 or later, the
+`com.azure.cosmos` module already requires Netty's `io.netty.transport.classes.epoll` module.
+Netty 4.2 places the Linux JNI library in a **separate** explicit module, so including its JAR
+on the module path is not enough to make the bundled library visible. On Linux x86_64,
+retain or add the matching `io.netty:netty-transport-native-epoll` dependency with the
+`linux-x86_64` classifier and add `--add-modules=io.netty.transport.epoll.linux.x86_64`
+when launching the application. For another architecture, use its matching classifier
+and module name (check with `jar --describe-module --file <native-JAR> --release 11`).
+
+If the native module is not resolved, the bundled JNI library is unavailable to Netty and
+Cosmos DB direct mode falls back to JDK NIO unless a native library is supplied another way.
+These JPMS launch options do not apply to Java 8 or to classpath applications. Resolving
+the module does not by itself prove epoll is usable on the current OS. The
+[Netty HTTP plugin's module-path guidance](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/core/azure-core-http-netty/README.md#native-transports-on-the-module-path)
+also covers gateway HTTP and macOS kqueue.
+
 ### Global Distribution
 - Azure Cosmos DB is a globally distributed database service that's designed to provide low latency, elastic scalability of throughput, well-defined semantics for data consistency, and high availability.
 In short, if your application needs guaranteed fast response time anywhere in the world, if it's required to be always online, and needs unlimited and elastic scalability of throughput and storage, you should build your application on Azure Cosmos DB.
@@ -125,6 +143,7 @@ The following section provides several code snippets covering some of the most c
 * [Create Cosmos Client](#create-cosmos-client)
 * [Create Database](#create-database)
 * [Create Container](#create-container)
+* [Retain previous images in the change feed](#retain-previous-images-in-the-change-feed)
 * [CRUD operation on Items](#crud-operation-on-items)
 
 ### Create Cosmos Client
@@ -184,6 +203,67 @@ cosmosAsyncClient.createDatabaseIfNotExists("<YOUR DATABASE NAME>")
     .subscribe(container -> System.out.printf("Created container '%s' in database '%s'.%n",
         container.getId(), container.getDatabase().getId()));
 ```
+### Retain previous images in the change feed
+
+On accounts that support container-level previous image retention and the all versions and deletes change feed,
+configure which operations capture previous item images when creating or replacing a container. This preview setting
+does not provision continuous backup or enable the account-level prerequisites for all versions and deletes mode.
+With no existing path selection, the service captures the full previous item. On continuous-backup accounts,
+change-feed retention follows the backup retention period; do not set a container-level change-feed retention duration.
+
+```java readme-sample-createContainerWithPreviousImages
+CosmosContainerProperties properties = new CosmosContainerProperties("feedContainer", "/pk")
+    .setChangeFeedPreviousImageRetentionMode(
+        CosmosChangeFeedPreviousImageRetentionMode.ENABLED_FOR_ALL_OPERATIONS);
+Mono<CosmosContainerResponse> createResponse = database.createContainer(properties);
+```
+
+Subscribe to the returned `Mono` to execute the operation. To update an existing container, read and modify its properties
+so that other settings returned by the service are preserved:
+
+```java readme-sample-updatePreviousImageRetention
+Mono<CosmosContainerResponse> replaceResponse = feedContainer.read()
+    .flatMap(response -> {
+        CosmosContainerProperties properties = response.getProperties();
+        properties.setChangeFeedPreviousImageRetentionMode(
+            CosmosChangeFeedPreviousImageRetentionMode.ENABLED_FOR_REPLACE_OPERATIONS);
+        return feedContainer.replace(properties);
+    });
+```
+
+`ENABLED_FOR_REPLACE_OPERATIONS` covers replace, patch, and upsert operations that update an existing item.
+`ENABLED_FOR_DELETE_OPERATIONS` captures images for deletes; `ENABLED_FOR_ALL_OPERATIONS` covers both.
+Initial creates, including upserts that create an item, have no previous image.
+
+`DISABLED` withdraws this feature's request for capture, but other container features or account-level configuration
+can still enable capture. An unspecified mode is not equivalent to `DISABLED`: omitting the entire retention policy
+on container replacement preserves the service's existing policy. The getter returns `null` when this feature's mode
+is not specified; the setter requires a non-null mode. This API preserves any existing path selection and does not
+provide a path-selection API.
+
+Use the existing change feed pull APIs or processor to consume the captured images:
+
+```java readme-sample-processPreviousImages
+ChangeFeedProcessor processor = new ChangeFeedProcessorBuilder()
+    .hostName("previous-images-host")
+    .feedContainer(feedContainer)
+    .leaseContainer(leaseContainer)
+    .handleAllVersionsAndDeletesChanges(items -> {
+        for (ChangeFeedProcessorItem item : items) {
+            if (item.getPrevious() != null) {
+                // Process the captured previous item alongside the operation metadata.
+                System.out.println(item.getChangeFeedMetaData().getOperationType() + ": " + item.getPrevious());
+            }
+        }
+    })
+    .buildChangeFeedProcessor();
+```
+
+Build the lease container's client with `contentResponseOnWriteEnabled(true)`.
+Start the processor by subscribing to `processor.start()` and stop it with `processor.stop()` when finished.
+`getPrevious()` can be absent, including on deletes, if an image was not captured. Enabling capture is not retroactive.
+Consume changes within the change feed retention window. Previous image capture can increase write and storage costs.
+
 ### CRUD operation on Items
 
 ```java readme-sample-crudOperationOnItems

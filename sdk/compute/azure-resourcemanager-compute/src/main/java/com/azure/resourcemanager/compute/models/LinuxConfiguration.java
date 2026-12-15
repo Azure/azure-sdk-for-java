@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -41,7 +40,10 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
     private LinuxPatchSettings patchSettings;
 
     /*
+     * 
      * Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      */
     private Boolean enableVMAgentPlatformUpdates;
 
@@ -136,8 +138,10 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
     }
 
     /**
-     * Get the enableVMAgentPlatformUpdates property: Indicates whether VMAgent Platform Updates is enabled for the
-     * Linux virtual machine. Default value is false.
+     * Get the enableVMAgentPlatformUpdates property:
+     * Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      * 
      * @return the enableVMAgentPlatformUpdates value.
      */
@@ -146,8 +150,10 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
     }
 
     /**
-     * Set the enableVMAgentPlatformUpdates property: Indicates whether VMAgent Platform Updates is enabled for the
-     * Linux virtual machine. Default value is false.
+     * Set the enableVMAgentPlatformUpdates property:
+     * Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      * 
      * @param enableVMAgentPlatformUpdates the enableVMAgentPlatformUpdates value to set.
      * @return the LinuxConfiguration object itself.
@@ -194,12 +200,8 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
      * @throws IOException If an error occurs while reading the LinuxConfiguration.
      */
     public static LinuxConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LinuxConfiguration deserializedLinuxConfiguration = new LinuxConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LinuxConfiguration::new, (deserializedLinuxConfiguration, fieldName, reader) -> {
                 if ("disablePasswordAuthentication".equals(fieldName)) {
                     deserializedLinuxConfiguration.disablePasswordAuthentication
                         = reader.getNullable(JsonReader::getBoolean);
@@ -215,9 +217,6 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinuxConfiguration;
-        });
+            });
     }
 }

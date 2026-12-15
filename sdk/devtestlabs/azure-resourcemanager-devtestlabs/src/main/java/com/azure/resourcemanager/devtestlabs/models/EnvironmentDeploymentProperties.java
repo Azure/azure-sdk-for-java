@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -93,13 +92,8 @@ public final class EnvironmentDeploymentProperties implements JsonSerializable<E
      * @throws IOException If an error occurs while reading the EnvironmentDeploymentProperties.
      */
     public static EnvironmentDeploymentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnvironmentDeploymentProperties deserializedEnvironmentDeploymentProperties
-                = new EnvironmentDeploymentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnvironmentDeploymentProperties::new, (deserializedEnvironmentDeploymentProperties, fieldName, reader) -> {
                 if ("armTemplateId".equals(fieldName)) {
                     deserializedEnvironmentDeploymentProperties.armTemplateId = reader.getString();
                 } else if ("parameters".equals(fieldName)) {
@@ -109,9 +103,6 @@ public final class EnvironmentDeploymentProperties implements JsonSerializable<E
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnvironmentDeploymentProperties;
-        });
+            });
     }
 }

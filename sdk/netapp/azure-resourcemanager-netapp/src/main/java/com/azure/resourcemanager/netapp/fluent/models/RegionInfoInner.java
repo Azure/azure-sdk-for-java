@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.RegionInfoAvailabilityZoneMappingsItem;
 import com.azure.resourcemanager.netapp.models.RegionStorageToNetworkProximity;
@@ -87,12 +86,8 @@ public final class RegionInfoInner implements JsonSerializable<RegionInfoInner> 
      * @throws IOException If an error occurs while reading the RegionInfoInner.
      */
     public static RegionInfoInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegionInfoInner deserializedRegionInfoInner = new RegionInfoInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegionInfoInner::new, (deserializedRegionInfoInner, fieldName, reader) -> {
                 if ("storageToNetworkProximity".equals(fieldName)) {
                     deserializedRegionInfoInner.storageToNetworkProximity
                         = RegionStorageToNetworkProximity.fromString(reader.getString());
@@ -103,9 +98,6 @@ public final class RegionInfoInner implements JsonSerializable<RegionInfoInner> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegionInfoInner;
-        });
+            });
     }
 }

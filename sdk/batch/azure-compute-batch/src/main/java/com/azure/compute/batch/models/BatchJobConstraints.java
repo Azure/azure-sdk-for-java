@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -23,7 +22,7 @@ public final class BatchJobConstraints implements JsonSerializable<BatchJobConst
      * The maximum elapsed time that the Job may run, measured from the time the Job is created. If the Job does not
      * complete within the time limit, the Batch service terminates it and any Tasks that are still running. In this
      * case, the termination reason will be MaxWallClockTimeExpiry. If this property is not specified, there is no time
-     * limit on how long the Job may run.
+     * limit on how long the Job may run. The time duration is specified in ISO 8601 format.
      */
     @Generated
     private Duration maxWallClockTime;
@@ -50,7 +49,8 @@ public final class BatchJobConstraints implements JsonSerializable<BatchJobConst
      * Get the maxWallClockTime property: The maximum elapsed time that the Job may run, measured from the time the Job
      * is created. If the Job does not complete within the time limit, the Batch service terminates it and any Tasks
      * that are still running. In this case, the termination reason will be MaxWallClockTimeExpiry. If this property is
-     * not specified, there is no time limit on how long the Job may run.
+     * not specified, there is no time limit on how long the Job may run. The time duration is specified in ISO 8601
+     * format.
      *
      * @return the maxWallClockTime value.
      */
@@ -63,7 +63,8 @@ public final class BatchJobConstraints implements JsonSerializable<BatchJobConst
      * Set the maxWallClockTime property: The maximum elapsed time that the Job may run, measured from the time the Job
      * is created. If the Job does not complete within the time limit, the Batch service terminates it and any Tasks
      * that are still running. In this case, the termination reason will be MaxWallClockTimeExpiry. If this property is
-     * not specified, there is no time limit on how long the Job may run.
+     * not specified, there is no time limit on how long the Job may run. The time duration is specified in ISO 8601
+     * format.
      *
      * @param maxWallClockTime the maxWallClockTime value to set.
      * @return the BatchJobConstraints object itself.
@@ -128,11 +129,8 @@ public final class BatchJobConstraints implements JsonSerializable<BatchJobConst
      */
     @Generated
     public static BatchJobConstraints fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchJobConstraints deserializedBatchJobConstraints = new BatchJobConstraints();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchJobConstraints::new,
+            (deserializedBatchJobConstraints, fieldName, reader) -> {
                 if ("maxWallClockTime".equals(fieldName)) {
                     deserializedBatchJobConstraints.maxWallClockTime
                         = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -141,8 +139,6 @@ public final class BatchJobConstraints implements JsonSerializable<BatchJobConst
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchJobConstraints;
-        });
+            });
     }
 }

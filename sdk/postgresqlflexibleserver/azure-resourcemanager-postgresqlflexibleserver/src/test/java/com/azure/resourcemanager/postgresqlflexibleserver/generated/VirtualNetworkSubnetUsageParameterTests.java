@@ -11,17 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class VirtualNetworkSubnetUsageParameterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VirtualNetworkSubnetUsageParameter model
-            = BinaryData.fromString("{\"virtualNetworkArmResourceId\":\"rwoycqucwyh\"}")
-                .toObject(VirtualNetworkSubnetUsageParameter.class);
-        Assertions.assertEquals("rwoycqucwyh", model.virtualNetworkArmResourceId());
+        VirtualNetworkSubnetUsageParameter model = BinaryData.fromString("{\"virtualNetworkArmResourceId\":\"olvdnd\"}")
+            .toObject(VirtualNetworkSubnetUsageParameter.class);
+        Assertions.assertEquals("olvdnd", model.virtualNetworkArmResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualNetworkSubnetUsageParameter model
-            = new VirtualNetworkSubnetUsageParameter().withVirtualNetworkArmResourceId("rwoycqucwyh");
+            = new VirtualNetworkSubnetUsageParameter().withVirtualNetworkArmResourceId("olvdnd");
         model = BinaryData.fromObject(model).toObject(VirtualNetworkSubnetUsageParameter.class);
-        Assertions.assertEquals("rwoycqucwyh", model.virtualNetworkArmResourceId());
+        Assertions.assertEquals("olvdnd", model.virtualNetworkArmResourceId());
     }
 }

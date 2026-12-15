@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class EventHub implements JsonSerializable<EventHub> {
      * @throws IOException If an error occurs while reading the EventHub.
      */
     public static EventHub fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventHub deserializedEventHub = new EventHub();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils
+            .readObject(jsonReader, EventHub::new, (deserializedEventHub, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedEventHub.id = reader.getString();
                 } else if ("subscriptionId".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class EventHub implements JsonSerializable<EventHub> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventHub;
-        });
+            });
     }
 }

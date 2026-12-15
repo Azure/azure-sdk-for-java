@@ -14,16 +14,16 @@ public final class AdhocBasedTriggerContextTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdhocBasedTriggerContext model = BinaryData.fromString(
-            "{\"objectType\":\"AdhocBasedTriggerContext\",\"taggingCriteria\":{\"tagInfo\":{\"eTag\":\"wnujhemmsbvdk\",\"id\":\"odtji\",\"tagName\":\"fw\"}}}")
+            "{\"objectType\":\"AdhocBasedTriggerContext\",\"taggingCriteria\":{\"tagInfo\":{\"eTag\":\"zq\",\"id\":\"j\",\"tagName\":\"gkynscliqh\"}}}")
             .toObject(AdhocBasedTriggerContext.class);
-        Assertions.assertEquals("fw", model.taggingCriteria().tagInfo().tagName());
+        Assertions.assertEquals("gkynscliqh", model.taggingCriteria().tagInfo().tagName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AdhocBasedTriggerContext model = new AdhocBasedTriggerContext()
-            .withTaggingCriteria(new AdhocBasedTaggingCriteria().withTagInfo(new RetentionTag().withTagName("fw")));
+        AdhocBasedTriggerContext model = new AdhocBasedTriggerContext().withTaggingCriteria(
+            new AdhocBasedTaggingCriteria().withTagInfo(new RetentionTag().withTagName("gkynscliqh")));
         model = BinaryData.fromObject(model).toObject(AdhocBasedTriggerContext.class);
-        Assertions.assertEquals("fw", model.taggingCriteria().tagInfo().tagName());
+        Assertions.assertEquals("gkynscliqh", model.taggingCriteria().tagInfo().tagName());
     }
 }

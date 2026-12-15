@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class ExposureControlRequest implements JsonSerializable<ExposureCo
      * @throws IOException If an error occurs while reading the ExposureControlRequest.
      */
     public static ExposureControlRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExposureControlRequest deserializedExposureControlRequest = new ExposureControlRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExposureControlRequest::new, (deserializedExposureControlRequest, fieldName, reader) -> {
                 if ("featureName".equals(fieldName)) {
                     deserializedExposureControlRequest.featureName = reader.getString();
                 } else if ("featureType".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class ExposureControlRequest implements JsonSerializable<ExposureCo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExposureControlRequest;
-        });
+            });
     }
 }

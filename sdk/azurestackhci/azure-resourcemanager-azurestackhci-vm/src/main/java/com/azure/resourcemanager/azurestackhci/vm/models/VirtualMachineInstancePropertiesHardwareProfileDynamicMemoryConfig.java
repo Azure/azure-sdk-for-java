@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -33,6 +32,12 @@ public final class VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryC
      * systems with dynamic memory enabled. This property can be in the range of 5 to 2000.
      */
     private Integer targetMemoryBuffer;
+
+    /*
+     * Specifies whether dynamic memory is enabled for the virtual machine instance. When omitted, dynamic memory
+     * remains enabled; setting this to false converts the virtual machine instance to static memory.
+     */
+    private Boolean enabled;
 
     /**
      * Creates an instance of VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig class.
@@ -110,6 +115,30 @@ public final class VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryC
     }
 
     /**
+     * Get the enabled property: Specifies whether dynamic memory is enabled for the virtual machine instance. When
+     * omitted, dynamic memory remains enabled; setting this to false converts the virtual machine instance to static
+     * memory.
+     * 
+     * @return the enabled value.
+     */
+    public Boolean enabled() {
+        return this.enabled;
+    }
+
+    /**
+     * Set the enabled property: Specifies whether dynamic memory is enabled for the virtual machine instance. When
+     * omitted, dynamic memory remains enabled; setting this to false converts the virtual machine instance to static
+     * memory.
+     * 
+     * @param enabled the enabled value to set.
+     * @return the VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig object itself.
+     */
+    public VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig withEnabled(Boolean enabled) {
+        this.enabled = enabled;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -118,6 +147,7 @@ public final class VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryC
         jsonWriter.writeNumberField("maximumMemoryMB", this.maximumMemoryMB);
         jsonWriter.writeNumberField("minimumMemoryMB", this.minimumMemoryMB);
         jsonWriter.writeNumberField("targetMemoryBuffer", this.targetMemoryBuffer);
+        jsonWriter.writeBooleanField("enabled", this.enabled);
         return jsonWriter.writeEndObject();
     }
 
@@ -132,13 +162,9 @@ public final class VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryC
      */
     public static VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig deserializedVirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig
-                = new VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig::new,
+            (deserializedVirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig, fieldName, reader) -> {
                 if ("maximumMemoryMB".equals(fieldName)) {
                     deserializedVirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig.maximumMemoryMB
                         = reader.getNullable(JsonReader::getLong);
@@ -148,12 +174,12 @@ public final class VirtualMachineInstancePropertiesHardwareProfileDynamicMemoryC
                 } else if ("targetMemoryBuffer".equals(fieldName)) {
                     deserializedVirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig.targetMemoryBuffer
                         = reader.getNullable(JsonReader::getInt);
+                } else if ("enabled".equals(fieldName)) {
+                    deserializedVirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig.enabled
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineInstancePropertiesHardwareProfileDynamicMemoryConfig;
-        });
+            });
     }
 }

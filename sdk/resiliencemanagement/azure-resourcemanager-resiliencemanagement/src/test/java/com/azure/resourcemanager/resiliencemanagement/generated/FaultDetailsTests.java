@@ -12,20 +12,22 @@ public final class FaultDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FaultDetails model = BinaryData
-            .fromString("{\"faultUrn\":\"p\",\"faultName\":\"ipwoqonmacjek\",\"targetResourceId\":\"izsh\"}")
+            .fromString(
+                "{\"faultUrn\":\"f\",\"faultName\":\"xnmwmqtibxyijddt\",\"targetResourceId\":\"qcttadijaeukmrsi\"}")
             .toObject(FaultDetails.class);
-        Assertions.assertEquals("p", model.faultUrn());
-        Assertions.assertEquals("ipwoqonmacjek", model.faultName());
-        Assertions.assertEquals("izsh", model.targetResourceId());
+        Assertions.assertEquals("f", model.faultUrn());
+        Assertions.assertEquals("xnmwmqtibxyijddt", model.faultName());
+        Assertions.assertEquals("qcttadijaeukmrsi", model.targetResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FaultDetails model
-            = new FaultDetails().withFaultUrn("p").withFaultName("ipwoqonmacjek").withTargetResourceId("izsh");
+        FaultDetails model = new FaultDetails().withFaultUrn("f")
+            .withFaultName("xnmwmqtibxyijddt")
+            .withTargetResourceId("qcttadijaeukmrsi");
         model = BinaryData.fromObject(model).toObject(FaultDetails.class);
-        Assertions.assertEquals("p", model.faultUrn());
-        Assertions.assertEquals("ipwoqonmacjek", model.faultName());
-        Assertions.assertEquals("izsh", model.targetResourceId());
+        Assertions.assertEquals("f", model.faultUrn());
+        Assertions.assertEquals("xnmwmqtibxyijddt", model.faultName());
+        Assertions.assertEquals("qcttadijaeukmrsi", model.targetResourceId());
     }
 }

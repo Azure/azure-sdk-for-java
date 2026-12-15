@@ -18,56 +18,58 @@ public final class KubernetesClusterRestoreCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KubernetesClusterRestoreCriteria model = BinaryData.fromString(
-            "{\"objectType\":\"KubernetesClusterRestoreCriteria\",\"includeClusterScopeResources\":false,\"includedNamespaces\":[\"beypewrmjmw\",\"vjektcxsenh\"],\"excludedNamespaces\":[\"s\",\"frzpwvlqdqgb\",\"qylihkaetckt\",\"fcivfsnkym\"],\"includedResourceTypes\":[\"qhjfbebr\",\"cxerf\",\"wutttxfvjrbi\"],\"excludedResourceTypes\":[\"xepcyvahfn\",\"jky\",\"xjvuujqgidokg\",\"ljyoxgvcltb\"],\"labelSelectors\":[\"c\",\"hkjeszzhbi\"],\"persistentVolumeRestoreMode\":\"RestoreWithVolumeData\",\"conflictPolicy\":\"Patch\",\"namespaceMappings\":{\"mxnehmp\":\"xbf\"},\"restoreHookReferences\":[{\"name\":\"godebfqkkrbmpu\",\"namespace\":\"riwflzlfb\"},{\"name\":\"puz\",\"namespace\":\"ispnqzahmgkbrp\"}],\"resourceModifierReference\":{\"name\":\"hibnuqqkpika\",\"namespace\":\"gvtqagnbuynh\"}}")
+            "{\"objectType\":\"KubernetesClusterRestoreCriteria\",\"includeClusterScopeResources\":true,\"includedNamespaces\":[\"tgqr\",\"ltmuwlauwzizx\",\"mpgcjefuzmuvpbt\"],\"excludedNamespaces\":[\"morppxebmnzbtbh\"],\"includedResourceTypes\":[\"lkfg\",\"hdneuelfph\"],\"excludedResourceTypes\":[\"htozfikdow\",\"quuvxzxcl\",\"ithhqzon\",\"sg\"],\"labelSelectors\":[\"c\",\"hfwdsjnkaljutiis\",\"acffgdkzzewkfvhq\"],\"persistentVolumeRestoreMode\":\"RestoreWithVolumeData\",\"conflictPolicy\":\"Skip\",\"namespaceMappings\":{\"pfuflrw\":\"n\",\"lxyjr\":\"mh\"},\"restoreHookReferences\":[{\"name\":\"afcnih\",\"namespace\":\"qapnedgfbcv\"},{\"name\":\"vq\",\"namespace\":\"keqdcvdrhvoods\"},{\"name\":\"bobzdopcjwvnhd\",\"namespace\":\"wmgxcxrsl\"},{\"name\":\"utwu\",\"namespace\":\"grpkhjwniyqs\"}],\"resourceModifierReference\":{\"name\":\"cpdggkzzlvmbmp\",\"namespace\":\"modfvuefywsbpfvm\"}}")
             .toObject(KubernetesClusterRestoreCriteria.class);
-        Assertions.assertFalse(model.includeClusterScopeResources());
-        Assertions.assertEquals("beypewrmjmw", model.includedNamespaces().get(0));
-        Assertions.assertEquals("s", model.excludedNamespaces().get(0));
-        Assertions.assertEquals("qhjfbebr", model.includedResourceTypes().get(0));
-        Assertions.assertEquals("xepcyvahfn", model.excludedResourceTypes().get(0));
+        Assertions.assertTrue(model.includeClusterScopeResources());
+        Assertions.assertEquals("tgqr", model.includedNamespaces().get(0));
+        Assertions.assertEquals("morppxebmnzbtbh", model.excludedNamespaces().get(0));
+        Assertions.assertEquals("lkfg", model.includedResourceTypes().get(0));
+        Assertions.assertEquals("htozfikdow", model.excludedResourceTypes().get(0));
         Assertions.assertEquals("c", model.labelSelectors().get(0));
         Assertions.assertEquals(PersistentVolumeRestoreMode.RESTORE_WITH_VOLUME_DATA,
             model.persistentVolumeRestoreMode());
-        Assertions.assertEquals(ExistingResourcePolicy.PATCH, model.conflictPolicy());
-        Assertions.assertEquals("xbf", model.namespaceMappings().get("mxnehmp"));
-        Assertions.assertEquals("godebfqkkrbmpu", model.restoreHookReferences().get(0).name());
-        Assertions.assertEquals("riwflzlfb", model.restoreHookReferences().get(0).namespace());
-        Assertions.assertEquals("hibnuqqkpika", model.resourceModifierReference().name());
-        Assertions.assertEquals("gvtqagnbuynh", model.resourceModifierReference().namespace());
+        Assertions.assertEquals(ExistingResourcePolicy.SKIP, model.conflictPolicy());
+        Assertions.assertEquals("n", model.namespaceMappings().get("pfuflrw"));
+        Assertions.assertEquals("afcnih", model.restoreHookReferences().get(0).name());
+        Assertions.assertEquals("qapnedgfbcv", model.restoreHookReferences().get(0).namespace());
+        Assertions.assertEquals("cpdggkzzlvmbmp", model.resourceModifierReference().name());
+        Assertions.assertEquals("modfvuefywsbpfvm", model.resourceModifierReference().namespace());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         KubernetesClusterRestoreCriteria model
-            = new KubernetesClusterRestoreCriteria().withIncludeClusterScopeResources(false)
-                .withIncludedNamespaces(Arrays.asList("beypewrmjmw", "vjektcxsenh"))
-                .withExcludedNamespaces(Arrays.asList("s", "frzpwvlqdqgb", "qylihkaetckt", "fcivfsnkym"))
-                .withIncludedResourceTypes(Arrays.asList("qhjfbebr", "cxerf", "wutttxfvjrbi"))
-                .withExcludedResourceTypes(Arrays.asList("xepcyvahfn", "jky", "xjvuujqgidokg", "ljyoxgvcltb"))
-                .withLabelSelectors(Arrays.asList("c", "hkjeszzhbi"))
+            = new KubernetesClusterRestoreCriteria().withIncludeClusterScopeResources(true)
+                .withIncludedNamespaces(Arrays.asList("tgqr", "ltmuwlauwzizx", "mpgcjefuzmuvpbt"))
+                .withExcludedNamespaces(Arrays.asList("morppxebmnzbtbh"))
+                .withIncludedResourceTypes(Arrays.asList("lkfg", "hdneuelfph"))
+                .withExcludedResourceTypes(Arrays.asList("htozfikdow", "quuvxzxcl", "ithhqzon", "sg"))
+                .withLabelSelectors(Arrays.asList("c", "hfwdsjnkaljutiis", "acffgdkzzewkfvhq"))
                 .withPersistentVolumeRestoreMode(PersistentVolumeRestoreMode.RESTORE_WITH_VOLUME_DATA)
-                .withConflictPolicy(ExistingResourcePolicy.PATCH)
-                .withNamespaceMappings(mapOf("mxnehmp", "xbf"))
+                .withConflictPolicy(ExistingResourcePolicy.SKIP)
+                .withNamespaceMappings(mapOf("pfuflrw", "n", "lxyjr", "mh"))
                 .withRestoreHookReferences(
-                    Arrays.asList(new NamespacedNameResource().withName("godebfqkkrbmpu").withNamespace("riwflzlfb"),
-                        new NamespacedNameResource().withName("puz").withNamespace("ispnqzahmgkbrp")))
+                    Arrays.asList(new NamespacedNameResource().withName("afcnih").withNamespace("qapnedgfbcv"),
+                        new NamespacedNameResource().withName("vq").withNamespace("keqdcvdrhvoods"),
+                        new NamespacedNameResource().withName("bobzdopcjwvnhd").withNamespace("wmgxcxrsl"),
+                        new NamespacedNameResource().withName("utwu").withNamespace("grpkhjwniyqs")))
                 .withResourceModifierReference(
-                    new NamespacedNameResource().withName("hibnuqqkpika").withNamespace("gvtqagnbuynh"));
+                    new NamespacedNameResource().withName("cpdggkzzlvmbmp").withNamespace("modfvuefywsbpfvm"));
         model = BinaryData.fromObject(model).toObject(KubernetesClusterRestoreCriteria.class);
-        Assertions.assertFalse(model.includeClusterScopeResources());
-        Assertions.assertEquals("beypewrmjmw", model.includedNamespaces().get(0));
-        Assertions.assertEquals("s", model.excludedNamespaces().get(0));
-        Assertions.assertEquals("qhjfbebr", model.includedResourceTypes().get(0));
-        Assertions.assertEquals("xepcyvahfn", model.excludedResourceTypes().get(0));
+        Assertions.assertTrue(model.includeClusterScopeResources());
+        Assertions.assertEquals("tgqr", model.includedNamespaces().get(0));
+        Assertions.assertEquals("morppxebmnzbtbh", model.excludedNamespaces().get(0));
+        Assertions.assertEquals("lkfg", model.includedResourceTypes().get(0));
+        Assertions.assertEquals("htozfikdow", model.excludedResourceTypes().get(0));
         Assertions.assertEquals("c", model.labelSelectors().get(0));
         Assertions.assertEquals(PersistentVolumeRestoreMode.RESTORE_WITH_VOLUME_DATA,
             model.persistentVolumeRestoreMode());
-        Assertions.assertEquals(ExistingResourcePolicy.PATCH, model.conflictPolicy());
-        Assertions.assertEquals("xbf", model.namespaceMappings().get("mxnehmp"));
-        Assertions.assertEquals("godebfqkkrbmpu", model.restoreHookReferences().get(0).name());
-        Assertions.assertEquals("riwflzlfb", model.restoreHookReferences().get(0).namespace());
-        Assertions.assertEquals("hibnuqqkpika", model.resourceModifierReference().name());
-        Assertions.assertEquals("gvtqagnbuynh", model.resourceModifierReference().namespace());
+        Assertions.assertEquals(ExistingResourcePolicy.SKIP, model.conflictPolicy());
+        Assertions.assertEquals("n", model.namespaceMappings().get("pfuflrw"));
+        Assertions.assertEquals("afcnih", model.restoreHookReferences().get(0).name());
+        Assertions.assertEquals("qapnedgfbcv", model.restoreHookReferences().get(0).namespace());
+        Assertions.assertEquals("cpdggkzzlvmbmp", model.resourceModifierReference().name());
+        Assertions.assertEquals("modfvuefywsbpfvm", model.resourceModifierReference().namespace());
     }
 
     // Use "Map.of" if available

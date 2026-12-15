@@ -10,6 +10,7 @@ import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.util.ResourceRetriever;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.oauth2.client.AuthorizationCodeOAuth2AuthorizedClientProvider;
 import org.springframework.security.oauth2.client.DelegatingOAuth2AuthorizedClientProvider;
@@ -17,6 +18,7 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProvider
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthorizationCodeAuthenticationProvider;
 import org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationProvider;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
@@ -44,15 +46,26 @@ public final class RestTemplateTestUtil {
     }
 
     public static void assertRestTemplateWellConfigured(ApplicationContext context) {
-        assertRestTemplateWellConfiguredForOAuth2AuthorizationCodeAuthenticationProvider(context);
-        assertRestTemplateWellConfiguredForAllOAuth2AuthorizedClientProviders(context);
+        assertTokenClientRequestFactories(context, FACTORY);
         assertRestTemplateWellConfiguredForJwtDecoderFactory(context);
     }
 
-    private static void assertRestTemplateWellConfiguredForOAuth2AuthorizationCodeAuthenticationProvider(ApplicationContext context) {
+    public static void assertTokenClientRequestFactories(ApplicationContext context, ClientHttpRequestFactory factory) {
+        assertEquals(factory, getRequestFactory(authorizationCodeTokenRestClient(context)));
+        List<OAuth2AuthorizedClientProvider> providers = tokenProviders(context);
+        assertTrue(providers.size() >= 2);
+        providers.forEach(provider -> assertEquals(factory, getRequestFactory(tokenRestClient(provider))));
+    }
+
+    public static RestClient authorizationCodeTokenRestClient(ApplicationContext context) {
+        return (RestClient) getField(RestClientAuthorizationCodeTokenResponseClient.class, "restClient",
+            authorizationCodeTokenClient(context));
+    }
+
+    public static RestClientAuthorizationCodeTokenResponseClient authorizationCodeTokenClient(ApplicationContext context) {
         OAuth2AuthorizationCodeAuthenticationProvider provider = getOAuth2AuthorizationCodeAuthenticationProvider(context);
-        OAuth2AccessTokenResponseClient<?> client = (OAuth2AccessTokenResponseClient<?>) getField(provider.getClass(), "accessTokenResponseClient", provider);
-        assertRestTemplateWellConfiguredInOAuth2AccessTokenResponseClient(client);
+        return (RestClientAuthorizationCodeTokenResponseClient) getField(provider.getClass(),
+            "accessTokenResponseClient", provider);
     }
 
     private static OAuth2AuthorizationCodeAuthenticationProvider getOAuth2AuthorizationCodeAuthenticationProvider(ApplicationContext context) {
@@ -75,18 +88,8 @@ public final class RestTemplateTestUtil {
         return (OAuth2AuthorizationCodeAuthenticationProvider) getField(OAuth2LoginAuthenticationProvider.class, "authorizationCodeAuthenticationProvider", provider);
     }
 
-    private static void assertRestTemplateWellConfiguredForAllOAuth2AuthorizedClientProviders(ApplicationContext context) {
-        List<OAuth2AuthorizedClientProvider> providers = getAllOAuth2AuthorizedClientProviderThatShouldConfiguredRestTemplate(context);
-        // 3 providers: refreshToken, clientCredential.
-        assertTrue(providers.size() >= 2);
-        providers.forEach(provider -> {
-            OAuth2AccessTokenResponseClient<?> client = (OAuth2AccessTokenResponseClient<?>) getField(provider.getClass(), "accessTokenResponseClient", provider);
-            assertRestTemplateWellConfiguredInOAuth2AccessTokenResponseClient(client);
-        });
-    }
-
     @SuppressWarnings("unchecked")
-    private static List<OAuth2AuthorizedClientProvider> getAllOAuth2AuthorizedClientProviderThatShouldConfiguredRestTemplate(ApplicationContext context) {
+    private static List<OAuth2AuthorizedClientProvider> tokenProviders(ApplicationContext context) {
         final DefaultOAuth2AuthorizedClientManager manager = context.getBean(DefaultOAuth2AuthorizedClientManager.class);
         DelegatingOAuth2AuthorizedClientProvider delegatingProvider =
                 (DelegatingOAuth2AuthorizedClientProvider) getField(DefaultOAuth2AuthorizedClientManager.class, "authorizedClientProvider", manager);
@@ -98,13 +101,17 @@ public final class RestTemplateTestUtil {
                 .collect(Collectors.toList());
     }
 
-    private static void assertRestTemplateWellConfiguredInOAuth2AccessTokenResponseClient(OAuth2AccessTokenResponseClient<?> client) {
-        RestClient restClient = (RestClient) getField(client.getClass(), "restClient", client);
-        Object clientRequestFactory = getField(restClient.getClass(), "clientRequestFactory", restClient);
-        assertEquals(FACTORY, clientRequestFactory);
+    private static RestClient tokenRestClient(Object provider) {
+        OAuth2AccessTokenResponseClient<?> client =
+            (OAuth2AccessTokenResponseClient<?>) getField(provider.getClass(), "accessTokenResponseClient", provider);
+        return (RestClient) getField(client.getClass(), "restClient", client);
     }
 
-    @SuppressWarnings({"unchecked", "deprecation"})
+    private static Object getRequestFactory(RestClient restClient) {
+        return getField(restClient.getClass(), "clientRequestFactory", restClient);
+    }
+
+    @SuppressWarnings({"unchecked", "deprecation", "removal"})
     private static void assertRestTemplateWellConfiguredForJwtDecoderFactory(ApplicationContext context) {
         JwtDecoderFactory<ClientRegistration> factory = (JwtDecoderFactory<ClientRegistration>) context.getBean(JwtDecoderFactory.class);
         JwtDecoder jwtDecoder = factory.createDecoder(clientRegistration());

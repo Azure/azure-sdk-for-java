@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.IpExtendedCommunityRule;
 import java.io.IOException;
@@ -96,13 +95,9 @@ public final class IpExtendedCommunityPatchProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the IpExtendedCommunityPatchProperties.
      */
     public static IpExtendedCommunityPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IpExtendedCommunityPatchProperties deserializedIpExtendedCommunityPatchProperties
-                = new IpExtendedCommunityPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IpExtendedCommunityPatchProperties::new,
+            (deserializedIpExtendedCommunityPatchProperties, fieldName, reader) -> {
                 if ("annotation".equals(fieldName)) {
                     deserializedIpExtendedCommunityPatchProperties.annotation = reader.getString();
                 } else if ("ipExtendedCommunityRules".equals(fieldName)) {
@@ -112,9 +107,6 @@ public final class IpExtendedCommunityPatchProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIpExtendedCommunityPatchProperties;
-        });
+            });
     }
 }

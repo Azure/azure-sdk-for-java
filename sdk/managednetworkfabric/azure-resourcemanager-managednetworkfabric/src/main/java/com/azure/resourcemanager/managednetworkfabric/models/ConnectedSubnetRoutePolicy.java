@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class ConnectedSubnetRoutePolicy implements JsonSerializable<Connec
      * @throws IOException If an error occurs while reading the ConnectedSubnetRoutePolicy.
      */
     public static ConnectedSubnetRoutePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectedSubnetRoutePolicy deserializedConnectedSubnetRoutePolicy = new ConnectedSubnetRoutePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectedSubnetRoutePolicy::new, (deserializedConnectedSubnetRoutePolicy, fieldName, reader) -> {
                 if ("exportRoutePolicy".equals(fieldName)) {
                     deserializedConnectedSubnetRoutePolicy.exportRoutePolicy = L3ExportRoutePolicy.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectedSubnetRoutePolicy;
-        });
+            });
     }
 }

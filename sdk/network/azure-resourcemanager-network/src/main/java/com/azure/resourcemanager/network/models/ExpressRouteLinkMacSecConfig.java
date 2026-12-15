@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -154,12 +153,8 @@ public final class ExpressRouteLinkMacSecConfig implements JsonSerializable<Expr
      * @throws IOException If an error occurs while reading the ExpressRouteLinkMacSecConfig.
      */
     public static ExpressRouteLinkMacSecConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteLinkMacSecConfig deserializedExpressRouteLinkMacSecConfig = new ExpressRouteLinkMacSecConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteLinkMacSecConfig::new, (deserializedExpressRouteLinkMacSecConfig, fieldName, reader) -> {
                 if ("cknSecretIdentifier".equals(fieldName)) {
                     deserializedExpressRouteLinkMacSecConfig.cknSecretIdentifier = reader.getString();
                 } else if ("cakSecretIdentifier".equals(fieldName)) {
@@ -173,9 +168,6 @@ public final class ExpressRouteLinkMacSecConfig implements JsonSerializable<Expr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteLinkMacSecConfig;
-        });
+            });
     }
 }

@@ -26,7 +26,7 @@ public final class PoolsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"poolId\":\"o\",\"size\":8071229481274885991,\"serviceLevel\":\"StandardZRS\",\"provisioningState\":\"Succeeded\",\"totalThroughputMibps\":73.394104,\"utilizedThroughputMibps\":3.2387316,\"customThroughputMibps\":1331358631,\"qosType\":\"Manual\",\"coolAccess\":false,\"encryptionType\":\"Double\"},\"etag\":\"c\",\"location\":\"tfshksnyzm\",\"tags\":{\"iqdktwtkvih\":\"mwbwmbnlslce\",\"nguuzhwvla\":\"pfliwo\",\"mhjhaus\":\"p\",\"ekymffztsilscvqs\":\"b\"},\"id\":\"eiihfymko\",\"name\":\"ihyeseu\",\"type\":\"gcigzh\"}";
+            = "{\"properties\":{\"poolId\":\"zciggbnvtxofwa\",\"size\":7231381110862672623,\"serviceLevel\":\"StandardZRS\",\"provisioningState\":\"Succeeded\",\"totalThroughputMibps\":41.45282,\"utilizedThroughputMibps\":50.55206,\"customThroughputMibps\":26863827,\"qosType\":\"Manual\",\"coolAccess\":false,\"encryptionType\":\"Single\"},\"etag\":\"uegn\",\"location\":\"mnfeub\",\"tags\":{\"rkuumn\":\"yrkwfugiph\",\"wlujopwnibit\":\"durhzzfopueoqus\"},\"id\":\"oztjdqumqvfmw\",\"name\":\"ad\",\"type\":\"tgctxe\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,26 +36,26 @@ public final class PoolsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CapacityPool response = manager.pools()
-            .define("ukz")
-            .withRegion("nbmxlx")
-            .withExistingNetAppAccount("fogxhcxnw", "tpfdzxcouzfwofwa")
-            .withSize(620879348129715569L)
-            .withServiceLevel(ServiceLevel.STANDARD_ZRS)
-            .withTags(mapOf("cahfsgbjmlreesr", "ygeqzusito", "lisolntfxxc", "wsszvlc"))
-            .withCustomThroughputMibps(1835090723)
+            .define("wvgwkslvli")
+            .withRegion("qjsgyzst")
+            .withExistingNetAppAccount("zbuto", "cgjtirjwayhicqq")
+            .withSize(5322912742057919669L)
+            .withServiceLevel(ServiceLevel.ULTRA)
+            .withTags(mapOf("kn", "zx", "yehi", "fdrld"))
+            .withCustomThroughputMibps(1029471398)
             .withQosType(QosType.MANUAL)
-            .withCoolAccess(false)
-            .withEncryptionType(EncryptionType.SINGLE)
+            .withCoolAccess(true)
+            .withEncryptionType(EncryptionType.DOUBLE)
             .create();
 
-        Assertions.assertEquals("tfshksnyzm", response.location());
-        Assertions.assertEquals("mwbwmbnlslce", response.tags().get("iqdktwtkvih"));
-        Assertions.assertEquals(8071229481274885991L, response.size());
+        Assertions.assertEquals("mnfeub", response.location());
+        Assertions.assertEquals("yrkwfugiph", response.tags().get("rkuumn"));
+        Assertions.assertEquals(7231381110862672623L, response.size());
         Assertions.assertEquals(ServiceLevel.STANDARD_ZRS, response.serviceLevel());
-        Assertions.assertEquals(1331358631, response.customThroughputMibps());
+        Assertions.assertEquals(26863827, response.customThroughputMibps());
         Assertions.assertEquals(QosType.MANUAL, response.qosType());
         Assertions.assertFalse(response.coolAccess());
-        Assertions.assertEquals(EncryptionType.DOUBLE, response.encryptionType());
+        Assertions.assertEquals(EncryptionType.SINGLE, response.encryptionType());
     }
 
     // Use "Map.of" if available

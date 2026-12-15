@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.fluent.models.PrivateLinkResourceProperties;
 import java.io.IOException;
@@ -137,12 +136,8 @@ public final class PrivateLinkResource implements JsonSerializable<PrivateLinkRe
      * @throws IOException If an error occurs while reading the PrivateLinkResource.
      */
     public static PrivateLinkResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateLinkResource deserializedPrivateLinkResource = new PrivateLinkResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateLinkResource::new, (deserializedPrivateLinkResource, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedPrivateLinkResource.innerProperties = PrivateLinkResourceProperties.fromJson(reader);
                 } else if ("id".equals(fieldName)) {
@@ -154,9 +149,6 @@ public final class PrivateLinkResource implements JsonSerializable<PrivateLinkRe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateLinkResource;
-        });
+            });
     }
 }

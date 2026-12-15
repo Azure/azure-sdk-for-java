@@ -8,12 +8,12 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.models.ClusterBillingProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterDesiredProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterPattern;
 import com.azure.resourcemanager.azurestackhci.models.ClusterReportedProperties;
+import com.azure.resourcemanager.azurestackhci.models.ClusterSdnProperties;
 import com.azure.resourcemanager.azurestackhci.models.ConnectivityStatus;
 import com.azure.resourcemanager.azurestackhci.models.IdentityProvider;
 import com.azure.resourcemanager.azurestackhci.models.IsolatedVmAttestationConfiguration;
@@ -166,6 +166,11 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      * Supported Storage Type for HCI Cluster
      */
     private ClusterPattern clusterPattern;
+
+    /*
+     * Software Defined Networking Properties of the cluster
+     */
+    private ClusterSdnProperties sdnProperties;
 
     /*
      * Local Availability Zone information for HCI cluster
@@ -538,6 +543,15 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     }
 
     /**
+     * Get the sdnProperties property: Software Defined Networking Properties of the cluster.
+     * 
+     * @return the sdnProperties value.
+     */
+    public ClusterSdnProperties sdnProperties() {
+        return this.sdnProperties;
+    }
+
+    /**
      * Get the localAvailabilityZones property: Local Availability Zone information for HCI cluster.
      * 
      * @return the localAvailabilityZones value.
@@ -607,12 +621,8 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      * @throws IOException If an error occurs while reading the ClusterProperties.
      */
     public static ClusterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterProperties deserializedClusterProperties = new ClusterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterProperties::new, (deserializedClusterProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedClusterProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("status".equals(fieldName)) {
@@ -673,6 +683,8 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                     deserializedClusterProperties.secretsLocations = secretsLocations;
                 } else if ("clusterPattern".equals(fieldName)) {
                     deserializedClusterProperties.clusterPattern = ClusterPattern.fromString(reader.getString());
+                } else if ("sdnProperties".equals(fieldName)) {
+                    deserializedClusterProperties.sdnProperties = ClusterSdnProperties.fromJson(reader);
                 } else if ("localAvailabilityZones".equals(fieldName)) {
                     List<LocalAvailabilityZones> localAvailabilityZones
                         = reader.readArray(reader1 -> LocalAvailabilityZones.fromJson(reader1));
@@ -684,9 +696,6 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,19 +27,18 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.WorkbenchesClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.WorkbenchInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.WorkbenchListResult;
+import com.azure.resourcemanager.cognitiveservices.models.WorkbenchUpdate;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -114,24 +116,24 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             @BodyParam("application/json") WorkbenchInner resource, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/workbenches/{workbenchName}")
-        @ExpectedResponses({ 200, 202 })
+        @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<Flux<ByteBuffer>>> update(@HostParam("endpoint") String endpoint,
+        Mono<Response<WorkbenchInner>> update(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("accountName") String accountName,
             @PathParam("projectName") String projectName, @PathParam("workbenchName") String workbenchName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") WorkbenchInner properties, Context context);
+            @BodyParam("application/json") WorkbenchUpdate properties, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/workbenches/{workbenchName}")
-        @ExpectedResponses({ 200, 202 })
+        @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<BinaryData> updateSync(@HostParam("endpoint") String endpoint,
+        Response<WorkbenchInner> updateSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("accountName") String accountName,
             @PathParam("projectName") String projectName, @PathParam("workbenchName") String workbenchName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") WorkbenchInner properties, Context context);
+            @BodyParam("application/json") WorkbenchUpdate properties, Context context);
 
         @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
         @Delete("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/projects/{projectName}/workbenches/{workbenchName}")
@@ -246,6 +248,8 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified workbench associated with the project.
      * 
@@ -262,12 +266,9 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkbenchInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -289,39 +290,15 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified workbench associated with the project along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkbenchInner> getWithResponse(String resourceGroupName, String accountName, String projectName,
         String workbenchName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, projectName, workbenchName, accept, context);
+            resourceGroupName, accountName, projectName, workbenchName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified workbench associated with the project.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkbenchInner get(String resourceGroupName, String accountName, String projectName, String workbenchName) {
         return getWithResponse(resourceGroupName, accountName, projectName, workbenchName, Context.NONE).getValue();
@@ -345,13 +322,9 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String workbenchName, WorkbenchInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -371,11 +344,8 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String projectName, String workbenchName, WorkbenchInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, contentType,
-            accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, projectName, workbenchName, resource,
+            Context.NONE);
     }
 
     /**
@@ -396,11 +366,9 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String projectName, String workbenchName, WorkbenchInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -426,44 +394,14 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             WorkbenchInner.class, WorkbenchInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param resource The workbench properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkbenchInner>, WorkbenchInner> beginCreateOrUpdate(String resourceGroupName,
         String accountName, String projectName, String workbenchName, WorkbenchInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, accountName, projectName, workbenchName, resource);
-        return this.client.<WorkbenchInner, WorkbenchInner>getLroResult(response, WorkbenchInner.class,
-            WorkbenchInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, workbenchName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param resource The workbench properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkbenchInner>, WorkbenchInner> beginCreateOrUpdate(String resourceGroupName,
         String accountName, String projectName, String workbenchName, WorkbenchInner resource, Context context) {
@@ -494,47 +432,19 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param resource The workbench properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkbenchInner createOrUpdate(String resourceGroupName, String accountName, String projectName,
         String workbenchName, WorkbenchInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, workbenchName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, projectName, workbenchName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param resource The workbench properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkbenchInner createOrUpdate(String resourceGroupName, String accountName, String projectName,
         String workbenchName, WorkbenchInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, workbenchName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, accountName, projectName, workbenchName, resource, context));
     }
 
     /**
@@ -553,134 +463,11 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String accountName,
-        String projectName, String workbenchName, WorkbenchInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
-    }
-
-    /**
-     * Updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param properties The workbench properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Response<BinaryData> updateWithResponse(String resourceGroupName, String accountName, String projectName,
-        String workbenchName, WorkbenchInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, contentType,
-            accept, properties, Context.NONE);
-    }
-
-    /**
-     * Updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param properties The workbench properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Response<BinaryData> updateWithResponse(String resourceGroupName, String accountName, String projectName,
-        String workbenchName, WorkbenchInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, contentType,
-            accept, properties, context);
-    }
-
-    /**
-     * Updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param properties The workbench properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<WorkbenchInner>, WorkbenchInner> beginUpdateAsync(String resourceGroupName,
-        String accountName, String projectName, String workbenchName, WorkbenchInner properties) {
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = updateWithResponseAsync(resourceGroupName, accountName, projectName, workbenchName, properties);
-        return this.client.<WorkbenchInner, WorkbenchInner>getLroResult(mono, this.client.getHttpPipeline(),
-            WorkbenchInner.class, WorkbenchInner.class, this.client.getContext());
-    }
-
-    /**
-     * Updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param properties The workbench properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<WorkbenchInner>, WorkbenchInner> beginUpdate(String resourceGroupName,
-        String accountName, String projectName, String workbenchName, WorkbenchInner properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, accountName, projectName, workbenchName, properties);
-        return this.client.<WorkbenchInner, WorkbenchInner>getLroResult(response, WorkbenchInner.class,
-            WorkbenchInner.class, Context.NONE);
-    }
-
-    /**
-     * Updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param properties The workbench properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<WorkbenchInner>, WorkbenchInner> beginUpdate(String resourceGroupName,
-        String accountName, String projectName, String workbenchName, WorkbenchInner properties, Context context) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, accountName, projectName, workbenchName, properties, context);
-        return this.client.<WorkbenchInner, WorkbenchInner>getLroResult(response, WorkbenchInner.class,
-            WorkbenchInner.class, context);
+    private Mono<Response<WorkbenchInner>> updateWithResponseAsync(String resourceGroupName, String accountName,
+        String projectName, String workbenchName, WorkbenchUpdate properties) {
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -699,51 +486,26 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<WorkbenchInner> updateAsync(String resourceGroupName, String accountName, String projectName,
-        String workbenchName, WorkbenchInner properties) {
-        return beginUpdateAsync(resourceGroupName, accountName, projectName, workbenchName, properties).last()
-            .flatMap(this.client::getLroFinalResultOrError);
+        String workbenchName, WorkbenchUpdate properties) {
+        return updateWithResponseAsync(resourceGroupName, accountName, projectName, workbenchName, properties)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param properties The workbench properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public WorkbenchInner update(String resourceGroupName, String accountName, String projectName, String workbenchName,
-        WorkbenchInner properties) {
-        return beginUpdate(resourceGroupName, accountName, projectName, workbenchName, properties).getFinalResult();
+    public Response<WorkbenchInner> updateWithResponse(String resourceGroupName, String accountName, String projectName,
+        String workbenchName, WorkbenchUpdate properties, Context context) {
+        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Updates a workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param properties The workbench properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workbench resource under a Cognitive Services project.
-     * Provides interactive compute with data access for AI development.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkbenchInner update(String resourceGroupName, String accountName, String projectName, String workbenchName,
-        WorkbenchInner properties, Context context) {
-        return beginUpdate(resourceGroupName, accountName, projectName, workbenchName, properties, context)
-            .getFinalResult();
+        WorkbenchUpdate properties) {
+        return updateWithResponse(resourceGroupName, accountName, projectName, workbenchName, properties, Context.NONE)
+            .getValue();
     }
 
     /**
@@ -761,10 +523,10 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -782,8 +544,7 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName, String projectName,
         String workbenchName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
     /**
@@ -827,38 +588,14 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, accountName, projectName, workbenchName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String projectName, String workbenchName, Context context) {
@@ -886,38 +623,18 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String workbenchName) {
-        beginDelete(resourceGroupName, accountName, projectName, workbenchName).getFinalResult();
+        delete(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified workbench associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String workbenchName,
         Context context) {
-        beginDelete(resourceGroupName, accountName, projectName, workbenchName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, accountName, projectName, workbenchName, context));
     }
 
     /**
@@ -935,13 +652,12 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbenchInner>> listSinglePageAsync(String resourceGroupName, String accountName,
         String projectName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, accept, context))
-            .<PagedResponse<WorkbenchInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, projectName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -967,27 +683,6 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
      * @param projectName The name of Cognitive Services account's project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the workbenches associated with the project along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkbenchInner> listSinglePage(String resourceGroupName, String accountName,
-        String projectName) {
-        final String accept = "application/json";
-        Response<WorkbenchListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the workbenches associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -997,42 +692,18 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbenchInner> listSinglePage(String resourceGroupName, String accountName,
         String projectName, Context context) {
-        final String accept = "application/json";
         Response<WorkbenchListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the workbenches associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the workbenches associated with the project as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkbenchInner> list(String resourceGroupName, String accountName, String projectName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName, projectName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, projectName, Context.NONE);
     }
 
-    /**
-     * Gets the workbenches associated with the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the workbenches associated with the project as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkbenchInner> list(String resourceGroupName, String accountName, String projectName,
         Context context) {
@@ -1057,10 +728,10 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1080,8 +751,7 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String accountName, String projectName,
         String workbenchName) {
-        return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
+        return startWithResponse(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
     /**
@@ -1129,42 +799,14 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             this.client.getContext());
     }
 
-    /**
-     * Starts a stopped workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        Response<BinaryData> response = startWithResponse(resourceGroupName, accountName, projectName, workbenchName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginStart(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Starts a stopped workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String accountName,
         String projectName, String workbenchName, Context context) {
@@ -1194,42 +836,18 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Starts a stopped workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String accountName, String projectName, String workbenchName) {
-        beginStart(resourceGroupName, accountName, projectName, workbenchName).getFinalResult();
+        start(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Starts a stopped workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String accountName, String projectName, String workbenchName,
         Context context) {
-        beginStart(resourceGroupName, accountName, projectName, workbenchName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginStart(resourceGroupName, accountName, projectName, workbenchName, context));
     }
 
     /**
@@ -1249,10 +867,10 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1272,8 +890,7 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopWithResponse(String resourceGroupName, String accountName, String projectName,
         String workbenchName) {
-        return service.stopSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
+        return stopWithResponse(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
     /**
@@ -1321,42 +938,14 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             this.client.getContext());
     }
 
-    /**
-     * Stops a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStop(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        Response<BinaryData> response = stopWithResponse(resourceGroupName, accountName, projectName, workbenchName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginStop(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Stops a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStop(String resourceGroupName, String accountName,
         String projectName, String workbenchName, Context context) {
@@ -1386,42 +975,18 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Stops a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String resourceGroupName, String accountName, String projectName, String workbenchName) {
-        beginStop(resourceGroupName, accountName, projectName, workbenchName).getFinalResult();
+        stop(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Stops a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String resourceGroupName, String accountName, String projectName, String workbenchName,
         Context context) {
-        beginStop(resourceGroupName, accountName, projectName, workbenchName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginStop(resourceGroupName, accountName, projectName, workbenchName, context));
     }
 
     /**
@@ -1441,10 +1006,10 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1464,8 +1029,7 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartWithResponse(String resourceGroupName, String accountName, String projectName,
         String workbenchName) {
-        return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
+        return restartWithResponse(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
     /**
@@ -1513,42 +1077,14 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             this.client.getContext());
     }
 
-    /**
-     * Restarts a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String accountName,
         String projectName, String workbenchName) {
-        Response<BinaryData> response = restartWithResponse(resourceGroupName, accountName, projectName, workbenchName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRestart(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Restarts a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String accountName,
         String projectName, String workbenchName, Context context) {
@@ -1578,42 +1114,18 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restarts a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String accountName, String projectName, String workbenchName) {
-        beginRestart(resourceGroupName, accountName, projectName, workbenchName).getFinalResult();
+        restart(resourceGroupName, accountName, projectName, workbenchName, Context.NONE);
     }
 
-    /**
-     * Restarts a running workbench resource.
-     * This is a long-running operation that returns 202 Accepted.
-     * Returns 204 if the workbench is already in the target state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param workbenchName The name of the workbench associated with the project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String accountName, String projectName, String workbenchName,
         Context context) {
-        beginRestart(resourceGroupName, accountName, projectName, workbenchName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginRestart(resourceGroupName, accountName, projectName, workbenchName, context));
     }
 
     /**
@@ -1628,11 +1140,10 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkbenchInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkbenchInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1646,11 +1157,7 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbenchInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkbenchListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1665,9 +1172,8 @@ public final class WorkbenchesClientImpl implements WorkbenchesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkbenchInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<WorkbenchListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkbenchListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

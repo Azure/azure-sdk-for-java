@@ -13,14 +13,14 @@ public final class RecoveryPointDataStoreDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryPointDataStoreDetails model = BinaryData.fromString(
-            "{\"creationTime\":\"2021-05-18T14:08:14Z\",\"expiryTime\":\"2021-07-10T05:57:56Z\",\"id\":\"dfpwpjylwbtlhfls\",\"metaData\":\"dhszfjv\",\"state\":\"gofel\",\"type\":\"grqmqhldvrii\",\"visible\":false,\"rehydrationExpiryTime\":\"2021-04-25T18:11:53Z\",\"rehydrationStatus\":\"FAILED\"}")
+            "{\"creationTime\":\"2021-05-23T09:43:31Z\",\"expiryTime\":\"2021-04-20T07:04:31Z\",\"id\":\"lzedqbcvhzlhplo\",\"metaData\":\"kdl\",\"state\":\"qfbumlkxtrqjf\",\"type\":\"lmbtxhwgfwsrt\",\"visible\":true,\"rehydrationExpiryTime\":\"2021-05-11T07:59:48Z\",\"rehydrationStatus\":\"DELETED\"}")
             .toObject(RecoveryPointDataStoreDetails.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-18T14:08:14Z"), model.creationTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-10T05:57:56Z"), model.expiryTime());
-        Assertions.assertEquals("dfpwpjylwbtlhfls", model.id());
-        Assertions.assertEquals("dhszfjv", model.metadata());
-        Assertions.assertEquals("gofel", model.state());
-        Assertions.assertEquals("grqmqhldvrii", model.type());
-        Assertions.assertFalse(model.visible());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-23T09:43:31Z"), model.creationTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-20T07:04:31Z"), model.expiryTime());
+        Assertions.assertEquals("lzedqbcvhzlhplo", model.id());
+        Assertions.assertEquals("kdl", model.metadata());
+        Assertions.assertEquals("qfbumlkxtrqjf", model.state());
+        Assertions.assertEquals("lmbtxhwgfwsrt", model.type());
+        Assertions.assertTrue(model.visible());
     }
 }

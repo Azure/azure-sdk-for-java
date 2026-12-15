@@ -22,7 +22,7 @@ public final class MarketplaceAgreementsCreateWithResponseMockTests {
     @Test
     public void testCreateWithResponse() throws Exception {
         String responseStr
-            = "{\"id\":\"fkmbtsuahxsgxj\",\"name\":\"mzrrscubiwsdrn\",\"type\":\"qwodiffjx\",\"properties\":{\"publisher\":\"muabwibvjogjonmc\",\"product\":\"foyzbamwineof\",\"plan\":\"kak\",\"licenseTextLink\":\"ldtve\",\"privacyPolicyLink\":\"oclzhz\",\"retrieveDatetime\":\"2021-07-23T01:20:06Z\",\"signature\":\"uxgvttxpnr\",\"accepted\":true}}";
+            = "{\"id\":\"ogjwpindedvabbxb\",\"name\":\"edeilb\",\"type\":\"wfcfxzirzz\",\"properties\":{\"publisher\":\"ypusuvjslczwci\",\"product\":\"jsllfryvd\",\"plan\":\"x\",\"licenseTextLink\":\"q\",\"privacyPolicyLink\":\"frgnawbabgfbktyj\",\"retrieveDatetime\":\"2021-03-16T14:58:43Z\",\"signature\":\"l\",\"accepted\":false}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,23 +32,23 @@ public final class MarketplaceAgreementsCreateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ConfluentAgreementResource response = manager.marketplaceAgreements()
-            .createWithResponse(new ConfluentAgreementResourceInner().withPublisher("qb")
-                .withProduct("h")
-                .withPlan("f")
-                .withLicenseTextLink("bmq")
-                .withPrivacyPolicyLink("hntasfaymx")
-                .withRetrieveDatetime(OffsetDateTime.parse("2021-09-04T00:13:56Z"))
-                .withSignature("zealbmqkyo")
-                .withAccepted(false), com.azure.core.util.Context.NONE)
+            .createWithResponse(new ConfluentAgreementResourceInner().withPublisher("gziiucijjcea")
+                .withProduct("ijjj")
+                .withPlan("va")
+                .withLicenseTextLink("a")
+                .withPrivacyPolicyLink("knxkvccxetyvkunm")
+                .withRetrieveDatetime(OffsetDateTime.parse("2021-06-14T21:15:08Z"))
+                .withSignature("hi")
+                .withAccepted(true), com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("muabwibvjogjonmc", response.publisher());
-        Assertions.assertEquals("foyzbamwineof", response.product());
-        Assertions.assertEquals("kak", response.plan());
-        Assertions.assertEquals("ldtve", response.licenseTextLink());
-        Assertions.assertEquals("oclzhz", response.privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-23T01:20:06Z"), response.retrieveDatetime());
-        Assertions.assertEquals("uxgvttxpnr", response.signature());
-        Assertions.assertTrue(response.accepted());
+        Assertions.assertEquals("ypusuvjslczwci", response.publisher());
+        Assertions.assertEquals("jsllfryvd", response.product());
+        Assertions.assertEquals("x", response.plan());
+        Assertions.assertEquals("q", response.licenseTextLink());
+        Assertions.assertEquals("frgnawbabgfbktyj", response.privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-16T14:58:43Z"), response.retrieveDatetime());
+        Assertions.assertEquals("l", response.signature());
+        Assertions.assertFalse(response.accepted());
     }
 }

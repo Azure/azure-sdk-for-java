@@ -774,6 +774,12 @@ public final class EntitiesImpl {
             @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
+    private static final String MULTIPART_FORM_DATA = "multipart/form-data";
+
     /**
      * Create or update an entity.
      * Existing entity is matched using its unique guid if
@@ -959,10 +965,9 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1149,10 +1154,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -1263,10 +1266,9 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getByIdsWithResponseAsync(List<String> guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         List<String> guidConverted = guid.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         return FluxUtil.withContext(context -> service.getByIds(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), guidConverted, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), guidConverted, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1377,10 +1379,9 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getByIdsWithResponse(List<String> guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         List<String> guidConverted = guid.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         return service.getByIdsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            guidConverted, accept, requestOptions, Context.NONE);
+            guidConverted, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1572,10 +1573,9 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchCreateOrUpdateWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.batchCreateOrUpdate(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            context));
     }
 
     /**
@@ -1765,10 +1765,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchCreateOrUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.batchCreateOrUpdateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -1856,10 +1854,9 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchDeleteWithResponseAsync(List<String> guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         List<String> guidConverted = guid.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil.withContext(
-            context -> service.batchDelete(this.client.getEndpoint(), guidConverted, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.batchDelete(this.client.getEndpoint(), guidConverted,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1946,9 +1943,9 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchDeleteWithResponse(List<String> guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         List<String> guidConverted = guid.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return service.batchDeleteSync(this.client.getEndpoint(), guidConverted, accept, requestOptions, Context.NONE);
+        return service.batchDeleteSync(this.client.getEndpoint(), guidConverted, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1992,9 +1989,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> addClassificationWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return FluxUtil.withContext(context -> service.addClassification(this.client.getEndpoint(), contentType, body,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.addClassification(this.client.getEndpoint(), APPLICATION_JSON,
+            body, requestOptions, context));
     }
 
     /**
@@ -2038,8 +2034,7 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> addClassificationWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.addClassificationSync(this.client.getEndpoint(), contentType, body, requestOptions,
+        return service.addClassificationSync(this.client.getEndpoint(), APPLICATION_JSON, body, requestOptions,
             Context.NONE);
     }
 
@@ -2149,9 +2144,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.get(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2259,8 +2253,7 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2362,10 +2355,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateAttributeByIdWithResponseAsync(String guid, String name, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.updateAttributeById(this.client.getEndpoint(), guid, name,
-            contentType, accept, body, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2466,10 +2457,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateAttributeByIdWithResponse(String guid, String name, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateAttributeByIdSync(this.client.getEndpoint(), guid, name, contentType, accept, body,
-            requestOptions, Context.NONE);
+        return service.updateAttributeByIdSync(this.client.getEndpoint(), guid, name, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -2556,9 +2545,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.delete(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2644,8 +2632,7 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.deleteSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2687,9 +2674,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getClassificationWithResponseAsync(String guid, String classificationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getClassification(this.client.getEndpoint(), guid,
-            classificationName, accept, requestOptions, context));
+            classificationName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2730,8 +2716,7 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getClassificationWithResponse(String guid, String classificationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getClassificationSync(this.client.getEndpoint(), guid, classificationName, accept,
+        return service.getClassificationSync(this.client.getEndpoint(), guid, classificationName, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -2802,9 +2787,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getClassificationsWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getClassifications(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getClassifications(this.client.getEndpoint(), guid,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2836,8 +2820,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getClassificationsWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getClassificationsSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getClassificationsSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2880,9 +2864,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> addClassificationsWithResponseAsync(String guid, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return FluxUtil.withContext(context -> service.addClassifications(this.client.getEndpoint(), guid, contentType,
-            body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.addClassifications(this.client.getEndpoint(), guid,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2924,8 +2907,7 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> addClassificationsWithResponse(String guid, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.addClassificationsSync(this.client.getEndpoint(), guid, contentType, body, requestOptions,
+        return service.addClassificationsSync(this.client.getEndpoint(), guid, APPLICATION_JSON, body, requestOptions,
             Context.NONE);
     }
 
@@ -2969,9 +2951,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> updateClassificationsWithResponseAsync(String guid, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.updateClassifications(this.client.getEndpoint(), guid,
-            contentType, body, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -3014,9 +2995,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateClassificationsWithResponse(String guid, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.updateClassificationsSync(this.client.getEndpoint(), guid, contentType, body, requestOptions,
-            Context.NONE);
+        return service.updateClassificationsSync(this.client.getEndpoint(), guid, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3155,9 +3135,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getByUniqueAttributeWithResponseAsync(String typeName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getByUniqueAttribute(this.client.getEndpoint(), typeName, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.getByUniqueAttribute(this.client.getEndpoint(), typeName,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3294,8 +3273,7 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getByUniqueAttributeWithResponse(String typeName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getByUniqueAttributeSync(this.client.getEndpoint(), typeName, accept, requestOptions,
+        return service.getByUniqueAttributeSync(this.client.getEndpoint(), typeName, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -3492,10 +3470,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateByUniqueAttributeWithResponseAsync(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.updateByUniqueAttribute(this.client.getEndpoint(), typeName,
-            contentType, accept, body, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -3690,10 +3666,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateByUniqueAttributeWithResponse(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateByUniqueAttributeSync(this.client.getEndpoint(), typeName, contentType, accept, body,
-            requestOptions, Context.NONE);
+        return service.updateByUniqueAttributeSync(this.client.getEndpoint(), typeName, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -3801,9 +3775,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteByUniqueAttributeWithResponseAsync(String typeName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteByUniqueAttribute(this.client.getEndpoint(), typeName,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3909,9 +3882,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteByUniqueAttributeWithResponse(String typeName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteByUniqueAttributeSync(this.client.getEndpoint(), typeName, accept, requestOptions,
-            Context.NONE);
+        return service.deleteByUniqueAttributeSync(this.client.getEndpoint(), typeName, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4021,9 +3993,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> addClassificationsByUniqueAttributeWithResponseAsync(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.addClassificationsByUniqueAttribute(this.client.getEndpoint(),
-            typeName, contentType, body, requestOptions, context));
+            typeName, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4075,9 +4046,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> addClassificationsByUniqueAttributeWithResponse(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.addClassificationsByUniqueAttributeSync(this.client.getEndpoint(), typeName, contentType, body,
-            requestOptions, Context.NONE);
+        return service.addClassificationsByUniqueAttributeSync(this.client.getEndpoint(), typeName, APPLICATION_JSON,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -4129,9 +4099,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> updateClassificationsUniqueByAttributeWithResponseAsync(String typeName,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.updateClassificationsUniqueByAttribute(this.client.getEndpoint(),
-            typeName, contentType, body, requestOptions, context));
+            typeName, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4183,8 +4152,7 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateClassificationsUniqueByAttributeWithResponse(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.updateClassificationsUniqueByAttributeSync(this.client.getEndpoint(), typeName, contentType,
+        return service.updateClassificationsUniqueByAttributeSync(this.client.getEndpoint(), typeName, APPLICATION_JSON,
             body, requestOptions, Context.NONE);
     }
 
@@ -4274,10 +4242,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchSetClassificationsWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.batchSetClassifications(this.client.getEndpoint(), contentType,
-            accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.batchSetClassifications(this.client.getEndpoint(),
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4365,10 +4331,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchSetClassificationsWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.batchSetClassificationsSync(this.client.getEndpoint(), contentType, accept, body, requestOptions,
-            Context.NONE);
+        return service.batchSetClassificationsSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4501,9 +4465,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchGetByUniqueAttributesWithResponseAsync(String typeName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.batchGetByUniqueAttributes(this.client.getEndpoint(), typeName,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4635,9 +4598,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchGetByUniqueAttributesWithResponse(String typeName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.batchGetByUniqueAttributesSync(this.client.getEndpoint(), typeName, accept, requestOptions,
-            Context.NONE);
+        return service.batchGetByUniqueAttributesSync(this.client.getEndpoint(), typeName, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4711,9 +4673,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getHeaderWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.getHeader(this.client.getEndpoint(), guid, accept, requestOptions, context));
+            context -> service.getHeader(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4787,8 +4748,7 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getHeaderWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getHeaderSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getHeaderSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4817,9 +4777,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeBusinessMetadataWithResponseAsync(String guid, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.removeBusinessMetadata(this.client.getEndpoint(), guid,
-            contentType, body, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4848,9 +4807,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeBusinessMetadataWithResponse(String guid, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.removeBusinessMetadataSync(this.client.getEndpoint(), guid, contentType, body, requestOptions,
-            Context.NONE);
+        return service.removeBusinessMetadataSync(this.client.getEndpoint(), guid, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4888,9 +4846,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> addOrUpdateBusinessMetadataWithResponseAsync(String guid, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.addOrUpdateBusinessMetadata(this.client.getEndpoint(), guid,
-            contentType, body, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4928,8 +4885,7 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> addOrUpdateBusinessMetadataWithResponse(String guid, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.addOrUpdateBusinessMetadataSync(this.client.getEndpoint(), guid, contentType, body,
+        return service.addOrUpdateBusinessMetadataSync(this.client.getEndpoint(), guid, APPLICATION_JSON, body,
             requestOptions, Context.NONE);
     }
 
@@ -4958,9 +4914,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeBusinessMetadataAttributesWithResponseAsync(String businessMetadataName,
         String guid, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.removeBusinessMetadataAttributes(this.client.getEndpoint(),
-            businessMetadataName, guid, contentType, body, requestOptions, context));
+            businessMetadataName, guid, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4988,9 +4943,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeBusinessMetadataAttributesWithResponse(String businessMetadataName, String guid,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.removeBusinessMetadataAttributesSync(this.client.getEndpoint(), businessMetadataName, guid,
-            contentType, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5018,9 +4972,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> addOrUpdateBusinessMetadataAttributesWithResponseAsync(String businessMetadataName,
         String guid, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.addOrUpdateBusinessMetadataAttributes(this.client.getEndpoint(),
-            businessMetadataName, guid, contentType, body, requestOptions, context));
+            businessMetadataName, guid, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5048,9 +5001,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> addOrUpdateBusinessMetadataAttributesWithResponse(String businessMetadataName, String guid,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.addOrUpdateBusinessMetadataAttributesSync(this.client.getEndpoint(), businessMetadataName, guid,
-            contentType, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5073,9 +5025,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getBusinessMetadataTemplateWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return FluxUtil.withContext(
-            context -> service.getBusinessMetadataTemplate(this.client.getEndpoint(), accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getBusinessMetadataTemplate(this.client.getEndpoint(),
+            APPLICATION_OCTET_STREAM, requestOptions, context));
     }
 
     /**
@@ -5097,8 +5048,8 @@ public final class EntitiesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getBusinessMetadataTemplateWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return service.getBusinessMetadataTemplateSync(this.client.getEndpoint(), accept, requestOptions, Context.NONE);
+        return service.getBusinessMetadataTemplateSync(this.client.getEndpoint(), APPLICATION_OCTET_STREAM,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5132,12 +5083,10 @@ public final class EntitiesImpl {
      * @return bulk import result along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> importBusinessMetadataWithResponseAsync(BinaryData body,
+    public Mono<Response<BinaryData>> importBusinessMetadataWithResponseInternalAsync(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.importBusinessMetadata(this.client.getEndpoint(), contentType,
-            accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.importBusinessMetadata(this.client.getEndpoint(),
+            MULTIPART_FORM_DATA, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5171,11 +5120,10 @@ public final class EntitiesImpl {
      * @return bulk import result along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> importBusinessMetadataWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return service.importBusinessMetadataSync(this.client.getEndpoint(), contentType, accept, body, requestOptions,
-            Context.NONE);
+    public Response<BinaryData> importBusinessMetadataWithResponseInternal(BinaryData body,
+        RequestOptions requestOptions) {
+        return service.importBusinessMetadataSync(this.client.getEndpoint(), MULTIPART_FORM_DATA, APPLICATION_JSON,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5890,11 +5838,9 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> moveEntitiesToCollectionWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.moveEntitiesToCollection(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, context));
     }
 
     /**
@@ -5994,10 +5940,8 @@ public final class EntitiesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> moveEntitiesToCollectionWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.moveEntitiesToCollectionSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 }

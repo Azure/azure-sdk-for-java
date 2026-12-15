@@ -23,7 +23,7 @@ public final class ElasticBackupsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"creationDate\":\"2021-07-23T02:32:47Z\",\"snapshotCreationDate\":\"2021-04-04T12:40:34Z\",\"completionDate\":\"2020-12-31T02:30:57Z\",\"provisioningState\":\"Succeeded\",\"size\":4835897365917994795,\"label\":\"ygxvha\",\"backupType\":\"Manual\",\"failureReason\":\"cxq\",\"elasticVolumeResourceId\":\"whscozawmv\",\"snapshotUsage\":\"UseExistingSnapshot\",\"elasticSnapshotResourceId\":\"pknpwirfljfewxq\",\"elasticBackupPolicyResourceId\":\"oxudnmckap\",\"volumeSize\":\"Large\"},\"id\":\"qiijgenc\",\"name\":\"g\",\"type\":\"oqueqihkkyowltj\"}";
+            = "{\"properties\":{\"creationDate\":\"2021-09-18T09:47:02Z\",\"snapshotCreationDate\":\"2021-05-16T14:32:12Z\",\"completionDate\":\"2021-08-28T13:01:37Z\",\"provisioningState\":\"Succeeded\",\"size\":5269567834642562865,\"label\":\"bpoksts\",\"backupType\":\"Manual\",\"failureReason\":\"gov\",\"elasticVolumeResourceId\":\"yhdrxb\",\"snapshotUsage\":\"UseExistingSnapshot\",\"elasticSnapshotResourceId\":\"ehqwhitxnmxgn\",\"elasticBackupPolicyResourceId\":\"uzbuwvorbalkjnbk\",\"volumeSize\":\"Large\"},\"id\":\"ltqstqkqsygxiyn\",\"name\":\"covagzkheuba\",\"type\":\"lxu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,17 +33,17 @@ public final class ElasticBackupsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticBackup response = manager.elasticBackups()
-            .define("qfqqdlcvmyolc")
-            .withExistingElasticBackupVault("dmdlgyqixokw", "jawh", "ag")
-            .withProperties(new ElasticBackupProperties().withLabel("dnzyzawatuwqko")
-                .withElasticVolumeResourceId("msn")
+            .define("tuoska")
+            .withExistingElasticBackupVault("lvzkl", "vbgikyj", "kakvlbishjvpza")
+            .withProperties(new ElasticBackupProperties().withLabel("kcxwnujvqynvavi")
+                .withElasticVolumeResourceId("raxq")
                 .withSnapshotUsage(SnapshotUsage.CREATE_NEW_SNAPSHOT)
-                .withElasticSnapshotResourceId("maanea"))
+                .withElasticSnapshotResourceId("wjc"))
             .create();
 
-        Assertions.assertEquals("ygxvha", response.properties().label());
-        Assertions.assertEquals("whscozawmv", response.properties().elasticVolumeResourceId());
+        Assertions.assertEquals("bpoksts", response.properties().label());
+        Assertions.assertEquals("yhdrxb", response.properties().elasticVolumeResourceId());
         Assertions.assertEquals(SnapshotUsage.USE_EXISTING_SNAPSHOT, response.properties().snapshotUsage());
-        Assertions.assertEquals("pknpwirfljfewxq", response.properties().elasticSnapshotResourceId());
+        Assertions.assertEquals("ehqwhitxnmxgn", response.properties().elasticSnapshotResourceId());
     }
 }

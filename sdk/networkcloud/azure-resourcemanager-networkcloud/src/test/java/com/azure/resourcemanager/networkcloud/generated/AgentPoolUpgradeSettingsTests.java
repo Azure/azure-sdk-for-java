@@ -11,22 +11,22 @@ import org.junit.jupiter.api.Assertions;
 public final class AgentPoolUpgradeSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AgentPoolUpgradeSettings model = BinaryData.fromString(
-            "{\"drainTimeout\":1456935603967599138,\"maxSurge\":\"gumhjglikkxws\",\"maxUnavailable\":\"lbqpvuzlmvfelf\"}")
+        AgentPoolUpgradeSettings model = BinaryData
+            .fromString("{\"drainTimeout\":2365221723834697977,\"maxSurge\":\"tnvyqiatkzwp\",\"maxUnavailable\":\"p\"}")
             .toObject(AgentPoolUpgradeSettings.class);
-        Assertions.assertEquals(1456935603967599138L, model.drainTimeout());
-        Assertions.assertEquals("gumhjglikkxws", model.maxSurge());
-        Assertions.assertEquals("lbqpvuzlmvfelf", model.maxUnavailable());
+        Assertions.assertEquals(2365221723834697977L, model.drainTimeout());
+        Assertions.assertEquals("tnvyqiatkzwp", model.maxSurge());
+        Assertions.assertEquals("p", model.maxUnavailable());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AgentPoolUpgradeSettings model = new AgentPoolUpgradeSettings().withDrainTimeout(1456935603967599138L)
-            .withMaxSurge("gumhjglikkxws")
-            .withMaxUnavailable("lbqpvuzlmvfelf");
+        AgentPoolUpgradeSettings model = new AgentPoolUpgradeSettings().withDrainTimeout(2365221723834697977L)
+            .withMaxSurge("tnvyqiatkzwp")
+            .withMaxUnavailable("p");
         model = BinaryData.fromObject(model).toObject(AgentPoolUpgradeSettings.class);
-        Assertions.assertEquals(1456935603967599138L, model.drainTimeout());
-        Assertions.assertEquals("gumhjglikkxws", model.maxSurge());
-        Assertions.assertEquals("lbqpvuzlmvfelf", model.maxUnavailable());
+        Assertions.assertEquals(2365221723834697977L, model.drainTimeout());
+        Assertions.assertEquals("tnvyqiatkzwp", model.maxSurge());
+        Assertions.assertEquals("p", model.maxUnavailable());
     }
 }

@@ -12,24 +12,24 @@ public final class RackPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RackProperties model = BinaryData.fromString(
-            "{\"availabilityZone\":\"xuckpggqoweyir\",\"rackLocation\":\"hlisngw\",\"rackSerialNumber\":\"lqqmpiz\",\"rackSkuId\":\"uwnpqxpxiwfcng\",\"clusterId\":\"aas\",\"detailedStatus\":\"Available\",\"detailedStatusMessage\":\"mkzjvkviir\",\"provisioningState\":\"Failed\"}")
+            "{\"availabilityZone\":\"xfuojrn\",\"rackLocation\":\"iflrzpasccbiu\",\"rackSerialNumber\":\"mzdlyjdfqwmkyo\",\"rackSkuId\":\"ufdvruz\",\"clusterId\":\"zojhpctfnmd\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"gfdgugeyzi\",\"provisioningState\":\"Failed\"}")
             .toObject(RackProperties.class);
-        Assertions.assertEquals("xuckpggqoweyir", model.availabilityZone());
-        Assertions.assertEquals("hlisngw", model.rackLocation());
-        Assertions.assertEquals("lqqmpiz", model.rackSerialNumber());
-        Assertions.assertEquals("uwnpqxpxiwfcng", model.rackSkuId());
+        Assertions.assertEquals("xfuojrn", model.availabilityZone());
+        Assertions.assertEquals("iflrzpasccbiu", model.rackLocation());
+        Assertions.assertEquals("mzdlyjdfqwmkyo", model.rackSerialNumber());
+        Assertions.assertEquals("ufdvruz", model.rackSkuId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RackProperties model = new RackProperties().withAvailabilityZone("xuckpggqoweyir")
-            .withRackLocation("hlisngw")
-            .withRackSerialNumber("lqqmpiz")
-            .withRackSkuId("uwnpqxpxiwfcng");
+        RackProperties model = new RackProperties().withAvailabilityZone("xfuojrn")
+            .withRackLocation("iflrzpasccbiu")
+            .withRackSerialNumber("mzdlyjdfqwmkyo")
+            .withRackSkuId("ufdvruz");
         model = BinaryData.fromObject(model).toObject(RackProperties.class);
-        Assertions.assertEquals("xuckpggqoweyir", model.availabilityZone());
-        Assertions.assertEquals("hlisngw", model.rackLocation());
-        Assertions.assertEquals("lqqmpiz", model.rackSerialNumber());
-        Assertions.assertEquals("uwnpqxpxiwfcng", model.rackSkuId());
+        Assertions.assertEquals("xfuojrn", model.availabilityZone());
+        Assertions.assertEquals("iflrzpasccbiu", model.rackLocation());
+        Assertions.assertEquals("mzdlyjdfqwmkyo", model.rackSerialNumber());
+        Assertions.assertEquals("ufdvruz", model.rackSkuId());
     }
 }

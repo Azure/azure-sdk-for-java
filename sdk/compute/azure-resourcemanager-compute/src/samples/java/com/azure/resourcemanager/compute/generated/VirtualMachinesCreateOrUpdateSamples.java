@@ -28,6 +28,7 @@ import com.azure.resourcemanager.compute.models.DiskEncryptionSetParameters;
 import com.azure.resourcemanager.compute.models.DomainNameLabelScopeTypes;
 import com.azure.resourcemanager.compute.models.EncryptionIdentity;
 import com.azure.resourcemanager.compute.models.EventGridAndResourceGraph;
+import com.azure.resourcemanager.compute.models.FlexProfile;
 import com.azure.resourcemanager.compute.models.HardwareProfile;
 import com.azure.resourcemanager.compute.models.HostEndpointSettings;
 import com.azure.resourcemanager.compute.models.ImageReference;
@@ -181,6 +182,43 @@ public final class VirtualMachinesCreateOrUpdateSamples {
                     .withNetworkProfile(
                         new NetworkProfile().withNetworkInterfaces(Arrays.asList(new NetworkInterfaceReference().withId(
                             "/subscriptions/{subscription-id}/resourceGroups/myResourceGroup/providers/Microsoft.Network/networkInterfaces/nsgExistingNic")
+                            .withPrimary(true)))),
+                null, null, com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-04-01/virtualMachineExamples/VirtualMachine_Create_WithFlexProfile.json
+     */
+    /**
+     * Sample code: Create a VM with a FlexProfile.
+     * 
+     * @param manager Entry point to ComputeManager.
+     */
+    public static void createAVMWithAFlexProfile(com.azure.resourcemanager.compute.ComputeManager manager) {
+        manager.serviceClient()
+            .getVirtualMachines()
+            .createOrUpdate("myResourceGroup", "myVM",
+                new VirtualMachineInner().withLocation("westus")
+                    .withTags(mapOf("department", "engineering", "project", "alpha"))
+                    .withFlexProfile(new FlexProfile().withPreferredVMSize("Standard_D4s_v5"))
+                    .withStorageProfile(
+                        new StorageProfile()
+                            .withImageReference(new ImageReference().withPublisher("Canonical")
+                                .withOffer("0001-com-ubuntu-server-focal")
+                                .withSku("20_04-lts-gen2")
+                                .withVersion("latest"))
+                            .withOsDisk(new OSDisk().withCreateOption(DiskCreateOptionTypes.FROM_IMAGE)
+                                .withManagedDisk(new ManagedDiskParameters()
+                                    .withStorageAccountType(StorageAccountTypes.PREMIUM_LRS))))
+                    .withOsProfile(new OSProfile().withComputerName("myVM")
+                        .withAdminUsername("azureuser")
+                        .withLinuxConfiguration(new LinuxConfiguration().withDisablePasswordAuthentication(true)
+                            .withSsh(new SshConfiguration().withPublicKeys(
+                                Arrays.asList(new SshPublicKey().withPath("/home/azureuser/.ssh/authorized_keys")
+                                    .withKeyData("fakeTokenPlaceholder"))))))
+                    .withNetworkProfile(
+                        new NetworkProfile().withNetworkInterfaces(Arrays.asList(new NetworkInterfaceReference().withId(
+                            "/subscriptions/{subscription-id}/resourceGroups/myResourceGroup/providers/Microsoft.Network/networkInterfaces/myNic")
                             .withPrimary(true)))),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -1885,6 +1923,47 @@ public final class VirtualMachinesCreateOrUpdateSamples {
                     .withVirtualMachineScaleSet(new SubResource().withId(
                         "/subscriptions/{subscription-id}/resourceGroups/myResourceGroup/providers/Microsoft.Compute/virtualMachineScaleSets/{existing-flex-vmss-name-with-platformFaultDomainCount-greater-than-1}"))
                     .withPlatformFaultDomain(1),
+                null, null, com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-04-01/virtualMachineExamples/VirtualMachine_Create_WithAutoZonePlacement.json
+     */
+    /**
+     * Sample code: Create a VM with Auto zone placement.
+     * 
+     * @param manager Entry point to ComputeManager.
+     */
+    public static void createAVMWithAutoZonePlacement(com.azure.resourcemanager.compute.ComputeManager manager) {
+        manager.serviceClient()
+            .getVirtualMachines()
+            .createOrUpdate("myResourceGroup", "myVM",
+                new VirtualMachineInner().withLocation("westus2")
+                    .withPlan(new Plan().withName("windows2016")
+                        .withPublisher("microsoft-ads")
+                        .withProduct("windows-data-science-vm"))
+                    .withPlacement(new Placement().withZonePlacementPolicy(ZonePlacementPolicyType.AUTO)
+                        .withIncludeZones(Arrays.asList("1", "3")))
+                    .withHardwareProfile(new HardwareProfile().withVmSize(VirtualMachineSizeTypes.STANDARD_DS1_V2))
+                    .withStorageProfile(
+                        new StorageProfile()
+                            .withImageReference(new ImageReference().withPublisher("microsoft-ads")
+                                .withOffer("windows-data-science-vm")
+                                .withSku("windows2016")
+                                .withVersion("latest"))
+                            .withOsDisk(new OSDisk().withName("myVMosdisk")
+                                .withCaching(CachingTypes.READ_ONLY)
+                                .withCreateOption(DiskCreateOptionTypes.FROM_IMAGE)
+                                .withManagedDisk(new ManagedDiskParameters()
+                                    .withStorageAccountType(StorageAccountTypes.STANDARD_LRS))))
+                    .withOsProfile(new OSProfile()
+                        .withComputerName("myVM")
+                        .withAdminUsername("{your-username}")
+                        .withAdminPassword("fakeTokenPlaceholder"))
+                    .withNetworkProfile(
+                        new NetworkProfile().withNetworkInterfaces(Arrays.asList(new NetworkInterfaceReference().withId(
+                            "/subscriptions/{subscription-id}/resourceGroups/myResourceGroup/providers/Microsoft.Network/networkInterfaces/{existing-nic-name}")
+                            .withPrimary(true)))),
                 null, null, com.azure.core.util.Context.NONE);
     }
 

@@ -22,7 +22,7 @@ public final class ConfigurationsListByServerMockTests {
     @Test
     public void testListByServer() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"value\":\"bsoqeqala\",\"description\":\"lagun\",\"defaultValue\":\"gfebwlnb\",\"dataType\":\"Enumeration\",\"allowedValues\":\"e\",\"source\":\"dzqavbpdqmjxlyyz\",\"isDynamicConfig\":false,\"isReadOnly\":false,\"isConfigPendingRestart\":false,\"unit\":\"mjjyuojq\",\"documentationLink\":\"baxk\"},\"id\":\"ytunlbfjkwr\",\"name\":\"snkq\",\"type\":\"hsyrqunj\"}]}";
+            = "{\"value\":[{\"properties\":{\"value\":\"zejet\",\"description\":\"ln\",\"defaultValue\":\"k\",\"dataType\":\"Enumeration\",\"allowedValues\":\"k\",\"source\":\"qzolxrzvhqjw\",\"isDynamicConfig\":false,\"isReadOnly\":false,\"isConfigPendingRestart\":true,\"unit\":\"pcrrk\",\"documentationLink\":\"awjmjsmw\"},\"id\":\"kcdxfzzzw\",\"name\":\"jafi\",\"type\":\"lhguyn\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,9 @@ public final class ConfigurationsListByServerMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Configuration> response
-            = manager.configurations().listByServer("laprlt", "katbhjm", com.azure.core.util.Context.NONE);
+            = manager.configurations().listByServer("jpu", "yjucejikzoeo", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bsoqeqala", response.iterator().next().value());
-        Assertions.assertEquals("dzqavbpdqmjxlyyz", response.iterator().next().source());
+        Assertions.assertEquals("zejet", response.iterator().next().value());
+        Assertions.assertEquals("qzolxrzvhqjw", response.iterator().next().source());
     }
 }

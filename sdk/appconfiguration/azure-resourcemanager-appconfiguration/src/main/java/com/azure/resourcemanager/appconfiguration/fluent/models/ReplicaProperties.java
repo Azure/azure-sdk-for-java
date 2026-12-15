@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appconfiguration.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appconfiguration.models.ReplicaProvisioningState;
 import java.io.IOException;
@@ -69,12 +68,8 @@ public final class ReplicaProperties implements JsonSerializable<ReplicaProperti
      * @throws IOException If an error occurs while reading the ReplicaProperties.
      */
     public static ReplicaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicaProperties deserializedReplicaProperties = new ReplicaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicaProperties::new, (deserializedReplicaProperties, fieldName, reader) -> {
                 if ("endpoint".equals(fieldName)) {
                     deserializedReplicaProperties.endpoint = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class ReplicaProperties implements JsonSerializable<ReplicaProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicaProperties;
-        });
+            });
     }
 }

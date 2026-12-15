@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.fluent.models.ConsolePatchProperties;
 import java.io.IOException;
@@ -116,7 +115,7 @@ public final class ConsolePatchParameters implements JsonSerializable<ConsolePat
      * 
      * @return the sshPublicKey value.
      */
-    public SshPublicKey sshPublicKey() {
+    public SshPublicKeyPatch sshPublicKey() {
         return this.innerProperties() == null ? null : this.innerProperties().sshPublicKey();
     }
 
@@ -127,7 +126,7 @@ public final class ConsolePatchParameters implements JsonSerializable<ConsolePat
      * @param sshPublicKey the sshPublicKey value to set.
      * @return the ConsolePatchParameters object itself.
      */
-    public ConsolePatchParameters withSshPublicKey(SshPublicKey sshPublicKey) {
+    public ConsolePatchParameters withSshPublicKey(SshPublicKeyPatch sshPublicKey) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ConsolePatchProperties();
         }
@@ -155,12 +154,8 @@ public final class ConsolePatchParameters implements JsonSerializable<ConsolePat
      * @throws IOException If an error occurs while reading the ConsolePatchParameters.
      */
     public static ConsolePatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConsolePatchParameters deserializedConsolePatchParameters = new ConsolePatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConsolePatchParameters::new, (deserializedConsolePatchParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedConsolePatchParameters.innerProperties = ConsolePatchProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -169,9 +164,6 @@ public final class ConsolePatchParameters implements JsonSerializable<ConsolePat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConsolePatchParameters;
-        });
+            });
     }
 }

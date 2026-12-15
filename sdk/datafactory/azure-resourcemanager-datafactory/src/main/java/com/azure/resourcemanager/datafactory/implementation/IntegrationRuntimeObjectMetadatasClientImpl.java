@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.datafactory.fluent.IntegrationRuntimeObjectMetadatasClient;
@@ -107,6 +108,8 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
             @BodyParam("application/json") GetSsisObjectMetadataRequest getMetadataRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Refresh a SSIS integration runtime object metadata.
      * 
@@ -121,10 +124,9 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> refreshWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.refresh(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.refresh(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -141,10 +143,7 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> refreshWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        final String accept = "application/json";
-        return service.refreshSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept,
-            Context.NONE);
+        return refreshWithResponse(resourceGroupName, factoryName, integrationRuntimeName, Context.NONE);
     }
 
     /**
@@ -162,9 +161,9 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> refreshWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.refreshSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -188,38 +187,14 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
             SsisObjectMetadataStatusResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Refresh a SSIS integration runtime object metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param integrationRuntimeName The integration runtime name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the status of the operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SsisObjectMetadataStatusResponseInner>, SsisObjectMetadataStatusResponseInner>
         beginRefresh(String resourceGroupName, String factoryName, String integrationRuntimeName) {
-        Response<BinaryData> response = refreshWithResponse(resourceGroupName, factoryName, integrationRuntimeName);
-        return this.client.<SsisObjectMetadataStatusResponseInner, SsisObjectMetadataStatusResponseInner>getLroResult(
-            response, SsisObjectMetadataStatusResponseInner.class, SsisObjectMetadataStatusResponseInner.class,
-            Context.NONE);
+        return beginRefresh(resourceGroupName, factoryName, integrationRuntimeName, Context.NONE);
     }
 
-    /**
-     * Refresh a SSIS integration runtime object metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param integrationRuntimeName The integration runtime name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the status of the operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SsisObjectMetadataStatusResponseInner>, SsisObjectMetadataStatusResponseInner>
         beginRefresh(String resourceGroupName, String factoryName, String integrationRuntimeName, Context context) {
@@ -248,39 +223,19 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Refresh a SSIS integration runtime object metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param integrationRuntimeName The integration runtime name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of the operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SsisObjectMetadataStatusResponseInner refresh(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        return beginRefresh(resourceGroupName, factoryName, integrationRuntimeName).getFinalResult();
+        return refresh(resourceGroupName, factoryName, integrationRuntimeName, Context.NONE);
     }
 
-    /**
-     * Refresh a SSIS integration runtime object metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param integrationRuntimeName The integration runtime name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of the operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SsisObjectMetadataStatusResponseInner refresh(String resourceGroupName, String factoryName,
         String integrationRuntimeName, Context context) {
-        return beginRefresh(resourceGroupName, factoryName, integrationRuntimeName, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginRefresh(resourceGroupName, factoryName, integrationRuntimeName, context));
     }
 
     /**
@@ -299,12 +254,9 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SsisObjectMetadataListResponseInner>> getWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName, GetSsisObjectMetadataRequest getMetadataRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept,
-                getMetadataRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            getMetadataRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -326,38 +278,15 @@ public final class IntegrationRuntimeObjectMetadatasClientImpl implements Integr
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a SSIS integration runtime object metadata by specified path. The return is pageable metadata list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param integrationRuntimeName The integration runtime name.
-     * @param getMetadataRequest The parameters for getting a SSIS object metadata.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a SSIS integration runtime object metadata by specified path along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SsisObjectMetadataListResponseInner> getWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, GetSsisObjectMetadataRequest getMetadataRequest, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, integrationRuntimeName, accept, getMetadataRequest, context);
+            resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON, getMetadataRequest, context);
     }
 
-    /**
-     * Get a SSIS integration runtime object metadata by specified path. The return is pageable metadata list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param integrationRuntimeName The integration runtime name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a SSIS integration runtime object metadata by specified path.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SsisObjectMetadataListResponseInner get(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {

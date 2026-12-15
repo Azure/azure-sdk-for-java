@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.relationships.implementation;
 
+import static com.azure.resourcemanager.relationships.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.relationships.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -19,17 +22,20 @@ import com.azure.core.annotation.ReturnType;
 import com.azure.core.annotation.ServiceInterface;
 import com.azure.core.annotation.ServiceMethod;
 import com.azure.core.annotation.UnexpectedResponseExceptionType;
+import com.azure.core.http.rest.PagedFlux;
+import com.azure.core.http.rest.PagedIterable;
+import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.relationships.fluent.ServiceGroupMemberRelationshipsClient;
 import com.azure.resourcemanager.relationships.fluent.models.ServiceGroupMemberRelationshipInner;
+import com.azure.resourcemanager.relationships.implementation.models.ServiceGroupMemberRelationshipListResult;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -119,7 +125,43 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
             @QueryParam("api-version") String apiVersion,
             @PathParam(value = "resourceUri", encoded = true) String resourceUri, @PathParam("name") String name,
             Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/{resourceUri}/providers/Microsoft.Relationships/serviceGroupMember")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ServiceGroupMemberRelationshipListResult>> listByParent(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion,
+            @PathParam(value = "resourceUri", encoded = true) String resourceUri, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/{resourceUri}/providers/Microsoft.Relationships/serviceGroupMember")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<ServiceGroupMemberRelationshipListResult> listByParentSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion,
+            @PathParam(value = "resourceUri", encoded = true) String resourceUri, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ServiceGroupMemberRelationshipListResult>> listByParentNext(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<ServiceGroupMemberRelationshipListResult> listByParentNextSync(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, Context context);
     }
+
+    private static final String APPLICATION_JSON = "application/json";
 
     /**
      * Create a ServiceGroupMemberRelationship.
@@ -136,12 +178,8 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri, String name,
         ServiceGroupMemberRelationshipInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, name, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, name, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -158,10 +196,7 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String name,
         ServiceGroupMemberRelationshipInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, name,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceUri, name, resource, Context.NONE);
     }
 
     /**
@@ -179,10 +214,8 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String name,
         ServiceGroupMemberRelationshipInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, name,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -205,38 +238,14 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
             ServiceGroupMemberRelationshipInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines a ServiceGroupMember relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServiceGroupMemberRelationshipInner>, ServiceGroupMemberRelationshipInner>
         beginCreateOrUpdate(String resourceUri, String name, ServiceGroupMemberRelationshipInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceUri, name, resource);
-        return this.client.<ServiceGroupMemberRelationshipInner, ServiceGroupMemberRelationshipInner>getLroResult(
-            response, ServiceGroupMemberRelationshipInner.class, ServiceGroupMemberRelationshipInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceUri, name, resource, Context.NONE);
     }
 
-    /**
-     * Create a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines a ServiceGroupMember relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ServiceGroupMemberRelationshipInner>, ServiceGroupMemberRelationshipInner>
         beginCreateOrUpdate(String resourceUri, String name, ServiceGroupMemberRelationshipInner resource,
@@ -264,39 +273,18 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines a ServiceGroupMember relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceGroupMemberRelationshipInner createOrUpdate(String resourceUri, String name,
         ServiceGroupMemberRelationshipInner resource) {
-        return beginCreateOrUpdate(resourceUri, name, resource).getFinalResult();
+        return createOrUpdate(resourceUri, name, resource, Context.NONE);
     }
 
-    /**
-     * Create a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines a ServiceGroupMember relationship resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceGroupMemberRelationshipInner createOrUpdate(String resourceUri, String name,
         ServiceGroupMemberRelationshipInner resource, Context context) {
-        return beginCreateOrUpdate(resourceUri, name, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceUri, name, resource, context));
     }
 
     /**
@@ -311,11 +299,8 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceGroupMemberRelationshipInner>> getWithResponseAsync(String resourceUri, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            name, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -333,35 +318,15 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
         return getWithResponseAsync(resourceUri, name).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ServiceGroupMemberRelationship along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceGroupMemberRelationshipInner> getWithResponse(String resourceUri, String name,
         Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, name, accept,
-            context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, name,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ServiceGroupMemberRelationship.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceGroupMemberRelationshipInner get(String resourceUri, String name) {
         return getWithResponse(resourceUri, name, Context.NONE).getValue();
@@ -379,10 +344,8 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, name, context), () -> this.client.getContext());
     }
 
     /**
@@ -397,8 +360,7 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceUri, String name) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, name,
-            Context.NONE);
+        return deleteWithResponse(resourceUri, name, Context.NONE);
     }
 
     /**
@@ -434,33 +396,13 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
             this.client.getContext());
     }
 
-    /**
-     * Delete a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String name) {
-        Response<BinaryData> response = deleteWithResponse(resourceUri, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceUri, name, Context.NONE);
     }
 
-    /**
-     * Delete a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String name, Context context) {
         Response<BinaryData> response = deleteWithResponse(resourceUri, name, context);
@@ -482,32 +424,132 @@ public final class ServiceGroupMemberRelationshipsClientImpl implements ServiceG
         return beginDeleteAsync(resourceUri, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ServiceGroupMemberRelationship.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String name) {
-        beginDelete(resourceUri, name).getFinalResult();
+        delete(resourceUri, name, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void delete(String resourceUri, String name, Context context) {
+        this.client.getLroFinalResultOrError(beginDelete(resourceUri, name, context));
     }
 
     /**
-     * Delete a ServiceGroupMemberRelationship.
+     * List ServiceGroupMemberRelationship resources by parent.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param name Name of ServiceGroupMember relationship.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a ServiceGroupMemberRelationship list operation along with {@link PagedResponse} on
+     * successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ServiceGroupMemberRelationshipInner>> listByParentSinglePageAsync(String resourceUri) {
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * List ServiceGroupMemberRelationship resources by parent.
+     * 
+     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a ServiceGroupMemberRelationship list operation as paginated response with
+     * {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    private PagedFlux<ServiceGroupMemberRelationshipInner> listByParentAsync(String resourceUri) {
+        return new PagedFlux<>(() -> listByParentSinglePageAsync(resourceUri),
+            nextLink -> listByParentNextSinglePageAsync(nextLink));
+    }
+
+    /**
+     * List ServiceGroupMemberRelationship resources by parent.
+     * 
+     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a ServiceGroupMemberRelationship list operation along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String resourceUri, String name, Context context) {
-        beginDelete(resourceUri, name, context).getFinalResult();
+    private PagedResponse<ServiceGroupMemberRelationshipInner> listByParentSinglePage(String resourceUri,
+        Context context) {
+        Response<ServiceGroupMemberRelationshipListResult> res = service.listByParentSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<ServiceGroupMemberRelationshipInner> listByParent(String resourceUri) {
+        return listByParent(resourceUri, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<ServiceGroupMemberRelationshipInner> listByParent(String resourceUri, Context context) {
+        return new PagedIterable<>(() -> listByParentSinglePage(resourceUri, context),
+            nextLink -> listByParentNextSinglePage(nextLink, context));
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a ServiceGroupMemberRelationship list operation along with {@link PagedResponse} on
+     * successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ServiceGroupMemberRelationshipInner>> listByParentNextSinglePageAsync(String nextLink) {
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a ServiceGroupMemberRelationship list operation along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<ServiceGroupMemberRelationshipInner> listByParentNextSinglePage(String nextLink) {
+        return listByParentNextSinglePage(nextLink, Context.NONE);
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response of a ServiceGroupMemberRelationship list operation along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<ServiceGroupMemberRelationshipInner> listByParentNextSinglePage(String nextLink,
+        Context context) {
+        Response<ServiceGroupMemberRelationshipListResult> res
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

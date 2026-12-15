@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class OracleSubscriptionUpdate implements JsonSerializable<OracleSu
      * @throws IOException If an error occurs while reading the OracleSubscriptionUpdate.
      */
     public static OracleSubscriptionUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OracleSubscriptionUpdate deserializedOracleSubscriptionUpdate = new OracleSubscriptionUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OracleSubscriptionUpdate::new, (deserializedOracleSubscriptionUpdate, fieldName, reader) -> {
                 if ("plan".equals(fieldName)) {
                     deserializedOracleSubscriptionUpdate.plan = PlanUpdate.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class OracleSubscriptionUpdate implements JsonSerializable<OracleSu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOracleSubscriptionUpdate;
-        });
+            });
     }
 }

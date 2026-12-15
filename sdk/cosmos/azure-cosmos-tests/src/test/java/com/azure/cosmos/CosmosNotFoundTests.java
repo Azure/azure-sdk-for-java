@@ -514,7 +514,7 @@ public class CosmosNotFoundTests extends FaultInjectionTestBase {
         }
     }
 
-    @Test(groups = {"thinclient"}, timeOut = TIMEOUT)
+    @Test(groups = {"thinclient"}, timeOut = CONTROL_PLANE_TIMEOUT)
     public void performBulkOnDeletedContainerWithGatewayV2() throws InterruptedException {
         logger.info("Running test: Read item from deleted container - Gateway V2 Connection Mode");
 

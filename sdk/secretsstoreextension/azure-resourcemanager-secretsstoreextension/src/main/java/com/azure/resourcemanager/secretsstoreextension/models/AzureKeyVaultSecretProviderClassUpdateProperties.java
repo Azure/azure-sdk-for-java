@@ -7,7 +7,6 @@ package com.azure.resourcemanager.secretsstoreextension.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -21,6 +20,12 @@ public final class AzureKeyVaultSecretProviderClassUpdateProperties
      * The name of the Azure Key Vault to sync secrets from.
      */
     private String keyvaultName;
+
+    /*
+     * The Azure cloud containing the key vault.
+     * If omitted, the in-cluster Azure Key Vault provider's configured default cloud is used.
+     */
+    private AzureCloudName cloudName;
 
     /*
      * The user assigned managed identity client ID that should be used to access the Azure Key Vault.
@@ -60,6 +65,28 @@ public final class AzureKeyVaultSecretProviderClassUpdateProperties
      */
     public AzureKeyVaultSecretProviderClassUpdateProperties withKeyvaultName(String keyvaultName) {
         this.keyvaultName = keyvaultName;
+        return this;
+    }
+
+    /**
+     * Get the cloudName property: The Azure cloud containing the key vault.
+     * If omitted, the in-cluster Azure Key Vault provider's configured default cloud is used.
+     * 
+     * @return the cloudName value.
+     */
+    public AzureCloudName cloudName() {
+        return this.cloudName;
+    }
+
+    /**
+     * Set the cloudName property: The Azure cloud containing the key vault.
+     * If omitted, the in-cluster Azure Key Vault provider's configured default cloud is used.
+     * 
+     * @param cloudName the cloudName value to set.
+     * @return the AzureKeyVaultSecretProviderClassUpdateProperties object itself.
+     */
+    public AzureKeyVaultSecretProviderClassUpdateProperties withCloudName(AzureCloudName cloudName) {
+        this.cloudName = cloudName;
         return this;
     }
 
@@ -134,6 +161,7 @@ public final class AzureKeyVaultSecretProviderClassUpdateProperties
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("keyvaultName", this.keyvaultName);
+        jsonWriter.writeStringField("cloudName", this.cloudName == null ? null : this.cloudName.toString());
         jsonWriter.writeStringField("clientId", this.clientId);
         jsonWriter.writeStringField("tenantId", this.tenantId);
         jsonWriter.writeStringField("objects", this.objects);
@@ -149,15 +177,14 @@ public final class AzureKeyVaultSecretProviderClassUpdateProperties
      * @throws IOException If an error occurs while reading the AzureKeyVaultSecretProviderClassUpdateProperties.
      */
     public static AzureKeyVaultSecretProviderClassUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureKeyVaultSecretProviderClassUpdateProperties deserializedAzureKeyVaultSecretProviderClassUpdateProperties
-                = new AzureKeyVaultSecretProviderClassUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.secretsstoreextension.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AzureKeyVaultSecretProviderClassUpdateProperties::new,
+            (deserializedAzureKeyVaultSecretProviderClassUpdateProperties, fieldName, reader) -> {
                 if ("keyvaultName".equals(fieldName)) {
                     deserializedAzureKeyVaultSecretProviderClassUpdateProperties.keyvaultName = reader.getString();
+                } else if ("cloudName".equals(fieldName)) {
+                    deserializedAzureKeyVaultSecretProviderClassUpdateProperties.cloudName
+                        = AzureCloudName.fromString(reader.getString());
                 } else if ("clientId".equals(fieldName)) {
                     deserializedAzureKeyVaultSecretProviderClassUpdateProperties.clientId = reader.getString();
                 } else if ("tenantId".equals(fieldName)) {
@@ -167,9 +194,6 @@ public final class AzureKeyVaultSecretProviderClassUpdateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureKeyVaultSecretProviderClassUpdateProperties;
-        });
+            });
     }
 }

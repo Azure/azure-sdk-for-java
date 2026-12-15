@@ -13,16 +13,16 @@ public final class CapacityRecommendationDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapacityRecommendationDetails model = BinaryData.fromString(
-            "{\"desiredLocations\":[\"ibmadgakeqsrxy\",\"zqqedq\"],\"recommendationRequestedAtUtc\":\"2021-11-23T05:43:53Z\",\"desiredSizes\":[{\"sku\":\"fouflmmnkzsmo\"},{\"sku\":\"glougpbk\"},{\"sku\":\"mutduqktaps\"}],\"availabilityZones\":false,\"placementScores\":[{\"sku\":\"rtumkdosvq\",\"region\":\"bmdg\",\"availabilityZone\":\"jfddgmbmbe\",\"score\":\"pbhtqqrolfpfpsa\",\"isQuotaAvailable\":false},{\"sku\":\"uxig\",\"region\":\"jgzjaoyfhrtx\",\"availabilityZone\":\"n\",\"score\":\"kujysvlejuvfq\",\"isQuotaAvailable\":true}]}")
+            "{\"desiredLocations\":[\"oulzndlikwyq\"],\"recommendationRequestedAtUtc\":\"2021-05-18T12:24:26Z\",\"desiredSizes\":[{\"sku\":\"madgakeqsrxyb\"},{\"sku\":\"qedqytbciqfoufl\"},{\"sku\":\"nkzsmodmglou\"},{\"sku\":\"b\"}],\"availabilityZones\":false,\"placementScores\":[{\"sku\":\"duqkt\",\"region\":\"spwgcuertumkdosv\",\"availabilityZone\":\"hbmdgbbjfdd\",\"score\":\"bmbexppbhtqqro\",\"isQuotaAvailable\":false},{\"sku\":\"psalgbqux\",\"region\":\"jyj\",\"availabilityZone\":\"jaoyfhrtx\",\"score\":\"n\",\"isQuotaAvailable\":true},{\"sku\":\"jysvl\",\"region\":\"uvfqawrlyxwj\",\"availabilityZone\":\"prbnwbxgjvtbv\",\"score\":\"sszdnru\",\"isQuotaAvailable\":true},{\"sku\":\"hmuouqfprwzwbn\",\"region\":\"itnwuizgazxufi\",\"availabilityZone\":\"ckyfih\",\"score\":\"idf\",\"isQuotaAvailable\":true}]}")
             .toObject(CapacityRecommendationDetails.class);
-        Assertions.assertEquals("ibmadgakeqsrxy", model.desiredLocations().get(0));
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-23T05:43:53Z"), model.recommendationRequestedAtUtc());
-        Assertions.assertEquals("fouflmmnkzsmo", model.desiredSizes().get(0).sku());
+        Assertions.assertEquals("oulzndlikwyq", model.desiredLocations().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-18T12:24:26Z"), model.recommendationRequestedAtUtc());
+        Assertions.assertEquals("madgakeqsrxyb", model.desiredSizes().get(0).sku());
         Assertions.assertFalse(model.availabilityZones());
-        Assertions.assertEquals("rtumkdosvq", model.placementScores().get(0).sku());
-        Assertions.assertEquals("bmdg", model.placementScores().get(0).region());
-        Assertions.assertEquals("jfddgmbmbe", model.placementScores().get(0).availabilityZone());
-        Assertions.assertEquals("pbhtqqrolfpfpsa", model.placementScores().get(0).score());
+        Assertions.assertEquals("duqkt", model.placementScores().get(0).sku());
+        Assertions.assertEquals("spwgcuertumkdosv", model.placementScores().get(0).region());
+        Assertions.assertEquals("hbmdgbbjfdd", model.placementScores().get(0).availabilityZone());
+        Assertions.assertEquals("bmbexppbhtqqro", model.placementScores().get(0).score());
         Assertions.assertFalse(model.placementScores().get(0).isQuotaAvailable());
     }
 }

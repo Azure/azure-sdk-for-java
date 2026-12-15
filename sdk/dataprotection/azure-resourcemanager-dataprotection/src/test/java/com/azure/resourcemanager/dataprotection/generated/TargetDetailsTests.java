@@ -13,24 +13,24 @@ public final class TargetDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetDetails model = BinaryData.fromString(
-            "{\"filePrefix\":\"edeojnabc\",\"restoreTargetLocationType\":\"AzureFiles\",\"url\":\"smtxpsieb\",\"targetResourceArmId\":\"hvpesapskrdqm\"}")
+            "{\"filePrefix\":\"abikns\",\"restoreTargetLocationType\":\"Invalid\",\"url\":\"gj\",\"targetResourceArmId\":\"bldtlww\"}")
             .toObject(TargetDetails.class);
-        Assertions.assertEquals("edeojnabc", model.filePrefix());
-        Assertions.assertEquals(RestoreTargetLocationType.AZURE_FILES, model.restoreTargetLocationType());
-        Assertions.assertEquals("smtxpsieb", model.url());
-        Assertions.assertEquals("hvpesapskrdqm", model.targetResourceArmId());
+        Assertions.assertEquals("abikns", model.filePrefix());
+        Assertions.assertEquals(RestoreTargetLocationType.INVALID, model.restoreTargetLocationType());
+        Assertions.assertEquals("gj", model.url());
+        Assertions.assertEquals("bldtlww", model.targetResourceArmId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TargetDetails model = new TargetDetails().withFilePrefix("edeojnabc")
-            .withRestoreTargetLocationType(RestoreTargetLocationType.AZURE_FILES)
-            .withUrl("smtxpsieb")
-            .withTargetResourceArmId("hvpesapskrdqm");
+        TargetDetails model = new TargetDetails().withFilePrefix("abikns")
+            .withRestoreTargetLocationType(RestoreTargetLocationType.INVALID)
+            .withUrl("gj")
+            .withTargetResourceArmId("bldtlww");
         model = BinaryData.fromObject(model).toObject(TargetDetails.class);
-        Assertions.assertEquals("edeojnabc", model.filePrefix());
-        Assertions.assertEquals(RestoreTargetLocationType.AZURE_FILES, model.restoreTargetLocationType());
-        Assertions.assertEquals("smtxpsieb", model.url());
-        Assertions.assertEquals("hvpesapskrdqm", model.targetResourceArmId());
+        Assertions.assertEquals("abikns", model.filePrefix());
+        Assertions.assertEquals(RestoreTargetLocationType.INVALID, model.restoreTargetLocationType());
+        Assertions.assertEquals("gj", model.url());
+        Assertions.assertEquals("bldtlww", model.targetResourceArmId());
     }
 }

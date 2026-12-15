@@ -20,43 +20,43 @@ public final class VirtualMachinePublicIPAddressConfigurationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualMachinePublicIPAddressConfigurationProperties model = BinaryData.fromString(
-            "{\"idleTimeoutInMinutes\":1108840022,\"deleteOption\":\"Delete\",\"dnsSettings\":{\"domainNameLabel\":\"lsj\",\"domainNameLabelScope\":\"SubscriptionReuse\"},\"ipTags\":[{\"ipTagType\":\"jvfbgofelja\",\"tag\":\"qmqhldvriii\"},{\"ipTagType\":\"nalghfkvtvsexso\",\"tag\":\"el\"},{\"ipTagType\":\"hhahhxvrhmzkwpjg\",\"tag\":\"spughftqsxhq\"}],\"publicIPPrefix\":{\"id\":\"xukndxdigr\"},\"publicIPAddressVersion\":\"IPv6\",\"publicIPAllocationMethod\":\"Dynamic\"}")
+            "{\"idleTimeoutInMinutes\":266812422,\"deleteOption\":\"Delete\",\"dnsSettings\":{\"domainNameLabel\":\"gj\",\"domainNameLabelScope\":\"SubscriptionReuse\"},\"ipTags\":[{\"ipTagType\":\"nqvsaznqnto\",\"tag\":\"dsg\"},{\"ipTagType\":\"hmk\",\"tag\":\"grauwjuetaebur\"},{\"ipTagType\":\"dmovsm\",\"tag\":\"xwabmqoe\"}],\"publicIPPrefix\":{\"id\":\"frvtpuqu\"},\"publicIPAddressVersion\":\"IPv4\",\"publicIPAllocationMethod\":\"Static\"}")
             .toObject(VirtualMachinePublicIPAddressConfigurationProperties.class);
-        Assertions.assertEquals(1108840022, model.idleTimeoutInMinutes());
+        Assertions.assertEquals(266812422, model.idleTimeoutInMinutes());
         Assertions.assertEquals(DeleteOptions.DELETE, model.deleteOption());
-        Assertions.assertEquals("lsj", model.dnsSettings().domainNameLabel());
+        Assertions.assertEquals("gj", model.dnsSettings().domainNameLabel());
         Assertions.assertEquals(DomainNameLabelScopeTypes.SUBSCRIPTION_REUSE,
             model.dnsSettings().domainNameLabelScope());
-        Assertions.assertEquals("jvfbgofelja", model.ipTags().get(0).ipTagType());
-        Assertions.assertEquals("qmqhldvriii", model.ipTags().get(0).tag());
-        Assertions.assertEquals("xukndxdigr", model.publicIPPrefix().id());
-        Assertions.assertEquals(IPVersions.IPV6, model.publicIPAddressVersion());
-        Assertions.assertEquals(PublicIPAllocationMethod.DYNAMIC, model.publicIPAllocationMethod());
+        Assertions.assertEquals("nqvsaznqnto", model.ipTags().get(0).ipTagType());
+        Assertions.assertEquals("dsg", model.ipTags().get(0).tag());
+        Assertions.assertEquals("frvtpuqu", model.publicIPPrefix().id());
+        Assertions.assertEquals(IPVersions.IPV4, model.publicIPAddressVersion());
+        Assertions.assertEquals(PublicIPAllocationMethod.STATIC, model.publicIPAllocationMethod());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualMachinePublicIPAddressConfigurationProperties model
-            = new VirtualMachinePublicIPAddressConfigurationProperties().withIdleTimeoutInMinutes(1108840022)
+            = new VirtualMachinePublicIPAddressConfigurationProperties().withIdleTimeoutInMinutes(266812422)
                 .withDeleteOption(DeleteOptions.DELETE)
-                .withDnsSettings(new VirtualMachinePublicIPAddressDnsSettingsConfiguration().withDomainNameLabel("lsj")
+                .withDnsSettings(new VirtualMachinePublicIPAddressDnsSettingsConfiguration().withDomainNameLabel("gj")
                     .withDomainNameLabelScope(DomainNameLabelScopeTypes.SUBSCRIPTION_REUSE))
-                .withIpTags(Arrays.asList(new VirtualMachineIpTag().withIpTagType("jvfbgofelja").withTag("qmqhldvriii"),
-                    new VirtualMachineIpTag().withIpTagType("nalghfkvtvsexso").withTag("el"),
-                    new VirtualMachineIpTag().withIpTagType("hhahhxvrhmzkwpjg").withTag("spughftqsxhq")))
-                .withPublicIPPrefix(new SubResource().withId("xukndxdigr"))
-                .withPublicIPAddressVersion(IPVersions.IPV6)
-                .withPublicIPAllocationMethod(PublicIPAllocationMethod.DYNAMIC);
+                .withIpTags(Arrays.asList(new VirtualMachineIpTag().withIpTagType("nqvsaznqnto").withTag("dsg"),
+                    new VirtualMachineIpTag().withIpTagType("hmk").withTag("grauwjuetaebur"),
+                    new VirtualMachineIpTag().withIpTagType("dmovsm").withTag("xwabmqoe")))
+                .withPublicIPPrefix(new SubResource().withId("frvtpuqu"))
+                .withPublicIPAddressVersion(IPVersions.IPV4)
+                .withPublicIPAllocationMethod(PublicIPAllocationMethod.STATIC);
         model = BinaryData.fromObject(model).toObject(VirtualMachinePublicIPAddressConfigurationProperties.class);
-        Assertions.assertEquals(1108840022, model.idleTimeoutInMinutes());
+        Assertions.assertEquals(266812422, model.idleTimeoutInMinutes());
         Assertions.assertEquals(DeleteOptions.DELETE, model.deleteOption());
-        Assertions.assertEquals("lsj", model.dnsSettings().domainNameLabel());
+        Assertions.assertEquals("gj", model.dnsSettings().domainNameLabel());
         Assertions.assertEquals(DomainNameLabelScopeTypes.SUBSCRIPTION_REUSE,
             model.dnsSettings().domainNameLabelScope());
-        Assertions.assertEquals("jvfbgofelja", model.ipTags().get(0).ipTagType());
-        Assertions.assertEquals("qmqhldvriii", model.ipTags().get(0).tag());
-        Assertions.assertEquals("xukndxdigr", model.publicIPPrefix().id());
-        Assertions.assertEquals(IPVersions.IPV6, model.publicIPAddressVersion());
-        Assertions.assertEquals(PublicIPAllocationMethod.DYNAMIC, model.publicIPAllocationMethod());
+        Assertions.assertEquals("nqvsaznqnto", model.ipTags().get(0).ipTagType());
+        Assertions.assertEquals("dsg", model.ipTags().get(0).tag());
+        Assertions.assertEquals("frvtpuqu", model.publicIPPrefix().id());
+        Assertions.assertEquals(IPVersions.IPV4, model.publicIPAddressVersion());
+        Assertions.assertEquals(PublicIPAllocationMethod.STATIC, model.publicIPAllocationMethod());
     }
 }

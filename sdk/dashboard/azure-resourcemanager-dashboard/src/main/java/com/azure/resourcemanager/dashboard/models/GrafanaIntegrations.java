@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dashboard.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -70,12 +69,8 @@ public final class GrafanaIntegrations implements JsonSerializable<GrafanaIntegr
      * @throws IOException If an error occurs while reading the GrafanaIntegrations.
      */
     public static GrafanaIntegrations fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GrafanaIntegrations deserializedGrafanaIntegrations = new GrafanaIntegrations();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GrafanaIntegrations::new, (deserializedGrafanaIntegrations, fieldName, reader) -> {
                 if ("azureMonitorWorkspaceIntegrations".equals(fieldName)) {
                     List<AzureMonitorWorkspaceIntegration> azureMonitorWorkspaceIntegrations
                         = reader.readArray(reader1 -> AzureMonitorWorkspaceIntegration.fromJson(reader1));
@@ -84,9 +79,6 @@ public final class GrafanaIntegrations implements JsonSerializable<GrafanaIntegr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGrafanaIntegrations;
-        });
+            });
     }
 }

@@ -12,22 +12,22 @@ import org.junit.jupiter.api.Assertions;
 public final class RetryPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RetryPolicy model = BinaryData.fromString(
-            "{\"retryCount\":127605943,\"retryWindowInMinutes\":2028392349,\"onFailureAction\":\"GetInstanceView\"}")
+        RetryPolicy model = BinaryData
+            .fromString("{\"retryCount\":766325863,\"retryWindowInMinutes\":916721879,\"onFailureAction\":\"Delete\"}")
             .toObject(RetryPolicy.class);
-        Assertions.assertEquals(127605943, model.retryCount());
-        Assertions.assertEquals(2028392349, model.retryWindowInMinutes());
-        Assertions.assertEquals(ResourceOperationType.GET_INSTANCE_VIEW, model.onFailureAction());
+        Assertions.assertEquals(766325863, model.retryCount());
+        Assertions.assertEquals(916721879, model.retryWindowInMinutes());
+        Assertions.assertEquals(ResourceOperationType.DELETE, model.onFailureAction());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RetryPolicy model = new RetryPolicy().withRetryCount(127605943)
-            .withRetryWindowInMinutes(2028392349)
-            .withOnFailureAction(ResourceOperationType.GET_INSTANCE_VIEW);
+        RetryPolicy model = new RetryPolicy().withRetryCount(766325863)
+            .withRetryWindowInMinutes(916721879)
+            .withOnFailureAction(ResourceOperationType.DELETE);
         model = BinaryData.fromObject(model).toObject(RetryPolicy.class);
-        Assertions.assertEquals(127605943, model.retryCount());
-        Assertions.assertEquals(2028392349, model.retryWindowInMinutes());
-        Assertions.assertEquals(ResourceOperationType.GET_INSTANCE_VIEW, model.onFailureAction());
+        Assertions.assertEquals(766325863, model.retryCount());
+        Assertions.assertEquals(916721879, model.retryWindowInMinutes());
+        Assertions.assertEquals(ResourceOperationType.DELETE, model.onFailureAction());
     }
 }

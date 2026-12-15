@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,6 +77,12 @@ public final class CloudVmClusterUpdateProperties implements JsonSerializable<Cl
      * The list of compute servers to be added to the cloud VM cluster.
      */
     private List<String> computeNodes;
+
+    /*
+     * Indicates if the Accelerated Networking feature is enabled or disabled for provisioning an Exadata VM cluster.
+     * The default value is: false.
+     */
+    private Boolean isAcceleratedNetworkEnabled;
 
     /**
      * Creates an instance of CloudVmClusterUpdateProperties class.
@@ -335,6 +340,28 @@ public final class CloudVmClusterUpdateProperties implements JsonSerializable<Cl
     }
 
     /**
+     * Get the isAcceleratedNetworkEnabled property: Indicates if the Accelerated Networking feature is enabled or
+     * disabled for provisioning an Exadata VM cluster. The default value is: false.
+     * 
+     * @return the isAcceleratedNetworkEnabled value.
+     */
+    public Boolean isAcceleratedNetworkEnabled() {
+        return this.isAcceleratedNetworkEnabled;
+    }
+
+    /**
+     * Set the isAcceleratedNetworkEnabled property: Indicates if the Accelerated Networking feature is enabled or
+     * disabled for provisioning an Exadata VM cluster. The default value is: false.
+     * 
+     * @param isAcceleratedNetworkEnabled the isAcceleratedNetworkEnabled value to set.
+     * @return the CloudVmClusterUpdateProperties object itself.
+     */
+    public CloudVmClusterUpdateProperties withIsAcceleratedNetworkEnabled(Boolean isAcceleratedNetworkEnabled) {
+        this.isAcceleratedNetworkEnabled = isAcceleratedNetworkEnabled;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -354,6 +381,7 @@ public final class CloudVmClusterUpdateProperties implements JsonSerializable<Cl
         jsonWriter.writeJsonField("dataCollectionOptions", this.dataCollectionOptions);
         jsonWriter.writeStringField("displayName", this.displayName);
         jsonWriter.writeArrayField("computeNodes", this.computeNodes, (writer, element) -> writer.writeString(element));
+        jsonWriter.writeBooleanField("isAcceleratedNetworkEnabled", this.isAcceleratedNetworkEnabled);
         return jsonWriter.writeEndObject();
     }
 
@@ -366,13 +394,8 @@ public final class CloudVmClusterUpdateProperties implements JsonSerializable<Cl
      * @throws IOException If an error occurs while reading the CloudVmClusterUpdateProperties.
      */
     public static CloudVmClusterUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudVmClusterUpdateProperties deserializedCloudVmClusterUpdateProperties
-                = new CloudVmClusterUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudVmClusterUpdateProperties::new, (deserializedCloudVmClusterUpdateProperties, fieldName, reader) -> {
                 if ("storageSizeInGbs".equals(fieldName)) {
                     deserializedCloudVmClusterUpdateProperties.storageSizeInGbs
                         = reader.getNullable(JsonReader::getInt);
@@ -407,12 +430,12 @@ public final class CloudVmClusterUpdateProperties implements JsonSerializable<Cl
                 } else if ("computeNodes".equals(fieldName)) {
                     List<String> computeNodes = reader.readArray(reader1 -> reader1.getString());
                     deserializedCloudVmClusterUpdateProperties.computeNodes = computeNodes;
+                } else if ("isAcceleratedNetworkEnabled".equals(fieldName)) {
+                    deserializedCloudVmClusterUpdateProperties.isAcceleratedNetworkEnabled
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudVmClusterUpdateProperties;
-        });
+            });
     }
 }

@@ -11,7 +11,7 @@ public final class StorageMbCapabilityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageMbCapability model = BinaryData.fromString(
-            "{\"supportedIops\":1226938011,\"supportedMaximumIops\":558167493,\"storageSizeMb\":2506224870318199526,\"maximumStorageSizeMb\":3602711689175641143,\"supportedThroughput\":823284571,\"supportedMaximumThroughput\":1233839644,\"defaultIopsTier\":\"dtj\",\"supportedIopsTiers\":[{\"name\":\"cihxuuwhcjyx\",\"iops\":1400153044,\"status\":\"Default\",\"reason\":\"ayakkudzpx\"},{\"name\":\"jplmagstcy\",\"iops\":1758670411,\"status\":\"Visible\",\"reason\":\"rkdbdgiogsjkmnwq\"},{\"name\":\"obaiyhddviaceg\",\"iops\":266106906,\"status\":\"Disabled\",\"reason\":\"pmvmemfnczdwvv\"}],\"status\":\"Default\",\"reason\":\"lllchpodb\"}")
+            "{\"supportedIops\":513530726,\"supportedMaximumIops\":1078734989,\"storageSizeMb\":3532216119776852559,\"maximumStorageSizeMb\":6413704895289470933,\"supportedThroughput\":729391291,\"supportedMaximumThroughput\":944944937,\"defaultIopsTier\":\"dvjdhttza\",\"supportedIopsTiers\":[{\"name\":\"x\",\"iops\":439511971,\"status\":\"Disabled\",\"reason\":\"hk\"},{\"name\":\"rjdqnsdfzp\",\"iops\":466810097,\"status\":\"Default\",\"reason\":\"lkdghr\"},{\"name\":\"uutlwxezwzhok\",\"iops\":1775135679,\"status\":\"Visible\",\"reason\":\"tqlgehgppi\"},{\"name\":\"fhpfeoajvgcxtx\",\"iops\":1867784780,\"status\":\"Disabled\",\"reason\":\"fidltug\"}],\"status\":\"Disabled\",\"reason\":\"mks\"}")
             .toObject(StorageMbCapability.class);
     }
 }

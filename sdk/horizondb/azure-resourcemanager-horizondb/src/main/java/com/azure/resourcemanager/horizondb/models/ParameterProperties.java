@@ -7,12 +7,11 @@ package com.azure.resourcemanager.horizondb.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * Properties of a HorizonDB parameters.
+ * Properties of a HorizonDB parameter.
  */
 @Fluent
 public final class ParameterProperties implements JsonSerializable<ParameterProperties> {
@@ -32,6 +31,17 @@ public final class ParameterProperties implements JsonSerializable<ParameterProp
     private String value;
 
     /*
+     * The system-defined default value of the parameter, independent of the effective value.
+     */
+    private String defaultValue;
+
+    /*
+     * The source of the effective parameter value. UserOverride means that the value was explicitly supplied by the
+     * user, even when it equals defaultValue.
+     */
+    private ParameterValueSource valueSource;
+
+    /*
      * The data type of the parameter.
      */
     private String dataType;
@@ -47,7 +57,7 @@ public final class ParameterProperties implements JsonSerializable<ParameterProp
     private Boolean isDynamic;
 
     /*
-     * Whether the parameter is a read-only parameter.
+     * Whether the parameter is read-only. Read-only parameters cannot be overridden.
      */
     private Boolean isReadOnly;
 
@@ -117,6 +127,26 @@ public final class ParameterProperties implements JsonSerializable<ParameterProp
     }
 
     /**
+     * Get the defaultValue property: The system-defined default value of the parameter, independent of the effective
+     * value.
+     * 
+     * @return the defaultValue value.
+     */
+    public String defaultValue() {
+        return this.defaultValue;
+    }
+
+    /**
+     * Get the valueSource property: The source of the effective parameter value. UserOverride means that the value was
+     * explicitly supplied by the user, even when it equals defaultValue.
+     * 
+     * @return the valueSource value.
+     */
+    public ParameterValueSource valueSource() {
+        return this.valueSource;
+    }
+
+    /**
      * Get the dataType property: The data type of the parameter.
      * 
      * @return the dataType value.
@@ -144,7 +174,7 @@ public final class ParameterProperties implements JsonSerializable<ParameterProp
     }
 
     /**
-     * Get the isReadOnly property: Whether the parameter is a read-only parameter.
+     * Get the isReadOnly property: Whether the parameter is read-only. Read-only parameters cannot be overridden.
      * 
      * @return the isReadOnly value.
      */
@@ -190,18 +220,18 @@ public final class ParameterProperties implements JsonSerializable<ParameterProp
      * @throws IOException If an error occurs while reading the ParameterProperties.
      */
     public static ParameterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ParameterProperties deserializedParameterProperties = new ParameterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ParameterProperties::new, (deserializedParameterProperties, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedParameterProperties.name = reader.getString();
                 } else if ("description".equals(fieldName)) {
                     deserializedParameterProperties.description = reader.getString();
                 } else if ("value".equals(fieldName)) {
                     deserializedParameterProperties.value = reader.getString();
+                } else if ("defaultValue".equals(fieldName)) {
+                    deserializedParameterProperties.defaultValue = reader.getString();
+                } else if ("valueSource".equals(fieldName)) {
+                    deserializedParameterProperties.valueSource = ParameterValueSource.fromString(reader.getString());
                 } else if ("dataType".equals(fieldName)) {
                     deserializedParameterProperties.dataType = reader.getString();
                 } else if ("allowedValues".equals(fieldName)) {
@@ -217,9 +247,6 @@ public final class ParameterProperties implements JsonSerializable<ParameterProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedParameterProperties;
-        });
+            });
     }
 }

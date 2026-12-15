@@ -7,7 +7,6 @@ package com.azure.resourcemanager.nginx.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -95,12 +94,8 @@ public final class NginxFrontendIpConfiguration implements JsonSerializable<Ngin
      * @throws IOException If an error occurs while reading the NginxFrontendIpConfiguration.
      */
     public static NginxFrontendIpConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxFrontendIpConfiguration deserializedNginxFrontendIpConfiguration = new NginxFrontendIpConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxFrontendIpConfiguration::new, (deserializedNginxFrontendIpConfiguration, fieldName, reader) -> {
                 if ("publicIPAddresses".equals(fieldName)) {
                     List<NginxPublicIpAddress> publicIpAddresses
                         = reader.readArray(reader1 -> NginxPublicIpAddress.fromJson(reader1));
@@ -112,9 +107,6 @@ public final class NginxFrontendIpConfiguration implements JsonSerializable<Ngin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxFrontendIpConfiguration;
-        });
+            });
     }
 }

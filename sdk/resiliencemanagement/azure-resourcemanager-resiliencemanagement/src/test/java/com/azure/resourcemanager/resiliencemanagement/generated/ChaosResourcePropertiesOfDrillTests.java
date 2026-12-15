@@ -14,28 +14,25 @@ public final class ChaosResourcePropertiesOfDrillTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ChaosResourcePropertiesOfDrill model = BinaryData.fromString(
-            "{\"identity\":{\"type\":\"SystemAssigned\",\"userAssignedIdentity\":\"iffcdmqnrojlpijn\"},\"chaosResourceIdentityForFaults\":{\"type\":\"SystemAssigned\",\"userAssignedIdentity\":\"frddhcrati\"},\"chaosResourceId\":\"ronasxift\",\"faultDurationInMin\":1206467391}")
+            "{\"identity\":{\"type\":\"None\",\"userAssignedIdentity\":\"gdslqxihhrmoo\"},\"chaosResourceIdentityForFaults\":{\"type\":\"None\",\"userAssignedIdentity\":\"seypxiutcxapz\"},\"chaosResourceId\":\"rpetogebjoxsl\",\"faultDurationInMin\":555122455}")
             .toObject(ChaosResourcePropertiesOfDrill.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("iffcdmqnrojlpijn", model.identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
-            model.chaosResourceIdentityForFaults().type());
-        Assertions.assertEquals("frddhcrati", model.chaosResourceIdentityForFaults().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("gdslqxihhrmoo", model.identity().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.chaosResourceIdentityForFaults().type());
+        Assertions.assertEquals("seypxiutcxapz", model.chaosResourceIdentityForFaults().userAssignedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ChaosResourcePropertiesOfDrill model = new ChaosResourcePropertiesOfDrill()
-            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentity("iffcdmqnrojlpijn"))
-            .withChaosResourceIdentityForFaults(
-                new AssociatedIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                    .withUserAssignedIdentity("frddhcrati"));
+            .withIdentity(new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentity("gdslqxihhrmoo"))
+            .withChaosResourceIdentityForFaults(new AssociatedIdentity().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentity("seypxiutcxapz"));
         model = BinaryData.fromObject(model).toObject(ChaosResourcePropertiesOfDrill.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("iffcdmqnrojlpijn", model.identity().userAssignedIdentity());
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
-            model.chaosResourceIdentityForFaults().type());
-        Assertions.assertEquals("frddhcrati", model.chaosResourceIdentityForFaults().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("gdslqxihhrmoo", model.identity().userAssignedIdentity());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.chaosResourceIdentityForFaults().type());
+        Assertions.assertEquals("seypxiutcxapz", model.chaosResourceIdentityForFaults().userAssignedIdentity());
     }
 }

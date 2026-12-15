@@ -12,16 +12,16 @@ public final class MetadataItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetadataItem model
-            = BinaryData.fromString("{\"name\":\"rvexztvb\",\"value\":\"qgsfraoyzkoow\"}").toObject(MetadataItem.class);
-        Assertions.assertEquals("rvexztvb", model.name());
-        Assertions.assertEquals("qgsfraoyzkoow", model.value());
+            = BinaryData.fromString("{\"name\":\"zsoibjudpfrxtr\",\"value\":\"hzv\"}").toObject(MetadataItem.class);
+        Assertions.assertEquals("zsoibjudpfrxtr", model.name());
+        Assertions.assertEquals("hzv", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MetadataItem model = new MetadataItem().withName("rvexztvb").withValue("qgsfraoyzkoow");
+        MetadataItem model = new MetadataItem().withName("zsoibjudpfrxtr").withValue("hzv");
         model = BinaryData.fromObject(model).toObject(MetadataItem.class);
-        Assertions.assertEquals("rvexztvb", model.name());
-        Assertions.assertEquals("qgsfraoyzkoow", model.value());
+        Assertions.assertEquals("zsoibjudpfrxtr", model.name());
+        Assertions.assertEquals("hzv", model.value());
     }
 }

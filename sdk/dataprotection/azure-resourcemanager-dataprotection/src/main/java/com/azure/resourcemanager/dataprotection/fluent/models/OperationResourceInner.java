@@ -9,7 +9,6 @@ import com.azure.core.management.exception.ManagementError;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.dataprotection.models.OperationExtendedInfo;
 import java.io.IOException;
@@ -29,7 +28,7 @@ public final class OperationResourceInner implements JsonSerializable<OperationR
     /*
      * Required if status == failed or status == canceled. This is the OData v4 error format, used by the RPC and will
      * go into the v2.2 Azure REST API guidelines.
-     * The full set of optional properties (e.g. inner errors / details) can be found in the "Error Response" section.
+     * The full set of optional properties (e.g. inner errors / details) can be found in the `Error Response` section.
      */
     private ManagementError error;
 
@@ -39,7 +38,7 @@ public final class OperationResourceInner implements JsonSerializable<OperationR
     private String id;
 
     /*
-     * It must match the last segment of the "id" field, and will typically be a GUID / system generated value
+     * It must match the last segment of the `id` field, and will typically be a GUID / system generated value.
      */
     private String name;
 
@@ -76,7 +75,7 @@ public final class OperationResourceInner implements JsonSerializable<OperationR
     /**
      * Get the error property: Required if status == failed or status == canceled. This is the OData v4 error format,
      * used by the RPC and will go into the v2.2 Azure REST API guidelines.
-     * The full set of optional properties (e.g. inner errors / details) can be found in the "Error Response" section.
+     * The full set of optional properties (e.g. inner errors / details) can be found in the `Error Response` section.
      * 
      * @return the error value.
      */
@@ -94,7 +93,7 @@ public final class OperationResourceInner implements JsonSerializable<OperationR
     }
 
     /**
-     * Get the name property: It must match the last segment of the "id" field, and will typically be a GUID / system
+     * Get the name property: It must match the last segment of the `id` field, and will typically be a GUID / system
      * generated value.
      * 
      * @return the name value.
@@ -157,12 +156,8 @@ public final class OperationResourceInner implements JsonSerializable<OperationR
      * @throws IOException If an error occurs while reading the OperationResourceInner.
      */
     public static OperationResourceInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationResourceInner deserializedOperationResourceInner = new OperationResourceInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationResourceInner::new, (deserializedOperationResourceInner, fieldName, reader) -> {
                 if ("endTime".equals(fieldName)) {
                     deserializedOperationResourceInner.endTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -182,9 +177,6 @@ public final class OperationResourceInner implements JsonSerializable<OperationR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationResourceInner;
-        });
+            });
     }
 }

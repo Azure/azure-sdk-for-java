@@ -22,7 +22,7 @@ public final class MarketplaceAgreementsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"hztgeqmgqzgwld\",\"name\":\"chillcecf\",\"type\":\"uwaoaguhicqlli\",\"properties\":{\"publisher\":\"csjvhrwef\",\"product\":\"wqejpmvsse\",\"plan\":\"epwamcxtcz\",\"licenseTextLink\":\"peuknijd\",\"privacyPolicyLink\":\"yespydjfbocyv\",\"retrieveDatetime\":\"2021-02-09T06:15:43Z\",\"signature\":\"rtywi\",\"accepted\":false}}]}";
+            = "{\"value\":[{\"id\":\"gucaif\",\"name\":\"urwwgilfjq\",\"type\":\"cdmkxwxdcvjw\",\"properties\":{\"publisher\":\"akeciqchx\",\"product\":\"uicdsiwdfmmpzhzz\",\"plan\":\"ywrgyngydgr\",\"licenseTextLink\":\"n\",\"privacyPolicyLink\":\"kiqaondjr\",\"retrieveDatetime\":\"2021-01-22T08:12:02Z\",\"signature\":\"mgglvlmfe\",\"accepted\":false}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,14 +34,14 @@ public final class MarketplaceAgreementsListMockTests {
         PagedIterable<ConfluentAgreementResource> response
             = manager.marketplaceAgreements().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("csjvhrwef", response.iterator().next().publisher());
-        Assertions.assertEquals("wqejpmvsse", response.iterator().next().product());
-        Assertions.assertEquals("epwamcxtcz", response.iterator().next().plan());
-        Assertions.assertEquals("peuknijd", response.iterator().next().licenseTextLink());
-        Assertions.assertEquals("yespydjfbocyv", response.iterator().next().privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-09T06:15:43Z"),
+        Assertions.assertEquals("akeciqchx", response.iterator().next().publisher());
+        Assertions.assertEquals("uicdsiwdfmmpzhzz", response.iterator().next().product());
+        Assertions.assertEquals("ywrgyngydgr", response.iterator().next().plan());
+        Assertions.assertEquals("n", response.iterator().next().licenseTextLink());
+        Assertions.assertEquals("kiqaondjr", response.iterator().next().privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-22T08:12:02Z"),
             response.iterator().next().retrieveDatetime());
-        Assertions.assertEquals("rtywi", response.iterator().next().signature());
+        Assertions.assertEquals("mgglvlmfe", response.iterator().next().signature());
         Assertions.assertFalse(response.iterator().next().accepted());
     }
 }

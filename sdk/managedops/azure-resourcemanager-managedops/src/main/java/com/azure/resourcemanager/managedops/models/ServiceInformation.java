@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managedops.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,12 +123,8 @@ public final class ServiceInformation implements JsonSerializable<ServiceInforma
      * @throws IOException If an error occurs while reading the ServiceInformation.
      */
     public static ServiceInformation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceInformation deserializedServiceInformation = new ServiceInformation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managedops.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceInformation::new, (deserializedServiceInformation, fieldName, reader) -> {
                 if ("changeTrackingAndInventory".equals(fieldName)) {
                     deserializedServiceInformation.changeTrackingAndInventory
                         = ChangeTrackingInformation.fromJson(reader);
@@ -147,9 +142,6 @@ public final class ServiceInformation implements JsonSerializable<ServiceInforma
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceInformation;
-        });
+            });
     }
 }

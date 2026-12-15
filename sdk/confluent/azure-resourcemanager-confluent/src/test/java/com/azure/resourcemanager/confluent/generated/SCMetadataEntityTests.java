@@ -12,27 +12,27 @@ public final class SCMetadataEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SCMetadataEntity model = BinaryData.fromString(
-            "{\"self\":\"wlokjyem\",\"resourceName\":\"vnipjox\",\"createdTimestamp\":\"nchgej\",\"updatedTimestamp\":\"odmailzyd\",\"deletedTimestamp\":\"o\"}")
+            "{\"self\":\"kvwrwjfeu\",\"resourceName\":\"hutje\",\"createdTimestamp\":\"mrldhu\",\"updatedTimestamp\":\"zzd\",\"deletedTimestamp\":\"qxhocdgeablgphut\"}")
             .toObject(SCMetadataEntity.class);
-        Assertions.assertEquals("wlokjyem", model.self());
-        Assertions.assertEquals("vnipjox", model.resourceName());
-        Assertions.assertEquals("nchgej", model.createdTimestamp());
-        Assertions.assertEquals("odmailzyd", model.updatedTimestamp());
-        Assertions.assertEquals("o", model.deletedTimestamp());
+        Assertions.assertEquals("kvwrwjfeu", model.self());
+        Assertions.assertEquals("hutje", model.resourceName());
+        Assertions.assertEquals("mrldhu", model.createdTimestamp());
+        Assertions.assertEquals("zzd", model.updatedTimestamp());
+        Assertions.assertEquals("qxhocdgeablgphut", model.deletedTimestamp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SCMetadataEntity model = new SCMetadataEntity().withSelf("wlokjyem")
-            .withResourceName("vnipjox")
-            .withCreatedTimestamp("nchgej")
-            .withUpdatedTimestamp("odmailzyd")
-            .withDeletedTimestamp("o");
+        SCMetadataEntity model = new SCMetadataEntity().withSelf("kvwrwjfeu")
+            .withResourceName("hutje")
+            .withCreatedTimestamp("mrldhu")
+            .withUpdatedTimestamp("zzd")
+            .withDeletedTimestamp("qxhocdgeablgphut");
         model = BinaryData.fromObject(model).toObject(SCMetadataEntity.class);
-        Assertions.assertEquals("wlokjyem", model.self());
-        Assertions.assertEquals("vnipjox", model.resourceName());
-        Assertions.assertEquals("nchgej", model.createdTimestamp());
-        Assertions.assertEquals("odmailzyd", model.updatedTimestamp());
-        Assertions.assertEquals("o", model.deletedTimestamp());
+        Assertions.assertEquals("kvwrwjfeu", model.self());
+        Assertions.assertEquals("hutje", model.resourceName());
+        Assertions.assertEquals("mrldhu", model.createdTimestamp());
+        Assertions.assertEquals("zzd", model.updatedTimestamp());
+        Assertions.assertEquals("qxhocdgeablgphut", model.deletedTimestamp());
     }
 }

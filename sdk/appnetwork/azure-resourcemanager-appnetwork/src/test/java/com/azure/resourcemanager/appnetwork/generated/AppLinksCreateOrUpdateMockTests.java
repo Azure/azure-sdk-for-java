@@ -27,7 +27,7 @@ public final class AppLinksCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"xivetvt\",\"tenantId\":\"aqtdoqmcbx\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"mpew\":{\"principalId\":\"slqb\",\"clientId\":\"fxoblytkb\"},\"ovasrruvwbhsqfsu\":{\"principalId\":\"fbkrvrnsvs\",\"clientId\":\"johxcrsb\"}}},\"location\":\"gjb\",\"tags\":{\"twss\":\"bpybsrfbjf\"},\"id\":\"t\",\"name\":\"tpvjzbexilzznfqq\",\"type\":\"vwpm\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"identity\":{\"principalId\":\"veual\",\"tenantId\":\"j\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"tjrip\":{\"principalId\":\"obbc\",\"clientId\":\"s\"},\"zvlvqhjkbegib\":{\"principalId\":\"bpbewtghfgb\",\"clientId\":\"gw\"},\"tzjuzgwyzmhtxo\":{\"principalId\":\"mxiebw\",\"clientId\":\"loayqcgw\"}}},\"location\":\"mtsavjcbpwxqp\",\"tags\":{\"mdyvxqtayriw\":\"nftguvriuhpr\",\"qbex\":\"ro\",\"nmefqsgzvahapj\":\"mcqibycnojv\"},\"id\":\"zhpvgqzcjrvxd\",\"name\":\"zlmwlxkvugfhz\",\"type\":\"vawjvzunlu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,23 +36,19 @@ public final class AppLinksCreateOrUpdateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        AppLink response
-            = manager.appLinks()
-                .define("aln")
-                .withRegion("xolzdahzx")
-                .withExistingResourceGroup("xwyjsflhhc")
-                .withTags(mapOf("grcfb", "bgbkdmoizpost", "bpvjymjhx", "nrmfqjhhk", "n", "j"))
-                .withProperties(new AppLinkProperties())
-                .withIdentity(
-                    new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                        .withUserAssignedIdentities(mapOf("tfolhbnx", new UserAssignedIdentity(), "gylgqgitxmedjvcs",
-                            new UserAssignedIdentity(), "cnapkteoell", new UserAssignedIdentity(), "cq",
-                            new UserAssignedIdentity())))
-                .create();
+        AppLink response = manager.appLinks()
+            .define("fmisg")
+            .withRegion("ovbvmeueciv")
+            .withExistingResourceGroup("vgomz")
+            .withTags(mapOf("ojgjrwjueiotwmc", "ce", "nrjawgqwg", "ytdxwit", "klwndnhjdauwhv", "hniskxfbkpyc"))
+            .withProperties(new AppLinkProperties())
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("ucww", new UserAssignedIdentity())))
+            .create();
 
-        Assertions.assertEquals("gjb", response.location());
-        Assertions.assertEquals("bpybsrfbjf", response.tags().get("twss"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("mtsavjcbpwxqp", response.location());
+        Assertions.assertEquals("nftguvriuhpr", response.tags().get("mdyvxqtayriw"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

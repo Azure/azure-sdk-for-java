@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Assertions;
 public final class ResourceNotificationDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ResourceNotificationDetails model = BinaryData.fromString("{\"resourceContext\":\"datqxhocdgeabl\"}")
-            .toObject(ResourceNotificationDetails.class);
-        Assertions.assertEquals("datqxhocdgeabl", model.resourceContext());
+        ResourceNotificationDetails model
+            = BinaryData.fromString("{\"resourceContext\":\"e\"}").toObject(ResourceNotificationDetails.class);
+        Assertions.assertEquals("e", model.resourceContext());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -19,12 +18,12 @@ public final class UpgradeSequence implements JsonSerializable<UpgradeSequence> 
     /*
      * The source PostgreSQL version.
      */
-    private PostgresMajorVersion sourceVersion;
+    private String sourceVersion;
 
     /*
      * The target PostgreSQL version.
      */
-    private PostgresMajorVersion targetVersion;
+    private String targetVersion;
 
     /**
      * Creates an instance of UpgradeSequence class.
@@ -37,7 +36,7 @@ public final class UpgradeSequence implements JsonSerializable<UpgradeSequence> 
      * 
      * @return the sourceVersion value.
      */
-    public PostgresMajorVersion sourceVersion() {
+    public String sourceVersion() {
         return this.sourceVersion;
     }
 
@@ -46,7 +45,7 @@ public final class UpgradeSequence implements JsonSerializable<UpgradeSequence> 
      * 
      * @return the targetVersion value.
      */
-    public PostgresMajorVersion targetVersion() {
+    public String targetVersion() {
         return this.targetVersion;
     }
 
@@ -56,8 +55,8 @@ public final class UpgradeSequence implements JsonSerializable<UpgradeSequence> 
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("sourceVersion", this.sourceVersion == null ? null : this.sourceVersion.toString());
-        jsonWriter.writeStringField("targetVersion", this.targetVersion == null ? null : this.targetVersion.toString());
+        jsonWriter.writeStringField("sourceVersion", this.sourceVersion);
+        jsonWriter.writeStringField("targetVersion", this.targetVersion);
         return jsonWriter.writeEndObject();
     }
 
@@ -70,22 +69,15 @@ public final class UpgradeSequence implements JsonSerializable<UpgradeSequence> 
      * @throws IOException If an error occurs while reading the UpgradeSequence.
      */
     public static UpgradeSequence fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpgradeSequence deserializedUpgradeSequence = new UpgradeSequence();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, UpgradeSequence::new, (deserializedUpgradeSequence, fieldName, reader) -> {
                 if ("sourceVersion".equals(fieldName)) {
-                    deserializedUpgradeSequence.sourceVersion = PostgresMajorVersion.fromString(reader.getString());
+                    deserializedUpgradeSequence.sourceVersion = reader.getString();
                 } else if ("targetVersion".equals(fieldName)) {
-                    deserializedUpgradeSequence.targetVersion = PostgresMajorVersion.fromString(reader.getString());
+                    deserializedUpgradeSequence.targetVersion = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpgradeSequence;
-        });
+            });
     }
 }

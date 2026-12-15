@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.compute.recommender.implementation;
 
+import static com.azure.resourcemanager.compute.recommender.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,9 +24,8 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.recommender.fluent.SpotPlacementScoresClient;
-import com.azure.resourcemanager.compute.recommender.fluent.models.ComputeDiagnosticBaseInner;
+import com.azure.resourcemanager.compute.recommender.fluent.models.SpotPlacementScoresBaseInner;
 import com.azure.resourcemanager.compute.recommender.fluent.models.SpotPlacementScoresResponseInner;
 import com.azure.resourcemanager.compute.recommender.models.SpotPlacementScoresInput;
 import reactor.core.publisher.Mono;
@@ -65,7 +66,7 @@ public final class SpotPlacementScoresClientImpl implements SpotPlacementScoresC
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Compute/locations/{location}/placementScores/spot")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<ComputeDiagnosticBaseInner>> get(@HostParam("endpoint") String endpoint,
+        Mono<Response<SpotPlacementScoresBaseInner>> get(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("location") String location, @HeaderParam("Accept") String accept, Context context);
 
@@ -73,7 +74,7 @@ public final class SpotPlacementScoresClientImpl implements SpotPlacementScoresC
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Compute/locations/{location}/placementScores/spot")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<ComputeDiagnosticBaseInner> getSync(@HostParam("endpoint") String endpoint,
+        Response<SpotPlacementScoresBaseInner> getSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("location") String location, @HeaderParam("Accept") String accept, Context context);
 
@@ -96,6 +97,8 @@ public final class SpotPlacementScoresClientImpl implements SpotPlacementScoresC
             @BodyParam("application/json") SpotPlacementScoresInput spotPlacementScoresInput, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets Spot Placement Scores metadata.
      * 
@@ -106,12 +109,9 @@ public final class SpotPlacementScoresClientImpl implements SpotPlacementScoresC
      * @return spot Placement Scores metadata along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<ComputeDiagnosticBaseInner>> getWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+    private Mono<Response<SpotPlacementScoresBaseInner>> getWithResponseAsync(String location) {
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -124,38 +124,20 @@ public final class SpotPlacementScoresClientImpl implements SpotPlacementScoresC
      * @return spot Placement Scores metadata on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<ComputeDiagnosticBaseInner> getAsync(String location) {
+    private Mono<SpotPlacementScoresBaseInner> getAsync(String location) {
         return getWithResponseAsync(location).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets Spot Placement Scores metadata.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return spot Placement Scores metadata along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<ComputeDiagnosticBaseInner> getWithResponse(String location, Context context) {
-        final String accept = "application/json";
+    public Response<SpotPlacementScoresBaseInner> getWithResponse(String location, Context context) {
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, context);
+            location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets Spot Placement Scores metadata.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return spot Placement Scores metadata.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ComputeDiagnosticBaseInner get(String location) {
+    public SpotPlacementScoresBaseInner get(String location) {
         return getWithResponse(location, Context.NONE).getValue();
     }
 
@@ -173,12 +155,9 @@ public final class SpotPlacementScoresClientImpl implements SpotPlacementScoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SpotPlacementScoresResponseInner>> postWithResponseAsync(String location,
         SpotPlacementScoresInput spotPlacementScoresInput) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, spotPlacementScoresInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, spotPlacementScoresInput,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -199,38 +178,15 @@ public final class SpotPlacementScoresClientImpl implements SpotPlacementScoresC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Generates placement scores for Spot VM skus.
-     * 
-     * @param location The name of the Azure region.
-     * @param spotPlacementScoresInput SpotPlacementScores object supplied in the body of the Post spot placement scores
-     * operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return spotPlacementScores API response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SpotPlacementScoresResponseInner> postWithResponse(String location,
         SpotPlacementScoresInput spotPlacementScoresInput, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, contentType, accept, spotPlacementScoresInput, context);
+            location, APPLICATION_JSON, APPLICATION_JSON, spotPlacementScoresInput, context);
     }
 
-    /**
-     * Generates placement scores for Spot VM skus.
-     * 
-     * @param location The name of the Azure region.
-     * @param spotPlacementScoresInput SpotPlacementScores object supplied in the body of the Post spot placement scores
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return spotPlacementScores API response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SpotPlacementScoresResponseInner post(String location, SpotPlacementScoresInput spotPlacementScoresInput) {
         return postWithResponse(location, spotPlacementScoresInput, Context.NONE).getValue();

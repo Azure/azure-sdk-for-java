@@ -21,7 +21,7 @@ public final class FqdnListGlobalRulestacksGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"description\":\"nbldxeaclgschori\",\"fqdnList\":[\"rsrrmoucsofldp\",\"viyfcaabeolhbhlv\",\"mxuq\"],\"etag\":\"s\",\"auditComment\":\"kcudfbsfarfsiowl\",\"provisioningState\":\"Succeeded\"},\"id\":\"qpvwgfst\",\"name\":\"hqykizmdk\",\"type\":\"aoaf\"}";
+            = "{\"properties\":{\"description\":\"xw\",\"fqdnList\":[\"fykhvuhxepmru\",\"znabaobns\",\"ujdjltymkmvg\",\"ihywartspph\"],\"etag\":\"xkykxdssjp\",\"auditComment\":\"mucfxhikkf\",\"provisioningState\":\"NotSpecified\"},\"id\":\"myinc\",\"name\":\"lhrisw\",\"type\":\"lmiiiovg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class FqdnListGlobalRulestacksGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FqdnListGlobalRulestackResource response = manager.fqdnListGlobalRulestacks()
-            .getWithResponse("ehqepvufhbzehe", "hoqhnl", com.azure.core.util.Context.NONE)
+            .getWithResponse("xvgpiude", "gfsxzec", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("nbldxeaclgschori", response.description());
-        Assertions.assertEquals("rsrrmoucsofldp", response.fqdnList().get(0));
-        Assertions.assertEquals("s", response.etag());
-        Assertions.assertEquals("kcudfbsfarfsiowl", response.auditComment());
+        Assertions.assertEquals("xw", response.description());
+        Assertions.assertEquals("fykhvuhxepmru", response.fqdnList().get(0));
+        Assertions.assertEquals("xkykxdssjp", response.etag());
+        Assertions.assertEquals("mucfxhikkf", response.auditComment());
     }
 }

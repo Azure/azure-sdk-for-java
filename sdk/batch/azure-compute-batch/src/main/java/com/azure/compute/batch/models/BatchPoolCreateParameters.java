@@ -56,7 +56,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * The timeout for allocation of Compute Nodes to the Pool. This timeout applies only to manual scaling; it has no
      * effect when enableAutoScale is set to true. The default value is 15 minutes. The minimum value is 5 minutes. If
      * you specify a value less than 5 minutes, the Batch service returns an error; if you are calling the REST API
-     * directly, the HTTP status code is 400 (Bad Request).
+     * directly, the HTTP status code is 400 (Bad Request). The time duration is specified in ISO 8601 format.
      */
     @Generated
     private Duration resizeTimeout;
@@ -99,7 +99,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * The time interval at which to automatically adjust the Pool size according to the autoscale formula. The default
      * value is 15 minutes. The minimum and maximum value are 5 minutes and 168 hours respectively. If you specify a
      * value less than 5 minutes or greater than 168 hours, the Batch service returns an error; if you are calling the
-     * REST API directly, the HTTP status code is 400 (Bad Request).
+     * REST API directly, the HTTP status code is 400 (Bad Request). The time duration is specified in ISO 8601 format.
      */
     @Generated
     private Duration autoScaleEvaluationInterval;
@@ -268,7 +268,8 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * Get the resizeTimeout property: The timeout for allocation of Compute Nodes to the Pool. This timeout applies
      * only to manual scaling; it has no effect when enableAutoScale is set to true. The default value is 15 minutes.
      * The minimum value is 5 minutes. If you specify a value less than 5 minutes, the Batch service returns an error;
-     * if you are calling the REST API directly, the HTTP status code is 400 (Bad Request).
+     * if you are calling the REST API directly, the HTTP status code is 400 (Bad Request). The time duration is
+     * specified in ISO 8601 format.
      *
      * @return the resizeTimeout value.
      */
@@ -281,7 +282,8 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * Set the resizeTimeout property: The timeout for allocation of Compute Nodes to the Pool. This timeout applies
      * only to manual scaling; it has no effect when enableAutoScale is set to true. The default value is 15 minutes.
      * The minimum value is 5 minutes. If you specify a value less than 5 minutes, the Batch service returns an error;
-     * if you are calling the REST API directly, the HTTP status code is 400 (Bad Request).
+     * if you are calling the REST API directly, the HTTP status code is 400 (Bad Request). The time duration is
+     * specified in ISO 8601 format.
      *
      * @param resizeTimeout the resizeTimeout value to set.
      * @return the BatchPoolCreateParameters object itself.
@@ -407,6 +409,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * according to the autoscale formula. The default value is 15 minutes. The minimum and maximum value are 5 minutes
      * and 168 hours respectively. If you specify a value less than 5 minutes or greater than 168 hours, the Batch
      * service returns an error; if you are calling the REST API directly, the HTTP status code is 400 (Bad Request).
+     * The time duration is specified in ISO 8601 format.
      *
      * @return the autoScaleEvaluationInterval value.
      */
@@ -420,6 +423,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * according to the autoscale formula. The default value is 15 minutes. The minimum and maximum value are 5 minutes
      * and 168 hours respectively. If you specify a value less than 5 minutes or greater than 168 hours, the Batch
      * service returns an error; if you are calling the REST API directly, the HTTP status code is 400 (Bad Request).
+     * The time duration is specified in ISO 8601 format.
      *
      * @param autoScaleEvaluationInterval the autoScaleEvaluationInterval value to set.
      * @return the BatchPoolCreateParameters object itself.
@@ -692,6 +696,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
         jsonWriter.writeStringField("vmSize", this.vmSize);
         jsonWriter.writeStringField("displayName", this.displayName);
         jsonWriter.writeJsonField("virtualMachineConfiguration", this.virtualMachineConfiguration);
+        jsonWriter.writeJsonField("vmSkuProfile", this.vmSkuProfile);
         jsonWriter.writeStringField("resizeTimeout", CoreUtils.durationToStringWithDays(this.resizeTimeout));
         jsonWriter.writeNumberField("targetDedicatedNodes", this.targetDedicatedNodes);
         jsonWriter.writeNumberField("targetLowPriorityNodes", this.targetLowPriorityNodes);
@@ -730,6 +735,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
             String vmSize = null;
             String displayName = null;
             VirtualMachineConfiguration virtualMachineConfiguration = null;
+            VirtualMachineSkuProfile vmSkuProfile = null;
             Duration resizeTimeout = null;
             Integer targetDedicatedNodes = null;
             Integer targetLowPriorityNodes = null;
@@ -757,6 +763,8 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
                     displayName = reader.getString();
                 } else if ("virtualMachineConfiguration".equals(fieldName)) {
                     virtualMachineConfiguration = VirtualMachineConfiguration.fromJson(reader);
+                } else if ("vmSkuProfile".equals(fieldName)) {
+                    vmSkuProfile = VirtualMachineSkuProfile.fromJson(reader);
                 } else if ("resizeTimeout".equals(fieldName)) {
                     resizeTimeout = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
                 } else if ("targetDedicatedNodes".equals(fieldName)) {
@@ -798,6 +806,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
             BatchPoolCreateParameters deserializedBatchPoolCreateParameters = new BatchPoolCreateParameters(id, vmSize);
             deserializedBatchPoolCreateParameters.displayName = displayName;
             deserializedBatchPoolCreateParameters.virtualMachineConfiguration = virtualMachineConfiguration;
+            deserializedBatchPoolCreateParameters.vmSkuProfile = vmSkuProfile;
             deserializedBatchPoolCreateParameters.resizeTimeout = resizeTimeout;
             deserializedBatchPoolCreateParameters.targetDedicatedNodes = targetDedicatedNodes;
             deserializedBatchPoolCreateParameters.targetLowPriorityNodes = targetLowPriorityNodes;
@@ -816,5 +825,39 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
             deserializedBatchPoolCreateParameters.upgradePolicy = upgradePolicy;
             return deserializedBatchPoolCreateParameters;
         });
+    }
+
+    /*
+     * Specifies the profile of VM sizes and the allocation strategy used to allocate Compute Nodes for an Instance Mix
+     * Pool. When specified, vmSize must be 'Mix'. This property can only be changed while the Pool has no Compute
+     * Nodes.
+     */
+    @Generated
+    private VirtualMachineSkuProfile vmSkuProfile;
+
+    /**
+     * Get the vmSkuProfile property: Specifies the profile of VM sizes and the allocation strategy used to allocate
+     * Compute Nodes for an Instance Mix Pool. When specified, vmSize must be 'Mix'. This property can only be changed
+     * while the Pool has no Compute Nodes.
+     *
+     * @return the vmSkuProfile value.
+     */
+    @Generated
+    public VirtualMachineSkuProfile getVmSkuProfile() {
+        return this.vmSkuProfile;
+    }
+
+    /**
+     * Set the vmSkuProfile property: Specifies the profile of VM sizes and the allocation strategy used to allocate
+     * Compute Nodes for an Instance Mix Pool. When specified, vmSize must be 'Mix'. This property can only be changed
+     * while the Pool has no Compute Nodes.
+     *
+     * @param vmSkuProfile the vmSkuProfile value to set.
+     * @return the BatchPoolCreateParameters object itself.
+     */
+    @Generated
+    public BatchPoolCreateParameters setVmSkuProfile(VirtualMachineSkuProfile vmSkuProfile) {
+        this.vmSkuProfile = vmSkuProfile;
+        return this;
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.MaintenanceWindowTimeRange;
 import java.io.IOException;
@@ -79,12 +78,8 @@ public final class MaintenanceWindowsProperties implements JsonSerializable<Main
      * @throws IOException If an error occurs while reading the MaintenanceWindowsProperties.
      */
     public static MaintenanceWindowsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceWindowsProperties deserializedMaintenanceWindowsProperties = new MaintenanceWindowsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceWindowsProperties::new, (deserializedMaintenanceWindowsProperties, fieldName, reader) -> {
                 if ("timeRanges".equals(fieldName)) {
                     List<MaintenanceWindowTimeRange> timeRanges
                         = reader.readArray(reader1 -> MaintenanceWindowTimeRange.fromJson(reader1));
@@ -92,9 +87,6 @@ public final class MaintenanceWindowsProperties implements JsonSerializable<Main
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceWindowsProperties;
-        });
+            });
     }
 }

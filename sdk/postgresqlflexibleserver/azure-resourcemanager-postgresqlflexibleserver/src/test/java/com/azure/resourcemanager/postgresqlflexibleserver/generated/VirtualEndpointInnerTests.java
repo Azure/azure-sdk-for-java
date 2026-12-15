@@ -14,18 +14,18 @@ public final class VirtualEndpointInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualEndpointInner model = BinaryData.fromString(
-            "{\"properties\":{\"endpointType\":\"ReadWrite\",\"members\":[\"uukzclewyhmlw\",\"aztz\",\"ofncckwyfzqwhxxb\",\"yq\"],\"virtualEndpoints\":[\"feqztppriol\",\"or\",\"altol\"]},\"id\":\"cwsobqwcs\",\"name\":\"bnwdcfh\",\"type\":\"cqdpfuv\"}")
+            "{\"properties\":{\"endpointType\":\"ReadWrite\",\"members\":[\"ao\",\"pulpqblylsyxk\",\"jnsjervtiagxsd\",\"zuempsbzkf\"],\"virtualEndpoints\":[\"yvpnqicvinvkjj\",\"dxrbuukzcle\",\"yhmlwpaztzp\",\"fn\"]},\"id\":\"kwyfzqwhxxbuyqax\",\"name\":\"feqztppriol\",\"type\":\"or\"}")
             .toObject(VirtualEndpointInner.class);
         Assertions.assertEquals(VirtualEndpointType.READ_WRITE, model.endpointType());
-        Assertions.assertEquals("uukzclewyhmlw", model.members().get(0));
+        Assertions.assertEquals("ao", model.members().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualEndpointInner model = new VirtualEndpointInner().withEndpointType(VirtualEndpointType.READ_WRITE)
-            .withMembers(Arrays.asList("uukzclewyhmlw", "aztz", "ofncckwyfzqwhxxb", "yq"));
+            .withMembers(Arrays.asList("ao", "pulpqblylsyxk", "jnsjervtiagxsd", "zuempsbzkf"));
         model = BinaryData.fromObject(model).toObject(VirtualEndpointInner.class);
         Assertions.assertEquals(VirtualEndpointType.READ_WRITE, model.endpointType());
-        Assertions.assertEquals("uukzclewyhmlw", model.members().get(0));
+        Assertions.assertEquals("ao", model.members().get(0));
     }
 }

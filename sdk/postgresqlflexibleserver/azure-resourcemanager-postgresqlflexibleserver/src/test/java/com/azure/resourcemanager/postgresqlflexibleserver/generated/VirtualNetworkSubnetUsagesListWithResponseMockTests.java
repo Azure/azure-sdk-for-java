@@ -21,7 +21,7 @@ public final class VirtualNetworkSubnetUsagesListWithResponseMockTests {
     @Test
     public void testListWithResponse() throws Exception {
         String responseStr
-            = "{\"delegatedSubnetsUsage\":[{\"subnetName\":\"bugtywatmqa\",\"usage\":9149431858503086708},{\"subnetName\":\"tgroesh\",\"usage\":5800724991139986413},{\"subnetName\":\"byfqxkfaoy\",\"usage\":180527961313978179},{\"subnetName\":\"uvjmv\",\"usage\":8866513170773721574}],\"location\":\"ckygroejnndljdju\",\"subscriptionId\":\"br\"}";
+            = "{\"delegatedSubnetsUsage\":[{\"subnetName\":\"sulmd\",\"usage\":7216143815768240310},{\"subnetName\":\"pjpfseykgs\",\"usage\":1187728273217289393},{\"subnetName\":\"zngafpgylkvecju\",\"usage\":2612565558576892207}],\"location\":\"adyedmzrgjfok\",\"subscriptionId\":\"bnoit\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,8 +31,8 @@ public final class VirtualNetworkSubnetUsagesListWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         VirtualNetworkSubnetUsageModel response = manager.virtualNetworkSubnetUsages()
-            .listWithResponse("vwisp",
-                new VirtualNetworkSubnetUsageParameter().withVirtualNetworkArmResourceId("kdtxfkndlqvtwkn"),
+            .listWithResponse("quowtljvfwhrea",
+                new VirtualNetworkSubnetUsageParameter().withVirtualNetworkArmResourceId("hyxvrqt"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 

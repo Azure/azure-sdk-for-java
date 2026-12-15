@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -39,7 +38,7 @@ public final class MajorVersionUpgradePrecheckResourceProperties
     /*
      * The target PostgreSQL major version for the upgrade.
      */
-    private PostgresMajorVersion targetVersion;
+    private String targetVersion;
 
     /*
      * Array of policy validation details.
@@ -84,7 +83,7 @@ public final class MajorVersionUpgradePrecheckResourceProperties
      * 
      * @return the targetVersion value.
      */
-    public PostgresMajorVersion targetVersion() {
+    public String targetVersion() {
         return this.targetVersion;
     }
 
@@ -107,7 +106,7 @@ public final class MajorVersionUpgradePrecheckResourceProperties
             this.createTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.createTime));
         jsonWriter.writeStringField("status", this.status == null ? null : this.status.toString());
         jsonWriter.writeJsonField("precheckResult", this.precheckResult);
-        jsonWriter.writeStringField("targetVersion", this.targetVersion == null ? null : this.targetVersion.toString());
+        jsonWriter.writeStringField("targetVersion", this.targetVersion);
         jsonWriter.writeArrayField("policyDetails", this.policyDetails, (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
@@ -121,13 +120,9 @@ public final class MajorVersionUpgradePrecheckResourceProperties
      * @throws IOException If an error occurs while reading the MajorVersionUpgradePrecheckResourceProperties.
      */
     public static MajorVersionUpgradePrecheckResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MajorVersionUpgradePrecheckResourceProperties deserializedMajorVersionUpgradePrecheckResourceProperties
-                = new MajorVersionUpgradePrecheckResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MajorVersionUpgradePrecheckResourceProperties::new,
+            (deserializedMajorVersionUpgradePrecheckResourceProperties, fieldName, reader) -> {
                 if ("createTime".equals(fieldName)) {
                     deserializedMajorVersionUpgradePrecheckResourceProperties.createTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -138,17 +133,13 @@ public final class MajorVersionUpgradePrecheckResourceProperties
                     deserializedMajorVersionUpgradePrecheckResourceProperties.precheckResult
                         = PrecheckResult.fromJson(reader);
                 } else if ("targetVersion".equals(fieldName)) {
-                    deserializedMajorVersionUpgradePrecheckResourceProperties.targetVersion
-                        = PostgresMajorVersion.fromString(reader.getString());
+                    deserializedMajorVersionUpgradePrecheckResourceProperties.targetVersion = reader.getString();
                 } else if ("policyDetails".equals(fieldName)) {
                     List<PolicyDetail> policyDetails = reader.readArray(reader1 -> PolicyDetail.fromJson(reader1));
                     deserializedMajorVersionUpgradePrecheckResourceProperties.policyDetails = policyDetails;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMajorVersionUpgradePrecheckResourceProperties;
-        });
+            });
     }
 }

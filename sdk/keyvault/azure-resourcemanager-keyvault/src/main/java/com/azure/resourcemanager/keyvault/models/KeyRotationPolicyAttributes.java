@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,8 @@ public final class KeyRotationPolicyAttributes implements JsonSerializable<KeyRo
      * @throws IOException If an error occurs while reading the KeyRotationPolicyAttributes.
      */
     public static KeyRotationPolicyAttributes fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyRotationPolicyAttributes deserializedKeyRotationPolicyAttributes = new KeyRotationPolicyAttributes();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KeyRotationPolicyAttributes::new, (deserializedKeyRotationPolicyAttributes, fieldName, reader) -> {
                 if ("created".equals(fieldName)) {
                     deserializedKeyRotationPolicyAttributes.created = reader.getNullable(JsonReader::getLong);
                 } else if ("updated".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class KeyRotationPolicyAttributes implements JsonSerializable<KeyRo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyRotationPolicyAttributes;
-        });
+            });
     }
 }

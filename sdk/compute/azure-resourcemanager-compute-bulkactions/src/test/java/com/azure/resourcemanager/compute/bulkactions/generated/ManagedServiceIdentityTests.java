@@ -16,19 +16,18 @@ public final class ManagedServiceIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedServiceIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"elmcuvhixbjxyfw\",\"tenantId\":\"lrcoolsttpki\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"oiwiithtywub\":{\"principalId\":\"ujrywvtyl\",\"clientId\":\"pncur\"},\"dzjlu\":{\"principalId\":\"bihwqknfdnt\",\"clientId\":\"chrdgoihxumwcto\"},\"nqfiufxqknpi\":{\"principalId\":\"fdlwg\",\"clientId\":\"tsbwtovvtgse\"},\"nrojlpijnkr\":{\"principalId\":\"nepttwqmsni\",\"clientId\":\"cdm\"}}}")
+            "{\"principalId\":\"bfvoowvrv\",\"tenantId\":\"gjqppy\",\"type\":\"None\",\"userAssignedIdentities\":{\"cwaekrrjre\":{\"principalId\":\"nzm\",\"clientId\":\"gfipnsxk\"},\"glikkxwslolb\":{\"principalId\":\"xt\",\"clientId\":\"umh\"},\"gplcrpwjxeznoigb\":{\"principalId\":\"vuzlm\",\"clientId\":\"elfk\"}}}")
             .toObject(ManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedServiceIdentity model = new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-            .withUserAssignedIdentities(
-                mapOf("oiwiithtywub", new UserAssignedIdentity(), "dzjlu", new UserAssignedIdentity(), "nqfiufxqknpi",
-                    new UserAssignedIdentity(), "nrojlpijnkr", new UserAssignedIdentity()));
+        ManagedServiceIdentity model = new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
+            .withUserAssignedIdentities(mapOf("cwaekrrjre", new UserAssignedIdentity(), "glikkxwslolb",
+                new UserAssignedIdentity(), "gplcrpwjxeznoigb", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(ManagedServiceIdentity.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.type());
     }
 
     // Use "Map.of" if available

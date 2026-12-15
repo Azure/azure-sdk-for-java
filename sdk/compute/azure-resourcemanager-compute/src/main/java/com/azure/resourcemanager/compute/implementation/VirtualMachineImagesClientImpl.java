@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +22,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.fluent.VirtualMachineImagesClient;
 import com.azure.resourcemanager.compute.fluent.models.VirtualMachineImageInner;
 import com.azure.resourcemanager.compute.fluent.models.VirtualMachineImageResourceInner;
@@ -128,40 +130,44 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             @PathParam("subscriptionId") String subscriptionId, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified edge zone.
-     * 
-     * @param location The name of the Azure region.
-     * @param edgeZone The name of the edge zone.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified edge zone along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE = "2026-04-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    private IllegalArgumentException validateClientProperties3() {
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VmImagesInEdgeZoneListResultInner>> listByEdgeZoneWithResponseAsync(String location,
         String edgeZone) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(edgeZone, "edgeZone")) != null) {
+            return Mono.error(validationError);
         }
-        if (edgeZone == null) {
-            return Mono.error(new IllegalArgumentException("Parameter edgeZone is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEdgeZone(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), location, edgeZone, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEdgeZone(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), location, edgeZone, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -179,104 +185,53 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VmImagesInEdgeZoneListResultInner>> listByEdgeZoneWithResponseAsync(String location,
         String edgeZone, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(edgeZone, "edgeZone")) != null) {
+            return Mono.error(validationError);
         }
-        if (edgeZone == null) {
-            return Mono.error(new IllegalArgumentException("Parameter edgeZone is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByEdgeZone(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            edgeZone, accept, context);
+        return service.listByEdgeZone(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), location, edgeZone, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified edge zone.
-     * 
-     * @param location The name of the Azure region.
-     * @param edgeZone The name of the edge zone.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified edge zone on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VmImagesInEdgeZoneListResultInner> listByEdgeZoneAsync(String location, String edgeZone) {
         return listByEdgeZoneWithResponseAsync(location, edgeZone).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified edge zone.
-     * 
-     * @param location The name of the Azure region.
-     * @param edgeZone The name of the edge zone.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified edge zone along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VmImagesInEdgeZoneListResultInner> listByEdgeZoneWithResponse(String location, String edgeZone,
         Context context) {
         return listByEdgeZoneWithResponseAsync(location, edgeZone, context).block();
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified edge zone.
-     * 
-     * @param location The name of the Azure region.
-     * @param edgeZone The name of the edge zone.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified edge zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VmImagesInEdgeZoneListResultInner listByEdgeZone(String location, String edgeZone) {
         return listByEdgeZoneWithResponse(location, edgeZone, Context.NONE).getValue();
     }
 
-    /**
-     * Gets a list of virtual machine image publishers for the specified Azure location.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image publishers for the specified Azure location along with {@link Response}
-     * on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listPublishersWithResponseAsync(String location) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPublishers(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listPublishers(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), location, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -293,103 +248,55 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listPublishersWithResponseAsync(String location,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listPublishers(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            accept, context);
+        return service.listPublishers(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a list of virtual machine image publishers for the specified Azure location.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image publishers for the specified Azure location on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<VirtualMachineImageResourceInner>> listPublishersAsync(String location) {
         return listPublishersWithResponseAsync(location).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list of virtual machine image publishers for the specified Azure location.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image publishers for the specified Azure location along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<VirtualMachineImageResourceInner>> listPublishersWithResponse(String location,
         Context context) {
         return listPublishersWithResponseAsync(location, context).block();
     }
 
-    /**
-     * Gets a list of virtual machine image publishers for the specified Azure location.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image publishers for the specified Azure location.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<VirtualMachineImageResourceInner> listPublishers(String location) {
         return listPublishersWithResponse(location, Context.NONE).getValue();
     }
 
-    /**
-     * Gets a list of virtual machine image offers for the specified location and publisher.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image offers for the specified location and publisher along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listOffersWithResponseAsync(String location,
         String publisherName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listOffers(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), location, publisherName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listOffers(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), location, publisherName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -407,114 +314,61 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listOffersWithResponseAsync(String location,
         String publisherName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listOffers(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            publisherName, accept, context);
+        return service.listOffers(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), location, publisherName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a list of virtual machine image offers for the specified location and publisher.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image offers for the specified location and publisher on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<VirtualMachineImageResourceInner>> listOffersAsync(String location, String publisherName) {
         return listOffersWithResponseAsync(location, publisherName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list of virtual machine image offers for the specified location and publisher.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image offers for the specified location and publisher along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<VirtualMachineImageResourceInner>> listOffersWithResponse(String location,
         String publisherName, Context context) {
         return listOffersWithResponseAsync(location, publisherName, context).block();
     }
 
-    /**
-     * Gets a list of virtual machine image offers for the specified location and publisher.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image offers for the specified location and publisher.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<VirtualMachineImageResourceInner> listOffers(String location, String publisherName) {
         return listOffersWithResponse(location, publisherName, Context.NONE).getValue();
     }
 
-    /**
-     * Gets a list of virtual machine image SKUs for the specified location, publisher, and offer.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image SKUs for the specified location, publisher, and offer along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listSkusWithResponseAsync(String location,
         String publisherName, String offer) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSkus(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), location, publisherName, offer, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listSkus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+                this.client.getSubscriptionId(), location, publisherName, offer, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -533,42 +387,25 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listSkusWithResponseAsync(String location,
         String publisherName, String offer, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listSkus(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            publisherName, offer, accept, context);
+        return service.listSkus(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), location, publisherName, offer, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a list of virtual machine image SKUs for the specified location, publisher, and offer.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image SKUs for the specified location, publisher, and offer on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<VirtualMachineImageResourceInner>> listSkusAsync(String location, String publisherName,
         String offer) {
@@ -576,86 +413,42 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list of virtual machine image SKUs for the specified location, publisher, and offer.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image SKUs for the specified location, publisher, and offer along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<VirtualMachineImageResourceInner>> listSkusWithResponse(String location, String publisherName,
         String offer, Context context) {
         return listSkusWithResponseAsync(location, publisherName, offer, context).block();
     }
 
-    /**
-     * Gets a list of virtual machine image SKUs for the specified location, publisher, and offer.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of virtual machine image SKUs for the specified location, publisher, and offer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<VirtualMachineImageResourceInner> listSkus(String location, String publisherName, String offer) {
         return listSkusWithResponse(location, publisherName, offer, Context.NONE).getValue();
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified location, publisher, offer, and SKU.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param expand The expand expression to apply on the operation.
-     * @param top The top parameter.
-     * @param orderby The orderby parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified location, publisher, offer, and SKU along
-     * with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageResourceInner>>> listWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        if ((validationError = validateNotNull(skus, "skus")) != null) {
+            return Mono.error(validationError);
         }
-        if (skus == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                location, publisherName, offer, skus, expand, top, orderby, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -678,46 +471,29 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageResourceInner>>> listWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        if ((validationError = validateNotNull(skus, "skus")) != null) {
+            return Mono.error(validationError);
         }
-        if (skus == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            publisherName, offer, skus, expand, top, orderby, accept, context);
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified location, publisher, offer, and SKU.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified location, publisher, offer, and SKU on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<VirtualMachineImageResourceInner>> listAsync(String location, String publisherName, String offer,
         String skus) {
@@ -728,41 +504,14 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified location, publisher, offer, and SKU.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param expand The expand expression to apply on the operation.
-     * @param top The top parameter.
-     * @param orderby The orderby parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified location, publisher, offer, and SKU along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<VirtualMachineImageResourceInner>> listWithResponse(String location, String publisherName,
         String offer, String skus, String expand, Integer top, String orderby, Context context) {
         return listWithResponseAsync(location, publisherName, offer, skus, expand, top, orderby, context).block();
     }
 
-    /**
-     * Gets a list of all virtual machine image versions for the specified location, publisher, offer, and SKU.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all virtual machine image versions for the specified location, publisher, offer, and SKU.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<VirtualMachineImageResourceInner> list(String location, String publisherName, String offer,
         String skus) {
@@ -772,54 +521,32 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
         return listWithResponse(location, publisherName, offer, skus, expand, top, orderby, Context.NONE).getValue();
     }
 
-    /**
-     * The listWithProperties operation.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param expand The expand expression to apply on the operation.
-     * @param top The top parameter.
-     * @param orderby The orderby parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<VirtualMachineImageInner>>> listWithPropertiesWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        if ((validationError = validateNotNull(skus, "skus")) != null) {
+            return Mono.error(validationError);
         }
-        if (skus == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
+        if ((validationError = validateNotNull(expand, "expand")) != null) {
+            return Mono.error(validationError);
         }
-        if (expand == null) {
-            return Mono.error(new IllegalArgumentException("Parameter expand is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listWithProperties(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listWithProperties(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, this.client.getSubscriptionId(), location, publisherName, offer, skus,
+            expand, top, orderby, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -841,49 +568,32 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<VirtualMachineImageInner>>> listWithPropertiesWithResponseAsync(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        if ((validationError = validateNotNull(skus, "skus")) != null) {
+            return Mono.error(validationError);
         }
-        if (skus == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
+        if ((validationError = validateNotNull(expand, "expand")) != null) {
+            return Mono.error(validationError);
         }
-        if (expand == null) {
-            return Mono.error(new IllegalArgumentException("Parameter expand is required and cannot be null."));
-        }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listWithProperties(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            location, publisherName, offer, skus, expand, top, orderby, accept, context);
+        return service.listWithProperties(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE,
+            this.client.getSubscriptionId(), location, publisherName, offer, skus, expand, top, orderby,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * The listWithProperties operation.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<VirtualMachineImageInner>> listWithPropertiesAsync(String location, String publisherName,
         String offer, String skus, String expand) {
@@ -893,22 +603,7 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The listWithProperties operation.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param expand The expand expression to apply on the operation.
-     * @param top The top parameter.
-     * @param orderby The orderby parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<VirtualMachineImageInner>> listWithPropertiesWithResponse(String location,
         String publisherName, String offer, String skus, String expand, Integer top, String orderby, Context context) {
@@ -916,19 +611,7 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             .block();
     }
 
-    /**
-     * The listWithProperties operation.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param expand The expand expression to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<VirtualMachineImageInner> listWithProperties(String location, String publisherName, String offer,
         String skus, String expand) {
@@ -938,51 +621,36 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             .getValue();
     }
 
-    /**
-     * Gets a virtual machine image.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param version A valid image SKU version.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine image along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualMachineImageInner>> getWithResponseAsync(String location, String publisherName,
         String offer, String skus, String version) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (skus == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
+        if ((validationError = validateNotNull(skus, "skus")) != null) {
+            return Mono.error(validationError);
         }
-        if (version == null) {
-            return Mono.error(new IllegalArgumentException("Parameter version is required and cannot be null."));
+        if ((validationError = validateNotNull(version, "version")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, location, publisherName, offer,
-                skus, version, this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, location,
+                publisherName, offer, skus, version, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1002,49 +670,34 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualMachineImageInner>> getWithResponseAsync(String location, String publisherName,
         String offer, String skus, String version, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (publisherName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter publisherName is required and cannot be null."));
+        if ((validationError = validateNotNull(publisherName, "publisherName")) != null) {
+            return Mono.error(validationError);
         }
-        if (offer == null) {
-            return Mono.error(new IllegalArgumentException("Parameter offer is required and cannot be null."));
+        if ((validationError = validateNotNull(offer, "offer")) != null) {
+            return Mono.error(validationError);
         }
-        if (skus == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skus is required and cannot be null."));
+        if ((validationError = validateNotNull(skus, "skus")) != null) {
+            return Mono.error(validationError);
         }
-        if (version == null) {
-            return Mono.error(new IllegalArgumentException("Parameter version is required and cannot be null."));
+        if ((validationError = validateNotNull(version, "version")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-04-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, location, publisherName, offer, skus, version,
-            this.client.getSubscriptionId(), accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FOUR_ZERO_ONE, location, publisherName,
+            offer, skus, version, this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a virtual machine image.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param version A valid image SKU version.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine image on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualMachineImageInner> getAsync(String location, String publisherName, String offer, String skus,
         String version) {
@@ -1052,39 +705,14 @@ public final class VirtualMachineImagesClientImpl implements VirtualMachineImage
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a virtual machine image.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param version A valid image SKU version.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine image along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualMachineImageInner> getWithResponse(String location, String publisherName, String offer,
         String skus, String version, Context context) {
         return getWithResponseAsync(location, publisherName, offer, skus, version, context).block();
     }
 
-    /**
-     * Gets a virtual machine image.
-     * 
-     * @param location The name of the Azure region.
-     * @param publisherName A valid image publisher.
-     * @param offer A valid image publisher offer.
-     * @param skus A valid image SKU.
-     * @param version A valid image SKU version.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine image.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineImageInner get(String location, String publisherName, String offer, String skus,
         String version) {

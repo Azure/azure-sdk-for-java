@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -27,6 +26,11 @@ public final class BackupForPatch implements JsonSerializable<BackupForPatch> {
      * Indicates if the server is configured to create geographically redundant backups.
      */
     private GeographicallyRedundantBackup geoRedundantBackup;
+
+    /*
+     * Indicates if the server is configured to create immutable backups.
+     */
+    private ImmutableBackup immutableBackup;
 
     /*
      * Earliest restore point time (ISO8601 format) for a server.
@@ -70,6 +74,26 @@ public final class BackupForPatch implements JsonSerializable<BackupForPatch> {
     }
 
     /**
+     * Get the immutableBackup property: Indicates if the server is configured to create immutable backups.
+     * 
+     * @return the immutableBackup value.
+     */
+    public ImmutableBackup immutableBackup() {
+        return this.immutableBackup;
+    }
+
+    /**
+     * Set the immutableBackup property: Indicates if the server is configured to create immutable backups.
+     * 
+     * @param immutableBackup the immutableBackup value to set.
+     * @return the BackupForPatch object itself.
+     */
+    public BackupForPatch withImmutableBackup(ImmutableBackup immutableBackup) {
+        this.immutableBackup = immutableBackup;
+        return this;
+    }
+
+    /**
      * Get the earliestRestoreDate property: Earliest restore point time (ISO8601 format) for a server.
      * 
      * @return the earliestRestoreDate value.
@@ -85,6 +109,8 @@ public final class BackupForPatch implements JsonSerializable<BackupForPatch> {
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeNumberField("backupRetentionDays", this.backupRetentionDays);
+        jsonWriter.writeStringField("immutableBackup",
+            this.immutableBackup == null ? null : this.immutableBackup.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -97,26 +123,21 @@ public final class BackupForPatch implements JsonSerializable<BackupForPatch> {
      * @throws IOException If an error occurs while reading the BackupForPatch.
      */
     public static BackupForPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupForPatch deserializedBackupForPatch = new BackupForPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, BackupForPatch::new, (deserializedBackupForPatch, fieldName, reader) -> {
                 if ("backupRetentionDays".equals(fieldName)) {
                     deserializedBackupForPatch.backupRetentionDays = reader.getNullable(JsonReader::getInt);
                 } else if ("geoRedundantBackup".equals(fieldName)) {
                     deserializedBackupForPatch.geoRedundantBackup
                         = GeographicallyRedundantBackup.fromString(reader.getString());
+                } else if ("immutableBackup".equals(fieldName)) {
+                    deserializedBackupForPatch.immutableBackup = ImmutableBackup.fromString(reader.getString());
                 } else if ("earliestRestoreDate".equals(fieldName)) {
                     deserializedBackupForPatch.earliestRestoreDate = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupForPatch;
-        });
+            });
     }
 }

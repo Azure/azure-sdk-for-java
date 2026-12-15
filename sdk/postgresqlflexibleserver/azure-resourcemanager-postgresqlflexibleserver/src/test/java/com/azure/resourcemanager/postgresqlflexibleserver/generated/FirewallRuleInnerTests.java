@@ -12,18 +12,17 @@ public final class FirewallRuleInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FirewallRuleInner model = BinaryData.fromString(
-            "{\"properties\":{\"startIpAddress\":\"edyatrwyhqmibzyh\",\"endIpAddress\":\"itsmypyyn\"},\"id\":\"dpumnzgmw\",\"name\":\"nmabik\",\"type\":\"sorgj\"}")
+            "{\"properties\":{\"startIpAddress\":\"asipqiio\",\"endIpAddress\":\"yuq\"},\"id\":\"pqlpq\",\"name\":\"cciuqgbdbutau\",\"type\":\"fbtkuwhhmhyk\"}")
             .toObject(FirewallRuleInner.class);
-        Assertions.assertEquals("edyatrwyhqmibzyh", model.startIpAddress());
-        Assertions.assertEquals("itsmypyyn", model.endIpAddress());
+        Assertions.assertEquals("asipqiio", model.startIpAddress());
+        Assertions.assertEquals("yuq", model.endIpAddress());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FirewallRuleInner model
-            = new FirewallRuleInner().withStartIpAddress("edyatrwyhqmibzyh").withEndIpAddress("itsmypyyn");
+        FirewallRuleInner model = new FirewallRuleInner().withStartIpAddress("asipqiio").withEndIpAddress("yuq");
         model = BinaryData.fromObject(model).toObject(FirewallRuleInner.class);
-        Assertions.assertEquals("edyatrwyhqmibzyh", model.startIpAddress());
-        Assertions.assertEquals("itsmypyyn", model.endIpAddress());
+        Assertions.assertEquals("asipqiio", model.startIpAddress());
+        Assertions.assertEquals("yuq", model.endIpAddress());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resiliencemanagement.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,12 +109,8 @@ public final class RecoveryGroupActionSettings implements JsonSerializable<Recov
      * @throws IOException If an error occurs while reading the RecoveryGroupActionSettings.
      */
     public static RecoveryGroupActionSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecoveryGroupActionSettings deserializedRecoveryGroupActionSettings = new RecoveryGroupActionSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecoveryGroupActionSettings::new, (deserializedRecoveryGroupActionSettings, fieldName, reader) -> {
                 if ("actionTask".equals(fieldName)) {
                     deserializedRecoveryGroupActionSettings.actionTask = ActionTask.fromString(reader.getString());
                 } else if ("actionSequence".equals(fieldName)) {
@@ -130,9 +125,6 @@ public final class RecoveryGroupActionSettings implements JsonSerializable<Recov
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecoveryGroupActionSettings;
-        });
+            });
     }
 }

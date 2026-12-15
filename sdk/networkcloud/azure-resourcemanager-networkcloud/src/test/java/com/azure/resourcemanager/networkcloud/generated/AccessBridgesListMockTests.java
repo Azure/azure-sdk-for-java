@@ -24,7 +24,7 @@ public final class AccessBridgesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"ipv4ConnectedPrefix\":\"coqra\",\"ipv6ConnectedPrefix\":\"ugyxpqit\",\"networkId\":\"eialwvskb\",\"securityRules\":[{\"description\":\"caqt\",\"direction\":\"Inbound\",\"ipv4Addresses\":[\"oqc\"],\"ipv6Addresses\":[\"dsxzakuejkmvb\",\"ztjofqcvovjufyc\",\"jmlbemyejiriux\"],\"port\":\"gthortudaw\"}],\"detailedStatus\":\"Running\",\"detailedStatusMessage\":\"elqerpp\",\"endpoints\":[{\"fqdn\":\"qnzmnhiil\",\"ipv4Address\":\"lwcjgckbbcccgzpr\",\"ipv6Address\":\"xnyuffatsgftipwc\",\"name\":\"yubhiqdx\"},{\"fqdn\":\"rnpnuhzafccnuh\",\"ipv4Address\":\"gbylbuig\",\"ipv6Address\":\"vatvcrkd\",\"name\":\"nbqxvhcsyhzlwxae\"}],\"protocol\":\"TCP\",\"provisioningState\":\"Accepted\"},\"etag\":\"xdndsbdweaderzm\",\"extendedLocation\":{\"name\":\"ntopa\",\"type\":\"CustomLocation\"},\"location\":\"mvmmagoaqylkjz\",\"tags\":{\"pdltkrlg\":\"uazjcgmxitpfinz\"},\"id\":\"mtbdrvcqgu\",\"name\":\"fzhompheq\",\"type\":\"urelyujlfyoump\"}]}";
+            = "{\"value\":[{\"properties\":{\"ipv4ConnectedPrefix\":\"upbezqccydrt\",\"ipv6ConnectedPrefix\":\"ukdqkkyihztg\",\"networkId\":\"qm\",\"securityRules\":[{\"description\":\"wldoychi\",\"direction\":\"Inbound\",\"ipv4Addresses\":[\"cfehuwaoagu\",\"icq\"],\"ipv6Addresses\":[\"zstacsjvhrweft\"],\"port\":\"wqejpmvsse\"},{\"description\":\"epwamcxtcz\",\"direction\":\"Outbound\",\"ipv4Addresses\":[\"uknijduyye\",\"pydjfboc\",\"v\"],\"ipv6Addresses\":[\"lrtywikdmhlakuf\",\"gbhgau\",\"cdixmx\"],\"port\":\"f\"},{\"description\":\"ryjqgdkf\",\"direction\":\"Inbound\",\"ipv4Addresses\":[\"eoqbvjhvefgwbmqj\"],\"ipv6Addresses\":[\"tasfaymxbulpzeal\",\"mqkyojwyvfkmbts\",\"ahxsgxjcmm\"],\"port\":\"rrscubiwsdrnp\"},{\"description\":\"wodiffjxc\",\"direction\":\"Outbound\",\"ipv4Addresses\":[\"uabwibvjogjo\",\"mcyefoyzbam\",\"in\",\"ofvfkakpoldtve\"],\"ipv6Addresses\":[\"cl\",\"hzjkn\"],\"port\":\"uxgvttxpnr\"}],\"detailedStatus\":\"Degraded\",\"detailedStatusMessage\":\"amrdixtrekidswys\",\"endpoints\":[{\"fqdn\":\"ffg\",\"ipv4Address\":\"ukkutvl\",\"ipv6Address\":\"rpq\",\"name\":\"mblcouqehbhbcds\"},{\"fqdn\":\"ryrando\",\"ipv4Address\":\"mbltoo\",\"ipv6Address\":\"kfqlwx\",\"name\":\"ykalsyga\"},{\"fqdn\":\"njpnnbmj\",\"ipv4Address\":\"ibjgsjjxxahm\",\"ipv6Address\":\"ad\",\"name\":\"qegxyivpin\"}],\"protocol\":\"UDP\",\"provisioningState\":\"Failed\"},\"etag\":\"ijkgqxnhm\",\"extendedLocation\":{\"name\":\"keznjaujvaa\",\"type\":\"CustomLocation\"},\"location\":\"giycwkdtaawxwfek\",\"tags\":{\"atbnxwbj\":\"rrqmbzmqk\",\"dgo\":\"idbirkfpkso\",\"zkye\":\"ewijymrhbguz\",\"o\":\"nfnzhhh\"},\"id\":\"mffjkutycyarn\",\"name\":\"oohguabzoghkt\",\"type\":\"pyc\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,22 +34,23 @@ public final class AccessBridgesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<AccessBridge> response
-            = manager.accessBridges().list(1263849499, "itpkpztrgdg", com.azure.core.util.Context.NONE);
+            = manager.accessBridges().list(369260490, "sjuscvsfxigctmg", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("mvmmagoaqylkjz", response.iterator().next().location());
-        Assertions.assertEquals("uazjcgmxitpfinz", response.iterator().next().tags().get("pdltkrlg"));
-        Assertions.assertEquals("ntopa", response.iterator().next().extendedLocation().name());
+        Assertions.assertEquals("giycwkdtaawxwfek", response.iterator().next().location());
+        Assertions.assertEquals("rrqmbzmqk", response.iterator().next().tags().get("atbnxwbj"));
+        Assertions.assertEquals("keznjaujvaa", response.iterator().next().extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION,
             response.iterator().next().extendedLocation().type());
-        Assertions.assertEquals("coqra", response.iterator().next().ipv4ConnectedPrefix());
-        Assertions.assertEquals("ugyxpqit", response.iterator().next().ipv6ConnectedPrefix());
-        Assertions.assertEquals("eialwvskb", response.iterator().next().networkId());
-        Assertions.assertEquals("caqt", response.iterator().next().securityRules().get(0).description());
+        Assertions.assertEquals("upbezqccydrt", response.iterator().next().ipv4ConnectedPrefix());
+        Assertions.assertEquals("ukdqkkyihztg", response.iterator().next().ipv6ConnectedPrefix());
+        Assertions.assertEquals("qm", response.iterator().next().networkId());
+        Assertions.assertEquals("wldoychi", response.iterator().next().securityRules().get(0).description());
         Assertions.assertEquals(SecurityRuleDirection.INBOUND,
             response.iterator().next().securityRules().get(0).direction());
-        Assertions.assertEquals("oqc", response.iterator().next().securityRules().get(0).ipv4Addresses().get(0));
-        Assertions.assertEquals("dsxzakuejkmvb",
+        Assertions.assertEquals("cfehuwaoagu",
+            response.iterator().next().securityRules().get(0).ipv4Addresses().get(0));
+        Assertions.assertEquals("zstacsjvhrweft",
             response.iterator().next().securityRules().get(0).ipv6Addresses().get(0));
-        Assertions.assertEquals("gthortudaw", response.iterator().next().securityRules().get(0).port());
+        Assertions.assertEquals("wqejpmvsse", response.iterator().next().securityRules().get(0).port());
     }
 }

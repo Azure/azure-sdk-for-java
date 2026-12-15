@@ -39,7 +39,7 @@ public final class ElasticVolumesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"filePath\":\"jehhci\",\"size\":7932807147497347629,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":614061983,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"tfpwpqbyejuw\",\"qwdqi\"],\"rootAccess\":\"Enabled\"}]},\"protocolTypes\":[\"SMB\"],\"provisioningState\":\"Succeeded\",\"availabilityStatus\":\"Offline\",\"snapshotResourceId\":\"lujkhn\",\"mountTargets\":[{\"ipAddress\":\"nkfm\",\"smbServerFqdn\":\"cqtwmlmhjnqtq\"},{\"ipAddress\":\"hj\",\"smbServerFqdn\":\"vragpokddx\"},{\"ipAddress\":\"hhkvguavtptbk\",\"smbServerFqdn\":\"kqynspgbvo\"},{\"ipAddress\":\"bkkwvdxae\",\"smbServerFqdn\":\"okmyr\"}],\"dataProtection\":{\"snapshot\":{\"snapshotPolicyResourceId\":\"lzbnobrqlpbcjt\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"uyudivbxnhsq\",\"policyEnforcement\":\"NotEnforced\",\"elasticBackupVaultResourceId\":\"nqelwgdhuru\"}},\"snapshotDirectoryVisibility\":\"Visible\",\"smbProperties\":{\"smbEncryption\":\"Disabled\"},\"backupResourceId\":\"gatmoljiy\",\"restorationState\":\"Restored\"},\"eTag\":\"nmzvf\",\"zones\":[\"erzztrkn\",\"j\",\"lugdybnhrxlelf\",\"hkeizcp\"],\"location\":\"tdmiwjekptyca\",\"tags\":{\"mhsurlgwqkpmm\":\"jzcqymlcfnz\",\"wiubmomsgvv\":\"pstauol\",\"hewjjmajnkdflqio\":\"hvvlrl\",\"xjoshohtotryegpk\":\"swaeqkzfz\"},\"id\":\"xrmexznlw\",\"name\":\"bfokxkhu\",\"type\":\"ze\"}";
+            = "{\"properties\":{\"filePath\":\"rdcgu\",\"size\":7909933820609510372,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":1216756136,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"jzgc\",\"fcm\",\"pfb\"],\"rootAccess\":\"Enabled\"},{\"ruleIndex\":1298890231,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"uvftwaivmuqk\",\"vzgjyp\",\"nhxmpdxxze\"],\"rootAccess\":\"Disabled\"},{\"ruleIndex\":1745453139,\"unixAccessRule\":\"ReadOnly\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"hglhrfo\",\"qwec\"],\"rootAccess\":\"Disabled\"},{\"ruleIndex\":727142586,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"ppqib\",\"kklvzrlrmlccmet\"],\"rootAccess\":\"Disabled\"}]},\"protocolTypes\":[\"SMB\",\"SMB\",\"NFSv4\",\"SMB\"],\"provisioningState\":\"Succeeded\",\"availabilityStatus\":\"Offline\",\"snapshotResourceId\":\"dsyenzsieuscpl\",\"mountTargets\":[{\"ipAddress\":\"gxlyzkxitdshezs\",\"smbServerFqdn\":\"olrupjovm\"},{\"ipAddress\":\"sayebra\",\"smbServerFqdn\":\"zlpzbtzuyky\"}],\"dataProtection\":{\"snapshot\":{\"snapshotPolicyResourceId\":\"sdyepfno\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"ezacfpztga\",\"policyEnforcement\":\"Enforced\",\"elasticBackupVaultResourceId\":\"ejgaaokct\"}},\"snapshotDirectoryVisibility\":\"Hidden\",\"smbProperties\":{\"smbEncryption\":\"Disabled\"},\"backupResourceId\":\"zkcyzmffngdyfci\",\"restorationState\":\"Restoring\"},\"eTag\":\"cqvhoejgoiutgwrm\",\"zones\":[\"p\",\"hazyntacihnco\",\"mip\",\"mliqmvlb\"],\"location\":\"ke\",\"tags\":{\"jyies\":\"rvgpomxpupdtsd\",\"py\":\"cwiqbuout\",\"zvdajfwnncf\":\"gleofjsbgbw\"},\"id\":\"aciq\",\"name\":\"jjrlhiqlwix\",\"type\":\"tbouguxtnd\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -48,81 +48,69 @@ public final class ElasticVolumesCreateOrUpdateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        ElasticVolume response
-            = manager.elasticVolumes()
-                .define("jotvmrxkhl")
-                .withRegion("i")
-                .withExistingElasticCapacityPool("ekaj", "lyzgsnor", "jgmn")
-                .withTags(mapOf("bym", "dvatdavuqm", "mvpsimioyo", "fobjlquvjezcj", "clibbfqpsp", "glkmiqwnnr",
-                    "exzgpmnmabedd", "ladydgnhautwu"))
-                .withProperties(
-                    new ElasticVolumeProperties().withFilePath("vvjbhvhdiqayf")
-                        .withSize(8301836892382370169L)
-                        .withExportPolicy(
-                            new ElasticExportPolicy()
-                                .withRules(Arrays.asList(
-                                    new ElasticExportPolicyRule().withRuleIndex(92268889)
-                                        .withUnixAccessRule(ElasticUnixAccessRule.NO_ACCESS)
-                                        .withNfsv3(ElasticNfsv3Access.ENABLED)
-                                        .withNfsv4(ElasticNfsv4Access.DISABLED)
-                                        .withAllowedClients(
-                                            Arrays.asList("yibdrqrswhbuu", "pyrowtj", "xztfwfqchvczevj"))
-                                        .withRootAccess(ElasticRootAccess.ENABLED),
-                                    new ElasticExportPolicyRule().withRuleIndex(608828807)
-                                        .withUnixAccessRule(ElasticUnixAccessRule.READ_ONLY)
-                                        .withNfsv3(ElasticNfsv3Access.ENABLED)
-                                        .withNfsv4(ElasticNfsv4Access.DISABLED)
-                                        .withAllowedClients(Arrays.asList("pemhzcgkrepdqhqy", "wqwemvxqabckmze"))
-                                        .withRootAccess(ElasticRootAccess.ENABLED),
-                                    new ElasticExportPolicyRule().withRuleIndex(1218068854)
-                                        .withUnixAccessRule(ElasticUnixAccessRule.READ_ONLY)
-                                        .withNfsv3(ElasticNfsv3Access.DISABLED)
-                                        .withNfsv4(ElasticNfsv4Access.DISABLED)
-                                        .withAllowedClients(Arrays.asList("lpuzjpcee"))
-                                        .withRootAccess(ElasticRootAccess.DISABLED))))
-                        .withProtocolTypes(Arrays.asList(ElasticProtocolType.NFSV3))
-                        .withSnapshotResourceId("axyxzlbciphm")
-                        .withDataProtection(new ElasticVolumeDataProtectionProperties()
-                            .withSnapshot(new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("ixx"))
-                            .withBackup(new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("zk")
-                                .withPolicyEnforcement(ElasticVolumePolicyEnforcement.NOT_ENFORCED)
-                                .withElasticBackupVaultResourceId("wpiwxeiicrmpep")))
-                        .withSnapshotDirectoryVisibility(SnapshotDirectoryVisibility.HIDDEN)
-                        .withSmbProperties(new ElasticSmbProperties().withSmbEncryption(ElasticSmbEncryption.ENABLED))
-                        .withBackupResourceId("ijvs"))
-                .withZones(Arrays.asList("asekwefcvoinw", "qartwy"))
-                .create();
+        ElasticVolume response = manager.elasticVolumes()
+            .define("n")
+            .withRegion("x")
+            .withExistingElasticCapacityPool("nrbctbhpjhxpcvrd", "y", "it")
+            .withTags(mapOf("xprwpxs", "yfgwewqkj"))
+            .withProperties(new ElasticVolumeProperties().withFilePath("ad")
+                .withSize(7327937636890238350L)
+                .withExportPolicy(new ElasticExportPolicy().withRules(Arrays.asList(
+                    new ElasticExportPolicyRule().withRuleIndex(911914453)
+                        .withUnixAccessRule(ElasticUnixAccessRule.READ_WRITE)
+                        .withNfsv3(ElasticNfsv3Access.DISABLED)
+                        .withNfsv4(ElasticNfsv4Access.ENABLED)
+                        .withAllowedClients(Arrays.asList("kiceevsaaxwsp"))
+                        .withRootAccess(ElasticRootAccess.ENABLED),
+                    new ElasticExportPolicyRule().withRuleIndex(1087934112)
+                        .withUnixAccessRule(ElasticUnixAccessRule.READ_WRITE)
+                        .withNfsv3(ElasticNfsv3Access.ENABLED)
+                        .withNfsv4(ElasticNfsv4Access.DISABLED)
+                        .withAllowedClients(Arrays.asList("cx", "xgzzr", "mvygysem"))
+                        .withRootAccess(ElasticRootAccess.DISABLED))))
+                .withProtocolTypes(Arrays.asList(ElasticProtocolType.SMB, ElasticProtocolType.SMB,
+                    ElasticProtocolType.SMB, ElasticProtocolType.NFSV4))
+                .withSnapshotResourceId("pat")
+                .withDataProtection(new ElasticVolumeDataProtectionProperties()
+                    .withSnapshot(new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("gnnbzrtf"))
+                    .withBackup(new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("zuubjtvgjsxm")
+                        .withPolicyEnforcement(ElasticVolumePolicyEnforcement.NOT_ENFORCED)
+                        .withElasticBackupVaultResourceId("vavdp")))
+                .withSnapshotDirectoryVisibility(SnapshotDirectoryVisibility.HIDDEN)
+                .withSmbProperties(new ElasticSmbProperties().withSmbEncryption(ElasticSmbEncryption.ENABLED))
+                .withBackupResourceId("htitsffofwan"))
+            .withZones(Arrays.asList("pozo", "scvgl"))
+            .create();
 
-        Assertions.assertEquals("tdmiwjekptyca", response.location());
-        Assertions.assertEquals("jzcqymlcfnz", response.tags().get("mhsurlgwqkpmm"));
-        Assertions.assertEquals("jehhci", response.properties().filePath());
-        Assertions.assertEquals(7932807147497347629L, response.properties().size());
-        Assertions.assertEquals(614061983, response.properties().exportPolicy().rules().get(0).ruleIndex());
+        Assertions.assertEquals("ke", response.location());
+        Assertions.assertEquals("rvgpomxpupdtsd", response.tags().get("jyies"));
+        Assertions.assertEquals("rdcgu", response.properties().filePath());
+        Assertions.assertEquals(7909933820609510372L, response.properties().size());
+        Assertions.assertEquals(1216756136, response.properties().exportPolicy().rules().get(0).ruleIndex());
         Assertions.assertEquals(ElasticUnixAccessRule.READ_WRITE,
             response.properties().exportPolicy().rules().get(0).unixAccessRule());
-        Assertions.assertEquals(ElasticNfsv3Access.ENABLED,
+        Assertions.assertEquals(ElasticNfsv3Access.DISABLED,
             response.properties().exportPolicy().rules().get(0).nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.ENABLED,
             response.properties().exportPolicy().rules().get(0).nfsv4());
-        Assertions.assertEquals("tfpwpqbyejuw",
-            response.properties().exportPolicy().rules().get(0).allowedClients().get(0));
+        Assertions.assertEquals("jzgc", response.properties().exportPolicy().rules().get(0).allowedClients().get(0));
         Assertions.assertEquals(ElasticRootAccess.ENABLED,
             response.properties().exportPolicy().rules().get(0).rootAccess());
         Assertions.assertEquals(ElasticProtocolType.SMB, response.properties().protocolTypes().get(0));
-        Assertions.assertEquals("lujkhn", response.properties().snapshotResourceId());
-        Assertions.assertEquals("lzbnobrqlpbcjt",
+        Assertions.assertEquals("dsyenzsieuscpl", response.properties().snapshotResourceId());
+        Assertions.assertEquals("sdyepfno",
             response.properties().dataProtection().snapshot().snapshotPolicyResourceId());
-        Assertions.assertEquals("uyudivbxnhsq",
+        Assertions.assertEquals("ezacfpztga",
             response.properties().dataProtection().backup().elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED,
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED,
             response.properties().dataProtection().backup().policyEnforcement());
-        Assertions.assertEquals("nqelwgdhuru",
+        Assertions.assertEquals("ejgaaokct",
             response.properties().dataProtection().backup().elasticBackupVaultResourceId());
-        Assertions.assertEquals(SnapshotDirectoryVisibility.VISIBLE,
+        Assertions.assertEquals(SnapshotDirectoryVisibility.HIDDEN,
             response.properties().snapshotDirectoryVisibility());
         Assertions.assertEquals(ElasticSmbEncryption.DISABLED, response.properties().smbProperties().smbEncryption());
-        Assertions.assertEquals("gatmoljiy", response.properties().backupResourceId());
-        Assertions.assertEquals("erzztrkn", response.zones().get(0));
+        Assertions.assertEquals("zkcyzmffngdyfci", response.properties().backupResourceId());
+        Assertions.assertEquals("p", response.zones().get(0));
     }
 
     // Use "Map.of" if available

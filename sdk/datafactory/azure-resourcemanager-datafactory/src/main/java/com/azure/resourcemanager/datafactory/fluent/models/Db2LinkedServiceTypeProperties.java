@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.Db2AuthenticationType;
 import com.azure.resourcemanager.datafactory.models.SecretBase;
@@ -316,13 +315,8 @@ public final class Db2LinkedServiceTypeProperties implements JsonSerializable<Db
      * @throws IOException If an error occurs while reading the Db2LinkedServiceTypeProperties.
      */
     public static Db2LinkedServiceTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Db2LinkedServiceTypeProperties deserializedDb2LinkedServiceTypeProperties
-                = new Db2LinkedServiceTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Db2LinkedServiceTypeProperties::new, (deserializedDb2LinkedServiceTypeProperties, fieldName, reader) -> {
                 if ("connectionString".equals(fieldName)) {
                     deserializedDb2LinkedServiceTypeProperties.connectionString = reader.readUntyped();
                 } else if ("server".equals(fieldName)) {
@@ -345,9 +339,6 @@ public final class Db2LinkedServiceTypeProperties implements JsonSerializable<Db
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDb2LinkedServiceTypeProperties;
-        });
+            });
     }
 }

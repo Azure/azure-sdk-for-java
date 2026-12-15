@@ -11,7 +11,7 @@ public final class RansomwareSuspectsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RansomwareSuspects model = BinaryData.fromString(
-            "{\"extension\":\"pwijnhy\",\"resolution\":\"PotentialThreat\",\"fileCount\":175357143,\"suspectFiles\":[{\"suspectFileName\":\"bfvoowvrv\",\"fileTimestamp\":\"2021-05-22T15:30:25Z\"}]}")
+            "{\"extension\":\"grvk\",\"resolution\":\"FalsePositive\",\"fileCount\":1302841922,\"suspectFiles\":[{\"suspectFileName\":\"jbibg\",\"fileTimestamp\":\"2021-05-29T05:16:16Z\"},{\"suspectFileName\":\"umvfclu\",\"fileTimestamp\":\"2021-03-22T22:49:04Z\"}]}")
             .toObject(RansomwareSuspects.class);
     }
 }

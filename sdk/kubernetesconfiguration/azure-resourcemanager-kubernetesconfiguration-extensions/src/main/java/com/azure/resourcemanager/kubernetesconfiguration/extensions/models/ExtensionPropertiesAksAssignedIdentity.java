@@ -7,7 +7,6 @@ package com.azure.resourcemanager.kubernetesconfiguration.extensions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -173,32 +172,25 @@ public final class ExtensionPropertiesAksAssignedIdentity
      * @throws IOException If an error occurs while reading the ExtensionPropertiesAksAssignedIdentity.
      */
     public static ExtensionPropertiesAksAssignedIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionPropertiesAksAssignedIdentity deserializedExtensionPropertiesAksAssignedIdentity
-                = new ExtensionPropertiesAksAssignedIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("principalId".equals(fieldName)) {
-                    deserializedExtensionPropertiesAksAssignedIdentity.principalId = reader.getString();
-                } else if ("tenantId".equals(fieldName)) {
-                    deserializedExtensionPropertiesAksAssignedIdentity.tenantId = reader.getString();
-                } else if ("type".equals(fieldName)) {
-                    deserializedExtensionPropertiesAksAssignedIdentity.type
-                        = AksIdentityType.fromString(reader.getString());
-                } else if ("objectId".equals(fieldName)) {
-                    deserializedExtensionPropertiesAksAssignedIdentity.objectId = reader.getString();
-                } else if ("clientId".equals(fieldName)) {
-                    deserializedExtensionPropertiesAksAssignedIdentity.clientId = reader.getString();
-                } else if ("resourceId".equals(fieldName)) {
-                    deserializedExtensionPropertiesAksAssignedIdentity.resourceId = reader.getString();
-                } else {
-                    reader.skipChildren();
-                }
-            }
-
-            return deserializedExtensionPropertiesAksAssignedIdentity;
-        });
+        return com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ExtensionPropertiesAksAssignedIdentity::new,
+                (deserializedExtensionPropertiesAksAssignedIdentity, fieldName, reader) -> {
+                    if ("principalId".equals(fieldName)) {
+                        deserializedExtensionPropertiesAksAssignedIdentity.principalId = reader.getString();
+                    } else if ("tenantId".equals(fieldName)) {
+                        deserializedExtensionPropertiesAksAssignedIdentity.tenantId = reader.getString();
+                    } else if ("type".equals(fieldName)) {
+                        deserializedExtensionPropertiesAksAssignedIdentity.type
+                            = AksIdentityType.fromString(reader.getString());
+                    } else if ("objectId".equals(fieldName)) {
+                        deserializedExtensionPropertiesAksAssignedIdentity.objectId = reader.getString();
+                    } else if ("clientId".equals(fieldName)) {
+                        deserializedExtensionPropertiesAksAssignedIdentity.clientId = reader.getString();
+                    } else if ("resourceId".equals(fieldName)) {
+                        deserializedExtensionPropertiesAksAssignedIdentity.resourceId = reader.getString();
+                    } else {
+                        reader.skipChildren();
+                    }
+                });
     }
 }

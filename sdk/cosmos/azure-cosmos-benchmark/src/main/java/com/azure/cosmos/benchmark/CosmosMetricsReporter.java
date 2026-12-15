@@ -90,31 +90,75 @@ public class CosmosMetricsReporter {
         CosmosReporterConfig reporterConfig,
         String workloadId,
         int concurrency) {
+        this(
+            micrometerRegistry,
+            new CosmosClientBuilder()
+                .endpoint(reporterConfig.getServiceEndpoint())
+                .key(reporterConfig.getMasterKey())
+                .buildClient(),
+            reporterConfig.getDatabase(),
+            reporterConfig.getContainer(),
+            new CpuMemoryReader(),
+            workloadId,
+            reporterConfig.getTestVariationName(),
+            reporterConfig.getBranchName(),
+            reporterConfig.getCommitId(),
+            concurrency);
+        LOGGER.info("CosmosMetricsReporter enabled -> {}/{}",
+            reporterConfig.getDatabase(), reporterConfig.getContainer());
+    }
+
+    private CosmosMetricsReporter(
+        MeterRegistry micrometerRegistry,
+        CosmosClient cosmosClient,
+        String databaseId,
+        String containerId,
+        CpuMemoryReader cpuReader,
+        String workloadId,
+        String testVariationName,
+        String branchName,
+        String commitId,
+        int concurrency) {
+        this(
+            micrometerRegistry,
+            cosmosClient,
+            cosmosClient.getDatabase(databaseId).getContainer(containerId),
+            cpuReader,
+            workloadId,
+            testVariationName,
+            branchName,
+            commitId,
+            concurrency);
+    }
+
+    CosmosMetricsReporter(
+        MeterRegistry micrometerRegistry,
+        CosmosClient cosmosClient,
+        CosmosContainer resultsContainer,
+        CpuMemoryReader cpuReader,
+        String workloadId,
+        String testVariationName,
+        String branchName,
+        String commitId,
+        int concurrency) {
 
         this.workloadId = workloadId;
-        this.testVariationName = reporterConfig.getTestVariationName();
-        this.branchName = reporterConfig.getBranchName();
-        this.commitId = reporterConfig.getCommitId();
+        this.testVariationName = testVariationName;
+        this.branchName = branchName;
+        this.commitId = commitId;
         this.concurrency = concurrency;
-        this.cpuReader = new CpuMemoryReader();
+        this.cpuReader = cpuReader;
         this.isStopped = new AtomicBoolean(false);
 
         this.micrometerRegistry = micrometerRegistry;
-        this.cosmosClient = new CosmosClientBuilder()
-            .endpoint(reporterConfig.getServiceEndpoint())
-            .key(reporterConfig.getMasterKey())
-            .buildClient();
-        this.resultsContainer = cosmosClient
-            .getDatabase(reporterConfig.getDatabase())
-            .getContainer(reporterConfig.getContainer());
+        this.cosmosClient = cosmosClient;
+        this.resultsContainer = resultsContainer;
         this.enabled = true;
         this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "cosmos-result-reporter");
             t.setDaemon(true);
             return t;
         });
-        LOGGER.info("CosmosMetricsReporter enabled -> {}/{}",
-            reporterConfig.getDatabase(), reporterConfig.getContainer());
     }
 
     public static CosmosMetricsReporter create(
@@ -133,7 +177,11 @@ public class CosmosMetricsReporter {
     public void report() {
         if (!enabled || isStopped.get()) return;
 
-        reportCore();
+        try {
+            reportCore();
+        } catch (Exception e) {
+            LOGGER.warn("CosmosMetricsReporter periodic report failed", e);
+        }
     }
 
     private void reportCore() {
@@ -162,7 +210,11 @@ public class CosmosMetricsReporter {
     public void stop() {
         if (!enabled || !isStopped.compareAndSet(false, true)) return;
 
-        reportCore();
+        try {
+            reportCore();
+        } catch (Exception e) {
+            LOGGER.warn("CosmosMetricsReporter final report failed", e);
+        }
 
         scheduler.shutdown();
         try {
@@ -277,7 +329,10 @@ public class CosmosMetricsReporter {
         }
     }
 
-    private static double round(double value) {
+    static double round(double value) {
+        if (Double.isNaN(value) || Double.isInfinite(value)) {
+            return 0.0;
+        }
         return new BigDecimal(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 }

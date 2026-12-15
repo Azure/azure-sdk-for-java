@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,8 @@ public final class ResourceLogCategory implements JsonSerializable<ResourceLogCa
      * @throws IOException If an error occurs while reading the ResourceLogCategory.
      */
     public static ResourceLogCategory fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceLogCategory deserializedResourceLogCategory = new ResourceLogCategory();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceLogCategory::new, (deserializedResourceLogCategory, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedResourceLogCategory.name = reader.getString();
                 } else if ("enabled".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class ResourceLogCategory implements JsonSerializable<ResourceLogCa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceLogCategory;
-        });
+            });
     }
 }

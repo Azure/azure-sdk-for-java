@@ -179,6 +179,10 @@ public final class ConversationsImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
     /**
      * Fetch a Conversation by name.
      * <p><strong>Response Body Schema</strong></p>
@@ -210,9 +214,8 @@ public final class ConversationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String conversationName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), conversationName, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), conversationName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -246,9 +249,8 @@ public final class ConversationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String conversationName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            conversationName, accept, requestOptions, Context.NONE);
+            conversationName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -294,10 +296,9 @@ public final class ConversationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createWithResponseAsync(BinaryData createRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, createRequest, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, createRequest, requestOptions, context));
     }
 
     /**
@@ -343,10 +344,8 @@ public final class ConversationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createWithResponse(BinaryData createRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), contentType,
-            accept, createRequest, requestOptions, Context.NONE);
+        return service.createSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, createRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -401,11 +400,9 @@ public final class ConversationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateWithResponseAsync(String conversationName, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.update(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                conversationName, contentType, accept, resource, requestOptions, context));
+                conversationName, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -460,10 +457,8 @@ public final class ConversationsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateWithResponse(String conversationName, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            conversationName, contentType, accept, resource, requestOptions, Context.NONE);
+            conversationName, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -548,9 +543,8 @@ public final class ConversationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -600,8 +594,7 @@ public final class ConversationsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.listSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

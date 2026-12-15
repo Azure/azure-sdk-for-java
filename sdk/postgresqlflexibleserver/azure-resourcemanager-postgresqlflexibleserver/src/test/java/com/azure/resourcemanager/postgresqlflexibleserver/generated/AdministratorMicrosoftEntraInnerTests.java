@@ -13,11 +13,11 @@ public final class AdministratorMicrosoftEntraInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdministratorMicrosoftEntraInner model = BinaryData.fromString(
-            "{\"properties\":{\"principalType\":\"Group\",\"principalName\":\"dcpnmdyodnw\",\"objectId\":\"ltjcvnhltiugcxna\",\"tenantId\":\"wxqibyq\"},\"id\":\"y\",\"name\":\"wxwlmdjrkvfgb\",\"type\":\"fvpdbo\"}")
+            "{\"properties\":{\"principalType\":\"User\",\"principalName\":\"tnvyqiatkzwp\",\"objectId\":\"p\",\"tenantId\":\"cjaesgvvs\"},\"id\":\"yajguqfhwygzlv\",\"name\":\"nk\",\"type\":\"xu\"}")
             .toObject(AdministratorMicrosoftEntraInner.class);
-        Assertions.assertEquals(PrincipalType.GROUP, model.principalType());
-        Assertions.assertEquals("dcpnmdyodnw", model.principalName());
-        Assertions.assertEquals("ltjcvnhltiugcxna", model.objectId());
-        Assertions.assertEquals("wxqibyq", model.tenantId());
+        Assertions.assertEquals(PrincipalType.USER, model.principalType());
+        Assertions.assertEquals("tnvyqiatkzwp", model.principalName());
+        Assertions.assertEquals("p", model.objectId());
+        Assertions.assertEquals("cjaesgvvs", model.tenantId());
     }
 }

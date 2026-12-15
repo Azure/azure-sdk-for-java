@@ -12,17 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class StopProtectionRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        StopProtectionRequest model
-            = BinaryData.fromString("{\"resourceGuardOperationRequests\":[\"bglaocqxtccm\",\"yudxytlmoy\",\"xv\"]}")
-                .toObject(StopProtectionRequest.class);
-        Assertions.assertEquals("bglaocqxtccm", model.resourceGuardOperationRequests().get(0));
+        StopProtectionRequest model = BinaryData
+            .fromString("{\"resourceGuardOperationRequests\":[\"dmtnc\",\"ok\",\"tllxdyhgsyocogj\",\"tdtbnnhadooc\"]}")
+            .toObject(StopProtectionRequest.class);
+        Assertions.assertEquals("dmtnc", model.resourceGuardOperationRequests().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StopProtectionRequest model = new StopProtectionRequest()
-            .withResourceGuardOperationRequests(Arrays.asList("bglaocqxtccm", "yudxytlmoy", "xv"));
+            .withResourceGuardOperationRequests(Arrays.asList("dmtnc", "ok", "tllxdyhgsyocogj", "tdtbnnhadooc"));
         model = BinaryData.fromObject(model).toObject(StopProtectionRequest.class);
-        Assertions.assertEquals("bglaocqxtccm", model.resourceGuardOperationRequests().get(0));
+        Assertions.assertEquals("dmtnc", model.resourceGuardOperationRequests().get(0));
     }
 }

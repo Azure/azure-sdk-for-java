@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.providerhub.models.CrossTenantTokenValidation;
 import com.azure.resourcemanager.providerhub.models.FanoutLinkedNotificationRule;
@@ -24,6 +23,7 @@ import com.azure.resourcemanager.providerhub.models.ResourceProviderManifestRequ
 import com.azure.resourcemanager.providerhub.models.ResourceProviderService;
 import com.azure.resourcemanager.providerhub.models.ResourceProviderType;
 import com.azure.resourcemanager.providerhub.models.ResourceType;
+import com.azure.resourcemanager.providerhub.models.TokenAuthConfiguration;
 import java.io.IOException;
 import java.util.List;
 
@@ -136,6 +136,11 @@ public final class ResourceProviderManifestInner implements JsonSerializable<Res
      * The resource provider authorization rules.
      */
     private ResourceProviderAuthorizationRules resourceProviderAuthorizationRules;
+
+    /*
+     * The token auth configuration.
+     */
+    private TokenAuthConfiguration tokenAuthConfiguration;
 
     /**
      * Creates an instance of ResourceProviderManifestInner class.
@@ -333,6 +338,15 @@ public final class ResourceProviderManifestInner implements JsonSerializable<Res
     }
 
     /**
+     * Get the tokenAuthConfiguration property: The token auth configuration.
+     * 
+     * @return the tokenAuthConfiguration value.
+     */
+    public TokenAuthConfiguration tokenAuthConfiguration() {
+        return this.tokenAuthConfiguration;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -377,6 +391,9 @@ public final class ResourceProviderManifestInner implements JsonSerializable<Res
         if (resourceProviderAuthorizationRules() != null) {
             resourceProviderAuthorizationRules().validate();
         }
+        if (tokenAuthConfiguration() != null) {
+            tokenAuthConfiguration().validate();
+        }
     }
 
     /**
@@ -413,6 +430,7 @@ public final class ResourceProviderManifestInner implements JsonSerializable<Res
         jsonWriter.writeArrayField("linkedNotificationRules", this.linkedNotificationRules,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("resourceProviderAuthorizationRules", this.resourceProviderAuthorizationRules);
+        jsonWriter.writeJsonField("tokenAuthConfiguration", this.tokenAuthConfiguration);
         return jsonWriter.writeEndObject();
     }
 
@@ -425,13 +443,8 @@ public final class ResourceProviderManifestInner implements JsonSerializable<Res
      * @throws IOException If an error occurs while reading the ResourceProviderManifestInner.
      */
     public static ResourceProviderManifestInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceProviderManifestInner deserializedResourceProviderManifestInner
-                = new ResourceProviderManifestInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceProviderManifestInner::new, (deserializedResourceProviderManifestInner, fieldName, reader) -> {
                 if ("providerAuthentication".equals(fieldName)) {
                     deserializedResourceProviderManifestInner.providerAuthentication
                         = ResourceProviderManifestProviderAuthentication.fromJson(reader);
@@ -496,12 +509,12 @@ public final class ResourceProviderManifestInner implements JsonSerializable<Res
                 } else if ("resourceProviderAuthorizationRules".equals(fieldName)) {
                     deserializedResourceProviderManifestInner.resourceProviderAuthorizationRules
                         = ResourceProviderAuthorizationRules.fromJson(reader);
+                } else if ("tokenAuthConfiguration".equals(fieldName)) {
+                    deserializedResourceProviderManifestInner.tokenAuthConfiguration
+                        = TokenAuthConfiguration.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceProviderManifestInner;
-        });
+            });
     }
 }

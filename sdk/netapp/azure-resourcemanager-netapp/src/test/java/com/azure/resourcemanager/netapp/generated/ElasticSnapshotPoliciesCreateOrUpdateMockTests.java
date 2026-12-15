@@ -31,7 +31,7 @@ public final class ElasticSnapshotPoliciesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1504490636,\"minute\":604993754},\"dailySchedule\":{\"snapshotsToKeep\":20698732,\"hour\":921325580,\"minute\":1742146388},\"weeklySchedule\":{\"snapshotsToKeep\":212226572,\"days\":[\"Wednesday\"],\"hour\":284068421,\"minute\":1026580150},\"monthlySchedule\":{\"snapshotsToKeep\":1127791368,\"daysOfMonth\":[720846419,981924301,841837065],\"hour\":1820498592,\"minute\":274775952},\"policyStatus\":\"Disabled\",\"provisioningState\":\"Succeeded\"},\"eTag\":\"mlccmetjscz\",\"location\":\"fqbqnasd\",\"tags\":{\"vdgxly\":\"nzsieuscplh\"},\"id\":\"kxitds\",\"name\":\"ezsvkolrupjov\",\"type\":\"ozsaye\"}";
+            = "{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":800423098,\"minute\":1199503073},\"dailySchedule\":{\"snapshotsToKeep\":58255309,\"hour\":1311276979,\"minute\":1141983858},\"weeklySchedule\":{\"snapshotsToKeep\":393987270,\"days\":[\"Friday\",\"Sunday\",\"Saturday\",\"Tuesday\"],\"hour\":1837277903,\"minute\":253457691},\"monthlySchedule\":{\"snapshotsToKeep\":1538169382,\"daysOfMonth\":[1600092709,2100649101,1091891839],\"hour\":258082411,\"minute\":495200346},\"policyStatus\":\"Disabled\",\"provisioningState\":\"Succeeded\"},\"eTag\":\"kwdrnzkjthfc\",\"location\":\"jncjmlfuyfjbp\",\"tags\":{\"fuiocuselq\":\"dhlrufzcqyjmq\",\"qmdtffi\":\"rsazrhxud\",\"khmwdmd\":\"jmr\"},\"id\":\"gyqi\",\"name\":\"okwtjawhvagnqfqq\",\"type\":\"lcvmyolcaymjch\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -41,43 +41,42 @@ public final class ElasticSnapshotPoliciesCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticSnapshotPolicy response = manager.elasticSnapshotPolicies()
-            .define("w")
-            .withRegion("soohutxlcsklte")
-            .withExistingElasticAccount("vdpwwobtdphti", "sffofwanmhksca")
-            .withTags(mapOf("lfb", "ggg", "srtmdylperpiltt", "rdcgu", "resrgvtshuvft", "zgczfcmfpfbode",
-                "muqkevzgjypanhx", "ai"))
+            .define("matrnzpducd")
+            .withRegion("hznwhvuldbkk")
+            .withExistingElasticAccount("jfucsaodjnosdkv", "bfas")
+            .withTags(mapOf("gawgazmxjqi", "kj", "jjsbcmlzaahzbhur", "h", "lirh", "olk"))
             .withProperties(new ElasticSnapshotPolicyProperties()
                 .withHourlySchedule(
-                    new ElasticSnapshotPolicyHourlySchedule().withSnapshotsToKeep(1334343181).withMinute(40629246))
-                .withDailySchedule(new ElasticSnapshotPolicyDailySchedule().withSnapshotsToKeep(1322828589)
-                    .withHour(261934076)
-                    .withMinute(2136673139))
-                .withWeeklySchedule(new ElasticSnapshotPolicyWeeklySchedule().withSnapshotsToKeep(1769252552)
-                    .withDays(Arrays.asList(DayOfWeek.MONDAY, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.MONDAY))
-                    .withHour(790516190)
-                    .withMinute(178671705))
-                .withMonthlySchedule(new ElasticSnapshotPolicyMonthlySchedule().withSnapshotsToKeep(1072563089)
-                    .withDaysOfMonth(Arrays.asList(1896404054))
-                    .withHour(1333249965)
-                    .withMinute(1738351440))
+                    new ElasticSnapshotPolicyHourlySchedule().withSnapshotsToKeep(1573814203).withMinute(702160699))
+                .withDailySchedule(new ElasticSnapshotPolicyDailySchedule().withSnapshotsToKeep(369783179)
+                    .withHour(2141904728)
+                    .withMinute(1252226897))
+                .withWeeklySchedule(new ElasticSnapshotPolicyWeeklySchedule().withSnapshotsToKeep(1541890694)
+                    .withDays(Arrays.asList(DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY))
+                    .withHour(1732127935)
+                    .withMinute(1987908200))
+                .withMonthlySchedule(new ElasticSnapshotPolicyMonthlySchedule().withSnapshotsToKeep(2045059470)
+                    .withDaysOfMonth(Arrays.asList(414459791))
+                    .withHour(1862003014)
+                    .withMinute(913154806))
                 .withPolicyStatus(PolicyStatus.ENABLED))
             .create();
 
-        Assertions.assertEquals("fqbqnasd", response.location());
-        Assertions.assertEquals("nzsieuscplh", response.tags().get("vdgxly"));
-        Assertions.assertEquals(1504490636, response.properties().hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(604993754, response.properties().hourlySchedule().minute());
-        Assertions.assertEquals(20698732, response.properties().dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(921325580, response.properties().dailySchedule().hour());
-        Assertions.assertEquals(1742146388, response.properties().dailySchedule().minute());
-        Assertions.assertEquals(212226572, response.properties().weeklySchedule().snapshotsToKeep());
-        Assertions.assertEquals(DayOfWeek.WEDNESDAY, response.properties().weeklySchedule().days().get(0));
-        Assertions.assertEquals(284068421, response.properties().weeklySchedule().hour());
-        Assertions.assertEquals(1026580150, response.properties().weeklySchedule().minute());
-        Assertions.assertEquals(1127791368, response.properties().monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(720846419, response.properties().monthlySchedule().daysOfMonth().get(0));
-        Assertions.assertEquals(1820498592, response.properties().monthlySchedule().hour());
-        Assertions.assertEquals(274775952, response.properties().monthlySchedule().minute());
+        Assertions.assertEquals("jncjmlfuyfjbp", response.location());
+        Assertions.assertEquals("dhlrufzcqyjmq", response.tags().get("fuiocuselq"));
+        Assertions.assertEquals(800423098, response.properties().hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1199503073, response.properties().hourlySchedule().minute());
+        Assertions.assertEquals(58255309, response.properties().dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1311276979, response.properties().dailySchedule().hour());
+        Assertions.assertEquals(1141983858, response.properties().dailySchedule().minute());
+        Assertions.assertEquals(393987270, response.properties().weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals(DayOfWeek.FRIDAY, response.properties().weeklySchedule().days().get(0));
+        Assertions.assertEquals(1837277903, response.properties().weeklySchedule().hour());
+        Assertions.assertEquals(253457691, response.properties().weeklySchedule().minute());
+        Assertions.assertEquals(1538169382, response.properties().monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1600092709, response.properties().monthlySchedule().daysOfMonth().get(0));
+        Assertions.assertEquals(258082411, response.properties().monthlySchedule().hour());
+        Assertions.assertEquals(495200346, response.properties().monthlySchedule().minute());
         Assertions.assertEquals(PolicyStatus.DISABLED, response.properties().policyStatus());
     }
 

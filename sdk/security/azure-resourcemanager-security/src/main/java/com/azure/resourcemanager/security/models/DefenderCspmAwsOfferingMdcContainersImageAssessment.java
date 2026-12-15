@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,13 +101,9 @@ public final class DefenderCspmAwsOfferingMdcContainersImageAssessment
      */
     public static DefenderCspmAwsOfferingMdcContainersImageAssessment fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderCspmAwsOfferingMdcContainersImageAssessment deserializedDefenderCspmAwsOfferingMdcContainersImageAssessment
-                = new DefenderCspmAwsOfferingMdcContainersImageAssessment();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderCspmAwsOfferingMdcContainersImageAssessment::new,
+            (deserializedDefenderCspmAwsOfferingMdcContainersImageAssessment, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedDefenderCspmAwsOfferingMdcContainersImageAssessment.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -117,9 +112,6 @@ public final class DefenderCspmAwsOfferingMdcContainersImageAssessment
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderCspmAwsOfferingMdcContainersImageAssessment;
-        });
+            });
     }
 }

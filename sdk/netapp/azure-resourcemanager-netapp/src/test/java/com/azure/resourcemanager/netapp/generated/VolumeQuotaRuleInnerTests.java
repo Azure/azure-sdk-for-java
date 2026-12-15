@@ -15,28 +15,29 @@ public final class VolumeQuotaRuleInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeQuotaRuleInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Deleting\",\"quotaSizeInKiBs\":7851173611055432996,\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"ty\"},\"location\":\"evxccedcp\",\"tags\":{\"vnhltiugcx\":\"yodnwzxltj\",\"y\":\"avvwxqi\",\"djrkvfgbvfvpd\":\"unyowxwl\"},\"id\":\"odacizs\",\"name\":\"q\",\"type\":\"hkr\"}")
+            "{\"properties\":{\"provisioningState\":\"Moving\",\"quotaSizeInKiBs\":2106784928647085013,\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"wccsnjvcdwxlpqek\"},\"location\":\"nkhtjsyingw\",\"tags\":{\"gszywk\":\"tmtdhtmdvypgik\",\"joqrvqqaatj\":\"irryuzhlh\",\"ioolvrwxkvtkkgll\":\"nrvgoupmfiibfgg\"},\"id\":\"wjygvjayvblmhvk\",\"name\":\"uhbxvvy\",\"type\":\"gsopbyrqufegxu\"}")
             .toObject(VolumeQuotaRuleInner.class);
-        Assertions.assertEquals("evxccedcp", model.location());
-        Assertions.assertEquals("yodnwzxltj", model.tags().get("vnhltiugcx"));
-        Assertions.assertEquals(7851173611055432996L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, model.quotaType());
-        Assertions.assertEquals("ty", model.quotaTarget());
+        Assertions.assertEquals("nkhtjsyingw", model.location());
+        Assertions.assertEquals("tmtdhtmdvypgik", model.tags().get("gszywk"));
+        Assertions.assertEquals(2106784928647085013L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaType());
+        Assertions.assertEquals("wccsnjvcdwxlpqek", model.quotaTarget());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeQuotaRuleInner model = new VolumeQuotaRuleInner().withLocation("evxccedcp")
-            .withTags(mapOf("vnhltiugcx", "yodnwzxltj", "y", "avvwxqi", "djrkvfgbvfvpd", "unyowxwl"))
-            .withQuotaSizeInKiBs(7851173611055432996L)
-            .withQuotaType(QuotaType.DEFAULT_USER_QUOTA)
-            .withQuotaTarget("ty");
+        VolumeQuotaRuleInner model = new VolumeQuotaRuleInner().withLocation("nkhtjsyingw")
+            .withTags(
+                mapOf("gszywk", "tmtdhtmdvypgik", "joqrvqqaatj", "irryuzhlh", "ioolvrwxkvtkkgll", "nrvgoupmfiibfgg"))
+            .withQuotaSizeInKiBs(2106784928647085013L)
+            .withQuotaType(QuotaType.DEFAULT_GROUP_QUOTA)
+            .withQuotaTarget("wccsnjvcdwxlpqek");
         model = BinaryData.fromObject(model).toObject(VolumeQuotaRuleInner.class);
-        Assertions.assertEquals("evxccedcp", model.location());
-        Assertions.assertEquals("yodnwzxltj", model.tags().get("vnhltiugcx"));
-        Assertions.assertEquals(7851173611055432996L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, model.quotaType());
-        Assertions.assertEquals("ty", model.quotaTarget());
+        Assertions.assertEquals("nkhtjsyingw", model.location());
+        Assertions.assertEquals("tmtdhtmdvypgik", model.tags().get("gszywk"));
+        Assertions.assertEquals(2106784928647085013L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaType());
+        Assertions.assertEquals("wccsnjvcdwxlpqek", model.quotaTarget());
     }
 
     // Use "Map.of" if available

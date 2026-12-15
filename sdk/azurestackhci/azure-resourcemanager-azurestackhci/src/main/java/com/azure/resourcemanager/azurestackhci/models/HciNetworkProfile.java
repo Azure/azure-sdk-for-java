@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -31,6 +30,11 @@ public final class HciNetworkProfile implements JsonSerializable<HciNetworkProfi
      * HostNetwork config to deploy AzureStackHCI Cluster.
      */
     private HciEdgeDeviceHostNetwork hostNetwork;
+
+    /*
+     * Software Defined Networking Properties of the device.
+     */
+    private SdnProperties sdnProperties;
 
     /**
      * Creates an instance of HciNetworkProfile class.
@@ -66,6 +70,15 @@ public final class HciNetworkProfile implements JsonSerializable<HciNetworkProfi
     }
 
     /**
+     * Get the sdnProperties property: Software Defined Networking Properties of the device.
+     * 
+     * @return the sdnProperties value.
+     */
+    public SdnProperties sdnProperties() {
+        return this.sdnProperties;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -83,12 +96,8 @@ public final class HciNetworkProfile implements JsonSerializable<HciNetworkProfi
      * @throws IOException If an error occurs while reading the HciNetworkProfile.
      */
     public static HciNetworkProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HciNetworkProfile deserializedHciNetworkProfile = new HciNetworkProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HciNetworkProfile::new, (deserializedHciNetworkProfile, fieldName, reader) -> {
                 if ("nicDetails".equals(fieldName)) {
                     List<HciNicDetail> nicDetails = reader.readArray(reader1 -> HciNicDetail.fromJson(reader1));
                     deserializedHciNetworkProfile.nicDetails = nicDetails;
@@ -97,12 +106,11 @@ public final class HciNetworkProfile implements JsonSerializable<HciNetworkProfi
                     deserializedHciNetworkProfile.switchDetails = switchDetails;
                 } else if ("hostNetwork".equals(fieldName)) {
                     deserializedHciNetworkProfile.hostNetwork = HciEdgeDeviceHostNetwork.fromJson(reader);
+                } else if ("sdnProperties".equals(fieldName)) {
+                    deserializedHciNetworkProfile.sdnProperties = SdnProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHciNetworkProfile;
-        });
+            });
     }
 }

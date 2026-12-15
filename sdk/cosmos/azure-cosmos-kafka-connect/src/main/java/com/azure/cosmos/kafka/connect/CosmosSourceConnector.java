@@ -231,7 +231,7 @@ public final class CosmosSourceConnector extends SourceConnector implements Auto
                     })
                     .onErrorResume(throwable -> {
                         if (KafkaCosmosExceptionsHelper.isNotFoundException(throwable)
-                            && shouldCreateMetadataContainerIfNotExists()) {
+                            && shouldCreateMetadataContainerIfNotExists(this.config)) {
                             return createMetadataContainer();
                         }
 
@@ -244,11 +244,11 @@ public final class CosmosSourceConnector extends SourceConnector implements Auto
         }
     }
 
-    private boolean shouldCreateMetadataContainerIfNotExists() {
+    static boolean shouldCreateMetadataContainerIfNotExists(CosmosSourceConfig config) {
         // If customer does not create the metadata container ahead of time,
         // then SDK will create one with default autoScale config only if using masterKey auth.
-        return this.config.getMetadataConfig().getStorageType() == CosmosMetadataStorageType.COSMOS
-            && (this.config.getAccountConfig().getCosmosAuthConfig() instanceof CosmosMasterKeyAuthConfig);
+        return config.getMetadataConfig().getStorageType() == CosmosMetadataStorageType.COSMOS
+            && (config.getAccountConfig().getCosmosAuthConfig() instanceof CosmosMasterKeyAuthConfig);
     }
 
     private Mono<CosmosContainerResponse> createMetadataContainer() {

@@ -16,31 +16,31 @@ public final class ElasticBackupPolicyInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticBackupPolicyInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Creating\",\"dailyBackupsToKeep\":417013973,\"weeklyBackupsToKeep\":438034725,\"monthlyBackupsToKeep\":187127133,\"assignedVolumesCount\":1432603704,\"policyState\":\"Enabled\"},\"eTag\":\"kyjpmspbps\",\"location\":\"fppyogtieyujtvcz\",\"tags\":{\"xvglnkvxlxp\":\"yxrxmunj\"},\"id\":\"glqivbgkcv\",\"name\":\"hpzvuqdflvoniyp\",\"type\":\"pubcpzgpxtivhjk\"}")
+            "{\"properties\":{\"provisioningState\":\"Canceled\",\"dailyBackupsToKeep\":139843072,\"weeklyBackupsToKeep\":184999250,\"monthlyBackupsToKeep\":156341242,\"assignedVolumesCount\":1790440808,\"policyState\":\"Disabled\"},\"eTag\":\"hndvnoamldsehao\",\"location\":\"jhhflzokxcoxpel\",\"tags\":{\"tsxoatftgz\":\"tag\"},\"id\":\"npbs\",\"name\":\"vefloccsrmozihmi\",\"type\":\"g\"}")
             .toObject(ElasticBackupPolicyInner.class);
-        Assertions.assertEquals("fppyogtieyujtvcz", model.location());
-        Assertions.assertEquals("yxrxmunj", model.tags().get("xvglnkvxlxp"));
-        Assertions.assertEquals(417013973, model.properties().dailyBackupsToKeep());
-        Assertions.assertEquals(438034725, model.properties().weeklyBackupsToKeep());
-        Assertions.assertEquals(187127133, model.properties().monthlyBackupsToKeep());
-        Assertions.assertEquals(ElasticBackupPolicyState.ENABLED, model.properties().policyState());
+        Assertions.assertEquals("jhhflzokxcoxpel", model.location());
+        Assertions.assertEquals("tag", model.tags().get("tsxoatftgz"));
+        Assertions.assertEquals(139843072, model.properties().dailyBackupsToKeep());
+        Assertions.assertEquals(184999250, model.properties().weeklyBackupsToKeep());
+        Assertions.assertEquals(156341242, model.properties().monthlyBackupsToKeep());
+        Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.properties().policyState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticBackupPolicyInner model = new ElasticBackupPolicyInner().withLocation("fppyogtieyujtvcz")
-            .withTags(mapOf("xvglnkvxlxp", "yxrxmunj"))
-            .withProperties(new ElasticBackupPolicyProperties().withDailyBackupsToKeep(417013973)
-                .withWeeklyBackupsToKeep(438034725)
-                .withMonthlyBackupsToKeep(187127133)
-                .withPolicyState(ElasticBackupPolicyState.ENABLED));
+        ElasticBackupPolicyInner model = new ElasticBackupPolicyInner().withLocation("jhhflzokxcoxpel")
+            .withTags(mapOf("tsxoatftgz", "tag"))
+            .withProperties(new ElasticBackupPolicyProperties().withDailyBackupsToKeep(139843072)
+                .withWeeklyBackupsToKeep(184999250)
+                .withMonthlyBackupsToKeep(156341242)
+                .withPolicyState(ElasticBackupPolicyState.DISABLED));
         model = BinaryData.fromObject(model).toObject(ElasticBackupPolicyInner.class);
-        Assertions.assertEquals("fppyogtieyujtvcz", model.location());
-        Assertions.assertEquals("yxrxmunj", model.tags().get("xvglnkvxlxp"));
-        Assertions.assertEquals(417013973, model.properties().dailyBackupsToKeep());
-        Assertions.assertEquals(438034725, model.properties().weeklyBackupsToKeep());
-        Assertions.assertEquals(187127133, model.properties().monthlyBackupsToKeep());
-        Assertions.assertEquals(ElasticBackupPolicyState.ENABLED, model.properties().policyState());
+        Assertions.assertEquals("jhhflzokxcoxpel", model.location());
+        Assertions.assertEquals("tag", model.tags().get("tsxoatftgz"));
+        Assertions.assertEquals(139843072, model.properties().dailyBackupsToKeep());
+        Assertions.assertEquals(184999250, model.properties().weeklyBackupsToKeep());
+        Assertions.assertEquals(156341242, model.properties().monthlyBackupsToKeep());
+        Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.properties().policyState());
     }
 
     // Use "Map.of" if available

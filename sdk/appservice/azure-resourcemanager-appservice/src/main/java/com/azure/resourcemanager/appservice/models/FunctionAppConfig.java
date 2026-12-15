@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -164,12 +163,8 @@ public final class FunctionAppConfig implements JsonSerializable<FunctionAppConf
      * @throws IOException If an error occurs while reading the FunctionAppConfig.
      */
     public static FunctionAppConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FunctionAppConfig deserializedFunctionAppConfig = new FunctionAppConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FunctionAppConfig::new, (deserializedFunctionAppConfig, fieldName, reader) -> {
                 if ("deployment".equals(fieldName)) {
                     deserializedFunctionAppConfig.deployment = FunctionsDeployment.fromJson(reader);
                 } else if ("runtime".equals(fieldName)) {
@@ -181,9 +176,6 @@ public final class FunctionAppConfig implements JsonSerializable<FunctionAppConf
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFunctionAppConfig;
-        });
+            });
     }
 }

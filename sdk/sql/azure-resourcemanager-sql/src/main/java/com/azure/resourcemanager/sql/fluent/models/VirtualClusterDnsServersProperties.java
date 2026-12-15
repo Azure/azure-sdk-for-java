@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.DnsRefreshConfigurationPropertiesStatus;
 import java.io.IOException;
@@ -63,22 +62,15 @@ public final class VirtualClusterDnsServersProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the VirtualClusterDnsServersProperties.
      */
     public static VirtualClusterDnsServersProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualClusterDnsServersProperties deserializedVirtualClusterDnsServersProperties
-                = new VirtualClusterDnsServersProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualClusterDnsServersProperties::new,
+            (deserializedVirtualClusterDnsServersProperties, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedVirtualClusterDnsServersProperties.status
                         = DnsRefreshConfigurationPropertiesStatus.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualClusterDnsServersProperties;
-        });
+            });
     }
 }

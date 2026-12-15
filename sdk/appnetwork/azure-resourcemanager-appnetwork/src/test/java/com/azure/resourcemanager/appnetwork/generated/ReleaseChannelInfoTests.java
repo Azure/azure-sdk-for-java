@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class ReleaseChannelInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ReleaseChannelInfo model = BinaryData.fromString("{\"releaseChannel\":\"ighxpk\",\"version\":\"wzbaiue\"}")
+        ReleaseChannelInfo model = BinaryData.fromString("{\"releaseChannel\":\"jf\",\"version\":\"ebrjcxe\"}")
             .toObject(ReleaseChannelInfo.class);
-        Assertions.assertEquals("ighxpk", model.releaseChannel());
-        Assertions.assertEquals("wzbaiue", model.version());
+        Assertions.assertEquals("jf", model.releaseChannel());
+        Assertions.assertEquals("ebrjcxe", model.version());
     }
 }

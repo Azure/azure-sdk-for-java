@@ -22,7 +22,7 @@ public final class SnapshotsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"snapshotId\":\"ruqnm\",\"created\":\"2021-01-17T11:03:49Z\",\"provisioningState\":\"zcvjytiqswbqerz\"},\"location\":\"xiytxtdgukvl\",\"id\":\"ktg\",\"name\":\"styoua\",\"type\":\"bewreswmowegmmut\"}]}";
+            = "{\"value\":[{\"properties\":{\"snapshotId\":\"fkwa\",\"created\":\"2021-07-03T04:37:38Z\",\"provisioningState\":\"ron\"},\"location\":\"qlmgnlqxsjxt\",\"id\":\"exhvuqbozoolz\",\"name\":\"ocarkuzlbcnndt\",\"type\":\"nx\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,8 +32,8 @@ public final class SnapshotsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Snapshot> response = manager.snapshots()
-            .list("saeuzanhsfnhsenw", "hpzfngqj", "lidftujwjj", "fwbeqrkuorh", com.azure.core.util.Context.NONE);
+            .list("evdyz", "fajs", "kskmqozzkivyhjrl", "izjixlq", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("xiytxtdgukvl", response.iterator().next().location());
+        Assertions.assertEquals("qlmgnlqxsjxt", response.iterator().next().location());
     }
 }

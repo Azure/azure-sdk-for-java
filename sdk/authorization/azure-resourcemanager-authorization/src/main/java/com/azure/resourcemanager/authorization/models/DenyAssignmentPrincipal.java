@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,8 @@ public final class DenyAssignmentPrincipal implements JsonSerializable<DenyAssig
      * @throws IOException If an error occurs while reading the DenyAssignmentPrincipal.
      */
     public static DenyAssignmentPrincipal fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DenyAssignmentPrincipal deserializedDenyAssignmentPrincipal = new DenyAssignmentPrincipal();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DenyAssignmentPrincipal::new, (deserializedDenyAssignmentPrincipal, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedDenyAssignmentPrincipal.id = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -118,9 +113,6 @@ public final class DenyAssignmentPrincipal implements JsonSerializable<DenyAssig
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDenyAssignmentPrincipal;
-        });
+            });
     }
 }

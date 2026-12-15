@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesdatareplication.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class RemotePrivateEndpointConnection implements JsonSerializable<R
      * @throws IOException If an error occurs while reading the RemotePrivateEndpointConnection.
      */
     public static RemotePrivateEndpointConnection fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RemotePrivateEndpointConnection deserializedRemotePrivateEndpointConnection
-                = new RemotePrivateEndpointConnection();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RemotePrivateEndpointConnection::new,
+            (deserializedRemotePrivateEndpointConnection, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedRemotePrivateEndpointConnection.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRemotePrivateEndpointConnection;
-        });
+            });
     }
 }

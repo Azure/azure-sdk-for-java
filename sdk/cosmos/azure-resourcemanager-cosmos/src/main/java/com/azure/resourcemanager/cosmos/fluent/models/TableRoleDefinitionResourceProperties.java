@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.Permission;
 import com.azure.resourcemanager.cosmos.models.RoleDefinitionType;
@@ -197,13 +196,9 @@ public final class TableRoleDefinitionResourceProperties
      * @throws IOException If an error occurs while reading the TableRoleDefinitionResourceProperties.
      */
     public static TableRoleDefinitionResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TableRoleDefinitionResourceProperties deserializedTableRoleDefinitionResourceProperties
-                = new TableRoleDefinitionResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TableRoleDefinitionResourceProperties::new,
+            (deserializedTableRoleDefinitionResourceProperties, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedTableRoleDefinitionResourceProperties.id = reader.getString();
                 } else if ("roleName".equals(fieldName)) {
@@ -220,9 +215,6 @@ public final class TableRoleDefinitionResourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTableRoleDefinitionResourceProperties;
-        });
+            });
     }
 }

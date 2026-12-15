@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.test.SyncAsyncExtension;
+import com.azure.core.test.TestMode;
 import com.azure.core.test.annotation.SyncAsyncTest;
 import com.azure.core.util.polling.LongRunningOperationStatus;
 import com.azure.core.util.polling.PollResponse;
@@ -31,7 +32,7 @@ public class JobTests extends BatchClientTestBase {
     protected void beforeTest() {
         super.beforeTest();
         poolId = getStringIdWithUserNamePrefix("-testpool");
-        if (livePool == null) {
+        if (getTestMode() != TestMode.PLAYBACK && livePool == null) {
             try {
                 livePool = createIfNotExistIaaSPool(poolId);
             } catch (Exception e) {
@@ -48,7 +49,7 @@ public class JobTests extends BatchClientTestBase {
         // CREATE
         String jobId = getStringIdWithUserNamePrefix("-Job-canCRUD" + testModeSuffix);
 
-        BatchPoolInfo poolInfo = new BatchPoolInfo();
+        BatchPoolDetails poolInfo = new BatchPoolDetails();
         poolInfo.setPoolId(poolId);
         BatchJobCreateParameters jobToCreate = new BatchJobCreateParameters(jobId, poolInfo);
 
@@ -91,7 +92,7 @@ public class JobTests extends BatchClientTestBase {
         sleepIfRunningAgainstService(1000);
 
         // DELETE using LRO
-        SyncPoller<BatchJob, Void> poller
+        SyncPoller<BatchJob, BatchJob> poller
             = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                 () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
@@ -105,11 +106,13 @@ public class JobTests extends BatchClientTestBase {
         }
 
         // Wait for LRO to finish
-        poller.waitForCompletion();
+        poller.waitForCompletion(Duration.ofMinutes(10));
 
-        // Final result should be null after successful deletion
+        // Final result should expose the last observed job state (the DELETING snapshot) after deletion
         PollResponse<BatchJob> finalResponse = poller.poll();
-        Assertions.assertNull(finalResponse.getValue(), "Expected final result to be null after successful deletion");
+        Assertions.assertNotNull(finalResponse.getValue(),
+            "Expected final result to expose the last observed job state after deletion");
+        Assertions.assertEquals(jobId, finalResponse.getValue().getId());
 
         // Confirm job is no longer retrievable
         try {
@@ -126,7 +129,7 @@ public class JobTests extends BatchClientTestBase {
         String testModeSuffix = SyncAsyncExtension.execute(() -> "sync", () -> Mono.just("async"));
         String jobId = getStringIdWithUserNamePrefix("-Job-CanUpdateState" + testModeSuffix);
 
-        BatchPoolInfo poolInfo = new BatchPoolInfo().setPoolId(poolId);
+        BatchPoolDetails poolInfo = new BatchPoolDetails().setPoolId(poolId);
         BatchJobCreateParameters jobToCreate = new BatchJobCreateParameters(jobId, poolInfo);
 
         // CREATE
@@ -144,7 +147,7 @@ public class JobTests extends BatchClientTestBase {
         BatchJob replacementJob = job;
         replacementJob.setPriority(priority);
         replacementJob.setConstraints(new BatchJobConstraints().setMaxTaskRetryCount(maxTaskRetryCount));
-        replacementJob.getPoolInfo().setPoolId(poolId);
+        replacementJob.getPoolDetails().setPoolId(poolId);
 
         SyncAsyncExtension.execute(() -> batchClient.replaceJob(jobId, replacementJob),
             () -> batchAsyncClient.replaceJob(jobId, replacementJob));
@@ -169,9 +172,9 @@ public class JobTests extends BatchClientTestBase {
             Assertions.assertEquals(BatchJobState.DISABLING, disableDuringPoll.getState());
         }
 
-        disablePoller.waitForCompletion();
+        disablePoller.waitForCompletion(Duration.ofMinutes(15));
 
-        BatchJob disabledJob = disablePoller.getFinalResult();
+        BatchJob disabledJob = disablePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(disabledJob);
         Assertions.assertEquals(BatchJobState.DISABLED, disabledJob.getState());
         Assertions.assertEquals(BatchAllTasksCompleteMode.NO_ACTION, disabledJob.getAllTasksCompleteMode());
@@ -199,9 +202,9 @@ public class JobTests extends BatchClientTestBase {
             Assertions.assertEquals(BatchJobState.ENABLING, enableDuringPoll.getState());
         }
 
-        enablePoller.waitForCompletion();
+        enablePoller.waitForCompletion(Duration.ofMinutes(15));
 
-        BatchJob enabledJob = enablePoller.getFinalResult();
+        BatchJob enabledJob = enablePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(enabledJob);
         Assertions.assertEquals(BatchJobState.ACTIVE, enabledJob.getState());
 
@@ -223,19 +226,19 @@ public class JobTests extends BatchClientTestBase {
             Assertions.assertEquals(BatchJobState.TERMINATING, pollingJob.getState());
         }
 
-        terminatePoller.waitForCompletion();
+        terminatePoller.waitForCompletion(Duration.ofMinutes(15));
 
-        BatchJob finalJob = terminatePoller.getFinalResult();
+        BatchJob finalJob = terminatePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(finalJob);
         Assertions.assertEquals(BatchJobState.COMPLETED, finalJob.getState());
 
         // DELETE
         try {
-            SyncPoller<BatchJob, Void> deletePoller
+            SyncPoller<BatchJob, BatchJob> deletePoller
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();
@@ -256,7 +259,7 @@ public class JobTests extends BatchClientTestBase {
         BatchPoolSpecification poolSpec
             = new BatchPoolSpecification("STANDARD_D1_V2").setVirtualMachineConfiguration(configuration);
 
-        BatchPoolInfo poolInfo = new BatchPoolInfo()
+        BatchPoolDetails poolInfo = new BatchPoolDetails()
             .setAutoPoolSpecification(new BatchAutoPoolSpecification(BatchPoolLifetimeOption.JOB).setPool(poolSpec));
 
         BatchJobCreateParameters jobToCreate = new BatchJobCreateParameters(jobId, poolInfo);
@@ -272,12 +275,12 @@ public class JobTests extends BatchClientTestBase {
         Assertions.assertEquals(jobId, job.getId());
 
         // DELETE using LRO
-        SyncPoller<BatchJob, Void> poller
+        SyncPoller<BatchJob, BatchJob> poller
             = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                 () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
         // Wait for LRO to complete
-        poller.waitForCompletion();
+        poller.waitForCompletion(Duration.ofMinutes(10));
 
         // Confirm job is deleted
         try {

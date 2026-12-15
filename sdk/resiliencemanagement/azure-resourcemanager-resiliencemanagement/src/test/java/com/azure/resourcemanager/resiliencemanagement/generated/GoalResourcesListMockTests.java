@@ -27,7 +27,7 @@ public final class GoalResourcesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"resourceArmId\":\"uqh\",\"highAvailabilityGoalParticipation\":\"Included\",\"highAvailabilityAttestationStatus\":\"NotAttested\",\"disasterRecoveryGoalParticipation\":\"Excluded\",\"disasterRecoveryAttestationStatus\":\"NotAttested\",\"exclusionReasonForHighAvailabilityGoals\":\"UnsupportedResource\",\"exclusionReasonForDisasterRecoveryGoals\":\"FailedOverResource\",\"userConfirmationForHighAvailability\":[{\"solutionDisplayName\":\"VmInMultiZoneVmss\",\"confirmationStatus\":\"ApprovalNotNeeded\",\"reasonForRequestingConfirmation\":\"ZonePinnedZrsDataDisksConditional\"}],\"serviceGroupMemberships\":[{\"serviceGroupId\":\"ewpktvqy\",\"membershipType\":\"ThroughResourceGroup\"}],\"provisioningState\":\"Canceled\"},\"id\":\"zoyhlfbcgwg\",\"name\":\"loxoebqin\",\"type\":\"ipnwj\"}]}";
+            = "{\"value\":[{\"properties\":{\"resourceArmId\":\"flrmymyi\",\"zonalResiliency\":{\"goalParticipation\":\"Excluded\",\"attestationStatus\":\"ManuallyAttested\",\"exclusionReason\":\"UserSelectedExclusion\",\"userConfirmation\":[{\"solutionDisplayName\":\"ZonePinnedVmWithZrsDisk\",\"confirmationStatus\":\"ApprovedByUser\",\"reasonForRequestingConfirmation\":\"VmInMultiZoneScaleSetStatelessOnly\"}]},\"regionalResiliency\":{\"goalParticipation\":\"Excluded\",\"attestationStatus\":\"NotAttested\",\"exclusionReason\":\"UserSelectedExclusion\",\"userConfirmation\":[{\"solutionDisplayName\":\"VmInMultiZoneVmss\",\"confirmationStatus\":\"RejectedByUser\",\"reasonForRequestingConfirmation\":\"VmInMultiZoneScaleSetStatelessOnly\"},{\"solutionDisplayName\":\"VmInMultiZoneVmss\",\"confirmationStatus\":\"RejectedByUser\",\"reasonForRequestingConfirmation\":\"ZonePinnedZrsDataDisksConditional\"}]},\"provisioningState\":\"Canceled\"},\"id\":\"l\",\"name\":\"teqdptj\",\"type\":\"wdtgukranblw\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,27 +36,52 @@ public final class GoalResourcesListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<GoalResource> response
-            = manager.goalResources().list("uzphdugnei", "n", "gox", 679525953, com.azure.core.util.Context.NONE);
+        PagedIterable<GoalResource> response = manager.goalResources()
+            .list("pphkixkykxds", "j", "emmucfxh", 1910376044, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("uqh", response.iterator().next().properties().resourceArmId());
-        Assertions.assertEquals(ExclusionState.INCLUDED,
-            response.iterator().next().properties().highAvailabilityGoalParticipation());
-        Assertions.assertEquals(AttestationState.NOT_ATTESTED,
-            response.iterator().next().properties().highAvailabilityAttestationStatus());
+        Assertions.assertEquals("flrmymyi", response.iterator().next().properties().resourceArmId());
         Assertions.assertEquals(ExclusionState.EXCLUDED,
-            response.iterator().next().properties().disasterRecoveryGoalParticipation());
-        Assertions.assertEquals(AttestationState.NOT_ATTESTED,
-            response.iterator().next().properties().disasterRecoveryAttestationStatus());
-        Assertions.assertEquals(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS,
-            response.iterator().next().properties().userConfirmationForHighAvailability().get(0).solutionDisplayName());
-        Assertions.assertEquals(ConfirmationStatus.APPROVAL_NOT_NEEDED,
-            response.iterator().next().properties().userConfirmationForHighAvailability().get(0).confirmationStatus());
-        Assertions.assertEquals(ReasonForRequestingConfirmation.ZONE_PINNED_ZRS_DATA_DISKS_CONDITIONAL,
+            response.iterator().next().properties().zonalResiliency().goalParticipation());
+        Assertions.assertEquals(AttestationState.MANUALLY_ATTESTED,
+            response.iterator().next().properties().zonalResiliency().attestationStatus());
+        Assertions.assertEquals(SolutionDisplayName.ZONE_PINNED_VM_WITH_ZRS_DISK,
+            response.iterator().next().properties().zonalResiliency().userConfirmation().get(0).solutionDisplayName());
+        Assertions.assertEquals(ConfirmationStatus.APPROVED_BY_USER,
+            response.iterator().next().properties().zonalResiliency().userConfirmation().get(0).confirmationStatus());
+        Assertions.assertEquals(ReasonForRequestingConfirmation.VM_IN_MULTI_ZONE_SCALE_SET_STATELESS_ONLY,
             response.iterator()
                 .next()
                 .properties()
-                .userConfirmationForHighAvailability()
+                .zonalResiliency()
+                .userConfirmation()
+                .get(0)
+                .reasonForRequestingConfirmation());
+        Assertions.assertEquals(ExclusionState.EXCLUDED,
+            response.iterator().next().properties().regionalResiliency().goalParticipation());
+        Assertions.assertEquals(AttestationState.NOT_ATTESTED,
+            response.iterator().next().properties().regionalResiliency().attestationStatus());
+        Assertions.assertEquals(SolutionDisplayName.VM_IN_MULTI_ZONE_VMSS,
+            response.iterator()
+                .next()
+                .properties()
+                .regionalResiliency()
+                .userConfirmation()
+                .get(0)
+                .solutionDisplayName());
+        Assertions.assertEquals(ConfirmationStatus.REJECTED_BY_USER,
+            response.iterator()
+                .next()
+                .properties()
+                .regionalResiliency()
+                .userConfirmation()
+                .get(0)
+                .confirmationStatus());
+        Assertions.assertEquals(ReasonForRequestingConfirmation.VM_IN_MULTI_ZONE_SCALE_SET_STATELESS_ONLY,
+            response.iterator()
+                .next()
+                .properties()
+                .regionalResiliency()
+                .userConfirmation()
                 .get(0)
                 .reasonForRequestingConfirmation());
     }

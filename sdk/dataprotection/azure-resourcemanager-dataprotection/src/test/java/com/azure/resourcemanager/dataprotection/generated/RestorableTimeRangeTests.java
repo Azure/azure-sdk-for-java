@@ -12,10 +12,11 @@ public final class RestorableTimeRangeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RestorableTimeRange model = BinaryData
-            .fromString("{\"startTime\":\"hvxndzwmkrefajpj\",\"endTime\":\"rwkq\",\"objectType\":\"hgbijt\"}")
+            .fromString(
+                "{\"startTime\":\"fceacvlhvygd\",\"endTime\":\"ftumrtwnawjslbiw\",\"objectType\":\"jgcyztsfmznba\"}")
             .toObject(RestorableTimeRange.class);
-        Assertions.assertEquals("hvxndzwmkrefajpj", model.startTime());
-        Assertions.assertEquals("rwkq", model.endTime());
-        Assertions.assertEquals("hgbijt", model.objectType());
+        Assertions.assertEquals("fceacvlhvygd", model.startTime());
+        Assertions.assertEquals("ftumrtwnawjslbiw", model.endTime());
+        Assertions.assertEquals("jgcyztsfmznba", model.objectType());
     }
 }

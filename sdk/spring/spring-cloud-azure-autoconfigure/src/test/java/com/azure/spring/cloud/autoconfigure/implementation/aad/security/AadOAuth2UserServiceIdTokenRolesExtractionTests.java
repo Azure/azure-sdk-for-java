@@ -3,9 +3,9 @@
 package com.azure.spring.cloud.autoconfigure.implementation.aad.security;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph.GraphClient;
 import net.minidev.json.JSONArray;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 
 import java.util.Collections;
@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 class AadOAuth2UserServiceIdTokenRolesExtractionTests {
 
     private AadOAuth2UserService getUserService() {
-        return new AadOAuth2UserService(mock(AadAuthenticationProperties.class), new RestTemplateBuilder());
+        return AadOAuth2UserService.withGraphClient(mock(AadAuthenticationProperties.class), mock(GraphClient.class));
     }
 
     @Test

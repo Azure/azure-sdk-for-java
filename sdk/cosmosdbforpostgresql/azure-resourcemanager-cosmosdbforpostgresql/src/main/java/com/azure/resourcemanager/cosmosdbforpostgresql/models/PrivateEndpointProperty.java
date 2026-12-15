@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmosdbforpostgresql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,20 +54,13 @@ public final class PrivateEndpointProperty implements JsonSerializable<PrivateEn
      * @throws IOException If an error occurs while reading the PrivateEndpointProperty.
      */
     public static PrivateEndpointProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateEndpointProperty deserializedPrivateEndpointProperty = new PrivateEndpointProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmosdbforpostgresql.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PrivateEndpointProperty::new, (deserializedPrivateEndpointProperty, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPrivateEndpointProperty.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateEndpointProperty;
-        });
+            });
     }
 }

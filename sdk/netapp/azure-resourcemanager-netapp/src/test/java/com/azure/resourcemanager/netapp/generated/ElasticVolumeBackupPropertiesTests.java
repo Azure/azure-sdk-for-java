@@ -13,21 +13,22 @@ public final class ElasticVolumeBackupPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticVolumeBackupProperties model = BinaryData.fromString(
-            "{\"elasticBackupPolicyResourceId\":\"r\",\"policyEnforcement\":\"Enforced\",\"elasticBackupVaultResourceId\":\"vmmghfcfiwrxgk\"}")
+            "{\"elasticBackupPolicyResourceId\":\"zmizakakan\",\"policyEnforcement\":\"Enforced\",\"elasticBackupVaultResourceId\":\"n\"}")
             .toObject(ElasticVolumeBackupProperties.class);
-        Assertions.assertEquals("r", model.elasticBackupPolicyResourceId());
+        Assertions.assertEquals("zmizakakan", model.elasticBackupPolicyResourceId());
         Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED, model.policyEnforcement());
-        Assertions.assertEquals("vmmghfcfiwrxgk", model.elasticBackupVaultResourceId());
+        Assertions.assertEquals("n", model.elasticBackupVaultResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticVolumeBackupProperties model = new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("r")
-            .withPolicyEnforcement(ElasticVolumePolicyEnforcement.ENFORCED)
-            .withElasticBackupVaultResourceId("vmmghfcfiwrxgk");
+        ElasticVolumeBackupProperties model
+            = new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("zmizakakan")
+                .withPolicyEnforcement(ElasticVolumePolicyEnforcement.ENFORCED)
+                .withElasticBackupVaultResourceId("n");
         model = BinaryData.fromObject(model).toObject(ElasticVolumeBackupProperties.class);
-        Assertions.assertEquals("r", model.elasticBackupPolicyResourceId());
+        Assertions.assertEquals("zmizakakan", model.elasticBackupPolicyResourceId());
         Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED, model.policyEnforcement());
-        Assertions.assertEquals("vmmghfcfiwrxgk", model.elasticBackupVaultResourceId());
+        Assertions.assertEquals("n", model.elasticBackupVaultResourceId());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class ManagedClusterMetricsProfile implements JsonSerializable<Mana
      * @throws IOException If an error occurs while reading the ManagedClusterMetricsProfile.
      */
     public static ManagedClusterMetricsProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterMetricsProfile deserializedManagedClusterMetricsProfile = new ManagedClusterMetricsProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterMetricsProfile::new, (deserializedManagedClusterMetricsProfile, fieldName, reader) -> {
                 if ("costAnalysis".equals(fieldName)) {
                     deserializedManagedClusterMetricsProfile.costAnalysis = ManagedClusterCostAnalysis.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterMetricsProfile;
-        });
+            });
     }
 }

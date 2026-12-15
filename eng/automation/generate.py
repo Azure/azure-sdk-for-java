@@ -27,6 +27,7 @@ from generate_utils import (
     compare_with_maven_package,
     compile_arm_package,
     generate_typespec_project,
+    update_changelog_api_versions,
 )
 
 os.chdir(pwd)
@@ -249,6 +250,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
                 module,
             )
             update_changelog_version(sdk_root, output_folder, current_version)
+            update_changelog_api_versions(sdk_root, output_folder, module)
             logging.info("[Changelog] Complete generating changelog.")
 
     # output

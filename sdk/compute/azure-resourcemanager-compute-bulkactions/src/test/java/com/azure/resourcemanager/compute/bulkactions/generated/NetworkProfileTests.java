@@ -27,140 +27,142 @@ public final class NetworkProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkProfile model = BinaryData.fromString(
-            "{\"networkInterfaces\":[{\"properties\":{\"primary\":false,\"deleteOption\":\"Delete\"},\"id\":\"ndjmquxvyp\"},{\"properties\":{\"primary\":true,\"deleteOption\":\"Detach\"},\"id\":\"whojvp\"},{\"properties\":{\"primary\":true,\"deleteOption\":\"Detach\"},\"id\":\"mocmbqfqvmk\"}],\"networkApiVersion\":\"2020-11-01\",\"networkInterfaceConfigurations\":[{\"name\":\"pvhelxprg\",\"properties\":{\"primary\":false,\"deleteOption\":\"Delete\",\"enableAcceleratedNetworking\":false,\"disableTcpStateTracking\":true,\"enableFpga\":false,\"enableIPForwarding\":true,\"networkSecurityGroup\":{\"id\":\"xgc\"},\"dnsSettings\":{\"dnsServers\":[\"rhos\"]},\"ipConfigurations\":[{\"name\":\"dqrhzoymib\",\"properties\":{}},{\"name\":\"qyib\",\"properties\":{}},{\"name\":\"wfluszdt\",\"properties\":{}},{\"name\":\"rkwofyyvoqa\",\"properties\":{}}],\"dscpConfiguration\":{\"id\":\"xpbtgiwbwo\"},\"auxiliaryMode\":\"None\",\"auxiliarySku\":\"None\"},\"tags\":{\"xwbpokulpiuj\":\"tdtkcn\",\"obyu\":\"aasipqi\",\"dbutauvfbtkuwhh\":\"erpqlpqwcciuqg\"}},{\"name\":\"hykojoxafnndlpic\",\"properties\":{\"primary\":false,\"deleteOption\":\"Delete\",\"enableAcceleratedNetworking\":false,\"disableTcpStateTracking\":false,\"enableFpga\":false,\"enableIPForwarding\":false,\"networkSecurityGroup\":{\"id\":\"dreqnovvqf\"},\"dnsSettings\":{\"dnsServers\":[\"xywsuws\",\"rsndsytgadgvra\"]},\"ipConfigurations\":[{\"name\":\"en\",\"properties\":{}},{\"name\":\"nzar\",\"properties\":{}},{\"name\":\"lquuijfqkacewii\",\"properties\":{}}],\"dscpConfiguration\":{\"id\":\"bjibwwiftohq\"},\"auxiliaryMode\":\"None\",\"auxiliarySku\":\"A8\"},\"tags\":{\"ynl\":\"gplsaknynf\",\"op\":\"ph\"}},{\"name\":\"odlqiyntor\",\"properties\":{\"primary\":true,\"deleteOption\":\"Delete\",\"enableAcceleratedNetworking\":true,\"disableTcpStateTracking\":false,\"enableFpga\":true,\"enableIPForwarding\":true,\"networkSecurityGroup\":{\"id\":\"zrpzb\"},\"dnsSettings\":{\"dnsServers\":[\"qqzqioxiysuiizyn\",\"edyatrwyhqmibzyh\",\"itsmypyyn\"]},\"ipConfigurations\":[{\"name\":\"dpumnzgmw\",\"properties\":{}}],\"dscpConfiguration\":{\"id\":\"biknsorgjhxbld\"},\"auxiliaryMode\":\"None\",\"auxiliarySku\":\"A1\"},\"tags\":{\"ok\":\"dmtnc\",\"tdtbnnhadooc\":\"tllxdyhgsyocogj\",\"hnvpamqgxq\":\"kvci\",\"zikywgg\":\"u\"}}]}")
+            "{\"networkInterfaces\":[{\"properties\":{\"primary\":false,\"deleteOption\":\"Delete\"},\"id\":\"cg\"},{\"properties\":{\"primary\":false,\"deleteOption\":\"Delete\"},\"id\":\"jdauwhvy\"},{\"properties\":{\"primary\":true,\"deleteOption\":\"Detach\"},\"id\":\"xujznbmpowu\"},{\"properties\":{\"primary\":true,\"deleteOption\":\"Delete\"},\"id\":\"eualupjmkhf\"}],\"networkApiVersion\":\"2022-11-01\",\"networkInterfaceConfigurations\":[{\"name\":\"sw\",\"properties\":{\"primary\":true,\"deleteOption\":\"Detach\",\"enableAcceleratedNetworking\":true,\"disableTcpStateTracking\":true,\"enableFpga\":false,\"enableIPForwarding\":false,\"networkSecurityGroup\":{\"id\":\"hfgblc\"},\"dnsSettings\":{\"dnsServers\":[\"vlvqhjkbegi\",\"t\",\"mxiebw\",\"aloayqcgwrtzju\"]},\"ipConfigurations\":[{\"name\":\"wyzmhtxon\",\"properties\":{}},{\"name\":\"ts\",\"properties\":{}}],\"dscpConfiguration\":{\"id\":\"bp\"},\"auxiliaryMode\":\"Floating\",\"auxiliarySku\":\"None\"},\"tags\":{\"mdyvxqtayriw\":\"nftguvriuhpr\",\"qbex\":\"ro\",\"nmefqsgzvahapj\":\"mcqibycnojv\"}},{\"name\":\"zhpvgqzcjrvxd\",\"properties\":{\"primary\":false,\"deleteOption\":\"Delete\",\"enableAcceleratedNetworking\":true,\"disableTcpStateTracking\":false,\"enableFpga\":true,\"enableIPForwarding\":false,\"networkSecurityGroup\":{\"id\":\"awjvzunluthnnp\"},\"dnsSettings\":{\"dnsServers\":[\"peilpjzuaejxdu\"]},\"ipConfigurations\":[{\"name\":\"skzbb\",\"properties\":{}},{\"name\":\"zumveekgpwo\",\"properties\":{}},{\"name\":\"hkfpbs\",\"properties\":{}},{\"name\":\"ofd\",\"properties\":{}}],\"dscpConfiguration\":{\"id\":\"sd\"},\"auxiliaryMode\":\"None\",\"auxiliarySku\":\"A1\"},\"tags\":{\"lns\":\"oekqvk\",\"aalnjixi\":\"vbxwyjsflhh\",\"yaqcslyjpkiidz\":\"xyawj\"}},{\"name\":\"exznelixhnr\",\"properties\":{\"primary\":false,\"deleteOption\":\"Delete\",\"enableAcceleratedNetworking\":true,\"disableTcpStateTracking\":true,\"enableFpga\":true,\"enableIPForwarding\":false,\"networkSecurityGroup\":{\"id\":\"ppg\"},\"dnsSettings\":{\"dnsServers\":[\"napnyiropuhpigv\",\"gylgqgitxmedjvcs\",\"ynqwwncwzzhxgk\"]},\"ipConfigurations\":[{\"name\":\"mgucna\",\"properties\":{}},{\"name\":\"t\",\"properties\":{}}],\"dscpConfiguration\":{\"id\":\"lwptfdy\"},\"auxiliaryMode\":\"None\",\"auxiliarySku\":\"A1\"},\"tags\":{\"cq\":\"ceopzfqrhhuaopp\"}}]}")
             .toObject(NetworkProfile.class);
-        Assertions.assertEquals("ndjmquxvyp", model.networkInterfaces().get(0).id());
+        Assertions.assertEquals("cg", model.networkInterfaces().get(0).id());
         Assertions.assertFalse(model.networkInterfaces().get(0).properties().primary());
         Assertions.assertEquals(DeleteOptions.DELETE, model.networkInterfaces().get(0).properties().deleteOption());
-        Assertions.assertEquals(NetworkApiVersion.TWO_ZERO_TWO_ZERO_ONE_ONE_ZERO_ONE, model.networkApiVersion());
-        Assertions.assertEquals("pvhelxprg", model.networkInterfaceConfigurations().get(0).name());
-        Assertions.assertFalse(model.networkInterfaceConfigurations().get(0).properties().primary());
-        Assertions.assertEquals(DeleteOptions.DELETE,
+        Assertions.assertEquals(NetworkApiVersion.TWO_ZERO_TWO_TWO_ONE_ONE_ZERO_ONE, model.networkApiVersion());
+        Assertions.assertEquals("sw", model.networkInterfaceConfigurations().get(0).name());
+        Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().primary());
+        Assertions.assertEquals(DeleteOptions.DETACH,
             model.networkInterfaceConfigurations().get(0).properties().deleteOption());
-        Assertions
-            .assertFalse(model.networkInterfaceConfigurations().get(0).properties().enableAcceleratedNetworking());
+        Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().enableAcceleratedNetworking());
         Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().disableTcpStateTracking());
         Assertions.assertFalse(model.networkInterfaceConfigurations().get(0).properties().enableFpga());
-        Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().enableIPForwarding());
-        Assertions.assertEquals("xgc",
+        Assertions.assertFalse(model.networkInterfaceConfigurations().get(0).properties().enableIPForwarding());
+        Assertions.assertEquals("hfgblc",
             model.networkInterfaceConfigurations().get(0).properties().networkSecurityGroup().id());
-        Assertions.assertEquals("rhos",
+        Assertions.assertEquals("vlvqhjkbegi",
             model.networkInterfaceConfigurations().get(0).properties().dnsSettings().dnsServers().get(0));
-        Assertions.assertEquals("dqrhzoymib",
+        Assertions.assertEquals("wyzmhtxon",
             model.networkInterfaceConfigurations().get(0).properties().ipConfigurations().get(0).name());
-        Assertions.assertEquals("xpbtgiwbwo",
+        Assertions.assertEquals("bp",
             model.networkInterfaceConfigurations().get(0).properties().dscpConfiguration().id());
-        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.NONE,
+        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.FLOATING,
             model.networkInterfaceConfigurations().get(0).properties().auxiliaryMode());
         Assertions.assertEquals(NetworkInterfaceAuxiliarySku.NONE,
             model.networkInterfaceConfigurations().get(0).properties().auxiliarySku());
-        Assertions.assertEquals("tdtkcn", model.networkInterfaceConfigurations().get(0).tags().get("xwbpokulpiuj"));
+        Assertions.assertEquals("nftguvriuhpr",
+            model.networkInterfaceConfigurations().get(0).tags().get("mdyvxqtayriw"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkProfile model = new NetworkProfile()
             .withNetworkInterfaces(Arrays.asList(
-                new NetworkInterfaceReference().withId("ndjmquxvyp")
+                new NetworkInterfaceReference().withId("cg")
                     .withProperties(new NetworkInterfaceReferenceProperties().withPrimary(false)
                         .withDeleteOption(DeleteOptions.DELETE)),
-                new NetworkInterfaceReference().withId("whojvp")
+                new NetworkInterfaceReference().withId("jdauwhvy")
+                    .withProperties(new NetworkInterfaceReferenceProperties().withPrimary(false)
+                        .withDeleteOption(DeleteOptions.DELETE)),
+                new NetworkInterfaceReference().withId("xujznbmpowu")
                     .withProperties(new NetworkInterfaceReferenceProperties().withPrimary(true)
                         .withDeleteOption(DeleteOptions.DETACH)),
-                new NetworkInterfaceReference().withId("mocmbqfqvmk")
+                new NetworkInterfaceReference().withId("eualupjmkhf")
                     .withProperties(new NetworkInterfaceReferenceProperties().withPrimary(true)
-                        .withDeleteOption(DeleteOptions.DETACH))))
-            .withNetworkApiVersion(NetworkApiVersion.TWO_ZERO_TWO_ZERO_ONE_ONE_ZERO_ONE)
+                        .withDeleteOption(DeleteOptions.DELETE))))
+            .withNetworkApiVersion(NetworkApiVersion.TWO_ZERO_TWO_TWO_ONE_ONE_ZERO_ONE)
             .withNetworkInterfaceConfigurations(Arrays.asList(
-                new VirtualMachineNetworkInterfaceConfiguration().withName("pvhelxprg")
-                    .withProperties(new VirtualMachineNetworkInterfaceConfigurationProperties().withPrimary(false)
-                        .withDeleteOption(DeleteOptions.DELETE)
-                        .withEnableAcceleratedNetworking(false)
+                new VirtualMachineNetworkInterfaceConfiguration().withName("sw")
+                    .withProperties(new VirtualMachineNetworkInterfaceConfigurationProperties().withPrimary(true)
+                        .withDeleteOption(DeleteOptions.DETACH)
+                        .withEnableAcceleratedNetworking(true)
                         .withDisableTcpStateTracking(true)
                         .withEnableFpga(false)
-                        .withEnableIPForwarding(true)
-                        .withNetworkSecurityGroup(new SubResource().withId("xgc"))
-                        .withDnsSettings(new VirtualMachineNetworkInterfaceDnsSettingsConfiguration()
-                            .withDnsServers(Arrays.asList("rhos")))
-                        .withIpConfigurations(Arrays.asList(
-                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("dqrhzoymib")
-                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
-                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("qyib")
-                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
-                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("wfluszdt")
-                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
-                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("rkwofyyvoqa")
-                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties())))
-                        .withDscpConfiguration(new SubResource().withId("xpbtgiwbwo"))
-                        .withAuxiliaryMode(NetworkInterfaceAuxiliaryMode.NONE)
-                        .withAuxiliarySku(NetworkInterfaceAuxiliarySku.NONE))
-                    .withTags(mapOf("xwbpokulpiuj", "tdtkcn", "obyu", "aasipqi", "dbutauvfbtkuwhh", "erpqlpqwcciuqg")),
-                new VirtualMachineNetworkInterfaceConfiguration().withName("hykojoxafnndlpic")
-                    .withProperties(new VirtualMachineNetworkInterfaceConfigurationProperties().withPrimary(false)
-                        .withDeleteOption(DeleteOptions.DELETE)
-                        .withEnableAcceleratedNetworking(false)
-                        .withDisableTcpStateTracking(false)
-                        .withEnableFpga(false)
                         .withEnableIPForwarding(false)
-                        .withNetworkSecurityGroup(new SubResource().withId("dreqnovvqf"))
+                        .withNetworkSecurityGroup(new SubResource().withId("hfgblc"))
                         .withDnsSettings(new VirtualMachineNetworkInterfaceDnsSettingsConfiguration()
-                            .withDnsServers(Arrays.asList("xywsuws", "rsndsytgadgvra")))
+                            .withDnsServers(Arrays.asList("vlvqhjkbegi", "t", "mxiebw", "aloayqcgwrtzju")))
                         .withIpConfigurations(Arrays.asList(
-                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("en")
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("wyzmhtxon")
                                 .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
-                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("nzar")
-                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
-                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("lquuijfqkacewii")
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("ts")
                                 .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties())))
-                        .withDscpConfiguration(new SubResource().withId("bjibwwiftohq"))
-                        .withAuxiliaryMode(NetworkInterfaceAuxiliaryMode.NONE)
-                        .withAuxiliarySku(NetworkInterfaceAuxiliarySku.A8))
-                    .withTags(mapOf("ynl", "gplsaknynf", "op", "ph")),
-                new VirtualMachineNetworkInterfaceConfiguration().withName("odlqiyntor")
-                    .withProperties(new VirtualMachineNetworkInterfaceConfigurationProperties().withPrimary(true)
+                        .withDscpConfiguration(new SubResource().withId("bp"))
+                        .withAuxiliaryMode(NetworkInterfaceAuxiliaryMode.FLOATING)
+                        .withAuxiliarySku(NetworkInterfaceAuxiliarySku.NONE))
+                    .withTags(mapOf("mdyvxqtayriw", "nftguvriuhpr", "qbex", "ro", "nmefqsgzvahapj", "mcqibycnojv")),
+                new VirtualMachineNetworkInterfaceConfiguration().withName("zhpvgqzcjrvxd")
+                    .withProperties(new VirtualMachineNetworkInterfaceConfigurationProperties().withPrimary(false)
                         .withDeleteOption(DeleteOptions.DELETE)
                         .withEnableAcceleratedNetworking(true)
                         .withDisableTcpStateTracking(false)
                         .withEnableFpga(true)
-                        .withEnableIPForwarding(true)
-                        .withNetworkSecurityGroup(new SubResource().withId("zrpzb"))
+                        .withEnableIPForwarding(false)
+                        .withNetworkSecurityGroup(new SubResource().withId("awjvzunluthnnp"))
                         .withDnsSettings(new VirtualMachineNetworkInterfaceDnsSettingsConfiguration()
-                            .withDnsServers(Arrays.asList("qqzqioxiysuiizyn", "edyatrwyhqmibzyh", "itsmypyyn")))
-                        .withIpConfigurations(
-                            Arrays.asList(new VirtualMachineNetworkInterfaceIPConfiguration().withName("dpumnzgmw")
+                            .withDnsServers(Arrays.asList("peilpjzuaejxdu")))
+                        .withIpConfigurations(Arrays.asList(
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("skzbb")
+                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("zumveekgpwo")
+                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("hkfpbs")
+                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("ofd")
                                 .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties())))
-                        .withDscpConfiguration(new SubResource().withId("biknsorgjhxbld"))
+                        .withDscpConfiguration(new SubResource().withId("sd"))
                         .withAuxiliaryMode(NetworkInterfaceAuxiliaryMode.NONE)
                         .withAuxiliarySku(NetworkInterfaceAuxiliarySku.A1))
-                    .withTags(mapOf("ok", "dmtnc", "tdtbnnhadooc", "tllxdyhgsyocogj", "hnvpamqgxq", "kvci", "zikywgg",
-                        "u"))));
+                    .withTags(mapOf("lns", "oekqvk", "aalnjixi", "vbxwyjsflhh", "yaqcslyjpkiidz", "xyawj")),
+                new VirtualMachineNetworkInterfaceConfiguration().withName("exznelixhnr")
+                    .withProperties(new VirtualMachineNetworkInterfaceConfigurationProperties().withPrimary(false)
+                        .withDeleteOption(DeleteOptions.DELETE)
+                        .withEnableAcceleratedNetworking(true)
+                        .withDisableTcpStateTracking(true)
+                        .withEnableFpga(true)
+                        .withEnableIPForwarding(false)
+                        .withNetworkSecurityGroup(new SubResource().withId("ppg"))
+                        .withDnsSettings(new VirtualMachineNetworkInterfaceDnsSettingsConfiguration()
+                            .withDnsServers(Arrays.asList("napnyiropuhpigv", "gylgqgitxmedjvcs", "ynqwwncwzzhxgk")))
+                        .withIpConfigurations(Arrays.asList(
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("mgucna")
+                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()),
+                            new VirtualMachineNetworkInterfaceIPConfiguration().withName("t")
+                                .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties())))
+                        .withDscpConfiguration(new SubResource().withId("lwptfdy"))
+                        .withAuxiliaryMode(NetworkInterfaceAuxiliaryMode.NONE)
+                        .withAuxiliarySku(NetworkInterfaceAuxiliarySku.A1))
+                    .withTags(mapOf("cq", "ceopzfqrhhuaopp"))));
         model = BinaryData.fromObject(model).toObject(NetworkProfile.class);
-        Assertions.assertEquals("ndjmquxvyp", model.networkInterfaces().get(0).id());
+        Assertions.assertEquals("cg", model.networkInterfaces().get(0).id());
         Assertions.assertFalse(model.networkInterfaces().get(0).properties().primary());
         Assertions.assertEquals(DeleteOptions.DELETE, model.networkInterfaces().get(0).properties().deleteOption());
-        Assertions.assertEquals(NetworkApiVersion.TWO_ZERO_TWO_ZERO_ONE_ONE_ZERO_ONE, model.networkApiVersion());
-        Assertions.assertEquals("pvhelxprg", model.networkInterfaceConfigurations().get(0).name());
-        Assertions.assertFalse(model.networkInterfaceConfigurations().get(0).properties().primary());
-        Assertions.assertEquals(DeleteOptions.DELETE,
+        Assertions.assertEquals(NetworkApiVersion.TWO_ZERO_TWO_TWO_ONE_ONE_ZERO_ONE, model.networkApiVersion());
+        Assertions.assertEquals("sw", model.networkInterfaceConfigurations().get(0).name());
+        Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().primary());
+        Assertions.assertEquals(DeleteOptions.DETACH,
             model.networkInterfaceConfigurations().get(0).properties().deleteOption());
-        Assertions
-            .assertFalse(model.networkInterfaceConfigurations().get(0).properties().enableAcceleratedNetworking());
+        Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().enableAcceleratedNetworking());
         Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().disableTcpStateTracking());
         Assertions.assertFalse(model.networkInterfaceConfigurations().get(0).properties().enableFpga());
-        Assertions.assertTrue(model.networkInterfaceConfigurations().get(0).properties().enableIPForwarding());
-        Assertions.assertEquals("xgc",
+        Assertions.assertFalse(model.networkInterfaceConfigurations().get(0).properties().enableIPForwarding());
+        Assertions.assertEquals("hfgblc",
             model.networkInterfaceConfigurations().get(0).properties().networkSecurityGroup().id());
-        Assertions.assertEquals("rhos",
+        Assertions.assertEquals("vlvqhjkbegi",
             model.networkInterfaceConfigurations().get(0).properties().dnsSettings().dnsServers().get(0));
-        Assertions.assertEquals("dqrhzoymib",
+        Assertions.assertEquals("wyzmhtxon",
             model.networkInterfaceConfigurations().get(0).properties().ipConfigurations().get(0).name());
-        Assertions.assertEquals("xpbtgiwbwo",
+        Assertions.assertEquals("bp",
             model.networkInterfaceConfigurations().get(0).properties().dscpConfiguration().id());
-        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.NONE,
+        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.FLOATING,
             model.networkInterfaceConfigurations().get(0).properties().auxiliaryMode());
         Assertions.assertEquals(NetworkInterfaceAuxiliarySku.NONE,
             model.networkInterfaceConfigurations().get(0).properties().auxiliarySku());
-        Assertions.assertEquals("tdtkcn", model.networkInterfaceConfigurations().get(0).tags().get("xwbpokulpiuj"));
+        Assertions.assertEquals("nftguvriuhpr",
+            model.networkInterfaceConfigurations().get(0).tags().get("mdyvxqtayriw"));
     }
 
     // Use "Map.of" if available

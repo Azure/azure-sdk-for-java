@@ -14,26 +14,25 @@ public final class TrunkedNetworkPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TrunkedNetworkProperties model = BinaryData.fromString(
-            "{\"hybridAksPluginType\":\"OSDevice\",\"interfaceName\":\"qjagmditgueiook\",\"isolationDomainIds\":[\"sahrtdtpdel\",\"ac\"],\"vlans\":[79183127884513317,6855240131377842443,635778272678481965,9161390879433317319],\"associatedResourceIds\":[\"f\"],\"clusterId\":\"jkgd\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"f\",\"hybridAksClustersAssociatedIds\":[\"jwabmd\",\"jtmvc\",\"pexcmjurbuhh\",\"kyqltqsrogt\"],\"virtualMachinesAssociatedIds\":[\"ffdjktsysidfvclg\",\"xnfuijtkbusqogs\",\"ikayiansharuj\"],\"provisioningState\":\"Canceled\"}")
+            "{\"hybridAksPluginType\":\"DPDK\",\"interfaceName\":\"clafzvaylpt\",\"isolationDomainIds\":[\"qqwzt\"],\"vlans\":[353727549923304592,7455956743778499737,4464323029866194499],\"associatedResourceIds\":[\"axfe\",\"zjkjexfdeqv\",\"psylkkshkbffmbmx\"],\"clusterId\":\"rgywwp\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"nptfujgi\",\"hybridAksClustersAssociatedIds\":[\"aoepttaqutdew\",\"mxswvruunzz\",\"gehkfkimrtixokff\"],\"virtualMachinesAssociatedIds\":[\"nljqepqwhixmons\",\"shiy\",\"gvelfc\",\"du\"],\"provisioningState\":\"Canceled\"}")
             .toObject(TrunkedNetworkProperties.class);
-        Assertions.assertEquals(HybridAksPluginType.OSDEVICE, model.hybridAksPluginType());
-        Assertions.assertEquals("qjagmditgueiook", model.interfaceName());
-        Assertions.assertEquals("sahrtdtpdel", model.isolationDomainIds().get(0));
-        Assertions.assertEquals(79183127884513317L, model.vlans().get(0));
+        Assertions.assertEquals(HybridAksPluginType.DPDK, model.hybridAksPluginType());
+        Assertions.assertEquals("clafzvaylpt", model.interfaceName());
+        Assertions.assertEquals("qqwzt", model.isolationDomainIds().get(0));
+        Assertions.assertEquals(353727549923304592L, model.vlans().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TrunkedNetworkProperties model
-            = new TrunkedNetworkProperties().withHybridAksPluginType(HybridAksPluginType.OSDEVICE)
-                .withInterfaceName("qjagmditgueiook")
-                .withIsolationDomainIds(Arrays.asList("sahrtdtpdel", "ac"))
-                .withVlans(
-                    Arrays.asList(79183127884513317L, 6855240131377842443L, 635778272678481965L, 9161390879433317319L));
+            = new TrunkedNetworkProperties().withHybridAksPluginType(HybridAksPluginType.DPDK)
+                .withInterfaceName("clafzvaylpt")
+                .withIsolationDomainIds(Arrays.asList("qqwzt"))
+                .withVlans(Arrays.asList(353727549923304592L, 7455956743778499737L, 4464323029866194499L));
         model = BinaryData.fromObject(model).toObject(TrunkedNetworkProperties.class);
-        Assertions.assertEquals(HybridAksPluginType.OSDEVICE, model.hybridAksPluginType());
-        Assertions.assertEquals("qjagmditgueiook", model.interfaceName());
-        Assertions.assertEquals("sahrtdtpdel", model.isolationDomainIds().get(0));
-        Assertions.assertEquals(79183127884513317L, model.vlans().get(0));
+        Assertions.assertEquals(HybridAksPluginType.DPDK, model.hybridAksPluginType());
+        Assertions.assertEquals("clafzvaylpt", model.interfaceName());
+        Assertions.assertEquals("qqwzt", model.isolationDomainIds().get(0));
+        Assertions.assertEquals(353727549923304592L, model.vlans().get(0));
     }
 }

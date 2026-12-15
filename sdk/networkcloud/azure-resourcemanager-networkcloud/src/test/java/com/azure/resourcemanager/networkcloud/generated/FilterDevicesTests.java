@@ -13,19 +13,19 @@ public final class FilterDevicesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FilterDevices model = BinaryData.fromString(
-            "{\"bareMetalMachineNames\":[\"npwzcjaes\",\"vvsccyajguq\",\"hwyg\",\"lvdnkfx\"],\"rackNames\":[\"mdwzrmuhapfcqdps\",\"xqv\",\"svuo\",\"mgccelvezrypq\"]}")
+            "{\"bareMetalMachineNames\":[\"iugcxnavvwxq\",\"byqunyow\",\"wlmdjrkv\"],\"rackNames\":[\"vfvpdbodaciz\",\"j\",\"lhkrribdeibqipqk\"]}")
             .toObject(FilterDevices.class);
-        Assertions.assertEquals("npwzcjaes", model.bareMetalMachineNames().get(0));
-        Assertions.assertEquals("mdwzrmuhapfcqdps", model.rackNames().get(0));
+        Assertions.assertEquals("iugcxnavvwxq", model.bareMetalMachineNames().get(0));
+        Assertions.assertEquals("vfvpdbodaciz", model.rackNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FilterDevices model = new FilterDevices()
-            .withBareMetalMachineNames(Arrays.asList("npwzcjaes", "vvsccyajguq", "hwyg", "lvdnkfx"))
-            .withRackNames(Arrays.asList("mdwzrmuhapfcqdps", "xqv", "svuo", "mgccelvezrypq"));
+        FilterDevices model
+            = new FilterDevices().withBareMetalMachineNames(Arrays.asList("iugcxnavvwxq", "byqunyow", "wlmdjrkv"))
+                .withRackNames(Arrays.asList("vfvpdbodaciz", "j", "lhkrribdeibqipqk"));
         model = BinaryData.fromObject(model).toObject(FilterDevices.class);
-        Assertions.assertEquals("npwzcjaes", model.bareMetalMachineNames().get(0));
-        Assertions.assertEquals("mdwzrmuhapfcqdps", model.rackNames().get(0));
+        Assertions.assertEquals("iugcxnavvwxq", model.bareMetalMachineNames().get(0));
+        Assertions.assertEquals("vfvpdbodaciz", model.rackNames().get(0));
     }
 }

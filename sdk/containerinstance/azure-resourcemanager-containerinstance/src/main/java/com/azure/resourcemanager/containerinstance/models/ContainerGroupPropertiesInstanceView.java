@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -81,13 +80,9 @@ public final class ContainerGroupPropertiesInstanceView
      * @throws IOException If an error occurs while reading the ContainerGroupPropertiesInstanceView.
      */
     public static ContainerGroupPropertiesInstanceView fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerGroupPropertiesInstanceView deserializedContainerGroupPropertiesInstanceView
-                = new ContainerGroupPropertiesInstanceView();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerGroupPropertiesInstanceView::new,
+            (deserializedContainerGroupPropertiesInstanceView, fieldName, reader) -> {
                 if ("events".equals(fieldName)) {
                     List<Event> events = reader.readArray(reader1 -> Event.fromJson(reader1));
                     deserializedContainerGroupPropertiesInstanceView.events = events;
@@ -96,9 +91,6 @@ public final class ContainerGroupPropertiesInstanceView
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerGroupPropertiesInstanceView;
-        });
+            });
     }
 }

@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class DatabasePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DatabaseProperties model = BinaryData.fromString("{\"charset\":\"koymkcd\",\"collation\":\"bpkkpwdre\"}")
+        DatabaseProperties model = BinaryData.fromString("{\"charset\":\"qsluicp\",\"collation\":\"gk\"}")
             .toObject(DatabaseProperties.class);
-        Assertions.assertEquals("koymkcd", model.charset());
-        Assertions.assertEquals("bpkkpwdre", model.collation());
+        Assertions.assertEquals("qsluicp", model.charset());
+        Assertions.assertEquals("gk", model.collation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DatabaseProperties model = new DatabaseProperties().withCharset("koymkcd").withCollation("bpkkpwdre");
+        DatabaseProperties model = new DatabaseProperties().withCharset("qsluicp").withCollation("gk");
         model = BinaryData.fromObject(model).toObject(DatabaseProperties.class);
-        Assertions.assertEquals("koymkcd", model.charset());
-        Assertions.assertEquals("bpkkpwdre", model.collation());
+        Assertions.assertEquals("qsluicp", model.charset());
+        Assertions.assertEquals("gk", model.collation());
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -124,12 +123,8 @@ public final class WeeklyRetentionSchedule implements JsonSerializable<WeeklyRet
      * @throws IOException If an error occurs while reading the WeeklyRetentionSchedule.
      */
     public static WeeklyRetentionSchedule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WeeklyRetentionSchedule deserializedWeeklyRetentionSchedule = new WeeklyRetentionSchedule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, WeeklyRetentionSchedule::new, (deserializedWeeklyRetentionSchedule, fieldName, reader) -> {
                 if ("daysOfTheWeek".equals(fieldName)) {
                     List<DayOfWeek> daysOfTheWeek
                         = reader.readArray(reader1 -> DayOfWeek.fromString(reader1.getString()));
@@ -143,9 +138,6 @@ public final class WeeklyRetentionSchedule implements JsonSerializable<WeeklyRet
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWeeklyRetentionSchedule;
-        });
+            });
     }
 }

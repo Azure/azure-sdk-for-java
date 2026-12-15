@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -241,13 +240,8 @@ public final class DevOpsConfigurationProperties implements JsonSerializable<Dev
      * @throws IOException If an error occurs while reading the DevOpsConfigurationProperties.
      */
     public static DevOpsConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DevOpsConfigurationProperties deserializedDevOpsConfigurationProperties
-                = new DevOpsConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DevOpsConfigurationProperties::new, (deserializedDevOpsConfigurationProperties, fieldName, reader) -> {
                 if ("provisioningStatusMessage".equals(fieldName)) {
                     deserializedDevOpsConfigurationProperties.provisioningStatusMessage = reader.getString();
                 } else if ("provisioningStatusUpdateTimeUtc".equals(fieldName)) {
@@ -274,9 +268,6 @@ public final class DevOpsConfigurationProperties implements JsonSerializable<Dev
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDevOpsConfigurationProperties;
-        });
+            });
     }
 }

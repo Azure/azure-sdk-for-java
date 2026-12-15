@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,13 +95,8 @@ public final class ApplianceOperationValueDisplay implements JsonSerializable<Ap
      * @throws IOException If an error occurs while reading the ApplianceOperationValueDisplay.
      */
     public static ApplianceOperationValueDisplay fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplianceOperationValueDisplay deserializedApplianceOperationValueDisplay
-                = new ApplianceOperationValueDisplay();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplianceOperationValueDisplay::new, (deserializedApplianceOperationValueDisplay, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedApplianceOperationValueDisplay.description = reader.getString();
                 } else if ("operation".equals(fieldName)) {
@@ -114,9 +108,6 @@ public final class ApplianceOperationValueDisplay implements JsonSerializable<Ap
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplianceOperationValueDisplay;
-        });
+            });
     }
 }

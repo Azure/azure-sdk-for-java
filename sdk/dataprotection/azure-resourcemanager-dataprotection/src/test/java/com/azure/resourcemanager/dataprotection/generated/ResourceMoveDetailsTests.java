@@ -12,12 +12,12 @@ public final class ResourceMoveDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceMoveDetails model = BinaryData.fromString(
-            "{\"operationId\":\"hprwmdyv\",\"startTimeUtc\":\"tayriwwroyqbex\",\"completionTimeUtc\":\"cqibycnojv\",\"sourceResourcePath\":\"mefqsgzvahapjyzh\",\"targetResourcePath\":\"gqzcjr\"}")
+            "{\"operationId\":\"soibjudpfrx\",\"startTimeUtc\":\"thzvaytdwkqbrqu\",\"completionTimeUtc\":\"axhexiilivp\",\"sourceResourcePath\":\"iirqtd\",\"targetResourcePath\":\"axoruzfgsquy\"}")
             .toObject(ResourceMoveDetails.class);
-        Assertions.assertEquals("hprwmdyv", model.operationId());
-        Assertions.assertEquals("tayriwwroyqbex", model.startTimeUtc());
-        Assertions.assertEquals("cqibycnojv", model.completionTimeUtc());
-        Assertions.assertEquals("mefqsgzvahapjyzh", model.sourceResourcePath());
-        Assertions.assertEquals("gqzcjr", model.targetResourcePath());
+        Assertions.assertEquals("soibjudpfrx", model.operationId());
+        Assertions.assertEquals("thzvaytdwkqbrqu", model.startTimeUtc());
+        Assertions.assertEquals("axhexiilivp", model.completionTimeUtc());
+        Assertions.assertEquals("iirqtd", model.sourceResourcePath());
+        Assertions.assertEquals("axoruzfgsquy", model.targetResourcePath());
     }
 }

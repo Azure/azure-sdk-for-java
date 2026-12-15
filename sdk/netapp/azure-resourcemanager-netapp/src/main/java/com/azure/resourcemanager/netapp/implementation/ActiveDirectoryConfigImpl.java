@@ -95,10 +95,7 @@ public final class ActiveDirectoryConfigImpl
     }
 
     public ActiveDirectoryConfig create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getActiveDirectoryConfigs()
-            .createOrUpdate(resourceGroupName, activeDirectoryConfigName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ActiveDirectoryConfig create(Context context) {
@@ -120,10 +117,7 @@ public final class ActiveDirectoryConfigImpl
     }
 
     public ActiveDirectoryConfig apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getActiveDirectoryConfigs()
-            .update(resourceGroupName, activeDirectoryConfigName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ActiveDirectoryConfig apply(Context context) {
@@ -137,17 +131,16 @@ public final class ActiveDirectoryConfigImpl
         com.azure.resourcemanager.netapp.NetAppFilesManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.activeDirectoryConfigName
-            = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "activeDirectoryConfigs");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/activeDirectoryConfigs/{activeDirectoryConfigName}",
+            "resourceGroupName");
+        this.activeDirectoryConfigName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/activeDirectoryConfigs/{activeDirectoryConfigName}",
+            "activeDirectoryConfigName");
     }
 
     public ActiveDirectoryConfig refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getActiveDirectoryConfigs()
-            .getByResourceGroupWithResponse(resourceGroupName, activeDirectoryConfigName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ActiveDirectoryConfig refresh(Context context) {

@@ -14,23 +14,22 @@ public final class RackPatchParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RackPatchParameters model = BinaryData.fromString(
-            "{\"properties\":{\"rackLocation\":\"wsdpgratzvzb\",\"rackSerialNumber\":\"byvi\"},\"tags\":{\"rgxffmshkw\":\"tbrxkjz\",\"qaclnapxbiy\":\"bkgozxwopdbydpi\",\"nfsm\":\"nugj\",\"i\":\"cttuxuu\"}}")
+            "{\"properties\":{\"rackLocation\":\"ui\",\"rackSerialNumber\":\"bsnmfpph\"},\"tags\":{\"yhsgz\":\"evy\"}}")
             .toObject(RackPatchParameters.class);
-        Assertions.assertEquals("tbrxkjz", model.tags().get("rgxffmshkw"));
-        Assertions.assertEquals("wsdpgratzvzb", model.rackLocation());
-        Assertions.assertEquals("byvi", model.rackSerialNumber());
+        Assertions.assertEquals("evy", model.tags().get("yhsgz"));
+        Assertions.assertEquals("ui", model.rackLocation());
+        Assertions.assertEquals("bsnmfpph", model.rackSerialNumber());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RackPatchParameters model = new RackPatchParameters()
-            .withTags(mapOf("rgxffmshkw", "tbrxkjz", "qaclnapxbiy", "bkgozxwopdbydpi", "nfsm", "nugj", "i", "cttuxuu"))
-            .withRackLocation("wsdpgratzvzb")
-            .withRackSerialNumber("byvi");
+        RackPatchParameters model = new RackPatchParameters().withTags(mapOf("yhsgz", "evy"))
+            .withRackLocation("ui")
+            .withRackSerialNumber("bsnmfpph");
         model = BinaryData.fromObject(model).toObject(RackPatchParameters.class);
-        Assertions.assertEquals("tbrxkjz", model.tags().get("rgxffmshkw"));
-        Assertions.assertEquals("wsdpgratzvzb", model.rackLocation());
-        Assertions.assertEquals("byvi", model.rackSerialNumber());
+        Assertions.assertEquals("evy", model.tags().get("yhsgz"));
+        Assertions.assertEquals("ui", model.rackLocation());
+        Assertions.assertEquals("bsnmfpph", model.rackSerialNumber());
     }
 
     // Use "Map.of" if available

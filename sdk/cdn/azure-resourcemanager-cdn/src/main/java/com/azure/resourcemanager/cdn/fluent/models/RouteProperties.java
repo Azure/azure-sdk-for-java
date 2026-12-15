@@ -7,13 +7,11 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.ActivatedResourceReference;
 import com.azure.resourcemanager.cdn.models.AfdEndpointProtocols;
 import com.azure.resourcemanager.cdn.models.AfdProvisioningState;
 import com.azure.resourcemanager.cdn.models.AfdRouteCacheConfiguration;
-import com.azure.resourcemanager.cdn.models.AfdRouteGrpcState;
 import com.azure.resourcemanager.cdn.models.DeploymentStatus;
 import com.azure.resourcemanager.cdn.models.EnabledState;
 import com.azure.resourcemanager.cdn.models.ForwardingProtocol;
@@ -89,11 +87,6 @@ public final class RouteProperties implements JsonSerializable<RouteProperties> 
      * Whether to enable use of this rule. Permitted values are 'Enabled' or 'Disabled'
      */
     private EnabledState enabledState;
-
-    /*
-     * Whether or not gRPC is enabled on this route. Permitted values are 'Enabled' or 'Disabled'
-     */
-    private AfdRouteGrpcState grpcState;
 
     /*
      * Provisioning status
@@ -347,28 +340,6 @@ public final class RouteProperties implements JsonSerializable<RouteProperties> 
     }
 
     /**
-     * Get the grpcState property: Whether or not gRPC is enabled on this route. Permitted values are 'Enabled' or
-     * 'Disabled'.
-     * 
-     * @return the grpcState value.
-     */
-    public AfdRouteGrpcState grpcState() {
-        return this.grpcState;
-    }
-
-    /**
-     * Set the grpcState property: Whether or not gRPC is enabled on this route. Permitted values are 'Enabled' or
-     * 'Disabled'.
-     * 
-     * @param grpcState the grpcState value to set.
-     * @return the RouteProperties object itself.
-     */
-    public RouteProperties withGrpcState(AfdRouteGrpcState grpcState) {
-        this.grpcState = grpcState;
-        return this;
-    }
-
-    /**
      * Get the provisioningState property: Provisioning status.
      * 
      * @return the provisioningState value.
@@ -427,7 +398,6 @@ public final class RouteProperties implements JsonSerializable<RouteProperties> 
             this.linkToDefaultDomain == null ? null : this.linkToDefaultDomain.toString());
         jsonWriter.writeStringField("httpsRedirect", this.httpsRedirect == null ? null : this.httpsRedirect.toString());
         jsonWriter.writeStringField("enabledState", this.enabledState == null ? null : this.enabledState.toString());
-        jsonWriter.writeStringField("grpcState", this.grpcState == null ? null : this.grpcState.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -440,12 +410,8 @@ public final class RouteProperties implements JsonSerializable<RouteProperties> 
      * @throws IOException If an error occurs while reading the RouteProperties.
      */
     public static RouteProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RouteProperties deserializedRouteProperties = new RouteProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RouteProperties::new, (deserializedRouteProperties, fieldName, reader) -> {
                 if ("endpointName".equals(fieldName)) {
                     deserializedRouteProperties.endpointName = reader.getString();
                 } else if ("customDomains".equals(fieldName)) {
@@ -477,8 +443,6 @@ public final class RouteProperties implements JsonSerializable<RouteProperties> 
                     deserializedRouteProperties.httpsRedirect = HttpsRedirect.fromString(reader.getString());
                 } else if ("enabledState".equals(fieldName)) {
                     deserializedRouteProperties.enabledState = EnabledState.fromString(reader.getString());
-                } else if ("grpcState".equals(fieldName)) {
-                    deserializedRouteProperties.grpcState = AfdRouteGrpcState.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedRouteProperties.provisioningState = AfdProvisioningState.fromString(reader.getString());
                 } else if ("deploymentStatus".equals(fieldName)) {
@@ -486,9 +450,6 @@ public final class RouteProperties implements JsonSerializable<RouteProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRouteProperties;
-        });
+            });
     }
 }

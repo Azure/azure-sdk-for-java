@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -148,12 +147,8 @@ public final class ContainerGroupIdentity implements JsonSerializable<ContainerG
      * @throws IOException If an error occurs while reading the ContainerGroupIdentity.
      */
     public static ContainerGroupIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerGroupIdentity deserializedContainerGroupIdentity = new ContainerGroupIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerGroupIdentity::new, (deserializedContainerGroupIdentity, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedContainerGroupIdentity.principalId = reader.getString();
                 } else if ("tenantId".equals(fieldName)) {
@@ -167,9 +162,6 @@ public final class ContainerGroupIdentity implements JsonSerializable<ContainerG
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerGroupIdentity;
-        });
+            });
     }
 }

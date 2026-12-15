@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadorchestration.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -87,12 +86,8 @@ public final class TargetStatus implements JsonSerializable<TargetStatus> {
      * @throws IOException If an error occurs while reading the TargetStatus.
      */
     public static TargetStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TargetStatus deserializedTargetStatus = new TargetStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils
+            .readObject(jsonReader, TargetStatus::new, (deserializedTargetStatus, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedTargetStatus.name = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -104,9 +99,6 @@ public final class TargetStatus implements JsonSerializable<TargetStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTargetStatus;
-        });
+            });
     }
 }

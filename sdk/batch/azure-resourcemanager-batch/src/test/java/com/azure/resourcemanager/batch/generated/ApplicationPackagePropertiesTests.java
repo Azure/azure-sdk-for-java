@@ -11,7 +11,7 @@ public final class ApplicationPackagePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationPackageProperties model = BinaryData.fromString(
-            "{\"state\":\"Pending\",\"format\":\"eypvhezrkg\",\"storageUrl\":\"c\",\"storageUrlExpiry\":\"2021-06-04T03:18:37Z\",\"lastActivationTime\":\"2021-01-31T01:02:03Z\"}")
+            "{\"state\":\"Pending\",\"format\":\"thz\",\"storageUrl\":\"qdrabhjybigehoqf\",\"storageUrlExpiry\":\"2021-09-11T07:53:16Z\",\"lastActivationTime\":\"2021-05-06T05:02:34Z\"}")
             .toObject(ApplicationPackageProperties.class);
     }
 

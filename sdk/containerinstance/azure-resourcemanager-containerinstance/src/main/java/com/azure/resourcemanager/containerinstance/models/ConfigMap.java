@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -75,21 +74,14 @@ public final class ConfigMap implements JsonSerializable<ConfigMap> {
      * @throws IOException If an error occurs while reading the ConfigMap.
      */
     public static ConfigMap fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConfigMap deserializedConfigMap = new ConfigMap();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConfigMap::new, (deserializedConfigMap, fieldName, reader) -> {
                 if ("keyValuePairs".equals(fieldName)) {
                     Map<String, String> keyValuePairs = reader.readMap(reader1 -> reader1.getString());
                     deserializedConfigMap.keyValuePairs = keyValuePairs;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConfigMap;
-        });
+            });
     }
 }

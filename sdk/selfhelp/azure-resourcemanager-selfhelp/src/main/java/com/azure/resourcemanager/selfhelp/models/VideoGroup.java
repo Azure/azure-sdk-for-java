@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,12 +70,8 @@ public final class VideoGroup implements JsonSerializable<VideoGroup> {
      * @throws IOException If an error occurs while reading the VideoGroup.
      */
     public static VideoGroup fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VideoGroup deserializedVideoGroup = new VideoGroup();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VideoGroup::new, (deserializedVideoGroup, fieldName, reader) -> {
                 if ("videos".equals(fieldName)) {
                     List<VideoGroupVideo> videos = reader.readArray(reader1 -> VideoGroupVideo.fromJson(reader1));
                     deserializedVideoGroup.videos = videos;
@@ -85,9 +80,6 @@ public final class VideoGroup implements JsonSerializable<VideoGroup> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVideoGroup;
-        });
+            });
     }
 }

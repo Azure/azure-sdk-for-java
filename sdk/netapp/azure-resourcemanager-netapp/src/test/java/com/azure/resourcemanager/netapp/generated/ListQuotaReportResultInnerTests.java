@@ -13,16 +13,16 @@ public final class ListQuotaReportResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListQuotaReportResultInner model = BinaryData.fromString(
-            "{\"properties\":{\"quotaReportRecords\":[{\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"rp\",\"quotaLimitUsedInKiBs\":6658700841087644517,\"quotaLimitTotalInKiBs\":7314064083806104439,\"percentageUsed\":94.64696,\"isDerivedQuota\":false}]}}")
+            "{\"properties\":{\"quotaReportRecords\":[{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"nwabfatkldd\",\"quotaLimitUsedInKiBs\":3710000815111343591,\"quotaLimitTotalInKiBs\":3730828856140203341,\"percentageUsed\":20.55939,\"isDerivedQuota\":false},{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"ph\",\"quotaLimitUsedInKiBs\":5037944209655699604,\"quotaLimitTotalInKiBs\":737566499822055742,\"percentageUsed\":22.04786,\"isDerivedQuota\":true}]}}")
             .toObject(ListQuotaReportResultInner.class);
-        Assertions.assertEquals(QuotaType.INDIVIDUAL_GROUP_QUOTA,
+        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA,
             model.properties().quotaReportRecords().get(0).quotaType());
-        Assertions.assertEquals("rp", model.properties().quotaReportRecords().get(0).quotaTarget());
-        Assertions.assertEquals(6658700841087644517L,
+        Assertions.assertEquals("nwabfatkldd", model.properties().quotaReportRecords().get(0).quotaTarget());
+        Assertions.assertEquals(3710000815111343591L,
             model.properties().quotaReportRecords().get(0).quotaLimitUsedInKiBs());
-        Assertions.assertEquals(7314064083806104439L,
+        Assertions.assertEquals(3730828856140203341L,
             model.properties().quotaReportRecords().get(0).quotaLimitTotalInKiBs());
-        Assertions.assertEquals(94.64696F, model.properties().quotaReportRecords().get(0).percentageUsed());
+        Assertions.assertEquals(20.55939F, model.properties().quotaReportRecords().get(0).percentageUsed());
         Assertions.assertFalse(model.properties().quotaReportRecords().get(0).isDerivedQuota());
     }
 }

@@ -29,7 +29,7 @@ public final class AccessBridgesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"ipv4ConnectedPrefix\":\"pxklurccl\",\"ipv6ConnectedPrefix\":\"xa\",\"networkId\":\"n\",\"securityRules\":[{\"description\":\"zposewxigpxvkqm\",\"direction\":\"Inbound\",\"ipv4Addresses\":[\"vpifd\",\"aifyzyzeyuubeids\"],\"ipv6Addresses\":[\"ytoithgygvfl\",\"gvdihoynkrxwetwk\"],\"port\":\"rcyrucpcunnu\"},{\"description\":\"qumoeno\",\"direction\":\"Inbound\",\"ipv4Addresses\":[\"enhqhskndnelq\",\"aadl\",\"nwf\",\"anniyopetxivcnr\"],\"ipv6Addresses\":[\"nucaephblkwqpat\",\"bqsdtcjbctvi\",\"uzqymtuowog\",\"gitsqh\"],\"port\":\"vbrzcdb\"}],\"detailedStatus\":\"Running\",\"detailedStatusMessage\":\"ndscxmxeatk\",\"endpoints\":[{\"fqdn\":\"nrd\",\"ipv4Address\":\"ibqbnaomhjrm\",\"ipv6Address\":\"hmaxljalfi\",\"name\":\"jmobca\"},{\"fqdn\":\"de\",\"ipv4Address\":\"qcwgaxfgvaknokz\",\"ipv6Address\":\"jzrltixldzy\",\"name\":\"ytpqsixymmpujiv\"}],\"protocol\":\"UDP\",\"provisioningState\":\"Succeeded\"},\"etag\":\"vsmb\",\"extendedLocation\":{\"name\":\"slzoyov\",\"type\":\"EdgeZone\"},\"location\":\"bpqvybefg\",\"tags\":{\"lubses\":\"nokcv\"},\"id\":\"vcuartrhun\",\"name\":\"pirykycndzfqiv\",\"type\":\"reuykbbmnwagl\"}";
+            = "{\"properties\":{\"ipv4ConnectedPrefix\":\"buscgduus\",\"ipv6ConnectedPrefix\":\"ycblevpmcl\",\"networkId\":\"jy\",\"securityRules\":[{\"description\":\"lzgsjgkzzlt\",\"direction\":\"Outbound\",\"ipv4Addresses\":[\"zffovwmbjl\"],\"ipv6Addresses\":[\"czpgvdwnapfdq\",\"owftptnuwjtks\",\"h\",\"cgqyhleseyq\"],\"port\":\"hvyeldotj\"},{\"description\":\"kwiswskukjtas\",\"direction\":\"Inbound\",\"ipv4Addresses\":[\"spkxkdt\",\"fkndl\",\"vtwknvgmmbugt\"],\"ipv6Addresses\":[\"tmqa\",\"kueatgroeshoy\",\"zcbyfq\"],\"port\":\"kfaoytehq\"}],\"detailedStatus\":\"Failed\",\"detailedStatusMessage\":\"mvqmtdwckygroej\",\"endpoints\":[{\"fqdn\":\"jdjusk\",\"ipv4Address\":\"req\",\"ipv6Address\":\"kceysfaqegplw\",\"name\":\"shwddkvbxgk\"},{\"fqdn\":\"sybwptdaca\",\"ipv4Address\":\"vlf\",\"ipv6Address\":\"ymtpo\",\"name\":\"enazerohzrsqals\"},{\"fqdn\":\"dnwqapfg\",\"ipv4Address\":\"pcvessm\",\"ipv6Address\":\"h\",\"name\":\"uipldqq\"}],\"protocol\":\"UDP\",\"provisioningState\":\"Succeeded\"},\"etag\":\"lblhtjq\",\"extendedLocation\":{\"name\":\"qyv\",\"type\":\"EdgeZone\"},\"location\":\"tae\",\"tags\":{\"ev\":\"zzy\",\"ipsk\":\"sxivzrrryvei\",\"vvruxwi\":\"yzatvfuzkaft\"},\"id\":\"syeipqd\",\"name\":\"mjtgrqg\",\"type\":\"gkkileplkcsmkn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -38,45 +38,45 @@ public final class AccessBridgesCreateOrUpdateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        AccessBridge response = manager.accessBridges()
-            .define(AccessBridgeAllowedName.PRIVATE_VAULT)
-            .withRegion("skihmxrfd")
-            .withExistingResourceGroup("kyeclcdigpta")
-            .withExtendedLocation(new ExtendedLocation().withName("zlrayme").withType(ExtendedLocationType.EDGE_ZONE))
-            .withNetworkId("cyzyzjdnrqjbt")
-            .withTags(mapOf("yshtuwgmev", "rednw", "xeqipx", "afpwzyifrkgwl", "sfayorpravkjoges", "zdyi"))
-            .withIpv4ConnectedPrefix("zmqxucyci")
-            .withIpv6ConnectedPrefix("clxiutg")
-            .withSecurityRules(Arrays.asList(
-                new AccessBridgeSecurityRule().withDescription("oqa")
-                    .withDirection(SecurityRuleDirection.OUTBOUND)
-                    .withIpv4Addresses(Arrays.asList("yh", "w"))
-                    .withIpv6Addresses(Arrays.asList("atbwbqam", "e", "liys", "pkcvmwf"))
-                    .withPort("uxx"),
-                new AccessBridgeSecurityRule().withDescription("myw")
-                    .withDirection(SecurityRuleDirection.INBOUND)
-                    .withIpv4Addresses(Arrays.asList("c", "miciij", "pkzfbojxj"))
-                    .withIpv6Addresses(Arrays.asList("myqwixvcpwnkwywz", "ofalickduoiqtam", "yvsk", "xrwzawnvsbcf"))
-                    .withPort("zagxnvhycvdi"),
-                new AccessBridgeSecurityRule().withDescription("rzr")
-                    .withDirection(SecurityRuleDirection.INBOUND)
-                    .withIpv4Addresses(Arrays.asList("yufutrwp"))
-                    .withIpv6Addresses(Arrays.asList("ye", "z"))
-                    .withPort("dhme")))
-            .create();
+        AccessBridge response
+            = manager.accessBridges()
+                .define(AccessBridgeAllowedName.BASTION)
+                .withRegion("wmoaiancznvodrrs")
+                .withExistingResourceGroup("hcoeocnhzq")
+                .withExtendedLocation(
+                    new ExtendedLocation().withName("zhomewjjstliu").withType(ExtendedLocationType.CUSTOM_LOCATION))
+                .withNetworkId("infsz")
+                .withTags(mapOf("vbxiwkgfbqlj", "xydkxrx", "lehu", "qkhychocok", "hy", "qlrqffaweyurk"))
+                .withIpv4ConnectedPrefix("tjzcfyjzpt")
+                .withIpv6ConnectedPrefix("lohap")
+                .withSecurityRules(
+                    Arrays
+                        .asList(
+                            new AccessBridgeSecurityRule().withDescription("qdhmrjzralcxpjby")
+                                .withDirection(SecurityRuleDirection.OUTBOUND)
+                                .withIpv4Addresses(
+                                    Arrays.asList("o", "cjenkyhfqzvsqxf", "jelgcmpzqjhhhq", "uwyvcacoyvi"))
+                                .withIpv6Addresses(Arrays.asList("izus"))
+                                .withPort("szlbscm"),
+                            new AccessBridgeSecurityRule().withDescription("zijiufehgmv")
+                                .withDirection(SecurityRuleDirection.OUTBOUND)
+                                .withIpv4Addresses(Arrays.asList("yvqkxr"))
+                                .withIpv6Addresses(Arrays.asList("niylyly", "wxzut", "qztw"))
+                                .withPort("gh")))
+                .create();
 
-        Assertions.assertEquals("bpqvybefg", response.location());
-        Assertions.assertEquals("nokcv", response.tags().get("lubses"));
-        Assertions.assertEquals("slzoyov", response.extendedLocation().name());
+        Assertions.assertEquals("tae", response.location());
+        Assertions.assertEquals("zzy", response.tags().get("ev"));
+        Assertions.assertEquals("qyv", response.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, response.extendedLocation().type());
-        Assertions.assertEquals("pxklurccl", response.ipv4ConnectedPrefix());
-        Assertions.assertEquals("xa", response.ipv6ConnectedPrefix());
-        Assertions.assertEquals("n", response.networkId());
-        Assertions.assertEquals("zposewxigpxvkqm", response.securityRules().get(0).description());
-        Assertions.assertEquals(SecurityRuleDirection.INBOUND, response.securityRules().get(0).direction());
-        Assertions.assertEquals("vpifd", response.securityRules().get(0).ipv4Addresses().get(0));
-        Assertions.assertEquals("ytoithgygvfl", response.securityRules().get(0).ipv6Addresses().get(0));
-        Assertions.assertEquals("rcyrucpcunnu", response.securityRules().get(0).port());
+        Assertions.assertEquals("buscgduus", response.ipv4ConnectedPrefix());
+        Assertions.assertEquals("ycblevpmcl", response.ipv6ConnectedPrefix());
+        Assertions.assertEquals("jy", response.networkId());
+        Assertions.assertEquals("lzgsjgkzzlt", response.securityRules().get(0).description());
+        Assertions.assertEquals(SecurityRuleDirection.OUTBOUND, response.securityRules().get(0).direction());
+        Assertions.assertEquals("zffovwmbjl", response.securityRules().get(0).ipv4Addresses().get(0));
+        Assertions.assertEquals("czpgvdwnapfdq", response.securityRules().get(0).ipv6Addresses().get(0));
+        Assertions.assertEquals("hvyeldotj", response.securityRules().get(0).port());
     }
 
     // Use "Map.of" if available

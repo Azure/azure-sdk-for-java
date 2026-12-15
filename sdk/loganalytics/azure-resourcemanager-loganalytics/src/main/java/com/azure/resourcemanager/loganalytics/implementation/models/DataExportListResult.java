@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.loganalytics.fluent.models.DataExportInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class DataExportListResult implements JsonSerializable<DataExportLi
      * @throws IOException If an error occurs while reading the DataExportListResult.
      */
     public static DataExportListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataExportListResult deserializedDataExportListResult = new DataExportListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataExportListResult::new, (deserializedDataExportListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<DataExportInner> value = reader.readArray(reader1 -> DataExportInner.fromJson(reader1));
                     deserializedDataExportListResult.value = value;
@@ -86,9 +81,6 @@ public final class DataExportListResult implements JsonSerializable<DataExportLi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataExportListResult;
-        });
+            });
     }
 }

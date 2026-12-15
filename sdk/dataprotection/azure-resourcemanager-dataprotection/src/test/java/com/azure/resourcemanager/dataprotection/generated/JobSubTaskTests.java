@@ -12,11 +12,11 @@ public final class JobSubTaskTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         JobSubTask model = BinaryData.fromString(
-            "{\"additionalDetails\":{\"pn\":\"mw\"},\"taskId\":650056423,\"taskName\":\"azej\",\"taskProgress\":\"qkagfhsxt\",\"taskStatus\":\"augzxnfaazpxdtn\"}")
+            "{\"additionalDetails\":{\"tcyohpfkyrk\":\"mag\"},\"taskId\":172770191,\"taskName\":\"dg\",\"taskProgress\":\"gsj\",\"taskStatus\":\"mnwqj\"}")
             .toObject(JobSubTask.class);
-        Assertions.assertEquals("mw", model.additionalDetails().get("pn"));
-        Assertions.assertEquals(650056423, model.taskId());
-        Assertions.assertEquals("azej", model.taskName());
-        Assertions.assertEquals("augzxnfaazpxdtn", model.taskStatus());
+        Assertions.assertEquals("mag", model.additionalDetails().get("tcyohpfkyrk"));
+        Assertions.assertEquals(172770191, model.taskId());
+        Assertions.assertEquals("dg", model.taskName());
+        Assertions.assertEquals("mnwqj", model.taskStatus());
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -33,6 +32,21 @@ public final class MaintenanceProperties implements JsonSerializable<Maintenance
      * Cluster ID for on which maintenance will be applied. Empty if maintenance is at private cloud level
      */
     private Integer clusterId;
+
+    /*
+     * Activities performed as part of maintenance
+     */
+    private List<MaintenanceActivity> activities;
+
+    /*
+     * Group details if maintenance is part of a group
+     */
+    private MaintenanceGroup group;
+
+    /*
+     * Relationships with other maintenances like dependencies and prerequisites
+     */
+    private MaintenanceRelationships relationships;
 
     /*
      * Link to maintenance info
@@ -111,6 +125,33 @@ public final class MaintenanceProperties implements JsonSerializable<Maintenance
      */
     public Integer clusterId() {
         return this.clusterId;
+    }
+
+    /**
+     * Get the activities property: Activities performed as part of maintenance.
+     * 
+     * @return the activities value.
+     */
+    public List<MaintenanceActivity> activities() {
+        return this.activities;
+    }
+
+    /**
+     * Get the group property: Group details if maintenance is part of a group.
+     * 
+     * @return the group value.
+     */
+    public MaintenanceGroup group() {
+        return this.group;
+    }
+
+    /**
+     * Get the relationships property: Relationships with other maintenances like dependencies and prerequisites.
+     * 
+     * @return the relationships value.
+     */
+    public MaintenanceRelationships relationships() {
+        return this.relationships;
     }
 
     /**
@@ -200,6 +241,15 @@ public final class MaintenanceProperties implements JsonSerializable<Maintenance
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
+        if (activities() != null) {
+            activities().forEach(e -> e.validate());
+        }
+        if (group() != null) {
+            group().validate();
+        }
+        if (relationships() != null) {
+            relationships().validate();
+        }
         if (state() != null) {
             state().validate();
         }
@@ -229,18 +279,22 @@ public final class MaintenanceProperties implements JsonSerializable<Maintenance
      * @throws IOException If an error occurs while reading the MaintenanceProperties.
      */
     public static MaintenanceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceProperties deserializedMaintenanceProperties = new MaintenanceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceProperties::new, (deserializedMaintenanceProperties, fieldName, reader) -> {
                 if ("component".equals(fieldName)) {
                     deserializedMaintenanceProperties.component = MaintenanceType.fromString(reader.getString());
                 } else if ("displayName".equals(fieldName)) {
                     deserializedMaintenanceProperties.displayName = reader.getString();
                 } else if ("clusterId".equals(fieldName)) {
                     deserializedMaintenanceProperties.clusterId = reader.getNullable(JsonReader::getInt);
+                } else if ("activities".equals(fieldName)) {
+                    List<MaintenanceActivity> activities
+                        = reader.readArray(reader1 -> MaintenanceActivity.fromJson(reader1));
+                    deserializedMaintenanceProperties.activities = activities;
+                } else if ("group".equals(fieldName)) {
+                    deserializedMaintenanceProperties.group = MaintenanceGroup.fromJson(reader);
+                } else if ("relationships".equals(fieldName)) {
+                    deserializedMaintenanceProperties.relationships = MaintenanceRelationships.fromJson(reader);
                 } else if ("infoLink".equals(fieldName)) {
                     deserializedMaintenanceProperties.infoLink = reader.getString();
                 } else if ("impact".equals(fieldName)) {
@@ -267,9 +321,6 @@ public final class MaintenanceProperties implements JsonSerializable<Maintenance
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceProperties;
-        });
+            });
     }
 }

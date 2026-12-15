@@ -12,12 +12,12 @@ public final class ConfluentListMetadataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfluentListMetadata model = BinaryData.fromString(
-            "{\"first\":\"zzewkfvhqcrai\",\"last\":\"pnppfuf\",\"prev\":\"wdmhdlxyjrxs\",\"next\":\"afcnih\",\"total_size\":728963944}")
+            "{\"first\":\"ebizikayuh\",\"last\":\"bjbsybb\",\"prev\":\"r\",\"next\":\"ldgmfpgvmpip\",\"total_size\":1000390440}")
             .toObject(ConfluentListMetadata.class);
-        Assertions.assertEquals("zzewkfvhqcrai", model.first());
-        Assertions.assertEquals("pnppfuf", model.last());
-        Assertions.assertEquals("wdmhdlxyjrxs", model.prev());
-        Assertions.assertEquals("afcnih", model.next());
-        Assertions.assertEquals(728963944, model.totalSize());
+        Assertions.assertEquals("ebizikayuh", model.first());
+        Assertions.assertEquals("bjbsybb", model.last());
+        Assertions.assertEquals("r", model.prev());
+        Assertions.assertEquals("ldgmfpgvmpip", model.next());
+        Assertions.assertEquals(1000390440, model.totalSize());
     }
 }

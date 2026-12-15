@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -65,20 +64,13 @@ public final class VirtualMachineHealthStatus implements JsonSerializable<Virtua
      * @throws IOException If an error occurs while reading the VirtualMachineHealthStatus.
      */
     public static VirtualMachineHealthStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineHealthStatus deserializedVirtualMachineHealthStatus = new VirtualMachineHealthStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineHealthStatus::new, (deserializedVirtualMachineHealthStatus, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedVirtualMachineHealthStatus.status = InstanceViewStatus.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineHealthStatus;
-        });
+            });
     }
 }

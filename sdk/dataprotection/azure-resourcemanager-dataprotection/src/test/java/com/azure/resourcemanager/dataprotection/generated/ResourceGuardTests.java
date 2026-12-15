@@ -13,16 +13,16 @@ public final class ResourceGuardTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceGuard model = BinaryData.fromString(
-            "{\"provisioningState\":\"Updating\",\"allowAutoApprovals\":false,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"tshhszhedp\",\"requestResourceType\":\"wiwubm\"}],\"vaultCriticalOperationExclusionList\":[\"esl\",\"nkww\",\"pp\",\"flcxoga\"],\"description\":\"onz\"}")
+            "{\"provisioningState\":\"Failed\",\"allowAutoApprovals\":false,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"yrcdlbhshfwprac\",\"requestResourceType\":\"wity\"}],\"vaultCriticalOperationExclusionList\":[\"vxccedcp\",\"md\",\"odn\"],\"description\":\"xltjcvnhltiu\"}")
             .toObject(ResourceGuard.class);
-        Assertions.assertEquals("esl", model.vaultCriticalOperationExclusionList().get(0));
+        Assertions.assertEquals("vxccedcp", model.vaultCriticalOperationExclusionList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceGuard model = new ResourceGuard()
-            .withVaultCriticalOperationExclusionList(Arrays.asList("esl", "nkww", "pp", "flcxoga"));
+        ResourceGuard model
+            = new ResourceGuard().withVaultCriticalOperationExclusionList(Arrays.asList("vxccedcp", "md", "odn"));
         model = BinaryData.fromObject(model).toObject(ResourceGuard.class);
-        Assertions.assertEquals("esl", model.vaultCriticalOperationExclusionList().get(0));
+        Assertions.assertEquals("vxccedcp", model.vaultCriticalOperationExclusionList().get(0));
     }
 }

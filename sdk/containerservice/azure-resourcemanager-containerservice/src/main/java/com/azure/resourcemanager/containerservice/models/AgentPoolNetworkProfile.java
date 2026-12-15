@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -23,6 +22,15 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
     private List<IpTag> nodePublicIpTags;
 
     /*
+     * The resource IDs of public IP prefixes for node public IPs. At most one IPv4 and one IPv6 prefix may be
+     * specified. Order does not matter; the RP determines IP version from the referenced resource's
+     * publicIPAddressVersion. Requires enableNodePublicIP to be true on the agent pool. Mutually exclusive with the
+     * top-level nodePublicIPPrefixID property. Immutable after node pool creation. To change prefixes, delete and
+     * recreate the node pool. For more information, see https://aka.ms/aks/ipv6-ilpip
+     */
+    private List<String> nodePublicIPPrefixIDs;
+
+    /*
      * The port ranges that are allowed to access. The specified ranges are allowed to overlap.
      */
     private List<PortRange> allowedHostPorts;
@@ -31,6 +39,17 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
      * The IDs of the application security groups which agent pool will associate when created.
      */
     private List<String> applicationSecurityGroups;
+
+    /*
+     * Secondary network interface configurations for each VM in the agent pool. Each entry is a template: one physical
+     * NIC per entry is provisioned on every VM instance. These interfaces are created at agent pool creation time and
+     * are immutable. The length of the list must be less than the NIC capacity minus 1 for the VM size of the agent
+     * pool (AKS manages the primary NIC). For example, a Standard_D8a_v4 VM supports up to 4 NICs, so the maximum
+     * number of secondary interfaces allowed is 3. For mixed-SKU VM pools the effective capacity is the minimum across
+     * all SKUs: count(secondaryNetworkInterfaces) + 1 <= min(maxNICs). For more information, see
+     * https://aka.ms/aks/multi-nic
+     */
+    private List<AgentPoolNetworkInterface> secondaryNetworkInterfaces;
 
     /*
      * DRANET settings of an agent pool.
@@ -60,6 +79,34 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
      */
     public AgentPoolNetworkProfile withNodePublicIpTags(List<IpTag> nodePublicIpTags) {
         this.nodePublicIpTags = nodePublicIpTags;
+        return this;
+    }
+
+    /**
+     * Get the nodePublicIPPrefixIDs property: The resource IDs of public IP prefixes for node public IPs. At most one
+     * IPv4 and one IPv6 prefix may be specified. Order does not matter; the RP determines IP version from the
+     * referenced resource's publicIPAddressVersion. Requires enableNodePublicIP to be true on the agent pool. Mutually
+     * exclusive with the top-level nodePublicIPPrefixID property. Immutable after node pool creation. To change
+     * prefixes, delete and recreate the node pool. For more information, see https://aka.ms/aks/ipv6-ilpip.
+     * 
+     * @return the nodePublicIPPrefixIDs value.
+     */
+    public List<String> nodePublicIPPrefixIDs() {
+        return this.nodePublicIPPrefixIDs;
+    }
+
+    /**
+     * Set the nodePublicIPPrefixIDs property: The resource IDs of public IP prefixes for node public IPs. At most one
+     * IPv4 and one IPv6 prefix may be specified. Order does not matter; the RP determines IP version from the
+     * referenced resource's publicIPAddressVersion. Requires enableNodePublicIP to be true on the agent pool. Mutually
+     * exclusive with the top-level nodePublicIPPrefixID property. Immutable after node pool creation. To change
+     * prefixes, delete and recreate the node pool. For more information, see https://aka.ms/aks/ipv6-ilpip.
+     * 
+     * @param nodePublicIPPrefixIDs the nodePublicIPPrefixIDs value to set.
+     * @return the AgentPoolNetworkProfile object itself.
+     */
+    public AgentPoolNetworkProfile withNodePublicIPPrefixIDs(List<String> nodePublicIPPrefixIDs) {
+        this.nodePublicIPPrefixIDs = nodePublicIPPrefixIDs;
         return this;
     }
 
@@ -108,6 +155,39 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
     }
 
     /**
+     * Get the secondaryNetworkInterfaces property: Secondary network interface configurations for each VM in the agent
+     * pool. Each entry is a template: one physical NIC per entry is provisioned on every VM instance. These interfaces
+     * are created at agent pool creation time and are immutable. The length of the list must be less than the NIC
+     * capacity minus 1 for the VM size of the agent pool (AKS manages the primary NIC). For example, a Standard_D8a_v4
+     * VM supports up to 4 NICs, so the maximum number of secondary interfaces allowed is 3. For mixed-SKU VM pools the
+     * effective capacity is the minimum across all SKUs: count(secondaryNetworkInterfaces) + 1 &lt;= min(maxNICs). For
+     * more information, see https://aka.ms/aks/multi-nic.
+     * 
+     * @return the secondaryNetworkInterfaces value.
+     */
+    public List<AgentPoolNetworkInterface> secondaryNetworkInterfaces() {
+        return this.secondaryNetworkInterfaces;
+    }
+
+    /**
+     * Set the secondaryNetworkInterfaces property: Secondary network interface configurations for each VM in the agent
+     * pool. Each entry is a template: one physical NIC per entry is provisioned on every VM instance. These interfaces
+     * are created at agent pool creation time and are immutable. The length of the list must be less than the NIC
+     * capacity minus 1 for the VM size of the agent pool (AKS manages the primary NIC). For example, a Standard_D8a_v4
+     * VM supports up to 4 NICs, so the maximum number of secondary interfaces allowed is 3. For mixed-SKU VM pools the
+     * effective capacity is the minimum across all SKUs: count(secondaryNetworkInterfaces) + 1 &lt;= min(maxNICs). For
+     * more information, see https://aka.ms/aks/multi-nic.
+     * 
+     * @param secondaryNetworkInterfaces the secondaryNetworkInterfaces value to set.
+     * @return the AgentPoolNetworkProfile object itself.
+     */
+    public AgentPoolNetworkProfile
+        withSecondaryNetworkInterfaces(List<AgentPoolNetworkInterface> secondaryNetworkInterfaces) {
+        this.secondaryNetworkInterfaces = secondaryNetworkInterfaces;
+        return this;
+    }
+
+    /**
      * Get the dranet property: DRANET settings of an agent pool.
      * 
      * @return the dranet value.
@@ -139,6 +219,9 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
         if (allowedHostPorts() != null) {
             allowedHostPorts().forEach(e -> e.validate());
         }
+        if (secondaryNetworkInterfaces() != null) {
+            secondaryNetworkInterfaces().forEach(e -> e.validate());
+        }
         if (dranet() != null) {
             dranet().validate();
         }
@@ -152,10 +235,14 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
         jsonWriter.writeStartObject();
         jsonWriter.writeArrayField("nodePublicIPTags", this.nodePublicIpTags,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeArrayField("nodePublicIPPrefixIDs", this.nodePublicIPPrefixIDs,
+            (writer, element) -> writer.writeString(element));
         jsonWriter.writeArrayField("allowedHostPorts", this.allowedHostPorts,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("applicationSecurityGroups", this.applicationSecurityGroups,
             (writer, element) -> writer.writeString(element));
+        jsonWriter.writeArrayField("secondaryNetworkInterfaces", this.secondaryNetworkInterfaces,
+            (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("dranet", this.dranet);
         return jsonWriter.writeEndObject();
     }
@@ -169,29 +256,29 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
      * @throws IOException If an error occurs while reading the AgentPoolNetworkProfile.
      */
     public static AgentPoolNetworkProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPoolNetworkProfile deserializedAgentPoolNetworkProfile = new AgentPoolNetworkProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentPoolNetworkProfile::new, (deserializedAgentPoolNetworkProfile, fieldName, reader) -> {
                 if ("nodePublicIPTags".equals(fieldName)) {
                     List<IpTag> nodePublicIpTags = reader.readArray(reader1 -> IpTag.fromJson(reader1));
                     deserializedAgentPoolNetworkProfile.nodePublicIpTags = nodePublicIpTags;
+                } else if ("nodePublicIPPrefixIDs".equals(fieldName)) {
+                    List<String> nodePublicIPPrefixIDs = reader.readArray(reader1 -> reader1.getString());
+                    deserializedAgentPoolNetworkProfile.nodePublicIPPrefixIDs = nodePublicIPPrefixIDs;
                 } else if ("allowedHostPorts".equals(fieldName)) {
                     List<PortRange> allowedHostPorts = reader.readArray(reader1 -> PortRange.fromJson(reader1));
                     deserializedAgentPoolNetworkProfile.allowedHostPorts = allowedHostPorts;
                 } else if ("applicationSecurityGroups".equals(fieldName)) {
                     List<String> applicationSecurityGroups = reader.readArray(reader1 -> reader1.getString());
                     deserializedAgentPoolNetworkProfile.applicationSecurityGroups = applicationSecurityGroups;
+                } else if ("secondaryNetworkInterfaces".equals(fieldName)) {
+                    List<AgentPoolNetworkInterface> secondaryNetworkInterfaces
+                        = reader.readArray(reader1 -> AgentPoolNetworkInterface.fromJson(reader1));
+                    deserializedAgentPoolNetworkProfile.secondaryNetworkInterfaces = secondaryNetworkInterfaces;
                 } else if ("dranet".equals(fieldName)) {
                     deserializedAgentPoolNetworkProfile.dranet = DRANETProfile.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPoolNetworkProfile;
-        });
+            });
     }
 }

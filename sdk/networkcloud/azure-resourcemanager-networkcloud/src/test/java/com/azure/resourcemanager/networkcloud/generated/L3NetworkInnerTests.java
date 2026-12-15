@@ -19,48 +19,48 @@ public final class L3NetworkInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L3NetworkInner model = BinaryData.fromString(
-            "{\"properties\":{\"hybridAksIpamEnabled\":\"True\",\"hybridAksPluginType\":\"SRIOV\",\"interfaceName\":\"ctxmwoteyowcluq\",\"ipAllocationType\":\"IPV6\",\"ipv4ConnectedPrefix\":\"qvgqouw\",\"ipv6ConnectedPrefix\":\"zmpjwyiv\",\"l3IsolationDomainId\":\"ikf\",\"vlan\":7053837089198118941,\"associatedResourceIds\":[\"fsphuagrttikt\",\"usqczkvy\",\"lxubyj\"],\"clusterId\":\"fmmfblcqcu\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"ibrta\",\"hybridAksClustersAssociatedIds\":[\"tttwgdslqxih\",\"rmooizqse\",\"pxiutc\",\"apzhyrpetoge\"],\"virtualMachinesAssociatedIds\":[\"xslhvnhlabrqnkk\",\"jcjbt\"],\"provisioningState\":\"Canceled\"},\"etag\":\"hvv\",\"extendedLocation\":{\"name\":\"brxjjsto\",\"type\":\"EdgeZone\"},\"location\":\"it\",\"tags\":{\"cwq\":\"ztmoobklftidg\",\"hujswtwkozzwcul\":\"pimaqxzhemjyh\"},\"id\":\"bawpfajnjwltlwt\",\"name\":\"j\",\"type\":\"uktalhsnvkcdmxz\"}")
+            "{\"properties\":{\"hybridAksIpamEnabled\":\"True\",\"hybridAksPluginType\":\"DPDK\",\"interfaceName\":\"jdxon\",\"ipAllocationType\":\"IPV4\",\"ipv4ConnectedPrefix\":\"gculap\",\"ipv6ConnectedPrefix\":\"y\",\"l3IsolationDomainId\":\"pgogtqxepny\",\"vlan\":967933996143744878,\"associatedResourceIds\":[\"jlyjtlvofq\",\"hvfcibyfmow\",\"xrkjpvdw\",\"fzwiivwzjbhyz\"],\"clusterId\":\"jrkambtrnegvmnv\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"vldspa\",\"hybridAksClustersAssociatedIds\":[\"bkkd\",\"flvestmjlxrrilo\",\"apeewchpxlkt\",\"kuziycsle\"],\"virtualMachinesAssociatedIds\":[\"uztcktyhjtqed\"],\"provisioningState\":\"Succeeded\"},\"etag\":\"lwmmrqzzrrjv\",\"extendedLocation\":{\"name\":\"gl\",\"type\":\"EdgeZone\"},\"location\":\"gkrvqeevto\",\"tags\":{\"vf\":\"yutnwytpzdmov\"},\"id\":\"aawzqadfl\",\"name\":\"z\",\"type\":\"riglaec\"}")
             .toObject(L3NetworkInner.class);
-        Assertions.assertEquals("it", model.location());
-        Assertions.assertEquals("ztmoobklftidg", model.tags().get("cwq"));
-        Assertions.assertEquals("brxjjsto", model.extendedLocation().name());
+        Assertions.assertEquals("gkrvqeevto", model.location());
+        Assertions.assertEquals("yutnwytpzdmov", model.tags().get("vf"));
+        Assertions.assertEquals("gl", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
         Assertions.assertEquals(HybridAksIpamEnabled.TRUE, model.hybridAksIpamEnabled());
-        Assertions.assertEquals(HybridAksPluginType.SRIOV, model.hybridAksPluginType());
-        Assertions.assertEquals("ctxmwoteyowcluq", model.interfaceName());
-        Assertions.assertEquals(IpAllocationType.IPV6, model.ipAllocationType());
-        Assertions.assertEquals("qvgqouw", model.ipv4ConnectedPrefix());
-        Assertions.assertEquals("zmpjwyiv", model.ipv6ConnectedPrefix());
-        Assertions.assertEquals("ikf", model.l3IsolationDomainId());
-        Assertions.assertEquals(7053837089198118941L, model.vlan());
+        Assertions.assertEquals(HybridAksPluginType.DPDK, model.hybridAksPluginType());
+        Assertions.assertEquals("jdxon", model.interfaceName());
+        Assertions.assertEquals(IpAllocationType.IPV4, model.ipAllocationType());
+        Assertions.assertEquals("gculap", model.ipv4ConnectedPrefix());
+        Assertions.assertEquals("y", model.ipv6ConnectedPrefix());
+        Assertions.assertEquals("pgogtqxepny", model.l3IsolationDomainId());
+        Assertions.assertEquals(967933996143744878L, model.vlan());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        L3NetworkInner model = new L3NetworkInner().withLocation("it")
-            .withTags(mapOf("cwq", "ztmoobklftidg", "hujswtwkozzwcul", "pimaqxzhemjyh"))
-            .withExtendedLocation(new ExtendedLocation().withName("brxjjsto").withType(ExtendedLocationType.EDGE_ZONE))
+        L3NetworkInner model = new L3NetworkInner().withLocation("gkrvqeevto")
+            .withTags(mapOf("vf", "yutnwytpzdmov"))
+            .withExtendedLocation(new ExtendedLocation().withName("gl").withType(ExtendedLocationType.EDGE_ZONE))
             .withHybridAksIpamEnabled(HybridAksIpamEnabled.TRUE)
-            .withHybridAksPluginType(HybridAksPluginType.SRIOV)
-            .withInterfaceName("ctxmwoteyowcluq")
-            .withIpAllocationType(IpAllocationType.IPV6)
-            .withIpv4ConnectedPrefix("qvgqouw")
-            .withIpv6ConnectedPrefix("zmpjwyiv")
-            .withL3IsolationDomainId("ikf")
-            .withVlan(7053837089198118941L);
+            .withHybridAksPluginType(HybridAksPluginType.DPDK)
+            .withInterfaceName("jdxon")
+            .withIpAllocationType(IpAllocationType.IPV4)
+            .withIpv4ConnectedPrefix("gculap")
+            .withIpv6ConnectedPrefix("y")
+            .withL3IsolationDomainId("pgogtqxepny")
+            .withVlan(967933996143744878L);
         model = BinaryData.fromObject(model).toObject(L3NetworkInner.class);
-        Assertions.assertEquals("it", model.location());
-        Assertions.assertEquals("ztmoobklftidg", model.tags().get("cwq"));
-        Assertions.assertEquals("brxjjsto", model.extendedLocation().name());
+        Assertions.assertEquals("gkrvqeevto", model.location());
+        Assertions.assertEquals("yutnwytpzdmov", model.tags().get("vf"));
+        Assertions.assertEquals("gl", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
         Assertions.assertEquals(HybridAksIpamEnabled.TRUE, model.hybridAksIpamEnabled());
-        Assertions.assertEquals(HybridAksPluginType.SRIOV, model.hybridAksPluginType());
-        Assertions.assertEquals("ctxmwoteyowcluq", model.interfaceName());
-        Assertions.assertEquals(IpAllocationType.IPV6, model.ipAllocationType());
-        Assertions.assertEquals("qvgqouw", model.ipv4ConnectedPrefix());
-        Assertions.assertEquals("zmpjwyiv", model.ipv6ConnectedPrefix());
-        Assertions.assertEquals("ikf", model.l3IsolationDomainId());
-        Assertions.assertEquals(7053837089198118941L, model.vlan());
+        Assertions.assertEquals(HybridAksPluginType.DPDK, model.hybridAksPluginType());
+        Assertions.assertEquals("jdxon", model.interfaceName());
+        Assertions.assertEquals(IpAllocationType.IPV4, model.ipAllocationType());
+        Assertions.assertEquals("gculap", model.ipv4ConnectedPrefix());
+        Assertions.assertEquals("y", model.ipv6ConnectedPrefix());
+        Assertions.assertEquals("pgogtqxepny", model.l3IsolationDomainId());
+        Assertions.assertEquals(967933996143744878L, model.vlan());
     }
 
     // Use "Map.of" if available

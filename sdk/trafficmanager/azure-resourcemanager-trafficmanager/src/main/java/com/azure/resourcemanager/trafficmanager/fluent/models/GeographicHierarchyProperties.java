@@ -7,7 +7,6 @@ package com.azure.resourcemanager.trafficmanager.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.trafficmanager.models.Region;
 import java.io.IOException;
@@ -68,21 +67,13 @@ public final class GeographicHierarchyProperties implements JsonSerializable<Geo
      * @throws IOException If an error occurs while reading the GeographicHierarchyProperties.
      */
     public static GeographicHierarchyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GeographicHierarchyProperties deserializedGeographicHierarchyProperties
-                = new GeographicHierarchyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GeographicHierarchyProperties::new, (deserializedGeographicHierarchyProperties, fieldName, reader) -> {
                 if ("geographicHierarchy".equals(fieldName)) {
                     deserializedGeographicHierarchyProperties.geographicHierarchy = Region.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGeographicHierarchyProperties;
-        });
+            });
     }
 }

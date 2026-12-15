@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.DefaultMode;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ProvisioningState;
@@ -268,12 +267,8 @@ public final class RulestackProperties implements JsonSerializable<RulestackProp
      * @throws IOException If an error occurs while reading the RulestackProperties.
      */
     public static RulestackProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RulestackProperties deserializedRulestackProperties = new RulestackProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils
+            .readObject(jsonReader, RulestackProperties::new, (deserializedRulestackProperties, fieldName, reader) -> {
                 if ("panEtag".equals(fieldName)) {
                     deserializedRulestackProperties.panEtag = reader.getString();
                 } else if ("panLocation".equals(fieldName)) {
@@ -297,9 +292,6 @@ public final class RulestackProperties implements JsonSerializable<RulestackProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRulestackProperties;
-        });
+            });
     }
 }

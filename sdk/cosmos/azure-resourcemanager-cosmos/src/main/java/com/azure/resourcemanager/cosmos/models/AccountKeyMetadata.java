@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -24,6 +23,13 @@ public final class AccountKeyMetadata implements JsonSerializable<AccountKeyMeta
      */
     private OffsetDateTime generationTime;
 
+    /*
+     * Approximate time in UTC of the most recent usage of the key in ISO-8601 format.
+     * If the value is missing from the object, it means there is no recorded data plane
+     * usage for this key.
+     */
+    private OffsetDateTime approximateLastUsageTime;
+
     /**
      * Creates an instance of AccountKeyMetadata class.
      */
@@ -38,6 +44,18 @@ public final class AccountKeyMetadata implements JsonSerializable<AccountKeyMeta
      */
     public OffsetDateTime generationTime() {
         return this.generationTime;
+    }
+
+    /**
+     * Get the approximateLastUsageTime property: Approximate time in UTC of the most recent usage of the key in
+     * ISO-8601 format.
+     * If the value is missing from the object, it means there is no recorded data plane
+     * usage for this key.
+     * 
+     * @return the approximateLastUsageTime value.
+     */
+    public OffsetDateTime approximateLastUsageTime() {
+        return this.approximateLastUsageTime;
     }
 
     /**
@@ -66,21 +84,17 @@ public final class AccountKeyMetadata implements JsonSerializable<AccountKeyMeta
      * @throws IOException If an error occurs while reading the AccountKeyMetadata.
      */
     public static AccountKeyMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountKeyMetadata deserializedAccountKeyMetadata = new AccountKeyMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountKeyMetadata::new, (deserializedAccountKeyMetadata, fieldName, reader) -> {
                 if ("generationTime".equals(fieldName)) {
                     deserializedAccountKeyMetadata.generationTime = reader
+                        .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
+                } else if ("approximateLastUsageTime".equals(fieldName)) {
+                    deserializedAccountKeyMetadata.approximateLastUsageTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountKeyMetadata;
-        });
+            });
     }
 }

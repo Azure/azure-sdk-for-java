@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -189,12 +188,8 @@ public final class PublicIpAddressConfiguration implements JsonSerializable<Publ
      * @throws IOException If an error occurs while reading the PublicIpAddressConfiguration.
      */
     public static PublicIpAddressConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PublicIpAddressConfiguration deserializedPublicIpAddressConfiguration = new PublicIpAddressConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PublicIpAddressConfiguration::new, (deserializedPublicIpAddressConfiguration, fieldName, reader) -> {
                 if ("provision".equals(fieldName)) {
                     deserializedPublicIpAddressConfiguration.provision
                         = IpAddressProvisioningType.fromString(reader.getString());
@@ -210,9 +205,6 @@ public final class PublicIpAddressConfiguration implements JsonSerializable<Publ
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPublicIpAddressConfiguration;
-        });
+            });
     }
 }

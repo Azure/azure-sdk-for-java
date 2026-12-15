@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -72,13 +71,9 @@ public final class NetworkSecurityPerimeterConfigurationAssociationInfo
      */
     public static NetworkSecurityPerimeterConfigurationAssociationInfo fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkSecurityPerimeterConfigurationAssociationInfo deserializedNetworkSecurityPerimeterConfigurationAssociationInfo
-                = new NetworkSecurityPerimeterConfigurationAssociationInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkSecurityPerimeterConfigurationAssociationInfo::new,
+            (deserializedNetworkSecurityPerimeterConfigurationAssociationInfo, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedNetworkSecurityPerimeterConfigurationAssociationInfo.name = reader.getString();
                 } else if ("accessMode".equals(fieldName)) {
@@ -86,9 +81,6 @@ public final class NetworkSecurityPerimeterConfigurationAssociationInfo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkSecurityPerimeterConfigurationAssociationInfo;
-        });
+            });
     }
 }

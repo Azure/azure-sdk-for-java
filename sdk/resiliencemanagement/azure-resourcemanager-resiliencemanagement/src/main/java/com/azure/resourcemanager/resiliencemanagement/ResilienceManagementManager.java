@@ -32,9 +32,9 @@ import com.azure.resourcemanager.resiliencemanagement.implementation.DrillsImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.EnrollmentsImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.GoalAssignmentsImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.GoalResourcesImpl;
-import com.azure.resourcemanager.resiliencemanagement.implementation.GoalTemplatesImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.OperationStatusImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.OperationsImpl;
+import com.azure.resourcemanager.resiliencemanagement.implementation.RecoveryConfigProfilesImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.RecoveryJobResourcesImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.RecoveryJobsImpl;
 import com.azure.resourcemanager.resiliencemanagement.implementation.RecoveryPlanActionsImpl;
@@ -50,9 +50,9 @@ import com.azure.resourcemanager.resiliencemanagement.models.Drills;
 import com.azure.resourcemanager.resiliencemanagement.models.Enrollments;
 import com.azure.resourcemanager.resiliencemanagement.models.GoalAssignments;
 import com.azure.resourcemanager.resiliencemanagement.models.GoalResources;
-import com.azure.resourcemanager.resiliencemanagement.models.GoalTemplates;
 import com.azure.resourcemanager.resiliencemanagement.models.OperationStatus;
 import com.azure.resourcemanager.resiliencemanagement.models.Operations;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryConfigProfiles;
 import com.azure.resourcemanager.resiliencemanagement.models.RecoveryJobResources;
 import com.azure.resourcemanager.resiliencemanagement.models.RecoveryJobs;
 import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPlanActions;
@@ -78,11 +78,11 @@ public final class ResilienceManagementManager {
 
     private GoalAssignments goalAssignments;
 
-    private GoalTemplates goalTemplates;
-
     private GoalResources goalResources;
 
     private RecoveryPlans recoveryPlans;
+
+    private RecoveryConfigProfiles recoveryConfigProfiles;
 
     private RecoveryPlanActions recoveryPlanActions;
 
@@ -358,18 +358,6 @@ public final class ResilienceManagementManager {
     }
 
     /**
-     * Gets the resource collection API of GoalTemplates.
-     * 
-     * @return Resource collection API of GoalTemplates.
-     */
-    public GoalTemplates goalTemplates() {
-        if (this.goalTemplates == null) {
-            this.goalTemplates = new GoalTemplatesImpl(clientObject.getGoalTemplates(), this);
-        }
-        return goalTemplates;
-    }
-
-    /**
      * Gets the resource collection API of GoalResources.
      * 
      * @return Resource collection API of GoalResources.
@@ -391,6 +379,19 @@ public final class ResilienceManagementManager {
             this.recoveryPlans = new RecoveryPlansImpl(clientObject.getRecoveryPlans(), this);
         }
         return recoveryPlans;
+    }
+
+    /**
+     * Gets the resource collection API of RecoveryConfigProfiles.
+     * 
+     * @return Resource collection API of RecoveryConfigProfiles.
+     */
+    public RecoveryConfigProfiles recoveryConfigProfiles() {
+        if (this.recoveryConfigProfiles == null) {
+            this.recoveryConfigProfiles
+                = new RecoveryConfigProfilesImpl(clientObject.getRecoveryConfigProfiles(), this);
+        }
+        return recoveryConfigProfiles;
     }
 
     /**

@@ -94,10 +94,7 @@ public final class ElasticAccountImpl implements ElasticAccount, ElasticAccount.
     }
 
     public ElasticAccount create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticAccounts()
-            .createOrUpdate(resourceGroupName, accountName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticAccount create(Context context) {
@@ -119,10 +116,7 @@ public final class ElasticAccountImpl implements ElasticAccount, ElasticAccount.
     }
 
     public ElasticAccount apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticAccounts()
-            .update(resourceGroupName, accountName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticAccount apply(Context context) {
@@ -136,16 +130,16 @@ public final class ElasticAccountImpl implements ElasticAccount, ElasticAccount.
         com.azure.resourcemanager.netapp.NetAppFilesManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.accountName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticAccounts");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}",
+            "resourceGroupName");
+        this.accountName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}",
+            "accountName");
     }
 
     public ElasticAccount refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticAccounts()
-            .getByResourceGroupWithResponse(resourceGroupName, accountName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticAccount refresh(Context context) {

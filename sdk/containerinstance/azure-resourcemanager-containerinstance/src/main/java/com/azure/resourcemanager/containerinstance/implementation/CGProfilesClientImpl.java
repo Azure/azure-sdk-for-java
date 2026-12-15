@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.containerinstance.implementation;
 
+import static com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.containerinstance.fluent.CGProfilesClient;
 import com.azure.resourcemanager.containerinstance.fluent.models.ContainerGroupProfileInner;
 import com.azure.resourcemanager.containerinstance.implementation.models.ContainerGroupProfileListResult;
@@ -140,52 +142,40 @@ public final class CGProfilesClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group. The operation returns the properties of container group profile including containers, image
-     * registry credentials, restart policy, IP address type, OS type, volumes, current revision number, etc.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param revisionNumber The revision number of the container group profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContainerGroupProfileInner>> getByRevisionNumberWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName, String revisionNumber) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
+        if ((validationError = validateNotNull(revisionNumber, "revisionNumber")) != null) {
+            return Mono.error(validationError);
         }
-        if (revisionNumber == null) {
-            return Mono.error(new IllegalArgumentException("Parameter revisionNumber is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByRevisionNumber(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, revisionNumber, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByRevisionNumber(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName,
+            revisionNumber, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -210,50 +200,26 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContainerGroupProfileInner>> getByRevisionNumberWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName, String revisionNumber, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
+        if ((validationError = validateNotNull(revisionNumber, "revisionNumber")) != null) {
+            return Mono.error(validationError);
         }
-        if (revisionNumber == null) {
-            return Mono.error(new IllegalArgumentException("Parameter revisionNumber is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getByRevisionNumber(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, revisionNumber, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, revisionNumber,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group. The operation returns the properties of container group profile including containers, image
-     * registry credentials, restart policy, IP address type, OS type, volumes, current revision number, etc.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param revisionNumber The revision number of the container group profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContainerGroupProfileInner> getByRevisionNumberAsync(String resourceGroupName,
         String containerGroupProfileName, String revisionNumber) {
@@ -261,25 +227,7 @@ public final class CGProfilesClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group. The operation returns the properties of container group profile including containers, image
-     * registry credentials, restart policy, IP address type, OS type, volumes, current revision number, etc.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param revisionNumber The revision number of the container group profile.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContainerGroupProfileInner> getByRevisionNumberWithResponse(String resourceGroupName,
         String containerGroupProfileName, String revisionNumber, Context context) {
@@ -287,24 +235,7 @@ public final class CGProfilesClientImpl
             context).block();
     }
 
-    /**
-     * Get the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group. The operation returns the properties of container group profile including containers, image
-     * registry credentials, restart policy, IP address type, OS type, volumes, current revision number, etc.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param revisionNumber The revision number of the container group profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified revision of the container group profile.
-     * 
-     * Gets the properties of the specified revision of the container group profile in the given subscription and
-     * resource group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupProfileInner getByRevisionNumber(String resourceGroupName, String containerGroupProfileName,
         String revisionNumber) {
@@ -334,29 +265,21 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupProfileInner>> listAllRevisionsSinglePageAsync(String resourceGroupName,
         String containerGroupProfileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAllRevisions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, accept, context))
-            .<PagedResponse<ContainerGroupProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listAllRevisions(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, containerGroupProfileName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -382,50 +305,24 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupProfileInner>> listAllRevisionsSinglePageAsync(String resourceGroupName,
         String containerGroupProfileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listAllRevisions(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, containerGroupProfileName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, containerGroupProfileName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group.
-     * 
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group. This operation returns properties of each revision of the specified container group profile including
-     * containers, image registry credentials, restart policy, IP address type, OS type volumes, revision number, etc.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all the revisions of the specified container group profile in the given subscription and
-     * resource group.
-     * 
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ContainerGroupProfileInner> listAllRevisionsAsync(String resourceGroupName,
         String containerGroupProfileName) {
@@ -461,93 +358,37 @@ public final class CGProfilesClientImpl
             nextLink -> listAllRevisionsNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group.
-     * 
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group. This operation returns properties of each revision of the specified container group profile including
-     * containers, image registry credentials, restart policy, IP address type, OS type volumes, revision number, etc.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all the revisions of the specified container group profile in the given subscription and
-     * resource group.
-     * 
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerGroupProfileInner> listAllRevisions(String resourceGroupName,
         String containerGroupProfileName) {
         return new PagedIterable<>(listAllRevisionsAsync(resourceGroupName, containerGroupProfileName));
     }
 
-    /**
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group.
-     * 
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group. This operation returns properties of each revision of the specified container group profile including
-     * containers, image registry credentials, restart policy, IP address type, OS type volumes, revision number, etc.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all the revisions of the specified container group profile in the given subscription and
-     * resource group.
-     * 
-     * Get a list of all the revisions of the specified container group profile in the given subscription and resource
-     * group as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerGroupProfileInner> listAllRevisions(String resourceGroupName,
         String containerGroupProfileName, Context context) {
         return new PagedIterable<>(listAllRevisionsAsync(resourceGroupName, containerGroupProfileName, context));
     }
 
-    /**
-     * Display information about a specified ContainerGroupProfile.
-     * 
-     * Get the properties of the specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContainerGroupProfileInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -566,40 +407,22 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContainerGroupProfileInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Display information about a specified ContainerGroupProfile.
-     * 
-     * Get the properties of the specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContainerGroupProfileInner> getByResourceGroupAsync(String resourceGroupName,
         String containerGroupProfileName) {
@@ -607,87 +430,41 @@ public final class CGProfilesClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Display information about a specified ContainerGroupProfile.
-     * 
-     * Get the properties of the specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContainerGroupProfileInner> getByResourceGroupWithResponse(String resourceGroupName,
         String containerGroupProfileName, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, containerGroupProfileName, context).block();
     }
 
-    /**
-     * Display information about a specified ContainerGroupProfile.
-     * 
-     * Get the properties of the specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupProfileInner getByResourceGroup(String resourceGroupName, String containerGroupProfileName) {
         return getByResourceGroupWithResponse(resourceGroupName, containerGroupProfileName, Context.NONE).getValue();
     }
 
-    /**
-     * Create or Update a ContainerGroupProfile
-     * 
-     * Create a CGProfile if it doesn't exist or update an existing CGProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param containerGroupProfile The ContainerGroupProfile object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CGProfilesCreateOrUpdateResponse> createOrUpdateWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName, ContainerGroupProfileInner containerGroupProfile) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        if (containerGroupProfile == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupProfile is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfile, "containerGroupProfile")) != null) {
+            return Mono.error(validationError);
         } else {
             containerGroupProfile.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, contentType, accept,
-                containerGroupProfile, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, containerGroupProfile, context), () -> this.client.getContext());
     }
 
     /**
@@ -707,49 +484,28 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<CGProfilesCreateOrUpdateResponse> createOrUpdateWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName, ContainerGroupProfileInner containerGroupProfile, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        if (containerGroupProfile == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupProfile is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfile, "containerGroupProfile")) != null) {
+            return Mono.error(validationError);
         } else {
             containerGroupProfile.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, contentType, accept,
-            containerGroupProfile, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, containerGroupProfile, context);
     }
 
-    /**
-     * Create or Update a ContainerGroupProfile
-     * 
-     * Create a CGProfile if it doesn't exist or update an existing CGProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param containerGroupProfile The ContainerGroupProfile object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContainerGroupProfileInner> createOrUpdateAsync(String resourceGroupName,
         String containerGroupProfileName, ContainerGroupProfileInner containerGroupProfile) {
@@ -757,20 +513,7 @@ public final class CGProfilesClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or Update a ContainerGroupProfile
-     * 
-     * Create a CGProfile if it doesn't exist or update an existing CGProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param containerGroupProfile The ContainerGroupProfile object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CGProfilesCreateOrUpdateResponse createOrUpdateWithResponse(String resourceGroupName,
         String containerGroupProfileName, ContainerGroupProfileInner containerGroupProfile, Context context) {
@@ -778,19 +521,7 @@ public final class CGProfilesClientImpl
             context).block();
     }
 
-    /**
-     * Create or Update a ContainerGroupProfile
-     * 
-     * Create a CGProfile if it doesn't exist or update an existing CGProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param containerGroupProfile The ContainerGroupProfile object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupProfileInner createOrUpdate(String resourceGroupName, String containerGroupProfileName,
         ContainerGroupProfileInner containerGroupProfile) {
@@ -798,50 +529,28 @@ public final class CGProfilesClientImpl
             Context.NONE).getValue();
     }
 
-    /**
-     * Container group profile PATCH REST API.
-     * 
-     * Update a specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param properties The container group profile properties that need to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CGProfilesUpdateResponse> updateWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName, ContainerGroupProfilePatch properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -861,47 +570,27 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<CGProfilesUpdateResponse> updateWithResponseAsync(String resourceGroupName,
         String containerGroupProfileName, ContainerGroupProfilePatch properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, containerGroupProfileName, contentType, accept, properties, context);
+            resourceGroupName, containerGroupProfileName, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Container group profile PATCH REST API.
-     * 
-     * Update a specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param properties The container group profile properties that need to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContainerGroupProfileInner> updateAsync(String resourceGroupName, String containerGroupProfileName,
         ContainerGroupProfilePatch properties) {
@@ -909,79 +598,37 @@ public final class CGProfilesClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Container group profile PATCH REST API.
-     * 
-     * Update a specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param properties The container group profile properties that need to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CGProfilesUpdateResponse updateWithResponse(String resourceGroupName, String containerGroupProfileName,
         ContainerGroupProfilePatch properties, Context context) {
         return updateWithResponseAsync(resourceGroupName, containerGroupProfileName, properties, context).block();
     }
 
-    /**
-     * Container group profile PATCH REST API.
-     * 
-     * Update a specified container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param properties The container group profile properties that need to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group profile object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupProfileInner update(String resourceGroupName, String containerGroupProfileName,
         ContainerGroupProfilePatch properties) {
         return updateWithResponse(resourceGroupName, containerGroupProfileName, properties, Context.NONE).getValue();
     }
 
-    /**
-     * Container group profile DELETE REST API.
-     * 
-     * Deletes a container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String containerGroupProfileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerGroupProfileName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1000,74 +647,35 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String containerGroupProfileName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (containerGroupProfileName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter containerGroupProfileName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupProfileName, "containerGroupProfileName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, containerGroupProfileName, context);
     }
 
-    /**
-     * Container group profile DELETE REST API.
-     * 
-     * Deletes a container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String containerGroupProfileName) {
         return deleteWithResponseAsync(resourceGroupName, containerGroupProfileName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Container group profile DELETE REST API.
-     * 
-     * Deletes a container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String containerGroupProfileName,
         Context context) {
         return deleteWithResponseAsync(resourceGroupName, containerGroupProfileName, context).block();
     }
 
-    /**
-     * Container group profile DELETE REST API.
-     * 
-     * Deletes a container group profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupProfileName ContainerGroupProfile name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String containerGroupProfileName) {
         deleteWithResponse(resourceGroupName, containerGroupProfileName, Context.NONE);
@@ -1091,19 +699,17 @@ public final class CGProfilesClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupProfileInner>> listAllRevisionsNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAllRevisionsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ContainerGroupProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAllRevisionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1126,17 +732,15 @@ public final class CGProfilesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupProfileInner>> listAllRevisionsNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAllRevisionsNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listAllRevisionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

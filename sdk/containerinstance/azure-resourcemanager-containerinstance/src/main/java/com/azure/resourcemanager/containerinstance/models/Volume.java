@@ -34,12 +34,15 @@ public final class Volume implements JsonSerializable<Volume> {
     private Object emptyDir;
 
     /*
-     * The secret volume.
+     * Defines files for a secret volume. Dictionary keys are file names and values are Base64-encoded secret data used
+     * as file contents. The values are sensitive, and the service does not return the contents of this property in GET
+     * responses.
      */
     private Map<String, String> secret;
 
     /*
-     * The secret reference volume.
+     * Defines files for a secret reference volume. Dictionary keys are file names and values identify entries in the
+     * container group's secretReferences collection. This property contains reference names rather than secret values.
      */
     private Map<String, String> secretReference;
 
@@ -115,7 +118,9 @@ public final class Volume implements JsonSerializable<Volume> {
     }
 
     /**
-     * Get the secret property: The secret volume.
+     * Get the secret property: Defines files for a secret volume. Dictionary keys are file names and values are
+     * Base64-encoded secret data used as file contents. The values are sensitive, and the service does not return the
+     * contents of this property in GET responses.
      * 
      * @return the secret value.
      */
@@ -124,7 +129,9 @@ public final class Volume implements JsonSerializable<Volume> {
     }
 
     /**
-     * Set the secret property: The secret volume.
+     * Set the secret property: Defines files for a secret volume. Dictionary keys are file names and values are
+     * Base64-encoded secret data used as file contents. The values are sensitive, and the service does not return the
+     * contents of this property in GET responses.
      * 
      * @param secret the secret value to set.
      * @return the Volume object itself.
@@ -135,7 +142,9 @@ public final class Volume implements JsonSerializable<Volume> {
     }
 
     /**
-     * Get the secretReference property: The secret reference volume.
+     * Get the secretReference property: Defines files for a secret reference volume. Dictionary keys are file names and
+     * values identify entries in the container group's secretReferences collection. This property contains reference
+     * names rather than secret values.
      * 
      * @return the secretReference value.
      */
@@ -144,7 +153,9 @@ public final class Volume implements JsonSerializable<Volume> {
     }
 
     /**
-     * Set the secretReference property: The secret reference volume.
+     * Set the secretReference property: Defines files for a secret reference volume. Dictionary keys are file names and
+     * values identify entries in the container group's secretReferences collection. This property contains reference
+     * names rather than secret values.
      * 
      * @param secretReference the secretReference value to set.
      * @return the Volume object itself.

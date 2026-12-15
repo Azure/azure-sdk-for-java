@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -140,12 +139,8 @@ public final class RemoteSupportNodeSettings implements JsonSerializable<RemoteS
      * @throws IOException If an error occurs while reading the RemoteSupportNodeSettings.
      */
     public static RemoteSupportNodeSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RemoteSupportNodeSettings deserializedRemoteSupportNodeSettings = new RemoteSupportNodeSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RemoteSupportNodeSettings::new, (deserializedRemoteSupportNodeSettings, fieldName, reader) -> {
                 if ("arcResourceId".equals(fieldName)) {
                     deserializedRemoteSupportNodeSettings.arcResourceId = reader.getString();
                 } else if ("state".equals(fieldName)) {
@@ -165,9 +160,6 @@ public final class RemoteSupportNodeSettings implements JsonSerializable<RemoteS
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRemoteSupportNodeSettings;
-        });
+            });
     }
 }

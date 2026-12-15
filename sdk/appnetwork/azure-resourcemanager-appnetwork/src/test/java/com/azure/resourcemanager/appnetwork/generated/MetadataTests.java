@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class MetadataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Metadata model = BinaryData.fromString("{\"resourceId\":\"lwhijcoejctbzaq\"}").toObject(Metadata.class);
-        Assertions.assertEquals("lwhijcoejctbzaq", model.resourceId());
+        Metadata model = BinaryData.fromString("{\"resourceId\":\"ex\"}").toObject(Metadata.class);
+        Assertions.assertEquals("ex", model.resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Metadata model = new Metadata().withResourceId("lwhijcoejctbzaq");
+        Metadata model = new Metadata().withResourceId("ex");
         model = BinaryData.fromObject(model).toObject(Metadata.class);
-        Assertions.assertEquals("lwhijcoejctbzaq", model.resourceId());
+        Assertions.assertEquals("ex", model.resourceId());
     }
 }

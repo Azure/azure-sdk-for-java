@@ -30,7 +30,7 @@ public final class DrillRunsMarkAsCompleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drillRuns()
-            .markAsComplete("eumoqod", "adppyibn", "qladywrxwhydtlu", "vadswzs",
+            .markAsComplete("ktjtgra", "aqo", "fkbebauzl", "btxxwpfhnjzud",
                 new MarkAsCompleteRequest().withDrillRunStage(DrillRunSubtasks.FAILOVER),
                 com.azure.core.util.Context.NONE);
 

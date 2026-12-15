@@ -12,10 +12,10 @@ public final class FirewallRuleListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FirewallRuleList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"startIpAddress\":\"y\",\"endIpAddress\":\"cogjltdtbn\"},\"id\":\"adoocrkvc\",\"name\":\"khnvpam\",\"type\":\"gxqquezik\"},{\"properties\":{\"startIpAddress\":\"wggxkallat\",\"endIpAddress\":\"elwuipi\"},\"id\":\"jzkzi\",\"name\":\"gvvcnayrhyr\",\"type\":\"xxmueedn\"},{\"properties\":{\"startIpAddress\":\"rdvstkwqqtch\",\"endIpAddress\":\"alm\"},\"id\":\"tdaaygdvwvg\",\"name\":\"iohgwxrtfud\",\"type\":\"epxgyqagvr\"},{\"properties\":{\"startIpAddress\":\"mnpkukghimdblxg\",\"endIpAddress\":\"imfnjhfjx\"},\"id\":\"szkkfoqre\",\"name\":\"fkzikfj\",\"type\":\"wneaiv\"}],\"nextLink\":\"czelpcirel\"}")
+            "{\"value\":[{\"properties\":{\"startIpAddress\":\"oxafn\",\"endIpAddress\":\"dlpichkoymkcdyhb\"},\"id\":\"kpw\",\"name\":\"reqnovvqfov\",\"type\":\"jxywsuws\"},{\"properties\":{\"startIpAddress\":\"rsndsytgadgvra\",\"endIpAddress\":\"aeneqnzarrwl\"},\"id\":\"uijfqk\",\"name\":\"cewiipfpub\",\"type\":\"ibwwiftohqkv\"},{\"properties\":{\"startIpAddress\":\"uvksgplsaknynfsy\",\"endIpAddress\":\"ljphuopxodl\"},\"id\":\"ynt\",\"name\":\"rz\",\"type\":\"hleosjsw\"}],\"nextLink\":\"mslyzrpzbchckqqz\"}")
             .toObject(FirewallRuleList.class);
-        Assertions.assertEquals("y", model.value().get(0).startIpAddress());
-        Assertions.assertEquals("cogjltdtbn", model.value().get(0).endIpAddress());
-        Assertions.assertEquals("czelpcirel", model.nextLink());
+        Assertions.assertEquals("oxafn", model.value().get(0).startIpAddress());
+        Assertions.assertEquals("dlpichkoymkcdyhb", model.value().get(0).endIpAddress());
+        Assertions.assertEquals("mslyzrpzbchckqqz", model.nextLink());
     }
 }

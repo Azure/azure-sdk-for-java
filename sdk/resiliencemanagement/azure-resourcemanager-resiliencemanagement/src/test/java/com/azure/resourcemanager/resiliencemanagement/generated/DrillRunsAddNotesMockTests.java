@@ -29,8 +29,8 @@ public final class DrillRunsAddNotesMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drillRuns()
-            .addNotes("ufanray", "fueqfrojs", "dgrhydkygywezs", "iecafygzmxi",
-                new DrillRunAddNotesRequest().withNotes("vdsmaklixq"), com.azure.core.util.Context.NONE);
+            .addNotes("gazlsvbz", "cpuo", "e", "wjcciklhsy", new DrillRunAddNotesRequest().withNotes("rdrenxo"),
+                com.azure.core.util.Context.NONE);
 
     }
 }

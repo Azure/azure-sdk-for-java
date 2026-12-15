@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,11 +101,8 @@ public final class ClinicalDocumentAuthor implements JsonSerializable<ClinicalDo
      */
     @Generated
     public static ClinicalDocumentAuthor fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClinicalDocumentAuthor deserializedClinicalDocumentAuthor = new ClinicalDocumentAuthor();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
+            ClinicalDocumentAuthor::new, (deserializedClinicalDocumentAuthor, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedClinicalDocumentAuthor.id = reader.getString();
                 } else if ("fullName".equals(fieldName)) {
@@ -114,8 +110,6 @@ public final class ClinicalDocumentAuthor implements JsonSerializable<ClinicalDo
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedClinicalDocumentAuthor;
-        });
+            });
     }
 }

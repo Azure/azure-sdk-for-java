@@ -12,20 +12,20 @@ import org.junit.jupiter.api.Assertions;
 public final class VirtualMachinePublicIPAddressDnsSettingsConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VirtualMachinePublicIPAddressDnsSettingsConfiguration model
-            = BinaryData.fromString("{\"domainNameLabel\":\"zdmsyqtfi\",\"domainNameLabelScope\":\"NoReuse\"}")
-                .toObject(VirtualMachinePublicIPAddressDnsSettingsConfiguration.class);
-        Assertions.assertEquals("zdmsyqtfi", model.domainNameLabel());
-        Assertions.assertEquals(DomainNameLabelScopeTypes.NO_REUSE, model.domainNameLabelScope());
+        VirtualMachinePublicIPAddressDnsSettingsConfiguration model = BinaryData
+            .fromString("{\"domainNameLabel\":\"kfbtndoaongbjc\",\"domainNameLabelScope\":\"ResourceGroupReuse\"}")
+            .toObject(VirtualMachinePublicIPAddressDnsSettingsConfiguration.class);
+        Assertions.assertEquals("kfbtndoaongbjc", model.domainNameLabel());
+        Assertions.assertEquals(DomainNameLabelScopeTypes.RESOURCE_GROUP_REUSE, model.domainNameLabelScope());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualMachinePublicIPAddressDnsSettingsConfiguration model
-            = new VirtualMachinePublicIPAddressDnsSettingsConfiguration().withDomainNameLabel("zdmsyqtfi")
-                .withDomainNameLabelScope(DomainNameLabelScopeTypes.NO_REUSE);
+            = new VirtualMachinePublicIPAddressDnsSettingsConfiguration().withDomainNameLabel("kfbtndoaongbjc")
+                .withDomainNameLabelScope(DomainNameLabelScopeTypes.RESOURCE_GROUP_REUSE);
         model = BinaryData.fromObject(model).toObject(VirtualMachinePublicIPAddressDnsSettingsConfiguration.class);
-        Assertions.assertEquals("zdmsyqtfi", model.domainNameLabel());
-        Assertions.assertEquals(DomainNameLabelScopeTypes.NO_REUSE, model.domainNameLabelScope());
+        Assertions.assertEquals("kfbtndoaongbjc", model.domainNameLabel());
+        Assertions.assertEquals(DomainNameLabelScopeTypes.RESOURCE_GROUP_REUSE, model.domainNameLabelScope());
     }
 }

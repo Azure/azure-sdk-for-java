@@ -12,14 +12,14 @@ public final class RecoveryActionRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RecoveryActionRequest model
-            = BinaryData.fromString("{\"description\":\"cizsjqlhkrribdei\"}").toObject(RecoveryActionRequest.class);
-        Assertions.assertEquals("cizsjqlhkrribdei", model.description());
+            = BinaryData.fromString("{\"description\":\"jlkatnwxy\"}").toObject(RecoveryActionRequest.class);
+        Assertions.assertEquals("jlkatnwxy", model.description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RecoveryActionRequest model = new RecoveryActionRequest().withDescription("cizsjqlhkrribdei");
+        RecoveryActionRequest model = new RecoveryActionRequest().withDescription("jlkatnwxy");
         model = BinaryData.fromObject(model).toObject(RecoveryActionRequest.class);
-        Assertions.assertEquals("cizsjqlhkrribdei", model.description());
+        Assertions.assertEquals("jlkatnwxy", model.description());
     }
 }
