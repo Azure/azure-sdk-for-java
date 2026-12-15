@@ -14,7 +14,7 @@ import java.util.Arrays;
  */
 public final class OwnershipVouchersValidateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ValidateOwnershipVouchers_ByResourceGroup.json
+     * x-ms-original-file: 2027-01-01/ValidateOwnershipVouchers_ByResourceGroup.json
      */
     /**
      * Sample code: Validate ownership vouchers in a given resource group.

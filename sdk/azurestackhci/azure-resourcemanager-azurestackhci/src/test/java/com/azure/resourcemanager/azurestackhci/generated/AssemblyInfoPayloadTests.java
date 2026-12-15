@@ -12,7 +12,7 @@ public final class AssemblyInfoPayloadTests {
     public void testDeserialize() throws Exception {
         AssemblyInfoPayload model = BinaryData
             .fromString(
-                "{\"identifier\":\"gvmpipaslthaqfx\",\"hash\":\"mwutwbdsre\",\"fileName\":\"drhneuyow\",\"url\":\"d\"}")
+                "{\"identifier\":\"imerqfobwyznk\",\"hash\":\"kutwpf\",\"fileName\":\"a\",\"url\":\"hrskdsnfd\"}")
             .toObject(AssemblyInfoPayload.class);
     }
 }

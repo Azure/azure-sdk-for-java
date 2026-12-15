@@ -11,7 +11,7 @@ public final class RemoteSupportNodeSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RemoteSupportNodeSettings model = BinaryData.fromString(
-            "{\"arcResourceId\":\"gkvtmelmqkrhah\",\"state\":\"juahaquhcdhmdual\",\"createdAt\":\"2021-09-25T15:01:42Z\",\"updatedAt\":\"2021-03-14T13:57:14Z\",\"connectionStatus\":\"fadmws\",\"connectionErrorMessage\":\"r\",\"transcriptLocation\":\"xpvgo\"}")
+            "{\"arcResourceId\":\"vlxotogtwrupqsx\",\"state\":\"micykvceoveilo\",\"createdAt\":\"2021-09-09T04:11:57Z\",\"updatedAt\":\"2021-03-19T14:05:15Z\",\"connectionStatus\":\"jfcn\",\"connectionErrorMessage\":\"k\",\"transcriptLocation\":\"x\"}")
             .toObject(RemoteSupportNodeSettings.class);
     }
 }

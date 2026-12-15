@@ -12,22 +12,22 @@ import org.junit.jupiter.api.Assertions;
 public final class PackageVersionInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PackageVersionInfo model = BinaryData
-            .fromString("{\"packageType\":\"lq\",\"version\":\"w\",\"lastUpdated\":\"2021-07-23T09:42:49Z\"}")
+        PackageVersionInfo model = BinaryData.fromString(
+            "{\"packageType\":\"wdogiyetesyp\",\"version\":\"dbztjhqtfbov\",\"lastUpdated\":\"2021-01-16T02:56:34Z\"}")
             .toObject(PackageVersionInfo.class);
-        Assertions.assertEquals("lq", model.packageType());
-        Assertions.assertEquals("w", model.version());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-23T09:42:49Z"), model.lastUpdated());
+        Assertions.assertEquals("wdogiyetesyp", model.packageType());
+        Assertions.assertEquals("dbztjhqtfbov", model.version());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-16T02:56:34Z"), model.lastUpdated());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PackageVersionInfo model = new PackageVersionInfo().withPackageType("lq")
-            .withVersion("w")
-            .withLastUpdated(OffsetDateTime.parse("2021-07-23T09:42:49Z"));
+        PackageVersionInfo model = new PackageVersionInfo().withPackageType("wdogiyetesyp")
+            .withVersion("dbztjhqtfbov")
+            .withLastUpdated(OffsetDateTime.parse("2021-01-16T02:56:34Z"));
         model = BinaryData.fromObject(model).toObject(PackageVersionInfo.class);
-        Assertions.assertEquals("lq", model.packageType());
-        Assertions.assertEquals("w", model.version());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-23T09:42:49Z"), model.lastUpdated());
+        Assertions.assertEquals("wdogiyetesyp", model.packageType());
+        Assertions.assertEquals("dbztjhqtfbov", model.version());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-16T02:56:34Z"), model.lastUpdated());
     }
 }

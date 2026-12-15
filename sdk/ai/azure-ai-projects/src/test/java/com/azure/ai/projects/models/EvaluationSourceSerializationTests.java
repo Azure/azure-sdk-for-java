@@ -4,6 +4,7 @@
 package com.azure.ai.projects.models;
 
 import com.azure.ai.agents.models.EvaluationModelConfiguration;
+import com.azure.ai.agents.models.UserConversationSimulationSimulatorType;
 import com.azure.ai.agents.models.UserConversationSimulationTestCase;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonProviders;
@@ -279,6 +280,22 @@ class EvaluationSourceSerializationTests {
             : ((UserConversationSimulationEvaluationRunDataSource) restored).getSource();
         assertEquals(content, restoredSource.getFileContent());
         assertNull(restoredSource.getInlineTestCases());
+    }
+
+    @Test
+    void defaultSimulationConfigurationUsesAgentsSimulatorType() throws IOException {
+        UserConversationSimulationDefaultConfiguration original = new UserConversationSimulationDefaultConfiguration()
+            .setSimulatorType(UserConversationSimulationSimulatorType.ADVERSARIAL);
+        BinaryData serialized = BinaryData.fromObject(original);
+
+        assertEquals("adversarial",
+            ObjectMappers.jsonMapper().readTree(serialized.toString()).get("simulator_type").asText());
+        assertEquals(UserConversationSimulationSimulatorType.DEFAULT,
+            BinaryData.fromString("{\"simulator_type\":\"default\"}")
+                .toObject(UserConversationSimulationDefaultConfiguration.class)
+                .getSimulatorType());
+        assertEquals(UserConversationSimulationSimulatorType.ADVERSARIAL,
+            serialized.toObject(UserConversationSimulationDefaultConfiguration.class).getSimulatorType());
     }
 
     @Test

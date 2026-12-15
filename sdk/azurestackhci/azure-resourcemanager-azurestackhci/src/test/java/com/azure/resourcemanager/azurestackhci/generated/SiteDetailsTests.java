@@ -21,108 +21,105 @@ public final class SiteDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SiteDetails model = BinaryData.fromString(
-            "{\"siteResourceId\":\"e\",\"deviceConfiguration\":{\"network\":{\"networkAdapters\":[{\"ipAssignmentType\":\"Automatic\",\"ipAddress\":\"iv\",\"adapterName\":\"wwwncknr\",\"macAddress\":\"ajlskzptj\",\"ipAddressRange\":{\"startIp\":\"lwe\",\"endIp\":\"cyrthxqlehm\"},\"gateway\":\"cje\",\"subnetMask\":\"ue\",\"dnsAddressArray\":[\"am\",\"fejvqn\"],\"vlanId\":\"mbqdabzfivfo\"},{\"ipAssignmentType\":\"Automatic\",\"ipAddress\":\"sthhzagjfwy\",\"adapterName\":\"lhgenuzejgvkv\",\"macAddress\":\"aqszllrzl\",\"ipAddressRange\":{\"startIp\":\"mdqgmihzpimcqr\",\"endIp\":\"nxtminklog\"},\"gateway\":\"vtza\",\"subnetMask\":\"zvqnsqktcmbjwzzo\",\"dnsAddressArray\":[\"kybtglwkzpgajsqj\",\"emqbmfuvqarwzxuq\"],\"vlanId\":\"bluimmbw\"},{\"ipAssignmentType\":\"Manual\",\"ipAddress\":\"gtdmbvx\",\"adapterName\":\"raokqkbudb\",\"macAddress\":\"aokbavlyttaaknwf\",\"ipAddressRange\":{\"startIp\":\"ebsmhpdujdigato\",\"endIp\":\"ekscbctnanqimwbz\"},\"gateway\":\"dcldpkawnsnl\",\"subnetMask\":\"mouxwksqmudmfco\",\"dnsAddressArray\":[\"cziu\",\"wswjrkbqsjh\",\"tqqvy\",\"scyrfwbivqv\"],\"vlanId\":\"fuy\"}]},\"hostName\":\"vbhlimbyqecro\",\"webProxy\":{\"connectionUri\":\"ikcdrdaasax\",\"port\":\"bsmfkwiyjvz\",\"bypassList\":[\"srnawnvzmln\",\"oywsxvjabjqqaxu\",\"vym\",\"nudn\"]},\"time\":{\"primaryTimeServer\":\"bhjxwxqweuipmpv\",\"secondaryTimeServer\":\"m\",\"timeZone\":\"nsqxtltc\"},\"storage\":{\"partitionSize\":\"dpqgfhyrfr\"}}}")
+            "{\"siteResourceId\":\"pkpetiarxqiu\",\"deviceConfiguration\":{\"network\":{\"networkAdapters\":[{\"ipAssignmentType\":\"Manual\",\"ipAddress\":\"pxdazv\",\"adapterName\":\"ctmmkoszudbl\",\"macAddress\":\"ntrpcaqkiof\",\"ipAddressRange\":{\"startIp\":\"tfmhklbnldpvcb\",\"endIp\":\"hez\"},\"gateway\":\"u\",\"subnetMask\":\"sqxutr\",\"dnsAddressArray\":[\"r\",\"yuuatvlmbjwcolbm\"],\"vlanId\":\"b\"},{\"ipAssignmentType\":\"Automatic\",\"ipAddress\":\"pcpahprzrvxhmtf\",\"adapterName\":\"cnxzcmj\",\"macAddress\":\"gxnoqrxtdis\",\"ipAddressRange\":{\"startIp\":\"evhdlmydid\",\"endIp\":\"hepfwwtjfdoes\"},\"gateway\":\"hmwcdbck\",\"subnetMask\":\"ikxkxhneg\",\"dnsAddressArray\":[\"z\",\"bhtmeplvuk\",\"obrl\"],\"vlanId\":\"gsnbagnchjh\"},{\"ipAssignmentType\":\"Manual\",\"ipAddress\":\"uowakyw\",\"adapterName\":\"hjym\",\"macAddress\":\"gqtagd\",\"ipAddressRange\":{\"startIp\":\"lss\",\"endIp\":\"ljomevt\"},\"gateway\":\"cnlbv\",\"subnetMask\":\"codkkgj\",\"dnsAddressArray\":[\"t\",\"sik\"],\"vlanId\":\"bcufqbvntn\"}]},\"hostName\":\"mqso\",\"webProxy\":{\"connectionUri\":\"ekxgn\",\"port\":\"km\",\"bypassList\":[\"wzvmdoksqd\",\"iw\",\"wxlboncqbazqicq\",\"hygtv\"]},\"time\":{\"primaryTimeServer\":\"janepubdpkx\",\"secondaryTimeServer\":\"vgxiaodetvo\",\"timeZone\":\"xdxuwsaifmc\"},\"storage\":{\"partitionSize\":\"s\"}}}")
             .toObject(SiteDetails.class);
-        Assertions.assertEquals("e", model.siteResourceId());
-        Assertions.assertEquals(IpAssignmentType.AUTOMATIC,
+        Assertions.assertEquals("pkpetiarxqiu", model.siteResourceId());
+        Assertions.assertEquals(IpAssignmentType.MANUAL,
             model.deviceConfiguration().network().networkAdapters().get(0).ipAssignmentType());
-        Assertions.assertEquals("iv", model.deviceConfiguration().network().networkAdapters().get(0).ipAddress());
-        Assertions.assertEquals("wwwncknr",
+        Assertions.assertEquals("pxdazv", model.deviceConfiguration().network().networkAdapters().get(0).ipAddress());
+        Assertions.assertEquals("ctmmkoszudbl",
             model.deviceConfiguration().network().networkAdapters().get(0).adapterName());
-        Assertions.assertEquals("ajlskzptj",
+        Assertions.assertEquals("ntrpcaqkiof",
             model.deviceConfiguration().network().networkAdapters().get(0).macAddress());
-        Assertions.assertEquals("lwe",
+        Assertions.assertEquals("tfmhklbnldpvcb",
             model.deviceConfiguration().network().networkAdapters().get(0).ipAddressRange().startIp());
-        Assertions.assertEquals("cyrthxqlehm",
+        Assertions.assertEquals("hez",
             model.deviceConfiguration().network().networkAdapters().get(0).ipAddressRange().endIp());
-        Assertions.assertEquals("cje", model.deviceConfiguration().network().networkAdapters().get(0).gateway());
-        Assertions.assertEquals("ue", model.deviceConfiguration().network().networkAdapters().get(0).subnetMask());
-        Assertions.assertEquals("am",
+        Assertions.assertEquals("u", model.deviceConfiguration().network().networkAdapters().get(0).gateway());
+        Assertions.assertEquals("sqxutr", model.deviceConfiguration().network().networkAdapters().get(0).subnetMask());
+        Assertions.assertEquals("r",
             model.deviceConfiguration().network().networkAdapters().get(0).dnsAddressArray().get(0));
-        Assertions.assertEquals("mbqdabzfivfo",
-            model.deviceConfiguration().network().networkAdapters().get(0).vlanId());
-        Assertions.assertEquals("vbhlimbyqecro", model.deviceConfiguration().hostName());
-        Assertions.assertEquals("ikcdrdaasax", model.deviceConfiguration().webProxy().connectionUri());
-        Assertions.assertEquals("bsmfkwiyjvz", model.deviceConfiguration().webProxy().port());
-        Assertions.assertEquals("srnawnvzmln", model.deviceConfiguration().webProxy().bypassList().get(0));
-        Assertions.assertEquals("bhjxwxqweuipmpv", model.deviceConfiguration().time().primaryTimeServer());
-        Assertions.assertEquals("m", model.deviceConfiguration().time().secondaryTimeServer());
-        Assertions.assertEquals("nsqxtltc", model.deviceConfiguration().time().timeZone());
-        Assertions.assertEquals("dpqgfhyrfr", model.deviceConfiguration().storage().partitionSize());
+        Assertions.assertEquals("b", model.deviceConfiguration().network().networkAdapters().get(0).vlanId());
+        Assertions.assertEquals("mqso", model.deviceConfiguration().hostName());
+        Assertions.assertEquals("ekxgn", model.deviceConfiguration().webProxy().connectionUri());
+        Assertions.assertEquals("km", model.deviceConfiguration().webProxy().port());
+        Assertions.assertEquals("wzvmdoksqd", model.deviceConfiguration().webProxy().bypassList().get(0));
+        Assertions.assertEquals("janepubdpkx", model.deviceConfiguration().time().primaryTimeServer());
+        Assertions.assertEquals("vgxiaodetvo", model.deviceConfiguration().time().secondaryTimeServer());
+        Assertions.assertEquals("xdxuwsaifmc", model.deviceConfiguration().time().timeZone());
+        Assertions.assertEquals("s", model.deviceConfiguration().storage().partitionSize());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SiteDetails model
-            = new SiteDetails().withSiteResourceId("e")
+            = new SiteDetails().withSiteResourceId("pkpetiarxqiu")
                 .withDeviceConfiguration(
                     new TargetDeviceConfiguration()
                         .withNetwork(
                             new NetworkConfiguration().withNetworkAdapters(Arrays.asList(
-                                new NetworkAdapter().withIpAssignmentType(IpAssignmentType.AUTOMATIC)
-                                    .withIpAddress("iv")
-                                    .withAdapterName("wwwncknr")
-                                    .withMacAddress("ajlskzptj")
-                                    .withIpAddressRange(
-                                        new IpAddressRange().withStartIp("lwe").withEndIp("cyrthxqlehm"))
-                                    .withGateway("cje")
-                                    .withSubnetMask("ue")
-                                    .withDnsAddressArray(Arrays.asList("am", "fejvqn"))
-                                    .withVlanId("mbqdabzfivfo"),
-                                new NetworkAdapter().withIpAssignmentType(IpAssignmentType.AUTOMATIC)
-                                    .withIpAddress("sthhzagjfwy")
-                                    .withAdapterName("lhgenuzejgvkv")
-                                    .withMacAddress("aqszllrzl")
-                                    .withIpAddressRange(
-                                        new IpAddressRange().withStartIp("mdqgmihzpimcqr").withEndIp("nxtminklog"))
-                                    .withGateway("vtza")
-                                    .withSubnetMask("zvqnsqktcmbjwzzo")
-                                    .withDnsAddressArray(Arrays.asList("kybtglwkzpgajsqj", "emqbmfuvqarwzxuq"))
-                                    .withVlanId("bluimmbw"),
                                 new NetworkAdapter().withIpAssignmentType(IpAssignmentType.MANUAL)
-                                    .withIpAddress("gtdmbvx")
-                                    .withAdapterName("raokqkbudb")
-                                    .withMacAddress("aokbavlyttaaknwf")
-                                    .withIpAddressRange(new IpAddressRange().withStartIp("ebsmhpdujdigato")
-                                        .withEndIp("ekscbctnanqimwbz"))
-                                    .withGateway("dcldpkawnsnl")
-                                    .withSubnetMask("mouxwksqmudmfco")
-                                    .withDnsAddressArray(Arrays.asList("cziu", "wswjrkbqsjh", "tqqvy", "scyrfwbivqv"))
-                                    .withVlanId("fuy"))))
-                        .withHostName("vbhlimbyqecro")
-                        .withWebProxy(new WebProxyConfiguration().withConnectionUri("ikcdrdaasax")
-                            .withPort("bsmfkwiyjvz")
-                            .withBypassList(Arrays.asList("srnawnvzmln", "oywsxvjabjqqaxu", "vym", "nudn")))
-                        .withTime(new TimeConfiguration().withPrimaryTimeServer("bhjxwxqweuipmpv")
-                            .withSecondaryTimeServer("m")
-                            .withTimeZone("nsqxtltc"))
-                        .withStorage(new StorageConfiguration().withPartitionSize("dpqgfhyrfr")));
+                                    .withIpAddress("pxdazv")
+                                    .withAdapterName("ctmmkoszudbl")
+                                    .withMacAddress("ntrpcaqkiof")
+                                    .withIpAddressRange(
+                                        new IpAddressRange().withStartIp("tfmhklbnldpvcb").withEndIp("hez"))
+                                    .withGateway("u")
+                                    .withSubnetMask("sqxutr")
+                                    .withDnsAddressArray(Arrays.asList("r", "yuuatvlmbjwcolbm"))
+                                    .withVlanId("b"),
+                                new NetworkAdapter().withIpAssignmentType(IpAssignmentType.AUTOMATIC)
+                                    .withIpAddress("pcpahprzrvxhmtf")
+                                    .withAdapterName("cnxzcmj")
+                                    .withMacAddress("gxnoqrxtdis")
+                                    .withIpAddressRange(
+                                        new IpAddressRange().withStartIp("evhdlmydid").withEndIp("hepfwwtjfdoes"))
+                                    .withGateway("hmwcdbck")
+                                    .withSubnetMask("ikxkxhneg")
+                                    .withDnsAddressArray(Arrays.asList("z", "bhtmeplvuk", "obrl"))
+                                    .withVlanId("gsnbagnchjh"),
+                                new NetworkAdapter().withIpAssignmentType(IpAssignmentType.MANUAL)
+                                    .withIpAddress("uowakyw")
+                                    .withAdapterName("hjym")
+                                    .withMacAddress("gqtagd")
+                                    .withIpAddressRange(new IpAddressRange().withStartIp("lss").withEndIp("ljomevt"))
+                                    .withGateway("cnlbv")
+                                    .withSubnetMask("codkkgj")
+                                    .withDnsAddressArray(Arrays.asList("t", "sik"))
+                                    .withVlanId("bcufqbvntn"))))
+                        .withHostName("mqso")
+                        .withWebProxy(new WebProxyConfiguration().withConnectionUri("ekxgn")
+                            .withPort("km")
+                            .withBypassList(Arrays.asList("wzvmdoksqd", "iw", "wxlboncqbazqicq", "hygtv")))
+                        .withTime(new TimeConfiguration().withPrimaryTimeServer("janepubdpkx")
+                            .withSecondaryTimeServer("vgxiaodetvo")
+                            .withTimeZone("xdxuwsaifmc"))
+                        .withStorage(new StorageConfiguration().withPartitionSize("s")));
         model = BinaryData.fromObject(model).toObject(SiteDetails.class);
-        Assertions.assertEquals("e", model.siteResourceId());
-        Assertions.assertEquals(IpAssignmentType.AUTOMATIC,
+        Assertions.assertEquals("pkpetiarxqiu", model.siteResourceId());
+        Assertions.assertEquals(IpAssignmentType.MANUAL,
             model.deviceConfiguration().network().networkAdapters().get(0).ipAssignmentType());
-        Assertions.assertEquals("iv", model.deviceConfiguration().network().networkAdapters().get(0).ipAddress());
-        Assertions.assertEquals("wwwncknr",
+        Assertions.assertEquals("pxdazv", model.deviceConfiguration().network().networkAdapters().get(0).ipAddress());
+        Assertions.assertEquals("ctmmkoszudbl",
             model.deviceConfiguration().network().networkAdapters().get(0).adapterName());
-        Assertions.assertEquals("ajlskzptj",
+        Assertions.assertEquals("ntrpcaqkiof",
             model.deviceConfiguration().network().networkAdapters().get(0).macAddress());
-        Assertions.assertEquals("lwe",
+        Assertions.assertEquals("tfmhklbnldpvcb",
             model.deviceConfiguration().network().networkAdapters().get(0).ipAddressRange().startIp());
-        Assertions.assertEquals("cyrthxqlehm",
+        Assertions.assertEquals("hez",
             model.deviceConfiguration().network().networkAdapters().get(0).ipAddressRange().endIp());
-        Assertions.assertEquals("cje", model.deviceConfiguration().network().networkAdapters().get(0).gateway());
-        Assertions.assertEquals("ue", model.deviceConfiguration().network().networkAdapters().get(0).subnetMask());
-        Assertions.assertEquals("am",
+        Assertions.assertEquals("u", model.deviceConfiguration().network().networkAdapters().get(0).gateway());
+        Assertions.assertEquals("sqxutr", model.deviceConfiguration().network().networkAdapters().get(0).subnetMask());
+        Assertions.assertEquals("r",
             model.deviceConfiguration().network().networkAdapters().get(0).dnsAddressArray().get(0));
-        Assertions.assertEquals("mbqdabzfivfo",
-            model.deviceConfiguration().network().networkAdapters().get(0).vlanId());
-        Assertions.assertEquals("vbhlimbyqecro", model.deviceConfiguration().hostName());
-        Assertions.assertEquals("ikcdrdaasax", model.deviceConfiguration().webProxy().connectionUri());
-        Assertions.assertEquals("bsmfkwiyjvz", model.deviceConfiguration().webProxy().port());
-        Assertions.assertEquals("srnawnvzmln", model.deviceConfiguration().webProxy().bypassList().get(0));
-        Assertions.assertEquals("bhjxwxqweuipmpv", model.deviceConfiguration().time().primaryTimeServer());
-        Assertions.assertEquals("m", model.deviceConfiguration().time().secondaryTimeServer());
-        Assertions.assertEquals("nsqxtltc", model.deviceConfiguration().time().timeZone());
-        Assertions.assertEquals("dpqgfhyrfr", model.deviceConfiguration().storage().partitionSize());
+        Assertions.assertEquals("b", model.deviceConfiguration().network().networkAdapters().get(0).vlanId());
+        Assertions.assertEquals("mqso", model.deviceConfiguration().hostName());
+        Assertions.assertEquals("ekxgn", model.deviceConfiguration().webProxy().connectionUri());
+        Assertions.assertEquals("km", model.deviceConfiguration().webProxy().port());
+        Assertions.assertEquals("wzvmdoksqd", model.deviceConfiguration().webProxy().bypassList().get(0));
+        Assertions.assertEquals("janepubdpkx", model.deviceConfiguration().time().primaryTimeServer());
+        Assertions.assertEquals("vgxiaodetvo", model.deviceConfiguration().time().secondaryTimeServer());
+        Assertions.assertEquals("xdxuwsaifmc", model.deviceConfiguration().time().timeZone());
+        Assertions.assertEquals("s", model.deviceConfiguration().storage().partitionSize());
     }
 }

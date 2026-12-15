@@ -13,19 +13,18 @@ public final class LocalAvailabilityZonesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LocalAvailabilityZones model = BinaryData
-            .fromString(
-                "{\"localAvailabilityZoneName\":\"lwptfdy\",\"nodes\":[\"qbuaceopzfqr\",\"huaoppp\",\"qeqxo\"]}")
+            .fromString("{\"localAvailabilityZoneName\":\"iebwwaloayqcgwrt\",\"nodes\":[\"zg\",\"yzm\",\"txon\"]}")
             .toObject(LocalAvailabilityZones.class);
-        Assertions.assertEquals("lwptfdy", model.localAvailabilityZoneName());
-        Assertions.assertEquals("qbuaceopzfqr", model.nodes().get(0));
+        Assertions.assertEquals("iebwwaloayqcgwrt", model.localAvailabilityZoneName());
+        Assertions.assertEquals("zg", model.nodes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        LocalAvailabilityZones model = new LocalAvailabilityZones().withLocalAvailabilityZoneName("lwptfdy")
-            .withNodes(Arrays.asList("qbuaceopzfqr", "huaoppp", "qeqxo"));
+        LocalAvailabilityZones model = new LocalAvailabilityZones().withLocalAvailabilityZoneName("iebwwaloayqcgwrt")
+            .withNodes(Arrays.asList("zg", "yzm", "txon"));
         model = BinaryData.fromObject(model).toObject(LocalAvailabilityZones.class);
-        Assertions.assertEquals("lwptfdy", model.localAvailabilityZoneName());
-        Assertions.assertEquals("qbuaceopzfqr", model.nodes().get(0));
+        Assertions.assertEquals("iebwwaloayqcgwrt", model.localAvailabilityZoneName());
+        Assertions.assertEquals("zg", model.nodes().get(0));
     }
 }

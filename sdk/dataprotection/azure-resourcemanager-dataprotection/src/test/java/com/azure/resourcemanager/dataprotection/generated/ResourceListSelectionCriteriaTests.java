@@ -15,22 +15,22 @@ public final class ResourceListSelectionCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceListSelectionCriteria model = BinaryData.fromString(
-            "{\"objectType\":\"mwmbes\",\"resourceIdentifiers\":[\"nkww\",\"pp\",\"flcxoga\",\"konzmnsik\"],\"resourceNameOverrides\":{\"hvhgureod\":\"qzeqqkdltfzxm\"}}")
+            "{\"objectType\":\"odlqiyntor\",\"resourceIdentifiers\":[\"hleosjsw\",\"rmslyzrpzbchckqq\"],\"resourceNameOverrides\":{\"ysuiizynkedya\":\"ox\",\"pyy\":\"rwyhqmibzyhwitsm\",\"mwzn\":\"pcdpumnz\"}}")
             .toObject(ResourceListSelectionCriteria.class);
-        Assertions.assertEquals("mwmbes", model.objectType());
-        Assertions.assertEquals("nkww", model.resourceIdentifiers().get(0));
-        Assertions.assertEquals("qzeqqkdltfzxm", model.resourceNameOverrides().get("hvhgureod"));
+        Assertions.assertEquals("odlqiyntor", model.objectType());
+        Assertions.assertEquals("hleosjsw", model.resourceIdentifiers().get(0));
+        Assertions.assertEquals("ox", model.resourceNameOverrides().get("ysuiizynkedya"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceListSelectionCriteria model = new ResourceListSelectionCriteria().withObjectType("mwmbes")
-            .withResourceIdentifiers(Arrays.asList("nkww", "pp", "flcxoga", "konzmnsik"))
-            .withResourceNameOverrides(mapOf("hvhgureod", "qzeqqkdltfzxm"));
+        ResourceListSelectionCriteria model = new ResourceListSelectionCriteria().withObjectType("odlqiyntor")
+            .withResourceIdentifiers(Arrays.asList("hleosjsw", "rmslyzrpzbchckqq"))
+            .withResourceNameOverrides(mapOf("ysuiizynkedya", "ox", "pyy", "rwyhqmibzyhwitsm", "mwzn", "pcdpumnz"));
         model = BinaryData.fromObject(model).toObject(ResourceListSelectionCriteria.class);
-        Assertions.assertEquals("mwmbes", model.objectType());
-        Assertions.assertEquals("nkww", model.resourceIdentifiers().get(0));
-        Assertions.assertEquals("qzeqqkdltfzxm", model.resourceNameOverrides().get("hvhgureod"));
+        Assertions.assertEquals("odlqiyntor", model.objectType());
+        Assertions.assertEquals("hleosjsw", model.resourceIdentifiers().get(0));
+        Assertions.assertEquals("ox", model.resourceNameOverrides().get("ysuiizynkedya"));
     }
 
     // Use "Map.of" if available

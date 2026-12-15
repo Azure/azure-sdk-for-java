@@ -16,21 +16,21 @@ public final class ImmutabilitySettingsTests {
     public void testDeserialize() throws Exception {
         ImmutabilitySettings model = BinaryData
             .fromString(
-                "{\"state\":\"Locked\",\"configuration\":{\"type\":\"AsPerPolicy\",\"durationInDays\":2128432962}}")
+                "{\"state\":\"Unlocked\",\"configuration\":{\"type\":\"TimeBased\",\"durationInDays\":354248500}}")
             .toObject(ImmutabilitySettings.class);
-        Assertions.assertEquals(ImmutabilityState.LOCKED, model.state());
-        Assertions.assertEquals(ImmutabilityType.AS_PER_POLICY, model.configuration().type());
-        Assertions.assertEquals(2128432962, model.configuration().durationInDays());
+        Assertions.assertEquals(ImmutabilityState.UNLOCKED, model.state());
+        Assertions.assertEquals(ImmutabilityType.TIME_BASED, model.configuration().type());
+        Assertions.assertEquals(354248500, model.configuration().durationInDays());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ImmutabilitySettings model = new ImmutabilitySettings().withState(ImmutabilityState.LOCKED)
-            .withConfiguration(new ImmutabilityConfiguration().withType(ImmutabilityType.AS_PER_POLICY)
-                .withDurationInDays(2128432962));
+        ImmutabilitySettings model = new ImmutabilitySettings().withState(ImmutabilityState.UNLOCKED)
+            .withConfiguration(
+                new ImmutabilityConfiguration().withType(ImmutabilityType.TIME_BASED).withDurationInDays(354248500));
         model = BinaryData.fromObject(model).toObject(ImmutabilitySettings.class);
-        Assertions.assertEquals(ImmutabilityState.LOCKED, model.state());
-        Assertions.assertEquals(ImmutabilityType.AS_PER_POLICY, model.configuration().type());
-        Assertions.assertEquals(2128432962, model.configuration().durationInDays());
+        Assertions.assertEquals(ImmutabilityState.UNLOCKED, model.state());
+        Assertions.assertEquals(ImmutabilityType.TIME_BASED, model.configuration().type());
+        Assertions.assertEquals(354248500, model.configuration().durationInDays());
     }
 }
