@@ -10,7 +10,6 @@ import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.core.util.BinaryData;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.serializer.ObjectSerializer;
 import com.azure.storage.queue.implementation.models.ListOfSentMessage;
 import com.azure.storage.queue.implementation.models.MessagesClearHeaders;
@@ -332,60 +331,6 @@ public final class QueueMessagesAsyncClientInternal {
     }
 
     /**
-     * Retrieves one or more messages from the front of the queue.
-     * 
-     * @param numberOfMessages A nonzero integer value that specifies the number of messages to
-     * retrieve from the queue, up to a maximum of 32. If fewer are visible, the
-     * visible messages are returned. By default, a single message is retrieved from
-     * the queue with this operation.
-     * @param visibilityTimeout Specifies the new visibility timeout value, in seconds, relative to server time. A
-     * specified value must be
-     * larger than or equal to 1 second, and cannot be larger than 7 days. The visibility timeout of a message
-     * can be set to a value later than the expiry time.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of receive messages on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ReceivedMessages> dequeue(Integer numberOfMessages, Integer visibilityTimeout, Integer timeout) {
-        // Generated convenience method for dequeueWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (numberOfMessages != null) {
-            requestOptions.addQueryParam("numofmessages", String.valueOf(numberOfMessages), false);
-        }
-        if (visibilityTimeout != null) {
-            requestOptions.addQueryParam("visibilitytimeout", String.valueOf(visibilityTimeout), false);
-        }
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return dequeueWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ReceivedMessages.class, XML_SERIALIZER));
-    }
-
-    /**
-     * Retrieves one or more messages from the front of the queue.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of receive messages on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ReceivedMessages> dequeue() {
-        // Generated convenience method for dequeueWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return dequeueWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ReceivedMessages.class, XML_SERIALIZER));
-    }
-
-    /**
      * Deletes all messages from the specified queue.
      *
      * @param timeout The timeout parameter is expressed in seconds. For more information, see
@@ -411,44 +356,6 @@ public final class QueueMessagesAsyncClientInternal {
             .map(protocolMethodResponse -> new ResponseBase<>(protocolMethodResponse.getRequest(),
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(), null,
                 new MessagesClearHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Deletes all messages from the specified queue.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> clear(Integer timeout) {
-        // Generated convenience method for clearWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return clearWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * Deletes all messages from the specified queue.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> clear() {
-        // Generated convenience method for clearWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return clearWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
     }
 
     /**
@@ -501,75 +408,6 @@ public final class QueueMessagesAsyncClientInternal {
     }
 
     /**
-     * Adds a new message to the back of the message queue. A visibility timeout
-     * can also be specified to make the message invisible until the visibility timeout
-     * expires.
-     * 
-     * @param queueMessage The queue message. The message must be in a format that can be included in an XML request
-     * with UTF-8
-     * encoding. The encoded message can be up to 64 KB in size.
-     * @param visibilityTimeout Specifies the new visibility timeout value, in seconds, relative to server time. A
-     * specified value must be
-     * larger than or equal to 1 second, and cannot be larger than 7 days. The visibility timeout of a message
-     * can be set to a value later than the expiry time.
-     * @param messageTimeToLive Specifies the time-to-live interval for the message, in seconds.
-     * Prior to version 2017-07-29, the maximum time-to-live allowed is 7 days. For
-     * version 2017-07-29 or later, the maximum time-to-live can be any positive
-     * number, as well as -1 indicating that the message does not expire. If this
-     * parameter is omitted, the default time-to-live is 7 days.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of send message on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ListOfSentMessage> enqueue(QueueMessage queueMessage, Integer visibilityTimeout,
-        Integer messageTimeToLive, Integer timeout) {
-        // Generated convenience method for enqueueWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (visibilityTimeout != null) {
-            requestOptions.addQueryParam("visibilitytimeout", String.valueOf(visibilityTimeout), false);
-        }
-        if (messageTimeToLive != null) {
-            requestOptions.addQueryParam("messagettl", String.valueOf(messageTimeToLive), false);
-        }
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return enqueueWithResponseInternal(BinaryData.fromObject(queueMessage, XML_SERIALIZER), requestOptions)
-            .flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ListOfSentMessage.class, XML_SERIALIZER));
-    }
-
-    /**
-     * Adds a new message to the back of the message queue. A visibility timeout
-     * can also be specified to make the message invisible until the visibility timeout
-     * expires.
-     * 
-     * @param queueMessage The queue message. The message must be in a format that can be included in an XML request
-     * with UTF-8
-     * encoding. The encoded message can be up to 64 KB in size.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of send message on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ListOfSentMessage> enqueue(QueueMessage queueMessage) {
-        // Generated convenience method for enqueueWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return enqueueWithResponseInternal(BinaryData.fromObject(queueMessage, XML_SERIALIZER), requestOptions)
-            .flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ListOfSentMessage.class, XML_SERIALIZER));
-    }
-
-    /**
      * Retrieves one or more messages from the front of the queue, but does not alter the visibility of the message.
      *
      * @param numberOfMessages A nonzero integer value that specifies the number of messages to
@@ -603,52 +441,5 @@ public final class QueueMessagesAsyncClientInternal {
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(),
                 protocolMethodResponse.getValue().toObject(PeekedMessages.class, XML_SERIALIZER),
                 new MessagesPeekHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Retrieves one or more messages from the front of the queue, but does not alter the visibility of the message.
-     * 
-     * @param numberOfMessages A nonzero integer value that specifies the number of messages to
-     * retrieve from the queue, up to a maximum of 32. If fewer are visible, the
-     * visible messages are returned. By default, a single message is retrieved from
-     * the queue with this operation.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of peek messages on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PeekedMessages> peek(Integer numberOfMessages, Integer timeout) {
-        // Generated convenience method for peekWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (numberOfMessages != null) {
-            requestOptions.addQueryParam("numofmessages", String.valueOf(numberOfMessages), false);
-        }
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return peekWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(PeekedMessages.class, XML_SERIALIZER));
-}
-
-    /**
-     * Retrieves one or more messages from the front of the queue, but does not alter the visibility of the message.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of peek messages on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PeekedMessages> peek() {
-        // Generated convenience method for peekWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return peekWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(PeekedMessages.class, XML_SERIALIZER));
     }
 }

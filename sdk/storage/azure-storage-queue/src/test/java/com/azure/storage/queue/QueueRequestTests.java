@@ -19,6 +19,7 @@ import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -89,6 +90,43 @@ public class QueueRequestTests {
             assertEquals(queuePath, request.getUrl().getPath());
             assertEquals("comp=metadata", request.getUrl().getQuery());
         }
+    }
+
+    // A message ID with a leading slash is one percent-encoded segment, so "/.." can't resolve to the queue itself
+    // (Delete Queue) and "/" or "/." can't resolve to all of its messages (Clear Messages).
+    @ParameterizedTest
+    @MethodSource("leadingSlashMessageIds")
+    public void messageIdWithLeadingSlashStaysUnderMessages(String messageId, String expectedPath) {
+        List<HttpRequest> requests = new ArrayList<>();
+        HttpPipeline pipeline = new HttpPipelineBuilder().httpClient(request -> {
+            requests.add(request);
+            HttpHeaders headers = new HttpHeaders().set(HttpHeaderName.fromString("x-ms-popreceipt"), "newReceipt")
+                .set(HttpHeaderName.fromString("x-ms-time-next-visible"), "Thu, 01 Jan 2026 00:00:00 GMT");
+            return Mono.just(new MockHttpResponse(request, 204, headers));
+        }).build();
+        QueueClientBuilder builder = new QueueClientBuilder().endpoint("https://account.queue.core.windows.net")
+            .queueName("myqueue")
+            .credential(new MockTokenCredential())
+            .pipeline(pipeline);
+        QueueClient client = builder.buildClient();
+        QueueAsyncClient asyncClient = builder.buildAsyncClient();
+
+        client.deleteMessage(messageId, "popReceipt");
+        StepVerifier.create(asyncClient.deleteMessage(messageId, "popReceipt")).verifyComplete();
+        client.updateMessage(messageId, "popReceipt", "text", Duration.ZERO);
+        StepVerifier.create(asyncClient.updateMessage(messageId, "popReceipt", "text", Duration.ZERO))
+            .expectNextCount(1)
+            .verifyComplete();
+
+        assertEquals(4, requests.size());
+        for (HttpRequest request : requests) {
+            assertEquals(expectedPath, request.getUrl().getPath());
+        }
+    }
+
+    private static Stream<Arguments> leadingSlashMessageIds() {
+        return Stream.of(Arguments.of("/..", "/myqueue/messages/%2F.."), Arguments.of("/.", "/myqueue/messages/%2F."),
+            Arguments.of("/", "/myqueue/messages/%2F"));
     }
 
     @Test

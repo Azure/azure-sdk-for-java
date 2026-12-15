@@ -8,6 +8,7 @@ import com.azure.autorest.customization.PackageCustomization;
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
+import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -17,7 +18,9 @@ import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.Name;
 import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.SimpleName;
 import com.github.javaparser.ast.modules.ModuleDirective;
 import com.github.javaparser.ast.modules.ModuleExportsDirective;
 import com.github.javaparser.ast.modules.ModuleOpensDirective;
@@ -38,6 +41,7 @@ import org.slf4j.Logger;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -163,6 +167,12 @@ public class QueueStorageCustomizations extends Customization {
      * </ul>
      * Each moved class also gets a public constructor, because the hand-written clients now call it from another
      * package, and loses its {@code @ServiceClient} annotation, because the builder it refers to is deleted.
+     * <p>
+     * Only the typed {@code WithResponse} methods (and the package-private protocol methods they call) are kept. The
+     * emitter also generates two overloads per operation that return just the response body. The hand-written clients
+     * can't use them: they build their own {@code RequestOptions}, so a request can't be scoped to its resource path or
+     * given a {@code Context}, and they drop the response headers and status the public {@code WithResponse} APIs
+     * return.
      *
      * @param customization The library customization.
      * @param logger The logger.
@@ -172,22 +182,59 @@ public class QueueStorageCustomizations extends Customization {
         for (String className : CONVENIENCE_CLIENTS_TO_RELOCATE) {
             String newName = internalClientName(className);
             String oldPath = PKG_ROOT + className + ".java";
-            String content = editor.getFileContent(oldPath);
-            // Move to the implementation package.
-            content = content.replace("package com.azure.storage.queue;",
-                "package com.azure.storage.queue.implementation;");
-            // Drop the @ServiceClient marker annotation (its builder AzureQueueStorageBuilder is deleted). The class
-            // literally named ServiceClient carries the annotation fully-qualified to avoid the name clash, so match
-            // both @ServiceClient(...) and @com.azure.core.annotation.ServiceClient(...).
-            content = content.replaceAll("(?m)^@(com\\.azure\\.core\\.annotation\\.)?ServiceClient\\([^)]*\\)\\r?\\n", "");
-            // Make the package-private constructor public; callers now live in a different package.
-            content = content.replaceFirst("(?m)^(\\s*)" + className + "\\(", "$1public " + className + "(");
-            // Rename the class (declaration, constructor, self-references) to the Queue*-Internal name.
-            content = content.replaceAll("\\b" + className + "\\b", newName);
+            CompilationUnit ast = StaticJavaParser.parse(editor.getFileContent(oldPath));
+            ClassOrInterfaceDeclaration clazz = ast.getClassByName(className)
+                .orElseThrow(() -> new IllegalStateException("Generated client " + className + " not found."));
+
+            // Rename the existing declaration rather than replacing it, which would detach the license header.
+            ast.getPackageDeclaration().ifPresent(declaration -> declaration.setName(IMPL_PACKAGE));
+            // The builder @ServiceClient refers to is deleted. The class named ServiceClient refers to the annotation
+            // by its fully qualified name to avoid the name clash, so match on the simple name.
+            clazz.getAnnotations().removeIf(annotation -> "ServiceClient".equals(annotation.getName().getIdentifier()));
+            ast.getImports().removeIf(i -> "com.azure.core.annotation.ServiceClient".equals(i.getNameAsString()));
+            clazz.getConstructors().forEach(constructor -> constructor.setModifiers(Modifier.Keyword.PUBLIC));
+            List<MethodDeclaration> bodyOnlyOverloads = clazz.getMethods()
+                .stream()
+                .filter(method -> method.isPublic() && !method.getNameAsString().endsWith("WithResponse"))
+                .collect(Collectors.toList());
+            bodyOnlyOverloads.forEach(MethodDeclaration::remove);
+            renameType(ast, className, newName);
+            removeUnusedImports(ast);
+
             editor.removeFile(oldPath);
-            editor.addFile(PKG_ROOT + "implementation/" + newName + ".java", content);
-            logger.info("Relocated convenience client {} -> implementation/{}", className, newName);
+            editor.addFile(PKG_ROOT + "implementation/" + newName + ".java", ast.toString());
+            logger.info("Relocated convenience client {} -> implementation/{}, removing {} body-only overloads",
+                className, newName, bodyOnlyOverloads.size());
         }
+    }
+
+    /**
+     * Renames a type: its declaration and every reference to it, imports, and mentions of it in comments.
+     *
+     * @param ast The compilation unit to update.
+     * @param oldName The simple name of the type to rename.
+     * @param newName The new simple name.
+     */
+    private static void renameType(CompilationUnit ast, String oldName, String newName) {
+        ast.findAll(SimpleName.class, name -> oldName.equals(name.getIdentifier()))
+            .forEach(name -> name.setIdentifier(newName));
+        ast.findAll(Name.class, name -> oldName.equals(name.getIdentifier()))
+            .forEach(name -> name.setIdentifier(newName));
+        Pattern mention = Pattern.compile("\\b" + Pattern.quote(oldName) + "\\b");
+        ast.getAllComments()
+            .forEach(comment -> comment.setContent(mention.matcher(comment.getContent()).replaceAll(newName)));
+    }
+
+    /**
+     * Removes the single-type imports a compilation unit no longer mentions, for example after removing methods.
+     *
+     * @param ast The compilation unit to update.
+     */
+    private static void removeUnusedImports(CompilationUnit ast) {
+        String types = ast.getTypes().stream().map(Node::toString).collect(Collectors.joining(System.lineSeparator()));
+        ast.getImports()
+            .removeIf(i -> !i.isAsterisk()
+                && !Pattern.compile("\\b" + Pattern.quote(i.getName().getIdentifier()) + "\\b").matcher(types).find());
     }
 
     /**
@@ -216,13 +263,14 @@ public class QueueStorageCustomizations extends Customization {
      * @param logger The logger.
      */
     private static void retypeServiceVersionToQueueServiceVersion(LibraryCustomization customization, Logger logger) {
+        PackageCustomization implPackage = customization.getPackage(IMPL_PACKAGE);
         Editor editor = customization.getRawEditor();
         for (String implName : IMPLS_USING_SERVICE_VERSION) {
-            String path = PKG_ROOT + "implementation/" + implName + ".java";
-            String content = editor.getFileContent(path);
-            if (content.contains("QueuesServiceVersion")) {
-                editor.replaceFile(path, content.replace("QueuesServiceVersion", "QueueServiceVersion"));
-                logger.info("Retyped QueuesServiceVersion -> QueueServiceVersion in {}", path);
+            if (editor.getFileContent(PKG_ROOT + "implementation/" + implName + ".java")
+                .contains("QueuesServiceVersion")) {
+                implPackage.getClass(implName)
+                    .customizeAst(ast -> renameType(ast, "QueuesServiceVersion", "QueueServiceVersion"));
+                logger.info("Retyped QueuesServiceVersion -> QueueServiceVersion in {}", implName);
             }
         }
     }
@@ -363,8 +411,9 @@ public class QueueStorageCustomizations extends Customization {
      * {@code implementation.models} (it is opened only to {@code com.azure.core}), so the error would surface as a
      * plain {@code HttpResponseException}/{@code RuntimeException} instead of {@code QueueStorageException}. The
      * pre-migration model implemented both interfaces; this restores that, accepting both the bare and the
-     * {@code {"error": {...}}}-wrapped forms. Each field is read and written under its own (camel case) name, as the
-     * pre-migration model did, so fields the spec adds are picked up automatically.
+     * {@code {"error": {...}}}-wrapped forms. Each field is read under its own camel-case name, as the pre-migration
+     * model read it, so fields the spec adds are picked up automatically. {@code toJson} writes the same names; it is
+     * required by {@code JsonSerializable} but the error model is never serialized to JSON.
      *
      * @param customization The library customization.
      * @param logger The logger.

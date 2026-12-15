@@ -34,7 +34,7 @@ import com.azure.storage.queue.implementation.models.QueueMessageItemInternal;
 import com.azure.storage.queue.implementation.models.ReceivedMessages;
 import com.azure.storage.queue.implementation.models.SignedIdentifiers;
 import com.azure.storage.queue.implementation.util.ModelHelper;
-import com.azure.storage.queue.implementation.util.RequestOptionsHelper;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.queue.implementation.util.QueueSasImplUtil;
 import com.azure.storage.queue.models.PeekedMessageItem;
 import com.azure.storage.queue.models.QueueMessageDecodingError;
@@ -96,6 +96,8 @@ public final class QueueAsyncClient {
     private final QueueAsyncClientInternal queueClientInternal;
     private final QueueMessagesAsyncClientInternal messagesClientInternal;
     private final QueueMessageIdsAsyncClientInternal messageIdsClientInternal;
+    private final ResourcePath queuePath;
+    private final ResourcePath messagesPath;
     private final String queueName;
     private final String accountName;
     private final QueueServiceVersion serviceVersion;
@@ -129,6 +131,8 @@ public final class QueueAsyncClient {
         this.queueClientInternal = new QueueAsyncClientInternal(client.getQueues());
         this.messagesClientInternal = new QueueMessagesAsyncClientInternal(client.getMessages());
         this.messageIdsClientInternal = new QueueMessageIdsAsyncClientInternal(client.getMessageIds());
+        this.queuePath = ResourcePath.of(client.getUrl(), queueName);
+        this.messagesPath = queuePath.append("messages");
         this.accountName = accountName;
         this.serviceVersion = serviceVersion;
         this.messageEncoding = messageEncoding;
@@ -237,7 +241,7 @@ public final class QueueAsyncClient {
     }
 
     Mono<Response<Void>> createWithResponse(Map<String, String> metadata, Context context) {
-        RequestOptions requestOptions = RequestOptionsHelper.queueRequestOptions(context, client.getUrl(), queueName);
+        RequestOptions requestOptions = queuePath.requestOptions(context);
         return queueClientInternal.createWithResponse(null, metadata, requestOptions)
             .map(response -> (Response<Void>) response);
     }
@@ -374,8 +378,7 @@ public final class QueueAsyncClient {
     }
 
     Mono<Response<Void>> deleteWithResponse(Context context) {
-        return queueClientInternal
-            .deleteWithResponse(null, RequestOptionsHelper.queueRequestOptions(context, client.getUrl(), queueName))
+        return queueClientInternal.deleteWithResponse(null, queuePath.requestOptions(context))
             .map(response -> (Response<Void>) response);
     }
 
@@ -508,11 +511,10 @@ public final class QueueAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<QueueProperties>> getPropertiesWithResponse() {
         try {
-            return withContext(context -> queueClientInternal
-                .getPropertiesWithResponse(null,
-                    RequestOptionsHelper.queueRequestOptions(context, client.getUrl(), queueName))
-                .map(response -> new SimpleResponse<>(response,
-                    ModelHelper.transformQueueProperties(response.getValue()))));
+            return withContext(
+                context -> queueClientInternal.getPropertiesWithResponse(null, queuePath.requestOptions(context))
+                    .map(response -> new SimpleResponse<>(response,
+                        ModelHelper.transformQueueProperties(response.getValue()))));
         } catch (RuntimeException ex) {
             return monoError(LOGGER, ex);
         }
@@ -593,8 +595,7 @@ public final class QueueAsyncClient {
     public Mono<Response<Void>> setMetadataWithResponse(Map<String, String> metadata) {
         try {
             return withContext(context -> {
-                RequestOptions requestOptions
-                    = RequestOptionsHelper.queueRequestOptions(context, client.getUrl(), queueName);
+                RequestOptions requestOptions = queuePath.requestOptions(context);
                 return queueClientInternal.setMetadataWithResponse(null, metadata, requestOptions)
                     .map(response -> (Response<Void>) response);
             });
@@ -628,8 +629,7 @@ public final class QueueAsyncClient {
     public PagedFlux<QueueSignedIdentifier> getAccessPolicy() {
         try {
             Function<String, Mono<PagedResponse<QueueSignedIdentifier>>> retriever = marker -> this.queueClientInternal
-                .getAccessPolicyWithResponse(null,
-                    RequestOptionsHelper.queueRequestOptions(Context.NONE, client.getUrl(), queueName))
+                .getAccessPolicyWithResponse(null, queuePath.requestOptions(Context.NONE))
                 .map(response -> new PagedResponseBase<QueuesGetAccessPolicyHeaders, QueueSignedIdentifier>(
                     response.getRequest(), response.getStatusCode(), response.getHeaders(),
                     response.getValue().getItems(), null, response.getDeserializedHeaders()));
@@ -734,7 +734,7 @@ public final class QueueAsyncClient {
 
         return queueClientInternal
             .setAccessPolicyWithResponse(null, new SignedIdentifiers(permissionsList),
-                RequestOptionsHelper.queueRequestOptions(context, client.getUrl(), queueName))
+                queuePath.requestOptions(context))
             .map(response -> (Response<Void>) response);
     }
 
@@ -787,10 +787,9 @@ public final class QueueAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> clearMessagesWithResponse() {
         try {
-            return withContext(context -> messagesClientInternal
-                .clearWithResponse(null,
-                    RequestOptionsHelper.messagesRequestOptions(context, client.getUrl(), queueName))
-                .map(response -> (Response<Void>) response));
+            return withContext(
+                context -> messagesClientInternal.clearWithResponse(null, messagesPath.requestOptions(context))
+                    .map(response -> (Response<Void>) response));
         } catch (RuntimeException ex) {
             return monoError(LOGGER, ex);
         }
@@ -975,7 +974,7 @@ public final class QueueAsyncClient {
                     QueueMessage queueMessage = new QueueMessage(messageText);
                     return messagesClientInternal
                         .enqueueWithResponse(queueMessage, visibilityTimeoutInSeconds, timeToLiveInSeconds, null,
-                            RequestOptionsHelper.messagesRequestOptions(context, client.getUrl(), queueName))
+                            messagesPath.requestOptions(context))
                         .map(response -> new SimpleResponse<>(response, response.getValue().getItems().get(0)));
                 }));
         } catch (RuntimeException ex) {
@@ -1092,7 +1091,7 @@ public final class QueueAsyncClient {
             Function<String, Mono<PagedResponse<QueueMessageItem>>> retriever
                 = marker -> withContext(context -> this.messagesClientInternal
                     .dequeueWithResponse(maxMessages, visibilityTimeoutInSeconds, null,
-                        RequestOptionsHelper.messagesRequestOptions(context, client.getUrl(), queueName))
+                        messagesPath.requestOptions(context))
                     .flatMap(this::transformMessagesDequeueResponse));
 
             return new PagedFlux<>(() -> retriever.apply(null), retriever);
@@ -1205,8 +1204,7 @@ public final class QueueAsyncClient {
         try {
             Function<String, Mono<PagedResponse<PeekedMessageItem>>> retriever
                 = marker -> withContext(context -> this.messagesClientInternal
-                    .peekWithResponse(maxMessages, null,
-                        RequestOptionsHelper.messagesRequestOptions(context, client.getUrl(), queueName))
+                    .peekWithResponse(maxMessages, null, messagesPath.requestOptions(context))
                     .flatMap(this::transformMessagesPeekResponse));
 
             return new PagedFlux<>(() -> retriever.apply(null), retriever);
@@ -1362,7 +1360,7 @@ public final class QueueAsyncClient {
             return withContext(context -> {
                 return messageIdsClientInternal
                     .updateWithResponse(messageId, popReceipt, (int) visTimeout.getSeconds(), null, message,
-                        RequestOptionsHelper.messageIdRequestOptions(context, client.getUrl(), queueName, messageId))
+                        messagesPath.append(messageId).requestOptions(context))
                     .map(response -> new SimpleResponse<>(response,
                         ModelHelper.transformUpdateMessageResult(response.getValue())));
             });
@@ -1452,8 +1450,7 @@ public final class QueueAsyncClient {
         try {
             ModelHelper.validateMessageId(messageId);
             return withContext(context -> messageIdsClientInternal
-                .deleteWithResponse(messageId, popReceipt, null,
-                    RequestOptionsHelper.messageIdRequestOptions(context, client.getUrl(), queueName, messageId))
+                .deleteWithResponse(messageId, popReceipt, null, messagesPath.append(messageId).requestOptions(context))
                 .map(response -> (Response<Void>) response));
         } catch (RuntimeException ex) {
             return monoError(LOGGER, ex);

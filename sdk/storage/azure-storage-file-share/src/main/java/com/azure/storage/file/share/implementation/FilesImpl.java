@@ -484,6 +484,22 @@ public final class FilesImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String FILE = "file";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
+    private static final String ACQUIRE = "acquire";
+
+    private static final String RELEASE = "release";
+
+    private static final String CHANGE = "change";
+
+    private static final String BREAK = "break";
+
+    private static final String APPLICATION_XML = "application/xml";
+
+    private static final String ABORT = "abort";
+
     /**
      * Creates a new file or replaces a file. Note it only initializes the file with no content.
      * <p><strong>Query Parameters</strong></p>
@@ -608,7 +624,6 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createWithResponseInternalAsync(long fileContentLength, RequestOptions requestOptions) {
-        final String fileType = "file";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -617,7 +632,7 @@ public final class FilesImpl {
         });
         return FluxUtil
             .withContext(context -> service.create(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                fileContentLength, fileType, this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(),
+                fileContentLength, FILE, this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(),
                 requestOptionsLocal, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
@@ -747,7 +762,6 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createWithResponseInternal(long fileContentLength, RequestOptions requestOptions) {
         try {
-            final String fileType = "file";
             RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
             requestOptionsLocal.addRequestCallback(requestLocal -> {
                 if (requestLocal.getBody() != null
@@ -756,7 +770,7 @@ public final class FilesImpl {
                 }
             });
             return service.createSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                fileContentLength, fileType, this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(),
+                fileContentLength, FILE, this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(),
                 requestOptionsLocal, Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -861,10 +875,10 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> downloadWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
         return FluxUtil
             .withContext(context -> service.download(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), accept, requestOptions, context))
+                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), APPLICATION_OCTET_STREAM,
+                requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -967,10 +981,9 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> downloadWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/octet-stream";
             return service.downloadSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), accept, requestOptions,
-                Context.NONE);
+                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), APPLICATION_OCTET_STREAM,
+                requestOptions, Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }
@@ -1604,10 +1617,9 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> acquireLeaseWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String action = "acquire";
         return FluxUtil
             .withContext(context -> service.acquireLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), action, this.client.getFileRequestIntent(),
+                this.client.getServiceVersion().getVersion(), ACQUIRE, this.client.getFileRequestIntent(),
                 this.client.isAllowTrailingDot(), requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
@@ -1660,8 +1672,7 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> acquireLeaseWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String action = "acquire";
-            return service.acquireLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), action,
+            return service.acquireLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), ACQUIRE,
                 this.client.getFileRequestIntent(), this.client.isAllowTrailingDot(), requestOptions, Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -1702,10 +1713,9 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> releaseLeaseWithResponseInternalAsync(String leaseId, RequestOptions requestOptions) {
-        final String action = "release";
         return FluxUtil
             .withContext(context -> service.releaseLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), leaseId, action, this.client.getFileRequestIntent(),
+                this.client.getServiceVersion().getVersion(), leaseId, RELEASE, this.client.getFileRequestIntent(),
                 this.client.isAllowTrailingDot(), requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
@@ -1745,9 +1755,8 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> releaseLeaseWithResponseInternal(String leaseId, RequestOptions requestOptions) {
         try {
-            final String action = "release";
             return service.releaseLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), leaseId,
-                action, this.client.getFileRequestIntent(), this.client.isAllowTrailingDot(), requestOptions,
+                RELEASE, this.client.getFileRequestIntent(), this.client.isAllowTrailingDot(), requestOptions,
                 Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -1799,10 +1808,9 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> changeLeaseWithResponseInternalAsync(String leaseId, RequestOptions requestOptions) {
-        final String action = "change";
         return FluxUtil
             .withContext(context -> service.changeLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), leaseId, action, this.client.getFileRequestIntent(),
+                this.client.getServiceVersion().getVersion(), leaseId, CHANGE, this.client.getFileRequestIntent(),
                 this.client.isAllowTrailingDot(), requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
@@ -1853,9 +1861,8 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> changeLeaseWithResponseInternal(String leaseId, RequestOptions requestOptions) {
         try {
-            final String action = "change";
             return service.changeLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), leaseId,
-                action, this.client.getFileRequestIntent(), this.client.isAllowTrailingDot(), requestOptions,
+                CHANGE, this.client.getFileRequestIntent(), this.client.isAllowTrailingDot(), requestOptions,
                 Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -1906,11 +1913,10 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> breakLeaseWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String action = "break";
         return FluxUtil
-            .withContext(context -> service.breakLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), action, this.client.getFileRequestIntent(),
-                this.client.isAllowTrailingDot(), requestOptions, context))
+            .withContext(
+                context -> service.breakLease(this.client.getUrl(), this.client.getServiceVersion().getVersion(), BREAK,
+                    this.client.getFileRequestIntent(), this.client.isAllowTrailingDot(), requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -1959,8 +1965,7 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> breakLeaseWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String action = "break";
-            return service.breakLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), action,
+            return service.breakLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), BREAK,
                 this.client.getFileRequestIntent(), this.client.isAllowTrailingDot(), requestOptions, Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -2355,11 +2360,10 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRangeListWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.getRangeList(this.client.getUrl(),
                 this.client.getServiceVersion().getVersion(), this.client.isAllowTrailingDot(),
-                this.client.getFileRequestIntent(), accept, requestOptions, context))
+                this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -2435,9 +2439,8 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRangeListWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.getRangeListSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), accept, requestOptions,
+                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions,
                 Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -2519,11 +2522,10 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listAllRangesWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.listAllRanges(this.client.getUrl(),
                 this.client.getServiceVersion().getVersion(), this.client.isAllowTrailingDot(),
-                this.client.getFileRequestIntent(), accept, requestOptions, context))
+                this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -2603,9 +2605,8 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listAllRangesWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.listAllRangesSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), accept, requestOptions,
+                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions,
                 Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -2812,11 +2813,10 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> abortCopyWithResponseInternalAsync(String copyid, RequestOptions requestOptions) {
-        final String copyActionAbortConstant = "abort";
         return FluxUtil
             .withContext(context -> service.abortCopy(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), copyActionAbortConstant, copyid,
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), requestOptions, context))
+                this.client.getServiceVersion().getVersion(), ABORT, copyid, this.client.isAllowTrailingDot(),
+                this.client.getFileRequestIntent(), requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -2859,10 +2859,9 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> abortCopyWithResponseInternal(String copyid, RequestOptions requestOptions) {
         try {
-            final String copyActionAbortConstant = "abort";
-            return service.abortCopySync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                copyActionAbortConstant, copyid, this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(),
-                requestOptions, Context.NONE);
+            return service.abortCopySync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), ABORT,
+                copyid, this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), requestOptions,
+                Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }
@@ -2931,11 +2930,10 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listHandlesWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.listHandles(this.client.getUrl(),
                 this.client.getServiceVersion().getVersion(), this.client.isAllowTrailingDot(),
-                this.client.getFileRequestIntent(), accept, requestOptions, context))
+                this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -3003,9 +3001,8 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listHandlesWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.listHandlesSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), accept, requestOptions,
+                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions,
                 Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
@@ -3548,11 +3545,10 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createHardLinkWithResponseInternalAsync(String targetFile,
         RequestOptions requestOptions) {
-        final String fileType = "file";
         return FluxUtil
             .withContext(
                 context -> service.createHardLink(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                    fileType, targetFile, this.client.getFileRequestIntent(), requestOptions, context))
+                    FILE, targetFile, this.client.getFileRequestIntent(), requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -3610,9 +3606,8 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createHardLinkWithResponseInternal(String targetFile, RequestOptions requestOptions) {
         try {
-            final String fileType = "file";
-            return service.createHardLinkSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                fileType, targetFile, this.client.getFileRequestIntent(), requestOptions, Context.NONE);
+            return service.createHardLinkSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), FILE,
+                targetFile, this.client.getFileRequestIntent(), requestOptions, Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }
@@ -3721,11 +3716,10 @@ public final class FilesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getHardLinksWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.getHardLinks(this.client.getUrl(),
                 this.client.getServiceVersion().getVersion(), this.client.isAllowTrailingDot(),
-                this.client.getFileRequestIntent(), accept, requestOptions, context))
+                this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -3833,9 +3827,8 @@ public final class FilesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getHardLinksWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.getHardLinksSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), accept, requestOptions,
+                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions,
                 Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);

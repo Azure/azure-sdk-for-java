@@ -185,69 +185,6 @@ public final class QueueMessageIdsClientInternal {
     }
 
     /**
-     * Updates the visibility timeout of a message. This operation can also be used to update the contents of a message.
-     * 
-     * @param messageId The ID of the queue message.
-     * @param popReceipt An opaque value required to delete the message. If deletion fails using this
-     * PopReceipt then the message has been dequeued by another client.
-     * @param visibilityTimeout Specifies the new visibility timeout value, in seconds, relative to server time. A
-     * specified value must be
-     * larger than or equal to 1 second, and cannot be larger than 7 days. The visibility timeout of a message
-     * can be set to a value later than the expiry time.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @param queueMessage The queue message. The message must be in a format that can be included in
-     * an XML request with UTF-8 encoding. The encoded message can be up to 64 KB in size.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public MessageIdsUpdateHeaders update(String messageId, String popReceipt, int visibilityTimeout, Integer timeout,
-        QueueMessage queueMessage) {
-        // Generated convenience method for updateWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (queueMessage != null) {
-            requestOptions.setBody(BinaryData.fromObject(queueMessage, XML_SERIALIZER));
-        }
-        Response<Void> protocolMethodResponse
-            = updateWithResponseInternal(messageId, popReceipt, visibilityTimeout, requestOptions);
-        return new MessageIdsUpdateHeaders(protocolMethodResponse.getHeaders());
-    }
-
-    /**
-     * Updates the visibility timeout of a message. This operation can also be used to update the contents of a message.
-     * 
-     * @param messageId The ID of the queue message.
-     * @param popReceipt An opaque value required to delete the message. If deletion fails using this
-     * PopReceipt then the message has been dequeued by another client.
-     * @param visibilityTimeout Specifies the new visibility timeout value, in seconds, relative to server time. A
-     * specified value must be
-     * larger than or equal to 1 second, and cannot be larger than 7 days. The visibility timeout of a message
-     * can be set to a value later than the expiry time.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public MessageIdsUpdateHeaders update(String messageId, String popReceipt, int visibilityTimeout) {
-        // Generated convenience method for updateWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        Response<Void> protocolMethodResponse
-            = updateWithResponseInternal(messageId, popReceipt, visibilityTimeout, requestOptions);
-        return new MessageIdsUpdateHeaders(protocolMethodResponse.getHeaders());
-    }
-
-    /**
      * Deletes the specified message.
      *
      * @param messageId The ID of the queue message.
@@ -276,48 +213,5 @@ public final class QueueMessageIdsClientInternal {
         return new ResponseBase<>(protocolMethodResponse.getRequest(), protocolMethodResponse.getStatusCode(),
             protocolMethodResponse.getHeaders(), null,
             new MessageIdsDeleteHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Deletes the specified message.
-     * 
-     * @param messageId The ID of the queue message.
-     * @param popReceipt An opaque value required to delete the message. If deletion fails using this
-     * PopReceipt then the message has been dequeued by another client.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String messageId, String popReceipt, Integer timeout) {
-        // Generated convenience method for deleteWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        deleteWithResponseInternal(messageId, popReceipt, requestOptions).getValue();
-}
-
-    /**
-     * Deletes the specified message.
-     * 
-     * @param messageId The ID of the queue message.
-     * @param popReceipt An opaque value required to delete the message. If deletion fails using this
-     * PopReceipt then the message has been dequeued by another client.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(String messageId, String popReceipt) {
-        // Generated convenience method for deleteWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        deleteWithResponseInternal(messageId, popReceipt, requestOptions).getValue();
     }
 }

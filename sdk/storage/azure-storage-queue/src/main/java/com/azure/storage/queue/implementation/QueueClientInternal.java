@@ -369,52 +369,6 @@ public final class QueueClientInternal {
     }
 
     /**
-     * Creates a new queue. If a queue with the same name already exists, the operation succeeds when the metadata
-     * is identical. If the metadata differs, the operation fails.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @param metadata The metadata headers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void create(Integer timeout, Map<String, String> metadata) {
-        // Generated convenience method for createWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (metadata != null) {
-            metadata.forEach((key, value) -> {
-                if (key != null && value != null) {
-                    requestOptions.setHeader(HttpHeaderName.fromString("x-ms-meta-" + key), value);
-                }
-            });
-        }
-        createWithResponseInternal(requestOptions).getValue();
-    }
-
-    /**
-     * Creates a new queue. If a queue with the same name already exists, the operation succeeds when the metadata
-     * is identical. If the metadata differs, the operation fails.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void create() {
-        // Generated convenience method for createWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        createWithResponseInternal(requestOptions).getValue();
-    }
-
-    /**
      * Returns all user-defined metadata and system properties for the specified queue.
      *
      * @param timeout The timeout parameter is expressed in seconds. For more information, see
@@ -442,46 +396,6 @@ public final class QueueClientInternal {
     }
 
     /**
-     * Returns all user-defined metadata and system properties for the specified queue.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public QueuesGetPropertiesHeaders getProperties(Integer timeout) {
-        // Generated convenience method for getPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        Response<Void> protocolMethodResponse = getPropertiesWithResponseInternal(requestOptions);
-        return new QueuesGetPropertiesHeaders(protocolMethodResponse.getHeaders());
-    }
-
-    /**
-     * Returns all user-defined metadata and system properties for the specified queue.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public QueuesGetPropertiesHeaders getProperties() {
-        // Generated convenience method for getPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        Response<Void> protocolMethodResponse = getPropertiesWithResponseInternal(requestOptions);
-        return new QueuesGetPropertiesHeaders(protocolMethodResponse.getHeaders());
-    }
-
-    /**
      * Permanently deletes the specified queue.
      *
      * @param timeout The timeout parameter is expressed in seconds. For more information, see
@@ -505,42 +419,6 @@ public final class QueueClientInternal {
         Response<Void> protocolMethodResponse = deleteWithResponseInternal(requestOptions);
         return new ResponseBase<>(protocolMethodResponse.getRequest(), protocolMethodResponse.getStatusCode(),
             protocolMethodResponse.getHeaders(), null, new QueuesDeleteHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Permanently deletes the specified queue.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete(Integer timeout) {
-        // Generated convenience method for deleteWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        deleteWithResponseInternal(requestOptions).getValue();
-    }
-
-    /**
-     * Permanently deletes the specified queue.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void delete() {
-        // Generated convenience method for deleteWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        deleteWithResponseInternal(requestOptions).getValue();
     }
 
     /**
@@ -581,50 +459,6 @@ public final class QueueClientInternal {
     }
 
     /**
-     * Sets user-defined metadata for the specified queue.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @param metadata The metadata headers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void setMetadata(Integer timeout, Map<String, String> metadata) {
-        // Generated convenience method for setMetadataWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (metadata != null) {
-            metadata.forEach((key, value) -> {
-                if (key != null && value != null) {
-                    requestOptions.setHeader(HttpHeaderName.fromString("x-ms-meta-" + key), value);
-                }
-            });
-        }
-        setMetadataWithResponseInternal(requestOptions).getValue();
-    }
-
-    /**
-     * Sets user-defined metadata for the specified queue.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void setMetadata() {
-        // Generated convenience method for setMetadataWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        setMetadataWithResponseInternal(requestOptions).getValue();
-    }
-
-    /**
      * Gets the access policy for the specified queue.
      *
      * @param timeout The timeout parameter is expressed in seconds. For more information, see
@@ -651,46 +485,6 @@ public final class QueueClientInternal {
             protocolMethodResponse.getHeaders(),
             protocolMethodResponse.getValue().toObject(SignedIdentifiers.class, XML_SERIALIZER),
             new QueuesGetAccessPolicyHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Gets the access policy for the specified queue.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the access policy for the specified queue.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public SignedIdentifiers getAccessPolicy(Integer timeout) {
-        // Generated convenience method for getAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return getAccessPolicyWithResponseInternal(requestOptions).getValue()
-            .toObject(SignedIdentifiers.class, XML_SERIALIZER);
-    }
-
-    /**
-     * Gets the access policy for the specified queue.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the access policy for the specified queue.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public SignedIdentifiers getAccessPolicy() {
-        // Generated convenience method for getAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return getAccessPolicyWithResponseInternal(requestOptions).getValue()
-            .toObject(SignedIdentifiers.class, XML_SERIALIZER);
     }
 
     /**
@@ -723,45 +517,5 @@ public final class QueueClientInternal {
         return new ResponseBase<>(protocolMethodResponse.getRequest(), protocolMethodResponse.getStatusCode(),
             protocolMethodResponse.getHeaders(), null,
             new QueuesSetAccessPolicyHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Sets the permissions for the specified queue.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see
-     * &lt;a
-     * href="https://learn.microsoft.com/en-us/rest/api/storageservices/setting-timeouts-for-queue-service-operations"&gt;Setting
-     * Timeouts for Queue Service Operations.&lt;/a&gt;.
-     * @param queueAcl The access control list.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void setAccessPolicy(Integer timeout, SignedIdentifiers queueAcl) {
-        // Generated convenience method for setAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (queueAcl != null) {
-            requestOptions.setBody(BinaryData.fromObject(queueAcl, XML_SERIALIZER));
-        }
-        setAccessPolicyWithResponseInternal(requestOptions).getValue();
-}
-
-    /**
-     * Sets the permissions for the specified queue.
-     * 
-     * @throws QueueStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void setAccessPolicy() {
-        // Generated convenience method for setAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        setAccessPolicyWithResponseInternal(requestOptions).getValue();
     }
 }

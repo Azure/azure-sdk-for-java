@@ -46,6 +46,15 @@ public class ShareRequestUrlTests {
     }
 
     @Test
+    public void leadingSlashOfFilePathIsRemoved() {
+        assertEquals("/share/dir%2Ffile",
+            send(client -> client.getShareClient(SHARE).getFileClient("/dir/file").delete()).getUrl().getPath());
+        assertEquals("/share/dir%2Ffile",
+            sendAsync(client -> client.getShareAsyncClient(SHARE).getFileClient("/dir/file").delete()).getUrl()
+                .getPath());
+    }
+
+    @Test
     public void directoryPathIsScoped() {
         URL url = send(client -> client.getShareClient(SHARE).getDirectoryClient("dir/sub").delete()).getUrl();
 

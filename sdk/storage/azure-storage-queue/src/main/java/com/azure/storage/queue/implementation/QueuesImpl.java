@@ -143,6 +143,8 @@ public final class QueuesImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_XML = "application/xml";
+
     /**
      * Creates a new queue. If a queue with the same name already exists, the operation succeeds when the metadata
      * is identical. If the metadata differs, the operation fails.
@@ -554,10 +556,9 @@ public final class QueuesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAccessPolicyWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.getAccessPolicy(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(QueueStorageErrorException.class, ModelHelper::mapToQueueStorageException);
     }
 
@@ -614,9 +615,8 @@ public final class QueuesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAccessPolicyWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.getAccessPolicySync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                accept, requestOptions, Context.NONE);
+                APPLICATION_XML, requestOptions, Context.NONE);
         } catch (QueueStorageErrorException internalException) {
             throw ModelHelper.mapToQueueStorageException(internalException);
         }

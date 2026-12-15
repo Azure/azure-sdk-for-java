@@ -23,7 +23,7 @@ import com.azure.storage.queue.implementation.AzureQueueStorageImpl;
 import com.azure.storage.queue.implementation.QueueServiceClientInternal;
 import com.azure.storage.queue.implementation.models.ListQueuesIncludeType;
 import com.azure.storage.queue.implementation.util.ModelHelper;
-import com.azure.storage.queue.implementation.util.RequestOptionsHelper;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.queue.implementation.models.KeyInfo;
 import com.azure.storage.queue.models.QueueCorsRule;
 import com.azure.storage.queue.models.QueueGetUserDelegationKeyOptions;
@@ -341,7 +341,7 @@ public final class QueueServiceClient {
             Supplier<PagedResponse<QueueItem>> operation
                 = () -> ModelHelper.toQueueItemPage(this.serviceClientInternal.getQueuesWithResponse(prefix, nextMarker,
                     pageSize == null ? maxResultsPerPage : pageSize, null, include,
-                    RequestOptionsHelper.requestOptions(finalContext)));
+                    ResourcePath.account().requestOptions(finalContext)));
 
             return submitThreadPool(operation, LOGGER, timeout);
 
@@ -408,7 +408,7 @@ public final class QueueServiceClient {
     public Response<QueueServiceProperties> getPropertiesWithResponse(Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         Supplier<Response<QueueServiceProperties>> operation = () -> this.serviceClientInternal
-            .getPropertiesWithResponse(null, RequestOptionsHelper.requestOptions(finalContext));
+            .getPropertiesWithResponse(null, ResourcePath.account().requestOptions(finalContext));
 
         return submitThreadPool(operation, LOGGER, timeout);
     }
@@ -542,7 +542,7 @@ public final class QueueServiceClient {
         Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         Supplier<Response<Void>> operation = () -> this.serviceClientInternal.setPropertiesWithResponse(properties,
-            null, RequestOptionsHelper.requestOptions(finalContext));
+            null, ResourcePath.account().requestOptions(finalContext));
 
         return submitThreadPool(operation, LOGGER, timeout);
     }
@@ -601,7 +601,7 @@ public final class QueueServiceClient {
     public Response<QueueServiceStatistics> getStatisticsWithResponse(Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         Supplier<Response<QueueServiceStatistics>> operation = () -> this.serviceClientInternal
-            .getStatisticsWithResponse(null, RequestOptionsHelper.requestOptions(finalContext));
+            .getStatisticsWithResponse(null, ResourcePath.account().requestOptions(finalContext));
         return submitThreadPool(operation, LOGGER, timeout);
     }
 
@@ -762,7 +762,7 @@ public final class QueueServiceClient {
             options.getStartsOn() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(options.getStartsOn()))
             .setDelegatedUserTenantId(options.getDelegatedUserTenantId());
         Callable<Response<UserDelegationKey>> operation = () -> this.serviceClientInternal
-            .getUserDelegationKeyWithResponse(keyInfo, null, RequestOptionsHelper.requestOptions(finalContext));
+            .getUserDelegationKeyWithResponse(keyInfo, null, ResourcePath.account().requestOptions(finalContext));
 
         Response<UserDelegationKey> response = sendRequest(operation, timeout, QueueStorageException.class);
         return new SimpleResponse<>(response, response.getValue());

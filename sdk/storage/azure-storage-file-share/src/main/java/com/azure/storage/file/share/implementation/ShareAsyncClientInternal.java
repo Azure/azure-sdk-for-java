@@ -12,7 +12,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.BinaryData;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.serializer.ObjectSerializer;
 import com.azure.storage.file.share.implementation.models.DeleteSnapshotsOptionType;
 import com.azure.storage.file.share.implementation.models.SharePermission;
@@ -1154,121 +1153,6 @@ public final class ShareAsyncClientInternal {
     }
 
     /**
-     * Creates a new share under the specified account. If the share with the same name already exists, the operation
-     * fails.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param metadata Optional. User-defined metadata for the resource.
-     * @param quota Specifies the maximum size of the share, in gigabytes.
-     * @param accessTier Specifies the access tier of the share.
-     * @param enabledProtocols Protocols to enable on the share.
-     * @param rootSquash Root squash to set on the share. Only valid for NFS shares.
-     * @param enableSnapshotVirtualDirectoryAccess Optional. Used to enable snapshot virtual directory access.
-     * @param paidBurstingEnabled Optional. Boolean. Default if not specified is false. This property enables paid
-     * bursting.
-     * @param paidBurstingMaxIops Optional. Integer. Default if not specified is the maximum IOPS the file share can
-     * support. Current maximum for a file share is 102,400 IOPS.
-     * @param paidBurstingMaxBandwidthMibps Optional. Integer. Default if not specified is the maximum throughput the
-     * file share can support. Current maximum for a file share is 10,340 MiB/sec.
-     * @param shareProvisionedIops Optional. Specifies the provisioned IOPS of the share.
-     * @param shareProvisionedBandwidthMibps Optional. Specifies the provisioned bandwidth of the share, in MiBps.
-     * @param enableSmbDirectoryLease Optional. Used to enable SMB directory lease.
-     * @param enableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change feed
-     * on the share.
-     * @param changeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> create(Integer timeout, Map<String, String> metadata, Integer quota, ShareAccessTier accessTier,
-        String enabledProtocols, ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess,
-        Boolean paidBurstingEnabled, Long paidBurstingMaxIops, Long paidBurstingMaxBandwidthMibps,
-        Long shareProvisionedIops, Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease,
-        Boolean enableChangeFeed, Integer changeFeedRetentionInDays) {
-        // Generated convenience method for createWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (metadata != null) {
-            metadata.forEach((key, value) -> {
-                if (key != null && value != null) {
-                    requestOptions.setHeader(HttpHeaderName.fromString("x-ms-meta-" + key), value);
-                }
-            });
-        }
-        if (quota != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-quota"), String.valueOf(quota));
-        }
-        if (accessTier != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-access-tier"), accessTier.toString());
-        }
-        if (enabledProtocols != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-enabled-protocols"), enabledProtocols);
-        }
-        if (rootSquash != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-root-squash"), rootSquash.toString());
-        }
-        if (enableSnapshotVirtualDirectoryAccess != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-enable-snapshot-virtual-directory-access"),
-                String.valueOf(enableSnapshotVirtualDirectoryAccess));
-        }
-        if (paidBurstingEnabled != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-paid-bursting-enabled"),
-                String.valueOf(paidBurstingEnabled));
-        }
-        if (paidBurstingMaxIops != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-paid-bursting-max-iops"),
-                String.valueOf(paidBurstingMaxIops));
-        }
-        if (paidBurstingMaxBandwidthMibps != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-paid-bursting-max-bandwidth-mibps"),
-                String.valueOf(paidBurstingMaxBandwidthMibps));
-        }
-        if (shareProvisionedIops != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-provisioned-iops"),
-                String.valueOf(shareProvisionedIops));
-        }
-        if (shareProvisionedBandwidthMibps != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-provisioned-bandwidth-mibps"),
-                String.valueOf(shareProvisionedBandwidthMibps));
-        }
-        if (enableSmbDirectoryLease != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-enable-smb-directory-lease"),
-                String.valueOf(enableSmbDirectoryLease));
-        }
-        if (enableChangeFeed != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-file-enable-change-feed"),
-                String.valueOf(enableChangeFeed));
-        }
-        if (changeFeedRetentionInDays != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-file-change-feed-retention-in-days"),
-                String.valueOf(changeFeedRetentionInDays));
-        }
-        return createWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * Creates a new share under the specified account. If the share with the same name already exists, the operation
-     * fails.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> create() {
-        // Generated convenience method for createWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return createWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
      * Returns all user-defined metadata and system properties for the specified share or share snapshot.
      *
      * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
@@ -1298,51 +1182,6 @@ public final class ShareAsyncClientInternal {
         return getPropertiesWithResponseInternal(requestOptions)
             .map(protocolMethodResponse -> new SimpleResponse<>(protocolMethodResponse,
                 new SharesGetPropertiesHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Returns all user-defined metadata and system properties for the specified share or share snapshot.
-     * 
-     * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharesGetPropertiesHeaders> getProperties(String sharesnapshot, Integer timeout, String leaseId) {
-        // Generated convenience method for getPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (sharesnapshot != null) {
-            requestOptions.addQueryParam("sharesnapshot", sharesnapshot, false);
-        }
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        return getPropertiesWithResponseInternal(requestOptions)
-            .map(protocolMethodResponse -> new SharesGetPropertiesHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Returns all user-defined metadata and system properties for the specified share or share snapshot.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharesGetPropertiesHeaders> getProperties() {
-        // Generated convenience method for getPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return getPropertiesWithResponseInternal(requestOptions)
-            .map(protocolMethodResponse -> new SharesGetPropertiesHeaders(protocolMethodResponse.getHeaders()));
     }
 
     /**
@@ -1381,56 +1220,6 @@ public final class ShareAsyncClientInternal {
             .map(protocolMethodResponse -> new ResponseBase<>(protocolMethodResponse.getRequest(),
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(), null,
                 new SharesDeleteHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Operation marks the specified share or share snapshot for deletion. The share or share snapshot and any files
-     * contained within it are later deleted during garbage collection.
-     * 
-     * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param deleteSnapshots Specifies the option include to delete the base share and all of its snapshots.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> delete(String sharesnapshot, Integer timeout, DeleteSnapshotsOptionType deleteSnapshots,
-        String leaseId) {
-        // Generated convenience method for deleteWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (sharesnapshot != null) {
-            requestOptions.addQueryParam("sharesnapshot", sharesnapshot, false);
-        }
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (deleteSnapshots != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-delete-snapshots"), deleteSnapshots.toString());
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        return deleteWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * Operation marks the specified share or share snapshot for deletion. The share or share snapshot and any files
-     * contained within it are later deleted during garbage collection.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> delete() {
-        // Generated convenience method for deleteWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return deleteWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
     }
 
     /**
@@ -1479,60 +1268,6 @@ public final class ShareAsyncClientInternal {
      * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
      * be 15 to 60 seconds, or can be infinite.
      *
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param leaseDuration Specifies the duration of the lease, in seconds, or negative one (-1) for a lease that never
-     * expires. A non-infinite lease can be between 15 and 60 seconds. A lease duration cannot be changed using renew or
-     * change.
-     * @param proposedLeaseId Proposed lease ID, in a GUID string format. The File service returns 400 (Invalid request)
-     * if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID
-     * string formats.
-     * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> acquireLease(Integer timeout, Integer leaseDuration, String proposedLeaseId,
-        String sharesnapshot) {
-        // Generated convenience method for acquireLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (leaseDuration != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-duration"), String.valueOf(leaseDuration));
-        }
-        if (proposedLeaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-proposed-lease-id"), proposedLeaseId);
-        }
-        if (sharesnapshot != null) {
-            requestOptions.addQueryParam("sharesnapshot", sharesnapshot, false);
-        }
-        return acquireLeaseWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> acquireLease() {
-        // Generated convenience method for acquireLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return acquireLeaseWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
      * @param leaseId Specifies the current lease ID on the resource.
      * @param timeout The timeout parameter is expressed in seconds.
      * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
@@ -1558,50 +1293,6 @@ public final class ShareAsyncClientInternal {
             .map(protocolMethodResponse -> new ResponseBase<>(protocolMethodResponse.getRequest(),
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(), null,
                 new SharesReleaseLeaseHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @param leaseId Specifies the current lease ID on the resource.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> releaseLease(String leaseId, Integer timeout, String sharesnapshot) {
-        // Generated convenience method for releaseLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (sharesnapshot != null) {
-            requestOptions.addQueryParam("sharesnapshot", sharesnapshot, false);
-        }
-        return releaseLeaseWithResponseInternal(leaseId, requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @param leaseId Specifies the current lease ID on the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> releaseLease(String leaseId) {
-        // Generated convenience method for releaseLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return releaseLeaseWithResponseInternal(leaseId, requestOptions).flatMap(FluxUtil::toMono);
     }
 
     /**
@@ -1646,56 +1337,6 @@ public final class ShareAsyncClientInternal {
      * be 15 to 60 seconds, or can be infinite.
      *
      * @param leaseId Specifies the current lease ID on the resource.
-     * @param proposedLeaseId Proposed lease ID, in a GUID string format. The File service returns 400 (Invalid request)
-     * if the proposed lease ID is not in the correct format. See Guid Constructor (String) for a list of valid GUID
-     * string formats.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> changeLease(String leaseId, String proposedLeaseId, Integer timeout, String sharesnapshot) {
-        // Generated convenience method for changeLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (proposedLeaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-proposed-lease-id"), proposedLeaseId);
-        }
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (sharesnapshot != null) {
-            requestOptions.addQueryParam("sharesnapshot", sharesnapshot, false);
-        }
-        return changeLeaseWithResponseInternal(leaseId, requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @param leaseId Specifies the current lease ID on the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> changeLease(String leaseId) {
-        // Generated convenience method for changeLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return changeLeaseWithResponseInternal(leaseId, requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @param leaseId Specifies the current lease ID on the resource.
      * @param timeout The timeout parameter is expressed in seconds.
      * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
@@ -1720,50 +1361,6 @@ public final class ShareAsyncClientInternal {
             .map(protocolMethodResponse -> new ResponseBase<>(protocolMethodResponse.getRequest(),
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(), null,
                 new SharesRenewLeaseHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @param leaseId Specifies the current lease ID on the resource.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> renewLease(String leaseId, Integer timeout, String sharesnapshot) {
-        // Generated convenience method for renewLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (sharesnapshot != null) {
-            requestOptions.addQueryParam("sharesnapshot", sharesnapshot, false);
-        }
-        return renewLeaseWithResponseInternal(leaseId, requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @param leaseId Specifies the current lease ID on the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> renewLease(String leaseId) {
-        // Generated convenience method for renewLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return renewLeaseWithResponseInternal(leaseId, requestOptions).flatMap(FluxUtil::toMono);
     }
 
     /**
@@ -1810,60 +1407,6 @@ public final class ShareAsyncClientInternal {
     }
 
     /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param breakPeriod For a break operation, proposed duration the lease should continue before it is broken, in
-     * seconds, between 0 and 60. This break period is only used if it is shorter than the time remaining on the lease.
-     * If longer, the time remaining on the lease is used. A new lease will not be available before the break period has
-     * expired, but the lease may be held for longer than the break period. If this header does not appear with a break
-     * operation, a fixed-duration lease breaks after the remaining lease period elapses, and an infinite lease breaks
-     * immediately.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @param sharesnapshot The snapshot parameter is an opaque DateTime value that specifies a share snapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> breakLease(Integer timeout, Integer breakPeriod, String leaseId, String sharesnapshot) {
-        // Generated convenience method for breakLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (breakPeriod != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-break-period"), String.valueOf(breakPeriod));
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        if (sharesnapshot != null) {
-            requestOptions.addQueryParam("sharesnapshot", sharesnapshot, false);
-        }
-        return breakLeaseWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * The Lease Share operation establishes and manages a lock on a share for delete operations. The lock duration can
-     * be 15 to 60 seconds, or can be infinite.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> breakLease() {
-        // Generated convenience method for breakLeaseWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return breakLeaseWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
      * Creates a read-only snapshot of a share.
      *
      * @param timeout The timeout parameter is expressed in seconds.
@@ -1897,51 +1440,6 @@ public final class ShareAsyncClientInternal {
     }
 
     /**
-     * Creates a read-only snapshot of a share.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param metadata Optional. User-defined metadata for the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharesCreateSnapshotHeaders> createSnapshot(Integer timeout, Map<String, String> metadata) {
-        // Generated convenience method for createSnapshotWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (metadata != null) {
-            metadata.forEach((key, value) -> {
-                if (key != null && value != null) {
-                    requestOptions.setHeader(HttpHeaderName.fromString("x-ms-meta-" + key), value);
-                }
-            });
-        }
-        return createSnapshotWithResponseInternal(requestOptions)
-            .map(protocolMethodResponse -> new SharesCreateSnapshotHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Creates a read-only snapshot of a share.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharesCreateSnapshotHeaders> createSnapshot() {
-        // Generated convenience method for createSnapshotWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return createSnapshotWithResponseInternal(requestOptions)
-            .map(protocolMethodResponse -> new SharesCreateSnapshotHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
      * Create a permission (a security descriptor). This is used to support file level ACLs for SMB shares.
      *
      * @param permission A permission (a security descriptor) at the share level.
@@ -1964,46 +1462,6 @@ public final class ShareAsyncClientInternal {
         return createPermissionWithResponseInternal(BinaryData.fromObject(permission), requestOptions)
             .map(protocolMethodResponse -> new SimpleResponse<>(protocolMethodResponse,
                 new SharesCreatePermissionHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Create a permission (a security descriptor). This is used to support file level ACLs for SMB shares.
-     * 
-     * @param permission A permission (a security descriptor) at the share level.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharesCreatePermissionHeaders> createPermission(SharePermission permission, Integer timeout) {
-        // Generated convenience method for createPermissionWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return createPermissionWithResponseInternal(BinaryData.fromObject(permission), requestOptions)
-            .map(protocolMethodResponse -> new SharesCreatePermissionHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Create a permission (a security descriptor). This is used to support file level ACLs for SMB shares.
-     * 
-     * @param permission A permission (a security descriptor) at the share level.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response body on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharesCreatePermissionHeaders> createPermission(SharePermission permission) {
-        // Generated convenience method for createPermissionWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return createPermissionWithResponseInternal(BinaryData.fromObject(permission), requestOptions)
-            .map(protocolMethodResponse -> new SharesCreatePermissionHeaders(protocolMethodResponse.getHeaders()));
     }
 
     /**
@@ -2041,57 +1499,6 @@ public final class ShareAsyncClientInternal {
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(),
                 protocolMethodResponse.getValue().toObject(SharePermission.class),
                 new SharesGetPermissionHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Returns the permission (security descriptor) for a given permission key. This is used to support file level ACLs
-     * for SMB shares.
-     * 
-     * @param filePermissionKey Key of the permission to be set for the directory/file. Note: Only one of the
-     * x-ms-file-permission or x-ms-file-permission-key should be specified.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param filePermissionFormat Optional. Specifies the format in which the permission is returned. Acceptable values
-     * are SDDL or binary.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a permission (a security descriptor) at the share level on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharePermission> getPermission(String filePermissionKey, Integer timeout,
-        FilePermissionFormat filePermissionFormat) {
-        // Generated convenience method for getPermissionWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (filePermissionFormat != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-file-permission-format"),
-                filePermissionFormat.toString());
-        }
-        return getPermissionWithResponseInternal(filePermissionKey, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(SharePermission.class));
-    }
-
-    /**
-     * Returns the permission (security descriptor) for a given permission key. This is used to support file level ACLs
-     * for SMB shares.
-     * 
-     * @param filePermissionKey Key of the permission to be set for the directory/file. Note: Only one of the
-     * x-ms-file-permission or x-ms-file-permission-key should be specified.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a permission (a security descriptor) at the share level on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SharePermission> getPermission(String filePermissionKey) {
-        // Generated convenience method for getPermissionWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return getPermissionWithResponseInternal(filePermissionKey, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(SharePermission.class));
     }
 
     /**
@@ -2190,111 +1597,6 @@ public final class ShareAsyncClientInternal {
     }
 
     /**
-     * Sets properties for the specified share.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param quota Specifies the maximum size of the share, in gigabytes.
-     * @param accessTier Specifies the access tier of the share.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @param rootSquash Root squash to set on the share. Only valid for NFS shares.
-     * @param enableSnapshotVirtualDirectoryAccess Optional. Used to enable snapshot virtual directory access.
-     * @param paidBurstingEnabled Optional. Boolean. Default if not specified is false. This property enables paid
-     * bursting.
-     * @param paidBurstingMaxIops Optional. Integer. Default if not specified is the maximum IOPS the file share can
-     * support. Current maximum for a file share is 102,400 IOPS.
-     * @param paidBurstingMaxBandwidthMibps Optional. Integer. Default if not specified is the maximum throughput the
-     * file share can support. Current maximum for a file share is 10,340 MiB/sec.
-     * @param shareProvisionedIops Optional. Specifies the provisioned IOPS of the share.
-     * @param shareProvisionedBandwidthMibps Optional. Specifies the provisioned bandwidth of the share, in MiBps.
-     * @param enableSmbDirectoryLease Optional. Used to enable SMB directory lease.
-     * @param enableChangeFeed Optional. Boolean. Default if not specified is false. This property enables change feed
-     * on the share.
-     * @param changeFeedRetentionInDays Optional. Integer. Specifies the number of days that change feed records are
-     * retained, between 1 and 365. Default if not specified is 7 days.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> setProperties(Integer timeout, Integer quota, ShareAccessTier accessTier, String leaseId,
-        ShareRootSquash rootSquash, Boolean enableSnapshotVirtualDirectoryAccess, Boolean paidBurstingEnabled,
-        Long paidBurstingMaxIops, Long paidBurstingMaxBandwidthMibps, Long shareProvisionedIops,
-        Long shareProvisionedBandwidthMibps, Boolean enableSmbDirectoryLease, Boolean enableChangeFeed,
-        Integer changeFeedRetentionInDays) {
-        // Generated convenience method for setPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (quota != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-quota"), String.valueOf(quota));
-        }
-        if (accessTier != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-access-tier"), accessTier.toString());
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        if (rootSquash != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-root-squash"), rootSquash.toString());
-        }
-        if (enableSnapshotVirtualDirectoryAccess != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-enable-snapshot-virtual-directory-access"),
-                String.valueOf(enableSnapshotVirtualDirectoryAccess));
-        }
-        if (paidBurstingEnabled != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-paid-bursting-enabled"),
-                String.valueOf(paidBurstingEnabled));
-        }
-        if (paidBurstingMaxIops != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-paid-bursting-max-iops"),
-                String.valueOf(paidBurstingMaxIops));
-        }
-        if (paidBurstingMaxBandwidthMibps != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-paid-bursting-max-bandwidth-mibps"),
-                String.valueOf(paidBurstingMaxBandwidthMibps));
-        }
-        if (shareProvisionedIops != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-provisioned-iops"),
-                String.valueOf(shareProvisionedIops));
-        }
-        if (shareProvisionedBandwidthMibps != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-share-provisioned-bandwidth-mibps"),
-                String.valueOf(shareProvisionedBandwidthMibps));
-        }
-        if (enableSmbDirectoryLease != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-enable-smb-directory-lease"),
-                String.valueOf(enableSmbDirectoryLease));
-        }
-        if (enableChangeFeed != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-file-enable-change-feed"),
-                String.valueOf(enableChangeFeed));
-        }
-        if (changeFeedRetentionInDays != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-file-change-feed-retention-in-days"),
-                String.valueOf(changeFeedRetentionInDays));
-        }
-        return setPropertiesWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * Sets properties for the specified share.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> setProperties() {
-        // Generated convenience method for setPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return setPropertiesWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
      * Sets one or more user-defined name-value pairs for the specified share.
      *
      * @param timeout The timeout parameter is expressed in seconds.
@@ -2333,53 +1635,6 @@ public final class ShareAsyncClientInternal {
     }
 
     /**
-     * Sets one or more user-defined name-value pairs for the specified share.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param metadata Optional. User-defined metadata for the resource.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> setMetadata(Integer timeout, Map<String, String> metadata, String leaseId) {
-        // Generated convenience method for setMetadataWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (metadata != null) {
-            metadata.forEach((key, value) -> {
-                if (key != null && value != null) {
-                    requestOptions.setHeader(HttpHeaderName.fromString("x-ms-meta-" + key), value);
-                }
-            });
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        return setMetadataWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * Sets one or more user-defined name-value pairs for the specified share.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> setMetadata() {
-        // Generated convenience method for setMetadataWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return setMetadataWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
      * Returns information about stored access policies specified on the share that may be used with Shared Access
      * Signatures.
      *
@@ -2409,49 +1664,6 @@ public final class ShareAsyncClientInternal {
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(),
                 protocolMethodResponse.getValue().toObject(ShareSignedIdentifierWrapper.class, XML_SERIALIZER),
                 new SharesGetAccessPolicyHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Returns information about stored access policies specified on the share that may be used with Shared Access
-     * Signatures.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an array of signed identifiers on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ShareSignedIdentifierWrapper> getAccessPolicy(Integer timeout, String leaseId) {
-        // Generated convenience method for getAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        return getAccessPolicyWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ShareSignedIdentifierWrapper.class, XML_SERIALIZER));
-    }
-
-    /**
-     * Returns information about stored access policies specified on the share that may be used with Shared Access
-     * Signatures.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents an array of signed identifiers on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ShareSignedIdentifierWrapper> getAccessPolicy() {
-        // Generated convenience method for getAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return getAccessPolicyWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ShareSignedIdentifierWrapper.class, XML_SERIALIZER));
     }
 
     /**
@@ -2488,49 +1700,6 @@ public final class ShareAsyncClientInternal {
     }
 
     /**
-     * Sets stored access policies for the share that may be used with Shared Access Signatures.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @param shareAcl The ACL for the share.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> setAccessPolicy(Integer timeout, String leaseId, ShareSignedIdentifierWrapper shareAcl) {
-        // Generated convenience method for setAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        if (shareAcl != null) {
-            requestOptions.setBody(BinaryData.fromObject(shareAcl, XML_SERIALIZER));
-        }
-        return setAccessPolicyWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
-     * Sets stored access policies for the share that may be used with Shared Access Signatures.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> setAccessPolicy() {
-        // Generated convenience method for setAccessPolicyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return setAccessPolicyWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-    }
-
-    /**
      * Retrieves statistics related to the share.
      *
      * @param timeout The timeout parameter is expressed in seconds.
@@ -2558,47 +1727,6 @@ public final class ShareAsyncClientInternal {
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(),
                 protocolMethodResponse.getValue().toObject(ShareStats.class, XML_SERIALIZER),
                 new SharesGetStatisticsHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Retrieves statistics related to the share.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param leaseId If specified, the lease ID must match the lease ID of the file.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return stats for the share on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ShareStats> getStatistics(Integer timeout, String leaseId) {
-        // Generated convenience method for getStatisticsWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (leaseId != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
-        }
-        return getStatisticsWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ShareStats.class, XML_SERIALIZER));
-    }
-
-    /**
-     * Retrieves statistics related to the share.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return stats for the share on successful completion of {@link Mono}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ShareStats> getStatistics() {
-        // Generated convenience method for getStatisticsWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return getStatisticsWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(ShareStats.class, XML_SERIALIZER));
     }
 
     /**
@@ -2632,48 +1760,5 @@ public final class ShareAsyncClientInternal {
             .map(protocolMethodResponse -> new ResponseBase<>(protocolMethodResponse.getRequest(),
                 protocolMethodResponse.getStatusCode(), protocolMethodResponse.getHeaders(), null,
                 new SharesRestoreHeaders(protocolMethodResponse.getHeaders())));
-    }
-
-    /**
-     * Restores a previously deleted share.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param deletedShareName Specifies the name of the previously-deleted share.
-     * @param deletedShareVersion Specifies the version of the previously-deleted share.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> restore(Integer timeout, String deletedShareName, String deletedShareVersion) {
-        // Generated convenience method for restoreWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (deletedShareName != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-deleted-share-name"), deletedShareName);
-        }
-        if (deletedShareVersion != null) {
-            requestOptions.setHeader(HttpHeaderName.fromString("x-ms-deleted-share-version"), deletedShareVersion);
-        }
-        return restoreWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
-}
-
-    /**
-     * Restores a previously deleted share.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> restore() {
-        // Generated convenience method for restoreWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return restoreWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono);
     }
 }

@@ -22,12 +22,12 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.file.share.implementation.AzureFileStorageImpl;
 import com.azure.storage.file.share.implementation.ShareDirectoryClientInternal;
 import com.azure.storage.file.share.implementation.ShareErrors;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
 import com.azure.storage.file.share.implementation.models.DirectoriesCreateHeaders;
 import com.azure.storage.file.share.implementation.models.DirectoriesForceCloseHandlesHeaders;
 import com.azure.storage.file.share.implementation.models.DirectoriesGetPropertiesHeaders;
@@ -111,6 +111,7 @@ public class ShareDirectoryClient {
     private final AzureSasCredential sasToken;
     private final String directoryUrl;
     private final ShareDirectoryClientInternal directoryClientInternal;
+    private final ResourcePath resourcePath;
 
     /**
      * Creates a ShareDirectoryClient.
@@ -153,6 +154,8 @@ public class ShareDirectoryClient {
         }
         this.directoryUrl = directoryUrlString;
         this.directoryClientInternal = new ShareDirectoryClientInternal(azureFileStorageClient.getDirectories());
+        this.resourcePath = ModelHelper.fileOrDirectoryResourcePath(azureFileStorageClient.getUrl(), shareName,
+            directoryPath, fileId);
     }
 
     /**
@@ -160,8 +163,7 @@ public class ShareDirectoryClient {
      * or to the share plus the {@code fileid} query parameter when this client is addressed by file ID.
      */
     private RequestOptions scopedRequestOptions(Context context) {
-        return RequestOptionsHelper.directoryRequestOptions(context, azureFileStorageClient.getUrl(), shareName,
-            directoryPath, fileId);
+        return resourcePath.requestOptions(context);
     }
 
     /**

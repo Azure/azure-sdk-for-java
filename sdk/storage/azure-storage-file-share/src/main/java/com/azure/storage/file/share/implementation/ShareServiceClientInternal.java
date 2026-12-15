@@ -390,46 +390,6 @@ public final class ShareServiceClientInternal {
     }
 
     /**
-     * Sets properties for a storage account's File service endpoint, including properties for Storage Analytics metrics
-     * and CORS (Cross-Origin Resource Sharing) rules.
-     * 
-     * @param storageServiceProperties Storage service properties.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void setProperties(ShareServiceProperties storageServiceProperties, Integer timeout) {
-        // Generated convenience method for setPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        setPropertiesWithResponseInternal(BinaryData.fromObject(storageServiceProperties, XML_SERIALIZER),
-            requestOptions).getValue();
-    }
-
-    /**
-     * Sets properties for a storage account's File service endpoint, including properties for Storage Analytics metrics
-     * and CORS (Cross-Origin Resource Sharing) rules.
-     * 
-     * @param storageServiceProperties Storage service properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void setProperties(ShareServiceProperties storageServiceProperties) {
-        // Generated convenience method for setPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        setPropertiesWithResponseInternal(BinaryData.fromObject(storageServiceProperties, XML_SERIALIZER),
-            requestOptions).getValue();
-    }
-
-    /**
      * Gets the properties of a storage account's File service, including properties for Storage Analytics metrics and
      * CORS (Cross-Origin Resource Sharing) rules.
      *
@@ -455,47 +415,6 @@ public final class ShareServiceClientInternal {
             protocolMethodResponse.getHeaders(),
             protocolMethodResponse.getValue().toObject(ShareServiceProperties.class, XML_SERIALIZER),
             new ServicesGetPropertiesHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Gets the properties of a storage account's File service, including properties for Storage Analytics metrics and
-     * CORS (Cross-Origin Resource Sharing) rules.
-     * 
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a storage account's File service, including properties for Storage Analytics metrics
-     * and CORS (Cross-Origin Resource Sharing) rules.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public ShareServiceProperties getProperties(Integer timeout) {
-        // Generated convenience method for getPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return getPropertiesWithResponseInternal(requestOptions).getValue()
-            .toObject(ShareServiceProperties.class, XML_SERIALIZER);
-    }
-
-    /**
-     * Gets the properties of a storage account's File service, including properties for Storage Analytics metrics and
-     * CORS (Cross-Origin Resource Sharing) rules.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of a storage account's File service, including properties for Storage Analytics metrics
-     * and CORS (Cross-Origin Resource Sharing) rules.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public ShareServiceProperties getProperties() {
-        // Generated convenience method for getPropertiesWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return getPropertiesWithResponseInternal(requestOptions).getValue()
-            .toObject(ShareServiceProperties.class, XML_SERIALIZER);
     }
 
     /**
@@ -547,65 +466,6 @@ public final class ShareServiceClientInternal {
     }
 
     /**
-     * The List Shares Segment operation returns a list of the shares and share snapshots under the specified account.
-     * 
-     * @param prefix Filters the results to return only items whose name begins with the specified prefix.
-     * @param marker A string value that identifies the portion of the list to be returned with the next listing
-     * operation.
-     * @param maxresults Specifies the maximum number of items to return.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @param include Include this parameter to specify one or more datasets to include in the response.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an enumeration of shares.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public ListSharesResponse listSharesSegment(String prefix, String marker, Integer maxresults, Integer timeout,
-        List<ListSharesIncludeType> include) {
-        // Generated convenience method for listSharesSegmentWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (prefix != null) {
-            requestOptions.addQueryParam("prefix", prefix, false);
-        }
-        if (marker != null) {
-            requestOptions.addQueryParam("marker", marker, false);
-        }
-        if (maxresults != null) {
-            requestOptions.addQueryParam("maxresults", String.valueOf(maxresults), false);
-        }
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        if (include != null) {
-            requestOptions.addQueryParam("include",
-                include.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        return listSharesSegmentWithResponseInternal(requestOptions).getValue()
-            .toObject(ListSharesResponse.class, XML_SERIALIZER);
-    }
-
-    /**
-     * The List Shares Segment operation returns a list of the shares and share snapshots under the specified account.
-     * 
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an enumeration of shares.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public ListSharesResponse listSharesSegment() {
-        // Generated convenience method for listSharesSegmentWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return listSharesSegmentWithResponseInternal(requestOptions).getValue()
-            .toObject(ListSharesResponse.class, XML_SERIALIZER);
-    }
-
-    /**
      * Retrieves a user delegation key for the File service. This can be used to generate a user delegation SAS.
      *
      * @param keyInfo Key information.
@@ -631,47 +491,5 @@ public final class ShareServiceClientInternal {
             protocolMethodResponse.getHeaders(),
             protocolMethodResponse.getValue().toObject(UserDelegationKey.class, XML_SERIALIZER),
             new ServicesGetUserDelegationKeyHeaders(protocolMethodResponse.getHeaders()));
-    }
-
-    /**
-     * Retrieves a user delegation key for the File service. This can be used to generate a user delegation SAS.
-     * 
-     * @param keyInfo Key information.
-     * @param timeout The timeout parameter is expressed in seconds.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a user delegation key.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public UserDelegationKey getUserDelegationKey(KeyInfo keyInfo, Integer timeout) {
-        // Generated convenience method for getUserDelegationKeyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        if (timeout != null) {
-            requestOptions.addQueryParam("timeout", String.valueOf(timeout), false);
-        }
-        return getUserDelegationKeyWithResponseInternal(BinaryData.fromObject(keyInfo, XML_SERIALIZER), requestOptions)
-            .getValue()
-            .toObject(UserDelegationKey.class, XML_SERIALIZER);
-}
-
-    /**
-     * Retrieves a user delegation key for the File service. This can be used to generate a user delegation SAS.
-     * 
-     * @param keyInfo Key information.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ShareStorageErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a user delegation key.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public UserDelegationKey getUserDelegationKey(KeyInfo keyInfo) {
-        // Generated convenience method for getUserDelegationKeyWithResponseInternal
-        RequestOptions requestOptions = new RequestOptions();
-        return getUserDelegationKeyWithResponseInternal(BinaryData.fromObject(keyInfo, XML_SERIALIZER), requestOptions)
-            .getValue()
-            .toObject(UserDelegationKey.class, XML_SERIALIZER);
     }
 }
