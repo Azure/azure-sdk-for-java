@@ -12,6 +12,7 @@ import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dell.storage.fluent.models.FileSystemResourceInner;
+import com.azure.resourcemanager.dell.storage.fluent.models.LatestLinkedSaaSResponseInner;
 import com.azure.resourcemanager.dell.storage.models.FileSystemResourceUpdate;
 
 /**
@@ -240,4 +241,32 @@ public interface FileSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<FileSystemResourceInner> list(Context context);
+
+    /**
+     * Returns the latest SaaS linked to the Dell Storage Resource.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param filesystemName Name of the filesystem resource.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return response of get latest linked SaaS resource operation along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    Response<LatestLinkedSaaSResponseInner> latestLinkedSaaSWithResponse(String resourceGroupName,
+        String filesystemName, Context context);
+
+    /**
+     * Returns the latest SaaS linked to the Dell Storage Resource.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param filesystemName Name of the filesystem resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return response of get latest linked SaaS resource operation.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    LatestLinkedSaaSResponseInner latestLinkedSaaS(String resourceGroupName, String filesystemName);
 }

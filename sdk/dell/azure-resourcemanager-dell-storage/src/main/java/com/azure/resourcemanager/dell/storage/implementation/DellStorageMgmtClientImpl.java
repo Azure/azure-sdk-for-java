@@ -173,7 +173,7 @@ public final class DellStorageMgmtClientImpl implements DellStorageMgmtClient {
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2025-03-21";
+        this.apiVersion = "2026-03-01-preview";
         this.operations = new OperationsClientImpl(this);
         this.fileSystems = new FileSystemsClientImpl(this);
     }
