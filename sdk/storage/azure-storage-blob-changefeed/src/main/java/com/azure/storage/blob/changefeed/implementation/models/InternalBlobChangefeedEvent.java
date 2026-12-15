@@ -86,10 +86,7 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
                 ? null
                 : BlobChangefeedEventType
                     .fromString(ChangefeedTypeValidator.nullOr("eventType", eventType, String.class)),
-            ChangefeedTypeValidator.isNull(eventTime)
-                ? null
-                : OffsetDateTime.parse(
-                    Objects.requireNonNull(ChangefeedTypeValidator.nullOr("eventTime", eventTime, String.class))),
+            ChangefeedTypeValidator.toOffsetDateTime("eventTime", eventTime),
             ChangefeedTypeValidator.nullOr("id", id, String.class),
             ChangefeedTypeValidator.isNull(data) ? null : InternalBlobChangefeedEventData.fromRecord(data),
             ChangefeedTypeValidator.nullOr("dataVersion", dataVersion, Long.class),

@@ -160,20 +160,14 @@ public class InternalBlobChangefeedEventData implements BlobChangefeedEventData 
             ChangefeedTypeValidator.nullOr("blobVersion", blobVersion, String.class),
             ChangefeedTypeValidator.nullOr("containerVersion", containerVersion, String.class),
             ChangefeedTypeValidator.nullOr("restoredContainerVersion", restoredContainerVersion, String.class),
-            ChangefeedTypeValidator.isNull(blobTier)
-                ? null
-                : AccessTier.fromString(ChangefeedTypeValidator.nullOr("blobTier", blobTier, String.class)),
-            toOffsetDateTime("createTime", creationTime), toOffsetDateTime("lastAccessTime", lastAccessTime),
+            ChangefeedTypeValidator.toAccessTier("blobTier", blobTier),
+            ChangefeedTypeValidator.toOffsetDateTime("createTime", creationTime),
+            ChangefeedTypeValidator.toOffsetDateTime("lastAccessTime", lastAccessTime),
             InternalBlobChangefeedEventPreviousInfo.fromRecord(previousInfo),
             ChangefeedTypeValidator.nullOr("snapshot", snapshot, String.class),
             InternalBlobChangefeedPropertyChange.fromRecord(blobPropertiesUpdated),
             InternalBlobChangefeedOperationResult.fromRecord(asyncOperationInfo),
             InternalBlobChangefeedTagsChange.fromRecord(blobTagsUpdated));
-    }
-
-    private static OffsetDateTime toOffsetDateTime(String name, Object o) {
-        String value = ChangefeedTypeValidator.nullOr(name, o, String.class);
-        return value == null ? null : OffsetDateTime.parse(value);
     }
 
     @Override

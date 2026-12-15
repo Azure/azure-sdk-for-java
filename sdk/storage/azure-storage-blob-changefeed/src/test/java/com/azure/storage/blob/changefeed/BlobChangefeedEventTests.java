@@ -17,18 +17,22 @@ import com.azure.storage.blob.changefeed.models.BlobChangefeedTagsChange;
 import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.blob.models.BlobType;
 import com.azure.storage.internal.avro.implementation.AvroConstants;
+import com.azure.storage.internal.avro.implementation.schema.primitive.AvroNullSchema;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.time.OffsetDateTime;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -200,6 +204,34 @@ public class BlobChangefeedEventTests {
     }
 
     @ParameterizedTest
+    @ValueSource(ints = { 3, 4, 5, 6, 7, 8 })
+    public void avroRecordMetadata(int schemaVersion) {
+        Map<String, Object> record = readRecord("EventSchemaV" + schemaVersion + ".json");
+        Map<?, ?> data = (Map<?, ?>) record.get("data");
+        Map<?, ?> properties = (Map<?, ?>) data.get("blobPropertiesUpdated");
+
+        assertEquals("BlobChangeEvent", record.get(AvroConstants.RECORD));
+        assertEquals("BlobChangeEventData", data.get(AvroConstants.RECORD));
+        assertEquals(6, properties.size());
+        for (Object value : properties.values()) {
+            Map<?, ?> change = (Map<?, ?>) value;
+            assertEquals("values", change.get(AvroConstants.RECORD));
+            assertEquals(3, change.size());
+        }
+        for (String field : new String[] {
+            "previousInfo",
+            "asyncOperationInfo",
+            "blobTagsUpdated",
+            "restorePointMarker",
+            "storageDiagnostics" }) {
+            Object value = data.get(field);
+            if (value instanceof Map) {
+                assertFalse(((Map<?, ?>) value).containsKey(AvroConstants.RECORD), field);
+            }
+        }
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = { "ContainerCreated", "ContainerDeleted", "ContainerPropertiesUpdated" })
     public void containerEventTypes(String eventType) {
         Map<String, Object> record = readRecord("EventSchemaV8.json");
@@ -239,12 +271,17 @@ public class BlobChangefeedEventTests {
         Map<String, Object> data = (Map<String, Object>) record.get("data");
         data.put("api", "SomeFutureApi");
         data.put("blobTier", "SomeFutureTier");
+        data.put("previousInfo", Collections.singletonMap("PreviousTier", "SomeFuturePreviousTier"));
+        data.put("asyncOperationInfo", Collections.singletonMap("DestinationTier", "SomeFutureDestinationTier"));
 
         BlobChangefeedEvent event = InternalBlobChangefeedEvent.fromRecord(record);
 
         assertEquals("SomeFutureEventType", event.getEventType().toString());
         assertEquals("SomeFutureApi", event.getData().getOperationName().toString());
         assertEquals("SomeFutureTier", event.getData().getBlobAccessTier().toString());
+        assertEquals("SomeFuturePreviousTier", event.getData().getPreviousInfo().getPreviousTier().toString());
+        assertEquals("SomeFutureDestinationTier",
+            event.getData().getLongRunningOperationInfo().getDestinationAccessTier().toString());
     }
 
     @Test
@@ -264,6 +301,33 @@ public class BlobChangefeedEventTests {
         assertFalse(eventData.getLongRunningOperationInfo().isAsync());
         assertNull(eventData.getLongRunningOperationInfo().getDestinationAccessTier());
         assertNull(eventData.getLongRunningOperationInfo().getCopyId());
+    }
+
+    @ParameterizedTest
+    @MethodSource("nullValues")
+    public void nullableTimesAndAccessTiers(Object nullValue) {
+        Map<String, Object> record = readRecord("EventSchemaV8.json");
+        record.put("eventTime", nullValue);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> data = (Map<String, Object>) record.get("data");
+        data.put("createTime", nullValue);
+        data.put("lastAccessTime", nullValue);
+        data.put("blobTier", nullValue);
+        data.put("previousInfo", Collections.singletonMap("PreviousTier", nullValue));
+        data.put("asyncOperationInfo", Collections.singletonMap("DestinationTier", nullValue));
+
+        BlobChangefeedEvent event = InternalBlobChangefeedEvent.fromRecord(record);
+
+        assertNull(event.getEventTime());
+        assertNull(event.getData().getCreationTime());
+        assertNull(event.getData().getLastAccessTime());
+        assertNull(event.getData().getBlobAccessTier());
+        assertNull(event.getData().getPreviousInfo().getPreviousTier());
+        assertNull(event.getData().getLongRunningOperationInfo().getDestinationAccessTier());
+    }
+
+    private static Stream<Object> nullValues() {
+        return Stream.of(null, new AvroNullSchema.Null());
     }
 
     private static void assertPreviousInfo(BlobChangefeedEventPreviousInfo previousInfo, String softDeleteSnapshot) {
@@ -333,10 +397,18 @@ public class BlobChangefeedEventTests {
         }
     }
 
+    @SuppressWarnings("unchecked")
     private static Object toAvroShape(Object value) {
         if (value instanceof Map) {
             Map<String, Object> result = new LinkedHashMap<>();
             ((Map<?, ?>) value).forEach((k, v) -> result.put((String) k, toAvroShape(v)));
+            Object properties = result.get("blobPropertiesUpdated");
+            if (properties instanceof Map) {
+                // The service's Avro schema names each property-change record "values".
+                for (Object change : ((Map<?, ?>) properties).values()) {
+                    ((Map<String, Object>) change).put(AvroConstants.RECORD, "values");
+                }
+            }
             return result;
         } else if (value instanceof List) {
             return ((List<?>) value).stream().map(BlobChangefeedEventTests::toAvroShape).collect(Collectors.toList());

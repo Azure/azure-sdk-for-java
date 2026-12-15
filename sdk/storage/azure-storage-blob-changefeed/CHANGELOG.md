@@ -8,6 +8,8 @@
 - Added `getRestoredContainerVersion()` to `BlobChangefeedEventData`.
 - Added getters to `BlobChangefeedEventData` for the change details written by the service, such as
   `getUpdatedBlobProperties()`, `getUpdatedBlobTags()`, `getPreviousInfo()` and `getOperationName()`.
+- Added `BlobChangefeedOperationName`, `BlobChangefeedEventPreviousInfo`, `BlobChangefeedPropertyChange`,
+  `BlobChangefeedOperationResult` and `BlobChangefeedTagsChange` to describe the new change details.
 - Added the other event types written by the service to `BlobChangefeedEventType`: `BLOB_PROPERTIES_UPDATED`,
   `BLOB_SNAPSHOT_CREATED`, `BLOB_TIER_CHANGED`, `BLOB_ASYNC_OPERATION_INITIATED`, `BLOB_LAST_ACCESS_TIME_UPDATED`,
   `APPEND_BLOB_DATA_UPDATED`, `RESTORE_POINT_MARKER_CREATED`, `CONTROL` and `UNSPECIFIED_EVENT_TYPE`.

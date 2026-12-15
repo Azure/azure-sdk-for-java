@@ -46,15 +46,13 @@ public class InternalBlobChangefeedEventPreviousInfo implements BlobChangefeedEv
 
         String wasBlobSoftDeleted = ChangefeedTypeValidator.nullOr("WasBlobSoftDeleted",
             previousInfo.get("WasBlobSoftDeleted"), String.class);
-        String previousTier
-            = ChangefeedTypeValidator.nullOr("PreviousTier", previousInfo.get("PreviousTier"), String.class);
 
         return new InternalBlobChangefeedEventPreviousInfo(
             ChangefeedTypeValidator.nullOr("SoftDeleteSnapshot", previousInfo.get("SoftDeleteSnapshot"), String.class),
             Boolean.parseBoolean(wasBlobSoftDeleted),
             ChangefeedTypeValidator.nullOr("BlobVersion", previousInfo.get("BlobVersion"), String.class),
             ChangefeedTypeValidator.nullOr("LastVersion", previousInfo.get("LastVersion"), String.class),
-            previousTier == null ? null : AccessTier.fromString(previousTier));
+            ChangefeedTypeValidator.toAccessTier("PreviousTier", previousInfo.get("PreviousTier")));
     }
 
     @Override

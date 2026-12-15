@@ -37,13 +37,11 @@ public class InternalBlobChangefeedOperationResult implements BlobChangefeedOper
             return null;
         }
 
-        String destinationTier = ChangefeedTypeValidator.nullOr("DestinationTier",
-            asyncOperationInfo.get("DestinationTier"), String.class);
         String wasAsyncOperation = ChangefeedTypeValidator.nullOr("WasAsyncOperation",
             asyncOperationInfo.get("WasAsyncOperation"), String.class);
 
         return new InternalBlobChangefeedOperationResult(
-            destinationTier == null ? null : AccessTier.fromString(destinationTier),
+            ChangefeedTypeValidator.toAccessTier("DestinationTier", asyncOperationInfo.get("DestinationTier")),
             Boolean.parseBoolean(wasAsyncOperation),
             ChangefeedTypeValidator.nullOr("CopyId", asyncOperationInfo.get("CopyId"), String.class));
     }
