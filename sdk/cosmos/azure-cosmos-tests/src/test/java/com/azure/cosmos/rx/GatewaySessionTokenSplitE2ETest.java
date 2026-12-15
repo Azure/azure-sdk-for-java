@@ -313,9 +313,7 @@ public class GatewaySessionTokenSplitE2ETest {
             childProgress.get(child.getId()).convertToString(),
             advancedParentToken.convertToString());
         try (RequestRecorder recorder = new RequestRecorder(staleReader)) {
-            CosmosItemRequestOptions options = new CosmosItemRequestOptions().setSessionToken(advancedParentCompound)
-                .setCosmosEndToEndOperationLatencyPolicyConfig(
-                    new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(20)).build());
+            CosmosItemRequestOptions options = new CosmosItemRequestOptions().setSessionToken(advancedParentCompound);
             assertThatThrownBy(() -> staleContainer.readItem(
                 item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class).block(WAIT))
                 .isInstanceOfSatisfying(CosmosException.class, error -> {

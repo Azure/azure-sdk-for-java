@@ -183,6 +183,7 @@ public class SessionTokenHelper {
         Set<String> matchedParentIds = null;
         List<ISessionToken> parentTokens = null;
         boolean duplicateParentMatch = false;
+        ValueHolder<ISessionToken> parsedHolder = ValueHolder.initialize(null);
 
         for (String segment : StringUtils.split(originalToken, ",")) {
             String[] items = StringUtils.split(segment, ":");
@@ -191,7 +192,10 @@ public class SessionTokenHelper {
                     RMResources.InvalidSessionToken, target != null ? target.getId() : ""));
             }
 
-            ISessionToken parsed = SessionTokenHelper.parse(items[1]);
+            if (!SessionTokenHelper.tryParse(items[1], parsedHolder)) {
+                throw new BadRequestException(String.format(RMResources.InvalidSessionToken, items[1]));
+            }
+            ISessionToken parsed = parsedHolder.v;
             if (target != null && items[0].equals(target.getId())) {
                 if (selected == null) {
                     selected = parsed;

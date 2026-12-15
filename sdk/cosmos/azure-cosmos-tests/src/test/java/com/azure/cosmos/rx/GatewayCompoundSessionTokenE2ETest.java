@@ -505,8 +505,7 @@ public class GatewayCompoundSessionTokenE2ETest {
             String oversizedAdvancedToken = buildOversizedCompoundToken(advanced, OVERSIZED_TOKEN_MIN_BYTES);
             ObjectNode item = target.getValue();
             CosmosItemRequestOptions options = new CosmosItemRequestOptions()
-                .setSessionToken(oversizedAdvancedToken)
-                .setCosmosEndToEndOperationLatencyPolicyConfig(policy(false));
+                .setSessionToken(oversizedAdvancedToken);
 
             assertThatThrownBy(() -> container.readItem(
                 item.get("id").asText(),

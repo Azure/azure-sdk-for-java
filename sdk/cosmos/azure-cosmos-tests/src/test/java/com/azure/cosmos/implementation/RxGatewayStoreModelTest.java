@@ -1739,6 +1739,8 @@ public class RxGatewayStoreModelTest {
         return new Object[][] {
             {"0:1#10#1=10,malformed"},
             {"0:1#10#1=10,9:not-a-vector"},
+            {"0:not-a-vector,1:1#20#1=20"},
+            {"0:1#10#1=10,0:1#20#1=20,9:not-a-vector"},
             {"malformed,0:1#10#1=10"}
         };
     }
@@ -1778,7 +1780,10 @@ public class RxGatewayStoreModelTest {
 
         StepVerifier.create(
                 storeModel.performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")))
-            .expectError(RuntimeException.class)
+            .expectErrorSatisfies(error -> {
+                assertThat(error).isInstanceOf(BadRequestException.class);
+                assertThat(((CosmosException) error).getStatusCode()).isEqualTo(HttpConstants.StatusCodes.BADREQUEST);
+            })
             .verify(Duration.ofMillis(TIMEOUT));
 
         Mockito.verify(httpClient, Mockito.never()).send(any(), any());

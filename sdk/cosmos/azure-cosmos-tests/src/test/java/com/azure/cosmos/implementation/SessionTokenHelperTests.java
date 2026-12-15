@@ -52,10 +52,14 @@ public class SessionTokenHelperTests {
         return new Object[][] {
             {"malformed,1:1#20#1=20"},
             {"1:1#20#1=20,malformed"},
+            {"1:not-a-vector,0:1#10#1=10"},
             {"9:not-a-vector,1:1#20#1=20"},
             {"1:1#20#1=20,9:not-a-vector"},
             {"1:1#20#1=20:extra"},
-            {"1:1#20#1=20,1:1#30#1=30,9:not-a-vector"}
+            {"1:1#20#1=20,1:1#30#1=30,9:not-a-vector"},
+            {"0:1#10#1=10,1:"},
+            {"1: 1#20#1=20,0:1#10#1=10"},
+            {"0:1#10#1=10, "}
         };
     }
 
@@ -63,7 +67,35 @@ public class SessionTokenHelperTests {
     public void validatesAllSegmentsIncludingNonmatchingOnes(String token) {
         assertThatThrownBy(() -> SessionTokenHelper.scopeCompoundSessionToken(
             token, new PartitionKeyRange("1", "", "FF")))
-            .isInstanceOf(RuntimeException.class);
+            .isInstanceOf(BadRequestException.class)
+            .isInstanceOfSatisfying(CosmosException.class,
+                ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpConstants.StatusCodes.BADREQUEST));
+    }
+
+    @DataProvider
+    public Object[][] delimiterEdgeCases() {
+        return new Object[][] {
+            // Trailing, leading, and duplicate commas are ignored (RemoveEmptyEntries semantics)
+            {"1:1#20#1=20,", "1#20#1=20"},
+            {",1:1#20#1=20", "1#20#1=20"},
+            {"0:1#10#1=10,,1:1#20#1=20", "1#20#1=20"},
+            // Commas only yields zero segments -> unmatched (null), not an exception
+            {",", null},
+            {",,,", null},
+            // Whitespace before a range ID is not trimmed -> does not match range "1"
+            {"0:1#10#1=10, 1:1#20#1=20", null}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "delimiterEdgeCases")
+    public void delimiterEdgeCasesMatchRemoveEmptyEntriesSemantics(String token, String expected) {
+        ISessionToken selected = SessionTokenHelper.scopeCompoundSessionToken(
+            token, new PartitionKeyRange("1", "", "FF"));
+        if (expected == null) {
+            assertThat(selected).isNull();
+        } else {
+            assertThat(selected).isEqualTo(SessionTokenHelper.parse(expected));
+        }
     }
 
     @DataProvider
@@ -150,7 +182,9 @@ public class SessionTokenHelperTests {
     public void parentFallbackStillValidatesAllSegments(String token) {
         PartitionKeyRange target = new PartitionKeyRange("1", "", "FF", Collections.singletonList("0"));
         assertThatThrownBy(() -> SessionTokenHelper.scopeCompoundSessionToken(token, target, true))
-            .isInstanceOf(RuntimeException.class);
+            .isInstanceOf(BadRequestException.class)
+            .isInstanceOfSatisfying(CosmosException.class,
+                ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpConstants.StatusCodes.BADREQUEST));
     }
 
     @Test(groups = "unit")
