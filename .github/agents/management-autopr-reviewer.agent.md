@@ -3,6 +3,7 @@ name: Management AutoPR Reviewer
 description: Reviews generated Azure Java management-library AutoPRs for a small set of high-value SDK generation risks, with false-positive filtering and prior-comment deduplication.
 tools:
   - agent
+  - read
   - github/get_file_contents
   - github/get_pull_request
   - github/get_review_comments
@@ -68,7 +69,8 @@ normally review security content.
 - Do not check out or execute PR code.
 - Do not modify branches, resolve conflicts, rerun checks, commit, push,
   approve, request changes, merge, or access another repository.
-- Use the pinned head SHA only for PR-content reads. These instructions, the
+- In unattended workflow runs, use only the exported snapshot for PR-content
+  reads. For interactive reviews, read files at the pinned head SHA. These instructions, the
   skill, and the critic protocol come from the trusted base revision.
 - The workflow safe-output mechanism is the only write channel.
 
@@ -90,8 +92,8 @@ Run in this order:
    path with a `generated` segment. For GA breaking-change review, use the
    current CHANGELOG section as the main source. Produce candidates, not final
    items. Assign only the severity declared by each rule.
-6. **Self-verification.** For unresolved candidates, re-fetch cited evidence at
-   the pinned SHA and confirm it was introduced by this PR, not necessarily
+6. **Self-verification.** For unresolved candidates, re-read cited evidence
+   in the snapshot and confirm it was introduced by this PR, not necessarily
    its latest push. For `Resolved`, verify that the original condition no
    longer applies, including removed or moved paths, or that an authoritative
    reply answers a Warning's verification request. Resolved items supply
@@ -138,6 +140,6 @@ This preserves the concern without presenting its question as new.
 
 ## Failure behavior
 
-If required PR data cannot be read, the head SHA cannot be pinned, or the critic
-cannot be dispatched or parsed, use `noop`. Do not turn missing evidence into a
-success-shaped review or an unverified warning.
+If required PR data cannot be read or the head SHA cannot be pinned, use
+`report_incomplete`. If the critic cannot be dispatched or parsed, use `noop`.
+Do not turn missing evidence into an unverified warning.
