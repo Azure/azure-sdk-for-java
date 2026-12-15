@@ -11,7 +11,7 @@
 - Fixed authentication and authorization header parsing to preserve commas in quoted parameter values, decode escaped
   characters, handle whitespace around equals signs, and ignore empty list elements. Headers with malformed quoted
   strings fall back to the previous lenient parsing instead of failing. Digest authorization headers now
-  escape quotes and backslashes in nonce values received through `nextnonce`.
+  escape quotes and backslashes in nonce values.
 
 ### Other Changes
 
