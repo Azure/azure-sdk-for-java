@@ -109,7 +109,7 @@ public final class ThinClientConnectivityConfig {
      * point/query/batch/QueryPlan, incremental change feed, and stored-proc execution are proxied;
      * metadata and all-versions-and-deletes change feed stay on Gateway V1.
      */
-    static boolean isThinClientEligibleRequest(RxDocumentServiceRequest request) {
+    private static boolean isThinClientEligibleRequest(RxDocumentServiceRequest request) {
         if (request.getResourceType() != ResourceType.Document
             && !request.isExecuteStoredProcedureBasedRequest()) {
             return false;
