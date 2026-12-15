@@ -15,9 +15,10 @@ public final class UniqueRouteDistinguisherPatchPropertiesTests {
     public void testDeserialize() throws Exception {
         UniqueRouteDistinguisherPatchProperties model = BinaryData
             .fromString(
-                "{\"uniqueRdConfigurationState\":\"Enabled\",\"nniDerivedUniqueRdConfigurationState\":\"Disabled\"}")
+                "{\"uniqueRdConfigurationState\":\"Disabled\",\"nniDerivedUniqueRdConfigurationState\":\"Disabled\"}")
             .toObject(UniqueRouteDistinguisherPatchProperties.class);
-        Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.ENABLED, model.uniqueRdConfigurationState());
+        Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.DISABLED,
+            model.uniqueRdConfigurationState());
         Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED,
             model.nniDerivedUniqueRdConfigurationState());
     }
@@ -25,10 +26,11 @@ public final class UniqueRouteDistinguisherPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         UniqueRouteDistinguisherPatchProperties model = new UniqueRouteDistinguisherPatchProperties()
-            .withUniqueRdConfigurationState(UniqueRouteDistinguisherConfigurationState.ENABLED)
+            .withUniqueRdConfigurationState(UniqueRouteDistinguisherConfigurationState.DISABLED)
             .withNniDerivedUniqueRdConfigurationState(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED);
         model = BinaryData.fromObject(model).toObject(UniqueRouteDistinguisherPatchProperties.class);
-        Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.ENABLED, model.uniqueRdConfigurationState());
+        Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.DISABLED,
+            model.uniqueRdConfigurationState());
         Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED,
             model.nniDerivedUniqueRdConfigurationState());
     }

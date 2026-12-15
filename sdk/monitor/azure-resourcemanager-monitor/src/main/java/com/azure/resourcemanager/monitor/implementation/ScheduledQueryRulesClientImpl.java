@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.ScheduledQueryRulesClient;
 import com.azure.resourcemanager.monitor.fluent.models.ScheduledQueryRuleResourceInner;
 import com.azure.resourcemanager.monitor.implementation.models.ScheduledQueryRuleResourceCollection;
@@ -141,40 +143,39 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Retrieve an scheduled query rule definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW = "2025-01-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScheduledQueryRuleResourceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String ruleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ruleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName, ruleName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -191,117 +192,63 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledQueryRuleResourceInner>>
         getByResourceGroupWithResponseAsync(String resourceGroupName, String ruleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, ruleName, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, ruleName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieve an scheduled query rule definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ScheduledQueryRuleResourceInner> getByResourceGroupAsync(String resourceGroupName, String ruleName) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, ruleName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieve an scheduled query rule definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledQueryRuleResourceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String ruleName, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, ruleName, context).block();
     }
 
-    /**
-     * Retrieve an scheduled query rule definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledQueryRuleResourceInner getByResourceGroup(String resourceGroupName, String ruleName) {
         return getByResourceGroupWithResponse(resourceGroupName, ruleName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScheduledQueryRuleResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String ruleName, ScheduledQueryRuleResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ruleName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName, ruleName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -319,45 +266,28 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledQueryRuleResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String ruleName, ScheduledQueryRuleResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, ruleName, contentType, accept, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, ruleName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Creates or updates a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ScheduledQueryRuleResourceInner> createOrUpdateAsync(String resourceGroupName, String ruleName,
         ScheduledQueryRuleResourceInner parameters) {
@@ -365,82 +295,42 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledQueryRuleResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String ruleName, ScheduledQueryRuleResourceInner parameters, Context context) {
         return createOrUpdateWithResponseAsync(resourceGroupName, ruleName, parameters, context).block();
     }
 
-    /**
-     * Creates or updates a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledQueryRuleResourceInner createOrUpdate(String resourceGroupName, String ruleName,
         ScheduledQueryRuleResourceInner parameters) {
         return createOrUpdateWithResponse(resourceGroupName, ruleName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Update a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScheduledQueryRuleResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String ruleName, ScheduledQueryRuleResourcePatch parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ruleName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName, ruleName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -458,45 +348,28 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledQueryRuleResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String ruleName, ScheduledQueryRuleResourcePatch parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            ruleName, contentType, accept, parameters, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, ruleName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Update a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ScheduledQueryRuleResourceInner> updateAsync(String resourceGroupName, String ruleName,
         ScheduledQueryRuleResourcePatch parameters) {
@@ -504,73 +377,37 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledQueryRuleResourceInner> updateWithResponse(String resourceGroupName, String ruleName,
         ScheduledQueryRuleResourcePatch parameters, Context context) {
         return updateWithResponseAsync(resourceGroupName, ruleName, parameters, context).block();
     }
 
-    /**
-     * Update a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param parameters The parameters of the rule to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the scheduled query rule resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledQueryRuleResourceInner update(String resourceGroupName, String ruleName,
         ScheduledQueryRuleResourcePatch parameters) {
         return updateWithResponse(resourceGroupName, ruleName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Deletes a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String ruleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ruleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, ruleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -586,67 +423,34 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String ruleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            ruleName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, ruleName, context);
     }
 
-    /**
-     * Deletes a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String ruleName) {
         return deleteWithResponseAsync(resourceGroupName, ruleName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String ruleName, Context context) {
         return deleteWithResponseAsync(resourceGroupName, ruleName, context).block();
     }
 
-    /**
-     * Deletes a scheduled query rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String ruleName) {
         deleteWithResponse(resourceGroupName, ruleName, Context.NONE);
@@ -665,26 +469,19 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ScheduledQueryRuleResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -701,37 +498,21 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Retrieve scheduled query rule definitions in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of scheduled query rule resources as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ScheduledQueryRuleResourceInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -755,32 +536,13 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Retrieve scheduled query rule definitions in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of scheduled query rule resources as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledQueryRuleResourceInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * Retrieve scheduled query rule definitions in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of scheduled query rule resources as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledQueryRuleResourceInner> listByResourceGroup(String resourceGroupName,
         Context context) {
@@ -797,22 +559,16 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<ScheduledQueryRuleResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -827,29 +583,18 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Retrieve a scheduled query rule definitions in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of scheduled query rule resources as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ScheduledQueryRuleResourceInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(),
@@ -871,29 +616,13 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
             nextLink -> listBySubscriptionNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Retrieve a scheduled query rule definitions in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of scheduled query rule resources as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledQueryRuleResourceInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Retrieve a scheduled query rule definitions in a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of scheduled query rule resources as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledQueryRuleResourceInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -912,20 +641,17 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledQueryRuleResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -942,18 +668,16 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -969,20 +693,17 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>>
         listBySubscriptionNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledQueryRuleResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -999,17 +720,15 @@ public final class ScheduledQueryRulesClientImpl implements InnerSupportsGet<Sch
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledQueryRuleResourceInner>> listBySubscriptionNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

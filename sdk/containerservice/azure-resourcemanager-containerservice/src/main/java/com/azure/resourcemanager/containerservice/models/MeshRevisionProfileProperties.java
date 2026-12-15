@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,22 +66,14 @@ public final class MeshRevisionProfileProperties implements JsonSerializable<Mes
      * @throws IOException If an error occurs while reading the MeshRevisionProfileProperties.
      */
     public static MeshRevisionProfileProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MeshRevisionProfileProperties deserializedMeshRevisionProfileProperties
-                = new MeshRevisionProfileProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MeshRevisionProfileProperties::new, (deserializedMeshRevisionProfileProperties, fieldName, reader) -> {
                 if ("meshRevisions".equals(fieldName)) {
                     List<MeshRevision> meshRevisions = reader.readArray(reader1 -> MeshRevision.fromJson(reader1));
                     deserializedMeshRevisionProfileProperties.meshRevisions = meshRevisions;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMeshRevisionProfileProperties;
-        });
+            });
     }
 }

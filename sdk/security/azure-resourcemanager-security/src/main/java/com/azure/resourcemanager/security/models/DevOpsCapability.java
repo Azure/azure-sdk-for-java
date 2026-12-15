@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,12 +75,8 @@ public final class DevOpsCapability implements JsonSerializable<DevOpsCapability
      * @throws IOException If an error occurs while reading the DevOpsCapability.
      */
     public static DevOpsCapability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DevOpsCapability deserializedDevOpsCapability = new DevOpsCapability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DevOpsCapability::new, (deserializedDevOpsCapability, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedDevOpsCapability.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -89,9 +84,6 @@ public final class DevOpsCapability implements JsonSerializable<DevOpsCapability
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDevOpsCapability;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcontainers.models.JobConfiguration;
 import com.azure.resourcemanager.appcontainers.models.JobProvisioningState;
@@ -205,12 +204,8 @@ public final class JobProperties implements JsonSerializable<JobProperties> {
      * @throws IOException If an error occurs while reading the JobProperties.
      */
     public static JobProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobProperties deserializedJobProperties = new JobProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobProperties::new, (deserializedJobProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedJobProperties.provisioningState = JobProvisioningState.fromString(reader.getString());
                 } else if ("runningState".equals(fieldName)) {
@@ -231,9 +226,6 @@ public final class JobProperties implements JsonSerializable<JobProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobProperties;
-        });
+            });
     }
 }

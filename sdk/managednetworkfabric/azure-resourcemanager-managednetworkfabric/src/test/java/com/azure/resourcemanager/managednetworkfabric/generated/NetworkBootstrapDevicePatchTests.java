@@ -9,7 +9,6 @@ import com.azure.resourcemanager.managednetworkfabric.models.ManagedServiceIdent
 import com.azure.resourcemanager.managednetworkfabric.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkBootstrapDevicePatch;
 import com.azure.resourcemanager.managednetworkfabric.models.UserAssignedIdentity;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Assertions;
@@ -18,36 +17,33 @@ public final class NetworkBootstrapDevicePatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkBootstrapDevicePatch model = BinaryData.fromString(
-            "{\"properties\":{\"annotation\":\"ztkyqguauuihk\",\"hostName\":\"gkyncyzjndfeemxi\",\"serialNumber\":\"pfivypmwdza\",\"controlPlaneAcls\":[\"roxpp\"]},\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"jnstz\":{\"principalId\":\"npdgglly\",\"clientId\":\"yufdmzucxvzvwlx\"},\"ymwzldpkih\":{\"principalId\":\"rdoxklr\",\"clientId\":\"tsiz\"}}},\"tags\":{\"zxevltfebq\":\"fubevwadxc\",\"if\":\"qiaklqakps\",\"ipzgfofuadcjqne\":\"ftwrphmr\",\"bargeeynqlsnrga\":\"qkgt\"}}")
+            "{\"properties\":{\"annotation\":\"aalwid\",\"hostName\":\"bwedjrikzppgij\",\"serialNumber\":\"u\"},\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"mgersdudh\":{\"principalId\":\"gaxpy\",\"clientId\":\"mccqdss\"},\"nozzfysffrpjfxs\":{\"principalId\":\"smnfgzmxtxfuhxy\",\"clientId\":\"fyzevcknglf\"},\"ykqrqtxqogr\":{\"principalId\":\"cdosyhhwpufrspre\",\"clientId\":\"lqcskxkte\"}}},\"tags\":{\"vmbdgexpnp\":\"mnacklyr\",\"api\":\"tqwfpjpsbcxqi\",\"wcgrzafqsozawq\":\"cjlfugnrz\",\"xdwtfmf\":\"nhlvagug\"}}")
             .toObject(NetworkBootstrapDevicePatch.class);
-        Assertions.assertEquals("fubevwadxc", model.tags().get("zxevltfebq"));
+        Assertions.assertEquals("mnacklyr", model.tags().get("vmbdgexpnp"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("ztkyqguauuihk", model.annotation());
-        Assertions.assertEquals("gkyncyzjndfeemxi", model.hostName());
-        Assertions.assertEquals("pfivypmwdza", model.serialNumber());
-        Assertions.assertEquals("roxpp", model.controlPlaneAcls().get(0));
+        Assertions.assertEquals("aalwid", model.annotation());
+        Assertions.assertEquals("bwedjrikzppgij", model.hostName());
+        Assertions.assertEquals("u", model.serialNumber());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkBootstrapDevicePatch model = new NetworkBootstrapDevicePatch()
-            .withTags(mapOf("zxevltfebq", "fubevwadxc", "if", "qiaklqakps", "ipzgfofuadcjqne", "ftwrphmr",
-                "bargeeynqlsnrga", "qkgt"))
+            .withTags(mapOf("vmbdgexpnp", "mnacklyr", "api", "tqwfpjpsbcxqi", "wcgrzafqsozawq", "cjlfugnrz", "xdwtfmf",
+                "nhlvagug"))
             .withIdentity(
                 new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(
-                        mapOf("jnstz", new UserAssignedIdentity(), "ymwzldpkih", new UserAssignedIdentity())))
-            .withAnnotation("ztkyqguauuihk")
-            .withHostName("gkyncyzjndfeemxi")
-            .withSerialNumber("pfivypmwdza")
-            .withControlPlaneAcls(Arrays.asList("roxpp"));
+                    .withUserAssignedIdentities(mapOf("mgersdudh", new UserAssignedIdentity(), "nozzfysffrpjfxs",
+                        new UserAssignedIdentity(), "ykqrqtxqogr", new UserAssignedIdentity())))
+            .withAnnotation("aalwid")
+            .withHostName("bwedjrikzppgij")
+            .withSerialNumber("u");
         model = BinaryData.fromObject(model).toObject(NetworkBootstrapDevicePatch.class);
-        Assertions.assertEquals("fubevwadxc", model.tags().get("zxevltfebq"));
+        Assertions.assertEquals("mnacklyr", model.tags().get("vmbdgexpnp"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("ztkyqguauuihk", model.annotation());
-        Assertions.assertEquals("gkyncyzjndfeemxi", model.hostName());
-        Assertions.assertEquals("pfivypmwdza", model.serialNumber());
-        Assertions.assertEquals("roxpp", model.controlPlaneAcls().get(0));
+        Assertions.assertEquals("aalwid", model.annotation());
+        Assertions.assertEquals("bwedjrikzppgij", model.hostName());
+        Assertions.assertEquals("u", model.serialNumber());
     }
 
     // Use "Map.of" if available

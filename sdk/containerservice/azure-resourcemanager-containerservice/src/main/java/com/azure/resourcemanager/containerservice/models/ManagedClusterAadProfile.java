@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -242,12 +241,8 @@ public final class ManagedClusterAadProfile implements JsonSerializable<ManagedC
      * @throws IOException If an error occurs while reading the ManagedClusterAadProfile.
      */
     public static ManagedClusterAadProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterAadProfile deserializedManagedClusterAadProfile = new ManagedClusterAadProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterAadProfile::new, (deserializedManagedClusterAadProfile, fieldName, reader) -> {
                 if ("managed".equals(fieldName)) {
                     deserializedManagedClusterAadProfile.managed = reader.getNullable(JsonReader::getBoolean);
                 } else if ("enableAzureRBAC".equals(fieldName)) {
@@ -266,9 +261,6 @@ public final class ManagedClusterAadProfile implements JsonSerializable<ManagedC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterAadProfile;
-        });
+            });
     }
 }

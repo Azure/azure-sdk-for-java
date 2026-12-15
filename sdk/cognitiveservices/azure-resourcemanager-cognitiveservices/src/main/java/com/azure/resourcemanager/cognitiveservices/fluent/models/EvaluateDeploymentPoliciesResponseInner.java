@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.models.DeploymentPolicyEvaluationResult;
 import java.io.IOException;
@@ -58,13 +57,9 @@ public final class EvaluateDeploymentPoliciesResponseInner
      * @throws IOException If an error occurs while reading the EvaluateDeploymentPoliciesResponseInner.
      */
     public static EvaluateDeploymentPoliciesResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EvaluateDeploymentPoliciesResponseInner deserializedEvaluateDeploymentPoliciesResponseInner
-                = new EvaluateDeploymentPoliciesResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EvaluateDeploymentPoliciesResponseInner::new,
+            (deserializedEvaluateDeploymentPoliciesResponseInner, fieldName, reader) -> {
                 if ("results".equals(fieldName)) {
                     Map<String, DeploymentPolicyEvaluationResult> results
                         = reader.readMap(reader1 -> DeploymentPolicyEvaluationResult.fromJson(reader1));
@@ -72,9 +67,6 @@ public final class EvaluateDeploymentPoliciesResponseInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEvaluateDeploymentPoliciesResponseInner;
-        });
+            });
     }
 }

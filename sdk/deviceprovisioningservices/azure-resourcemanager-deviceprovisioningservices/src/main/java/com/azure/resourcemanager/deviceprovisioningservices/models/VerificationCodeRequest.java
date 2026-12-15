@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class VerificationCodeRequest implements JsonSerializable<Verificat
      * @throws IOException If an error occurs while reading the VerificationCodeRequest.
      */
     public static VerificationCodeRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VerificationCodeRequest deserializedVerificationCodeRequest = new VerificationCodeRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VerificationCodeRequest::new, (deserializedVerificationCodeRequest, fieldName, reader) -> {
                 if ("certificate".equals(fieldName)) {
                     deserializedVerificationCodeRequest.certificate = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVerificationCodeRequest;
-        });
+            });
     }
 }

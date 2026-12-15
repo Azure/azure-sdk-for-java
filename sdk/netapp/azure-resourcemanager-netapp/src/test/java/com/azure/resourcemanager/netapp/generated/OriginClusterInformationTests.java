@@ -13,24 +13,24 @@ public final class OriginClusterInformationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OriginClusterInformation model = BinaryData.fromString(
-            "{\"peerClusterName\":\"rxkpmloazuruoc\",\"peerAddresses\":[\"oorb\",\"eoybfhjxakvvjgs\"],\"peerVserverName\":\"ordilmywwtkgkxny\",\"peerVolumeName\":\"dabg\"}")
+            "{\"peerClusterName\":\"vfcjnaeoisrvhmg\",\"peerAddresses\":[\"ffukiscvw\"],\"peerVserverName\":\"zhwplefaxvxilc\",\"peerVolumeName\":\"tg\"}")
             .toObject(OriginClusterInformation.class);
-        Assertions.assertEquals("rxkpmloazuruoc", model.peerClusterName());
-        Assertions.assertEquals("oorb", model.peerAddresses().get(0));
-        Assertions.assertEquals("ordilmywwtkgkxny", model.peerVserverName());
-        Assertions.assertEquals("dabg", model.peerVolumeName());
+        Assertions.assertEquals("vfcjnaeoisrvhmg", model.peerClusterName());
+        Assertions.assertEquals("ffukiscvw", model.peerAddresses().get(0));
+        Assertions.assertEquals("zhwplefaxvxilc", model.peerVserverName());
+        Assertions.assertEquals("tg", model.peerVolumeName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OriginClusterInformation model = new OriginClusterInformation().withPeerClusterName("rxkpmloazuruoc")
-            .withPeerAddresses(Arrays.asList("oorb", "eoybfhjxakvvjgs"))
-            .withPeerVserverName("ordilmywwtkgkxny")
-            .withPeerVolumeName("dabg");
+        OriginClusterInformation model = new OriginClusterInformation().withPeerClusterName("vfcjnaeoisrvhmg")
+            .withPeerAddresses(Arrays.asList("ffukiscvw"))
+            .withPeerVserverName("zhwplefaxvxilc")
+            .withPeerVolumeName("tg");
         model = BinaryData.fromObject(model).toObject(OriginClusterInformation.class);
-        Assertions.assertEquals("rxkpmloazuruoc", model.peerClusterName());
-        Assertions.assertEquals("oorb", model.peerAddresses().get(0));
-        Assertions.assertEquals("ordilmywwtkgkxny", model.peerVserverName());
-        Assertions.assertEquals("dabg", model.peerVolumeName());
+        Assertions.assertEquals("vfcjnaeoisrvhmg", model.peerClusterName());
+        Assertions.assertEquals("ffukiscvw", model.peerAddresses().get(0));
+        Assertions.assertEquals("zhwplefaxvxilc", model.peerVserverName());
+        Assertions.assertEquals("tg", model.peerVolumeName());
     }
 }

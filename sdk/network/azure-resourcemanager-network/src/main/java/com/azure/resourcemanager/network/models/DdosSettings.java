@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -130,12 +129,8 @@ public final class DdosSettings implements JsonSerializable<DdosSettings> {
      * @throws IOException If an error occurs while reading the DdosSettings.
      */
     public static DdosSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DdosSettings deserializedDdosSettings = new DdosSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DdosSettings::new, (deserializedDdosSettings, fieldName, reader) -> {
                 if ("protectionMode".equals(fieldName)) {
                     deserializedDdosSettings.protectionMode = DdosSettingsProtectionMode.fromString(reader.getString());
                 } else if ("ddosCustomPolicy".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class DdosSettings implements JsonSerializable<DdosSettings> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDdosSettings;
-        });
+            });
     }
 }

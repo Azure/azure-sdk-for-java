@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.TriggeredAnalyticsRuleRunOperationsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.TriggeredAnalyticsRuleRunInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class TriggeredAnalyticsRuleRunOperationsClientImpl implements Trig
             @PathParam("ruleRunId") String ruleRunId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the triggered analytics rule run.
      * 
@@ -90,11 +93,9 @@ public final class TriggeredAnalyticsRuleRunOperationsClientImpl implements Trig
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TriggeredAnalyticsRuleRunInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String ruleRunId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleRunId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleRunId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -115,37 +116,15 @@ public final class TriggeredAnalyticsRuleRunOperationsClientImpl implements Trig
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the triggered analytics rule run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param ruleRunId the triggered rule id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the triggered analytics rule run along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TriggeredAnalyticsRuleRunInner> getWithResponse(String resourceGroupName, String workspaceName,
         String ruleRunId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, ruleRunId, accept, context);
+            resourceGroupName, workspaceName, ruleRunId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the triggered analytics rule run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param ruleRunId the triggered rule id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the triggered analytics rule run.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TriggeredAnalyticsRuleRunInner get(String resourceGroupName, String workspaceName, String ruleRunId) {
         return getWithResponse(resourceGroupName, workspaceName, ruleRunId, Context.NONE).getValue();

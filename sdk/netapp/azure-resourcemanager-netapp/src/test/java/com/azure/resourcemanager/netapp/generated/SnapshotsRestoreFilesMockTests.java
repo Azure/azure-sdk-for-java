@@ -30,9 +30,9 @@ public final class SnapshotsRestoreFilesMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.snapshots()
-            .restoreFiles("lrohkpig", "fusuckzmkwklsno", "axmqeqal", "hjnhgwydyynfsvk", "gbv",
-                new SnapshotRestoreFiles().withFilePaths(Arrays.asList("anarfdlpukhpyrne"))
-                    .withDestinationPath("jcpeogkhnmg"),
+            .restoreFiles("fmuvapckccr", "vwe", "oxoyyukp", "aimmoiroqb", "shbraga",
+                new SnapshotRestoreFiles().withFilePaths(Arrays.asList("yrmfsvbpav", "opfppdbwnupgah", "kuma"))
+                    .withDestinationPath("caac"),
                 com.azure.core.util.Context.NONE);
 
     }

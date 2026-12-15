@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridcompute.fluent.ResourceProvidersClient;
@@ -104,6 +105,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             @BodyParam("application/json") SetupExtensionRequestInner extensions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The operation to Upgrade Machine Extensions.
      * 
@@ -118,12 +121,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> upgradeExtensionsWithResponseAsync(String resourceGroupName,
         String machineName, MachineExtensionUpgrade extensionUpgradeParameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.upgradeExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, contentType,
-                extensionUpgradeParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.upgradeExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON,
+            extensionUpgradeParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -140,10 +140,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> upgradeExtensionsWithResponse(String resourceGroupName, String machineName,
         MachineExtensionUpgrade extensionUpgradeParameters) {
-        final String contentType = "application/json";
-        return service.upgradeExtensionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, extensionUpgradeParameters,
-            Context.NONE);
+        return upgradeExtensionsWithResponse(resourceGroupName, machineName, extensionUpgradeParameters, Context.NONE);
     }
 
     /**
@@ -161,10 +158,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> upgradeExtensionsWithResponse(String resourceGroupName, String machineName,
         MachineExtensionUpgrade extensionUpgradeParameters, Context context) {
-        final String contentType = "application/json";
         return service.upgradeExtensionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, extensionUpgradeParameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON,
+            extensionUpgradeParameters, context);
     }
 
     /**
@@ -187,37 +183,14 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             this.client.getContext());
     }
 
-    /**
-     * The operation to Upgrade Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpgradeExtensions(String resourceGroupName, String machineName,
         MachineExtensionUpgrade extensionUpgradeParameters) {
-        Response<BinaryData> response
-            = upgradeExtensionsWithResponse(resourceGroupName, machineName, extensionUpgradeParameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUpgradeExtensions(resourceGroupName, machineName, extensionUpgradeParameters, Context.NONE);
     }
 
-    /**
-     * The operation to Upgrade Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpgradeExtensions(String resourceGroupName, String machineName,
         MachineExtensionUpgrade extensionUpgradeParameters, Context context) {
@@ -244,37 +217,19 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to Upgrade Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void upgradeExtensions(String resourceGroupName, String machineName,
         MachineExtensionUpgrade extensionUpgradeParameters) {
-        beginUpgradeExtensions(resourceGroupName, machineName, extensionUpgradeParameters).getFinalResult();
+        upgradeExtensions(resourceGroupName, machineName, extensionUpgradeParameters, Context.NONE);
     }
 
-    /**
-     * The operation to Upgrade Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensionUpgradeParameters Parameters supplied to the Upgrade Extensions operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void upgradeExtensions(String resourceGroupName, String machineName,
         MachineExtensionUpgrade extensionUpgradeParameters, Context context) {
-        beginUpgradeExtensions(resourceGroupName, machineName, extensionUpgradeParameters, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginUpgradeExtensions(resourceGroupName, machineName, extensionUpgradeParameters, context));
     }
 
     /**
@@ -291,13 +246,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setupExtensionsWithResponseAsync(String resourceGroupName,
         String machineName, SetupExtensionRequestInner extensions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setupExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, accept, extensions,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setupExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, APPLICATION_JSON,
+            extensions, context), () -> this.client.getContext());
     }
 
     /**
@@ -314,11 +265,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> setupExtensionsWithResponse(String resourceGroupName, String machineName,
         SetupExtensionRequestInner extensions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.setupExtensionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, accept, extensions,
-            Context.NONE);
+        return setupExtensionsWithResponse(resourceGroupName, machineName, extensions, Context.NONE);
     }
 
     /**
@@ -336,10 +283,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> setupExtensionsWithResponse(String resourceGroupName, String machineName,
         SetupExtensionRequestInner extensions, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setupExtensionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, accept, extensions, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, APPLICATION_JSON,
+            extensions, context);
     }
 
     /**
@@ -363,37 +309,14 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             this.client.getContext());
     }
 
-    /**
-     * The operation to Setup Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensions Parameters supplied to the Setup Extensions operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SetupExtensionRequestInner>, SetupExtensionRequestInner>
         beginSetupExtensions(String resourceGroupName, String machineName, SetupExtensionRequestInner extensions) {
-        Response<BinaryData> response = setupExtensionsWithResponse(resourceGroupName, machineName, extensions);
-        return this.client.<SetupExtensionRequestInner, SetupExtensionRequestInner>getLroResult(response,
-            SetupExtensionRequestInner.class, SetupExtensionRequestInner.class, Context.NONE);
+        return beginSetupExtensions(resourceGroupName, machineName, extensions, Context.NONE);
     }
 
-    /**
-     * The operation to Setup Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensions Parameters supplied to the Setup Extensions operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SetupExtensionRequestInner>, SetupExtensionRequestInner> beginSetupExtensions(
         String resourceGroupName, String machineName, SetupExtensionRequestInner extensions, Context context) {
@@ -421,38 +344,18 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to Setup Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensions Parameters supplied to the Setup Extensions operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SetupExtensionRequestInner setupExtensions(String resourceGroupName, String machineName,
         SetupExtensionRequestInner extensions) {
-        return beginSetupExtensions(resourceGroupName, machineName, extensions).getFinalResult();
+        return setupExtensions(resourceGroupName, machineName, extensions, Context.NONE);
     }
 
-    /**
-     * The operation to Setup Machine Extensions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param extensions Parameters supplied to the Setup Extensions operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SetupExtensionRequestInner setupExtensions(String resourceGroupName, String machineName,
         SetupExtensionRequestInner extensions, Context context) {
-        return beginSetupExtensions(resourceGroupName, machineName, extensions, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginSetupExtensions(resourceGroupName, machineName, extensions, context));
     }
 }

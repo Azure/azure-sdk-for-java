@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,12 +96,8 @@ public final class IdentityInfo implements JsonSerializable<IdentityInfo> {
      * @throws IOException If an error occurs while reading the IdentityInfo.
      */
     public static IdentityInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityInfo deserializedIdentityInfo = new IdentityInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, IdentityInfo::new, (deserializedIdentityInfo, fieldName, reader) -> {
                 if ("isSystemAssignedIdentity".equals(fieldName)) {
                     deserializedIdentityInfo.isSystemAssignedIdentity = reader.getNullable(JsonReader::getBoolean);
                 } else if ("managedIdentityResourceId".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class IdentityInfo implements JsonSerializable<IdentityInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityInfo;
-        });
+            });
     }
 }

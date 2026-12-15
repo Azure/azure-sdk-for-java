@@ -502,7 +502,7 @@ public interface L2IsolationDomain {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response of the action validate configuration.
      */
-    ValidateConfigurationResponseV2 validateConfiguration();
+    ValidateConfigurationResponse validateConfiguration();
 
     /**
      * Validates the configuration of the resources.
@@ -513,7 +513,7 @@ public interface L2IsolationDomain {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response of the action validate configuration.
      */
-    ValidateConfigurationResponseV2 validateConfiguration(Context context);
+    ValidateConfigurationResponse validateConfiguration(Context context);
 
     /**
      * Commits the configuration of the given resources.

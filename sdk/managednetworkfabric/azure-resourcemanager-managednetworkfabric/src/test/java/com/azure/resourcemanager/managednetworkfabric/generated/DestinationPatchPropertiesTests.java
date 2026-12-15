@@ -16,30 +16,30 @@ public final class DestinationPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DestinationPatchProperties model = BinaryData.fromString(
-            "{\"name\":\"ztxt\",\"destinationType\":\"Direct\",\"destinationId\":\"ftj\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"lgrjcxhhfhzns\",\"xwfog\",\"vuylyumbwep\"]},\"destinationTapRuleId\":\"nuomsx\"}")
+            "{\"name\":\"fzlhibf\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"bktuajkufpvvd\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"mnobbai\",\"cfbfy\",\"zaisfofg\"]},\"destinationTapRuleId\":\"rkmgifmyzbuhdnhh\"}")
             .toObject(DestinationPatchProperties.class);
-        Assertions.assertEquals("ztxt", model.name());
-        Assertions.assertEquals(DestinationType.DIRECT, model.destinationType());
-        Assertions.assertEquals("ftj", model.destinationId());
-        Assertions.assertEquals(Encapsulation.GRE, model.isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("lgrjcxhhfhzns", model.isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("nuomsx", model.destinationTapRuleId());
+        Assertions.assertEquals("fzlhibf", model.name());
+        Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinationType());
+        Assertions.assertEquals("bktuajkufpvvd", model.destinationId());
+        Assertions.assertEquals(Encapsulation.NONE, model.isolationDomainProperties().encapsulation());
+        Assertions.assertEquals("mnobbai", model.isolationDomainProperties().neighborGroupIds().get(0));
+        Assertions.assertEquals("rkmgifmyzbuhdnhh", model.destinationTapRuleId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DestinationPatchProperties model = new DestinationPatchProperties().withName("ztxt")
-            .withDestinationType(DestinationType.DIRECT)
-            .withDestinationId("ftj")
-            .withIsolationDomainProperties(new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.GRE)
-                .withNeighborGroupIds(Arrays.asList("lgrjcxhhfhzns", "xwfog", "vuylyumbwep")))
-            .withDestinationTapRuleId("nuomsx");
+        DestinationPatchProperties model = new DestinationPatchProperties().withName("fzlhibf")
+            .withDestinationType(DestinationType.ISOLATION_DOMAIN)
+            .withDestinationId("bktuajkufpvvd")
+            .withIsolationDomainProperties(new IsolationDomainPatchProperties().withEncapsulation(Encapsulation.NONE)
+                .withNeighborGroupIds(Arrays.asList("mnobbai", "cfbfy", "zaisfofg")))
+            .withDestinationTapRuleId("rkmgifmyzbuhdnhh");
         model = BinaryData.fromObject(model).toObject(DestinationPatchProperties.class);
-        Assertions.assertEquals("ztxt", model.name());
-        Assertions.assertEquals(DestinationType.DIRECT, model.destinationType());
-        Assertions.assertEquals("ftj", model.destinationId());
-        Assertions.assertEquals(Encapsulation.GRE, model.isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("lgrjcxhhfhzns", model.isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("nuomsx", model.destinationTapRuleId());
+        Assertions.assertEquals("fzlhibf", model.name());
+        Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinationType());
+        Assertions.assertEquals("bktuajkufpvvd", model.destinationId());
+        Assertions.assertEquals(Encapsulation.NONE, model.isolationDomainProperties().encapsulation());
+        Assertions.assertEquals("mnobbai", model.isolationDomainProperties().neighborGroupIds().get(0));
+        Assertions.assertEquals("rkmgifmyzbuhdnhh", model.destinationTapRuleId());
     }
 }

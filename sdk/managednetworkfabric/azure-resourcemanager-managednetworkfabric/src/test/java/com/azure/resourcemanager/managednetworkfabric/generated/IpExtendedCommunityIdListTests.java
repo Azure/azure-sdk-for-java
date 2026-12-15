@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class IpExtendedCommunityIdListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpExtendedCommunityIdList model = BinaryData.fromString("{\"ipExtendedCommunityIds\":[\"nefwle\"]}")
+        IpExtendedCommunityIdList model = BinaryData.fromString("{\"ipExtendedCommunityIds\":[\"vfvhrqxrqgh\"]}")
             .toObject(IpExtendedCommunityIdList.class);
-        Assertions.assertEquals("nefwle", model.ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("vfvhrqxrqgh", model.ipExtendedCommunityIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         IpExtendedCommunityIdList model
-            = new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("nefwle"));
+            = new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("vfvhrqxrqgh"));
         model = BinaryData.fromObject(model).toObject(IpExtendedCommunityIdList.class);
-        Assertions.assertEquals("nefwle", model.ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("vfvhrqxrqgh", model.ipExtendedCommunityIds().get(0));
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.ManagedIntegrationRuntimeError;
 import com.azure.resourcemanager.datafactory.models.ManagedIntegrationRuntimeNode;
@@ -103,13 +102,9 @@ public final class ManagedIntegrationRuntimeStatusTypeProperties
      * @throws IOException If an error occurs while reading the ManagedIntegrationRuntimeStatusTypeProperties.
      */
     public static ManagedIntegrationRuntimeStatusTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedIntegrationRuntimeStatusTypeProperties deserializedManagedIntegrationRuntimeStatusTypeProperties
-                = new ManagedIntegrationRuntimeStatusTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedIntegrationRuntimeStatusTypeProperties::new,
+            (deserializedManagedIntegrationRuntimeStatusTypeProperties, fieldName, reader) -> {
                 if ("createTime".equals(fieldName)) {
                     deserializedManagedIntegrationRuntimeStatusTypeProperties.createTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -127,9 +122,6 @@ public final class ManagedIntegrationRuntimeStatusTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedIntegrationRuntimeStatusTypeProperties;
-        });
+            });
     }
 }

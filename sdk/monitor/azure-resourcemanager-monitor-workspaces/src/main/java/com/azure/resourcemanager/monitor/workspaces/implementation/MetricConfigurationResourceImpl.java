@@ -68,12 +68,7 @@ public final class MetricConfigurationResourceImpl
     }
 
     public MetricConfigurationResource create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getMetricConfigurations()
-            .createOrUpdateWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
-                encodedMetricNamespace, encodedMetricName, this.innerModel(), Context.NONE)
-            .getValue();
-        return this;
+        return this.create(Context.NONE);
     }
 
     public MetricConfigurationResource create(Context context) {
@@ -97,12 +92,7 @@ public final class MetricConfigurationResourceImpl
     }
 
     public MetricConfigurationResource apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getMetricConfigurations()
-            .createOrUpdateWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName,
-                encodedMetricNamespace, encodedMetricName, this.innerModel(), Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public MetricConfigurationResource apply(Context context) {
@@ -118,20 +108,25 @@ public final class MetricConfigurationResourceImpl
         com.azure.resourcemanager.monitor.workspaces.MonitorWorkspacesManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.azureMonitorWorkspaceName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "accounts");
-        this.metricsContainerName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "metricsContainers");
-        this.encodedMetricNamespace = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "namespaces");
-        this.encodedMetricName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "metrics");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "resourceGroupName");
+        this.azureMonitorWorkspaceName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "azureMonitorWorkspaceName");
+        this.metricsContainerName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "metricsContainerName");
+        this.encodedMetricNamespace = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "encodedMetricNamespace");
+        this.encodedMetricName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Monitor/accounts/{azureMonitorWorkspaceName}/metricsContainers/{metricsContainerName}/namespaces/{encodedMetricNamespace}/metrics/{encodedMetricName}",
+            "encodedMetricName");
     }
 
     public MetricConfigurationResource refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getMetricConfigurations()
-            .getWithResponse(resourceGroupName, azureMonitorWorkspaceName, metricsContainerName, encodedMetricNamespace,
-                encodedMetricName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public MetricConfigurationResource refresh(Context context) {

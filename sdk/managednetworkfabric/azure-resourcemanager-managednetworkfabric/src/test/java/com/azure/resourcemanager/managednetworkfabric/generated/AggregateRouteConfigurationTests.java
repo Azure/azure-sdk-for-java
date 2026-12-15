@@ -14,22 +14,20 @@ public final class AggregateRouteConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AggregateRouteConfiguration model = BinaryData.fromString(
-            "{\"ipv4Routes\":[{\"prefix\":\"e\"},{\"prefix\":\"gjqafkmkrokzr\"}],\"ipv6Routes\":[{\"prefix\":\"etw\"},{\"prefix\":\"qrtvaoznqni\"},{\"prefix\":\"iezeagm\"},{\"prefix\":\"eituugedhfpjs\"}]}")
+            "{\"ipv4Routes\":[{\"prefix\":\"eba\"}],\"ipv6Routes\":[{\"prefix\":\"llrzlsmmdqgmihz\"},{\"prefix\":\"imcqrh\"}]}")
             .toObject(AggregateRouteConfiguration.class);
-        Assertions.assertEquals("e", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("etw", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("eba", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("llrzlsmmdqgmihz", model.ipv6Routes().get(0).prefix());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AggregateRouteConfiguration model = new AggregateRouteConfiguration()
-            .withIpv4Routes(
-                Arrays.asList(new AggregateRoute().withPrefix("e"), new AggregateRoute().withPrefix("gjqafkmkrokzr")))
-            .withIpv6Routes(
-                Arrays.asList(new AggregateRoute().withPrefix("etw"), new AggregateRoute().withPrefix("qrtvaoznqni"),
-                    new AggregateRoute().withPrefix("iezeagm"), new AggregateRoute().withPrefix("eituugedhfpjs")));
+        AggregateRouteConfiguration model
+            = new AggregateRouteConfiguration().withIpv4Routes(Arrays.asList(new AggregateRoute().withPrefix("eba")))
+                .withIpv6Routes(Arrays.asList(new AggregateRoute().withPrefix("llrzlsmmdqgmihz"),
+                    new AggregateRoute().withPrefix("imcqrh")));
         model = BinaryData.fromObject(model).toObject(AggregateRouteConfiguration.class);
-        Assertions.assertEquals("e", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("etw", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("eba", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("llrzlsmmdqgmihz", model.ipv6Routes().get(0).prefix());
     }
 }

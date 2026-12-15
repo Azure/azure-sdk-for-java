@@ -10,6 +10,8 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.models.AzureCloud;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentity;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentityType;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpace;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceProperties;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +26,7 @@ public final class WorkloadSpacesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"location\":\"gzfbishcbk\",\"tags\":{\"wgipwhono\":\"deyeamdphagalpbu\",\"kix\":\"kgshwa\",\"eputtmrywnuzoqf\":\"bin\"},\"id\":\"iyqzrnk\",\"name\":\"qvyxlwhzlsicoho\",\"type\":\"qnwvlrya\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"state\":\"Failed\",\"operationStatus\":{\"kubernetesBinding\":{\"state\":\"Succeeded\",\"providerResourceId\":\"ycnojvknmefqsg\",\"message\":\"ah\"},\"serverlessBinding\":{\"state\":\"NotRequested\",\"providerResourceId\":\"zhpvgqzcjrvxd\",\"message\":\"lmwlxkvugfhzo\"},\"runtimeLink\":{\"state\":\"Pending\",\"providerResourceId\":\"vzunluthnnprnxi\",\"message\":\"ilpjzuaejxdult\"},\"capabilities\":[{\"name\":\"bbtdzumvee\",\"state\":\"Succeeded\",\"message\":\"wozuhkf\"},{\"name\":\"bsjyofdx\",\"state\":\"InProgress\",\"message\":\"sd\"},{\"name\":\"touwaboekqv\",\"state\":\"Succeeded\",\"message\":\"nsmvbxwyj\"}]}},\"identity\":{\"principalId\":\"hhcaal\",\"tenantId\":\"ixisxyawjoy\",\"type\":\"SystemAssigned\"},\"location\":\"slyjpkiid\",\"tags\":{\"lhbnxkna\":\"xznelixhnrztf\",\"pnapnyiropuh\":\"aulppggd\",\"git\":\"igvpgylg\"},\"id\":\"medjvcslynqwwncw\",\"name\":\"zhxgktrmgucn\",\"type\":\"pkteo\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,15 +36,18 @@ public final class WorkloadSpacesCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         WorkloadSpace response = manager.workloadSpaces()
-            .define("udwtiukbl")
-            .withRegion("ocipazyxoeg")
-            .withExistingResourceGroup("ptkoenkoukn")
-            .withTags(mapOf("vqzntypmrbpizcdr", "jnpiucgyg"))
+            .define("it")
+            .withRegion("wrtz")
+            .withExistingResourceGroup("x")
+            .withTags(mapOf("txon", "gwyzm"))
             .withProperties(new WorkloadSpaceProperties())
+            .withIdentity(
+                new SystemAssignedServiceIdentity().withType(SystemAssignedServiceIdentityType.SYSTEM_ASSIGNED))
             .create();
 
-        Assertions.assertEquals("gzfbishcbk", response.location());
-        Assertions.assertEquals("deyeamdphagalpbu", response.tags().get("wgipwhono"));
+        Assertions.assertEquals("slyjpkiid", response.location());
+        Assertions.assertEquals("xznelixhnrztf", response.tags().get("lhbnxkna"));
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

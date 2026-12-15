@@ -16,22 +16,22 @@ public final class UpgradeProfileUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpgradeProfileUpdate model = BinaryData.fromString(
-            "{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Stable\"},\"selfManagedUpgradeProfile\":{\"version\":\"pyeicxm\"}}")
+            "{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"i\"}}")
             .toObject(UpgradeProfileUpdate.class);
         Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, model.mode());
-        Assertions.assertEquals(UpgradeReleaseChannel.STABLE, model.fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("pyeicxm", model.selfManagedUpgradeProfile().version());
+        Assertions.assertEquals(UpgradeReleaseChannel.RAPID, model.fullyManagedUpgradeProfile().releaseChannel());
+        Assertions.assertEquals("i", model.selfManagedUpgradeProfile().version());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         UpgradeProfileUpdate model = new UpgradeProfileUpdate().withMode(UpgradeMode.FULLY_MANAGED)
             .withFullyManagedUpgradeProfile(
-                new FullyManagedUpgradeProfileUpdate().withReleaseChannel(UpgradeReleaseChannel.STABLE))
-            .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfileUpdate().withVersion("pyeicxm"));
+                new FullyManagedUpgradeProfileUpdate().withReleaseChannel(UpgradeReleaseChannel.RAPID))
+            .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfileUpdate().withVersion("i"));
         model = BinaryData.fromObject(model).toObject(UpgradeProfileUpdate.class);
         Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, model.mode());
-        Assertions.assertEquals(UpgradeReleaseChannel.STABLE, model.fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("pyeicxm", model.selfManagedUpgradeProfile().version());
+        Assertions.assertEquals(UpgradeReleaseChannel.RAPID, model.fullyManagedUpgradeProfile().releaseChannel());
+        Assertions.assertEquals("i", model.selfManagedUpgradeProfile().version());
     }
 }

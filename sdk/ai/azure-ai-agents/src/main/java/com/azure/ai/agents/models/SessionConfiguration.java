@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -19,9 +18,8 @@ import java.time.Duration;
 public final class SessionConfiguration implements JsonSerializable<SessionConfiguration> {
 
     /*
-     * The idle duration, in seconds, before a session's sandbox is suspended. Optional — when
-     * unset, the server default of 900 seconds is used. Must be between 120 and 3600 seconds
-     * (inclusive).
+     * The idle duration, in seconds, before a session's sandbox is suspended. When omitted,
+     * the server defaults to 900 seconds. Must be between 120 and 14400 seconds (4 hours).
      */
     @Generated
     private Long idleTimeoutSeconds;
@@ -34,10 +32,9 @@ public final class SessionConfiguration implements JsonSerializable<SessionConfi
     }
 
     /**
-     * Get the idleTimeoutSeconds property: The idle duration, in seconds, before a session's sandbox is suspended.
-     * Optional — when
-     * unset, the server default of 900 seconds is used. Must be between 120 and 3600 seconds
-     * (inclusive).
+     * Get the idleTimeoutSeconds property: The idle duration, in seconds, before a session's sandbox is suspended. When
+     * omitted,
+     * the server defaults to 900 seconds. Must be between 120 and 14400 seconds (4 hours).
      *
      * @return the idleTimeoutSeconds value.
      */
@@ -50,10 +47,9 @@ public final class SessionConfiguration implements JsonSerializable<SessionConfi
     }
 
     /**
-     * Set the idleTimeoutSeconds property: The idle duration, in seconds, before a session's sandbox is suspended.
-     * Optional — when
-     * unset, the server default of 900 seconds is used. Must be between 120 and 3600 seconds
-     * (inclusive).
+     * Set the idleTimeoutSeconds property: The idle duration, in seconds, before a session's sandbox is suspended. When
+     * omitted,
+     * the server defaults to 900 seconds. Must be between 120 and 14400 seconds (4 hours).
      *
      * @param idleTimeoutSeconds the idleTimeoutSeconds value to set.
      * @return the SessionConfiguration object itself.
@@ -89,18 +85,13 @@ public final class SessionConfiguration implements JsonSerializable<SessionConfi
      */
     @Generated
     public static SessionConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionConfiguration deserializedSessionConfiguration = new SessionConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader, SessionConfiguration::new,
+            (deserializedSessionConfiguration, fieldName, reader) -> {
                 if ("idle_timeout_seconds".equals(fieldName)) {
                     deserializedSessionConfiguration.idleTimeoutSeconds = reader.getNullable(JsonReader::getLong);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSessionConfiguration;
-        });
+            });
     }
 }

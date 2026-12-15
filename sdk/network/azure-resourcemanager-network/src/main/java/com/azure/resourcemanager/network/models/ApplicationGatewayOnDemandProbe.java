@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -301,13 +300,8 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the ApplicationGatewayOnDemandProbe.
      */
     public static ApplicationGatewayOnDemandProbe fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayOnDemandProbe deserializedApplicationGatewayOnDemandProbe
-                = new ApplicationGatewayOnDemandProbe();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayOnDemandProbe::new, (deserializedApplicationGatewayOnDemandProbe, fieldName, reader) -> {
                 if ("protocol".equals(fieldName)) {
                     deserializedApplicationGatewayOnDemandProbe.protocol
                         = ApplicationGatewayProtocol.fromString(reader.getString());
@@ -333,9 +327,6 @@ public final class ApplicationGatewayOnDemandProbe implements JsonSerializable<A
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayOnDemandProbe;
-        });
+            });
     }
 }

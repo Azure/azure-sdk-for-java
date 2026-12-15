@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -114,12 +113,8 @@ public final class RuleCounterResetInner implements JsonSerializable<RuleCounter
      * @throws IOException If an error occurs while reading the RuleCounterResetInner.
      */
     public static RuleCounterResetInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RuleCounterResetInner deserializedRuleCounterResetInner = new RuleCounterResetInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RuleCounterResetInner::new, (deserializedRuleCounterResetInner, fieldName, reader) -> {
                 if ("priority".equals(fieldName)) {
                     deserializedRuleCounterResetInner.priority = reader.getString();
                 } else if ("ruleStackName".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class RuleCounterResetInner implements JsonSerializable<RuleCounter
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRuleCounterResetInner;
-        });
+            });
     }
 }

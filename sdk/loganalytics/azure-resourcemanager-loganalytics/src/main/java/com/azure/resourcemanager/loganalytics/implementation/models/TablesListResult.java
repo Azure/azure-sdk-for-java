@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.loganalytics.fluent.models.TableInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class TablesListResult implements JsonSerializable<TablesListResult
      * @throws IOException If an error occurs while reading the TablesListResult.
      */
     public static TablesListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TablesListResult deserializedTablesListResult = new TablesListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TablesListResult::new, (deserializedTablesListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<TableInner> value = reader.readArray(reader1 -> TableInner.fromJson(reader1));
                     deserializedTablesListResult.value = value;
@@ -86,9 +81,6 @@ public final class TablesListResult implements JsonSerializable<TablesListResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTablesListResult;
-        });
+            });
     }
 }

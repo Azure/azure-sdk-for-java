@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.search.documents.indexes.models.IndexingSchedule;
 import com.azure.search.documents.indexes.models.KnowledgeBaseModel;
@@ -271,6 +270,7 @@ public final class KnowledgeSourceIngestionParameters implements JsonSerializabl
         jsonWriter.writeJsonField("freshnessPolicy", this.freshnessPolicy);
         jsonWriter.writeStringField("networkAccessMode",
             this.networkAccessMode == null ? null : this.networkAccessMode.toString());
+        jsonWriter.writeJsonField("cache", this.cache);
         return jsonWriter.writeEndObject();
     }
 
@@ -284,12 +284,9 @@ public final class KnowledgeSourceIngestionParameters implements JsonSerializabl
      */
     @Generated
     public static KnowledgeSourceIngestionParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KnowledgeSourceIngestionParameters deserializedKnowledgeSourceIngestionParameters
-                = new KnowledgeSourceIngestionParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            KnowledgeSourceIngestionParameters::new,
+            (deserializedKnowledgeSourceIngestionParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedKnowledgeSourceIngestionParameters.identity
                         = SearchIndexerDataIdentity.fromJson(reader);
@@ -322,12 +319,12 @@ public final class KnowledgeSourceIngestionParameters implements JsonSerializabl
                 } else if ("networkAccessMode".equals(fieldName)) {
                     deserializedKnowledgeSourceIngestionParameters.networkAccessMode
                         = KnowledgeSourceNetworkAccessMode.fromString(reader.getString());
+                } else if ("cache".equals(fieldName)) {
+                    deserializedKnowledgeSourceIngestionParameters.cache = KnowledgeSourceCache.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedKnowledgeSourceIngestionParameters;
-        });
+            });
     }
 
     /*
@@ -445,6 +442,40 @@ public final class KnowledgeSourceIngestionParameters implements JsonSerializabl
     @Generated
     public KnowledgeSourceIngestionParameters setNetworkAccessMode(KnowledgeSourceNetworkAccessMode networkAccessMode) {
         this.networkAccessMode = networkAccessMode;
+        return this;
+    }
+
+    /*
+     * Enrichment cache configuration for Azure Blob graph extraction. Requires a GPv2 storage account with Blob and
+     * Table endpoints and reprocessing enabled. Once configured, the cache cannot be removed or its storage binding or
+     * identity changed.
+     */
+    @Generated
+    private KnowledgeSourceCache cache;
+
+    /**
+     * Get the cache property: Enrichment cache configuration for Azure Blob graph extraction. Requires a GPv2 storage
+     * account with Blob and Table endpoints and reprocessing enabled. Once configured, the cache cannot be removed or
+     * its storage binding or identity changed.
+     *
+     * @return the cache value.
+     */
+    @Generated
+    public KnowledgeSourceCache getCache() {
+        return this.cache;
+    }
+
+    /**
+     * Set the cache property: Enrichment cache configuration for Azure Blob graph extraction. Requires a GPv2 storage
+     * account with Blob and Table endpoints and reprocessing enabled. Once configured, the cache cannot be removed or
+     * its storage binding or identity changed.
+     *
+     * @param cache the cache value to set.
+     * @return the KnowledgeSourceIngestionParameters object itself.
+     */
+    @Generated
+    public KnowledgeSourceIngestionParameters setCache(KnowledgeSourceCache cache) {
+        this.cache = cache;
         return this;
     }
 }

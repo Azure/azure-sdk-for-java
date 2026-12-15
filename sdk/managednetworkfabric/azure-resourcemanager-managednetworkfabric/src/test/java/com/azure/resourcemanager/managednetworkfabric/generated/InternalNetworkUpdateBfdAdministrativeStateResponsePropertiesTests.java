@@ -13,11 +13,11 @@ public final class InternalNetworkUpdateBfdAdministrativeStateResponseProperties
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternalNetworkUpdateBfdAdministrativeStateResponseProperties model = BinaryData.fromString(
-            "{\"neighborAddressAdministrativeStatus\":[{\"neighborAddress\":\"iuwkirkskwzts\",\"administrativeState\":\"MAT\",\"error\":\"ygow\"},{\"neighborAddress\":\"cq\",\"administrativeState\":\"RMA\",\"error\":\"kg\"},{\"neighborAddress\":\"dgzyybzoxlvoc\",\"administrativeState\":\"Enabled\",\"error\":\"xxheigmlilwzghjh\"}]}")
+            "{\"neighborAddressAdministrativeStatus\":[{\"neighborAddress\":\"iybxvgnzuzpb\",\"administrativeState\":\"Enabled\",\"error\":\"scpiuz\"},{\"neighborAddress\":\"unhdimjuk\",\"administrativeState\":\"Enabled\",\"error\":\"kaugpucdocfqplwg\"}]}")
             .toObject(InternalNetworkUpdateBfdAdministrativeStateResponseProperties.class);
-        Assertions.assertEquals("iuwkirkskwzts", model.neighborAddressAdministrativeStatus().get(0).neighborAddress());
-        Assertions.assertEquals(BfdAdministrativeState.MAT,
+        Assertions.assertEquals("iybxvgnzuzpb", model.neighborAddressAdministrativeStatus().get(0).neighborAddress());
+        Assertions.assertEquals(BfdAdministrativeState.ENABLED,
             model.neighborAddressAdministrativeStatus().get(0).administrativeState());
-        Assertions.assertEquals("ygow", model.neighborAddressAdministrativeStatus().get(0).error());
+        Assertions.assertEquals("scpiuz", model.neighborAddressAdministrativeStatus().get(0).error());
     }
 }

@@ -13,11 +13,10 @@ public final class NeighborAddressBgpAdministrativeStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NeighborAddressBgpAdministrativeStatus model = BinaryData
-            .fromString(
-                "{\"neighborAddress\":\"cuvbdujgcwxvec\",\"administrativeState\":\"Disabled\",\"error\":\"trdxri\"}")
+            .fromString("{\"neighborAddress\":\"dj\",\"administrativeState\":\"Enabled\",\"error\":\"smqaz\"}")
             .toObject(NeighborAddressBgpAdministrativeStatus.class);
-        Assertions.assertEquals("cuvbdujgcwxvec", model.neighborAddress());
-        Assertions.assertEquals(BgpAdministrativeState.DISABLED, model.administrativeState());
-        Assertions.assertEquals("trdxri", model.error());
+        Assertions.assertEquals("dj", model.neighborAddress());
+        Assertions.assertEquals(BgpAdministrativeState.ENABLED, model.administrativeState());
+        Assertions.assertEquals("smqaz", model.error());
     }
 }

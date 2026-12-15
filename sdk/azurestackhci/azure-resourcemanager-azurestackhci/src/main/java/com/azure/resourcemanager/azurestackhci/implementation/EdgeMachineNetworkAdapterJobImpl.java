@@ -65,11 +65,7 @@ public final class EdgeMachineNetworkAdapterJobImpl implements EdgeMachineNetwor
     }
 
     public EdgeMachineNetworkAdapterJob create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineNetworkAdapterJobs()
-            .createOrUpdate(resourceGroupName, edgeMachineName, networkAdapterName, jobName, this.innerModel(),
-                Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public EdgeMachineNetworkAdapterJob create(Context context) {
@@ -92,11 +88,7 @@ public final class EdgeMachineNetworkAdapterJobImpl implements EdgeMachineNetwor
     }
 
     public EdgeMachineNetworkAdapterJob apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineNetworkAdapterJobs()
-            .createOrUpdate(resourceGroupName, edgeMachineName, networkAdapterName, jobName, this.innerModel(),
-                Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public EdgeMachineNetworkAdapterJob apply(Context context) {
@@ -111,18 +103,22 @@ public final class EdgeMachineNetworkAdapterJobImpl implements EdgeMachineNetwor
         com.azure.resourcemanager.azurestackhci.AzureStackHciManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "edgeMachines");
-        this.networkAdapterName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "networkAdapters");
-        this.jobName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "jobs");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "resourceGroupName");
+        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "edgeMachineName");
+        this.networkAdapterName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "networkAdapterName");
+        this.jobName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/networkAdapters/{networkAdapterName}/jobs/{jobName}",
+            "jobName");
     }
 
     public EdgeMachineNetworkAdapterJob refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineNetworkAdapterJobs()
-            .getWithResponse(resourceGroupName, edgeMachineName, networkAdapterName, jobName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public EdgeMachineNetworkAdapterJob refresh(Context context) {

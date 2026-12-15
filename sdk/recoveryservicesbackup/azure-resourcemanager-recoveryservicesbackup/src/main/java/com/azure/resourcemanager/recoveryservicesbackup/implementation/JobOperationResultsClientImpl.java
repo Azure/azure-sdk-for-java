@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.Headers;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.JobOperationResultsClient;
 import reactor.core.publisher.Mono;
 
@@ -89,10 +90,10 @@ public final class JobOperationResultsClientImpl implements JobOperationResultsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> getWithResponseAsync(String vaultName, String resourceGroupName, String jobName,
         String operationId) {
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, jobName, operationId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, jobName, operationId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -113,19 +114,7 @@ public final class JobOperationResultsClientImpl implements JobOperationResultsC
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Fetches the result of any operation.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param jobName The name of the JobResource.
-     * @param operationId The name of the JobResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> getWithResponse(String vaultName, String resourceGroupName, String jobName,
         String operationId, Context context) {
@@ -133,17 +122,7 @@ public final class JobOperationResultsClientImpl implements JobOperationResultsC
             resourceGroupName, vaultName, jobName, operationId, context);
     }
 
-    /**
-     * Fetches the result of any operation.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param jobName The name of the JobResource.
-     * @param operationId The name of the JobResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void get(String vaultName, String resourceGroupName, String jobName, String operationId) {
         getWithResponse(vaultName, resourceGroupName, jobName, operationId, Context.NONE);

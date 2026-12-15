@@ -14,22 +14,22 @@ public final class ActionIpCommunityPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ActionIpCommunityPatchProperties model = BinaryData.fromString(
-            "{\"add\":{\"ipCommunityIds\":[\"k\",\"n\"]},\"delete\":{\"ipCommunityIds\":[\"bxogkevdayv\"]},\"set\":{\"ipCommunityIds\":[\"iy\"]}}")
+            "{\"add\":{\"ipCommunityIds\":[\"i\"]},\"delete\":{\"ipCommunityIds\":[\"f\",\"xm\"]},\"set\":{\"ipCommunityIds\":[\"kretsnyr\"]}}")
             .toObject(ActionIpCommunityPatchProperties.class);
-        Assertions.assertEquals("k", model.add().ipCommunityIds().get(0));
-        Assertions.assertEquals("bxogkevdayv", model.delete().ipCommunityIds().get(0));
-        Assertions.assertEquals("iy", model.set().ipCommunityIds().get(0));
+        Assertions.assertEquals("i", model.add().ipCommunityIds().get(0));
+        Assertions.assertEquals("f", model.delete().ipCommunityIds().get(0));
+        Assertions.assertEquals("kretsnyr", model.set().ipCommunityIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ActionIpCommunityPatchProperties model = new ActionIpCommunityPatchProperties()
-            .withAdd(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("k", "n")))
-            .withDelete(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("bxogkevdayv")))
-            .withSet(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("iy")));
+            .withAdd(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("i")))
+            .withDelete(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("f", "xm")))
+            .withSet(new IpCommunityIdList().withIpCommunityIds(Arrays.asList("kretsnyr")));
         model = BinaryData.fromObject(model).toObject(ActionIpCommunityPatchProperties.class);
-        Assertions.assertEquals("k", model.add().ipCommunityIds().get(0));
-        Assertions.assertEquals("bxogkevdayv", model.delete().ipCommunityIds().get(0));
-        Assertions.assertEquals("iy", model.set().ipCommunityIds().get(0));
+        Assertions.assertEquals("i", model.add().ipCommunityIds().get(0));
+        Assertions.assertEquals("f", model.delete().ipCommunityIds().get(0));
+        Assertions.assertEquals("kretsnyr", model.set().ipCommunityIds().get(0));
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -153,12 +152,8 @@ public final class ExtensionPatchParameters implements JsonSerializable<Extensio
      * @throws IOException If an error occurs while reading the ExtensionPatchParameters.
      */
     public static ExtensionPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionPatchParameters deserializedExtensionPatchParameters = new ExtensionPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExtensionPatchParameters::new, (deserializedExtensionPatchParameters, fieldName, reader) -> {
                 if ("typeHandlerVersion".equals(fieldName)) {
                     deserializedExtensionPatchParameters.typeHandlerVersion = reader.getString();
                 } else if ("enableAutomaticUpgrade".equals(fieldName)) {
@@ -171,9 +166,6 @@ public final class ExtensionPatchParameters implements JsonSerializable<Extensio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionPatchParameters;
-        });
+            });
     }
 }

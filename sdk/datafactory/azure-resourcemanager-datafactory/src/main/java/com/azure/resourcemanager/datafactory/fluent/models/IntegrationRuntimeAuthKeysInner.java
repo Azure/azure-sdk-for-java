@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,13 +69,8 @@ public final class IntegrationRuntimeAuthKeysInner implements JsonSerializable<I
      * @throws IOException If an error occurs while reading the IntegrationRuntimeAuthKeysInner.
      */
     public static IntegrationRuntimeAuthKeysInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeAuthKeysInner deserializedIntegrationRuntimeAuthKeysInner
-                = new IntegrationRuntimeAuthKeysInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeAuthKeysInner::new, (deserializedIntegrationRuntimeAuthKeysInner, fieldName, reader) -> {
                 if ("authKey1".equals(fieldName)) {
                     deserializedIntegrationRuntimeAuthKeysInner.authKey1 = reader.getString();
                 } else if ("authKey2".equals(fieldName)) {
@@ -84,9 +78,6 @@ public final class IntegrationRuntimeAuthKeysInner implements JsonSerializable<I
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIntegrationRuntimeAuthKeysInner;
-        });
+            });
     }
 }

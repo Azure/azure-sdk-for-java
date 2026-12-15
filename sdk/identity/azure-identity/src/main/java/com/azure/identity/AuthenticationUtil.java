@@ -4,7 +4,9 @@
 package com.azure.identity;
 
 import com.azure.core.credential.TokenCredential;
+import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeaderName;
+import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpPipelineBuilder;
@@ -12,8 +14,11 @@ import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.policy.BearerTokenAuthenticationPolicy;
 import com.azure.core.util.Context;
-import com.azure.core.http.HttpClient;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
 import java.util.function.Supplier;
 
 /**
@@ -48,24 +53,91 @@ public final class AuthenticationUtil {
      * @return A {@link Supplier} which returns the bearer token as a {@link String}.
      */
     public static Supplier<String> getBearerTokenSupplier(TokenCredential credential, String... scopes) {
-        return getBearerTokenSupplier(credential, null, scopes);
+        return getBearerTokenSupplier(credential, NoOpHttpClient.INSTANCE, scopes);
     }
 
     static Supplier<String> getBearerTokenSupplier(TokenCredential credential, HttpClient httpClient,
         String... scopes) {
-        HttpPipelineBuilder pipelineBuilder
-            = new HttpPipelineBuilder().policies(new BearerTokenAuthenticationPolicy(credential, scopes));
-        if (httpClient != null) {
-            pipelineBuilder.httpClient(httpClient);
-        }
-        HttpPipeline pipeline = pipelineBuilder.build();
+        HttpPipeline pipeline
+            = new HttpPipelineBuilder().policies(new BearerTokenAuthenticationPolicy(credential, scopes))
+                .httpClient(httpClient)
+                .build();
         return () -> {
-            // This request will never need to go anywhere; it is simply to cause the policy to interact with
-            // the user's credential
-            HttpRequest req = new HttpRequest(HttpMethod.GET, "https://www.example.com");
+            // The pipeline only exists to run BearerTokenAuthenticationPolicy, which retrieves and caches the token
+            // from the credential and sets the Authorization header. The HttpClient never sends the request.
+            HttpRequest req = new HttpRequest(HttpMethod.GET, "https://localhost");
             try (HttpResponse res = pipeline.sendSync(req, Context.NONE)) {
                 return res.getRequest().getHeaders().get(HttpHeaderName.AUTHORIZATION).getValue().split(" ")[1];
             }
         };
+    }
+
+    /**
+     * An {@link HttpClient} that never performs network I/O and immediately returns an empty 200 response.
+     */
+    static final class NoOpHttpClient implements HttpClient {
+        static final NoOpHttpClient INSTANCE = new NoOpHttpClient();
+
+        private NoOpHttpClient() {
+        }
+
+        @Override
+        public Mono<HttpResponse> send(HttpRequest request) {
+            return Mono.just(new NoOpHttpResponse(request));
+        }
+
+        @Override
+        public HttpResponse sendSync(HttpRequest request, Context context) {
+            return new NoOpHttpResponse(request);
+        }
+    }
+
+    private static final class NoOpHttpResponse extends HttpResponse {
+        private static final HttpHeaders EMPTY_HEADERS = new HttpHeaders();
+
+        NoOpHttpResponse(HttpRequest request) {
+            super(request);
+        }
+
+        @Override
+        public int getStatusCode() {
+            return 200;
+        }
+
+        @Override
+        @Deprecated
+        public String getHeaderValue(String name) {
+            return null;
+        }
+
+        @Override
+        public String getHeaderValue(HttpHeaderName headerName) {
+            return null;
+        }
+
+        @Override
+        public HttpHeaders getHeaders() {
+            return EMPTY_HEADERS;
+        }
+
+        @Override
+        public Flux<ByteBuffer> getBody() {
+            return Flux.empty();
+        }
+
+        @Override
+        public Mono<byte[]> getBodyAsByteArray() {
+            return Mono.empty();
+        }
+
+        @Override
+        public Mono<String> getBodyAsString() {
+            return Mono.empty();
+        }
+
+        @Override
+        public Mono<String> getBodyAsString(Charset charset) {
+            return Mono.empty();
+        }
     }
 }

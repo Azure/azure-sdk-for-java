@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.policy.models.ExternalEvaluationEndpointInvocationResult;
 import com.azure.resourcemanager.resources.policy.models.PolicyTokenEvaluatedRequestDetails;
@@ -187,12 +186,8 @@ public final class PolicyTokenResponseInner implements JsonSerializable<PolicyTo
      * @throws IOException If an error occurs while reading the PolicyTokenResponseInner.
      */
     public static PolicyTokenResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyTokenResponseInner deserializedPolicyTokenResponseInner = new PolicyTokenResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyTokenResponseInner::new, (deserializedPolicyTokenResponseInner, fieldName, reader) -> {
                 if ("result".equals(fieldName)) {
                     deserializedPolicyTokenResponseInner.result = PolicyTokenResult.fromString(reader.getString());
                 } else if ("requestDetails".equals(fieldName)) {
@@ -219,9 +214,6 @@ public final class PolicyTokenResponseInner implements JsonSerializable<PolicyTo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyTokenResponseInner;
-        });
+            });
     }
 }

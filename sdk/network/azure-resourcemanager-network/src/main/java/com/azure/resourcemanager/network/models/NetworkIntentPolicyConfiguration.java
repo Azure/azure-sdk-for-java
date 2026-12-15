@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,13 +105,9 @@ public final class NetworkIntentPolicyConfiguration implements JsonSerializable<
      * @throws IOException If an error occurs while reading the NetworkIntentPolicyConfiguration.
      */
     public static NetworkIntentPolicyConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkIntentPolicyConfiguration deserializedNetworkIntentPolicyConfiguration
-                = new NetworkIntentPolicyConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkIntentPolicyConfiguration::new,
+            (deserializedNetworkIntentPolicyConfiguration, fieldName, reader) -> {
                 if ("networkIntentPolicyName".equals(fieldName)) {
                     deserializedNetworkIntentPolicyConfiguration.networkIntentPolicyName = reader.getString();
                 } else if ("sourceNetworkIntentPolicy".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class NetworkIntentPolicyConfiguration implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkIntentPolicyConfiguration;
-        });
+            });
     }
 }

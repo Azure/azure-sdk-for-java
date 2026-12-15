@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -137,12 +136,8 @@ public final class GpuProfile implements JsonSerializable<GpuProfile> {
      * @throws IOException If an error occurs while reading the GpuProfile.
      */
     public static GpuProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GpuProfile deserializedGpuProfile = new GpuProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GpuProfile::new, (deserializedGpuProfile, fieldName, reader) -> {
                 if ("driver".equals(fieldName)) {
                     deserializedGpuProfile.driver = GpuDriver.fromString(reader.getString());
                 } else if ("driverType".equals(fieldName)) {
@@ -152,9 +147,6 @@ public final class GpuProfile implements JsonSerializable<GpuProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGpuProfile;
-        });
+            });
     }
 }

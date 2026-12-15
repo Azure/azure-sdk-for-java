@@ -6,12 +6,15 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestOperations;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Allows resolving configuration from an
@@ -32,17 +35,15 @@ final class AadJwtDecoderProviderConfiguration {
      * @param oidcIssuerLocation the OIDC issuer location
      * @return the configuraton for OIDC issue location
      */
-    static Map<String, Object> getConfigurationForOidcIssuerLocation(RestOperations restOperations, String oidcIssuerLocation) {
+    static Map<String, Object> getConfigurationForOidcIssuerLocation(
+        Function<URI, Map<String, Object>> request, String oidcIssuerLocation) {
         URI issuer = URI.create(oidcIssuerLocation);
         String errorMessage = "Unable to resolve the Configuration with the provided Issuer of " + oidcIssuerLocation;
         URI uri = UriComponentsBuilder.fromUriString(oidcIssuerLocation)
                                       .replacePath(issuer.getPath() + OIDC_METADATA_PATH)
                                       .build(Collections.emptyMap());
         try {
-            RequestEntity<Void> request = RequestEntity.get(uri).build();
-            ResponseEntity<Map<String, Object>> response = restOperations.exchange(request,
-                TYPE_REFERENCE);
-            Map<String, Object> configuration = response.getBody();
+            Map<String, Object> configuration = request.apply(uri);
             if (configuration == null) {
                 throw new IllegalArgumentException("The configuration must not be null");
             }
@@ -62,6 +63,19 @@ final class AadJwtDecoderProviderConfiguration {
         throw new IllegalArgumentException(errorMessage);
     }
 
+    static Function<URI, Map<String, Object>> withRestClient(RestClient client) {
+        return uri -> {
+            ResponseEntity<Map<String, Object>> response = client.get().uri(uri).retrieve().toEntity(TYPE_REFERENCE);
+            if (response.getStatusCode().isError()) {
+                throw new RestClientException("OIDC discovery request failed with HTTP status " + response.getStatusCode());
+            }
+            return response.getBody();
+        };
+    }
 
+    @SuppressWarnings("removal")
+    static Function<URI, Map<String, Object>> withRestOperations(RestOperations client) {
+        return uri -> client.exchange(RequestEntity.get(uri).build(), TYPE_REFERENCE).getBody();
+    }
 }
 

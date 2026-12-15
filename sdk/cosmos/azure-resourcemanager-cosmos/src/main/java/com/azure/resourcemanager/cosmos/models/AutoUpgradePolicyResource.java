@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class AutoUpgradePolicyResource implements JsonSerializable<AutoUpg
      * @throws IOException If an error occurs while reading the AutoUpgradePolicyResource.
      */
     public static AutoUpgradePolicyResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoUpgradePolicyResource deserializedAutoUpgradePolicyResource = new AutoUpgradePolicyResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoUpgradePolicyResource::new, (deserializedAutoUpgradePolicyResource, fieldName, reader) -> {
                 if ("throughputPolicy".equals(fieldName)) {
                     deserializedAutoUpgradePolicyResource.throughputPolicy = ThroughputPolicyResource.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoUpgradePolicyResource;
-        });
+            });
     }
 }

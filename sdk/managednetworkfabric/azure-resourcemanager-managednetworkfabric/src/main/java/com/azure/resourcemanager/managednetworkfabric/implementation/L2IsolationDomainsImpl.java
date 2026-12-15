@@ -13,13 +13,13 @@ import com.azure.resourcemanager.managednetworkfabric.fluent.L2IsolationDomainsC
 import com.azure.resourcemanager.managednetworkfabric.fluent.models.CommonPostActionResponseForStateUpdateInner;
 import com.azure.resourcemanager.managednetworkfabric.fluent.models.L2IsolationDomainInner;
 import com.azure.resourcemanager.managednetworkfabric.fluent.models.UpdateAdministrativeStateResponseInner;
-import com.azure.resourcemanager.managednetworkfabric.fluent.models.ValidateConfigurationResponseV2Inner;
+import com.azure.resourcemanager.managednetworkfabric.fluent.models.ValidateConfigurationResponseInner;
 import com.azure.resourcemanager.managednetworkfabric.models.CommonPostActionResponseForStateUpdate;
 import com.azure.resourcemanager.managednetworkfabric.models.L2IsolationDomain;
 import com.azure.resourcemanager.managednetworkfabric.models.L2IsolationDomains;
 import com.azure.resourcemanager.managednetworkfabric.models.UpdateAdministrativeState;
 import com.azure.resourcemanager.managednetworkfabric.models.UpdateAdministrativeStateResponse;
-import com.azure.resourcemanager.managednetworkfabric.models.ValidateConfigurationResponseV2;
+import com.azure.resourcemanager.managednetworkfabric.models.ValidateConfigurationResponse;
 
 public final class L2IsolationDomainsImpl implements L2IsolationDomains {
     private static final ClientLogger LOGGER = new ClientLogger(L2IsolationDomainsImpl.class);
@@ -53,7 +53,7 @@ public final class L2IsolationDomainsImpl implements L2IsolationDomains {
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String l2IsolationDomainName) {
-        this.serviceClient().delete(resourceGroupName, l2IsolationDomainName);
+        this.delete(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String l2IsolationDomainName, Context context) {
@@ -61,8 +61,7 @@ public final class L2IsolationDomainsImpl implements L2IsolationDomains {
     }
 
     public PagedIterable<L2IsolationDomain> listByResourceGroup(String resourceGroupName) {
-        PagedIterable<L2IsolationDomainInner> inner = this.serviceClient().listByResourceGroup(resourceGroupName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new L2IsolationDomainImpl(inner1, this.manager()));
+        return this.listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
     public PagedIterable<L2IsolationDomain> listByResourceGroup(String resourceGroupName, Context context) {
@@ -72,8 +71,7 @@ public final class L2IsolationDomainsImpl implements L2IsolationDomains {
     }
 
     public PagedIterable<L2IsolationDomain> list() {
-        PagedIterable<L2IsolationDomainInner> inner = this.serviceClient().list();
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new L2IsolationDomainImpl(inner1, this.manager()));
+        return this.list(Context.NONE);
     }
 
     public PagedIterable<L2IsolationDomain> list(Context context) {
@@ -83,13 +81,7 @@ public final class L2IsolationDomainsImpl implements L2IsolationDomains {
 
     public UpdateAdministrativeStateResponse updateAdministrativeState(String resourceGroupName,
         String l2IsolationDomainName, UpdateAdministrativeState body) {
-        UpdateAdministrativeStateResponseInner inner
-            = this.serviceClient().updateAdministrativeState(resourceGroupName, l2IsolationDomainName, body);
-        if (inner != null) {
-            return new UpdateAdministrativeStateResponseImpl(inner, this.manager());
-        } else {
-            return null;
-        }
+        return this.updateAdministrativeState(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
     public UpdateAdministrativeStateResponse updateAdministrativeState(String resourceGroupName,
@@ -103,23 +95,16 @@ public final class L2IsolationDomainsImpl implements L2IsolationDomains {
         }
     }
 
-    public ValidateConfigurationResponseV2 validateConfiguration(String resourceGroupName,
-        String l2IsolationDomainName) {
-        ValidateConfigurationResponseV2Inner inner
-            = this.serviceClient().validateConfiguration(resourceGroupName, l2IsolationDomainName);
-        if (inner != null) {
-            return new ValidateConfigurationResponseV2Impl(inner, this.manager());
-        } else {
-            return null;
-        }
+    public ValidateConfigurationResponse validateConfiguration(String resourceGroupName, String l2IsolationDomainName) {
+        return this.validateConfiguration(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
-    public ValidateConfigurationResponseV2 validateConfiguration(String resourceGroupName, String l2IsolationDomainName,
+    public ValidateConfigurationResponse validateConfiguration(String resourceGroupName, String l2IsolationDomainName,
         Context context) {
-        ValidateConfigurationResponseV2Inner inner
+        ValidateConfigurationResponseInner inner
             = this.serviceClient().validateConfiguration(resourceGroupName, l2IsolationDomainName, context);
         if (inner != null) {
-            return new ValidateConfigurationResponseV2Impl(inner, this.manager());
+            return new ValidateConfigurationResponseImpl(inner, this.manager());
         } else {
             return null;
         }
@@ -127,13 +112,7 @@ public final class L2IsolationDomainsImpl implements L2IsolationDomains {
 
     public CommonPostActionResponseForStateUpdate commitConfiguration(String resourceGroupName,
         String l2IsolationDomainName) {
-        CommonPostActionResponseForStateUpdateInner inner
-            = this.serviceClient().commitConfiguration(resourceGroupName, l2IsolationDomainName);
-        if (inner != null) {
-            return new CommonPostActionResponseForStateUpdateImpl(inner, this.manager());
-        } else {
-            return null;
-        }
+        return this.commitConfiguration(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
     public CommonPostActionResponseForStateUpdate commitConfiguration(String resourceGroupName,
@@ -148,58 +127,30 @@ public final class L2IsolationDomainsImpl implements L2IsolationDomains {
     }
 
     public L2IsolationDomain getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String l2IsolationDomainName = ResourceManagerUtils.getValueFromIdByName(id, "l2IsolationDomains");
-        if (l2IsolationDomainName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'l2IsolationDomains'.", id)));
-        }
-        return this.getByResourceGroupWithResponse(resourceGroupName, l2IsolationDomainName, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<L2IsolationDomain> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String l2IsolationDomainName = ResourceManagerUtils.getValueFromIdByName(id, "l2IsolationDomains");
-        if (l2IsolationDomainName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'l2IsolationDomains'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/l2IsolationDomains/{l2IsolationDomainName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String l2IsolationDomainName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/l2IsolationDomains/{l2IsolationDomainName}",
+            "l2IsolationDomainName", "l2IsolationDomains", LOGGER);
         return this.getByResourceGroupWithResponse(resourceGroupName, l2IsolationDomainName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String l2IsolationDomainName = ResourceManagerUtils.getValueFromIdByName(id, "l2IsolationDomains");
-        if (l2IsolationDomainName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'l2IsolationDomains'.", id)));
-        }
-        this.delete(resourceGroupName, l2IsolationDomainName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String l2IsolationDomainName = ResourceManagerUtils.getValueFromIdByName(id, "l2IsolationDomains");
-        if (l2IsolationDomainName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'l2IsolationDomains'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/l2IsolationDomains/{l2IsolationDomainName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String l2IsolationDomainName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/l2IsolationDomains/{l2IsolationDomainName}",
+            "l2IsolationDomainName", "l2IsolationDomains", LOGGER);
         this.delete(resourceGroupName, l2IsolationDomainName, context);
     }
 

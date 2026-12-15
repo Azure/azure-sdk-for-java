@@ -12,18 +12,18 @@ public final class EncryptionIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EncryptionIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"fgmvecactxmwo\",\"userAssignedIdentity\":\"yowc\",\"federatedClientId\":\"qovekqvgqou\"}")
+            "{\"principalId\":\"yxkyxvx\",\"userAssignedIdentity\":\"blbjedn\",\"federatedClientId\":\"lageuaulxun\"}")
             .toObject(EncryptionIdentity.class);
-        Assertions.assertEquals("yowc", model.userAssignedIdentity());
-        Assertions.assertEquals("qovekqvgqou", model.federatedClientId());
+        Assertions.assertEquals("blbjedn", model.userAssignedIdentity());
+        Assertions.assertEquals("lageuaulxun", model.federatedClientId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EncryptionIdentity model
-            = new EncryptionIdentity().withUserAssignedIdentity("yowc").withFederatedClientId("qovekqvgqou");
+            = new EncryptionIdentity().withUserAssignedIdentity("blbjedn").withFederatedClientId("lageuaulxun");
         model = BinaryData.fromObject(model).toObject(EncryptionIdentity.class);
-        Assertions.assertEquals("yowc", model.userAssignedIdentity());
-        Assertions.assertEquals("qovekqvgqou", model.federatedClientId());
+        Assertions.assertEquals("blbjedn", model.userAssignedIdentity());
+        Assertions.assertEquals("lageuaulxun", model.federatedClientId());
     }
 }

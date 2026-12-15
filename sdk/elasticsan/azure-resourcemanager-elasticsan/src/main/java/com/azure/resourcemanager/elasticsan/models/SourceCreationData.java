@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class SourceCreationData implements JsonSerializable<SourceCreation
      * @throws IOException If an error occurs while reading the SourceCreationData.
      */
     public static SourceCreationData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SourceCreationData deserializedSourceCreationData = new SourceCreationData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SourceCreationData::new, (deserializedSourceCreationData, fieldName, reader) -> {
                 if ("createSource".equals(fieldName)) {
                     deserializedSourceCreationData.createSource = VolumeCreateOption.fromString(reader.getString());
                 } else if ("sourceId".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class SourceCreationData implements JsonSerializable<SourceCreation
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSourceCreationData;
-        });
+            });
     }
 }

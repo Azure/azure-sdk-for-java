@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.iotoperations.implementation;
 
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.iotoperations.fluent.DataflowGraphsClient;
@@ -172,6 +173,8 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DataflowGraphResource.
      * 
@@ -187,12 +190,9 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DataflowGraphResourceInner>> getWithResponseAsync(String resourceGroupName,
         String instanceName, String dataflowProfileName, String dataflowGraphName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName,
-                dataflowGraphName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -214,39 +214,15 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DataflowGraphResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataflowGraphResourceInner> getWithResponse(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, accept, context);
+            resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DataflowGraphResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataflowGraphResourceInner get(String resourceGroupName, String instanceName, String dataflowProfileName,
         String dataflowGraphName) {
@@ -271,13 +247,11 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String instanceName, String dataflowProfileName, String dataflowGraphName,
         DataflowGraphResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName,
-                dataflowGraphName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                dataflowGraphName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -296,11 +270,8 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName, DataflowGraphResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName,
+            resource, Context.NONE);
     }
 
     /**
@@ -320,11 +291,9 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName, DataflowGraphResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -351,43 +320,16 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of instance dataflowEndpoint resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DataflowGraphResourceInner>, DataflowGraphResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String instanceName, String dataflowProfileName, String dataflowGraphName,
         DataflowGraphResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, instanceName, dataflowProfileName,
-            dataflowGraphName, resource);
-        return this.client.<DataflowGraphResourceInner, DataflowGraphResourceInner>getLroResult(response,
-            DataflowGraphResourceInner.class, DataflowGraphResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, resource,
+            Context.NONE);
     }
 
-    /**
-     * Create a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of instance dataflowEndpoint resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DataflowGraphResourceInner>, DataflowGraphResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String instanceName, String dataflowProfileName, String dataflowGraphName,
@@ -418,45 +360,20 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
             resource).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instance dataflowEndpoint resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataflowGraphResourceInner createOrUpdate(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName, DataflowGraphResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, resource,
+            Context.NONE);
     }
 
-    /**
-     * Create a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instance dataflowEndpoint resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DataflowGraphResourceInner createOrUpdate(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName, DataflowGraphResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, resource,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, instanceName,
+            dataflowProfileName, dataflowGraphName, resource, context));
     }
 
     /**
@@ -474,11 +391,9 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName,
-                dataflowGraphName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -496,8 +411,7 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName,
+        return deleteWithResponse(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName,
             Context.NONE);
     }
 
@@ -543,39 +457,14 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, Context.NONE);
     }
 
-    /**
-     * Delete a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String instanceName,
         String dataflowProfileName, String dataflowGraphName, Context context) {
@@ -603,39 +492,19 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String instanceName, String dataflowProfileName,
         String dataflowGraphName) {
-        beginDelete(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName).getFinalResult();
+        delete(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, Context.NONE);
     }
 
-    /**
-     * Delete a DataflowGraphResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param dataflowGraphName Name of Instance dataflowEndpoint resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String instanceName, String dataflowProfileName,
         String dataflowGraphName, Context context) {
-        beginDelete(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, instanceName, dataflowProfileName, dataflowGraphName, context));
     }
 
     /**
@@ -653,14 +522,13 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataflowGraphResourceInner>> listByDataflowProfileSinglePageAsync(
         String resourceGroupName, String instanceName, String dataflowProfileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByDataflowProfile(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, instanceName,
-                dataflowProfileName, accept, context))
-            .<PagedResponse<DataflowGraphResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByDataflowProfile(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -688,28 +556,6 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param instanceName Name of instance.
      * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataflowGraphResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DataflowGraphResourceInner> listByDataflowProfileSinglePage(String resourceGroupName,
-        String instanceName, String dataflowProfileName) {
-        final String accept = "application/json";
-        Response<DataflowGraphResourceListResult> res = service.listByDataflowProfileSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, instanceName,
-            dataflowProfileName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DataflowGraphResource resources by DataflowProfileResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -719,45 +565,20 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataflowGraphResourceInner> listByDataflowProfileSinglePage(String resourceGroupName,
         String instanceName, String dataflowProfileName, Context context) {
-        final String accept = "application/json";
-        Response<DataflowGraphResourceListResult> res
-            = service.listByDataflowProfileSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, dataflowProfileName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DataflowGraphResourceListResult> res = service.listByDataflowProfileSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, instanceName,
+            dataflowProfileName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DataflowGraphResource resources by DataflowProfileResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataflowGraphResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataflowGraphResourceInner> listByDataflowProfile(String resourceGroupName,
         String instanceName, String dataflowProfileName) {
-        return new PagedIterable<>(
-            () -> listByDataflowProfileSinglePage(resourceGroupName, instanceName, dataflowProfileName),
-            nextLink -> listByDataflowProfileNextSinglePage(nextLink));
+        return listByDataflowProfile(resourceGroupName, instanceName, dataflowProfileName, Context.NONE);
     }
 
-    /**
-     * List DataflowGraphResource resources by DataflowProfileResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param dataflowProfileName Name of Instance dataflowProfile resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DataflowGraphResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DataflowGraphResourceInner> listByDataflowProfile(String resourceGroupName,
         String instanceName, String dataflowProfileName, Context context) {
@@ -778,13 +599,10 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataflowGraphResourceInner>> listByDataflowProfileNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByDataflowProfileNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DataflowGraphResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByDataflowProfileNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -798,11 +616,7 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataflowGraphResourceInner> listByDataflowProfileNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DataflowGraphResourceListResult> res
-            = service.listByDataflowProfileNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByDataflowProfileNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -818,10 +632,8 @@ public final class DataflowGraphsClientImpl implements DataflowGraphsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataflowGraphResourceInner> listByDataflowProfileNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DataflowGraphResourceListResult> res
-            = service.listByDataflowProfileNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByDataflowProfileNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

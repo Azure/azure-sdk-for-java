@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.models.DefenderForAISettingState;
 import java.io.IOException;
@@ -67,22 +66,14 @@ public final class DefenderForAISettingProperties implements JsonSerializable<De
      * @throws IOException If an error occurs while reading the DefenderForAISettingProperties.
      */
     public static DefenderForAISettingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderForAISettingProperties deserializedDefenderForAISettingProperties
-                = new DefenderForAISettingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderForAISettingProperties::new, (deserializedDefenderForAISettingProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedDefenderForAISettingProperties.state
                         = DefenderForAISettingState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderForAISettingProperties;
-        });
+            });
     }
 }

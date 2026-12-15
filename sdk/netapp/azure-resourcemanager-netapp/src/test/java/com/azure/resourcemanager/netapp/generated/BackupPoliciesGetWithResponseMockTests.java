@@ -21,7 +21,7 @@ public final class BackupPoliciesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"backupPolicyId\":\"tc\",\"provisioningState\":\"hplrvkmjcwmjvlg\",\"dailyBackupsToKeep\":2110078268,\"weeklyBackupsToKeep\":1459066733,\"monthlyBackupsToKeep\":1646632385,\"volumesAssigned\":1713547860,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"jpsfxsfu\",\"volumeResourceId\":\"lvt\",\"backupsCount\":629434147,\"policyEnabled\":false}]},\"etag\":\"idqlvhu\",\"location\":\"veo\",\"tags\":{\"z\":\"rvjfnmjmvlw\",\"lfojuidjp\":\"iblkujr\",\"ovvtzejetjkln\":\"uyjucejikzo\",\"k\":\"ikyju\"},\"id\":\"bqzolxr\",\"name\":\"vhqjwtrhtgvg\",\"type\":\"pcrrk\"}";
+            = "{\"properties\":{\"backupPolicyId\":\"rseqwjksghudgz\",\"provisioningState\":\"ogjggsvoujkxibda\",\"dailyBackupsToKeep\":1760793907,\"weeklyBackupsToKeep\":1074190205,\"monthlyBackupsToKeep\":1088423526,\"volumesAssigned\":1300695088,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"fbhdy\",\"volumeResourceId\":\"hpwpgddeimawzovg\",\"backupsCount\":314730749,\"policyEnabled\":false}]},\"etag\":\"kjcjcaztbwsnsqow\",\"location\":\"comlikytwvczc\",\"tags\":{\"yfdvlvhbwrnfxtgd\":\"acve\"},\"id\":\"pqthehnmnaoya\",\"name\":\"kcoeqswank\",\"type\":\"t\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,14 +31,14 @@ public final class BackupPoliciesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         BackupPolicy response = manager.backupPolicies()
-            .getWithResponse("ulbmoichdlp", "fpubntnbatz", "iqsowsaaelc", com.azure.core.util.Context.NONE)
+            .getWithResponse("tljqobbpih", "hcecybmrqbr", "bbmpxdlvykfre", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("veo", response.location());
-        Assertions.assertEquals("rvjfnmjmvlw", response.tags().get("z"));
-        Assertions.assertEquals(2110078268, response.dailyBackupsToKeep());
-        Assertions.assertEquals(1459066733, response.weeklyBackupsToKeep());
-        Assertions.assertEquals(1646632385, response.monthlyBackupsToKeep());
-        Assertions.assertTrue(response.enabled());
+        Assertions.assertEquals("comlikytwvczc", response.location());
+        Assertions.assertEquals("acve", response.tags().get("yfdvlvhbwrnfxtgd"));
+        Assertions.assertEquals(1760793907, response.dailyBackupsToKeep());
+        Assertions.assertEquals(1074190205, response.weeklyBackupsToKeep());
+        Assertions.assertEquals(1088423526, response.monthlyBackupsToKeep());
+        Assertions.assertFalse(response.enabled());
     }
 }

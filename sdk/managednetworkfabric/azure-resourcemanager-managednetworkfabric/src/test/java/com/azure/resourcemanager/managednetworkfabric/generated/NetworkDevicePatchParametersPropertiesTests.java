@@ -14,30 +14,31 @@ public final class NetworkDevicePatchParametersPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkDevicePatchParametersProperties model = BinaryData.fromString(
-            "{\"annotation\":\"n\",\"hostName\":\"dtjva\",\"serialNumber\":\"yznm\",\"identitySelector\":{\"identityType\":\"SystemAssignedIdentity\",\"userAssignedIdentityResourceId\":\"gcvucgy\"}}")
+            "{\"annotation\":\"bpjbapm\",\"hostName\":\"mmkvav\",\"serialNumber\":\"gjiuaiqpmnufzhrc\",\"identitySelector\":{\"identityType\":\"SystemAssignedIdentity\",\"userAssignedIdentityResourceId\":\"zdmh\"}}")
             .toObject(NetworkDevicePatchParametersProperties.class);
-        Assertions.assertEquals("n", model.annotation());
-        Assertions.assertEquals("dtjva", model.hostname());
-        Assertions.assertEquals("yznm", model.serialNumber());
+        Assertions.assertEquals("bpjbapm", model.annotation());
+        Assertions.assertEquals("mmkvav", model.hostname());
+        Assertions.assertEquals("gjiuaiqpmnufzhrc", model.serialNumber());
         Assertions.assertEquals(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY,
             model.identitySelector().identityType());
-        Assertions.assertEquals("gcvucgy", model.identitySelector().userAssignedIdentityResourceId());
+        Assertions.assertEquals("zdmh", model.identitySelector().userAssignedIdentityResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkDevicePatchParametersProperties model = new NetworkDevicePatchParametersProperties().withAnnotation("n")
-            .withHostname("dtjva")
-            .withSerialNumber("yznm")
-            .withIdentitySelector(new IdentitySelectorPatch()
-                .withIdentityType(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY)
-                .withUserAssignedIdentityResourceId("gcvucgy"));
+        NetworkDevicePatchParametersProperties model
+            = new NetworkDevicePatchParametersProperties().withAnnotation("bpjbapm")
+                .withHostname("mmkvav")
+                .withSerialNumber("gjiuaiqpmnufzhrc")
+                .withIdentitySelector(new IdentitySelectorPatch()
+                    .withIdentityType(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY)
+                    .withUserAssignedIdentityResourceId("zdmh"));
         model = BinaryData.fromObject(model).toObject(NetworkDevicePatchParametersProperties.class);
-        Assertions.assertEquals("n", model.annotation());
-        Assertions.assertEquals("dtjva", model.hostname());
-        Assertions.assertEquals("yznm", model.serialNumber());
+        Assertions.assertEquals("bpjbapm", model.annotation());
+        Assertions.assertEquals("mmkvav", model.hostname());
+        Assertions.assertEquals("gjiuaiqpmnufzhrc", model.serialNumber());
         Assertions.assertEquals(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY,
             model.identitySelector().identityType());
-        Assertions.assertEquals("gcvucgy", model.identitySelector().userAssignedIdentityResourceId());
+        Assertions.assertEquals("zdmh", model.identitySelector().userAssignedIdentityResourceId());
     }
 }

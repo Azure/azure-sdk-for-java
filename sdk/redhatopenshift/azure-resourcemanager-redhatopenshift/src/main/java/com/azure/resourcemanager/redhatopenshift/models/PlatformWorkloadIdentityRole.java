@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -86,12 +85,8 @@ public final class PlatformWorkloadIdentityRole implements JsonSerializable<Plat
      * @throws IOException If an error occurs while reading the PlatformWorkloadIdentityRole.
      */
     public static PlatformWorkloadIdentityRole fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlatformWorkloadIdentityRole deserializedPlatformWorkloadIdentityRole = new PlatformWorkloadIdentityRole();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlatformWorkloadIdentityRole::new, (deserializedPlatformWorkloadIdentityRole, fieldName, reader) -> {
                 if ("operatorName".equals(fieldName)) {
                     deserializedPlatformWorkloadIdentityRole.operatorName = reader.getString();
                 } else if ("roleDefinitionName".equals(fieldName)) {
@@ -101,9 +96,6 @@ public final class PlatformWorkloadIdentityRole implements JsonSerializable<Plat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlatformWorkloadIdentityRole;
-        });
+            });
     }
 }

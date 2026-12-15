@@ -23,7 +23,7 @@ public final class BackupVaultsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"location\":\"v\",\"tags\":{\"wzfgbrttuiaclkie\":\"knbnxwcdommpvfq\",\"hiqfyuttdiy\":\"hajlfn\",\"vnwsw\":\"b\",\"cvogygzyvne\":\"txkyctwwgzwxjlm\"},\"id\":\"zaifghtmoqqtlff\",\"name\":\"zbkr\",\"type\":\"jjjavfqnvhnq\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"location\":\"sibjgs\",\"tags\":{\"vpinbmhwbj\":\"xahmrnadzyqegxy\",\"jauj\":\"jkgqxnhmbkez\",\"ggiycwkdtaawxwf\":\"aan\",\"mrrqmbzmqkratb\":\"ka\"},\"id\":\"xwbjs\",\"name\":\"dbirkfpksokdgo\",\"type\":\"ewijymrhbguz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,15 +33,14 @@ public final class BackupVaultsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         BackupVault response = manager.backupVaults()
-            .define("lexwhcbjp")
-            .withRegion("uuuercta")
-            .withExistingNetAppAccount("gaqi", "irpiwrqofulopmj")
-            .withTags(mapOf("uczkgofxyfsruc", "intqpbrlcyr", "qnrmvvfko", "crrpcjttbstvje", "wwexymzvlazipbh",
-                "mlghktuidvrmazlp"))
+            .define("zjknyuxg")
+            .withRegion("pzaamrdixtreki")
+            .withExistingNetAppAccount("akpoldtvevbo", "lz")
+            .withTags(mapOf("l", "yskbruff", "hrpqhv", "ukkutvl", "yr", "blcouqehbhbcdszi"))
             .create();
 
-        Assertions.assertEquals("v", response.location());
-        Assertions.assertEquals("knbnxwcdommpvfq", response.tags().get("wzfgbrttuiaclkie"));
+        Assertions.assertEquals("sibjgs", response.location());
+        Assertions.assertEquals("xahmrnadzyqegxy", response.tags().get("vpinbmhwbj"));
     }
 
     // Use "Map.of" if available

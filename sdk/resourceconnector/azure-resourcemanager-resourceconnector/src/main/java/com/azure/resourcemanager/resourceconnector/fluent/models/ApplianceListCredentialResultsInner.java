@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resourceconnector.models.ApplianceCredentialKubeconfig;
 import com.azure.resourcemanager.resourceconnector.models.HybridConnectionConfig;
@@ -73,13 +72,9 @@ public final class ApplianceListCredentialResultsInner
      * @throws IOException If an error occurs while reading the ApplianceListCredentialResultsInner.
      */
     public static ApplianceListCredentialResultsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplianceListCredentialResultsInner deserializedApplianceListCredentialResultsInner
-                = new ApplianceListCredentialResultsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplianceListCredentialResultsInner::new,
+            (deserializedApplianceListCredentialResultsInner, fieldName, reader) -> {
                 if ("hybridConnectionConfig".equals(fieldName)) {
                     deserializedApplianceListCredentialResultsInner.hybridConnectionConfig
                         = HybridConnectionConfig.fromJson(reader);
@@ -90,9 +85,6 @@ public final class ApplianceListCredentialResultsInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplianceListCredentialResultsInner;
-        });
+            });
     }
 }

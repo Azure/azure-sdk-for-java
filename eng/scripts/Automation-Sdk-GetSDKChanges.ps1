@@ -231,7 +231,7 @@ try {
                                                            -OldJarPath $oldJarPath `
                                                            -NewJarPath $newJarPath
             if ($changelogResult.changelog) {
-                $changelogMD = $changelogResult.changelog
+                $changelogMD = ConvertTo-SdkChangesMarkdown -Changelog $changelogResult.changelog
                 LogInfo "  Changelog content generated"
             } else {
                 LogInfo "  No changelog content detected (no API changes)"

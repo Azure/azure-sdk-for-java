@@ -983,6 +983,12 @@ public final class AssistantsClientImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String MULTIPART_FORM_DATA = "multipart/form-data";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
     /**
      * Creates a new assistant.
      * <p><strong>Request Body Schema</strong></p>
@@ -1068,10 +1074,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createAssistantWithResponseAsync(BinaryData assistantCreationOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createAssistant(this.getEndpoint(), contentType, accept,
-            assistantCreationOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createAssistant(this.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, assistantCreationOptions, requestOptions, context));
     }
 
     /**
@@ -1158,10 +1162,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createAssistantWithResponse(BinaryData assistantCreationOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createAssistantSync(this.getEndpoint(), contentType, accept, assistantCreationOptions,
-            requestOptions, Context.NONE);
+        return service.createAssistantSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON,
+            assistantCreationOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -1240,9 +1242,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listAssistantsWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAssistants(this.getEndpoint(), accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.listAssistants(this.getEndpoint(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1320,8 +1321,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listAssistantsWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listAssistantsSync(this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return service.listAssistantsSync(this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1376,9 +1376,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAssistantWithResponseAsync(String assistantId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getAssistant(this.getEndpoint(), assistantId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getAssistant(this.getEndpoint(), assistantId, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1432,8 +1431,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAssistantWithResponse(String assistantId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getAssistantSync(this.getEndpoint(), assistantId, accept, requestOptions, Context.NONE);
+        return service.getAssistantSync(this.getEndpoint(), assistantId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1526,10 +1525,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateAssistantWithResponseAsync(String assistantId,
         BinaryData updateAssistantOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.updateAssistant(this.getEndpoint(), assistantId, contentType,
-            accept, updateAssistantOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.updateAssistant(this.getEndpoint(), assistantId,
+            APPLICATION_JSON, APPLICATION_JSON, updateAssistantOptions, requestOptions, context));
     }
 
     /**
@@ -1621,10 +1618,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateAssistantWithResponse(String assistantId, BinaryData updateAssistantOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateAssistantSync(this.getEndpoint(), assistantId, contentType, accept, updateAssistantOptions,
-            requestOptions, Context.NONE);
+        return service.updateAssistantSync(this.getEndpoint(), assistantId, APPLICATION_JSON, APPLICATION_JSON,
+            updateAssistantOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -1653,9 +1648,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteAssistantWithResponseAsync(String assistantId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.deleteAssistant(this.getEndpoint(), assistantId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.deleteAssistant(this.getEndpoint(), assistantId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1682,8 +1676,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteAssistantWithResponse(String assistantId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteAssistantSync(this.getEndpoint(), assistantId, accept, requestOptions, Context.NONE);
+        return service.deleteAssistantSync(this.getEndpoint(), assistantId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1764,10 +1758,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createThreadWithResponseAsync(BinaryData assistantThreadCreationOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createThread(this.getEndpoint(), contentType, accept,
-            assistantThreadCreationOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createThread(this.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, assistantThreadCreationOptions, requestOptions, context));
     }
 
     /**
@@ -1847,10 +1839,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createThreadWithResponse(BinaryData assistantThreadCreationOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createThreadSync(this.getEndpoint(), contentType, accept, assistantThreadCreationOptions,
-            requestOptions, Context.NONE);
+        return service.createThreadSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON,
+            assistantThreadCreationOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -1893,9 +1883,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getThreadWithResponseAsync(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getThread(this.getEndpoint(), threadId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getThread(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1937,8 +1926,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getThreadWithResponse(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getThreadSync(this.getEndpoint(), threadId, accept, requestOptions, Context.NONE);
+        return service.getThreadSync(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2007,10 +1995,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateThreadWithResponseAsync(String threadId,
         BinaryData updateAssistantThreadOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.updateThread(this.getEndpoint(), threadId, contentType, accept,
-            updateAssistantThreadOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.updateThread(this.getEndpoint(), threadId, APPLICATION_JSON,
+            APPLICATION_JSON, updateAssistantThreadOptions, requestOptions, context));
     }
 
     /**
@@ -2078,10 +2064,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateThreadWithResponse(String threadId, BinaryData updateAssistantThreadOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateThreadSync(this.getEndpoint(), threadId, contentType, accept, updateAssistantThreadOptions,
-            requestOptions, Context.NONE);
+        return service.updateThreadSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON,
+            updateAssistantThreadOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -2109,9 +2093,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteThreadWithResponseAsync(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.deleteThread(this.getEndpoint(), threadId, accept, requestOptions, context));
+            context -> service.deleteThread(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2138,8 +2121,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteThreadWithResponse(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteThreadSync(this.getEndpoint(), threadId, accept, requestOptions, Context.NONE);
+        return service.deleteThreadSync(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2218,10 +2200,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createMessageWithResponseAsync(String threadId, BinaryData threadMessageOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createMessage(this.getEndpoint(), threadId, contentType, accept,
-            threadMessageOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createMessage(this.getEndpoint(), threadId, APPLICATION_JSON,
+            APPLICATION_JSON, threadMessageOptions, requestOptions, context));
     }
 
     /**
@@ -2299,10 +2279,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createMessageWithResponse(String threadId, BinaryData threadMessageOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createMessageSync(this.getEndpoint(), threadId, contentType, accept, threadMessageOptions,
-            requestOptions, Context.NONE);
+        return service.createMessageSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON,
+            threadMessageOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -2382,9 +2360,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listMessagesWithResponseAsync(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.listMessages(this.getEndpoint(), threadId, accept, requestOptions, context));
+            context -> service.listMessages(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2463,8 +2440,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listMessagesWithResponse(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listMessagesSync(this.getEndpoint(), threadId, accept, requestOptions, Context.NONE);
+        return service.listMessagesSync(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2520,9 +2496,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getMessageWithResponseAsync(String threadId, String messageId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getMessage(this.getEndpoint(), threadId, messageId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getMessage(this.getEndpoint(), threadId, messageId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2577,8 +2552,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getMessageWithResponse(String threadId, String messageId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getMessageSync(this.getEndpoint(), threadId, messageId, accept, requestOptions, Context.NONE);
+        return service.getMessageSync(this.getEndpoint(), threadId, messageId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2647,10 +2622,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateMessageWithResponseAsync(String threadId, String messageId,
         BinaryData updateMessageRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.updateMessage(this.getEndpoint(), threadId, messageId,
-            contentType, accept, updateMessageRequest, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, updateMessageRequest, requestOptions, context));
     }
 
     /**
@@ -2718,9 +2691,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateMessageWithResponse(String threadId, String messageId,
         BinaryData updateMessageRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateMessageSync(this.getEndpoint(), threadId, messageId, contentType, accept,
+        return service.updateMessageSync(this.getEndpoint(), threadId, messageId, APPLICATION_JSON, APPLICATION_JSON,
             updateMessageRequest, requestOptions, Context.NONE);
     }
 
@@ -2867,10 +2838,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createRunWithResponseAsync(String threadId, BinaryData createRunOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createRun(this.getEndpoint(), threadId, contentType, accept,
-            createRunOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createRun(this.getEndpoint(), threadId, APPLICATION_JSON,
+            APPLICATION_JSON, createRunOptions, requestOptions, context));
     }
 
     /**
@@ -3015,9 +2984,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createRunWithResponse(String threadId, BinaryData createRunOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createRunSync(this.getEndpoint(), threadId, contentType, accept, createRunOptions,
+        return service.createRunSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON, createRunOptions,
             requestOptions, Context.NONE);
     }
 
@@ -3113,9 +3080,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listRunsWithResponseAsync(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRuns(this.getEndpoint(), threadId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.listRuns(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3209,8 +3175,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listRunsWithResponse(String threadId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listRunsSync(this.getEndpoint(), threadId, accept, requestOptions, Context.NONE);
+        return service.listRunsSync(this.getEndpoint(), threadId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3282,9 +3247,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRunWithResponseAsync(String threadId, String runId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.getRun(this.getEndpoint(), threadId, runId, accept, requestOptions, context));
+            context -> service.getRun(this.getEndpoint(), threadId, runId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3354,8 +3318,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRunWithResponse(String threadId, String runId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getRunSync(this.getEndpoint(), threadId, runId, accept, requestOptions, Context.NONE);
+        return service.getRunSync(this.getEndpoint(), threadId, runId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3440,10 +3403,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateRunWithResponseAsync(String threadId, String runId,
         BinaryData updateRunRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.updateRun(this.getEndpoint(), threadId, runId, contentType,
-            accept, updateRunRequest, requestOptions, context));
+        return FluxUtil.withContext(context -> service.updateRun(this.getEndpoint(), threadId, runId, APPLICATION_JSON,
+            APPLICATION_JSON, updateRunRequest, requestOptions, context));
     }
 
     /**
@@ -3527,10 +3488,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateRunWithResponse(String threadId, String runId, BinaryData updateRunRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateRunSync(this.getEndpoint(), threadId, runId, contentType, accept, updateRunRequest,
-            requestOptions, Context.NONE);
+        return service.updateRunSync(this.getEndpoint(), threadId, runId, APPLICATION_JSON, APPLICATION_JSON,
+            updateRunRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -3620,10 +3579,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> submitToolOutputsToRunWithResponseAsync(String threadId, String runId,
         BinaryData submitToolOutputsToRunRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.submitToolOutputsToRun(this.getEndpoint(), threadId, runId,
-            contentType, accept, submitToolOutputsToRunRequest, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, submitToolOutputsToRunRequest, requestOptions, context));
     }
 
     /**
@@ -3712,10 +3669,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> submitToolOutputsToRunWithResponse(String threadId, String runId,
         BinaryData submitToolOutputsToRunRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.submitToolOutputsToRunSync(this.getEndpoint(), threadId, runId, contentType, accept,
-            submitToolOutputsToRunRequest, requestOptions, Context.NONE);
+        return service.submitToolOutputsToRunSync(this.getEndpoint(), threadId, runId, APPLICATION_JSON,
+            APPLICATION_JSON, submitToolOutputsToRunRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -3787,9 +3742,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cancelRunWithResponseAsync(String threadId, String runId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.cancelRun(this.getEndpoint(), threadId, runId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.cancelRun(this.getEndpoint(), threadId, runId, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -3859,8 +3813,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelRunWithResponse(String threadId, String runId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.cancelRunSync(this.getEndpoint(), threadId, runId, accept, requestOptions, Context.NONE);
+        return service.cancelRunSync(this.getEndpoint(), threadId, runId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4005,10 +3959,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createThreadAndRunWithResponseAsync(BinaryData createAndRunThreadOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createThreadAndRun(this.getEndpoint(), contentType, accept,
-            createAndRunThreadOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createThreadAndRun(this.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, createAndRunThreadOptions, requestOptions, context));
     }
 
     /**
@@ -4152,10 +4104,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createThreadAndRunWithResponse(BinaryData createAndRunThreadOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createThreadAndRunSync(this.getEndpoint(), contentType, accept, createAndRunThreadOptions,
-            requestOptions, Context.NONE);
+        return service.createThreadAndRunSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON,
+            createAndRunThreadOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -4217,9 +4167,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRunStepWithResponseAsync(String threadId, String runId, String stepId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getRunStep(this.getEndpoint(), threadId, runId, stepId, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.getRunStep(this.getEndpoint(), threadId, runId, stepId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4281,8 +4230,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRunStepWithResponse(String threadId, String runId, String stepId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getRunStepSync(this.getEndpoint(), threadId, runId, stepId, accept, requestOptions,
+        return service.getRunStepSync(this.getEndpoint(), threadId, runId, stepId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -4364,9 +4312,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listRunStepsWithResponseAsync(String threadId, String runId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listRunSteps(this.getEndpoint(), threadId, runId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.listRunSteps(this.getEndpoint(), threadId, runId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4445,8 +4392,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listRunStepsWithResponse(String threadId, String runId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listRunStepsSync(this.getEndpoint(), threadId, runId, accept, requestOptions, Context.NONE);
+        return service.listRunStepsSync(this.getEndpoint(), threadId, runId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4491,8 +4438,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listFilesWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listFiles(this.getEndpoint(), accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.listFiles(this.getEndpoint(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4537,8 +4484,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listFilesWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listFilesSync(this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return service.listFilesSync(this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4572,10 +4518,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> uploadFileWithResponseInternalAsync(BinaryData uploadFileRequest,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.uploadFile(this.getEndpoint(), contentType, accept,
-            uploadFileRequest, requestOptions, context));
+        return FluxUtil.withContext(context -> service.uploadFile(this.getEndpoint(), MULTIPART_FORM_DATA,
+            APPLICATION_JSON, uploadFileRequest, requestOptions, context));
     }
 
     /**
@@ -4608,10 +4552,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> uploadFileWithResponseInternal(BinaryData uploadFileRequest,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return service.uploadFileSync(this.getEndpoint(), contentType, accept, uploadFileRequest, requestOptions,
-            Context.NONE);
+        return service.uploadFileSync(this.getEndpoint(), MULTIPART_FORM_DATA, APPLICATION_JSON, uploadFileRequest,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4639,9 +4581,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deleteFile(this.getEndpoint(), fileId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.deleteFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4668,8 +4609,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteFileWithResponse(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteFileSync(this.getEndpoint(), fileId, accept, requestOptions, Context.NONE);
+        return service.deleteFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4702,9 +4642,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getFileWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFile(this.getEndpoint(), fileId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getFile(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4736,8 +4675,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getFileWithResponse(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getFileSync(this.getEndpoint(), fileId, accept, requestOptions, Context.NONE);
+        return service.getFileSync(this.getEndpoint(), fileId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4760,9 +4698,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getFileContentWithResponseAsync(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return FluxUtil.withContext(
-            context -> service.getFileContent(this.getEndpoint(), fileId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getFileContent(this.getEndpoint(), fileId,
+            APPLICATION_OCTET_STREAM, requestOptions, context));
     }
 
     /**
@@ -4785,8 +4722,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getFileContentWithResponse(String fileId, RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return service.getFileContentSync(this.getEndpoint(), fileId, accept, requestOptions, Context.NONE);
+        return service.getFileContentSync(this.getEndpoint(), fileId, APPLICATION_OCTET_STREAM, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4857,9 +4794,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listVectorStoresWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listVectorStores(this.getEndpoint(), accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.listVectorStores(this.getEndpoint(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4929,8 +4865,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listVectorStoresWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listVectorStoresSync(this.getEndpoint(), accept, requestOptions, Context.NONE);
+        return service.listVectorStoresSync(this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5001,10 +4936,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createVectorStoreWithResponseAsync(BinaryData vectorStoreOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createVectorStore(this.getEndpoint(), contentType, accept,
-            vectorStoreOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createVectorStore(this.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, vectorStoreOptions, requestOptions, context));
     }
 
     /**
@@ -5075,9 +5008,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createVectorStoreWithResponse(BinaryData vectorStoreOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createVectorStoreSync(this.getEndpoint(), contentType, accept, vectorStoreOptions,
+        return service.createVectorStoreSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, vectorStoreOptions,
             requestOptions, Context.NONE);
     }
 
@@ -5126,9 +5057,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getVectorStoreWithResponseAsync(String vectorStoreId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getVectorStore(this.getEndpoint(), vectorStoreId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getVectorStore(this.getEndpoint(), vectorStoreId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5175,8 +5105,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getVectorStoreWithResponse(String vectorStoreId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getVectorStoreSync(this.getEndpoint(), vectorStoreId, accept, requestOptions, Context.NONE);
+        return service.getVectorStoreSync(this.getEndpoint(), vectorStoreId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -5242,10 +5172,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> modifyVectorStoreWithResponseAsync(String vectorStoreId,
         BinaryData vectorStoreUpdateOptions, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.modifyVectorStore(this.getEndpoint(), vectorStoreId, contentType,
-            accept, vectorStoreUpdateOptions, requestOptions, context));
+        return FluxUtil.withContext(context -> service.modifyVectorStore(this.getEndpoint(), vectorStoreId,
+            APPLICATION_JSON, APPLICATION_JSON, vectorStoreUpdateOptions, requestOptions, context));
     }
 
     /**
@@ -5311,9 +5239,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> modifyVectorStoreWithResponse(String vectorStoreId, BinaryData vectorStoreUpdateOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.modifyVectorStoreSync(this.getEndpoint(), vectorStoreId, contentType, accept,
+        return service.modifyVectorStoreSync(this.getEndpoint(), vectorStoreId, APPLICATION_JSON, APPLICATION_JSON,
             vectorStoreUpdateOptions, requestOptions, Context.NONE);
     }
 
@@ -5343,9 +5269,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteVectorStoreWithResponseAsync(String vectorStoreId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.deleteVectorStore(this.getEndpoint(), vectorStoreId, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.deleteVectorStore(this.getEndpoint(), vectorStoreId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5372,8 +5297,8 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteVectorStoreWithResponse(String vectorStoreId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteVectorStoreSync(this.getEndpoint(), vectorStoreId, accept, requestOptions, Context.NONE);
+        return service.deleteVectorStoreSync(this.getEndpoint(), vectorStoreId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -5439,9 +5364,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listVectorStoreFilesWithResponseAsync(String vectorStoreId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listVectorStoreFiles(this.getEndpoint(), vectorStoreId, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.listVectorStoreFiles(this.getEndpoint(), vectorStoreId,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5505,8 +5429,7 @@ public final class AssistantsClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listVectorStoreFilesWithResponse(String vectorStoreId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listVectorStoreFilesSync(this.getEndpoint(), vectorStoreId, accept, requestOptions,
+        return service.listVectorStoreFilesSync(this.getEndpoint(), vectorStoreId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -5560,10 +5483,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createVectorStoreFileWithResponseAsync(String vectorStoreId,
         BinaryData createVectorStoreFileRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createVectorStoreFile(this.getEndpoint(), vectorStoreId,
-            contentType, accept, createVectorStoreFileRequest, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, createVectorStoreFileRequest, requestOptions, context));
     }
 
     /**
@@ -5615,9 +5536,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createVectorStoreFileWithResponse(String vectorStoreId,
         BinaryData createVectorStoreFileRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createVectorStoreFileSync(this.getEndpoint(), vectorStoreId, contentType, accept,
+        return service.createVectorStoreFileSync(this.getEndpoint(), vectorStoreId, APPLICATION_JSON, APPLICATION_JSON,
             createVectorStoreFileRequest, requestOptions, Context.NONE);
     }
 
@@ -5658,9 +5577,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getVectorStoreFileWithResponseAsync(String vectorStoreId, String fileId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getVectorStoreFile(this.getEndpoint(), vectorStoreId, fileId,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5699,9 +5617,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getVectorStoreFileWithResponse(String vectorStoreId, String fileId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getVectorStoreFileSync(this.getEndpoint(), vectorStoreId, fileId, accept, requestOptions,
-            Context.NONE);
+        return service.getVectorStoreFileSync(this.getEndpoint(), vectorStoreId, fileId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5733,9 +5650,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteVectorStoreFileWithResponseAsync(String vectorStoreId, String fileId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteVectorStoreFile(this.getEndpoint(), vectorStoreId, fileId,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5766,9 +5682,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteVectorStoreFileWithResponse(String vectorStoreId, String fileId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteVectorStoreFileSync(this.getEndpoint(), vectorStoreId, fileId, accept, requestOptions,
-            Context.NONE);
+        return service.deleteVectorStoreFileSync(this.getEndpoint(), vectorStoreId, fileId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5822,10 +5737,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createVectorStoreFileBatchWithResponseAsync(String vectorStoreId,
         BinaryData createVectorStoreFileBatchRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createVectorStoreFileBatch(this.getEndpoint(), vectorStoreId,
-            contentType, accept, createVectorStoreFileBatchRequest, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, createVectorStoreFileBatchRequest, requestOptions, context));
     }
 
     /**
@@ -5878,10 +5791,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createVectorStoreFileBatchWithResponse(String vectorStoreId,
         BinaryData createVectorStoreFileBatchRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createVectorStoreFileBatchSync(this.getEndpoint(), vectorStoreId, contentType, accept,
-            createVectorStoreFileBatchRequest, requestOptions, Context.NONE);
+        return service.createVectorStoreFileBatchSync(this.getEndpoint(), vectorStoreId, APPLICATION_JSON,
+            APPLICATION_JSON, createVectorStoreFileBatchRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -5920,9 +5831,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getVectorStoreFileBatchWithResponseAsync(String vectorStoreId, String batchId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getVectorStoreFileBatch(this.getEndpoint(), vectorStoreId,
-            batchId, accept, requestOptions, context));
+            batchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5960,9 +5870,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getVectorStoreFileBatchWithResponse(String vectorStoreId, String batchId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getVectorStoreFileBatchSync(this.getEndpoint(), vectorStoreId, batchId, accept, requestOptions,
-            Context.NONE);
+        return service.getVectorStoreFileBatchSync(this.getEndpoint(), vectorStoreId, batchId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -6002,9 +5911,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cancelVectorStoreFileBatchWithResponseAsync(String vectorStoreId, String batchId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.cancelVectorStoreFileBatch(this.getEndpoint(), vectorStoreId,
-            batchId, accept, requestOptions, context));
+            batchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6043,8 +5951,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelVectorStoreFileBatchWithResponse(String vectorStoreId, String batchId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.cancelVectorStoreFileBatchSync(this.getEndpoint(), vectorStoreId, batchId, accept,
+        return service.cancelVectorStoreFileBatchSync(this.getEndpoint(), vectorStoreId, batchId, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -6112,9 +6019,8 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listVectorStoreFileBatchFilesWithResponseAsync(String vectorStoreId,
         String batchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.listVectorStoreFileBatchFiles(this.getEndpoint(), vectorStoreId,
-            batchId, accept, requestOptions, context));
+            batchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6180,8 +6086,7 @@ public final class AssistantsClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listVectorStoreFileBatchFilesWithResponse(String vectorStoreId, String batchId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.listVectorStoreFileBatchFilesSync(this.getEndpoint(), vectorStoreId, batchId, accept,
+        return service.listVectorStoreFileBatchFilesSync(this.getEndpoint(), vectorStoreId, batchId, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 }

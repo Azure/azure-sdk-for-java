@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,11 +22,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ContainerAppsRevisionFunctionsClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.ContainerAppsFunctionInner;
 import com.azure.resourcemanager.appcontainers.implementation.models.ContainerAppsFunctionCollection;
@@ -119,6 +120,8 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a specific function of a Container App Revision.
      * 
@@ -139,12 +142,9 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContainerAppsFunctionInner>> getWithResponseAsync(String resourceGroupName,
         String containerAppName, String revisionName, String functionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, functionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, functionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -170,47 +170,15 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a specific function of a Container App Revision.
-     * 
-     * Gets the details of a specific function in a Container App revision.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param revisionName Name of the Container App Revision.
-     * @param functionName Name of the Function.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific function of a Container App Revision.
-     * 
-     * Gets the details of a specific function in a Container App revision along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContainerAppsFunctionInner> getWithResponse(String resourceGroupName, String containerAppName,
         String revisionName, String functionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, containerAppName, revisionName, functionName, accept, context);
+            resourceGroupName, containerAppName, revisionName, functionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a specific function of a Container App Revision.
-     * 
-     * Gets the details of a specific function in a Container App revision.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param revisionName Name of the Container App Revision.
-     * @param functionName Name of the Function.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific function of a Container App Revision.
-     * 
-     * Gets the details of a specific function in a Container App revision.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerAppsFunctionInner get(String resourceGroupName, String containerAppName, String revisionName,
         String functionName) {
@@ -235,13 +203,12 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerAppsFunctionInner>> listSinglePageAsync(String resourceGroupName,
         String containerAppName, String revisionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, accept, context))
-            .<PagedResponse<ContainerAppsFunctionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, containerAppName, revisionName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -272,30 +239,6 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param containerAppName Name of the Container App.
      * @param revisionName Name of the Container App Revision.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return container App Functions collection ARM resource along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ContainerAppsFunctionInner> listSinglePage(String resourceGroupName, String containerAppName,
-        String revisionName) {
-        final String accept = "application/json";
-        Response<ContainerAppsFunctionCollection> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, containerAppName, revisionName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List the functions for a given Container App Revision.
-     * 
-     * Lists the functions available in a specific Container App revision.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param revisionName Name of the Container App Revision.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -305,48 +248,20 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ContainerAppsFunctionInner> listSinglePage(String resourceGroupName, String containerAppName,
         String revisionName, Context context) {
-        final String accept = "application/json";
         Response<ContainerAppsFunctionCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, containerAppName, revisionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, containerAppName, revisionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List the functions for a given Container App Revision.
-     * 
-     * Lists the functions available in a specific Container App revision.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param revisionName Name of the Container App Revision.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return container App Functions collection ARM resource as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerAppsFunctionInner> list(String resourceGroupName, String containerAppName,
         String revisionName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, containerAppName, revisionName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, containerAppName, revisionName, Context.NONE);
     }
 
-    /**
-     * List the functions for a given Container App Revision.
-     * 
-     * Lists the functions available in a specific Container App revision.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param revisionName Name of the Container App Revision.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return container App Functions collection ARM resource as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerAppsFunctionInner> list(String resourceGroupName, String containerAppName,
         String revisionName, Context context) {
@@ -368,11 +283,10 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerAppsFunctionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ContainerAppsFunctionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -388,11 +302,7 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ContainerAppsFunctionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ContainerAppsFunctionCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -409,10 +319,8 @@ public final class ContainerAppsRevisionFunctionsClientImpl implements Container
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ContainerAppsFunctionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ContainerAppsFunctionCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -138,12 +137,8 @@ public final class TieringPolicy implements JsonSerializable<TieringPolicy> {
      * @throws IOException If an error occurs while reading the TieringPolicy.
      */
     public static TieringPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TieringPolicy deserializedTieringPolicy = new TieringPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, TieringPolicy::new, (deserializedTieringPolicy, fieldName, reader) -> {
                 if ("tieringMode".equals(fieldName)) {
                     deserializedTieringPolicy.tieringMode = TieringMode.fromString(reader.getString());
                 } else if ("duration".equals(fieldName)) {
@@ -153,9 +148,6 @@ public final class TieringPolicy implements JsonSerializable<TieringPolicy> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTieringPolicy;
-        });
+            });
     }
 }

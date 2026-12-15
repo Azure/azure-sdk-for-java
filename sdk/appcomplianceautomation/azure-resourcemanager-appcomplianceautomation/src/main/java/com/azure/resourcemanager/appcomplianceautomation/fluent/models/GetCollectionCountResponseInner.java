@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcomplianceautomation.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,21 +54,14 @@ public final class GetCollectionCountResponseInner implements JsonSerializable<G
      * @throws IOException If an error occurs while reading the GetCollectionCountResponseInner.
      */
     public static GetCollectionCountResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GetCollectionCountResponseInner deserializedGetCollectionCountResponseInner
-                = new GetCollectionCountResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.readObject(
+            jsonReader, GetCollectionCountResponseInner::new,
+            (deserializedGetCollectionCountResponseInner, fieldName, reader) -> {
                 if ("count".equals(fieldName)) {
                     deserializedGetCollectionCountResponseInner.count = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGetCollectionCountResponseInner;
-        });
+            });
     }
 }

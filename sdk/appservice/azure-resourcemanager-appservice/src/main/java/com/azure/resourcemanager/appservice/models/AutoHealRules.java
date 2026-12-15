@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class AutoHealRules implements JsonSerializable<AutoHealRules> {
      * @throws IOException If an error occurs while reading the AutoHealRules.
      */
     public static AutoHealRules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoHealRules deserializedAutoHealRules = new AutoHealRules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoHealRules::new, (deserializedAutoHealRules, fieldName, reader) -> {
                 if ("triggers".equals(fieldName)) {
                     deserializedAutoHealRules.triggers = AutoHealTriggers.fromJson(reader);
                 } else if ("actions".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class AutoHealRules implements JsonSerializable<AutoHealRules> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoHealRules;
-        });
+            });
     }
 }

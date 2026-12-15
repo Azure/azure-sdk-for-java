@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests {@link AuthorizationChallengeHandler}.
@@ -311,16 +312,50 @@ public class AuthorizationChallengeHandlerTests {
     }
 
     /**
-     * Tests that {@link AuthorizationChallengeHandler} will return {@code null} when the challenge algorithm isn't
-     * supported, such as {@code SHA3}.
+     * Tests that Digest challenges that cannot be handled do not enable pipelined authorization.
      */
-    @Test
-    public void unsupportedAlgorithmReturnsNull() {
-        List<Map<String, String>> challenges
-            = Collections.singletonList(createChallenge("realm", "auth", "SHA3", "nonce", "opaque", null));
+    @ParameterizedTest
+    @MethodSource("unusableDigestChallengesSupplier")
+    public void unusableDigestChallengesDoNotEnablePipelining(List<Map<String, String>> challenges) {
+        AuthorizationChallengeHandler challengeHandler
+            = new AuthorizationChallengeHandler(DEFAULT_USERNAME, DEFAULT_PASSWORD);
+        String method = HttpMethod.GET.name();
+        String uri = "/get";
 
-        assertNull(new AuthorizationChallengeHandler(DEFAULT_USERNAME, DEFAULT_PASSWORD)
-            .handleDigest(HttpMethod.GET.name(), "/get", challenges, () -> new byte[0]));
+        assertNull(challengeHandler.handleDigest(method, uri, challenges, () -> new byte[0]));
+        assertNull(challengeHandler.attemptToPipelineAuthorization(method, uri, () -> new byte[0]));
+    }
+
+    private static Stream<Arguments> unusableDigestChallengesSupplier() {
+        return Stream.of(Arguments.of(Collections.singletonList(Collections.singletonMap(ALGORITHM, "SHA3"))),
+            Arguments.of(Collections.emptyList()));
+    }
+
+    @Test
+    public void emptyDigestChallengesPreserveBasicPipelining() {
+        AuthorizationChallengeHandler challengeHandler
+            = new AuthorizationChallengeHandler(DEFAULT_USERNAME, DEFAULT_PASSWORD);
+        String method = HttpMethod.GET.name();
+        String uri = "/get";
+
+        assertEquals(EXPECTED_BASIC, challengeHandler.handleBasic());
+        assertNull(challengeHandler.handleDigest(method, uri, Collections.emptyList(), () -> new byte[0]));
+        assertEquals(EXPECTED_BASIC, challengeHandler.attemptToPipelineAuthorization(method, uri, () -> new byte[0]));
+    }
+
+    @Test
+    public void digestHeaderCreationFailureDoesNotEnablePipelining() {
+        AuthorizationChallengeHandler challengeHandler
+            = prepareChallengeHandler(DEFAULT_USERNAME, DEFAULT_PASSWORD, "0a4f113b");
+        String method = HttpMethod.GET.name();
+        String uri = "/get";
+        Map<String, String> challenge = createChallenge("realm", "auth", "MD5", "nonce", "opaque", null);
+        challenge.remove(NONCE);
+        List<Map<String, String>> challenges = Collections.singletonList(challenge);
+
+        assertThrows(NullPointerException.class,
+            () -> challengeHandler.handleDigest(method, uri, challenges, () -> new byte[0]));
+        assertNull(challengeHandler.attemptToPipelineAuthorization(method, uri, () -> new byte[0]));
     }
 
     /**

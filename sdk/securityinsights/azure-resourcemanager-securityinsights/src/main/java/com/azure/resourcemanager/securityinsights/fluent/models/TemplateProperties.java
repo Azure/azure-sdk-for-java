@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.Flag;
 import com.azure.resourcemanager.securityinsights.models.Kind;
@@ -765,12 +764,8 @@ public final class TemplateProperties implements JsonSerializable<TemplateProper
      * @throws IOException If an error occurs while reading the TemplateProperties.
      */
     public static TemplateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TemplateProperties deserializedTemplateProperties = new TemplateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TemplateProperties::new, (deserializedTemplateProperties, fieldName, reader) -> {
                 if ("contentId".equals(fieldName)) {
                     deserializedTemplateProperties.contentId = reader.getString();
                 } else if ("contentProductId".equals(fieldName)) {
@@ -837,9 +832,6 @@ public final class TemplateProperties implements JsonSerializable<TemplateProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTemplateProperties;
-        });
+            });
     }
 }

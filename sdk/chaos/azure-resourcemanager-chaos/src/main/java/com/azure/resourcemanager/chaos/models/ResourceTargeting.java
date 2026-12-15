@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,12 +98,8 @@ public final class ResourceTargeting implements JsonSerializable<ResourceTargeti
      * @throws IOException If an error occurs while reading the ResourceTargeting.
      */
     public static ResourceTargeting fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceTargeting deserializedResourceTargeting = new ResourceTargeting();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceTargeting::new, (deserializedResourceTargeting, fieldName, reader) -> {
                 if ("include".equals(fieldName)) {
                     deserializedResourceTargeting.include = ResourceTargetingCriteria.fromJson(reader);
                 } else if ("exclude".equals(fieldName)) {
@@ -112,9 +107,6 @@ public final class ResourceTargeting implements JsonSerializable<ResourceTargeti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceTargeting;
-        });
+            });
     }
 }

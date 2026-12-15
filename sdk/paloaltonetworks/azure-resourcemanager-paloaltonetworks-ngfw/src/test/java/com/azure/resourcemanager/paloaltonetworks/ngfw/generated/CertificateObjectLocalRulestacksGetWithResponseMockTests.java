@@ -22,7 +22,7 @@ public final class CertificateObjectLocalRulestacksGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"certificateSignerResourceId\":\"qbglcjkaysp\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"odubtlmjt\",\"description\":\"lioskkfmkmfdjx\",\"etag\":\"gbkkqvjcteoed\",\"provisioningState\":\"Updating\"},\"id\":\"skkzpxvjnzdpvo\",\"name\":\"ojhpcnabxzfsn\",\"type\":\"gyte\"}";
+            = "{\"properties\":{\"certificateSignerResourceId\":\"txxwpfh\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"udrtpzkgme\",\"description\":\"ywhczzq\",\"etag\":\"mngqbe\",\"provisioningState\":\"NotSpecified\"},\"id\":\"s\",\"name\":\"zwnykdidjchl\",\"type\":\"mpwctoflds\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class CertificateObjectLocalRulestacksGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CertificateObjectLocalRulestackResource response = manager.certificateObjectLocalRulestacks()
-            .getWithResponse("ygg", "pmcrdcuelj", "iahxmfqryarvs", com.azure.core.util.Context.NONE)
+            .getWithResponse("ktjtgra", "aqo", "fkbebauzl", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("qbglcjkaysp", response.certificateSignerResourceId());
-        Assertions.assertEquals(BooleanEnum.TRUE, response.certificateSelfSigned());
-        Assertions.assertEquals("odubtlmjt", response.auditComment());
-        Assertions.assertEquals("lioskkfmkmfdjx", response.description());
-        Assertions.assertEquals("gbkkqvjcteoed", response.etag());
+        Assertions.assertEquals("txxwpfh", response.certificateSignerResourceId());
+        Assertions.assertEquals(BooleanEnum.FALSE, response.certificateSelfSigned());
+        Assertions.assertEquals("udrtpzkgme", response.auditComment());
+        Assertions.assertEquals("ywhczzq", response.description());
+        Assertions.assertEquals("mngqbe", response.etag());
     }
 }

@@ -14,22 +14,22 @@ public final class InternalNetworkUpdateBfdAdministrativeStateRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternalNetworkUpdateBfdAdministrativeStateRequest model = BinaryData
-            .fromString("{\"routeType\":\"Bgp\",\"neighborAddress\":\"bgiark\",\"administrativeState\":\"RMA\"}")
+            .fromString("{\"routeType\":\"Bgp\",\"neighborAddress\":\"njhx\",\"administrativeState\":\"MAT\"}")
             .toObject(InternalNetworkUpdateBfdAdministrativeStateRequest.class);
         Assertions.assertEquals(InternalNetworkRouteType.BGP, model.routeType());
-        Assertions.assertEquals("bgiark", model.neighborAddress());
-        Assertions.assertEquals(BfdAdministrativeState.RMA, model.administrativeState());
+        Assertions.assertEquals("njhx", model.neighborAddress());
+        Assertions.assertEquals(BfdAdministrativeState.MAT, model.administrativeState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         InternalNetworkUpdateBfdAdministrativeStateRequest model
             = new InternalNetworkUpdateBfdAdministrativeStateRequest().withRouteType(InternalNetworkRouteType.BGP)
-                .withNeighborAddress("bgiark")
-                .withAdministrativeState(BfdAdministrativeState.RMA);
+                .withNeighborAddress("njhx")
+                .withAdministrativeState(BfdAdministrativeState.MAT);
         model = BinaryData.fromObject(model).toObject(InternalNetworkUpdateBfdAdministrativeStateRequest.class);
         Assertions.assertEquals(InternalNetworkRouteType.BGP, model.routeType());
-        Assertions.assertEquals("bgiark", model.neighborAddress());
-        Assertions.assertEquals(BfdAdministrativeState.RMA, model.administrativeState());
+        Assertions.assertEquals("njhx", model.neighborAddress());
+        Assertions.assertEquals(BfdAdministrativeState.MAT, model.administrativeState());
     }
 }

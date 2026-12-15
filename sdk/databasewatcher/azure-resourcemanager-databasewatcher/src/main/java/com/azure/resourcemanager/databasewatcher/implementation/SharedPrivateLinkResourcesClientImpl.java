@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.databasewatcher.implementation;
 
+import static com.azure.resourcemanager.databasewatcher.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.databasewatcher.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.databasewatcher.fluent.SharedPrivateLinkResourcesClient;
@@ -164,6 +165,8 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a SharedPrivateLinkResource.
      * 
@@ -178,12 +181,9 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedPrivateLinkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String watcherName, String sharedPrivateLinkResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -204,37 +204,15 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a SharedPrivateLinkResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedPrivateLinkResourceInner> getWithResponse(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, watcherName, sharedPrivateLinkResourceName, accept, context);
+            resourceGroupName, watcherName, sharedPrivateLinkResourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a SharedPrivateLinkResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner get(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName) {
@@ -257,13 +235,9 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -282,11 +256,8 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName, contentType,
-            accept, resource, Context.NONE);
+        return createWithResponse(resourceGroupName, watcherName, sharedPrivateLinkResourceName, resource,
+            Context.NONE);
     }
 
     /**
@@ -306,11 +277,9 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -337,43 +306,15 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             this.client.getContext());
     }
 
-    /**
-     * Create a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete proxy resource types can be created by aliasing this type
-     * using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharedPrivateLinkResourceInner>, SharedPrivateLinkResourceInner> beginCreate(
         String resourceGroupName, String watcherName, String sharedPrivateLinkResourceName,
         SharedPrivateLinkResourceInner resource) {
-        Response<BinaryData> response
-            = createWithResponse(resourceGroupName, watcherName, sharedPrivateLinkResourceName, resource);
-        return this.client.<SharedPrivateLinkResourceInner, SharedPrivateLinkResourceInner>getLroResult(response,
-            SharedPrivateLinkResourceInner.class, SharedPrivateLinkResourceInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, watcherName, sharedPrivateLinkResourceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete proxy resource types can be created by aliasing this type
-     * using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SharedPrivateLinkResourceInner>, SharedPrivateLinkResourceInner> beginCreate(
         String resourceGroupName, String watcherName, String sharedPrivateLinkResourceName,
@@ -404,42 +345,19 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner create(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner resource) {
-        return beginCreate(resourceGroupName, watcherName, sharedPrivateLinkResourceName, resource).getFinalResult();
+        return create(resourceGroupName, watcherName, sharedPrivateLinkResourceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedPrivateLinkResourceInner create(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName, SharedPrivateLinkResourceInner resource, Context context) {
-        return beginCreate(resourceGroupName, watcherName, sharedPrivateLinkResourceName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreate(resourceGroupName, watcherName, sharedPrivateLinkResourceName, resource, context));
     }
 
     /**
@@ -456,9 +374,9 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -475,9 +393,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, watcherName, sharedPrivateLinkResourceName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, watcherName, sharedPrivateLinkResourceName, Context.NONE);
     }
 
     /**
@@ -519,37 +435,14 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             this.client.getContext());
     }
 
-    /**
-     * Delete a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, watcherName, sharedPrivateLinkResourceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, watcherName, sharedPrivateLinkResourceName, Context.NONE);
     }
 
-    /**
-     * Delete a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String watcherName,
         String sharedPrivateLinkResourceName, Context context) {
@@ -575,36 +468,18 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String watcherName, String sharedPrivateLinkResourceName) {
-        beginDelete(resourceGroupName, watcherName, sharedPrivateLinkResourceName).getFinalResult();
+        delete(resourceGroupName, watcherName, sharedPrivateLinkResourceName, Context.NONE);
     }
 
-    /**
-     * Delete a SharedPrivateLinkResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param sharedPrivateLinkResourceName The Shared Private Link resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String watcherName, String sharedPrivateLinkResourceName,
         Context context) {
-        beginDelete(resourceGroupName, watcherName, sharedPrivateLinkResourceName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, watcherName, sharedPrivateLinkResourceName, context));
     }
 
     /**
@@ -621,13 +496,12 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByWatcherSinglePageAsync(String resourceGroupName,
         String watcherName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWatcher(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByWatcher(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, watcherName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -651,27 +525,6 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param watcherName The database watcher name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SharedPrivateLinkResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SharedPrivateLinkResourceInner> listByWatcherSinglePage(String resourceGroupName,
-        String watcherName) {
-        final String accept = "application/json";
-        Response<SharedPrivateLinkResourceListResult> res
-            = service.listByWatcherSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List SharedPrivateLinkResource resources by Watcher.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -681,43 +534,19 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedPrivateLinkResourceInner> listByWatcherSinglePage(String resourceGroupName,
         String watcherName, Context context) {
-        final String accept = "application/json";
         Response<SharedPrivateLinkResourceListResult> res
             = service.listByWatcherSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, watcherName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List SharedPrivateLinkResource resources by Watcher.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SharedPrivateLinkResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedPrivateLinkResourceInner> listByWatcher(String resourceGroupName, String watcherName) {
-        return new PagedIterable<>(() -> listByWatcherSinglePage(resourceGroupName, watcherName),
-            nextLink -> listByWatcherNextSinglePage(nextLink));
+        return listByWatcher(resourceGroupName, watcherName, Context.NONE);
     }
 
-    /**
-     * List SharedPrivateLinkResource resources by Watcher.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SharedPrivateLinkResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SharedPrivateLinkResourceInner> listByWatcher(String resourceGroupName, String watcherName,
         Context context) {
@@ -737,12 +566,10 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByWatcherNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWatcherNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWatcherNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -756,11 +583,7 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedPrivateLinkResourceInner> listByWatcherNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SharedPrivateLinkResourceListResult> res
-            = service.listByWatcherNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByWatcherNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -776,10 +599,8 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedPrivateLinkResourceInner> listByWatcherNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SharedPrivateLinkResourceListResult> res
-            = service.listByWatcherNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByWatcherNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

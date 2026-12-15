@@ -22,7 +22,7 @@ public final class VirtualEndpointsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"endpointType\":\"ReadWrite\",\"members\":[\"wkpqhjpenuygbq\",\"qqekewvnqvcdlgu\"],\"virtualEndpoints\":[\"mfdjwn\",\"axpunjqikczvv\",\"tacgxmfc\"]},\"id\":\"er\",\"name\":\"htvs\",\"type\":\"xhlw\"}";
+            = "{\"properties\":{\"endpointType\":\"ReadWrite\",\"members\":[\"pbbttefjoknss\",\"yzqedikdfrd\"],\"virtualEndpoints\":[\"mrjgeihfqlggwfi\",\"zcxmjpbyep\"]},\"id\":\"gt\",\"name\":\"ljvrcmyfqipgxhnp\",\"type\":\"myqwcab\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class VirtualEndpointsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         VirtualEndpoint response = manager.virtualEndpoints()
-            .getWithResponse("sfikayiansharuj", "ji", "xfz", com.azure.core.util.Context.NONE)
+            .getWithResponse("sbbjpmcu", "kmifoxxkub", "phavpmhbrb", com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertEquals(VirtualEndpointType.READ_WRITE, response.endpointType());
-        Assertions.assertEquals("wkpqhjpenuygbq", response.members().get(0));
+        Assertions.assertEquals("pbbttefjoknss", response.members().get(0));
     }
 }

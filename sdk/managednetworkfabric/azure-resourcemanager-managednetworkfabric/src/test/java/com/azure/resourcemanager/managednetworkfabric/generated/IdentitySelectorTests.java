@@ -13,19 +13,19 @@ public final class IdentitySelectorTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IdentitySelector model = BinaryData
-            .fromString("{\"identityType\":\"UserAssignedIdentity\",\"userAssignedIdentityResourceId\":\"meh\"}")
+            .fromString("{\"identityType\":\"SystemAssignedIdentity\",\"userAssignedIdentityResourceId\":\"h\"}")
             .toObject(IdentitySelector.class);
-        Assertions.assertEquals(ManagedServiceIdentitySelectorType.USER_ASSIGNED_IDENTITY, model.identityType());
-        Assertions.assertEquals("meh", model.userAssignedIdentityResourceId());
+        Assertions.assertEquals(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY, model.identityType());
+        Assertions.assertEquals("h", model.userAssignedIdentityResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         IdentitySelector model
-            = new IdentitySelector().withIdentityType(ManagedServiceIdentitySelectorType.USER_ASSIGNED_IDENTITY)
-                .withUserAssignedIdentityResourceId("meh");
+            = new IdentitySelector().withIdentityType(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY)
+                .withUserAssignedIdentityResourceId("h");
         model = BinaryData.fromObject(model).toObject(IdentitySelector.class);
-        Assertions.assertEquals(ManagedServiceIdentitySelectorType.USER_ASSIGNED_IDENTITY, model.identityType());
-        Assertions.assertEquals("meh", model.userAssignedIdentityResourceId());
+        Assertions.assertEquals(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY, model.identityType());
+        Assertions.assertEquals("h", model.userAssignedIdentityResourceId());
     }
 }

@@ -13,19 +13,19 @@ public final class GlobalNetworkTapRuleActionPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GlobalNetworkTapRuleActionPatchProperties model
-            = BinaryData.fromString("{\"enableCount\":\"False\",\"truncate\":\"hxmlfouqps\"}")
+            = BinaryData.fromString("{\"enableCount\":\"False\",\"truncate\":\"a\"}")
                 .toObject(GlobalNetworkTapRuleActionPatchProperties.class);
         Assertions.assertEquals(BooleanEnumProperty.FALSE, model.enableCount());
-        Assertions.assertEquals("hxmlfouqps", model.truncate());
+        Assertions.assertEquals("a", model.truncate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GlobalNetworkTapRuleActionPatchProperties model
             = new GlobalNetworkTapRuleActionPatchProperties().withEnableCount(BooleanEnumProperty.FALSE)
-                .withTruncate("hxmlfouqps");
+                .withTruncate("a");
         model = BinaryData.fromObject(model).toObject(GlobalNetworkTapRuleActionPatchProperties.class);
         Assertions.assertEquals(BooleanEnumProperty.FALSE, model.enableCount());
-        Assertions.assertEquals("hxmlfouqps", model.truncate());
+        Assertions.assertEquals("a", model.truncate());
     }
 }

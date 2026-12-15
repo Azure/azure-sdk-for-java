@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -26,6 +25,11 @@ public final class WorkspaceUpdate implements JsonSerializable<WorkspaceUpdate> 
      * The managed service identities assigned to this resource.
      */
     private ResourceIdentity identity;
+
+    /*
+     * The resource-specific fields to update. Omitted fields are unchanged.
+     */
+    private WorkspaceUpdateProperties properties;
 
     /**
      * Creates an instance of WorkspaceUpdate class.
@@ -74,6 +78,26 @@ public final class WorkspaceUpdate implements JsonSerializable<WorkspaceUpdate> 
     }
 
     /**
+     * Get the properties property: The resource-specific fields to update. Omitted fields are unchanged.
+     * 
+     * @return the properties value.
+     */
+    public WorkspaceUpdateProperties properties() {
+        return this.properties;
+    }
+
+    /**
+     * Set the properties property: The resource-specific fields to update. Omitted fields are unchanged.
+     * 
+     * @param properties the properties value to set.
+     * @return the WorkspaceUpdate object itself.
+     */
+    public WorkspaceUpdate withProperties(WorkspaceUpdateProperties properties) {
+        this.properties = properties;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -81,6 +105,7 @@ public final class WorkspaceUpdate implements JsonSerializable<WorkspaceUpdate> 
         jsonWriter.writeStartObject();
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("identity", this.identity);
+        jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
 
@@ -93,23 +118,18 @@ public final class WorkspaceUpdate implements JsonSerializable<WorkspaceUpdate> 
      * @throws IOException If an error occurs while reading the WorkspaceUpdate.
      */
     public static WorkspaceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceUpdate deserializedWorkspaceUpdate = new WorkspaceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceUpdate::new, (deserializedWorkspaceUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedWorkspaceUpdate.tags = tags;
                 } else if ("identity".equals(fieldName)) {
                     deserializedWorkspaceUpdate.identity = ResourceIdentity.fromJson(reader);
+                } else if ("properties".equals(fieldName)) {
+                    deserializedWorkspaceUpdate.properties = WorkspaceUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceUpdate;
-        });
+            });
     }
 }

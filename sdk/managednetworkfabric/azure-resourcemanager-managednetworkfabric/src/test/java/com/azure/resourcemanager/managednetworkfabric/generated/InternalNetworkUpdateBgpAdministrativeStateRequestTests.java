@@ -13,19 +13,19 @@ public final class InternalNetworkUpdateBgpAdministrativeStateRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternalNetworkUpdateBgpAdministrativeStateRequest model
-            = BinaryData.fromString("{\"neighborAddress\":\"jgwecywnfyszzacz\",\"administrativeState\":\"Disabled\"}")
+            = BinaryData.fromString("{\"neighborAddress\":\"sdbpokszanmh\",\"administrativeState\":\"Enabled\"}")
                 .toObject(InternalNetworkUpdateBgpAdministrativeStateRequest.class);
-        Assertions.assertEquals("jgwecywnfyszzacz", model.neighborAddress());
-        Assertions.assertEquals(BgpAdministrativeState.DISABLED, model.administrativeState());
+        Assertions.assertEquals("sdbpokszanmh", model.neighborAddress());
+        Assertions.assertEquals(BgpAdministrativeState.ENABLED, model.administrativeState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         InternalNetworkUpdateBgpAdministrativeStateRequest model
-            = new InternalNetworkUpdateBgpAdministrativeStateRequest().withNeighborAddress("jgwecywnfyszzacz")
-                .withAdministrativeState(BgpAdministrativeState.DISABLED);
+            = new InternalNetworkUpdateBgpAdministrativeStateRequest().withNeighborAddress("sdbpokszanmh")
+                .withAdministrativeState(BgpAdministrativeState.ENABLED);
         model = BinaryData.fromObject(model).toObject(InternalNetworkUpdateBgpAdministrativeStateRequest.class);
-        Assertions.assertEquals("jgwecywnfyszzacz", model.neighborAddress());
-        Assertions.assertEquals(BgpAdministrativeState.DISABLED, model.administrativeState());
+        Assertions.assertEquals("sdbpokszanmh", model.neighborAddress());
+        Assertions.assertEquals(BgpAdministrativeState.ENABLED, model.administrativeState());
     }
 }

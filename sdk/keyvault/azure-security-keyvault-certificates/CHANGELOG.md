@@ -1,6 +1,6 @@
 # Release History
 
-## 4.10.0-beta.2 (Unreleased)
+## 4.12.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -8,7 +8,40 @@
 
 ### Bugs Fixed
 
+- Validate pagination destinations against the configured endpoint and bind cached authentication challenges to their origin, including during token acquisition.
+  Continuation validation now requires absolute HTTP(S) URIs with ASCII (including punycode) hosts and no user information
+  or fragment; relative continuations and URL-permissive non-URI forms are no longer accepted.
+  Hostnames with underscores, such as `keyvault_emulator`, are still accepted.
+  Configure reverse proxies to return continuation links with the client-facing scheme, host, and effective port.
+- Isolate cached access tokens by endpoint origin and authentication context when acquisitions fail or are retried.
+- Preserve request-local challenge claims when retrying failed token acquisitions.
+
 ### Other Changes
+
+## 4.11.1 (2026-11-02)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
+- Upgraded `azure-core-http-netty` from `1.16.8` to version `1.17.0`.
+
+## 4.10.0 (2026-10-27)
+
+### Features Added
+
+* `models.PlatformManaged` was added
+
+#### `models.CertificatePolicy` was modified
+
+* `getPlatformManaged()` was added
+* `setPlatformManaged(models.PlatformManaged)` was added
+* `forPlatformManaged(models.PlatformManaged)` was added
+
+#### `CertificateServiceVersion` was modified
+
+* `V2026_04_01` was added and is the default service version.
 
 ## 4.9.3 (2026-10-06)
 

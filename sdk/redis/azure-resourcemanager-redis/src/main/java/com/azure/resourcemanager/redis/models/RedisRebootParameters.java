@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redis.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -129,12 +128,8 @@ public final class RedisRebootParameters implements JsonSerializable<RedisReboot
      * @throws IOException If an error occurs while reading the RedisRebootParameters.
      */
     public static RedisRebootParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RedisRebootParameters deserializedRedisRebootParameters = new RedisRebootParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redis.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RedisRebootParameters::new, (deserializedRedisRebootParameters, fieldName, reader) -> {
                 if ("rebootType".equals(fieldName)) {
                     deserializedRedisRebootParameters.rebootType = RebootType.fromString(reader.getString());
                 } else if ("shardId".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class RedisRebootParameters implements JsonSerializable<RedisReboot
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRedisRebootParameters;
-        });
+            });
     }
 }

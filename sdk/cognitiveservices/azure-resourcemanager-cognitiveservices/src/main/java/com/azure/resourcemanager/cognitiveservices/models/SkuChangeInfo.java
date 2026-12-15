@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class SkuChangeInfo implements JsonSerializable<SkuChangeInfo> {
      * @throws IOException If an error occurs while reading the SkuChangeInfo.
      */
     public static SkuChangeInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuChangeInfo deserializedSkuChangeInfo = new SkuChangeInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuChangeInfo::new, (deserializedSkuChangeInfo, fieldName, reader) -> {
                 if ("countOfDowngrades".equals(fieldName)) {
                     deserializedSkuChangeInfo.countOfDowngrades = reader.getNullable(JsonReader::getFloat);
                 } else if ("countOfUpgradesAfterDowngrades".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class SkuChangeInfo implements JsonSerializable<SkuChangeInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuChangeInfo;
-        });
+            });
     }
 }

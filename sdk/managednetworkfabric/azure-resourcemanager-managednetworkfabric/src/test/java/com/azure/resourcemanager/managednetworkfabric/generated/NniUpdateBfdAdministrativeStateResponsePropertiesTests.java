@@ -14,9 +14,9 @@ public final class NniUpdateBfdAdministrativeStateResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NniUpdateBfdAdministrativeStateResponseProperties model
-            = BinaryData.fromString("{\"routeType\":\"OptionA\",\"administrativeState\":\"Enabled\"}")
+            = BinaryData.fromString("{\"routeType\":\"OptionA\",\"administrativeState\":\"RMA\"}")
                 .toObject(NniUpdateBfdAdministrativeStateResponseProperties.class);
         Assertions.assertEquals(RouteType.OPTIONA, model.routeType());
-        Assertions.assertEquals(BfdAdministrativeState.ENABLED, model.administrativeState());
+        Assertions.assertEquals(BfdAdministrativeState.RMA, model.administrativeState());
     }
 }

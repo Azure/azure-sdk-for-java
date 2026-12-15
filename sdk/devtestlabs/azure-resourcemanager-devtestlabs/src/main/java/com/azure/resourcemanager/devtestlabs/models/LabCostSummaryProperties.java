@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,20 +54,13 @@ public final class LabCostSummaryProperties implements JsonSerializable<LabCostS
      * @throws IOException If an error occurs while reading the LabCostSummaryProperties.
      */
     public static LabCostSummaryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabCostSummaryProperties deserializedLabCostSummaryProperties = new LabCostSummaryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabCostSummaryProperties::new, (deserializedLabCostSummaryProperties, fieldName, reader) -> {
                 if ("estimatedLabCost".equals(fieldName)) {
                     deserializedLabCostSummaryProperties.estimatedLabCost = reader.getNullable(JsonReader::getDouble);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabCostSummaryProperties;
-        });
+            });
     }
 }

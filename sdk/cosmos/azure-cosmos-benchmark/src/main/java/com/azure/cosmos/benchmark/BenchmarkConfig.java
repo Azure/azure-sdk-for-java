@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 package com.azure.cosmos.benchmark;
+import com.azure.cosmos.models.CosmosMetricTagName;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -86,6 +87,24 @@ public class BenchmarkConfig {
 
         BenchmarkConfig config = OBJECT_MAPPER.readValue(configFile, BenchmarkConfig.class);
 
+        Double sampleRate = config.orchestrator.metrics.sampleRate;
+        if (sampleRate != null && !(sampleRate >= 0 && sampleRate <= 1)) {
+            throw new IllegalArgumentException("orchestrator.metrics.sampleRate must be between 0 and 1 (inclusive)");
+        }
+        List<CosmosMetricTagName> additionalTags = new ArrayList<>();
+        if (config.orchestrator.metrics.additionalTags != null) {
+            for (String tag : config.orchestrator.metrics.additionalTags) {
+                if (tag == null || tag.trim().isEmpty()) {
+                    throw new IllegalArgumentException("orchestrator.metrics.additionalTags must not contain null or blank tags");
+                }
+                try {
+                    additionalTags.add(CosmosMetricTagName.fromString(tag));
+                } catch (IllegalArgumentException ex) {
+                    throw new IllegalArgumentException("orchestrator.metrics.additionalTags: " + ex.getMessage(), ex);
+                }
+            }
+        }
+
         // Smart defaults for multi-cycle runs
         if (config.lifecycle.cycles > 1) {
             if (config.lifecycle.settleTimeMs == -1) {
@@ -104,6 +123,8 @@ public class BenchmarkConfig {
                 defaults.applyTo(tenant);
             }
             validateTenantConfig(tenant);
+            tenant.setMetricsSampleRate(sampleRate);
+            tenant.setAdditionalMetricTags(additionalTags);
             resolvedTenants.add(tenant);
         }
         config.tenantWorkloads = resolvedTenants;
@@ -135,6 +156,29 @@ public class BenchmarkConfig {
         if (!missing.isEmpty()) {
             throw new IllegalArgumentException(
                 "Tenant '" + tenant.getId() + "' is missing required configuration: " + missing);
+        }
+
+        if (tenant.getOperationType() == Operation.ReadWriteThroughput
+            && tenant.getNumberOfPreCreatedDocuments() < 1) {
+            throw new IllegalArgumentException(
+                "Tenant '" + tenant.getId() + "' ReadWriteThroughput requires numberOfPreCreatedDocuments >= 1");
+        }
+
+        if (tenant.getFaultInjection() != null) {
+            try {
+                if (tenant.getOperationType() == Operation.CtlWorkload || tenant.isEncryptionEnabled()) {
+                    throw new IllegalArgumentException("not supported for CTL or encryption workloads");
+                }
+                if (!tenant.isSync() && (tenant.isConnectionSharingAcrossClientsEnabled()
+                    || tenant.isProactiveConnectionManagementEnabled() || tenant.isUseUnWarmedUpContainer())) {
+                    throw new IllegalArgumentException(
+                        "not supported with connection sharing, proactive connection management, or unwarmed containers");
+                }
+                tenant.getFaultInjection().buildRules(tenant.getConnectionMode());
+            } catch (IllegalArgumentException ex) {
+                throw new IllegalArgumentException(
+                    "Tenant '" + tenant.getId() + "' faultInjection: " + ex.getMessage(), ex);
+            }
         }
     }
 
@@ -286,6 +330,12 @@ public class BenchmarkConfig {
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class MetricsConfig {
+        @JsonProperty("sampleRate")
+        Double sampleRate;
+
+        @JsonProperty("additionalTags")
+        List<String> additionalTags;
+
         @JsonProperty("enableJvmStats")
         boolean enableJvmStats = false;
 

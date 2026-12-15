@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -79,18 +78,13 @@ public final class ChatCompletionStreamOptions implements JsonSerializable<ChatC
      */
     @Generated
     public static ChatCompletionStreamOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ChatCompletionStreamOptions deserializedChatCompletionStreamOptions = new ChatCompletionStreamOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader, ChatCompletionStreamOptions::new,
+            (deserializedChatCompletionStreamOptions, fieldName, reader) -> {
                 if ("include_usage".equals(fieldName)) {
                     deserializedChatCompletionStreamOptions.includeUsage = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedChatCompletionStreamOptions;
-        });
+            });
     }
 }

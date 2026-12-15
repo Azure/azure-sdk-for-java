@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.ValueType;
 import java.io.IOException;
@@ -95,13 +94,9 @@ public final class ServiceNowV2DatasetTypeProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the ServiceNowV2DatasetTypeProperties.
      */
     public static ServiceNowV2DatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceNowV2DatasetTypeProperties deserializedServiceNowV2DatasetTypeProperties
-                = new ServiceNowV2DatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceNowV2DatasetTypeProperties::new,
+            (deserializedServiceNowV2DatasetTypeProperties, fieldName, reader) -> {
                 if ("tableName".equals(fieldName)) {
                     deserializedServiceNowV2DatasetTypeProperties.tableName = reader.readUntyped();
                 } else if ("valueType".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class ServiceNowV2DatasetTypeProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceNowV2DatasetTypeProperties;
-        });
+            });
     }
 }

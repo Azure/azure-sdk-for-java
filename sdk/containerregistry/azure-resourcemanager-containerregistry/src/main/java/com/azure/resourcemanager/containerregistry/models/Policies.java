@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -40,11 +39,6 @@ public final class Policies implements JsonSerializable<Policies> {
      * The policy for using Azure Resource Manager audience token for a container registry.
      */
     private AzureADAuthenticationAsArmPolicy azureADAuthenticationAsArmPolicy;
-
-    /*
-     * The soft delete policy for a container registry.
-     */
-    private SoftDeletePolicy softDeletePolicy;
 
     /**
      * Creates an instance of Policies class.
@@ -156,26 +150,6 @@ public final class Policies implements JsonSerializable<Policies> {
     }
 
     /**
-     * Get the softDeletePolicy property: The soft delete policy for a container registry.
-     * 
-     * @return the softDeletePolicy value.
-     */
-    public SoftDeletePolicy softDeletePolicy() {
-        return this.softDeletePolicy;
-    }
-
-    /**
-     * Set the softDeletePolicy property: The soft delete policy for a container registry.
-     * 
-     * @param softDeletePolicy the softDeletePolicy value to set.
-     * @return the Policies object itself.
-     */
-    public Policies withSoftDeletePolicy(SoftDeletePolicy softDeletePolicy) {
-        this.softDeletePolicy = softDeletePolicy;
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -196,9 +170,6 @@ public final class Policies implements JsonSerializable<Policies> {
         if (azureADAuthenticationAsArmPolicy() != null) {
             azureADAuthenticationAsArmPolicy().validate();
         }
-        if (softDeletePolicy() != null) {
-            softDeletePolicy().validate();
-        }
     }
 
     /**
@@ -212,7 +183,6 @@ public final class Policies implements JsonSerializable<Policies> {
         jsonWriter.writeJsonField("retentionPolicy", this.retentionPolicy);
         jsonWriter.writeJsonField("exportPolicy", this.exportPolicy);
         jsonWriter.writeJsonField("azureADAuthenticationAsArmPolicy", this.azureADAuthenticationAsArmPolicy);
-        jsonWriter.writeJsonField("softDeletePolicy", this.softDeletePolicy);
         return jsonWriter.writeEndObject();
     }
 
@@ -225,12 +195,8 @@ public final class Policies implements JsonSerializable<Policies> {
      * @throws IOException If an error occurs while reading the Policies.
      */
     public static Policies fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Policies deserializedPolicies = new Policies();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Policies::new, (deserializedPolicies, fieldName, reader) -> {
                 if ("quarantinePolicy".equals(fieldName)) {
                     deserializedPolicies.quarantinePolicy = QuarantinePolicy.fromJson(reader);
                 } else if ("trustPolicy".equals(fieldName)) {
@@ -242,14 +208,9 @@ public final class Policies implements JsonSerializable<Policies> {
                 } else if ("azureADAuthenticationAsArmPolicy".equals(fieldName)) {
                     deserializedPolicies.azureADAuthenticationAsArmPolicy
                         = AzureADAuthenticationAsArmPolicy.fromJson(reader);
-                } else if ("softDeletePolicy".equals(fieldName)) {
-                    deserializedPolicies.softDeletePolicy = SoftDeletePolicy.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicies;
-        });
+            });
     }
 }

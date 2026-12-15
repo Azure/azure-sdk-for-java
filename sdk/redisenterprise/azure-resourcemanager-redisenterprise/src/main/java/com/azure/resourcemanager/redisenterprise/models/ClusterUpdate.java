@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redisenterprise.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.redisenterprise.fluent.models.ClusterUpdateProperties;
 import com.azure.resourcemanager.redisenterprise.fluent.models.PrivateEndpointConnectionInner;
@@ -241,6 +240,53 @@ public final class ClusterUpdate implements JsonSerializable<ClusterUpdate> {
     }
 
     /**
+     * Get the firewallRules property: The complete set of firewall rules for an Azure Managed Redis (AMR) cluster. At
+     * most 250 rules are supported, and non-empty rules require publicNetworkAccess to be Enabled.
+     * 
+     * On PUT, the supplied array replaces all existing rules. Omitting this property or supplying an empty array clears
+     * all rules.
+     * 
+     * On PATCH, omitting this property preserves existing rules. A supplied array replaces all existing rules; rules
+     * absent from it are deleted. Supplying an empty array clears all rules.
+     * 
+     * Disabling publicNetworkAccess also clears existing rules. With publicNetworkAccess Enabled, an empty rule set
+     * allows all public traffic; it does not deny all traffic.
+     * 
+     * Firewall rule changes cannot be combined with scaling or encryption changes in the same update request.
+     * 
+     * @return the firewallRules value.
+     */
+    public List<FirewallRule> firewallRules() {
+        return this.innerProperties() == null ? null : this.innerProperties().firewallRules();
+    }
+
+    /**
+     * Set the firewallRules property: The complete set of firewall rules for an Azure Managed Redis (AMR) cluster. At
+     * most 250 rules are supported, and non-empty rules require publicNetworkAccess to be Enabled.
+     * 
+     * On PUT, the supplied array replaces all existing rules. Omitting this property or supplying an empty array clears
+     * all rules.
+     * 
+     * On PATCH, omitting this property preserves existing rules. A supplied array replaces all existing rules; rules
+     * absent from it are deleted. Supplying an empty array clears all rules.
+     * 
+     * Disabling publicNetworkAccess also clears existing rules. With publicNetworkAccess Enabled, an empty rule set
+     * allows all public traffic; it does not deny all traffic.
+     * 
+     * Firewall rule changes cannot be combined with scaling or encryption changes in the same update request.
+     * 
+     * @param firewallRules the firewallRules value to set.
+     * @return the ClusterUpdate object itself.
+     */
+    public ClusterUpdate withFirewallRules(List<FirewallRule> firewallRules) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ClusterUpdateProperties();
+        }
+        this.innerProperties().withFirewallRules(firewallRules);
+        return this;
+    }
+
+    /**
      * Get the hostname property: DNS name of the cluster endpoint.
      * 
      * @return the hostname value.
@@ -328,12 +374,8 @@ public final class ClusterUpdate implements JsonSerializable<ClusterUpdate> {
      * @throws IOException If an error occurs while reading the ClusterUpdate.
      */
     public static ClusterUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterUpdate deserializedClusterUpdate = new ClusterUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redisenterprise.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterUpdate::new, (deserializedClusterUpdate, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedClusterUpdate.sku = Sku.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -346,9 +388,6 @@ public final class ClusterUpdate implements JsonSerializable<ClusterUpdate> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterUpdate;
-        });
+            });
     }
 }

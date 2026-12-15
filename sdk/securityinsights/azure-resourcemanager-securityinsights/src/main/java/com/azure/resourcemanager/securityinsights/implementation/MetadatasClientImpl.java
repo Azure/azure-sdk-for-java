@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.MetadatasClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.MetadataModelInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.MetadataList;
@@ -180,6 +181,8 @@ public final class MetadatasClientImpl implements MetadatasClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Metadata.
      * 
@@ -194,11 +197,9 @@ public final class MetadatasClientImpl implements MetadatasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MetadataModelInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String metadataName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -218,37 +219,15 @@ public final class MetadatasClientImpl implements MetadatasClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Metadata along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetadataModelInner> getWithResponse(String resourceGroupName, String workspaceName,
         String metadataName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, metadataName, accept, context);
+            resourceGroupName, workspaceName, metadataName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Metadata.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetadataModelInner get(String resourceGroupName, String workspaceName, String metadataName) {
         return getWithResponse(resourceGroupName, workspaceName, metadataName, Context.NONE).getValue();
@@ -269,13 +248,9 @@ public final class MetadatasClientImpl implements MetadatasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MetadataModelInner>> createWithResponseAsync(String resourceGroupName, String workspaceName,
         String metadataName, MetadataModelInner metadata) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, contentType, accept,
-                metadata, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, APPLICATION_JSON,
+            APPLICATION_JSON, metadata, context), () -> this.client.getContext());
     }
 
     /**
@@ -297,41 +272,16 @@ public final class MetadatasClientImpl implements MetadatasClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create a Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @param metadata Metadata resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetadataModelInner> createWithResponse(String resourceGroupName, String workspaceName,
         String metadataName, MetadataModelInner metadata, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, contentType, accept,
-            metadata, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, APPLICATION_JSON,
+            APPLICATION_JSON, metadata, context);
     }
 
-    /**
-     * Create a Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @param metadata Metadata resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetadataModelInner create(String resourceGroupName, String workspaceName, String metadataName,
         MetadataModelInner metadata) {
@@ -353,13 +303,9 @@ public final class MetadatasClientImpl implements MetadatasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MetadataModelInner>> updateWithResponseAsync(String resourceGroupName, String workspaceName,
         String metadataName, MetadataPatch metadataPatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, contentType, accept,
-                metadataPatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, APPLICATION_JSON,
+            APPLICATION_JSON, metadataPatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -381,41 +327,16 @@ public final class MetadatasClientImpl implements MetadatasClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update an existing Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @param metadataPatch Partial metadata request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetadataModelInner> updateWithResponse(String resourceGroupName, String workspaceName,
         String metadataName, MetadataPatch metadataPatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, contentType, accept,
-            metadataPatch, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, APPLICATION_JSON,
+            APPLICATION_JSON, metadataPatch, context);
     }
 
-    /**
-     * Update an existing Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @param metadataPatch Partial metadata request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetadataModelInner update(String resourceGroupName, String workspaceName, String metadataName,
         MetadataPatch metadataPatch) {
@@ -437,10 +358,10 @@ public final class MetadatasClientImpl implements MetadatasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String metadataName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -459,18 +380,7 @@ public final class MetadatasClientImpl implements MetadatasClient {
         return deleteWithResponseAsync(resourceGroupName, workspaceName, metadataName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String workspaceName, String metadataName,
         Context context) {
@@ -478,16 +388,7 @@ public final class MetadatasClientImpl implements MetadatasClient {
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, metadataName, context);
     }
 
-    /**
-     * Delete a Metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param metadataName The Metadata name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String metadataName) {
         deleteWithResponse(resourceGroupName, workspaceName, metadataName, Context.NONE);
@@ -511,14 +412,12 @@ public final class MetadatasClientImpl implements MetadatasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetadataModelInner>> listSinglePageAsync(String resourceGroupName, String workspaceName,
         String filter, String orderby, Integer top, Integer skip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, filter, orderby, top, skip, accept,
-                context))
-            .<PagedResponse<MetadataModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, filter, orderby, top, skip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -573,32 +472,6 @@ public final class MetadatasClientImpl implements MetadatasClient {
      * @param top Returns only the first n results. Optional.
      * @param skip Used to skip n elements in the OData query (offset). Returns a nextLink to the next page of results
      * if there are any left.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of all the metadata along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MetadataModelInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String filter, String orderby, Integer top, Integer skip) {
-        final String accept = "application/json";
-        Response<MetadataList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, filter, orderby, top, skip, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List of all metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param filter Filters the results, based on a Boolean condition. Optional.
-     * @param orderby Sorts the results. Optional.
-     * @param top Returns only the first n results. Optional.
-     * @param skip Used to skip n elements in the OData query (offset). Returns a nextLink to the next page of results
-     * if there are any left.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -608,50 +481,23 @@ public final class MetadatasClientImpl implements MetadatasClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetadataModelInner> listSinglePage(String resourceGroupName, String workspaceName,
         String filter, String orderby, Integer top, Integer skip, Context context) {
-        final String accept = "application/json";
         Response<MetadataList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, filter, orderby, top, skip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, filter, orderby, top, skip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List of all metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of all the metadata as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetadataModelInner> list(String resourceGroupName, String workspaceName) {
         final String filter = null;
         final String orderby = null;
         final Integer top = null;
         final Integer skip = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName, filter, orderby, top, skip),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, filter, orderby, top, skip, Context.NONE);
     }
 
-    /**
-     * List of all metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param filter Filters the results, based on a Boolean condition. Optional.
-     * @param orderby Sorts the results. Optional.
-     * @param top Returns only the first n results. Optional.
-     * @param skip Used to skip n elements in the OData query (offset). Returns a nextLink to the next page of results
-     * if there are any left.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of all the metadata as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetadataModelInner> list(String resourceGroupName, String workspaceName, String filter,
         String orderby, Integer top, Integer skip, Context context) {
@@ -671,11 +517,10 @@ public final class MetadatasClientImpl implements MetadatasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetadataModelInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MetadataModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -689,10 +534,7 @@ public final class MetadatasClientImpl implements MetadatasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetadataModelInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MetadataList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -707,9 +549,8 @@ public final class MetadatasClientImpl implements MetadatasClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetadataModelInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<MetadataList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MetadataList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

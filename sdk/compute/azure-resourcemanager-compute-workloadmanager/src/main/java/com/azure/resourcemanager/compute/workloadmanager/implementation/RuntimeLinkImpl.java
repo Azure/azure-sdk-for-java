@@ -4,7 +4,6 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.implementation;
 
-import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.RuntimeLinkInner;
@@ -12,8 +11,6 @@ import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLink;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkUpdate;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkUpdateProperties;
-import java.util.Collections;
-import java.util.Map;
 
 public final class RuntimeLinkImpl implements RuntimeLink, RuntimeLink.Definition, RuntimeLink.Update {
     private RuntimeLinkInner innerObject;
@@ -32,33 +29,12 @@ public final class RuntimeLinkImpl implements RuntimeLink, RuntimeLink.Definitio
         return this.innerModel().type();
     }
 
-    public String location() {
-        return this.innerModel().location();
-    }
-
-    public Map<String, String> tags() {
-        Map<String, String> inner = this.innerModel().tags();
-        if (inner != null) {
-            return Collections.unmodifiableMap(inner);
-        } else {
-            return Collections.emptyMap();
-        }
-    }
-
     public RuntimeLinkProperties properties() {
         return this.innerModel().properties();
     }
 
     public SystemData systemData() {
         return this.innerModel().systemData();
-    }
-
-    public Region region() {
-        return Region.fromName(this.regionName());
-    }
-
-    public String regionName() {
-        return this.location();
     }
 
     public String resourceGroupName() {
@@ -88,10 +64,7 @@ public final class RuntimeLinkImpl implements RuntimeLink, RuntimeLink.Definitio
     }
 
     public RuntimeLink create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getRuntimeLinks()
-            .createOrUpdate(resourceGroupName, spaceName, linkName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public RuntimeLink create(Context context) {
@@ -114,10 +87,7 @@ public final class RuntimeLinkImpl implements RuntimeLink, RuntimeLink.Definitio
     }
 
     public RuntimeLink apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getRuntimeLinks()
-            .update(resourceGroupName, spaceName, linkName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public RuntimeLink apply(Context context) {
@@ -131,17 +101,19 @@ public final class RuntimeLinkImpl implements RuntimeLink, RuntimeLink.Definitio
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.spaceName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "workloadSpaces");
-        this.linkName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "runtimeLinks");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/workloadSpaces/{spaceName}/runtimeLinks/{linkName}",
+            "resourceGroupName");
+        this.spaceName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/workloadSpaces/{spaceName}/runtimeLinks/{linkName}",
+            "spaceName");
+        this.linkName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/workloadSpaces/{spaceName}/runtimeLinks/{linkName}",
+            "linkName");
     }
 
     public RuntimeLink refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getRuntimeLinks()
-            .getWithResponse(resourceGroupName, spaceName, linkName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public RuntimeLink refresh(Context context) {
@@ -152,26 +124,6 @@ public final class RuntimeLinkImpl implements RuntimeLink, RuntimeLink.Definitio
         return this;
     }
 
-    public RuntimeLinkImpl withRegion(Region location) {
-        this.innerModel().withLocation(location.toString());
-        return this;
-    }
-
-    public RuntimeLinkImpl withRegion(String location) {
-        this.innerModel().withLocation(location);
-        return this;
-    }
-
-    public RuntimeLinkImpl withTags(Map<String, String> tags) {
-        if (isInCreateMode()) {
-            this.innerModel().withTags(tags);
-            return this;
-        } else {
-            this.updateProperties.withTags(tags);
-            return this;
-        }
-    }
-
     public RuntimeLinkImpl withProperties(RuntimeLinkProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
@@ -180,9 +132,5 @@ public final class RuntimeLinkImpl implements RuntimeLink, RuntimeLink.Definitio
     public RuntimeLinkImpl withProperties(RuntimeLinkUpdateProperties properties) {
         this.updateProperties.withProperties(properties);
         return this;
-    }
-
-    private boolean isInCreateMode() {
-        return this.innerModel() == null || this.innerModel().id() == null;
     }
 }

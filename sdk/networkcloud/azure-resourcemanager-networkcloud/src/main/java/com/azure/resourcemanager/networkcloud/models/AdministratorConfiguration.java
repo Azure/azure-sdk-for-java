@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -100,12 +99,8 @@ public final class AdministratorConfiguration implements JsonSerializable<Admini
      * @throws IOException If an error occurs while reading the AdministratorConfiguration.
      */
     public static AdministratorConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdministratorConfiguration deserializedAdministratorConfiguration = new AdministratorConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdministratorConfiguration::new, (deserializedAdministratorConfiguration, fieldName, reader) -> {
                 if ("adminUsername".equals(fieldName)) {
                     deserializedAdministratorConfiguration.adminUsername = reader.getString();
                 } else if ("sshPublicKeys".equals(fieldName)) {
@@ -114,9 +109,6 @@ public final class AdministratorConfiguration implements JsonSerializable<Admini
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdministratorConfiguration;
-        });
+            });
     }
 }

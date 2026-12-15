@@ -4,6 +4,8 @@
 
 package com.azure.search.documents.implementation;
 
+import static com.azure.search.documents.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -165,8 +166,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createOrUpdateDataSourceConnection(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @HeaderParam("Prefer") String prefer, @PathParam("dataSourceName") String name,
+            @QueryParam("api-version") String apiVersion, @PathParam("dataSourceName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Prefer") String prefer,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData dataSource,
             RequestOptions requestOptions, Context context);
 
@@ -177,8 +178,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createOrUpdateDataSourceConnectionSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @HeaderParam("Prefer") String prefer, @PathParam("dataSourceName") String name,
+            @QueryParam("api-version") String apiVersion, @PathParam("dataSourceName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Prefer") String prefer,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData dataSource,
             RequestOptions requestOptions, Context context);
 
@@ -188,8 +189,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteDataSourceConnection(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("dataSourceName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("dataSourceName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Delete("/datasources('{dataSourceName}')")
         @ExpectedResponses({ 204, 404 })
@@ -197,8 +198,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteDataSourceConnectionSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("dataSourceName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("dataSourceName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/datasources('{dataSourceName}')")
         @ExpectedResponses({ 200 })
@@ -207,8 +208,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getDataSourceConnection(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("dataSourceName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("dataSourceName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/datasources('{dataSourceName}')")
         @ExpectedResponses({ 200 })
@@ -217,8 +218,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getDataSourceConnectionSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("dataSourceName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("dataSourceName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/datasources")
         @ExpectedResponses({ 200 })
@@ -226,7 +227,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getDataSourceConnections(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listDataSourceConnections(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -236,7 +237,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getDataSourceConnectionsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listDataSourceConnectionsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -271,8 +272,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> resetIndexer(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/indexers('{indexerName}')/search.reset")
         @ExpectedResponses({ 204 })
@@ -281,8 +282,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> resetIndexerSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/indexers('{indexerName}')/search.resync")
         @ExpectedResponses({ 204 })
@@ -291,8 +292,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> resync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, @HeaderParam("Content-Type") String contentType,
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Content-Type") String contentType,
             @BodyParam("application/json") BinaryData indexerResync, RequestOptions requestOptions, Context context);
 
         @Post("/indexers('{indexerName}')/search.resync")
@@ -302,7 +303,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> resyncSync(@HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
-            @HeaderParam("Accept") String accept, @PathParam("indexerName") String name,
+            @PathParam("indexerName") String name, @HeaderParam("Accept") String accept,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData indexerResync,
             RequestOptions requestOptions, Context context);
 
@@ -313,8 +314,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> resetDocuments(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/indexers('{indexerName}')/search.resetdocs")
         @ExpectedResponses({ 204 })
@@ -323,8 +324,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> resetDocumentsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/indexers('{indexerName}')/search.run")
         @ExpectedResponses({ 202 })
@@ -333,8 +334,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> runIndexer(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Post("/indexers('{indexerName}')/search.run")
         @ExpectedResponses({ 202 })
@@ -343,8 +344,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> runIndexerSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Put("/indexers('{indexerName}')")
         @ExpectedResponses({ 200, 201 })
@@ -353,8 +354,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createOrUpdateIndexer(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @HeaderParam("Prefer") String prefer, @PathParam("indexerName") String name,
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Prefer") String prefer,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData indexer,
             RequestOptions requestOptions, Context context);
 
@@ -365,8 +366,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createOrUpdateIndexerSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @HeaderParam("Prefer") String prefer, @PathParam("indexerName") String name,
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Prefer") String prefer,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData indexer,
             RequestOptions requestOptions, Context context);
 
@@ -376,8 +377,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteIndexer(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Delete("/indexers('{indexerName}')")
         @ExpectedResponses({ 204, 404 })
@@ -385,8 +386,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteIndexerSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/indexers('{indexerName}')")
         @ExpectedResponses({ 200 })
@@ -395,8 +396,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getIndexer(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/indexers('{indexerName}')")
         @ExpectedResponses({ 200 })
@@ -405,8 +406,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getIndexerSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/indexers")
         @ExpectedResponses({ 200 })
@@ -414,7 +415,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getIndexers(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listIndexers(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -424,7 +425,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getIndexersSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listIndexersSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -457,8 +458,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getIndexerStatus(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/indexers('{indexerName}')/search.status")
         @ExpectedResponses({ 200 })
@@ -467,8 +468,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getIndexerStatusSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("indexerName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("indexerName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Put("/skillsets('{skillsetName}')")
         @ExpectedResponses({ 200, 201 })
@@ -477,8 +478,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createOrUpdateSkillset(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @HeaderParam("Prefer") String prefer, @PathParam("skillsetName") String name,
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Prefer") String prefer,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData skillset,
             RequestOptions requestOptions, Context context);
 
@@ -489,8 +490,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createOrUpdateSkillsetSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @HeaderParam("Prefer") String prefer, @PathParam("skillsetName") String name,
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Prefer") String prefer,
             @HeaderParam("Content-Type") String contentType, @BodyParam("application/json") BinaryData skillset,
             RequestOptions requestOptions, Context context);
 
@@ -500,8 +501,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteSkillset(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("skillsetName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Delete("/skillsets('{skillsetName}')")
         @ExpectedResponses({ 204, 404 })
@@ -509,8 +510,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteSkillsetSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("skillsetName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/skillsets('{skillsetName}')")
         @ExpectedResponses({ 200 })
@@ -519,8 +520,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> getSkillset(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("skillsetName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/skillsets('{skillsetName}')")
         @ExpectedResponses({ 200 })
@@ -529,8 +530,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> getSkillsetSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("skillsetName") String name, RequestOptions requestOptions, Context context);
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/skillsets")
         @ExpectedResponses({ 200 })
@@ -538,7 +539,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getSkillsets(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listSkillsets(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -548,7 +549,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getSkillsetsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listSkillsetsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -581,8 +582,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> resetSkills(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("skillsetName") String name, @HeaderParam("Content-Type") String contentType,
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Content-Type") String contentType,
             @BodyParam("application/json") BinaryData skillNames, RequestOptions requestOptions, Context context);
 
         @Post("/skillsets('{skillsetName}')/search.resetskills")
@@ -592,8 +593,8 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> resetSkillsSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
-            @PathParam("skillsetName") String name, @HeaderParam("Content-Type") String contentType,
+            @QueryParam("api-version") String apiVersion, @PathParam("skillsetName") String name,
+            @HeaderParam("Accept") String accept, @HeaderParam("Content-Type") String contentType,
             @BodyParam("application/json") BinaryData skillNames, RequestOptions requestOptions, Context context);
 
         @Get("{nextLink}")
@@ -602,7 +603,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getDataSourceConnectionsNext(
+        Mono<Response<BinaryData>> listDataSourceConnectionsNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -612,7 +613,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getDataSourceConnectionsNextSync(
+        Response<BinaryData> listDataSourceConnectionsNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -622,7 +623,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getIndexersNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Mono<Response<BinaryData>> listIndexersNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -632,7 +633,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getIndexersNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Response<BinaryData> listIndexersNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -642,7 +643,7 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getSkillsetsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Mono<Response<BinaryData>> listSkillsetsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -652,10 +653,16 @@ public final class SearchIndexerClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getSkillsetsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Response<BinaryData> listSkillsetsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
     }
+
+    private static final String APPLICATION_JSON_ODATA_METADATA_MINIMAL = "application/json;odata.metadata=minimal";
+
+    private static final String RETURN_REPRESENTATION = "return=representation";
+
+    private static final String APPLICATION_JSON = "application/json";
 
     /**
      * Creates a new datasource or updates a datasource if it already exists.
@@ -696,7 +703,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -740,7 +747,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -777,12 +784,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateDataSourceConnectionWithResponseAsync(String name,
         BinaryData dataSource, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String prefer = "return=representation";
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.createOrUpdateDataSourceConnection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, prefer, name, contentType, dataSource, requestOptions,
-            context));
+            this.getServiceVersion().getVersion(), name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION,
+            APPLICATION_JSON, dataSource, requestOptions, context));
     }
 
     /**
@@ -824,7 +828,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -868,7 +872,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -905,11 +909,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateDataSourceConnectionWithResponse(String name, BinaryData dataSource,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String prefer = "return=representation";
-        final String contentType = "application/json";
         return service.createOrUpdateDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, prefer, name, contentType, dataSource, requestOptions, Context.NONE);
+            name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION, APPLICATION_JSON, dataSource,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -935,9 +937,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteDataSourceConnectionWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.deleteDataSourceConnection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.deleteDataSourceConnection(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -962,9 +964,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteDataSourceConnectionWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.deleteDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-            name, requestOptions, Context.NONE);
+        return service.deleteDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -989,7 +990,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1025,9 +1026,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDataSourceConnectionWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.getDataSourceConnection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getDataSourceConnection(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -1052,7 +1053,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1087,9 +1088,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDataSourceConnectionWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.getDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-            name, requestOptions, Context.NONE);
+        return service.getDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -1129,7 +1129,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1162,13 +1162,13 @@ public final class SearchIndexerClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> getDataSourceConnectionsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
+    private Mono<PagedResponse<BinaryData>> listDataSourceConnectionsSinglePageAsync(RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.getDataSourceConnections(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(
+                context -> service.listDataSourceConnections(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                    APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -1208,7 +1208,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1240,12 +1240,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Datasources request as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> getDataSourceConnectionsAsync(RequestOptions requestOptions) {
+    public PagedFlux<BinaryData> listDataSourceConnectionsAsync(RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> getDataSourceConnectionsSinglePageAsync(requestOptions),
-            nextLink -> getDataSourceConnectionsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+        return new PagedFlux<>(() -> listDataSourceConnectionsSinglePageAsync(requestOptions),
+            nextLink -> listDataSourceConnectionsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -1285,7 +1285,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1317,12 +1317,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Datasources request along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> getDataSourceConnectionsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        Response<BinaryData> res = service.getDataSourceConnectionsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
+    private PagedResponse<BinaryData> listDataSourceConnectionsSinglePage(RequestOptions requestOptions) {
+        Response<BinaryData> res
+            = service.listDataSourceConnectionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -1362,7 +1362,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1394,12 +1394,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Datasources request as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> getDataSourceConnections(RequestOptions requestOptions) {
+    public PagedIterable<BinaryData> listDataSourceConnections(RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> getDataSourceConnectionsSinglePage(requestOptions),
-            nextLink -> getDataSourceConnectionsNextSinglePage(nextLink, requestOptionsForNextPage));
+        return new PagedIterable<>(() -> listDataSourceConnectionsSinglePage(requestOptions),
+            nextLink -> listDataSourceConnectionsNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -1424,7 +1424,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1468,7 +1468,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1504,10 +1504,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createDataSourceConnectionWithResponseAsync(BinaryData dataSourceConnection,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.createDataSourceConnection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, contentType, dataSourceConnection, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON,
+            dataSourceConnection, requestOptions, context));
     }
 
     /**
@@ -1532,7 +1531,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1576,7 +1575,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -1612,10 +1611,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createDataSourceConnectionWithResponse(BinaryData dataSourceConnection,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return service.createDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-            contentType, dataSourceConnection, requestOptions, Context.NONE);
+        return service.createDataSourceConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, dataSourceConnection, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1631,9 +1629,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resetIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.resetIndexer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.resetIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -1649,9 +1647,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resetIndexerWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.resetIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptions, Context.NONE);
+        return service.resetIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -1680,10 +1677,8 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resyncWithResponseAsync(String name, BinaryData indexerResync,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.resync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, name, contentType, indexerResync, requestOptions, context));
+            name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexerResync, requestOptions, context));
     }
 
     /**
@@ -1711,10 +1706,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resyncWithResponse(String name, BinaryData indexerResync, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return service.resyncSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name, contentType,
-            indexerResync, requestOptions, Context.NONE);
+        return service.resyncSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexerResync, requestOptions, Context.NONE);
     }
 
     /**
@@ -1760,15 +1753,15 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resetDocumentsWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil.withContext(context -> service.resetDocuments(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptionsLocal, context));
+        return FluxUtil
+            .withContext(context -> service.resetDocuments(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptionsLocal, context));
     }
 
     /**
@@ -1814,15 +1807,14 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resetDocumentsWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return service.resetDocumentsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptionsLocal, Context.NONE);
+        return service.resetDocumentsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -1838,9 +1830,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> runIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.runIndexer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.runIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -1856,9 +1848,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> runIndexerWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.runIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptions, Context.NONE);
+        return service.runIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -1919,6 +1910,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2001,6 +1993,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2058,12 +2051,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateIndexerWithResponseAsync(String name, BinaryData indexer,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String prefer = "return=representation";
-        final String contentType = "application/json";
-        return FluxUtil.withContext(
-            context -> service.createOrUpdateIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-                prefer, name, contentType, indexer, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createOrUpdateIndexer(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION,
+            APPLICATION_JSON, indexer, requestOptions, context));
     }
 
     /**
@@ -2124,6 +2114,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2206,6 +2197,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2263,11 +2255,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateIndexerWithResponse(String name, BinaryData indexer,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String prefer = "return=representation";
-        final String contentType = "application/json";
-        return service.createOrUpdateIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-            prefer, name, contentType, indexer, requestOptions, Context.NONE);
+        return service.createOrUpdateIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION, APPLICATION_JSON, indexer, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2292,9 +2282,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.deleteIndexer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.deleteIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -2319,9 +2309,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteIndexerWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.deleteIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptions, Context.NONE);
+        return service.deleteIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -2363,6 +2352,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2418,9 +2408,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getIndexerWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.getIndexer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -2462,6 +2452,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2517,9 +2508,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getIndexerWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.getIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptions, Context.NONE);
+        return service.getIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -2576,6 +2566,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2630,13 +2621,12 @@ public final class SearchIndexerClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> getIndexersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
+    private Mono<PagedResponse<BinaryData>> listIndexersSinglePageAsync(RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.getIndexers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(context -> service.listIndexers(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -2693,6 +2683,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2746,12 +2737,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Indexers request as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> getIndexersAsync(RequestOptions requestOptions) {
+    public PagedFlux<BinaryData> listIndexersAsync(RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> getIndexersSinglePageAsync(requestOptions),
-            nextLink -> getIndexersNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+        return new PagedFlux<>(() -> listIndexersSinglePageAsync(requestOptions),
+            nextLink -> listIndexersNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -2808,6 +2799,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2861,12 +2853,11 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Indexers request along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> getIndexersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        Response<BinaryData> res = service.getIndexersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
+    private PagedResponse<BinaryData> listIndexersSinglePage(RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listIndexersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -2923,6 +2914,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -2976,12 +2968,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Indexers request as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> getIndexers(RequestOptions requestOptions) {
+    public PagedIterable<BinaryData> listIndexers(RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> getIndexersSinglePage(requestOptions),
-            nextLink -> getIndexersNextSinglePage(nextLink, requestOptionsForNextPage));
+        return new PagedIterable<>(() -> listIndexersSinglePage(requestOptions),
+            nextLink -> listIndexersNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -3023,6 +3015,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -3105,6 +3098,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -3161,10 +3155,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createIndexerWithResponseAsync(BinaryData indexer,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return FluxUtil.withContext(context -> service.createIndexer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, contentType, indexer, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createIndexer(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexer, requestOptions, context));
     }
 
     /**
@@ -3206,6 +3199,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -3288,6 +3282,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -3343,10 +3338,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createIndexerWithResponse(BinaryData indexer, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return service.createIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, contentType,
-            indexer, requestOptions, Context.NONE);
+        return service.createIndexerSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, indexer, requestOptions, Context.NONE);
     }
 
     /**
@@ -3358,7 +3351,7 @@ public final class SearchIndexerClientImpl {
      * {
      *     name: String (Required)
      *     status: String(unknown/error/running) (Required)
-     *     runtime (Required): {
+     *     runtime (Optional): {
      *         usedSeconds: long (Required)
      *         remainingSeconds: Long (Optional)
      *         beginningTime: OffsetDateTime (Required)
@@ -3433,9 +3426,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getIndexerStatusWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.getIndexerStatus(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getIndexerStatus(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -3447,7 +3440,7 @@ public final class SearchIndexerClientImpl {
      * {
      *     name: String (Required)
      *     status: String(unknown/error/running) (Required)
-     *     runtime (Required): {
+     *     runtime (Optional): {
      *         usedSeconds: long (Required)
      *         remainingSeconds: Long (Optional)
      *         beginningTime: OffsetDateTime (Required)
@@ -3521,9 +3514,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getIndexerStatusWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.getIndexerStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptions, Context.NONE);
+        return service.getIndexerStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -3801,12 +3793,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateSkillsetWithResponseAsync(String name, BinaryData skillset,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String prefer = "return=representation";
-        final String contentType = "application/json";
-        return FluxUtil.withContext(
-            context -> service.createOrUpdateSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-                prefer, name, contentType, skillset, requestOptions, context));
+        return FluxUtil.withContext(context -> service.createOrUpdateSkillset(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION,
+            APPLICATION_JSON, skillset, requestOptions, context));
     }
 
     /**
@@ -4084,11 +4073,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateSkillsetWithResponse(String name, BinaryData skillset,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String prefer = "return=representation";
-        final String contentType = "application/json";
-        return service.createOrUpdateSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-            prefer, name, contentType, skillset, requestOptions, Context.NONE);
+        return service.createOrUpdateSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, RETURN_REPRESENTATION, APPLICATION_JSON, skillset, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4113,9 +4100,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteSkillsetWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.deleteSkillset(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.deleteSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -4140,9 +4127,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteSkillsetWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.deleteSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptions, Context.NONE);
+        return service.deleteSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -4278,9 +4264,9 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSkillsetWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return FluxUtil.withContext(context -> service.getSkillset(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context));
     }
 
     /**
@@ -4416,9 +4402,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSkillsetWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        return service.getSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            requestOptions, Context.NONE);
+        return service.getSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
     }
 
     /**
@@ -4568,13 +4553,12 @@ public final class SearchIndexerClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> getSkillsetsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
+    private Mono<PagedResponse<BinaryData>> listSkillsetsSinglePageAsync(RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.getSkillsets(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(context -> service.listSkillsets(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -4723,12 +4707,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a list skillset request as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> getSkillsetsAsync(RequestOptions requestOptions) {
+    public PagedFlux<BinaryData> listSkillsetsAsync(RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> getSkillsetsSinglePageAsync(requestOptions),
-            nextLink -> getSkillsetsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+        return new PagedFlux<>(() -> listSkillsetsSinglePageAsync(requestOptions),
+            nextLink -> listSkillsetsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -4877,12 +4861,11 @@ public final class SearchIndexerClientImpl {
      * @return response from a list skillset request along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> getSkillsetsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        Response<BinaryData> res = service.getSkillsetsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
+    private PagedResponse<BinaryData> listSkillsetsSinglePage(RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listSkillsetsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -5031,12 +5014,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a list skillset request as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> getSkillsets(RequestOptions requestOptions) {
+    public PagedIterable<BinaryData> listSkillsets(RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> getSkillsetsSinglePage(requestOptions),
-            nextLink -> getSkillsetsNextSinglePage(nextLink, requestOptionsForNextPage));
+        return new PagedIterable<>(() -> listSkillsetsSinglePage(requestOptions),
+            nextLink -> listSkillsetsNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -5294,10 +5277,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createSkillsetWithResponseAsync(BinaryData skillset,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return FluxUtil.withContext(context -> service.createSkillset(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, contentType, skillset, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createSkillset(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillset, requestOptions, context));
     }
 
     /**
@@ -5554,10 +5536,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createSkillsetWithResponse(BinaryData skillset, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return service.createSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-            contentType, skillset, requestOptions, Context.NONE);
+        return service.createSkillsetSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillset, requestOptions, Context.NONE);
     }
 
     /**
@@ -5586,10 +5566,9 @@ public final class SearchIndexerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resetSkillsWithResponseAsync(String name, BinaryData skillNames,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return FluxUtil.withContext(context -> service.resetSkills(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, name, contentType, skillNames, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.resetSkills(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillNames, requestOptions, context));
     }
 
     /**
@@ -5617,10 +5596,8 @@ public final class SearchIndexerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resetSkillsWithResponse(String name, BinaryData skillNames, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        final String contentType = "application/json";
-        return service.resetSkillsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), accept, name,
-            contentType, skillNames, requestOptions, Context.NONE);
+        return service.resetSkillsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, APPLICATION_JSON, skillNames, requestOptions, Context.NONE);
     }
 
     /**
@@ -5645,7 +5622,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -5679,14 +5656,13 @@ public final class SearchIndexerClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> getDataSourceConnectionsNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listDataSourceConnectionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
-            .withContext(context -> service.getDataSourceConnectionsNext(nextLink, this.getEndpoint(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(context -> service.listDataSourceConnectionsNext(nextLink, this.getEndpoint(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -5711,7 +5687,7 @@ public final class SearchIndexerClientImpl {
      *         &#64;odata.type: String (Required)
      *     }
      *     indexerPermissionOptions (Optional): [
-     *         String(userIds/groupIds/rbacScope) (Optional)
+     *         String(userIds/groupIds/rbacScope/oneLakeParentFolders/oneLakeLakehouseId) (Optional)
      *     ]
      *     dataChangeDetectionPolicy (Optional): {
      *         &#64;odata.type: String (Required)
@@ -5744,13 +5720,12 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Datasources request along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> getDataSourceConnectionsNextSinglePage(String nextLink,
+    private PagedResponse<BinaryData> listDataSourceConnectionsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        Response<BinaryData> res = service.getDataSourceConnectionsNextSync(nextLink, this.getEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
+        Response<BinaryData> res = service.listDataSourceConnectionsNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -5792,6 +5767,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -5847,14 +5823,13 @@ public final class SearchIndexerClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> getIndexersNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listIndexersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
-            .withContext(
-                context -> service.getIndexersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(context -> service.listIndexersNext(nextLink, this.getEndpoint(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -5896,6 +5871,7 @@ public final class SearchIndexerClientImpl {
      *             pdfTextRotationAlgorithm: String(none/detectAngles) (Optional)
      *             executionEnvironment: String(standard/private) (Optional)
      *             queryTimeout: String (Optional)
+     *             refreshAllAcls: Boolean (Optional)
      *              (Optional): {
      *                 String: Object (Required)
      *             }
@@ -5950,12 +5926,11 @@ public final class SearchIndexerClientImpl {
      * @return response from a List Indexers request along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> getIndexersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        Response<BinaryData> res
-            = service.getIndexersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
+    private PagedResponse<BinaryData> listIndexersNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listIndexersNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     /**
@@ -6091,14 +6066,13 @@ public final class SearchIndexerClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> getSkillsetsNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listSkillsetsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
         return FluxUtil
-            .withContext(
-                context -> service.getSkillsetsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .withContext(context -> service.listSkillsetsNext(nextLink, this.getEndpoint(),
+                APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "@odata.nextLink"), null));
     }
 
     /**
@@ -6233,12 +6207,11 @@ public final class SearchIndexerClientImpl {
      * @return response from a list skillset request along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> getSkillsetsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json;odata.metadata=minimal";
-        Response<BinaryData> res
-            = service.getSkillsetsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "@odata.nextLink"), null);
+    private PagedResponse<BinaryData> listSkillsetsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listSkillsetsNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"),
+            getNextLink(res.getValue(), "@odata.nextLink"), null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

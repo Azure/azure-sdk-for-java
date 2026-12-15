@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.models.ComplianceAssignmentType;
 import com.azure.resourcemanager.azurestackhci.models.ProvisioningState;
@@ -160,12 +159,8 @@ public final class SecurityProperties implements JsonSerializable<SecurityProper
      * @throws IOException If an error occurs while reading the SecurityProperties.
      */
     public static SecurityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecurityProperties deserializedSecurityProperties = new SecurityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SecurityProperties::new, (deserializedSecurityProperties, fieldName, reader) -> {
                 if ("securedCoreComplianceAssignment".equals(fieldName)) {
                     deserializedSecurityProperties.securedCoreComplianceAssignment
                         = ComplianceAssignmentType.fromString(reader.getString());
@@ -182,9 +177,6 @@ public final class SecurityProperties implements JsonSerializable<SecurityProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecurityProperties;
-        });
+            });
     }
 }

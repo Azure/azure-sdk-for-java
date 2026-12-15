@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.AttributeNamespacesClient;
 import com.azure.resourcemanager.authorization.fluent.models.AttributeNamespaceInner;
 import com.azure.resourcemanager.authorization.models.AttributeNamespaceCreateRequest;
@@ -86,31 +88,26 @@ public final class AttributeNamespacesClientImpl implements AttributeNamespacesC
             @BodyParam("application/json") AttributeNamespaceCreateRequest parameters, Context context);
     }
 
-    /**
-     * Gets the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified attribute namespace along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_FIVE_ONE_TWO_ZERO_ONE_PREVIEW = "2025-12-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AttributeNamespaceInner>> getWithResponseAsync(String attributeNamespace) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (attributeNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter attributeNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(attributeNamespace, "attributeNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), apiVersion, attributeNamespace, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_TWO_ZERO_ONE_PREVIEW,
+            attributeNamespace, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -125,86 +122,48 @@ public final class AttributeNamespacesClientImpl implements AttributeNamespacesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AttributeNamespaceInner>> getWithResponseAsync(String attributeNamespace, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (attributeNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter attributeNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(attributeNamespace, "attributeNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, attributeNamespace, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_TWO_ZERO_ONE_PREVIEW, attributeNamespace,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified attribute namespace on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AttributeNamespaceInner> getAsync(String attributeNamespace) {
         return getWithResponseAsync(attributeNamespace).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified attribute namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AttributeNamespaceInner> getWithResponse(String attributeNamespace, Context context) {
         return getWithResponseAsync(attributeNamespace, context).block();
     }
 
-    /**
-     * Gets the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified attribute namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AttributeNamespaceInner get(String attributeNamespace) {
         return getWithResponse(attributeNamespace, Context.NONE).getValue();
     }
 
-    /**
-     * Deletes the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String attributeNamespace) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (attributeNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter attributeNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(attributeNamespace, "attributeNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, attributeNamespace, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ONE_TWO_ZERO_ONE_PREVIEW, attributeNamespace, context), () -> this.client.getContext());
     }
 
     /**
@@ -219,94 +178,56 @@ public final class AttributeNamespacesClientImpl implements AttributeNamespacesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String attributeNamespace, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (attributeNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter attributeNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(attributeNamespace, "attributeNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, attributeNamespace, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_TWO_ZERO_ONE_PREVIEW, attributeNamespace,
+            context);
     }
 
-    /**
-     * Deletes the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String attributeNamespace) {
         return deleteWithResponseAsync(attributeNamespace).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String attributeNamespace, Context context) {
         return deleteWithResponseAsync(attributeNamespace, context).block();
     }
 
-    /**
-     * Deletes the specified attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String attributeNamespace) {
         deleteWithResponse(attributeNamespace, Context.NONE);
     }
 
-    /**
-     * Creates a new attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @param parameters Parameters for creating the attribute namespace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an attribute namespace resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AttributeNamespaceInner>> createWithResponseAsync(String attributeNamespace,
         AttributeNamespaceCreateRequest parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (attributeNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter attributeNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(attributeNamespace, "attributeNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-12-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion, attributeNamespace,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_TWO_ZERO_ONE_PREVIEW,
+                attributeNamespace, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -323,70 +244,38 @@ public final class AttributeNamespacesClientImpl implements AttributeNamespacesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AttributeNamespaceInner>> createWithResponseAsync(String attributeNamespace,
         AttributeNamespaceCreateRequest parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (attributeNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter attributeNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(attributeNamespace, "attributeNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2025-12-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, attributeNamespace, contentType, accept,
-            parameters, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_TWO_ZERO_ONE_PREVIEW, attributeNamespace,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Creates a new attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @param parameters Parameters for creating the attribute namespace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an attribute namespace resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AttributeNamespaceInner> createAsync(String attributeNamespace,
         AttributeNamespaceCreateRequest parameters) {
         return createWithResponseAsync(attributeNamespace, parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates a new attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @param parameters Parameters for creating the attribute namespace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an attribute namespace resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AttributeNamespaceInner> createWithResponse(String attributeNamespace,
         AttributeNamespaceCreateRequest parameters, Context context) {
         return createWithResponseAsync(attributeNamespace, parameters, context).block();
     }
 
-    /**
-     * Creates a new attribute namespace.
-     * 
-     * @param attributeNamespace The name of the attribute namespace to get.
-     * @param parameters Parameters for creating the attribute namespace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an attribute namespace resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AttributeNamespaceInner create(String attributeNamespace, AttributeNamespaceCreateRequest parameters) {
         return createWithResponse(attributeNamespace, parameters, Context.NONE).getValue();

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.models.AgentUpgrade;
 import com.azure.resourcemanager.hybridcompute.models.CloudMetadata;
@@ -60,6 +59,11 @@ public final class MachineUpdateProperties implements JsonSerializable<MachineUp
      * initial resource onboarding.
      */
     private String tpmEkCertificate;
+
+    /*
+     * Public Key that the client provides to be used during initial resource onboarding
+     */
+    private String clientPublicKey;
 
     /**
      * Creates an instance of MachineUpdateProperties class.
@@ -234,6 +238,28 @@ public final class MachineUpdateProperties implements JsonSerializable<MachineUp
     }
 
     /**
+     * Get the clientPublicKey property: Public Key that the client provides to be used during initial resource
+     * onboarding.
+     * 
+     * @return the clientPublicKey value.
+     */
+    public String clientPublicKey() {
+        return this.clientPublicKey;
+    }
+
+    /**
+     * Set the clientPublicKey property: Public Key that the client provides to be used during initial resource
+     * onboarding.
+     * 
+     * @param clientPublicKey the clientPublicKey value to set.
+     * @return the MachineUpdateProperties object itself.
+     */
+    public MachineUpdateProperties withClientPublicKey(String clientPublicKey) {
+        this.clientPublicKey = clientPublicKey;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -247,6 +273,7 @@ public final class MachineUpdateProperties implements JsonSerializable<MachineUp
         jsonWriter.writeStringField("privateLinkScopeResourceId", this.privateLinkScopeResourceId);
         jsonWriter.writeStringField("identityKeyStore", this.identityKeyStore);
         jsonWriter.writeStringField("tpmEkCertificate", this.tpmEkCertificate);
+        jsonWriter.writeStringField("clientPublicKey", this.clientPublicKey);
         return jsonWriter.writeEndObject();
     }
 
@@ -259,12 +286,8 @@ public final class MachineUpdateProperties implements JsonSerializable<MachineUp
      * @throws IOException If an error occurs while reading the MachineUpdateProperties.
      */
     public static MachineUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineUpdateProperties deserializedMachineUpdateProperties = new MachineUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineUpdateProperties::new, (deserializedMachineUpdateProperties, fieldName, reader) -> {
                 if ("locationData".equals(fieldName)) {
                     deserializedMachineUpdateProperties.locationData = LocationData.fromJson(reader);
                 } else if ("osProfile".equals(fieldName)) {
@@ -281,12 +304,11 @@ public final class MachineUpdateProperties implements JsonSerializable<MachineUp
                     deserializedMachineUpdateProperties.identityKeyStore = reader.getString();
                 } else if ("tpmEkCertificate".equals(fieldName)) {
                     deserializedMachineUpdateProperties.tpmEkCertificate = reader.getString();
+                } else if ("clientPublicKey".equals(fieldName)) {
+                    deserializedMachineUpdateProperties.clientPublicKey = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineUpdateProperties;
-        });
+            });
     }
 }

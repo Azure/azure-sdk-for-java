@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesdatareplication.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class ConnectionDetails implements JsonSerializable<ConnectionDetai
      * @throws IOException If an error occurs while reading the ConnectionDetails.
      */
     public static ConnectionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionDetails deserializedConnectionDetails = new ConnectionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ConnectionDetails::new, (deserializedConnectionDetails, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedConnectionDetails.id = reader.getString();
                 } else if ("privateIpAddress".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class ConnectionDetails implements JsonSerializable<ConnectionDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionDetails;
-        });
+            });
     }
 }

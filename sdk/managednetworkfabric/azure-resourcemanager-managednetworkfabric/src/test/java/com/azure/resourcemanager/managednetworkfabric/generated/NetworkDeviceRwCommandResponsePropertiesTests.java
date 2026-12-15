@@ -12,8 +12,8 @@ public final class NetworkDeviceRwCommandResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkDeviceRwCommandResponseProperties model
-            = BinaryData.fromString("{\"configurationState\":\"DeferredControl\",\"outputUrl\":\"tqqykbkkteozejog\"}")
+            = BinaryData.fromString("{\"configurationState\":\"Provisioning\",\"outputUrl\":\"niuarlcjiwgsxfai\"}")
                 .toObject(NetworkDeviceRwCommandResponseProperties.class);
-        Assertions.assertEquals("tqqykbkkteozejog", model.outputUrl());
+        Assertions.assertEquals("niuarlcjiwgsxfai", model.outputUrl());
     }
 }

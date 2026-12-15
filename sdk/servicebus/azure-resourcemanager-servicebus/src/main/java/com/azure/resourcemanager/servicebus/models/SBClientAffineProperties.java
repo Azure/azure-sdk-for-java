@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -132,12 +131,8 @@ public final class SBClientAffineProperties implements JsonSerializable<SBClient
      * @throws IOException If an error occurs while reading the SBClientAffineProperties.
      */
     public static SBClientAffineProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SBClientAffineProperties deserializedSBClientAffineProperties = new SBClientAffineProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SBClientAffineProperties::new, (deserializedSBClientAffineProperties, fieldName, reader) -> {
                 if ("clientId".equals(fieldName)) {
                     deserializedSBClientAffineProperties.clientId = reader.getString();
                 } else if ("isDurable".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class SBClientAffineProperties implements JsonSerializable<SBClient
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSBClientAffineProperties;
-        });
+            });
     }
 }

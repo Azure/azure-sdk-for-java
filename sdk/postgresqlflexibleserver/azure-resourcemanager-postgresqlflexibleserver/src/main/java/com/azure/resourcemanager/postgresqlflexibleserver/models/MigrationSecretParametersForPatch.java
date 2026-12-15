@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,13 +121,9 @@ public final class MigrationSecretParametersForPatch implements JsonSerializable
      * @throws IOException If an error occurs while reading the MigrationSecretParametersForPatch.
      */
     public static MigrationSecretParametersForPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrationSecretParametersForPatch deserializedMigrationSecretParametersForPatch
-                = new MigrationSecretParametersForPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MigrationSecretParametersForPatch::new,
+            (deserializedMigrationSecretParametersForPatch, fieldName, reader) -> {
                 if ("adminCredentials".equals(fieldName)) {
                     deserializedMigrationSecretParametersForPatch.adminCredentials
                         = AdminCredentialsForPatch.fromJson(reader);
@@ -139,9 +134,6 @@ public final class MigrationSecretParametersForPatch implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMigrationSecretParametersForPatch;
-        });
+            });
     }
 }

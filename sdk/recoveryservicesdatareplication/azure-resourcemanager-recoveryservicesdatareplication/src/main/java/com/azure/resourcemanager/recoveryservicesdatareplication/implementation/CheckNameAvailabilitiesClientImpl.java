@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesdatareplication.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.CheckNameAvailabilitiesClient;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.CheckNameAvailabilityResponseModelInner;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.CheckNameAvailabilityModel;
@@ -78,6 +79,8 @@ public final class CheckNameAvailabilitiesClientImpl implements CheckNameAvailab
             @BodyParam("application/json") CheckNameAvailabilityModel body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Performs the resource name availability check.
      * 
@@ -94,11 +97,10 @@ public final class CheckNameAvailabilitiesClientImpl implements CheckNameAvailab
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseModelInner>> postWithResponseAsync(String location,
         CheckNameAvailabilityModel body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -118,38 +120,15 @@ public final class CheckNameAvailabilitiesClientImpl implements CheckNameAvailab
         return postWithResponseAsync(location, body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Performs the resource name availability check.
-     * 
-     * Checks the resource name availability.
-     * 
-     * @param location The name of the Azure region.
-     * @param body Resource details.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return check name availability response model along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseModelInner> postWithResponse(String location,
         CheckNameAvailabilityModel body, Context context) {
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, body, context);
+            location, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Performs the resource name availability check.
-     * 
-     * Checks the resource name availability.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return check name availability response model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckNameAvailabilityResponseModelInner post(String location) {
         final CheckNameAvailabilityModel body = null;

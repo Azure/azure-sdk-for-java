@@ -28,7 +28,7 @@ import com.azure.resourcemanager.managednetworkfabric.models.NetworkTapRulePatch
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkTapRuleResyncResponse;
 import com.azure.resourcemanager.managednetworkfabric.models.ProvisioningState;
 import com.azure.resourcemanager.managednetworkfabric.models.UpdateAdministrativeState;
-import com.azure.resourcemanager.managednetworkfabric.models.ValidateConfigurationResponseV2;
+import com.azure.resourcemanager.managednetworkfabric.models.ValidateConfigurationResponse;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -188,10 +188,7 @@ public final class NetworkTapRuleImpl implements NetworkTapRule, NetworkTapRule.
     }
 
     public NetworkTapRule create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkTapRules()
-            .create(resourceGroupName, networkTapRuleName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public NetworkTapRule create(Context context) {
@@ -214,10 +211,7 @@ public final class NetworkTapRuleImpl implements NetworkTapRule, NetworkTapRule.
     }
 
     public NetworkTapRule apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkTapRules()
-            .update(resourceGroupName, networkTapRuleName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public NetworkTapRule apply(Context context) {
@@ -231,16 +225,16 @@ public final class NetworkTapRuleImpl implements NetworkTapRule, NetworkTapRule.
         com.azure.resourcemanager.managednetworkfabric.ManagedNetworkFabricManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.networkTapRuleName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "networkTapRules");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/networkTapRules/{networkTapRuleName}",
+            "resourceGroupName");
+        this.networkTapRuleName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/networkTapRules/{networkTapRuleName}",
+            "networkTapRuleName");
     }
 
     public NetworkTapRule refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkTapRules()
-            .getByResourceGroupWithResponse(resourceGroupName, networkTapRuleName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public NetworkTapRule refresh(Context context) {
@@ -269,11 +263,11 @@ public final class NetworkTapRuleImpl implements NetworkTapRule, NetworkTapRule.
         return serviceManager.networkTapRules().resync(resourceGroupName, networkTapRuleName, context);
     }
 
-    public ValidateConfigurationResponseV2 validateConfiguration() {
+    public ValidateConfigurationResponse validateConfiguration() {
         return serviceManager.networkTapRules().validateConfiguration(resourceGroupName, networkTapRuleName);
     }
 
-    public ValidateConfigurationResponseV2 validateConfiguration(Context context) {
+    public ValidateConfigurationResponse validateConfiguration(Context context) {
         return serviceManager.networkTapRules().validateConfiguration(resourceGroupName, networkTapRuleName, context);
     }
 

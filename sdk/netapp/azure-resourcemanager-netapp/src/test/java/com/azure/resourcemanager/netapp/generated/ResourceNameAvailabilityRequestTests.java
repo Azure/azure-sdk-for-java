@@ -13,23 +13,23 @@ public final class ResourceNameAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceNameAvailabilityRequest model = BinaryData.fromString(
-            "{\"name\":\"vfcdisyirn\",\"type\":\"Microsoft.NetApp/netAppAccounts/capacityPools/volumes/snapshots\",\"resourceGroup\":\"hcz\"}")
+            "{\"name\":\"aiouaubrjt\",\"type\":\"Microsoft.NetApp/netAppAccounts/capacityPools/volumes/snapshots\",\"resourceGroup\":\"qxfuojrngif\"}")
             .toObject(ResourceNameAvailabilityRequest.class);
-        Assertions.assertEquals("vfcdisyirn", model.name());
+        Assertions.assertEquals("aiouaubrjt", model.name());
         Assertions.assertEquals(
             CheckNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS_VOLUMES_SNAPSHOTS, model.type());
-        Assertions.assertEquals("hcz", model.resourceGroup());
+        Assertions.assertEquals("qxfuojrngif", model.resourceGroup());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceNameAvailabilityRequest model = new ResourceNameAvailabilityRequest().withName("vfcdisyirn")
+        ResourceNameAvailabilityRequest model = new ResourceNameAvailabilityRequest().withName("aiouaubrjt")
             .withType(CheckNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS_VOLUMES_SNAPSHOTS)
-            .withResourceGroup("hcz");
+            .withResourceGroup("qxfuojrngif");
         model = BinaryData.fromObject(model).toObject(ResourceNameAvailabilityRequest.class);
-        Assertions.assertEquals("vfcdisyirn", model.name());
+        Assertions.assertEquals("aiouaubrjt", model.name());
         Assertions.assertEquals(
             CheckNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS_VOLUMES_SNAPSHOTS, model.type());
-        Assertions.assertEquals("hcz", model.resourceGroup());
+        Assertions.assertEquals("qxfuojrngif", model.resourceGroup());
     }
 }

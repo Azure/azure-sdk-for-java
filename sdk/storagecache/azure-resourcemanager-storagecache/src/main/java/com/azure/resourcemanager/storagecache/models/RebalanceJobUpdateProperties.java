@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,21 +68,14 @@ public final class RebalanceJobUpdateProperties implements JsonSerializable<Reba
      * @throws IOException If an error occurs while reading the RebalanceJobUpdateProperties.
      */
     public static RebalanceJobUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RebalanceJobUpdateProperties deserializedRebalanceJobUpdateProperties = new RebalanceJobUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RebalanceJobUpdateProperties::new, (deserializedRebalanceJobUpdateProperties, fieldName, reader) -> {
                 if ("adminStatus".equals(fieldName)) {
                     deserializedRebalanceJobUpdateProperties.adminStatus
                         = RebalanceJobAdminStatus.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRebalanceJobUpdateProperties;
-        });
+            });
     }
 }

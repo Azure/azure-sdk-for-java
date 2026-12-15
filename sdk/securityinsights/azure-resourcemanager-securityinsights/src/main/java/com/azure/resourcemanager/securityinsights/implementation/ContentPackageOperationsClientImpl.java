@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ContentPackageOperationsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.PackageModelInner;
 import reactor.core.publisher.Mono;
@@ -98,6 +99,8 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
             @PathParam("packageId") String packageId, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Install a package to the workspace.
      * 
@@ -114,13 +117,9 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PackageModelInner>> installWithResponseAsync(String resourceGroupName, String workspaceName,
         String packageId, PackageModelInner packageInstallationProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.install(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, contentType, accept,
-                packageInstallationProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.install(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, APPLICATION_JSON,
+            APPLICATION_JSON, packageInstallationProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -142,41 +141,16 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Install a package to the workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param packageId package Id.
-     * @param packageInstallationProperties Package installation properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a Package in Azure Security Insights along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PackageModelInner> installWithResponse(String resourceGroupName, String workspaceName,
         String packageId, PackageModelInner packageInstallationProperties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.installSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, contentType, accept,
-            packageInstallationProperties, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, APPLICATION_JSON,
+            APPLICATION_JSON, packageInstallationProperties, context);
     }
 
-    /**
-     * Install a package to the workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param packageId package Id.
-     * @param packageInstallationProperties Package installation properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a Package in Azure Security Insights.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PackageModelInner install(String resourceGroupName, String workspaceName, String packageId,
         PackageModelInner packageInstallationProperties) {
@@ -198,10 +172,10 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> uninstallWithResponseAsync(String resourceGroupName, String workspaceName,
         String packageId) {
-        return FluxUtil
-            .withContext(context -> service.uninstall(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.uninstall(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -220,18 +194,7 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
         return uninstallWithResponseAsync(resourceGroupName, workspaceName, packageId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Uninstall a package from the workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param packageId package Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> uninstallWithResponse(String resourceGroupName, String workspaceName, String packageId,
         Context context) {
@@ -239,16 +202,7 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, context);
     }
 
-    /**
-     * Uninstall a package from the workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param packageId package Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void uninstall(String resourceGroupName, String workspaceName, String packageId) {
         uninstallWithResponse(resourceGroupName, workspaceName, packageId, Context.NONE);

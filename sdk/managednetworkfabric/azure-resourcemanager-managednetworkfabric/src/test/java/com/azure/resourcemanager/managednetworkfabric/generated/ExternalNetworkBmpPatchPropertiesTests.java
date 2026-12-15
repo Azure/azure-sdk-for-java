@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ExternalNetworkBmpPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ExternalNetworkBmpPatchProperties model = BinaryData.fromString("{\"configurationState\":\"Disabled\"}")
+        ExternalNetworkBmpPatchProperties model = BinaryData.fromString("{\"configurationState\":\"Enabled\"}")
             .toObject(ExternalNetworkBmpPatchProperties.class);
-        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.configurationState());
+        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.configurationState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ExternalNetworkBmpPatchProperties model
-            = new ExternalNetworkBmpPatchProperties().withConfigurationState(BmpConfigurationState.DISABLED);
+            = new ExternalNetworkBmpPatchProperties().withConfigurationState(BmpConfigurationState.ENABLED);
         model = BinaryData.fromObject(model).toObject(ExternalNetworkBmpPatchProperties.class);
-        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.configurationState());
+        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.configurationState());
     }
 }

@@ -12,14 +12,14 @@ public final class BackupsMigrationRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupsMigrationRequest model
-            = BinaryData.fromString("{\"backupVaultId\":\"clrcivtsox\"}").toObject(BackupsMigrationRequest.class);
-        Assertions.assertEquals("clrcivtsox", model.backupVaultId());
+            = BinaryData.fromString("{\"backupVaultId\":\"gp\"}").toObject(BackupsMigrationRequest.class);
+        Assertions.assertEquals("gp", model.backupVaultId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupsMigrationRequest model = new BackupsMigrationRequest().withBackupVaultId("clrcivtsox");
+        BackupsMigrationRequest model = new BackupsMigrationRequest().withBackupVaultId("gp");
         model = BinaryData.fromObject(model).toObject(BackupsMigrationRequest.class);
-        Assertions.assertEquals("clrcivtsox", model.backupVaultId());
+        Assertions.assertEquals("gp", model.backupVaultId());
     }
 }

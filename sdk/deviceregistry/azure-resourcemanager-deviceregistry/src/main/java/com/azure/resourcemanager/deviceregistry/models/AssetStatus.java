@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -101,12 +100,8 @@ public final class AssetStatus implements JsonSerializable<AssetStatus> {
      * @throws IOException If an error occurs while reading the AssetStatus.
      */
     public static AssetStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AssetStatus deserializedAssetStatus = new AssetStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AssetStatus::new, (deserializedAssetStatus, fieldName, reader) -> {
                 if ("errors".equals(fieldName)) {
                     List<AssetStatusError> errors = reader.readArray(reader1 -> AssetStatusError.fromJson(reader1));
                     deserializedAssetStatus.errors = errors;
@@ -122,9 +117,6 @@ public final class AssetStatus implements JsonSerializable<AssetStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAssetStatus;
-        });
+            });
     }
 }

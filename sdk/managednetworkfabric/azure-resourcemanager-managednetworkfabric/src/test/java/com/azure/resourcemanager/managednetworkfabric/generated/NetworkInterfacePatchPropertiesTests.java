@@ -12,18 +12,18 @@ public final class NetworkInterfacePatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkInterfacePatchProperties model
-            = BinaryData.fromString("{\"additionalDescription\":\"ienezf\",\"annotation\":\"ennmf\"}")
+            = BinaryData.fromString("{\"additionalDescription\":\"kixsps\",\"annotation\":\"gavkmv\"}")
                 .toObject(NetworkInterfacePatchProperties.class);
-        Assertions.assertEquals("ennmf", model.annotation());
-        Assertions.assertEquals("ienezf", model.additionalDescription());
+        Assertions.assertEquals("gavkmv", model.annotation());
+        Assertions.assertEquals("kixsps", model.additionalDescription());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkInterfacePatchProperties model
-            = new NetworkInterfacePatchProperties().withAnnotation("ennmf").withAdditionalDescription("ienezf");
+            = new NetworkInterfacePatchProperties().withAnnotation("gavkmv").withAdditionalDescription("kixsps");
         model = BinaryData.fromObject(model).toObject(NetworkInterfacePatchProperties.class);
-        Assertions.assertEquals("ennmf", model.annotation());
-        Assertions.assertEquals("ienezf", model.additionalDescription());
+        Assertions.assertEquals("gavkmv", model.annotation());
+        Assertions.assertEquals("kixsps", model.additionalDescription());
     }
 }

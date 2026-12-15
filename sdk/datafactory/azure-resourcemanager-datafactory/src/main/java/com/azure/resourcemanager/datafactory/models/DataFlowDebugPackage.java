@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -256,13 +255,8 @@ public final class DataFlowDebugPackage implements JsonSerializable<DataFlowDebu
      * @throws IOException If an error occurs while reading the DataFlowDebugPackage.
      */
     public static DataFlowDebugPackage fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataFlowDebugPackage deserializedDataFlowDebugPackage = new DataFlowDebugPackage();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataFlowDebugPackage::new, (deserializedDataFlowDebugPackage, fieldName, reader) -> {
                 if ("sessionId".equals(fieldName)) {
                     deserializedDataFlowDebugPackage.sessionId = reader.getString();
                 } else if ("dataFlow".equals(fieldName)) {
@@ -284,16 +278,12 @@ public final class DataFlowDebugPackage implements JsonSerializable<DataFlowDebu
                 } else if ("debugSettings".equals(fieldName)) {
                     deserializedDataFlowDebugPackage.debugSettings = DataFlowDebugPackageDebugSettings.fromJson(reader);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedDataFlowDebugPackage.additionalProperties == null) {
+                        deserializedDataFlowDebugPackage.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedDataFlowDebugPackage.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedDataFlowDebugPackage.additionalProperties = additionalProperties;
-
-            return deserializedDataFlowDebugPackage;
-        });
+            });
     }
 }

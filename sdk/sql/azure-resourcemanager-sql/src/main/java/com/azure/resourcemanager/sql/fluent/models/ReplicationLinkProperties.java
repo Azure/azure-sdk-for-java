@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ReplicationLinkType;
 import com.azure.resourcemanager.sql.models.ReplicationRole;
@@ -233,12 +232,8 @@ public final class ReplicationLinkProperties implements JsonSerializable<Replica
      * @throws IOException If an error occurs while reading the ReplicationLinkProperties.
      */
     public static ReplicationLinkProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationLinkProperties deserializedReplicationLinkProperties = new ReplicationLinkProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicationLinkProperties::new, (deserializedReplicationLinkProperties, fieldName, reader) -> {
                 if ("partnerServer".equals(fieldName)) {
                     deserializedReplicationLinkProperties.partnerServer = reader.getString();
                 } else if ("partnerDatabase".equals(fieldName)) {
@@ -269,9 +264,6 @@ public final class ReplicationLinkProperties implements JsonSerializable<Replica
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationLinkProperties;
-        });
+            });
     }
 }

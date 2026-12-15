@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerinstance.models.EnvironmentVariable;
 import com.azure.resourcemanager.containerinstance.models.InitContainerPropertiesDefinitionInstanceView;
@@ -210,13 +209,9 @@ public final class InitContainerPropertiesDefinition implements JsonSerializable
      * @throws IOException If an error occurs while reading the InitContainerPropertiesDefinition.
      */
     public static InitContainerPropertiesDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InitContainerPropertiesDefinition deserializedInitContainerPropertiesDefinition
-                = new InitContainerPropertiesDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InitContainerPropertiesDefinition::new,
+            (deserializedInitContainerPropertiesDefinition, fieldName, reader) -> {
                 if ("image".equals(fieldName)) {
                     deserializedInitContainerPropertiesDefinition.image = reader.getString();
                 } else if ("command".equals(fieldName)) {
@@ -238,9 +233,6 @@ public final class InitContainerPropertiesDefinition implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInitContainerPropertiesDefinition;
-        });
+            });
     }
 }

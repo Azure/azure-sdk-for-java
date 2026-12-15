@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -93,12 +92,8 @@ public final class SwitchCase implements JsonSerializable<SwitchCase> {
      * @throws IOException If an error occurs while reading the SwitchCase.
      */
     public static SwitchCase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SwitchCase deserializedSwitchCase = new SwitchCase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SwitchCase::new, (deserializedSwitchCase, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedSwitchCase.value = reader.getString();
                 } else if ("activities".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class SwitchCase implements JsonSerializable<SwitchCase> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSwitchCase;
-        });
+            });
     }
 }

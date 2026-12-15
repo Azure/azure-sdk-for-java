@@ -17,41 +17,46 @@ public final class InternetGatewayRulePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternetGatewayRuleProperties model = BinaryData.fromString(
-            "{\"ruleProperties\":{\"action\":\"Deny\",\"addressList\":[\"xiwkgfbql\",\"nqkhych\",\"c\"],\"condition\":\"Or\",\"destinationAddressList\":[\"hurql\",\"qffawey\"],\"sourceAddressList\":[\"phyjdxravj\",\"qdbrxmrgc\",\"bapxkiyfjjkb\"],\"headerAddressList\":[{\"headerName\":\"scgdu\",\"addressList\":[\"oycblevpmc\",\"ujyxkyxlzgsj\"]},{\"headerName\":\"zzlt\",\"addressList\":[\"bzf\",\"ovwmbjlzqsczpgvd\",\"napfdqwowftpt\",\"uwjtks\"]},{\"headerName\":\"gcgqyhleseyqrhvy\",\"addressList\":[\"otjvdkwiswskukjt\",\"sbvw\"]}]},\"lastOperation\":{\"details\":\"kxkdtxfkndlq\"},\"provisioningState\":\"Canceled\",\"internetGatewayIds\":[\"vgmmbugtyw\",\"tmqa\",\"kueatgroeshoy\"],\"annotation\":\"cbyfqxkf\"}")
+            "{\"ruleProperties\":{\"action\":\"Allow\",\"addressList\":[\"xrerlniylylyf\",\"xzutgqztwhghmupg\",\"yjtcdxabbujftab\",\"nbbklqpxzucafed\"],\"condition\":\"Or\",\"destinationAddressList\":[\"z\",\"fwxudgnhg\"],\"sourceAddressList\":[\"rtalvnbw\",\"pbeme\"],\"headerAddressList\":[{\"headerName\":\"vdjjukyrdn\",\"addressList\":[\"xahhxhqfaqnvzo\",\"gyipem\",\"hgav\",\"czuejdtxptl\"]},{\"headerName\":\"wzhomewjjstl\",\"addressList\":[\"qawmoaianc\",\"nvodrrs\"]},{\"headerName\":\"lxydkxrxv\",\"addressList\":[\"iwkgfbqljnq\",\"hychocokuleh\",\"rqlrqffawe\"]},{\"headerName\":\"rkphyjdxr\",\"addressList\":[\"uqd\",\"rxmrgchbapx\"]}]},\"lastOperation\":{\"details\":\"fjjkbajb\"},\"provisioningState\":\"Accepted\",\"internetGatewayIds\":[\"uusioycblev\",\"mclujyxkyxlzgs\",\"gkzz\",\"taf\"],\"annotation\":\"zffovwmbjl\"}")
             .toObject(InternetGatewayRuleProperties.class);
-        Assertions.assertEquals("cbyfqxkf", model.annotation());
-        Assertions.assertEquals(Action.DENY, model.ruleProperties().action());
-        Assertions.assertEquals("xiwkgfbql", model.ruleProperties().addressList().get(0));
+        Assertions.assertEquals("zffovwmbjl", model.annotation());
+        Assertions.assertEquals(Action.ALLOW, model.ruleProperties().action());
+        Assertions.assertEquals("xrerlniylylyf", model.ruleProperties().addressList().get(0));
         Assertions.assertEquals(RuleCondition.OR, model.ruleProperties().condition());
-        Assertions.assertEquals("hurql", model.ruleProperties().destinationAddressList().get(0));
-        Assertions.assertEquals("phyjdxravj", model.ruleProperties().sourceAddressList().get(0));
-        Assertions.assertEquals("scgdu", model.ruleProperties().headerAddressList().get(0).headerName());
-        Assertions.assertEquals("oycblevpmc", model.ruleProperties().headerAddressList().get(0).addressList().get(0));
+        Assertions.assertEquals("z", model.ruleProperties().destinationAddressList().get(0));
+        Assertions.assertEquals("rtalvnbw", model.ruleProperties().sourceAddressList().get(0));
+        Assertions.assertEquals("vdjjukyrdn", model.ruleProperties().headerAddressList().get(0).headerName());
+        Assertions.assertEquals("xahhxhqfaqnvzo",
+            model.ruleProperties().headerAddressList().get(0).addressList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InternetGatewayRuleProperties model = new InternetGatewayRuleProperties().withAnnotation("cbyfqxkf")
-            .withRuleProperties(new RuleProperties().withAction(Action.DENY)
-                .withAddressList(Arrays.asList("xiwkgfbql", "nqkhych", "c"))
+        InternetGatewayRuleProperties model = new InternetGatewayRuleProperties().withAnnotation("zffovwmbjl")
+            .withRuleProperties(new RuleProperties().withAction(Action.ALLOW)
+                .withAddressList(
+                    Arrays.asList("xrerlniylylyf", "xzutgqztwhghmupg", "yjtcdxabbujftab", "nbbklqpxzucafed"))
                 .withCondition(RuleCondition.OR)
-                .withDestinationAddressList(Arrays.asList("hurql", "qffawey"))
-                .withSourceAddressList(Arrays.asList("phyjdxravj", "qdbrxmrgc", "bapxkiyfjjkb"))
+                .withDestinationAddressList(Arrays.asList("z", "fwxudgnhg"))
+                .withSourceAddressList(Arrays.asList("rtalvnbw", "pbeme"))
                 .withHeaderAddressList(Arrays.asList(
-                    new HeaderAddressProperties().withHeaderName("scgdu")
-                        .withAddressList(Arrays.asList("oycblevpmc", "ujyxkyxlzgsj")),
-                    new HeaderAddressProperties().withHeaderName("zzlt")
-                        .withAddressList(Arrays.asList("bzf", "ovwmbjlzqsczpgvd", "napfdqwowftpt", "uwjtks")),
-                    new HeaderAddressProperties().withHeaderName("gcgqyhleseyqrhvy")
-                        .withAddressList(Arrays.asList("otjvdkwiswskukjt", "sbvw")))));
+                    new HeaderAddressProperties().withHeaderName("vdjjukyrdn")
+                        .withAddressList(Arrays.asList("xahhxhqfaqnvzo", "gyipem", "hgav", "czuejdtxptl")),
+                    new HeaderAddressProperties().withHeaderName("wzhomewjjstl")
+                        .withAddressList(Arrays.asList("qawmoaianc", "nvodrrs")),
+                    new HeaderAddressProperties().withHeaderName("lxydkxrxv")
+                        .withAddressList(Arrays.asList("iwkgfbqljnq", "hychocokuleh", "rqlrqffawe")),
+                    new HeaderAddressProperties().withHeaderName("rkphyjdxr")
+                        .withAddressList(Arrays.asList("uqd", "rxmrgchbapx")))));
         model = BinaryData.fromObject(model).toObject(InternetGatewayRuleProperties.class);
-        Assertions.assertEquals("cbyfqxkf", model.annotation());
-        Assertions.assertEquals(Action.DENY, model.ruleProperties().action());
-        Assertions.assertEquals("xiwkgfbql", model.ruleProperties().addressList().get(0));
+        Assertions.assertEquals("zffovwmbjl", model.annotation());
+        Assertions.assertEquals(Action.ALLOW, model.ruleProperties().action());
+        Assertions.assertEquals("xrerlniylylyf", model.ruleProperties().addressList().get(0));
         Assertions.assertEquals(RuleCondition.OR, model.ruleProperties().condition());
-        Assertions.assertEquals("hurql", model.ruleProperties().destinationAddressList().get(0));
-        Assertions.assertEquals("phyjdxravj", model.ruleProperties().sourceAddressList().get(0));
-        Assertions.assertEquals("scgdu", model.ruleProperties().headerAddressList().get(0).headerName());
-        Assertions.assertEquals("oycblevpmc", model.ruleProperties().headerAddressList().get(0).addressList().get(0));
+        Assertions.assertEquals("z", model.ruleProperties().destinationAddressList().get(0));
+        Assertions.assertEquals("rtalvnbw", model.ruleProperties().sourceAddressList().get(0));
+        Assertions.assertEquals("vdjjukyrdn", model.ruleProperties().headerAddressList().get(0).headerName());
+        Assertions.assertEquals("xahhxhqfaqnvzo",
+            model.ruleProperties().headerAddressList().get(0).addressList().get(0));
     }
 }

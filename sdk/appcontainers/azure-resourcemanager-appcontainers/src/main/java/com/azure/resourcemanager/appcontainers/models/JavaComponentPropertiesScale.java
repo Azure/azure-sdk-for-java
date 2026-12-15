@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class JavaComponentPropertiesScale implements JsonSerializable<Java
      * @throws IOException If an error occurs while reading the JavaComponentPropertiesScale.
      */
     public static JavaComponentPropertiesScale fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JavaComponentPropertiesScale deserializedJavaComponentPropertiesScale = new JavaComponentPropertiesScale();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JavaComponentPropertiesScale::new, (deserializedJavaComponentPropertiesScale, fieldName, reader) -> {
                 if ("minReplicas".equals(fieldName)) {
                     deserializedJavaComponentPropertiesScale.minReplicas = reader.getNullable(JsonReader::getInt);
                 } else if ("maxReplicas".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class JavaComponentPropertiesScale implements JsonSerializable<Java
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJavaComponentPropertiesScale;
-        });
+            });
     }
 }

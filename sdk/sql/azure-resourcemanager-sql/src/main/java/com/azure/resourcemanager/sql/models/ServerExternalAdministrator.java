@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Objects;
@@ -207,12 +206,8 @@ public final class ServerExternalAdministrator implements JsonSerializable<Serve
      * @throws IOException If an error occurs while reading the ServerExternalAdministrator.
      */
     public static ServerExternalAdministrator fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerExternalAdministrator deserializedServerExternalAdministrator = new ServerExternalAdministrator();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerExternalAdministrator::new, (deserializedServerExternalAdministrator, fieldName, reader) -> {
                 if ("administratorType".equals(fieldName)) {
                     deserializedServerExternalAdministrator.administratorType
                         = AdministratorType.fromString(reader.getString());
@@ -233,9 +228,6 @@ public final class ServerExternalAdministrator implements JsonSerializable<Serve
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerExternalAdministrator;
-        });
+            });
     }
 }

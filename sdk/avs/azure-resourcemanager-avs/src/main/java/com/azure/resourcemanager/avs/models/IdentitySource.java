@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -320,12 +319,8 @@ public final class IdentitySource implements JsonSerializable<IdentitySource> {
      * @throws IOException If an error occurs while reading the IdentitySource.
      */
     public static IdentitySource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentitySource deserializedIdentitySource = new IdentitySource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IdentitySource::new, (deserializedIdentitySource, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedIdentitySource.name = reader.getString();
                 } else if ("alias".equals(fieldName)) {
@@ -349,9 +344,6 @@ public final class IdentitySource implements JsonSerializable<IdentitySource> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentitySource;
-        });
+            });
     }
 }

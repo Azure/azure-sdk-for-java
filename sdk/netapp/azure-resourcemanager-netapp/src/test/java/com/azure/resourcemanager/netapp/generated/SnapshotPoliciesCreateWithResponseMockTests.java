@@ -27,7 +27,7 @@ public final class SnapshotPoliciesCreateWithResponseMockTests {
     @Test
     public void testCreateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1472660607,\"minute\":704144060,\"usedBytes\":9052954868996953096},\"dailySchedule\":{\"snapshotsToKeep\":385345133,\"hour\":592038420,\"minute\":1472348146,\"usedBytes\":3780645351268640414},\"weeklySchedule\":{\"snapshotsToKeep\":1091959996,\"day\":\"vv\",\"hour\":56804817,\"minute\":1687110835,\"usedBytes\":8523532171145377338},\"monthlySchedule\":{\"snapshotsToKeep\":1314772316,\"daysOfMonth\":\"rbfdpyflubhvjg\",\"hour\":688527355,\"minute\":1255688673,\"usedBytes\":6423285310105847926},\"enabled\":true,\"provisioningState\":\"memhooclutnpq\"},\"etag\":\"mczjkm\",\"location\":\"kyujxsglhsrrr\",\"tags\":{\"rfih\":\"ylmbkzudni\",\"nrefqyh\":\"tjewlpxuzzj\",\"ydiw\":\"otoihiqa\",\"hcspo\":\"brkwpzdqt\"},\"id\":\"aqa\",\"name\":\"sipi\",\"type\":\"tgbebj\"}";
+            = "{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1320223885,\"minute\":192074742,\"usedBytes\":3412660315374150617},\"dailySchedule\":{\"snapshotsToKeep\":1226374585,\"hour\":624407790,\"minute\":2134452854,\"usedBytes\":3137376611321764982},\"weeklySchedule\":{\"snapshotsToKeep\":1501101823,\"day\":\"aiwdcxsmlzzhz\",\"hour\":643948047,\"minute\":988758793,\"usedBytes\":7632025456760729516},\"monthlySchedule\":{\"snapshotsToKeep\":1866162998,\"daysOfMonth\":\"vlnnpx\",\"hour\":1628791507,\"minute\":821138198,\"usedBytes\":5130012983787029040},\"enabled\":true,\"provisioningState\":\"bgj\"},\"etag\":\"glklb\",\"location\":\"lidwcwvmzegjon\",\"tags\":{\"spzhzmtksjc\":\"irwgdnqzbrf\",\"lkeuac\":\"tdigsxcdglj\",\"dgycxnmskwhqjjy\":\"tomflrytswfpf\",\"dwqslsrhmpqvw\":\"lurlpshhkvp\"},\"id\":\"skondcbrwimu\",\"name\":\"qejo\",\"type\":\"ovyrrleaesinu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,49 +37,49 @@ public final class SnapshotPoliciesCreateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SnapshotPolicy response = manager.snapshotPolicies()
-            .define("rsrrmoucsofldp")
-            .withRegion("esyds")
-            .withExistingNetAppAccount("clgsc", "orim")
-            .withTags(mapOf("ecb", "fo"))
-            .withHourlySchedule(new HourlySchedule().withSnapshotsToKeep(1885056673)
-                .withMinute(853519534)
-                .withUsedBytes(3873403818939961012L))
-            .withDailySchedule(new DailySchedule().withSnapshotsToKeep(1173256477)
-                .withHour(270239439)
-                .withMinute(1768939163)
-                .withUsedBytes(7159272851975255119L))
-            .withWeeklySchedule(new WeeklySchedule().withSnapshotsToKeep(453041096)
-                .withDay("bsxtkcudfbsfarfs")
-                .withHour(1371865849)
-                .withMinute(1864601179)
-                .withUsedBytes(2835617475342020386L))
-            .withMonthlySchedule(new MonthlySchedule().withSnapshotsToKeep(979302562)
-                .withDaysOfMonth("gf")
-                .withHour(1009446634)
-                .withMinute(970859098)
-                .withUsedBytes(5976000115786695513L))
+            .define("jfnmjmvlwyz")
+            .withRegion("rokcdxfzzzwyjaf")
+            .withExistingNetAppAccount("vagbwidqlvhukove", "fizr")
+            .withTags(mapOf("mozusgzvlnsnnjz", "hguynuchlgmltxdw", "mwamxqzragpgdph", "pafolp"))
+            .withHourlySchedule(new HourlySchedule().withSnapshotsToKeep(882570915)
+                .withMinute(546763224)
+                .withUsedBytes(7387831702993633483L))
+            .withDailySchedule(new DailySchedule().withSnapshotsToKeep(1788045883)
+                .withHour(1322076594)
+                .withMinute(558783309)
+                .withUsedBytes(2641992673329436235L))
+            .withWeeklySchedule(new WeeklySchedule().withSnapshotsToKeep(1663700348)
+                .withDay("c")
+                .withHour(1771713314)
+                .withMinute(951024565)
+                .withUsedBytes(8620728492914166517L))
+            .withMonthlySchedule(new MonthlySchedule().withSnapshotsToKeep(593311439)
+                .withDaysOfMonth("ejetjklntik")
+                .withHour(604848210)
+                .withMinute(191041134)
+                .withUsedBytes(7370744360813533838L))
             .withEnabled(false)
             .create();
 
-        Assertions.assertEquals("kyujxsglhsrrr", response.location());
-        Assertions.assertEquals("ylmbkzudni", response.tags().get("rfih"));
-        Assertions.assertEquals(1472660607, response.hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(704144060, response.hourlySchedule().minute());
-        Assertions.assertEquals(9052954868996953096L, response.hourlySchedule().usedBytes());
-        Assertions.assertEquals(385345133, response.dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(592038420, response.dailySchedule().hour());
-        Assertions.assertEquals(1472348146, response.dailySchedule().minute());
-        Assertions.assertEquals(3780645351268640414L, response.dailySchedule().usedBytes());
-        Assertions.assertEquals(1091959996, response.weeklySchedule().snapshotsToKeep());
-        Assertions.assertEquals("vv", response.weeklySchedule().day());
-        Assertions.assertEquals(56804817, response.weeklySchedule().hour());
-        Assertions.assertEquals(1687110835, response.weeklySchedule().minute());
-        Assertions.assertEquals(8523532171145377338L, response.weeklySchedule().usedBytes());
-        Assertions.assertEquals(1314772316, response.monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals("rbfdpyflubhvjg", response.monthlySchedule().daysOfMonth());
-        Assertions.assertEquals(688527355, response.monthlySchedule().hour());
-        Assertions.assertEquals(1255688673, response.monthlySchedule().minute());
-        Assertions.assertEquals(6423285310105847926L, response.monthlySchedule().usedBytes());
+        Assertions.assertEquals("lidwcwvmzegjon", response.location());
+        Assertions.assertEquals("irwgdnqzbrf", response.tags().get("spzhzmtksjc"));
+        Assertions.assertEquals(1320223885, response.hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(192074742, response.hourlySchedule().minute());
+        Assertions.assertEquals(3412660315374150617L, response.hourlySchedule().usedBytes());
+        Assertions.assertEquals(1226374585, response.dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(624407790, response.dailySchedule().hour());
+        Assertions.assertEquals(2134452854, response.dailySchedule().minute());
+        Assertions.assertEquals(3137376611321764982L, response.dailySchedule().usedBytes());
+        Assertions.assertEquals(1501101823, response.weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals("aiwdcxsmlzzhz", response.weeklySchedule().day());
+        Assertions.assertEquals(643948047, response.weeklySchedule().hour());
+        Assertions.assertEquals(988758793, response.weeklySchedule().minute());
+        Assertions.assertEquals(7632025456760729516L, response.weeklySchedule().usedBytes());
+        Assertions.assertEquals(1866162998, response.monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals("vlnnpx", response.monthlySchedule().daysOfMonth());
+        Assertions.assertEquals(1628791507, response.monthlySchedule().hour());
+        Assertions.assertEquals(821138198, response.monthlySchedule().minute());
+        Assertions.assertEquals(5130012983787029040L, response.monthlySchedule().usedBytes());
         Assertions.assertTrue(response.enabled());
     }
 

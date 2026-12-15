@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class EntityReference implements JsonSerializable<EntityReference> 
      * @throws IOException If an error occurs while reading the EntityReference.
      */
     public static EntityReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntityReference deserializedEntityReference = new EntityReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EntityReference::new, (deserializedEntityReference, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedEntityReference.type
                         = IntegrationRuntimeEntityReferenceType.fromString(reader.getString());
@@ -106,9 +101,6 @@ public final class EntityReference implements JsonSerializable<EntityReference> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntityReference;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -66,12 +65,8 @@ public final class FileServiceItemsInner implements JsonSerializable<FileService
      * @throws IOException If an error occurs while reading the FileServiceItemsInner.
      */
     public static FileServiceItemsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileServiceItemsInner deserializedFileServiceItemsInner = new FileServiceItemsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FileServiceItemsInner::new, (deserializedFileServiceItemsInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<FileServicePropertiesInner> value
                         = reader.readArray(reader1 -> FileServicePropertiesInner.fromJson(reader1));
@@ -79,9 +74,6 @@ public final class FileServiceItemsInner implements JsonSerializable<FileService
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFileServiceItemsInner;
-        });
+            });
     }
 }

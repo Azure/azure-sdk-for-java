@@ -671,7 +671,7 @@ public interface AccessControlList {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response of the action validate configuration.
      */
-    ValidateConfigurationResponseV2 validateConfiguration();
+    ValidateConfigurationResponse validateConfiguration();
 
     /**
      * Implements the operation to the underlying resources.
@@ -682,5 +682,5 @@ public interface AccessControlList {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response of the action validate configuration.
      */
-    ValidateConfigurationResponseV2 validateConfiguration(Context context);
+    ValidateConfigurationResponse validateConfiguration(Context context);
 }

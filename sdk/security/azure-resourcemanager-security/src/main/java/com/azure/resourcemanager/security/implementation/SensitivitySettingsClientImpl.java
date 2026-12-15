@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.SensitivitySettingsClient;
 import com.azure.resourcemanager.security.fluent.models.GetSensitivitySettingsListResponseInner;
 import com.azure.resourcemanager.security.fluent.models.GetSensitivitySettingsResponseInner;
@@ -83,6 +85,14 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_THREE_ZERO_TWO_ONE_FIVE_PREVIEW = "2023-02-15-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets data sensitivity settings for sensitive data discovery.
      * 
@@ -93,14 +103,12 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetSensitivitySettingsResponseInner>> getWithResponseAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2023-02-15-preview";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), apiVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_TWO_ONE_FIVE_PREVIEW, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -115,14 +123,13 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetSensitivitySettingsResponseInner>> getWithResponseAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2023-02-15-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_TWO_ONE_FIVE_PREVIEW, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -137,27 +144,13 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
         return getWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets data sensitivity settings for sensitive data discovery.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return data sensitivity settings for sensitive data discovery along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetSensitivitySettingsResponseInner> getWithResponse(Context context) {
         return getWithResponseAsync(context).block();
     }
 
-    /**
-     * Gets data sensitivity settings for sensitive data discovery.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return data sensitivity settings for sensitive data discovery.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetSensitivitySettingsResponseInner get() {
         return getWithResponse(Context.NONE).getValue();
@@ -176,23 +169,19 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetSensitivitySettingsResponseInner>>
         createOrUpdateWithResponseAsync(UpdateSensitivitySettingsRequest sensitivitySettings) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (sensitivitySettings == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter sensitivitySettings is required and cannot be null."));
+        if ((validationError = validateNotNull(sensitivitySettings, "sensitivitySettings")) != null) {
+            return Mono.error(validationError);
         } else {
             sensitivitySettings.validate();
         }
-        final String apiVersion = "2023-02-15-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion, contentType, accept,
-                sensitivitySettings, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_TWO_ONE_FIVE_PREVIEW,
+                APPLICATION_JSON, APPLICATION_JSON, sensitivitySettings, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -209,22 +198,18 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetSensitivitySettingsResponseInner>>
         createOrUpdateWithResponseAsync(UpdateSensitivitySettingsRequest sensitivitySettings, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (sensitivitySettings == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter sensitivitySettings is required and cannot be null."));
+        if ((validationError = validateNotNull(sensitivitySettings, "sensitivitySettings")) != null) {
+            return Mono.error(validationError);
         } else {
             sensitivitySettings.validate();
         }
-        final String apiVersion = "2023-02-15-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, contentType, accept, sensitivitySettings,
-            context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_TWO_ONE_FIVE_PREVIEW,
+            APPLICATION_JSON, APPLICATION_JSON, sensitivitySettings, context);
     }
 
     /**
@@ -242,31 +227,14 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
         return createOrUpdateWithResponseAsync(sensitivitySettings).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update data sensitivity settings for sensitive data discovery.
-     * 
-     * @param sensitivitySettings The data sensitivity settings to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return data sensitivity settings for sensitive data discovery along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetSensitivitySettingsResponseInner>
         createOrUpdateWithResponse(UpdateSensitivitySettingsRequest sensitivitySettings, Context context) {
         return createOrUpdateWithResponseAsync(sensitivitySettings, context).block();
     }
 
-    /**
-     * Create or update data sensitivity settings for sensitive data discovery.
-     * 
-     * @param sensitivitySettings The data sensitivity settings to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return data sensitivity settings for sensitive data discovery.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetSensitivitySettingsResponseInner createOrUpdate(UpdateSensitivitySettingsRequest sensitivitySettings) {
         return createOrUpdateWithResponse(sensitivitySettings, Context.NONE).getValue();
@@ -282,14 +250,12 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetSensitivitySettingsListResponseInner>> listWithResponseAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2023-02-15-preview";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(), apiVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_TWO_ONE_FIVE_PREVIEW, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -304,14 +270,13 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetSensitivitySettingsListResponseInner>> listWithResponseAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2023-02-15-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, accept, context);
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_TWO_ONE_FIVE_PREVIEW, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -326,27 +291,13 @@ public final class SensitivitySettingsClientImpl implements SensitivitySettingsC
         return listWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list with a single sensitivity settings resource.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list with a single sensitivity settings resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetSensitivitySettingsListResponseInner> listWithResponse(Context context) {
         return listWithResponseAsync(context).block();
     }
 
-    /**
-     * Gets a list with a single sensitivity settings resource.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list with a single sensitivity settings resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetSensitivitySettingsListResponseInner list() {
         return listWithResponse(Context.NONE).getValue();

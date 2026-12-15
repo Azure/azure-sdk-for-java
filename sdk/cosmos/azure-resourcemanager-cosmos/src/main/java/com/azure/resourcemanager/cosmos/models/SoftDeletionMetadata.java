@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,12 +94,8 @@ public final class SoftDeletionMetadata implements JsonSerializable<SoftDeletion
      * @throws IOException If an error occurs while reading the SoftDeletionMetadata.
      */
     public static SoftDeletionMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftDeletionMetadata deserializedSoftDeletionMetadata = new SoftDeletionMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftDeletionMetadata::new, (deserializedSoftDeletionMetadata, fieldName, reader) -> {
                 if ("isSoftDeleted".equals(fieldName)) {
                     deserializedSoftDeletionMetadata.isSoftDeleted = reader.getNullable(JsonReader::getBoolean);
                 } else if ("softDeletionStartTimestamp".equals(fieldName)) {
@@ -112,9 +107,6 @@ public final class SoftDeletionMetadata implements JsonSerializable<SoftDeletion
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftDeletionMetadata;
-        });
+            });
     }
 }

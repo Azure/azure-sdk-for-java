@@ -12,8 +12,8 @@ public final class UsagesListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsagesListResult model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"hpsvfu\",\"name\":{\"value\":\"tlwexxwlalniexz\",\"localizedValue\":\"zpgepqty\"},\"properties\":{\"currentValue\":1567146664,\"limit\":1790855590,\"unit\":\"akchzyvlixqnrk\"}},{\"id\":\"kjibnxmysuxswqrn\",\"name\":{\"value\":\"wijpsttexoqqpwc\",\"localizedValue\":\"ufmhrunc\"},\"properties\":{\"currentValue\":1162689425,\"limit\":432418961,\"unit\":\"cdqzhlctddu\"}},{\"id\":\"ndy\",\"name\":{\"value\":\"hrqbnjjrcg\",\"localizedValue\":\"ydcwboxjumv\"},\"properties\":{\"currentValue\":1101777200,\"limit\":843913557,\"unit\":\"raiouaubrjtl\"}}],\"nextLink\":\"xfuojrn\"}")
+            "{\"value\":[{\"id\":\"or\",\"name\":{\"value\":\"tp\",\"localizedValue\":\"tzfjltf\"},\"properties\":{\"currentValue\":435969690,\"limit\":927158776,\"unit\":\"otp\"}},{\"id\":\"pvpbdbzqgqqiheds\",\"name\":{\"value\":\"thmkyib\",\"localizedValue\":\"sihsgqcwdhohsd\"},\"properties\":{\"currentValue\":1603035621,\"limit\":1235671059,\"unit\":\"fcohdxbzlmcmu\"}}],\"nextLink\":\"cvhd\"}")
             .toObject(UsagesListResult.class);
-        Assertions.assertEquals("xfuojrn", model.nextLink());
+        Assertions.assertEquals("cvhd", model.nextLink());
     }
 }

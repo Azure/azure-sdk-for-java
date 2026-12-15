@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AlwaysEncryptedEnclaveType;
 import com.azure.resourcemanager.sql.models.AvailabilityZoneType;
@@ -380,12 +379,8 @@ public final class ElasticPoolProperties implements JsonSerializable<ElasticPool
      * @throws IOException If an error occurs while reading the ElasticPoolProperties.
      */
     public static ElasticPoolProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticPoolProperties deserializedElasticPoolProperties = new ElasticPoolProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticPoolProperties::new, (deserializedElasticPoolProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedElasticPoolProperties.state = ElasticPoolState.fromString(reader.getString());
                 } else if ("creationDate".equals(fieldName)) {
@@ -421,9 +416,6 @@ public final class ElasticPoolProperties implements JsonSerializable<ElasticPool
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticPoolProperties;
-        });
+            });
     }
 }

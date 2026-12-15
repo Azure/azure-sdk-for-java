@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class CveComponent implements JsonSerializable<CveComponent> {
      * @throws IOException If an error occurs while reading the CveComponent.
      */
     public static CveComponent fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CveComponent deserializedCveComponent = new CveComponent();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CveComponent::new, (deserializedCveComponent, fieldName, reader) -> {
                 if ("componentId".equals(fieldName)) {
                     deserializedCveComponent.componentId = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class CveComponent implements JsonSerializable<CveComponent> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCveComponent;
-        });
+            });
     }
 }

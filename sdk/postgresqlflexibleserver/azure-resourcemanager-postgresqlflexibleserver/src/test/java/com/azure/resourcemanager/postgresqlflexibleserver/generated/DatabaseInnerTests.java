@@ -12,17 +12,17 @@ public final class DatabaseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DatabaseInner model = BinaryData.fromString(
-            "{\"properties\":{\"charset\":\"mond\",\"collation\":\"quxvypomgkop\"},\"id\":\"hojvpajqgxysmocm\",\"name\":\"qfqvmkc\",\"type\":\"oz\"}")
+            "{\"properties\":{\"charset\":\"vmbmp\",\"collation\":\"modfvuefywsbpfvm\"},\"id\":\"hrfou\",\"name\":\"ft\",\"type\":\"akcp\"}")
             .toObject(DatabaseInner.class);
-        Assertions.assertEquals("mond", model.charset());
-        Assertions.assertEquals("quxvypomgkop", model.collation());
+        Assertions.assertEquals("vmbmp", model.charset());
+        Assertions.assertEquals("modfvuefywsbpfvm", model.collation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DatabaseInner model = new DatabaseInner().withCharset("mond").withCollation("quxvypomgkop");
+        DatabaseInner model = new DatabaseInner().withCharset("vmbmp").withCollation("modfvuefywsbpfvm");
         model = BinaryData.fromObject(model).toObject(DatabaseInner.class);
-        Assertions.assertEquals("mond", model.charset());
-        Assertions.assertEquals("quxvypomgkop", model.collation());
+        Assertions.assertEquals("vmbmp", model.charset());
+        Assertions.assertEquals("modfvuefywsbpfvm", model.collation());
     }
 }

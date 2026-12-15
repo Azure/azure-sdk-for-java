@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ApplicationInsights;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LogDestination;
@@ -226,12 +225,8 @@ public final class LogSettingsInner implements JsonSerializable<LogSettingsInner
      * @throws IOException If an error occurs while reading the LogSettingsInner.
      */
     public static LogSettingsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogSettingsInner deserializedLogSettingsInner = new LogSettingsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils
+            .readObject(jsonReader, LogSettingsInner::new, (deserializedLogSettingsInner, fieldName, reader) -> {
                 if ("logType".equals(fieldName)) {
                     deserializedLogSettingsInner.logType = LogType.fromString(reader.getString());
                 } else if ("logOption".equals(fieldName)) {
@@ -249,9 +244,6 @@ public final class LogSettingsInner implements JsonSerializable<LogSettingsInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogSettingsInner;
-        });
+            });
     }
 }

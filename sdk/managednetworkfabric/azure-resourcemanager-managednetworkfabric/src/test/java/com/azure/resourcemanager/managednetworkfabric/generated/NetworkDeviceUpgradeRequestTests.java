@@ -12,18 +12,18 @@ public final class NetworkDeviceUpgradeRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkDeviceUpgradeRequest model
-            = BinaryData.fromString("{\"version\":\"mgsdaluyckhefrbh\",\"rwDeviceConfigUrl\":\"uerbgpxebjl\"}")
+            = BinaryData.fromString("{\"version\":\"yresgzsdtmwbyorj\",\"rwDeviceConfigUrl\":\"bchycha\"}")
                 .toObject(NetworkDeviceUpgradeRequest.class);
-        Assertions.assertEquals("mgsdaluyckhefrbh", model.version());
-        Assertions.assertEquals("uerbgpxebjl", model.rwDeviceConfigUrl());
+        Assertions.assertEquals("yresgzsdtmwbyorj", model.version());
+        Assertions.assertEquals("bchycha", model.rwDeviceConfigUrl());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkDeviceUpgradeRequest model
-            = new NetworkDeviceUpgradeRequest().withVersion("mgsdaluyckhefrbh").withRwDeviceConfigUrl("uerbgpxebjl");
+            = new NetworkDeviceUpgradeRequest().withVersion("yresgzsdtmwbyorj").withRwDeviceConfigUrl("bchycha");
         model = BinaryData.fromObject(model).toObject(NetworkDeviceUpgradeRequest.class);
-        Assertions.assertEquals("mgsdaluyckhefrbh", model.version());
-        Assertions.assertEquals("uerbgpxebjl", model.rwDeviceConfigUrl());
+        Assertions.assertEquals("yresgzsdtmwbyorj", model.version());
+        Assertions.assertEquals("bchycha", model.rwDeviceConfigUrl());
     }
 }

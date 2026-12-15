@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -121,12 +120,8 @@ public final class ApiServerAccessProfile implements JsonSerializable<ApiServerA
      * @throws IOException If an error occurs while reading the ApiServerAccessProfile.
      */
     public static ApiServerAccessProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApiServerAccessProfile deserializedApiServerAccessProfile = new ApiServerAccessProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ApiServerAccessProfile::new, (deserializedApiServerAccessProfile, fieldName, reader) -> {
                 if ("enablePrivateCluster".equals(fieldName)) {
                     deserializedApiServerAccessProfile.enablePrivateCluster
                         = reader.getNullable(JsonReader::getBoolean);
@@ -138,9 +133,6 @@ public final class ApiServerAccessProfile implements JsonSerializable<ApiServerA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApiServerAccessProfile;
-        });
+            });
     }
 }

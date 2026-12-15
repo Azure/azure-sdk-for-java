@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -127,12 +126,8 @@ public final class ActionStatus implements JsonSerializable<ActionStatus> {
      * @throws IOException If an error occurs while reading the ActionStatus.
      */
     public static ActionStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActionStatus deserializedActionStatus = new ActionStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActionStatus::new, (deserializedActionStatus, fieldName, reader) -> {
                 if ("actionName".equals(fieldName)) {
                     deserializedActionStatus.actionName = reader.getString();
                 } else if ("actionId".equals(fieldName)) {
@@ -152,9 +147,6 @@ public final class ActionStatus implements JsonSerializable<ActionStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActionStatus;
-        });
+            });
     }
 }

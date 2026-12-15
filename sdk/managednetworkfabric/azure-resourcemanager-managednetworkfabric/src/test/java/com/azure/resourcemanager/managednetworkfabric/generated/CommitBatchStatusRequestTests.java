@@ -12,14 +12,14 @@ public final class CommitBatchStatusRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitBatchStatusRequest model
-            = BinaryData.fromString("{\"commitBatchId\":\"tm\"}").toObject(CommitBatchStatusRequest.class);
-        Assertions.assertEquals("tm", model.commitBatchId());
+            = BinaryData.fromString("{\"commitBatchId\":\"pxpyaf\"}").toObject(CommitBatchStatusRequest.class);
+        Assertions.assertEquals("pxpyaf", model.commitBatchId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommitBatchStatusRequest model = new CommitBatchStatusRequest().withCommitBatchId("tm");
+        CommitBatchStatusRequest model = new CommitBatchStatusRequest().withCommitBatchId("pxpyaf");
         model = BinaryData.fromObject(model).toObject(CommitBatchStatusRequest.class);
-        Assertions.assertEquals("tm", model.commitBatchId());
+        Assertions.assertEquals("pxpyaf", model.commitBatchId());
     }
 }

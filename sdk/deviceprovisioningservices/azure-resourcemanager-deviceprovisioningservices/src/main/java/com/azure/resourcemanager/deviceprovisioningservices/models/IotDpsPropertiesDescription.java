@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.models.PrivateEndpointConnectionInner;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.models.SharedAccessSignatureAuthorizationRuleInner;
@@ -49,6 +48,11 @@ public final class IotDpsPropertiesDescription implements JsonSerializable<IotDp
      * List of IoT hubs associated with this provisioning service.
      */
     private List<IotHubDefinitionDescription> iotHubs;
+
+    /*
+     * The Device Registry namespaces linked to the provisioning service.
+     */
+    private List<DeviceRegistryNamespaceDescription> deviceRegistryNamespaces;
 
     /*
      * Allocation policy to be used by this provisioning service.
@@ -219,6 +223,15 @@ public final class IotDpsPropertiesDescription implements JsonSerializable<IotDp
     }
 
     /**
+     * Get the deviceRegistryNamespaces property: The Device Registry namespaces linked to the provisioning service.
+     * 
+     * @return the deviceRegistryNamespaces value.
+     */
+    public List<DeviceRegistryNamespaceDescription> deviceRegistryNamespaces() {
+        return this.deviceRegistryNamespaces;
+    }
+
+    /**
      * Get the allocationPolicy property: Allocation policy to be used by this provisioning service.
      * 
      * @return the allocationPolicy value.
@@ -381,12 +394,9 @@ public final class IotDpsPropertiesDescription implements JsonSerializable<IotDp
      * @throws IOException If an error occurs while reading the IotDpsPropertiesDescription.
      */
     public static IotDpsPropertiesDescription fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IotDpsPropertiesDescription deserializedIotDpsPropertiesDescription = new IotDpsPropertiesDescription();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.readObject(
+            jsonReader, IotDpsPropertiesDescription::new,
+            (deserializedIotDpsPropertiesDescription, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedIotDpsPropertiesDescription.state = State.fromString(reader.getString());
                 } else if ("publicNetworkAccess".equals(fieldName)) {
@@ -405,6 +415,10 @@ public final class IotDpsPropertiesDescription implements JsonSerializable<IotDp
                     List<IotHubDefinitionDescription> iotHubs
                         = reader.readArray(reader1 -> IotHubDefinitionDescription.fromJson(reader1));
                     deserializedIotDpsPropertiesDescription.iotHubs = iotHubs;
+                } else if ("deviceRegistryNamespaces".equals(fieldName)) {
+                    List<DeviceRegistryNamespaceDescription> deviceRegistryNamespaces
+                        = reader.readArray(reader1 -> DeviceRegistryNamespaceDescription.fromJson(reader1));
+                    deserializedIotDpsPropertiesDescription.deviceRegistryNamespaces = deviceRegistryNamespaces;
                 } else if ("allocationPolicy".equals(fieldName)) {
                     deserializedIotDpsPropertiesDescription.allocationPolicy
                         = AllocationPolicy.fromString(reader.getString());
@@ -429,9 +443,6 @@ public final class IotDpsPropertiesDescription implements JsonSerializable<IotDp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIotDpsPropertiesDescription;
-        });
+            });
     }
 }

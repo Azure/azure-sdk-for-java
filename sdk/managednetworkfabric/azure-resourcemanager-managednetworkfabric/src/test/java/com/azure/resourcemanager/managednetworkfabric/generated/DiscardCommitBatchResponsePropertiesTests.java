@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Assertions;
 public final class DiscardCommitBatchResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DiscardCommitBatchResponseProperties model = BinaryData.fromString("{\"commitBatchId\":\"dtbgblxbuib\"}")
+        DiscardCommitBatchResponseProperties model = BinaryData.fromString("{\"commitBatchId\":\"gkts\"}")
             .toObject(DiscardCommitBatchResponseProperties.class);
-        Assertions.assertEquals("dtbgblxbuib", model.commitBatchId());
+        Assertions.assertEquals("gkts", model.commitBatchId());
     }
 }

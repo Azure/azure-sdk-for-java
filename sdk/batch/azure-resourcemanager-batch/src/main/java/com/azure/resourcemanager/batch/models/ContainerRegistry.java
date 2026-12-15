@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class ContainerRegistry implements JsonSerializable<ContainerRegist
      * @throws IOException If an error occurs while reading the ContainerRegistry.
      */
     public static ContainerRegistry fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerRegistry deserializedContainerRegistry = new ContainerRegistry();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerRegistry::new, (deserializedContainerRegistry, fieldName, reader) -> {
                 if ("username".equals(fieldName)) {
                     deserializedContainerRegistry.username = reader.getString();
                 } else if ("password".equals(fieldName)) {
@@ -187,9 +182,6 @@ public final class ContainerRegistry implements JsonSerializable<ContainerRegist
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerRegistry;
-        });
+            });
     }
 }

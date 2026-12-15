@@ -61,6 +61,7 @@ public class AadOAuth2UserService implements OAuth2UserService<OidcUserRequest, 
      * @param properties the AAD authentication properties
      * @param restTemplateBuilder the restTemplateBuilder
      */
+    @SuppressWarnings("removal")
     public AadOAuth2UserService(AadAuthenticationProperties properties, RestTemplateBuilder restTemplateBuilder) {
         this(properties, new GraphClient(properties, restTemplateBuilder));
     }
@@ -72,10 +73,22 @@ public class AadOAuth2UserService implements OAuth2UserService<OidcUserRequest, 
      * @param graphClient the graph client
      * @param restTemplateBuilder the restTemplateBuilder
      */
+    @SuppressWarnings("removal")
     public AadOAuth2UserService(AadAuthenticationProperties properties,
                                 GraphClient graphClient,
                                 RestTemplateBuilder restTemplateBuilder) {
         this(properties, graphClient);
+    }
+
+    /**
+     * Creates a user service using an existing Graph client for membership lookup.
+     *
+     * @param properties the AAD authentication properties
+     * @param graphClient the Graph client
+     * @return the user service
+     */
+    public static AadOAuth2UserService withGraphClient(AadAuthenticationProperties properties, GraphClient graphClient) {
+        return new AadOAuth2UserService(properties, graphClient);
     }
 
     private AadOAuth2UserService(AadAuthenticationProperties properties,

@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class InternetGatewayPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        InternetGatewayPatchProperties model = BinaryData.fromString("{\"internetGatewayRuleId\":\"xxe\"}")
+        InternetGatewayPatchProperties model = BinaryData.fromString("{\"internetGatewayRuleId\":\"kvec\"}")
             .toObject(InternetGatewayPatchProperties.class);
-        Assertions.assertEquals("xxe", model.internetGatewayRuleId());
+        Assertions.assertEquals("kvec", model.internetGatewayRuleId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InternetGatewayPatchProperties model = new InternetGatewayPatchProperties().withInternetGatewayRuleId("xxe");
+        InternetGatewayPatchProperties model = new InternetGatewayPatchProperties().withInternetGatewayRuleId("kvec");
         model = BinaryData.fromObject(model).toObject(InternetGatewayPatchProperties.class);
-        Assertions.assertEquals("xxe", model.internetGatewayRuleId());
+        Assertions.assertEquals("kvec", model.internetGatewayRuleId());
     }
 }

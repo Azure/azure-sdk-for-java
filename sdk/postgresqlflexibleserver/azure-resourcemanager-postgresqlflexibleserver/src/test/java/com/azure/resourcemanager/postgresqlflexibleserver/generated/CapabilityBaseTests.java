@@ -11,6 +11,6 @@ public final class CapabilityBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityBase model
-            = BinaryData.fromString("{\"status\":\"Default\",\"reason\":\"lrri\"}").toObject(CapabilityBase.class);
+            = BinaryData.fromString("{\"status\":\"Disabled\",\"reason\":\"eqw\"}").toObject(CapabilityBase.class);
     }
 }

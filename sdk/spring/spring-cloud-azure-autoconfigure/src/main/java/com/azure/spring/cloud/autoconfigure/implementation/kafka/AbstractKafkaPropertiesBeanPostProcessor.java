@@ -20,17 +20,19 @@ import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
+import org.springframework.util.ClassUtils;
 import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static com.azure.spring.cloud.core.implementation.util.AzureSpringIdentifier.AZURE_SPRING_EVENT_HUBS_KAFKA_OAUTH;
 import static com.azure.spring.cloud.core.implementation.util.AzureSpringIdentifier.VERSION;
@@ -43,9 +45,15 @@ import static org.apache.kafka.common.security.auth.SecurityProtocol.SASL_SSL;
 import static org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule.OAUTHBEARER_MECHANISM;
 import static org.springframework.util.StringUtils.delimitedListToStringArray;
 
-abstract class AbstractKafkaPropertiesBeanPostProcessor<T> implements BeanPostProcessor, ApplicationContextAware {
+/**
+ * Internal base for applying Azure passwordless configuration to Kafka properties.
+ *
+ * @param <T> the Kafka properties type
+ */
+public abstract class AbstractKafkaPropertiesBeanPostProcessor<T> implements BeanPostProcessor, ApplicationContextAware {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractKafkaPropertiesBeanPostProcessor.class);
+    static final String KAFKA_CONFIG_BUILDER_CLASS_NAME = "org.springframework.boot.kafka.autoconfigure.KafkaConfigBuilder";
     static final String SECURITY_PROTOCOL_CONFIG_SASL = SASL_SSL.name();
     static final String SASL_MECHANISM_OAUTH = OAUTHBEARER_MECHANISM;
     static final String AZURE_CONFIGURED_JAAS_OPTIONS_KEY = "azure.configured";
@@ -67,6 +75,9 @@ abstract class AbstractKafkaPropertiesBeanPostProcessor<T> implements BeanPostPr
     }
 
     private AzureGlobalProperties azureGlobalProperties;
+
+    AbstractKafkaPropertiesBeanPostProcessor() {
+    }
 
     @SuppressWarnings("unchecked")
     @Override
@@ -153,28 +164,91 @@ abstract class AbstractKafkaPropertiesBeanPostProcessor<T> implements BeanPostPr
             .forEach(properties::remove);
     }
 
-    @SuppressWarnings("unchecked")
-    protected Map<String, Object> invokeBuildKafkaProperties(KafkaProperties kafkaProperties, String buildMethodName) {
-        try {
-            try {
-                Method buildPropertiesMethod = KafkaProperties.class.getDeclaredMethod(buildMethodName,
-                    Class.forName("org.springframework.boot.ssl.SslBundles"));
-                //noinspection unchecked
-                return (Map<String, Object>) buildPropertiesMethod.invoke(kafkaProperties, (Object) null);
-            } catch (NoSuchMethodException | ClassNotFoundException ignored) {
+    enum ClientType {
+        PRODUCER("producer", "buildProducerProperties"),
+        CONSUMER("consumer", "buildConsumerProperties"),
+        ADMIN("admin", "buildAdminProperties");
 
-            }
-            // The following logic is to be compatible with Spring Boot 3.0 and 3.1.
-            try {
-                //noinspection unchecked
-                return (Map<String, Object>) KafkaProperties.class.getDeclaredMethod(buildMethodName).invoke(kafkaProperties);
-            } catch (NoSuchMethodException ignored) {
+        private final String clientBuilderMethodName;
+        private final String legacyMethodName;
 
-            }
-        } catch (InvocationTargetException | IllegalAccessException ignored) {
-
+        ClientType(String clientBuilderMethodName, String legacyMethodName) {
+            this.clientBuilderMethodName = clientBuilderMethodName;
+            this.legacyMethodName = legacyMethodName;
         }
-        throw new IllegalStateException("Failed to call " + buildMethodName + " method of KafkaProperties.");
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> buildClientProperties(KafkaProperties kafkaProperties, ClientType clientType) {
+        return (Map<String, Object>) RuntimeBuildMethods.BUILD_METHODS.get(clientType).build(kafkaProperties);
+    }
+
+    /**
+     * Resolves the Kafka property-building methods that require AOT invocation hints.
+     *
+     * @param kafkaPropertiesType the available Spring Boot Kafka properties type
+     * @param classLoader the application class loader
+     * @return the selected methods to register for reflective invocation
+     */
+    public static Stream<Method> resolveKafkaConfigMethods(Class<?> kafkaPropertiesType, ClassLoader classLoader) {
+        return resolveBuildMethods(kafkaPropertiesType, classLoader).values().stream()
+            .flatMap(BuildMethods::invocationMethods).distinct();
+    }
+
+    private static Map<ClientType, BuildMethods> resolveBuildMethods(Class<?> kafkaPropertiesType, ClassLoader classLoader) {
+        Class<?> configBuilderType = null;
+        try {
+            configBuilderType = ClassUtils.forName(KAFKA_CONFIG_BUILDER_CLASS_NAME, classLoader);
+        } catch (ClassNotFoundException ex) {
+            // KafkaConfigBuilder was introduced in Spring Boot 4.2.
+        }
+        Map<ClientType, BuildMethods> buildMethods = new EnumMap<>(ClientType.class);
+        for (ClientType clientType : ClientType.values()) {
+            buildMethods.put(clientType, resolveBuildMethods(clientType, kafkaPropertiesType, configBuilderType));
+        }
+        return buildMethods;
+    }
+
+    private static BuildMethods resolveBuildMethods(ClientType clientType, Class<?> kafkaPropertiesType,
+        Class<?> configBuilderType) {
+        NoSuchMethodException missingBuilderMethod = null;
+        if (configBuilderType != null) {
+            try {
+                Method factoryMethod = configBuilderType.getMethod("of", kafkaPropertiesType);
+                Method clientBuilderMethod = configBuilderType.getMethod(clientType.clientBuilderMethodName);
+                // Invoke through the public builder interface, not its private implementation.
+                return new BuildMethods(factoryMethod, clientBuilderMethod,
+                    clientBuilderMethod.getReturnType().getMethod("build"));
+            } catch (NoSuchMethodException ex) {
+                missingBuilderMethod = ex;
+            }
+        }
+        try {
+            return new BuildMethods(null, null, kafkaPropertiesType.getMethod(clientType.legacyMethodName));
+        } catch (NoSuchMethodException ex) {
+            if (missingBuilderMethod != null) {
+                ex.addSuppressed(missingBuilderMethod);
+            }
+            throw new IllegalStateException("No compatible Spring Boot Kafka API for " + clientType.clientBuilderMethodName, ex);
+        }
+    }
+
+    private record BuildMethods(Method factoryMethod, Method clientBuilderMethod, Method buildMethod) {
+        Object build(KafkaProperties kafkaProperties) {
+            Object target = factoryMethod == null ? kafkaProperties
+                : ReflectionUtils.invokeMethod(clientBuilderMethod,
+                    ReflectionUtils.invokeMethod(factoryMethod, null, kafkaProperties));
+            return ReflectionUtils.invokeMethod(buildMethod, target);
+        }
+
+        Stream<Method> invocationMethods() {
+            return factoryMethod == null ? Stream.of(buildMethod) : Stream.of(factoryMethod, clientBuilderMethod, buildMethod);
+        }
+    }
+
+    private static final class RuntimeBuildMethods {
+        private static final Map<ClientType, BuildMethods> BUILD_METHODS =
+            resolveBuildMethods(KafkaProperties.class, KafkaProperties.class.getClassLoader());
     }
 
     /**

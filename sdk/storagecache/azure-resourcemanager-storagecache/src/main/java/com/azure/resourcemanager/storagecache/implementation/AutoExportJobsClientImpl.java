@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagecache.implementation;
 
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagecache.fluent.AutoExportJobsClient;
@@ -196,6 +197,8 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns an auto export job.
      * 
@@ -212,10 +215,9 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AutoExportJobInner>> getWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -238,41 +240,15 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns an auto export job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an auto export job instance along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AutoExportJobInner> getWithResponse(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, amlFilesystemName, autoExportJobName, accept, context);
+            resourceGroupName, amlFilesystemName, autoExportJobName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns an auto export job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoExportJobInner get(String resourceGroupName, String amlFilesystemName, String autoExportJobName) {
         return getWithResponse(resourceGroupName, amlFilesystemName, autoExportJobName, Context.NONE).getValue();
@@ -296,13 +272,9 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String amlFilesystemName, String autoExportJobName, AutoExportJobInner autoExportJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, contentType,
-                accept, autoExportJob, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, APPLICATION_JSON,
+            APPLICATION_JSON, autoExportJob, context), () -> this.client.getContext());
     }
 
     /**
@@ -323,11 +295,8 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, AutoExportJobInner autoExportJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, contentType,
-            accept, autoExportJob, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob,
+            Context.NONE);
     }
 
     /**
@@ -349,11 +318,9 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, AutoExportJobInner autoExportJob, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, contentType,
-            accept, autoExportJob, context);
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, APPLICATION_JSON,
+            APPLICATION_JSON, autoExportJob, context);
     }
 
     /**
@@ -381,46 +348,15 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             AutoExportJobInner.class, AutoExportJobInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update an auto export job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AutoExportJobInner>, AutoExportJobInner> beginCreateOrUpdate(String resourceGroupName,
         String amlFilesystemName, String autoExportJobName, AutoExportJobInner autoExportJob) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob);
-        return this.client.<AutoExportJobInner, AutoExportJobInner>getLroResult(response, AutoExportJobInner.class,
-            AutoExportJobInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob,
+            Context.NONE);
     }
 
-    /**
-     * Create or update an auto export job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AutoExportJobInner>, AutoExportJobInner> beginCreateOrUpdate(String resourceGroupName,
         String amlFilesystemName, String autoExportJobName, AutoExportJobInner autoExportJob, Context context) {
@@ -452,49 +388,19 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update an auto export job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoExportJobInner createOrUpdate(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, AutoExportJobInner autoExportJob) {
-        return beginCreateOrUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, Context.NONE);
     }
 
-    /**
-     * Create or update an auto export job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoExportJobInner createOrUpdate(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, AutoExportJobInner autoExportJob, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, context));
     }
 
     /**
@@ -515,13 +421,9 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, AutoExportJobUpdate autoExportJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, contentType,
-                accept, autoExportJob, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, APPLICATION_JSON,
+            APPLICATION_JSON, autoExportJob, context), () -> this.client.getContext());
     }
 
     /**
@@ -542,11 +444,7 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, AutoExportJobUpdate autoExportJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, contentType,
-            accept, autoExportJob, Context.NONE);
+        return updateWithResponse(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, Context.NONE);
     }
 
     /**
@@ -568,11 +466,9 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, AutoExportJobUpdate autoExportJob, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, contentType,
-            accept, autoExportJob, context);
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, APPLICATION_JSON,
+            APPLICATION_JSON, autoExportJob, context);
     }
 
     /**
@@ -599,46 +495,14 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             AutoExportJobInner.class, AutoExportJobInner.class, this.client.getContext());
     }
 
-    /**
-     * Update an auto export job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AutoExportJobInner>, AutoExportJobInner> beginUpdate(String resourceGroupName,
         String amlFilesystemName, String autoExportJobName, AutoExportJobUpdate autoExportJob) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob);
-        return this.client.<AutoExportJobInner, AutoExportJobInner>getLroResult(response, AutoExportJobInner.class,
-            AutoExportJobInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, Context.NONE);
     }
 
-    /**
-     * Update an auto export job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AutoExportJobInner>, AutoExportJobInner> beginUpdate(String resourceGroupName,
         String amlFilesystemName, String autoExportJobName, AutoExportJobUpdate autoExportJob, Context context) {
@@ -670,48 +534,19 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update an auto export job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoExportJobInner update(String resourceGroupName, String amlFilesystemName, String autoExportJobName,
         AutoExportJobUpdate autoExportJob) {
-        return beginUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob).getFinalResult();
+        return update(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, Context.NONE);
     }
 
-    /**
-     * Update an auto export job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJob Object containing the user-selectable properties of the auto export job. If read-only
-     * properties are included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an auto export job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoExportJobInner update(String resourceGroupName, String amlFilesystemName, String autoExportJobName,
         AutoExportJobUpdate autoExportJob, Context context) {
-        return beginUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, amlFilesystemName, autoExportJobName, autoExportJob, context));
     }
 
     /**
@@ -730,10 +565,10 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -752,8 +587,7 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, autoExportJobName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, amlFilesystemName, autoExportJobName, Context.NONE);
     }
 
     /**
@@ -799,40 +633,14 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             this.client.getContext());
     }
 
-    /**
-     * Schedules an auto export job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, amlFilesystemName, autoExportJobName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, amlFilesystemName, autoExportJobName, Context.NONE);
     }
 
-    /**
-     * Schedules an auto export job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String amlFilesystemName,
         String autoExportJobName, Context context) {
@@ -860,39 +668,17 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Schedules an auto export job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String amlFilesystemName, String autoExportJobName) {
-        beginDelete(resourceGroupName, amlFilesystemName, autoExportJobName).getFinalResult();
+        delete(resourceGroupName, amlFilesystemName, autoExportJobName, Context.NONE);
     }
 
-    /**
-     * Schedules an auto export job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param autoExportJobName Name for the auto export job. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String amlFilesystemName, String autoExportJobName, Context context) {
-        beginDelete(resourceGroupName, amlFilesystemName, autoExportJobName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, amlFilesystemName, autoExportJobName, context));
     }
 
     /**
@@ -910,13 +696,12 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoExportJobInner>> listByAmlFilesystemSinglePageAsync(String resourceGroupName,
         String amlFilesystemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context))
-            .<PagedResponse<AutoExportJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -942,28 +727,6 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
      * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list auto export jobs along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AutoExportJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
-        String amlFilesystemName) {
-        final String accept = "application/json";
-        Response<AutoExportJobsListResult> res
-            = service.listByAmlFilesystemSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns all the auto export jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -973,43 +736,19 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoExportJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
         String amlFilesystemName, Context context) {
-        final String accept = "application/json";
         Response<AutoExportJobsListResult> res
             = service.listByAmlFilesystemSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns all the auto export jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list auto export jobs as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoExportJobInner> listByAmlFilesystem(String resourceGroupName, String amlFilesystemName) {
-        return new PagedIterable<>(() -> listByAmlFilesystemSinglePage(resourceGroupName, amlFilesystemName),
-            nextLink -> listByAmlFilesystemNextSinglePage(nextLink));
+        return listByAmlFilesystem(resourceGroupName, amlFilesystemName, Context.NONE);
     }
 
-    /**
-     * Returns all the auto export jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list auto export jobs as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoExportJobInner> listByAmlFilesystem(String resourceGroupName, String amlFilesystemName,
         Context context) {
@@ -1029,13 +768,10 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoExportJobInner>> listByAmlFilesystemNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AutoExportJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1049,11 +785,7 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoExportJobInner> listByAmlFilesystemNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AutoExportJobsListResult> res
-            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByAmlFilesystemNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1068,10 +800,8 @@ public final class AutoExportJobsClientImpl implements AutoExportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoExportJobInner> listByAmlFilesystemNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AutoExportJobsListResult> res
-            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

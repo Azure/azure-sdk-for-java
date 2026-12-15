@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridconnectivity.implementation;
 
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hybridconnectivity.fluent.EndpointsClient;
 import com.azure.resourcemanager.hybridconnectivity.fluent.models.EndpointAccessResourceInner;
 import com.azure.resourcemanager.hybridconnectivity.fluent.models.EndpointResourceInner;
@@ -249,6 +250,8 @@ public final class EndpointsClientImpl implements EndpointsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the endpoint to the resource.
      * 
@@ -261,11 +264,8 @@ public final class EndpointsClientImpl implements EndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EndpointResourceInner>> getWithResponseAsync(String resourceUri, String endpointName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                endpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            endpointName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -283,34 +283,14 @@ public final class EndpointsClientImpl implements EndpointsClient {
         return getWithResponseAsync(resourceUri, endpointName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the endpoint to the resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint to the resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EndpointResourceInner> getWithResponse(String resourceUri, String endpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, endpointName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the endpoint to the resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint to the resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EndpointResourceInner get(String resourceUri, String endpointName) {
         return getWithResponse(resourceUri, endpointName, Context.NONE).getValue();
@@ -331,12 +311,10 @@ public final class EndpointsClientImpl implements EndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EndpointResourceInner>> createOrUpdateWithResponseAsync(String resourceUri,
         String endpointName, EndpointResourceInner endpointResource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, endpointName, contentType, accept, endpointResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                endpointName, APPLICATION_JSON, APPLICATION_JSON, endpointResource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -357,38 +335,15 @@ public final class EndpointsClientImpl implements EndpointsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update the endpoint to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param endpointResource Endpoint details.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint for the target resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EndpointResourceInner> createOrUpdateWithResponse(String resourceUri, String endpointName,
         EndpointResourceInner endpointResource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            endpointName, contentType, accept, endpointResource, context);
+            endpointName, APPLICATION_JSON, APPLICATION_JSON, endpointResource, context);
     }
 
-    /**
-     * Create or update the endpoint to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param endpointResource Endpoint details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint for the target resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EndpointResourceInner createOrUpdate(String resourceUri, String endpointName,
         EndpointResourceInner endpointResource) {
@@ -410,12 +365,9 @@ public final class EndpointsClientImpl implements EndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EndpointResourceInner>> updateWithResponseAsync(String resourceUri, String endpointName,
         EndpointResourceInner endpointResource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                endpointName, contentType, accept, endpointResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, endpointName, APPLICATION_JSON, APPLICATION_JSON, endpointResource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -436,38 +388,15 @@ public final class EndpointsClientImpl implements EndpointsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update the endpoint to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param endpointResource Endpoint details.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint for the target resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EndpointResourceInner> updateWithResponse(String resourceUri, String endpointName,
         EndpointResourceInner endpointResource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, endpointName,
-            contentType, accept, endpointResource, context);
+            APPLICATION_JSON, APPLICATION_JSON, endpointResource, context);
     }
 
-    /**
-     * Update the endpoint to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param endpointResource Endpoint details.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint for the target resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EndpointResourceInner update(String resourceUri, String endpointName,
         EndpointResourceInner endpointResource) {
@@ -486,10 +415,8 @@ public final class EndpointsClientImpl implements EndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceUri, String endpointName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                endpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, endpointName, context), () -> this.client.getContext());
     }
 
     /**
@@ -507,32 +434,14 @@ public final class EndpointsClientImpl implements EndpointsClient {
         return deleteWithResponseAsync(resourceUri, endpointName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the endpoint access to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceUri, String endpointName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, endpointName,
             context);
     }
 
-    /**
-     * Deletes the endpoint access to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String endpointName) {
         deleteWithResponse(resourceUri, endpointName, Context.NONE);
@@ -549,13 +458,11 @@ public final class EndpointsClientImpl implements EndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EndpointResourceInner>> listSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .<PagedResponse<EndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -576,24 +483,6 @@ public final class EndpointsClientImpl implements EndpointsClient {
      * List of endpoints to the target resource.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of endpoints along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EndpointResourceInner> listSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<EndpointsList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List of endpoints to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -602,37 +491,18 @@ public final class EndpointsClientImpl implements EndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointResourceInner> listSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
-        Response<EndpointsList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EndpointsList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List of endpoints to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of endpoints as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EndpointResourceInner> list(String resourceUri) {
-        return new PagedIterable<>(() -> listSinglePage(resourceUri), nextLink -> listNextSinglePage(nextLink));
+        return list(resourceUri, Context.NONE);
     }
 
-    /**
-     * List of endpoints to the target resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of endpoints as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EndpointResourceInner> list(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceUri, context),
@@ -655,11 +525,10 @@ public final class EndpointsClientImpl implements EndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EndpointAccessResourceInner>> listCredentialsWithResponseAsync(String resourceUri,
         String endpointName, Long expiresin, ListCredentialsRequest listCredentialsRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCredentials(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, endpointName, expiresin, accept, listCredentialsRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listCredentials(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                endpointName, expiresin, APPLICATION_JSON, listCredentialsRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -680,37 +549,15 @@ public final class EndpointsClientImpl implements EndpointsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the endpoint access credentials to the resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param expiresin The is how long the endpoint access token is valid (in seconds).
-     * @param listCredentialsRequest Object of type ListCredentialsRequest.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint access credentials to the resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EndpointAccessResourceInner> listCredentialsWithResponse(String resourceUri, String endpointName,
         Long expiresin, ListCredentialsRequest listCredentialsRequest, Context context) {
-        final String accept = "application/json";
         return service.listCredentialsSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            endpointName, expiresin, accept, listCredentialsRequest, context);
+            endpointName, expiresin, APPLICATION_JSON, listCredentialsRequest, context);
     }
 
-    /**
-     * Gets the endpoint access credentials to the resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the endpoint access credentials to the resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EndpointAccessResourceInner listCredentials(String resourceUri, String endpointName) {
         final Long expiresin = null;
@@ -736,12 +583,10 @@ public final class EndpointsClientImpl implements EndpointsClient {
     private Mono<Response<IngressGatewayResourceInner>> listIngressGatewayCredentialsWithResponseAsync(
         String resourceUri, String endpointName, Long expiresin,
         ListIngressGatewayCredentialsRequest listIngressGatewayCredentialsRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listIngressGatewayCredentials(this.client.getEndpoint(), this.client.getApiVersion(),
-                    resourceUri, endpointName, expiresin, accept, listIngressGatewayCredentialsRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listIngressGatewayCredentials(this.client.getEndpoint(), this.client.getApiVersion(),
+                resourceUri, endpointName, expiresin, APPLICATION_JSON, listIngressGatewayCredentialsRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -763,38 +608,16 @@ public final class EndpointsClientImpl implements EndpointsClient {
             listIngressGatewayCredentialsRequest).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the ingress gateway endpoint credentials.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param expiresin The is how long the endpoint access token is valid (in seconds).
-     * @param listIngressGatewayCredentialsRequest Object of type ListIngressGatewayCredentialsRequest.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ingress gateway endpoint credentials along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IngressGatewayResourceInner> listIngressGatewayCredentialsWithResponse(String resourceUri,
         String endpointName, Long expiresin, ListIngressGatewayCredentialsRequest listIngressGatewayCredentialsRequest,
         Context context) {
-        final String accept = "application/json";
         return service.listIngressGatewayCredentialsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            resourceUri, endpointName, expiresin, accept, listIngressGatewayCredentialsRequest, context);
+            resourceUri, endpointName, expiresin, APPLICATION_JSON, listIngressGatewayCredentialsRequest, context);
     }
 
-    /**
-     * Gets the ingress gateway endpoint credentials.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the ingress gateway endpoint credentials.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IngressGatewayResourceInner listIngressGatewayCredentials(String resourceUri, String endpointName) {
         final Long expiresin = null;
@@ -817,13 +640,10 @@ public final class EndpointsClientImpl implements EndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedProxyResourceInner>> listManagedProxyDetailsWithResponseAsync(String resourceUri,
         String endpointName, ManagedProxyRequest managedProxyRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listManagedProxyDetails(this.client.getEndpoint(), this.client.getApiVersion(),
-                    resourceUri, endpointName, contentType, accept, managedProxyRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listManagedProxyDetails(this.client.getEndpoint(), this.client.getApiVersion(),
+                resourceUri, endpointName, APPLICATION_JSON, APPLICATION_JSON, managedProxyRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -844,38 +664,15 @@ public final class EndpointsClientImpl implements EndpointsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Fetches the managed proxy details.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param managedProxyRequest Object of type ManagedProxyRequest.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed Proxy along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedProxyResourceInner> listManagedProxyDetailsWithResponse(String resourceUri,
         String endpointName, ManagedProxyRequest managedProxyRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listManagedProxyDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            endpointName, contentType, accept, managedProxyRequest, context);
+            endpointName, APPLICATION_JSON, APPLICATION_JSON, managedProxyRequest, context);
     }
 
-    /**
-     * Fetches the managed proxy details.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param endpointName The endpoint name.
-     * @param managedProxyRequest Object of type ManagedProxyRequest.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return managed Proxy.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedProxyResourceInner listManagedProxyDetails(String resourceUri, String endpointName,
         ManagedProxyRequest managedProxyRequest) {
@@ -894,11 +691,10 @@ public final class EndpointsClientImpl implements EndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EndpointResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -912,10 +708,7 @@ public final class EndpointsClientImpl implements EndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EndpointsList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -930,9 +723,8 @@ public final class EndpointsClientImpl implements EndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<EndpointsList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EndpointsList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

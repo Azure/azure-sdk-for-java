@@ -18,9 +18,7 @@ import com.azure.resourcemanager.managednetworkfabric.models.ManagedServiceIdent
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkFabricController;
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkFabricControllerPatch;
 import com.azure.resourcemanager.managednetworkfabric.models.NfcSku;
-import com.azure.resourcemanager.managednetworkfabric.models.OperationalState;
 import com.azure.resourcemanager.managednetworkfabric.models.ProvisioningState;
-import com.azure.resourcemanager.managednetworkfabric.models.VmProfile;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -140,14 +138,6 @@ public final class NetworkFabricControllerImpl
         return this.innerModel().provisioningState();
     }
 
-    public OperationalState operationalState() {
-        return this.innerModel().operationalState();
-    }
-
-    public VmProfile vmProfile() {
-        return this.innerModel().vmProfile();
-    }
-
     public Region region() {
         return Region.fromName(this.regionName());
     }
@@ -180,10 +170,7 @@ public final class NetworkFabricControllerImpl
     }
 
     public NetworkFabricController create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkFabricControllers()
-            .create(resourceGroupName, networkFabricControllerName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public NetworkFabricController create(Context context) {
@@ -206,10 +193,7 @@ public final class NetworkFabricControllerImpl
     }
 
     public NetworkFabricController apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkFabricControllers()
-            .update(resourceGroupName, networkFabricControllerName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public NetworkFabricController apply(Context context) {
@@ -223,17 +207,16 @@ public final class NetworkFabricControllerImpl
         com.azure.resourcemanager.managednetworkfabric.ManagedNetworkFabricManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.networkFabricControllerName
-            = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "networkFabricControllers");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/networkFabricControllers/{networkFabricControllerName}",
+            "resourceGroupName");
+        this.networkFabricControllerName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/networkFabricControllers/{networkFabricControllerName}",
+            "networkFabricControllerName");
     }
 
     public NetworkFabricController refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkFabricControllers()
-            .getByResourceGroupWithResponse(resourceGroupName, networkFabricControllerName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public NetworkFabricController refresh(Context context) {
@@ -320,11 +303,6 @@ public final class NetworkFabricControllerImpl
 
     public NetworkFabricControllerImpl withNfcSku(NfcSku nfcSku) {
         this.innerModel().withNfcSku(nfcSku);
-        return this;
-    }
-
-    public NetworkFabricControllerImpl withVmProfile(VmProfile vmProfile) {
-        this.innerModel().withVmProfile(vmProfile);
         return this;
     }
 

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagemover.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,12 +96,8 @@ public final class SchedulerTime implements JsonSerializable<SchedulerTime> {
      * @throws IOException If an error occurs while reading the SchedulerTime.
      */
     public static SchedulerTime fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SchedulerTime deserializedSchedulerTime = new SchedulerTime();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SchedulerTime::new, (deserializedSchedulerTime, fieldName, reader) -> {
                 if ("hour".equals(fieldName)) {
                     deserializedSchedulerTime.hour = reader.getNullable(JsonReader::getInt);
                 } else if ("minute".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class SchedulerTime implements JsonSerializable<SchedulerTime> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSchedulerTime;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.fluent.models.AutoExportJobInner;
 import java.io.IOException;
@@ -73,12 +72,8 @@ public final class AutoExportJobsListResult implements JsonSerializable<AutoExpo
      * @throws IOException If an error occurs while reading the AutoExportJobsListResult.
      */
     public static AutoExportJobsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoExportJobsListResult deserializedAutoExportJobsListResult = new AutoExportJobsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoExportJobsListResult::new, (deserializedAutoExportJobsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AutoExportJobInner> value = reader.readArray(reader1 -> AutoExportJobInner.fromJson(reader1));
                     deserializedAutoExportJobsListResult.value = value;
@@ -87,9 +82,6 @@ public final class AutoExportJobsListResult implements JsonSerializable<AutoExpo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoExportJobsListResult;
-        });
+            });
     }
 }

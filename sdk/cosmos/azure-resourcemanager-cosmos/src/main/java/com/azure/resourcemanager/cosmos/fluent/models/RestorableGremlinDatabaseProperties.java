@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.RestorableGremlinDatabasePropertiesResource;
 import java.io.IOException;
@@ -68,22 +67,15 @@ public final class RestorableGremlinDatabaseProperties
      * @throws IOException If an error occurs while reading the RestorableGremlinDatabaseProperties.
      */
     public static RestorableGremlinDatabaseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorableGremlinDatabaseProperties deserializedRestorableGremlinDatabaseProperties
-                = new RestorableGremlinDatabaseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorableGremlinDatabaseProperties::new,
+            (deserializedRestorableGremlinDatabaseProperties, fieldName, reader) -> {
                 if ("resource".equals(fieldName)) {
                     deserializedRestorableGremlinDatabaseProperties.resource
                         = RestorableGremlinDatabasePropertiesResource.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorableGremlinDatabaseProperties;
-        });
+            });
     }
 }

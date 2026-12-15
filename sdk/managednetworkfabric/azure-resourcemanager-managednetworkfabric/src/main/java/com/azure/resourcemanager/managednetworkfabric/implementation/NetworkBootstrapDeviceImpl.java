@@ -19,13 +19,10 @@ import com.azure.resourcemanager.managednetworkfabric.models.NetworkBootstrapDev
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkBootstrapDeviceResyncPasswordsResponse;
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkBootstrapDeviceUpdateAdministrativeStateResponse;
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkBootstrapDeviceUpgradeResponse;
-import com.azure.resourcemanager.managednetworkfabric.models.OperationalState;
 import com.azure.resourcemanager.managednetworkfabric.models.ProvisioningState;
-import com.azure.resourcemanager.managednetworkfabric.models.SecretRotationStatus;
 import com.azure.resourcemanager.managednetworkfabric.models.UpdateDeviceAdministrativeState;
 import com.azure.resourcemanager.managednetworkfabric.models.UpdateVersion;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 public final class NetworkBootstrapDeviceImpl
@@ -79,15 +76,6 @@ public final class NetworkBootstrapDeviceImpl
         return this.innerModel().serialNumber();
     }
 
-    public List<String> controlPlaneAcls() {
-        List<String> inner = this.innerModel().controlPlaneAcls();
-        if (inner != null) {
-            return Collections.unmodifiableList(inner);
-        } else {
-            return Collections.emptyList();
-        }
-    }
-
     public String version() {
         return this.innerModel().version();
     }
@@ -132,19 +120,6 @@ public final class NetworkBootstrapDeviceImpl
         return this.innerModel().configurationState();
     }
 
-    public OperationalState operationalState() {
-        return this.innerModel().operationalState();
-    }
-
-    public List<SecretRotationStatus> secretRotationStatus() {
-        List<SecretRotationStatus> inner = this.innerModel().secretRotationStatus();
-        if (inner != null) {
-            return Collections.unmodifiableList(inner);
-        } else {
-            return Collections.emptyList();
-        }
-    }
-
     public Region region() {
         return Region.fromName(this.regionName());
     }
@@ -177,10 +152,7 @@ public final class NetworkBootstrapDeviceImpl
     }
 
     public NetworkBootstrapDevice create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkBootstrapDevices()
-            .create(resourceGroupName, networkBootstrapDeviceName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public NetworkBootstrapDevice create(Context context) {
@@ -203,10 +175,7 @@ public final class NetworkBootstrapDeviceImpl
     }
 
     public NetworkBootstrapDevice apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkBootstrapDevices()
-            .update(resourceGroupName, networkBootstrapDeviceName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public NetworkBootstrapDevice apply(Context context) {
@@ -220,17 +189,16 @@ public final class NetworkBootstrapDeviceImpl
         com.azure.resourcemanager.managednetworkfabric.ManagedNetworkFabricManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.networkBootstrapDeviceName
-            = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "networkBootstrapDevices");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/networkBootstrapDevices/{networkBootstrapDeviceName}",
+            "resourceGroupName");
+        this.networkBootstrapDeviceName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedNetworkFabric/networkBootstrapDevices/{networkBootstrapDeviceName}",
+            "networkBootstrapDeviceName");
     }
 
     public NetworkBootstrapDevice refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getNetworkBootstrapDevices()
-            .getByResourceGroupWithResponse(resourceGroupName, networkBootstrapDeviceName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public NetworkBootstrapDevice refresh(Context context) {
@@ -340,16 +308,6 @@ public final class NetworkBootstrapDeviceImpl
             return this;
         } else {
             this.updateBody.withSerialNumber(serialNumber);
-            return this;
-        }
-    }
-
-    public NetworkBootstrapDeviceImpl withControlPlaneAcls(List<String> controlPlaneAcls) {
-        if (isInCreateMode()) {
-            this.innerModel().withControlPlaneAcls(controlPlaneAcls);
-            return this;
-        } else {
-            this.updateBody.withControlPlaneAcls(controlPlaneAcls);
             return this;
         }
     }

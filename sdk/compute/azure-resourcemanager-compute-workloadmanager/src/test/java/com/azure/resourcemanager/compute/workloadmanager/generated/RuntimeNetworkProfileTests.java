@@ -13,18 +13,18 @@ public final class RuntimeNetworkProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeNetworkProfile model
-            = BinaryData.fromString("{\"subnetResourceId\":\"gispemvtzfkufubl\",\"egressMode\":\"CustomerManaged\"}")
+            = BinaryData.fromString("{\"subnetResourceId\":\"xdqmidtthzrvqdra\",\"egressMode\":\"ServiceManaged\"}")
                 .toObject(RuntimeNetworkProfile.class);
-        Assertions.assertEquals("gispemvtzfkufubl", model.subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.egressMode());
+        Assertions.assertEquals("xdqmidtthzrvqdra", model.subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.egressMode());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RuntimeNetworkProfile model = new RuntimeNetworkProfile().withSubnetResourceId("gispemvtzfkufubl")
-            .withEgressMode(EgressMode.CUSTOMER_MANAGED);
+        RuntimeNetworkProfile model = new RuntimeNetworkProfile().withSubnetResourceId("xdqmidtthzrvqdra")
+            .withEgressMode(EgressMode.SERVICE_MANAGED);
         model = BinaryData.fromObject(model).toObject(RuntimeNetworkProfile.class);
-        Assertions.assertEquals("gispemvtzfkufubl", model.subnetResourceId());
-        Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.egressMode());
+        Assertions.assertEquals("xdqmidtthzrvqdra", model.subnetResourceId());
+        Assertions.assertEquals(EgressMode.SERVICE_MANAGED, model.egressMode());
     }
 }

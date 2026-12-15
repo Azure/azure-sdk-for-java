@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -18,9 +17,9 @@ import java.util.List;
 @Fluent
 public final class Placement implements JsonSerializable<Placement> {
     /*
-     * Specifies the policy for resource's placement in availability zone. Possible values are: **Any** (used for
-     * Virtual Machines), **Auto** (used for Virtual Machine Scale Sets) - An availability zone will be automatically
-     * picked by system as part of resource creation.
+     * Specifies the policy for the resource's placement in an availability zone. Use **Auto** for Virtual Machines and
+     * Virtual Machine Scale Sets to let the system automatically select an availability zone during resource creation.
+     * **Any** remains supported for Virtual Machines for backward compatibility.
      */
     private ZonePlacementPolicyType zonePlacementPolicy;
 
@@ -47,9 +46,10 @@ public final class Placement implements JsonSerializable<Placement> {
     }
 
     /**
-     * Get the zonePlacementPolicy property: Specifies the policy for resource's placement in availability zone.
-     * Possible values are: **Any** (used for Virtual Machines), **Auto** (used for Virtual Machine Scale Sets) - An
-     * availability zone will be automatically picked by system as part of resource creation.
+     * Get the zonePlacementPolicy property: Specifies the policy for the resource's placement in an availability zone.
+     * Use **Auto** for Virtual Machines and Virtual Machine Scale Sets to let the system automatically select an
+     * availability zone during resource creation. **Any** remains supported for Virtual Machines for backward
+     * compatibility.
      * 
      * @return the zonePlacementPolicy value.
      */
@@ -58,9 +58,10 @@ public final class Placement implements JsonSerializable<Placement> {
     }
 
     /**
-     * Set the zonePlacementPolicy property: Specifies the policy for resource's placement in availability zone.
-     * Possible values are: **Any** (used for Virtual Machines), **Auto** (used for Virtual Machine Scale Sets) - An
-     * availability zone will be automatically picked by system as part of resource creation.
+     * Set the zonePlacementPolicy property: Specifies the policy for the resource's placement in an availability zone.
+     * Use **Auto** for Virtual Machines and Virtual Machine Scale Sets to let the system automatically select an
+     * availability zone during resource creation. **Any** remains supported for Virtual Machines for backward
+     * compatibility.
      * 
      * @param zonePlacementPolicy the zonePlacementPolicy value to set.
      * @return the Placement object itself.
@@ -152,12 +153,8 @@ public final class Placement implements JsonSerializable<Placement> {
      * @throws IOException If an error occurs while reading the Placement.
      */
     public static Placement fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Placement deserializedPlacement = new Placement();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Placement::new, (deserializedPlacement, fieldName, reader) -> {
                 if ("zonePlacementPolicy".equals(fieldName)) {
                     deserializedPlacement.zonePlacementPolicy = ZonePlacementPolicyType.fromString(reader.getString());
                 } else if ("includeZones".equals(fieldName)) {
@@ -169,9 +166,6 @@ public final class Placement implements JsonSerializable<Placement> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlacement;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.relay.models.Relaytype;
 import java.io.IOException;
@@ -214,12 +213,8 @@ public final class WcfRelayProperties implements JsonSerializable<WcfRelayProper
      * @throws IOException If an error occurs while reading the WcfRelayProperties.
      */
     public static WcfRelayProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WcfRelayProperties deserializedWcfRelayProperties = new WcfRelayProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WcfRelayProperties::new, (deserializedWcfRelayProperties, fieldName, reader) -> {
                 if ("isDynamic".equals(fieldName)) {
                     deserializedWcfRelayProperties.isDynamic = reader.getNullable(JsonReader::getBoolean);
                 } else if ("createdAt".equals(fieldName)) {
@@ -243,9 +238,6 @@ public final class WcfRelayProperties implements JsonSerializable<WcfRelayProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWcfRelayProperties;
-        });
+            });
     }
 }
