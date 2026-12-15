@@ -30,7 +30,7 @@ public final class BlobHierarchyListSegment implements XmlSerializable<BlobHiera
      * The blob prefixes.
      */
     @Generated
-    private List<BlobPrefixInternal> blobPrefixes = new ArrayList<>();
+    private List<BlobPrefixInternal> blobPrefixes;
 
     /**
      * Creates an instance of BlobHierarchyListSegment class.

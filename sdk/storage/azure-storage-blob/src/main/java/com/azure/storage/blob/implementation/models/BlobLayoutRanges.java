@@ -24,7 +24,7 @@ public final class BlobLayoutRanges implements XmlSerializable<BlobLayoutRanges>
      * The list of ranges.
      */
     @Generated
-    private List<BlobLayoutRangesRangeItem> range = new ArrayList<>();
+    private final List<BlobLayoutRangesRangeItem> range = new ArrayList<>();
 
     /**
      * Creates an instance of BlobLayoutRanges class.

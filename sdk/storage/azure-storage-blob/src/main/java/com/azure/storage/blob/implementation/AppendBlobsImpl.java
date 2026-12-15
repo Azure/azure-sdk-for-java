@@ -122,6 +122,10 @@ public final class AppendBlobsImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPEND_BLOB = "AppendBlob";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
     /**
      * Creates a new append blob.
      * <p><strong>Query Parameters</strong></p>
@@ -211,10 +215,9 @@ public final class AppendBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createWithResponseInternalAsync(RequestOptions requestOptions) {
         final int contentLength = 0;
-        final String blobType = "AppendBlob";
         return FluxUtil
             .withContext(context -> service.create(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                contentLength, blobType, requestOptions, context))
+                contentLength, APPEND_BLOB, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -308,9 +311,8 @@ public final class AppendBlobsImpl {
     public Response<Void> createWithResponseInternal(RequestOptions requestOptions) {
         try {
             final int contentLength = 0;
-            final String blobType = "AppendBlob";
             return service.createSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), contentLength,
-                blobType, requestOptions, Context.NONE);
+                APPEND_BLOB, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -417,11 +419,10 @@ public final class AppendBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> appendBlockWithResponseInternalAsync(long contentLength, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/octet-stream";
         return FluxUtil
             .withContext(
                 context -> service.appendBlock(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                    contentType, contentLength, body, requestOptions, context))
+                    APPLICATION_OCTET_STREAM, contentLength, body, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -527,9 +528,8 @@ public final class AppendBlobsImpl {
     public Response<Void> appendBlockWithResponseInternal(long contentLength, BinaryData body,
         RequestOptions requestOptions) {
         try {
-            final String contentType = "application/octet-stream";
             return service.appendBlockSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                contentType, contentLength, body, requestOptions, Context.NONE);
+                APPLICATION_OCTET_STREAM, contentLength, body, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }

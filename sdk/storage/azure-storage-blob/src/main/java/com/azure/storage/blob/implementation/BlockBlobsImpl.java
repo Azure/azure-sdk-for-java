@@ -162,6 +162,12 @@ public final class BlockBlobsImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
+    private static final String BLOCK_BLOB = "BlockBlob";
+
+    private static final String APPLICATION_XML = "application/xml";
+
     /**
      * Uploads the content to the specified block blob. If the blob already exists, the data and any existing metadata
      * will be overwritten.
@@ -277,11 +283,9 @@ public final class BlockBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> uploadWithResponseInternalAsync(long contentLength, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/octet-stream";
-        final String blobType = "BlockBlob";
         return FluxUtil
             .withContext(context -> service.upload(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                contentType, contentLength, blobType, body, requestOptions, context))
+                APPLICATION_OCTET_STREAM, contentLength, BLOCK_BLOB, body, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -401,10 +405,8 @@ public final class BlockBlobsImpl {
     public Response<Void> uploadWithResponseInternal(long contentLength, BinaryData body,
         RequestOptions requestOptions) {
         try {
-            final String contentType = "application/octet-stream";
-            final String blobType = "BlockBlob";
-            return service.uploadSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), contentType,
-                contentLength, blobType, body, requestOptions, Context.NONE);
+            return service.uploadSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_OCTET_STREAM, contentLength, BLOCK_BLOB, body, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -531,11 +533,10 @@ public final class BlockBlobsImpl {
     public Mono<Response<Void>> uploadBlobFromUrlWithResponseInternalAsync(String copySource,
         RequestOptions requestOptions) {
         final int contentLength = 0;
-        final String blobType = "BlockBlob";
         return FluxUtil
             .withContext(
                 context -> service.uploadBlobFromUrl(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                    copySource, contentLength, blobType, requestOptions, context))
+                    copySource, contentLength, BLOCK_BLOB, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -660,9 +661,8 @@ public final class BlockBlobsImpl {
     public Response<Void> uploadBlobFromUrlWithResponseInternal(String copySource, RequestOptions requestOptions) {
         try {
             final int contentLength = 0;
-            final String blobType = "BlockBlob";
             return service.uploadBlobFromUrlSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                copySource, contentLength, blobType, requestOptions, Context.NONE);
+                copySource, contentLength, BLOCK_BLOB, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -750,11 +750,10 @@ public final class BlockBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> stageBlockWithResponseInternalAsync(String blockId, long contentLength, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/octet-stream";
         return FluxUtil
             .withContext(
                 context -> service.stageBlock(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                    contentType, blockId, contentLength, body, requestOptions, context))
+                    APPLICATION_OCTET_STREAM, blockId, contentLength, body, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -841,9 +840,8 @@ public final class BlockBlobsImpl {
     public Response<Void> stageBlockWithResponseInternal(String blockId, long contentLength, BinaryData body,
         RequestOptions requestOptions) {
         try {
-            final String contentType = "application/octet-stream";
             return service.stageBlockSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                contentType, blockId, contentLength, body, requestOptions, Context.NONE);
+                APPLICATION_OCTET_STREAM, blockId, contentLength, body, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1154,10 +1152,9 @@ public final class BlockBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> commitBlockListWithResponseInternalAsync(BinaryData blocks,
         RequestOptions requestOptions) {
-        final String contentType = "application/xml";
         return FluxUtil
             .withContext(context -> service.commitBlockList(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), contentType, blocks, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, blocks, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1277,9 +1274,8 @@ public final class BlockBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> commitBlockListWithResponseInternal(BinaryData blocks, RequestOptions requestOptions) {
         try {
-            final String contentType = "application/xml";
             return service.commitBlockListSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                contentType, blocks, requestOptions, Context.NONE);
+                APPLICATION_XML, blocks, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1353,10 +1349,9 @@ public final class BlockBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getBlockListWithResponseInternalAsync(String listType,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.getBlockList(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), listType, accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), listType, APPLICATION_XML, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1427,9 +1422,8 @@ public final class BlockBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getBlockListWithResponseInternal(String listType, RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.getBlockListSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                listType, accept, requestOptions, Context.NONE);
+                listType, APPLICATION_XML, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }

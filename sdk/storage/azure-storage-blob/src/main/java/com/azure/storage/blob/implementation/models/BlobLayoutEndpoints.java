@@ -24,7 +24,7 @@ public final class BlobLayoutEndpoints implements XmlSerializable<BlobLayoutEndp
      * The list of endpoints.
      */
     @Generated
-    private List<BlobLayoutEndpointsEndpointItem> endpoint = new ArrayList<>();
+    private final List<BlobLayoutEndpointsEndpointItem> endpoint = new ArrayList<>();
 
     /**
      * Creates an instance of BlobLayoutEndpoints class.

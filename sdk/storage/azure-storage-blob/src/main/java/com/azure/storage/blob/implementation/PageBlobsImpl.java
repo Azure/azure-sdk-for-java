@@ -200,6 +200,16 @@ public final class PageBlobsImpl {
             @HeaderParam("x-ms-copy-source") String copySource, RequestOptions requestOptions, Context context);
     }
 
+    private static final String PAGE_BLOB = "PageBlob";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
+    private static final String UPDATE = "update";
+
+    private static final String CLEAR = "clear";
+
+    private static final String APPLICATION_XML = "application/xml";
+
     /**
      * Creates a new page blob.
      * <p><strong>Query Parameters</strong></p>
@@ -294,10 +304,9 @@ public final class PageBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createWithResponseInternalAsync(long size, RequestOptions requestOptions) {
         final int contentLength = 0;
-        final String blobType = "PageBlob";
         return FluxUtil
             .withContext(context -> service.create(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                size, contentLength, blobType, requestOptions, context))
+                size, contentLength, PAGE_BLOB, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -396,9 +405,8 @@ public final class PageBlobsImpl {
     public Response<Void> createWithResponseInternal(long size, RequestOptions requestOptions) {
         try {
             final int contentLength = 0;
-            final String blobType = "PageBlob";
             return service.createSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), size,
-                contentLength, blobType, requestOptions, Context.NONE);
+                contentLength, PAGE_BLOB, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -503,12 +511,10 @@ public final class PageBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> uploadPagesWithResponseInternalAsync(long contentLength, String range, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/octet-stream";
-        final String pageWrite = "update";
         return FluxUtil
             .withContext(
                 context -> service.uploadPages(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                    contentType, contentLength, range, pageWrite, body, requestOptions, context))
+                    APPLICATION_OCTET_STREAM, contentLength, range, UPDATE, body, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -612,10 +618,8 @@ public final class PageBlobsImpl {
     public Response<Void> uploadPagesWithResponseInternal(long contentLength, String range, BinaryData body,
         RequestOptions requestOptions) {
         try {
-            final String contentType = "application/octet-stream";
-            final String pageWrite = "update";
             return service.uploadPagesSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                contentType, contentLength, range, pageWrite, body, requestOptions, Context.NONE);
+                APPLICATION_OCTET_STREAM, contentLength, range, UPDATE, body, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -693,10 +697,9 @@ public final class PageBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> clearPagesWithResponseInternalAsync(String range, RequestOptions requestOptions) {
         final int contentLength = 0;
-        final String pageWrite = "clear";
         return FluxUtil
             .withContext(context -> service.clearPages(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), contentLength, range, pageWrite, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), contentLength, range, CLEAR, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -773,9 +776,8 @@ public final class PageBlobsImpl {
     public Response<Void> clearPagesWithResponseInternal(String range, RequestOptions requestOptions) {
         try {
             final int contentLength = 0;
-            final String pageWrite = "clear";
             return service.clearPagesSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                contentLength, range, pageWrite, requestOptions, Context.NONE);
+                contentLength, range, CLEAR, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -885,10 +887,9 @@ public final class PageBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> uploadPagesFromUrlWithResponseInternalAsync(String sourceUrl, String sourceRange,
         long contentLength, String range, RequestOptions requestOptions) {
-        final String pageWrite = "update";
         return FluxUtil
             .withContext(context -> service.uploadPagesFromUrl(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), sourceUrl, sourceRange, contentLength, range, pageWrite,
+                this.client.getServiceVersion().getVersion(), sourceUrl, sourceRange, contentLength, range, UPDATE,
                 requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
@@ -998,9 +999,8 @@ public final class PageBlobsImpl {
     public Response<Void> uploadPagesFromUrlWithResponseInternal(String sourceUrl, String sourceRange,
         long contentLength, String range, RequestOptions requestOptions) {
         try {
-            final String pageWrite = "update";
             return service.uploadPagesFromUrlSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                sourceUrl, sourceRange, contentLength, range, pageWrite, requestOptions, Context.NONE);
+                sourceUrl, sourceRange, contentLength, range, UPDATE, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1088,10 +1088,9 @@ public final class PageBlobsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getPageRangesWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.getPageRanges(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1178,9 +1177,8 @@ public final class PageBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getPageRangesWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
-            return service.getPageRangesSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), accept,
-                requestOptions, Context.NONE);
+            return service.getPageRangesSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_XML, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1272,10 +1270,9 @@ public final class PageBlobsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getPageRangesDiffWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.getPageRangesDiff(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1366,9 +1363,8 @@ public final class PageBlobsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getPageRangesDiffWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.getPageRangesDiffSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                accept, requestOptions, Context.NONE);
+                APPLICATION_XML, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }

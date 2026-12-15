@@ -355,6 +355,23 @@ public final class ContainersImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_XML = "application/xml";
+
+    private static final String MULTIPART_MIXED = "multipart/mixed";
+
+    private static final String ACQUIRE = "acquire";
+
+    private static final String RELEASE = "release";
+
+    private static final String RENEW = "renew";
+
+    private static final String BREAK = "break";
+
+    private static final String CHANGE = "change";
+
+    private static final String APPLICATION_VND_APACHE_ARROW_STREAM_APPLICATION_XML
+        = "application/vnd.apache.arrow.stream,application/xml";
+
     /**
      * Creates a new container in the specified account. If the container with the same name already exists, the
      * operation fails.
@@ -876,10 +893,9 @@ public final class ContainersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getAccessPolicyWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.getAccessPolicy(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -946,9 +962,8 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getAccessPolicyWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.getAccessPolicySync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                accept, requestOptions, Context.NONE);
+                APPLICATION_XML, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1375,10 +1390,10 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createSessionWithResponseInternalAsync(BinaryData createSessionConfiguration,
         RequestOptions requestOptions) {
-        final String contentType = "application/xml";
-        final String accept = "application/xml";
-        return FluxUtil.withContext(context -> service.createSession(this.client.getUrl(), contentType,
-            this.client.getServiceVersion().getVersion(), accept, createSessionConfiguration, requestOptions, context))
+        return FluxUtil
+            .withContext(context -> service.createSession(this.client.getUrl(), APPLICATION_XML,
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, createSessionConfiguration,
+                requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1443,11 +1458,9 @@ public final class ContainersImpl {
     public Response<BinaryData> createSessionWithResponseInternal(BinaryData createSessionConfiguration,
         RequestOptions requestOptions) {
         try {
-            final String contentType = "application/xml";
-            final String accept = "application/xml";
-            return service.createSessionSync(this.client.getUrl(), contentType,
-                this.client.getServiceVersion().getVersion(), accept, createSessionConfiguration, requestOptions,
-                Context.NONE);
+            return service.createSessionSync(this.client.getUrl(), APPLICATION_XML,
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, createSessionConfiguration,
+                requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1512,12 +1525,9 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> submitBatchWithResponseAsync(long contentLength, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "multipart/mixed";
-        final String accept = "multipart/mixed";
-        return FluxUtil
-            .withContext(context -> service.submitBatch(this.client.getUrl(), contentType,
-                this.client.getServiceVersion().getVersion(), contentLength, accept, body, requestOptions, context))
-            .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
+        return FluxUtil.withContext(context -> service.submitBatch(this.client.getUrl(), MULTIPART_MIXED,
+            this.client.getServiceVersion().getVersion(), contentLength, MULTIPART_MIXED, body, requestOptions,
+            context)).onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
     /**
@@ -1580,10 +1590,8 @@ public final class ContainersImpl {
     public Response<BinaryData> submitBatchWithResponse(long contentLength, BinaryData body,
         RequestOptions requestOptions) {
         try {
-            final String contentType = "multipart/mixed";
-            final String accept = "multipart/mixed";
-            return service.submitBatchSync(this.client.getUrl(), contentType,
-                this.client.getServiceVersion().getVersion(), contentLength, accept, body, requestOptions,
+            return service.submitBatchSync(this.client.getUrl(), MULTIPART_MIXED,
+                this.client.getServiceVersion().getVersion(), contentLength, MULTIPART_MIXED, body, requestOptions,
                 Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
@@ -1660,10 +1668,10 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> filterBlobsWithResponseInternalAsync(String filterExpression,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
-            .withContext(context -> service.filterBlobs(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), filterExpression, accept, requestOptions, context))
+            .withContext(
+                context -> service.filterBlobs(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
+                    filterExpression, APPLICATION_XML, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1737,9 +1745,8 @@ public final class ContainersImpl {
     public Response<BinaryData> filterBlobsWithResponseInternal(String filterExpression,
         RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.filterBlobsSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                filterExpression, accept, requestOptions, Context.NONE);
+                filterExpression, APPLICATION_XML, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1793,10 +1800,9 @@ public final class ContainersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> acquireLeaseWithResponseInternalAsync(int duration, RequestOptions requestOptions) {
-        final String action = "acquire";
         return FluxUtil
             .withContext(context -> service.acquireLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), duration, action, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), duration, ACQUIRE, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1849,9 +1855,8 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> acquireLeaseWithResponseInternal(int duration, RequestOptions requestOptions) {
         try {
-            final String action = "acquire";
             return service.acquireLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                duration, action, requestOptions, Context.NONE);
+                duration, ACQUIRE, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1903,10 +1908,9 @@ public final class ContainersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> releaseLeaseWithResponseInternalAsync(String leaseId, RequestOptions requestOptions) {
-        final String action = "release";
         return FluxUtil
             .withContext(context -> service.releaseLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), leaseId, action, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), leaseId, RELEASE, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1957,9 +1961,8 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> releaseLeaseWithResponseInternal(String leaseId, RequestOptions requestOptions) {
         try {
-            final String action = "release";
             return service.releaseLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), leaseId,
-                action, requestOptions, Context.NONE);
+                RELEASE, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2011,10 +2014,9 @@ public final class ContainersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> renewLeaseWithResponseInternalAsync(String leaseId, RequestOptions requestOptions) {
-        final String action = "renew";
         return FluxUtil
             .withContext(context -> service.renewLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), leaseId, action, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), leaseId, RENEW, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2065,9 +2067,8 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> renewLeaseWithResponseInternal(String leaseId, RequestOptions requestOptions) {
         try {
-            final String action = "renew";
             return service.renewLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), leaseId,
-                action, requestOptions, Context.NONE);
+                RENEW, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2122,10 +2123,9 @@ public final class ContainersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> breakLeaseWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String action = "break";
         return FluxUtil
             .withContext(context -> service.breakLease(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), action, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), BREAK, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2179,8 +2179,7 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> breakLeaseWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String action = "break";
-            return service.breakLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), action,
+            return service.breakLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), BREAK,
                 requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
@@ -2235,11 +2234,10 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> changeLeaseWithResponseInternalAsync(String leaseId, String proposedLeaseId,
         RequestOptions requestOptions) {
-        final String action = "change";
         return FluxUtil
             .withContext(
                 context -> service.changeLease(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                    leaseId, proposedLeaseId, action, requestOptions, context))
+                    leaseId, proposedLeaseId, CHANGE, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2292,9 +2290,8 @@ public final class ContainersImpl {
     public Response<Void> changeLeaseWithResponseInternal(String leaseId, String proposedLeaseId,
         RequestOptions requestOptions) {
         try {
-            final String action = "change";
             return service.changeLeaseSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), leaseId,
-                proposedLeaseId, action, requestOptions, Context.NONE);
+                proposedLeaseId, CHANGE, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2429,10 +2426,9 @@ public final class ContainersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listBlobFlatSegmentWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.listBlobFlatSegment(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2566,9 +2562,8 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listBlobFlatSegmentWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.listBlobFlatSegmentSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                accept, requestOptions, Context.NONE);
+                APPLICATION_XML, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2630,10 +2625,10 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>>
         listBlobFlatSegmentApacheArrowWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/vnd.apache.arrow.stream,application/xml";
         return FluxUtil
             .withContext(context -> service.listBlobFlatSegmentApacheArrow(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_VND_APACHE_ARROW_STREAM_APPLICATION_XML,
+                requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2693,9 +2688,9 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listBlobFlatSegmentApacheArrowWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/vnd.apache.arrow.stream,application/xml";
             return service.listBlobFlatSegmentApacheArrowSync(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
+                this.client.getServiceVersion().getVersion(), APPLICATION_VND_APACHE_ARROW_STREAM_APPLICATION_XML,
+                requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -2844,10 +2839,9 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listBlobHierarchySegmentWithResponseInternalAsync(String delimiter,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.listBlobHierarchySegment(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), delimiter, accept, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), delimiter, APPLICATION_XML, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -2994,9 +2988,8 @@ public final class ContainersImpl {
     public Response<BinaryData> listBlobHierarchySegmentWithResponseInternal(String delimiter,
         RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.listBlobHierarchySegmentSync(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), delimiter, accept, requestOptions, Context.NONE);
+                this.client.getServiceVersion().getVersion(), delimiter, APPLICATION_XML, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -3062,10 +3055,10 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listBlobHierarchySegmentApacheArrowWithResponseInternalAsync(String delimiter,
         RequestOptions requestOptions) {
-        final String accept = "application/vnd.apache.arrow.stream,application/xml";
         return FluxUtil
             .withContext(context -> service.listBlobHierarchySegmentApacheArrow(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, delimiter, requestOptions, context))
+                this.client.getServiceVersion().getVersion(), APPLICATION_VND_APACHE_ARROW_STREAM_APPLICATION_XML,
+                delimiter, requestOptions, context))
             .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -3130,9 +3123,9 @@ public final class ContainersImpl {
     public Response<BinaryData> listBlobHierarchySegmentApacheArrowWithResponseInternal(String delimiter,
         RequestOptions requestOptions) {
         try {
-            final String accept = "application/vnd.apache.arrow.stream,application/xml";
             return service.listBlobHierarchySegmentApacheArrowSync(this.client.getUrl(),
-                this.client.getServiceVersion().getVersion(), accept, delimiter, requestOptions, Context.NONE);
+                this.client.getServiceVersion().getVersion(), APPLICATION_VND_APACHE_ARROW_STREAM_APPLICATION_XML,
+                delimiter, requestOptions, Context.NONE);
         } catch (BlobStorageErrorException internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
