@@ -19,7 +19,7 @@ import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamException;
 
 /**
- * The BlobStorageError model.
+ * The error returned by the Blob service, including the fields the Java SDK surfaces on BlobStorageException.
  */
 @Immutable
 public final class BlobStorageError implements XmlSerializable<BlobStorageError>, JsonSerializable<BlobStorageError> {

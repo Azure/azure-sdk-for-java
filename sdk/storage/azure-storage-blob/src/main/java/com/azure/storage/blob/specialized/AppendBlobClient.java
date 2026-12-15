@@ -25,7 +25,6 @@ import com.azure.storage.blob.implementation.models.AppendBlobsCreateHeaders;
 import com.azure.storage.blob.implementation.models.EncryptionScope;
 import com.azure.storage.blob.implementation.util.BlobConstants;
 import com.azure.storage.blob.implementation.util.ModelHelper;
-import com.azure.storage.blob.implementation.util.RequestOptionsHelper;
 import com.azure.storage.blob.models.AppendBlobItem;
 import com.azure.storage.blob.models.AppendBlobRequestConditions;
 import com.azure.storage.blob.models.BlobErrorCode;
@@ -145,11 +144,6 @@ public final class AppendBlobClient extends BlobClientBase {
     }
 
     private final AppendBlobClientInternal appendBlobClientInternal;
-
-    private RequestOptions appendBlobRequestOptions(Context context) {
-        return RequestOptionsHelper.blobRequestOptions(context, this.azureBlobStorage.getUrl(), getContainerName(),
-            getBlobName());
-    }
 
     /**
      * Creates a new {@link AppendBlobClient} with the specified {@code encryptionScope}.
@@ -372,7 +366,7 @@ public final class AppendBlobClient extends BlobClientBase {
         BlobHttpHeaders createHeaders
             = finalOptions.getHeaders() == null ? new BlobHttpHeaders() : finalOptions.getHeaders();
         CpkInfo createCpk = getCustomerProvidedKey();
-        RequestOptions createOptions = appendBlobRequestOptions(finalContext);
+        RequestOptions createOptions = blobRequestOptions(finalContext);
 
         Callable<ResponseBase<AppendBlobsCreateHeaders, Void>> operation
             = () -> this.appendBlobClientInternal.createWithResponse(finalOptions.getMetadata(), null,
@@ -753,7 +747,7 @@ public final class AppendBlobClient extends BlobClientBase {
 
         Callable<Response<Void>> operation
             = () -> this.appendBlobClientInternal.sealWithResponse(null, requestConditions.getLeaseId(),
-                requestConditions.getAppendPosition(), requestConditions, appendBlobRequestOptions(finalContext));
+                requestConditions.getAppendPosition(), requestConditions, blobRequestOptions(finalContext));
         return sendRequest(operation, timeout, BlobStorageException.class);
     }
 

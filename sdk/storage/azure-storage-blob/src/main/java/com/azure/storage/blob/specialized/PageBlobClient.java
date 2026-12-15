@@ -37,7 +37,6 @@ import com.azure.storage.blob.implementation.models.PageListHelper;
 import com.azure.storage.blob.implementation.util.BlobConstants;
 import com.azure.storage.blob.implementation.util.ModelHelper;
 import com.azure.storage.blob.models.BlobErrorCode;
-import com.azure.storage.blob.implementation.util.RequestOptionsHelper;
 import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.azure.storage.blob.models.BlobImmutabilityPolicy;
 import com.azure.storage.blob.models.BlobRange;
@@ -98,11 +97,6 @@ public final class PageBlobClient extends BlobClientBase {
     private final PageBlobAsyncClient pageBlobAsyncClient;
 
     private final PageBlobClientInternal pageBlobClientInternal;
-
-    private RequestOptions pageBlobRequestOptions(Context context) {
-        return RequestOptionsHelper.blobRequestOptions(context, this.azureBlobStorage.getUrl(), getContainerName(),
-            getBlobName());
-    }
 
     /**
      * Indicates the number of bytes in a page.
@@ -392,7 +386,7 @@ public final class PageBlobClient extends BlobClientBase {
 
         BlobHttpHeaders headers = options.getHeaders() == null ? new BlobHttpHeaders() : options.getHeaders();
         CpkInfo cpk = getCustomerProvidedKey();
-        RequestOptions createOptions = pageBlobRequestOptions(finalContext);
+        RequestOptions createOptions = blobRequestOptions(finalContext);
 
         Callable<ResponseBase<PageBlobsCreateHeaders, Void>> operation
             = () -> this.pageBlobClientInternal.createWithResponse(options.getSize(), options.getMetadata(), null, null,
@@ -844,7 +838,7 @@ public final class PageBlobClient extends BlobClientBase {
                 finalPageBlobRequestConditions.getIfSequenceNumberLessThan(),
                 finalPageBlobRequestConditions.getIfSequenceNumberEqualTo(),
                 finalPageBlobRequestConditions.getTagsConditions(), finalPageBlobRequestConditions,
-                pageBlobRequestOptions(finalContext));
+                blobRequestOptions(finalContext));
         ResponseBase<PageBlobsClearPagesHeaders, Void> response
             = sendRequest(operation, timeout, BlobStorageException.class);
         PageBlobsClearPagesHeaders hd = response.getDeserializedHeaders();
@@ -924,7 +918,7 @@ public final class PageBlobClient extends BlobClientBase {
             = () -> this.pageBlobClientInternal.getPageRangesWithResponse(getSnapshotId(), null,
                 finalBlobRange.toHeaderValue(), finalRequestConditions.getLeaseId(),
                 finalRequestConditions.getTagsConditions(), null, null, finalRequestConditions,
-                pageBlobRequestOptions(finalContext));
+                blobRequestOptions(finalContext));
         ResponseBase<PageBlobsGetPageRangesHeaders, PageList> response
             = sendRequest(operation, timeout, BlobStorageException.class);
         return new SimpleResponse<>(response.getRequest(), response.getStatusCode(), response.getHeaders(),
@@ -1006,7 +1000,7 @@ public final class PageBlobClient extends BlobClientBase {
                 = () -> this.pageBlobClientInternal.getPageRangesWithResponse(getSnapshotId(), null,
                     options.getRange().toHeaderValue(), requestConditions.getLeaseId(),
                     requestConditions.getTagsConditions(), continuationToken, finalPageSize, requestConditions,
-                    pageBlobRequestOptions(finalContext));
+                    blobRequestOptions(finalContext));
 
             ResponseBase<PageBlobsGetPageRangesHeaders, PageList> response
                 = sendRequest(operation, timeout, BlobStorageException.class);
@@ -1121,7 +1115,7 @@ public final class PageBlobClient extends BlobClientBase {
             = () -> this.pageBlobClientInternal.getPageRangesDiffWithResponse(getSnapshotId(), null, prevSnapshot, null,
                 finalBlobRange.toHeaderValue(), finalRequestConditions.getLeaseId(),
                 finalRequestConditions.getTagsConditions(), null, null, finalRequestConditions,
-                pageBlobRequestOptions(finalContext));
+                blobRequestOptions(finalContext));
         ResponseBase<PageBlobsGetPageRangesDiffHeaders, PageList> response
             = sendRequest(operation, timeout, BlobStorageException.class);
         return new SimpleResponse<>(response.getRequest(), response.getStatusCode(), response.getHeaders(),
@@ -1210,7 +1204,7 @@ public final class PageBlobClient extends BlobClientBase {
                 = () -> this.pageBlobClientInternal.getPageRangesDiffWithResponse(getSnapshotId(), null,
                     options.getPreviousSnapshot(), null, options.getRange().toHeaderValue(),
                     requestConditions.getLeaseId(), requestConditions.getTagsConditions(), continuationToken,
-                    finalPageSize, requestConditions, pageBlobRequestOptions(finalContext));
+                    finalPageSize, requestConditions, blobRequestOptions(finalContext));
 
             ResponseBase<PageBlobsGetPageRangesDiffHeaders, PageList> response
                 = sendRequest(operation, timeout, BlobStorageException.class);
@@ -1312,7 +1306,7 @@ public final class PageBlobClient extends BlobClientBase {
             = () -> this.pageBlobClientInternal.getPageRangesDiffWithResponse(getSnapshotId(), null, null,
                 prevSnapshotUrl, finalBlobRange.toHeaderValue(), finalRequestConditions.getLeaseId(),
                 finalRequestConditions.getTagsConditions(), null, null, finalRequestConditions,
-                pageBlobRequestOptions(finalContext));
+                blobRequestOptions(finalContext));
         ResponseBase<PageBlobsGetPageRangesDiffHeaders, PageList> response
             = sendRequest(operation, timeout, BlobStorageException.class);
         return new SimpleResponse<>(response.getRequest(), response.getStatusCode(), response.getHeaders(),
@@ -1385,8 +1379,7 @@ public final class PageBlobClient extends BlobClientBase {
                 resizeCpk == null ? null : resizeCpk.getEncryptionKeySha256(),
                 resizeCpk == null ? null : resizeCpk.getEncryptionAlgorithm(),
                 encryptionScope == null ? null : encryptionScope.getEncryptionScope(),
-                finalRequestConditions.getTagsConditions(), finalRequestConditions,
-                pageBlobRequestOptions(finalContext));
+                finalRequestConditions.getTagsConditions(), finalRequestConditions, blobRequestOptions(finalContext));
         ResponseBase<PageBlobsResizeHeaders, Void> response
             = sendRequest(operation, timeout, BlobStorageException.class);
 
@@ -1463,7 +1456,7 @@ public final class PageBlobClient extends BlobClientBase {
         Callable<ResponseBase<PageBlobsSetSequenceNumberHeaders, Void>> operation
             = () -> this.pageBlobClientInternal.setSequenceNumberWithResponse(action, null,
                 finalRequestConditions.getLeaseId(), finalRequestConditions.getTagsConditions(), finalSequenceNumber,
-                finalRequestConditions, pageBlobRequestOptions(finalContext));
+                finalRequestConditions, blobRequestOptions(finalContext));
 
         ResponseBase<PageBlobsSetSequenceNumberHeaders, Void> response
             = sendRequest(operation, timeout, BlobStorageException.class);
@@ -1640,7 +1633,7 @@ public final class PageBlobClient extends BlobClientBase {
         Callable<ResponseBase<PageBlobsCopyIncrementalHeaders, Void>> operation
             = () -> this.pageBlobClientInternal.copyIncrementalWithResponse(builder.toString(), null,
                 modifiedRequestConditions.getTagsConditions(), modifiedRequestConditions,
-                pageBlobRequestOptions(finalContext));
+                blobRequestOptions(finalContext));
         ResponseBase<PageBlobsCopyIncrementalHeaders, Void> response
             = sendRequest(operation, timeout, BlobStorageException.class);
         return new SimpleResponse<>(response, response.getDeserializedHeaders().getCopyStatus());

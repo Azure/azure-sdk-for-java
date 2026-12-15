@@ -10,7 +10,6 @@ import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpRange;
 import com.azure.core.http.RequestConditions;
-import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.BinaryData;
@@ -68,12 +67,8 @@ import com.azure.storage.blob.models.TaggedBlobItem;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.implementation.StorageImplUtils;
-import com.azure.xml.XmlReader;
-import com.azure.xml.XmlSerializable;
-import com.azure.xml.XmlWriter;
 
 import java.io.IOException;
-import java.io.ByteArrayOutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -90,8 +85,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
 
-import javax.xml.stream.XMLStreamException;
-
 /**
  * This class provides helper methods for common model patterns.
  * <p>
@@ -99,24 +92,6 @@ import javax.xml.stream.XMLStreamException;
  */
 public final class ModelHelper {
     private static final ClientLogger LOGGER = new ClientLogger(ModelHelper.class);
-
-    /**
-     * Attaches {@code Accept: application/xml} to the request options of an operation the generated layer left
-     * without an Accept header.
-     * <p>
-     * The shipped SDK sends {@code application/xml} on every operation, including those that return no body. The
-     * emitter only declares an Accept where the response has a media type to derive one from, so the rest would go
-     * out as the transport default. This is applied to the request options the operation already carries rather than
-     * through a pipeline policy, because consumers such as DataLake and Blob Batch build blob clients over their own
-     * pipelines and would not pick a blob-builder policy up.
-     *
-     * @param requestOptions The request options for the operation; may be {@code null}.
-     * @return The request options carrying the Accept header.
-     */
-    public static RequestOptions xmlAccept(RequestOptions requestOptions) {
-        RequestOptions options = requestOptions == null ? new RequestOptions() : requestOptions;
-        return options.setHeader(HttpHeaderName.ACCEPT, "application/xml");
-    }
 
     /**
      * Indicates the default size above which the upload will be broken into blocks and parallelized.
@@ -1069,72 +1044,6 @@ public final class ModelHelper {
             throw new IllegalArgumentException(
                 "The endBefore option is only supported when storageResponseSerializationFormat is set to ARROW.");
         }
-    }
-
-    /**
-     * Serializes an {@link XmlSerializable} request body into XML {@link BinaryData} for the protocol layer.
-     * <p>
-     * The generated protocol methods take the request body as {@link BinaryData}; the hand-written clients use this
-     * to encode the typed model the same way the AutoRest convenience methods did.
-     *
-     * @param value The value to serialize; may be {@code null}.
-     * @return The XML-encoded {@link BinaryData}, or {@code null} when {@code value} is {@code null}.
-     */
-    public static BinaryData serializeXmlBody(XmlSerializable<?> value) {
-        if (value == null) {
-            return null;
-        }
-        try {
-            ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            try (XmlWriter xmlWriter = XmlWriter.toStream(stream)) {
-                value.toXml(xmlWriter);
-                xmlWriter.flush();
-            }
-            return BinaryData.fromBytes(stream.toByteArray());
-        } catch (XMLStreamException e) {
-            throw LOGGER.logExceptionAsError(new RuntimeException(e));
-        }
-    }
-
-    /**
-     * Deserializes an XML protocol-response body into the given model.
-     * <p>
-     * The generated protocol methods return the response body as {@link BinaryData}; the hand-written clients use
-     * this to reconstruct the typed model via its generated {@code fromXml(XmlReader)} factory, matching the value
-     * the AutoRest convenience methods returned directly.
-     *
-     * @param data The raw XML body; may be {@code null}.
-     * @param deserializer The model's {@code fromXml} factory.
-     * @param <T> The deserialized type.
-     * @return The deserialized model, or {@code null} when {@code data} is {@code null}.
-     */
-    public static <T> T deserializeXmlBody(BinaryData data, XmlDeserializer<T> deserializer) {
-        if (data == null) {
-            return null;
-        }
-        try (XmlReader xmlReader = XmlReader.fromBytes(data.toBytes())) {
-            return deserializer.deserialize(xmlReader);
-        } catch (XMLStreamException e) {
-            throw LOGGER.logExceptionAsError(new RuntimeException(e));
-        }
-    }
-
-    /**
-     * Functional interface matching the generated {@code fromXml(XmlReader)} factory methods so protocol responses
-     * can be deserialized generically.
-     *
-     * @param <T> The deserialized type.
-     */
-    @FunctionalInterface
-    public interface XmlDeserializer<T> {
-        /**
-         * Deserializes an instance of {@code T} from the reader.
-         *
-         * @param reader The {@link XmlReader} positioned at the body.
-         * @return The deserialized instance.
-         * @throws XMLStreamException If deserialization fails.
-         */
-        T deserialize(XmlReader reader) throws XMLStreamException;
     }
 
     /**

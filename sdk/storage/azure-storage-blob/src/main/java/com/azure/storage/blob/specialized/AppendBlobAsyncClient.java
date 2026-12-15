@@ -21,7 +21,6 @@ import com.azure.storage.blob.BlobServiceAsyncClient;
 import com.azure.storage.blob.BlobServiceVersion;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.storage.blob.implementation.AppendBlobAsyncClientInternal;
-import com.azure.storage.blob.implementation.util.RequestOptionsHelper;
 import com.azure.storage.blob.implementation.accesshelpers.AppendBlobItemConstructorProxy;
 import com.azure.storage.blob.implementation.models.AppendBlobsAppendBlockFromUrlHeaders;
 import com.azure.storage.blob.implementation.models.AppendBlobsAppendBlockHeaders;
@@ -140,11 +139,6 @@ public final class AppendBlobAsyncClient extends BlobAsyncClientBase {
     }
 
     private final AppendBlobAsyncClientInternal appendBlobClientInternal;
-
-    private RequestOptions appendBlobRequestOptions(Context context) {
-        return RequestOptionsHelper.blobRequestOptions(context, this.azureBlobStorage.getUrl(), getContainerName(),
-            getBlobName());
-    }
 
     /**
      * Creates a new {@link AppendBlobAsyncClient} with the specified {@code encryptionScope}.
@@ -312,7 +306,7 @@ public final class AppendBlobAsyncClient extends BlobAsyncClientBase {
 
         BlobHttpHeaders headers = options.getHeaders() == null ? new BlobHttpHeaders() : options.getHeaders();
         CpkInfo cpk = getCustomerProvidedKey();
-        RequestOptions requestOptions = appendBlobRequestOptions(context);
+        RequestOptions requestOptions = blobRequestOptions(context);
 
         return this.appendBlobClientInternal
             .createWithResponse(options.getMetadata(), null, headers.getContentType(), headers.getContentEncoding(),
@@ -564,7 +558,7 @@ public final class AppendBlobAsyncClient extends BlobAsyncClientBase {
                 cpk == null ? null : cpk.getEncryptionKey(), cpk == null ? null : cpk.getEncryptionKeySha256(),
                 cpk == null ? null : cpk.getEncryptionAlgorithm(),
                 encryptionScope == null ? null : encryptionScope.getEncryptionScope(),
-                requestConditions.getTagsConditions(), null, null, requestConditions, appendBlobRequestOptions(context))
+                requestConditions.getTagsConditions(), null, null, requestConditions, blobRequestOptions(context))
             .map(rb -> {
                 AppendBlobsAppendBlockHeaders hd = rb.getDeserializedHeaders();
                 AppendBlobItem item = AppendBlobItemConstructorProxy.create(hd.getETag(), hd.getLastModified(),
@@ -714,7 +708,7 @@ public final class AppendBlobAsyncClient extends BlobAsyncClientBase {
                 sourceRequestConditions.getIfModifiedSince(), sourceRequestConditions.getIfUnmodifiedSince(),
                 sourceRequestConditions.getIfMatch(), sourceRequestConditions.getIfNoneMatch(), sourceAuth,
                 options.getSourceShareTokenIntent(), sourceCpkKey, sourceCpkKeySha256, sourceCpkAlgorithm,
-                destRequestConditions, appendBlobRequestOptions(context))
+                destRequestConditions, blobRequestOptions(context))
             .map(rb -> {
                 AppendBlobsAppendBlockFromUrlHeaders hd = rb.getDeserializedHeaders();
                 AppendBlobItem item = AppendBlobItemConstructorProxy.create(hd.getETag(), hd.getLastModified(),
@@ -778,7 +772,7 @@ public final class AppendBlobAsyncClient extends BlobAsyncClientBase {
 
         return this.appendBlobClientInternal
             .sealWithResponse(null, requestConditions.getLeaseId(), requestConditions.getAppendPosition(),
-                requestConditions, appendBlobRequestOptions(context))
+                requestConditions, blobRequestOptions(context))
             .map(rb -> (Response<Void>) rb);
     }
 

@@ -14,13 +14,9 @@ import java.net.URL;
 /**
  * Builds the {@link RequestOptions} passed to the generated {@code implementation/*Impl} protocol methods.
  * <p>
- * The TypeSpec migration replaces the AutoRest explicit-parameter operation methods (which took every query
- * parameter, header, and body as a typed argument) with protocol-style {@code xxxWithResponse(RequestOptions)}
- * methods. The hand-written Blob clients keep their public API but translate their typed inputs into the storage
- * wire contract through these helpers, so the emitted request matches the pre-migration (AutoRest) behavior.
- * <p>
- * Route-level query parameters (e.g. {@code ?restype=service&comp=properties}) are baked into the generated
- * service interface, and {@code x-ms-version}/{@code Accept} are added by the impl, so those are not set here.
+ * The generated operations target the account URL, and their routes carry no container or blob name. These helpers
+ * add a request callback that sets each request's URL path to the container or blob, encoded as the pre-migration
+ * {@code @PathParam} values were, while keeping the route's query string.
  */
 public final class RequestOptionsHelper {
 
@@ -72,7 +68,6 @@ public final class RequestOptionsHelper {
         return requestOptions;
     }
 
-    /**
     /**
      * Percent-encodes a single path segment the way {@code RestProxy} encodes an unencoded {@code @PathParam}, which
      * is what the generated layer did before the resource path moved onto the request options.
@@ -126,10 +121,10 @@ public final class RequestOptionsHelper {
      * The generated protocol methods target the account-scoped service URL; this appends the resource path to the
      * request URL while preserving the route's query parameters.
      * <p>
-     * The path arrives already encoded, one component at a time, exactly as {@code BlobAsyncClientBase.getBlobUrl()}
-     * builds it: the separator between container and blob stays literal while each component is percent-encoded.
-     * Encoding the assembled path instead would turn that separator into {@code %2F} and address a blob whose name
-     * contains a slash rather than a blob inside the container.
+     * The path arrives already encoded, one component at a time: the container and blob names are each
+     * percent-encoded and joined with a literal {@code '/'}, so that separator stays a separator. Encoding the
+     * assembled path instead would turn it into {@code %2F} and address a blob whose name contains a slash rather than
+     * a blob inside the container.
      *
      * @param requestOptions The {@link RequestOptions} to scope.
      * @param resourcePath The already-encoded resource path to set on the request URL.

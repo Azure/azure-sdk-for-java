@@ -36,6 +36,9 @@
 ### Other Changes
 - Migrated code generation from AutoRest (Swagger) to TypeSpec. The public API is unchanged apart from the items listed
   in this release.
+- Requests for operations that return no response body, such as delete, get properties, set metadata, upload and lease
+  operations, no longer send an `Accept: application/xml` header, as the TypeSpec definition declares no response
+  content type for them.
 
 ## 12.38.0-beta.1 (2026-11-05)
 

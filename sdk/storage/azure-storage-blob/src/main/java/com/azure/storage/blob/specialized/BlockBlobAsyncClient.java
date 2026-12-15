@@ -17,7 +17,6 @@ import com.azure.storage.blob.BlobAsyncClient;
 import com.azure.storage.blob.BlobServiceVersion;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.storage.blob.implementation.BlockBlobAsyncClientInternal;
-import com.azure.storage.blob.implementation.util.RequestOptionsHelper;
 import com.azure.storage.blob.implementation.accesshelpers.BlockBlobItemConstructorProxy;
 import com.azure.storage.blob.implementation.models.BlockBlobsCommitBlockListHeaders;
 import com.azure.storage.blob.implementation.models.BlockBlobsUploadBlobFromUrlHeaders;
@@ -134,11 +133,6 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
     }
 
     private final BlockBlobAsyncClientInternal blockBlobClientInternal;
-
-    private RequestOptions blockBlobRequestOptions(Context context) {
-        return RequestOptionsHelper.blobRequestOptions(context, this.azureBlobStorage.getUrl(), getContainerName(),
-            getBlobName());
-    }
 
     /**
      * Creates a new {@link BlockBlobAsyncClient} with the specified {@code encryptionScope}.
@@ -455,7 +449,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
 
         BlobHttpHeaders uploadHeaders = options.getHeaders() == null ? new BlobHttpHeaders() : options.getHeaders();
         CpkInfo cpk = getCustomerProvidedKey();
-        RequestOptions requestOptions = blockBlobRequestOptions(finalContext);
+        RequestOptions requestOptions = blobRequestOptions(finalContext);
 
         return dataMono.flatMap(data -> this.blockBlobClientInternal
             .uploadWithResponse(options.getLength(), data, options.getMetadata(), null, options.getContentMd5(),
@@ -630,7 +624,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
             options.getContentMd5(), ModelHelper.tagsToString(options.getTags()), options.isCopySourceBlobProperties(),
             sourceAuth, ModelHelper.toCopySourceTags(options.getCopySourceTagsMode()),
             options.getSourceShareTokenIntent(), sourceCpkKey, sourceCpkKeySha256, sourceCpkAlgorithm,
-            destinationRequestConditions, blockBlobRequestOptions(context)).map(rb -> {
+            destinationRequestConditions, blobRequestOptions(context)).map(rb -> {
                 BlockBlobsUploadBlobFromUrlHeaders hd = rb.getDeserializedHeaders();
                 BlockBlobItem item = BlockBlobItemConstructorProxy.create(hd.getETag(), hd.getLastModified(),
                     hd.getContentMd5(), hd.isServerEncrypted(), hd.getEncryptionKeySha256(), hd.getEncryptionScope(),
@@ -796,7 +790,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
                 stageCpk == null ? null : stageCpk.getEncryptionKeySha256(),
                 stageCpk == null ? null : stageCpk.getEncryptionAlgorithm(),
                 encryptionScope == null ? null : encryptionScope.getEncryptionScope(), null, null,
-                blockBlobRequestOptions(context))
+                blobRequestOptions(context))
             .map(rb -> (Response<Void>) rb);
 
     }
@@ -941,7 +935,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
                 sourceRequestConditions.getIfModifiedSince(), sourceRequestConditions.getIfUnmodifiedSince(),
                 sourceRequestConditions.getIfMatch(), sourceRequestConditions.getIfNoneMatch(), sourceAuth,
                 options.getSourceShareTokenIntent(), sourceCpkKey, sourceCpkKeySha256, sourceCpkAlgorithm,
-                blockBlobRequestOptions(context))
+                blobRequestOptions(context))
             .map(rb -> (Response<Void>) rb);
     }
 
@@ -1045,7 +1039,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
 
         return this.blockBlobClientInternal
             .getBlockListWithResponse(options.getType(), getSnapshotId(), null, options.getLeaseId(),
-                options.getIfTagsMatch(), blockBlobRequestOptions(context))
+                options.getIfTagsMatch(), blobRequestOptions(context))
             .map(response -> new SimpleResponse<>(response, response.getValue()));
     }
 
@@ -1208,7 +1202,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
 
         BlobHttpHeaders commitHeaders = options.getHeaders() == null ? new BlobHttpHeaders() : options.getHeaders();
         CpkInfo commitCpk = getCustomerProvidedKey();
-        RequestOptions commitRequestOptions = blockBlobRequestOptions(context);
+        RequestOptions commitRequestOptions = blobRequestOptions(context);
 
         return this.blockBlobClientInternal
             .commitBlockListWithResponse(new BlockLookupList().setLatest(options.getBase64BlockIds()), null,
