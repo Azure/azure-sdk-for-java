@@ -110,7 +110,7 @@ safe-outputs:
   # Branch dispatches stage comments; conclusion handlers need separate gates.
   staged: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
   report-incomplete:
-    # Omit the issue writer; gh-aw v1.2.2 misserializes the conditional setting.
+    # Omit the issue writer; gh-aw v1.2.2 writes the conditional setting incorrectly.
     create-issue: false
   report-missing-tool:
     create-issue: ${{ github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
