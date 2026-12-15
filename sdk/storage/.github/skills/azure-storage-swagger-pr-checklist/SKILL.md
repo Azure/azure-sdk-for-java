@@ -66,9 +66,28 @@ Apply the [coordinated STG release hold](../README.md#coordinated-release-merge-
 Use the [spec-readiness audit](../azure-storage-spec-readiness/SKILL.md).
 Header-presence checks and successful regeneration do not establish this parity.
 
+### Reviewable step commits
+
+- [ ] Each commit is one step, per
+      [reviewable step commits](../azure-storage-swagger-feature-branch/SKILL.md#reviewable-step-commits).
+      No commit mixes a copy, version identifiers, and feature edits, and no
+      feature commit spans handwritten files.
+- [ ] A version-copy commit is byte-identical:
+      `git show --summary -C --find-copies-harder <sha>` reports the copy at
+      `(100%)`, and the commit touches no other file.
+- [ ] The following version commit changes only version identifiers and the
+      readme tag registration.
+- [ ] Each feature commit's diff contains only its step, and its message names
+      the TypeSpec source, scope, and any exclusions.
+- [ ] The PR description lists the commits in order with how to verify each.
+
+Report a mixed or opaque commit as **fail**. The fix is to split it into steps,
+not to explain it in a comment.
+
 ## 2. README and Avocado validation
 
-- [ ] The appropriate `readme.md` files are updated (default `tag:` and the `### Tag: package-<yyyy-mm>` section).
+- [ ] The appropriate `readme.md` files are updated: the `### Tag: package-<yyyy-mm>` section, and the default `tag:`
+      only when it selects a handwritten tag rather than the TypeSpec-emitted contract.
 - [ ] Every Swagger JSON file referenced by an `input-file` exists.
 - [ ] README paths match the actual file locations (check each `input-file` with `Test-Path` relative to the readme).
 - [ ] The **Avocado** CI check passes.
@@ -129,6 +148,7 @@ example, pre-existing violations in the copied handwritten file rather than new 
 - [ ] Protected Files passes.
 - [ ] Directory structure and API version are correct.
 - [ ] TypeSpec-to-Swagger delta parity is verified with source evidence.
+- [ ] Commits are reviewable steps, with no mixed or opaque commit.
 - [ ] TypeSpec exception is approved.
 - [ ] Remaining CI exceptions are explicitly approved.
 - [ ] Authorized approval is received before merging.

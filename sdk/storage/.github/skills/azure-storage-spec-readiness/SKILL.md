@@ -39,7 +39,9 @@ separate from structural implementation readiness.
    operation, or emitted OpenAPI change. Verify in-scope TypeSpec changes were
    not omitted, while leaving unrelated operations and unconsumed API versions
    alone. Record a table of Swagger changes, source PR hunks/contract nodes,
-   and any justified translation.
+   any justified translation, and the
+   [step commit](../azure-storage-swagger-feature-branch/SKILL.md#reviewable-step-commits)
+   that introduced each change.
 
    Compare wire semantics: resolved operation/route, HTTP method, response,
    wire name, optionality, type, encoding, constraints, version applicability,

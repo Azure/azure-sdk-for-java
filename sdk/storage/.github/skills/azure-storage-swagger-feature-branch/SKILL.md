@@ -117,17 +117,35 @@ git cat-file -e azure/feature/storage/stg<N>base-swagger:<spec directory>/stable
 ```
 
 If it's missing, prepare the copy through its own PR and keep that PR unmerged
-during development. Do this once per affected package:
+during development. Do this once per affected package, as two separate
+[reviewable step commits](#reviewable-step-commits):
 
 1. Create a package-specific preparation branch, such as
    `feature/storage/new<N>blobswagger` (Blob) or
    `feature/storage/new<N>fileswagger` (File Share), from
    `azure/feature/storage/stg<N>base-swagger`.
-2. Copy the latest `stable/<previous version>/<handwritten file>` into `stable/<version>/`, unchanged except for
-   `info.version`, which becomes the new version. No feature changes.
-3. In the service `readme.md`, change the default `tag:` to `package-<yyyy-mm>` and add a `### Tag: package-<yyyy-mm>`
-   section whose `input-file` is `stable/<version>/<handwritten file>`.
-4. Commit, push to `origin`, and open a PR into `feature/storage/stg<N>base-swagger`.
+2. **Copy commit.** Copy the latest `stable/<previous version>/<handwritten file>`
+   to `stable/<version>/<handwritten file>` byte for byte: no edits,
+   reformatting, encoding, or line-ending changes. Before committing, confirm
+   `git diff --no-index --exit-code <previous file> <new file>` exits `0`.
+   Commit only that file, for example
+   `Copy BlobStorage stable/<previous version>/blob.json to stable/<version> unchanged`.
+3. **Version commit.** Change only the spots that identify the new version:
+   - `info.version` in the new file. Search the new file for the previous
+     version string and decide every other occurrence explicitly. Change only
+     an occurrence that states the file's own API version, not a date in a
+     description or example.
+   - In the service `readme.md`, add a `### Tag: package-<yyyy-mm>` section
+     whose `input-file` is `stable/<version>/<handwritten file>`, matching the
+     existing tag sections. Change the default `tag:` only when it currently
+     selects a handwritten tag. Leave a default that selects the
+     TypeSpec-emitted contract (such as `package-<yyyy-mm>-tsp`) unchanged.
+
+   Commit these together, for example
+   `Set BlobStorage stable/<version> version identifiers and readme tag`.
+4. Make no feature changes in this PR. Push to `origin` and open a PR into
+   `feature/storage/stg<N>base-swagger` whose description lists both commits
+   and how to verify each.
 5. Never push the copy directly to the base or merge it merely to unblock a feature.
 6. Record its published head as the development dependency. Once the entire STG
    is release-ready and integration is authorized, merge the preparation PR as
@@ -174,21 +192,80 @@ Then report the branch name, its base, and the file to edit:
   - New operation: add the path and HTTP method under `x-ms-paths`.
   - New body property: add it to the existing model under `definitions`.
 - Every `$ref` must resolve to a root `parameters` or `definitions` entry.
-- Add new words to `specification/storage/cspell.yaml` if spell check flags them.
+- Start from a clean worktree at the verified development base. The target
+  handwritten file must already exist there. If it doesn't, the version-copy PR
+  in step 4 is a prerequisite; never copy a version inside a feature branch.
+- Apply the change as ordered [step commits](#reviewable-step-commits). Finish
+  one handwritten file before starting the next, so each file has its own
+  commits. Skip a step that doesn't apply; don't create empty commits.
+  1. **Declarations:** new root `parameters` or `definitions` entries only.
+  2. **Request references:** `$ref` the new parameter from each in-scope
+     operation, where the file declares comparable parameters.
+  3. **Responses:** new headers or schema changes under each in-scope
+     `responses.<status>`.
+  4. **Operations and body properties:** new `x-ms-paths` entries or model
+     properties, one commit per kind.
+  5. **Exceptions:** an element that needs a different justification from the
+     rest of its step, such as one with no direct TypeSpec counterpart or a
+     structural addition that the step requires. Commit it separately, next to
+     that step, with the justification.
+  6. **Supporting files:** for example, new words in
+     `specification/storage/cspell.yaml` if spell check flags them.
 - To generate Java from it, point `input-file` in the package's Java Swagger README at the local file or the fork's raw
   GitHub URL, then run `autorest` from that package's `swagger` directory.
 - Push to `origin`, then open the PR into the verified Swagger target: the STG
-  integration base normally, or `main` for the confirmed post-beta/pre-GA route:
+  integration base normally, or `main` for the confirmed post-beta/pre-GA route.
+  Its description lists the step commits in order and how to verify each:
 
   ```powershell
   gh pr create --repo Azure/azure-rest-api-specs --base <swagger-target> --head <github-alias>:stg<N>/<feature-short-name>
   ```
+
+## Reviewable step commits
+
+Handwritten Swagger diffs are large and repetitive, so the commit history is
+the review aid. A reviewer or agent must be able to verify each step from its
+own commit, without trusting the final diff or the tool that produced it.
+
+- **One step per commit.** A commit contains exactly one step: a version copy,
+  that copy's version identifiers and readme registration, or one feature step
+  in one handwritten file. Never combine steps, and never publish a Swagger
+  change as one opaque commit, including scripted output.
+- **Self-describing messages.** The subject names the service, version, and
+  step. A feature step's body names the TypeSpec source (PR, file, and model,
+  alias, or route), the scope (a count plus the rule or list of affected
+  operations or responses), any exclusions with reasons, and the verification
+  performed.
+- **Exact edits only.** Preserve the file's indentation, key order, encoding,
+  line endings, and final newline, so a commit's diff contains only that step's
+  lines. A script may make a step's edits: run it once per step, prove that a
+  no-op read/write round trip is byte-identical before relying on a JSON
+  serializer, and keep scripts in the session store, not the specs repository.
+- **Verify each step before the next.** Confirm that `git show --stat HEAD`
+  lists only the step's intended files, `git diff --check HEAD~1 HEAD` is
+  clean, the file still parses as strict JSON (for example,
+  `python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" <file>`),
+  and every new `$ref` resolves.
+- **Keep corrections with their step.** Before publishing, fold a fix into the
+  commit it corrects with `git commit --fixup=<step-sha>`, then
+  `git -c sequence.editor=: rebase -i --autosquash <development-base>`. After
+  review starts, add follow-up commits instead of rewriting reviewed history.
+- **Keep a ledger.** Record each commit's SHA, step, spec-readiness delta rows,
+  and verification in the session store. List the commits in order, with how
+  to verify each, in the PR description.
+
+GitHub displays a copied file as entirely new. Verify a copy commit locally:
+`git show --summary -C --find-copies-harder <sha>` must report the copy at
+`(100%)`, and the commit must touch no other file.
 
 ## Rules
 
 - When a new consumed version is required, prepare one version-copy PR per package. Features use
   that known foundation, which may remain unmerged until the release window.
 - One feature per branch and PR. Never combine the service-version copy with a feature.
+- Never combine a copy, version-identifier updates, and feature edits in one
+  commit, and never publish handwritten Swagger as one opaque commit. Follow
+  [reviewable step commits](#reviewable-step-commits).
 - Never stack unrelated feature PRs. Explicit preparation dependencies are
   permitted and must be recorded. Confirmed post-beta/pre-GA branches use the
   verified specs `main` base.
