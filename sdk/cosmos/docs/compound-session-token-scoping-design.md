@@ -80,7 +80,7 @@ flowchart TD
 ```
 
 ### Step 1 — Load Container Metadata and Partition Map
-The SDK resolves the container's partition-key definition and fetches the container's cached physical partition map (routing map). If a metadata cache returns an unexpected empty (`null`) holder without throwing an error, the SDK falls back gracefully to omitting the wire session token (Section 4). Real cache errors still propagate.
+The SDK resolves the container's partition-key definition and fetches the container's cached physical partition map (routing map). Missing metadata (`collection.v == null`, `cached.v == null`, or `refreshed.v == null`) fails fast rather than falling back to eventual consistency (Section 5).
 
 ### Step 2 — Identify the Single Target Physical Partition
 Using the partition map, the SDK determines which single physical partition the request targets, checking sources in priority order:
@@ -109,18 +109,17 @@ The SDK **never** overwrites the caller's original compound token on the request
 
 ### 4.1 Exhaustive List of Fallback Conditions
 
-A syntactically valid compound session token **cannot be scoped** for an attempt if, after at most one forced routing-map refresh, **any** of the following holds:
+A syntactically valid compound session token **cannot be scoped** for an attempt if metadata lookup succeeds and, after at most one forced routing-map refresh, **any** of the following holds:
 
-1. **Unexpected `null` metadata cache holder**: `collectionCache` or `partitionKeyRangeCache` (cached or refreshed) returns an empty (`null`) value holder without throwing an exception.
-2. **Unresolved target physical range** (`refreshedTarget == null`):
+1. **Unresolved target physical range** (`refreshedTarget == null`):
    - Request carries no range ID, no single physical partition key, and no single-range EPK interval; OR
    - Request's `START_EPK`/`END_EPK` overlaps `0` or `>1` physical ranges; OR
    - Request's explicit `PartitionKeyRangeIdentity` refers to a range ID that no longer exists in the refreshed routing map (e.g., an obsolete pre-split parent range ID).
-3. **No applicable segment in the token**: Neither `refreshedTarget.getId()` nor any ID in `refreshedTarget.getParents()` appears in the compound token (for example, a token containing only unrelated range IDs, empty delimiters, or tokens from another container).
+2. **No applicable segment in the token**: Neither `refreshedTarget.getId()` nor any ID in `refreshedTarget.getParents()` appears in the compound token (for example, a token containing only unrelated range IDs, empty delimiters, or tokens from another container).
 
 ### 4.2 Exact Observable Actions Taken on Fallback
 
-When Pass 2 returns `null` (or a metadata cache returns a `null` value holder), the SDK executes the following deterministic sequence:
+When Pass 2 returns `null`, the SDK executes the following deterministic sequence:
 
 1. **Clear scoped progress**: Sets `request.requestContext.sessionToken = null`.
 2. **Do not substitute ambient session state**: `sessionContainer` is never consulted as a fallback for an explicit caller-supplied token.
@@ -147,14 +146,15 @@ Eventual-consistency fallback applies **only** to syntactically valid tokens whe
 |---|---|---|
 | **Malformed segment anywhere in the token** (missing `:`, extra `:`, invalid vector format — even in an unrelated segment or after a valid/duplicate match) | Fails fast client-side with `BadRequestException` (`CosmosException`, HTTP 400) via `SessionTokenHelper.tryParse(...)` | **No** — fails fast before HTTP dispatch. |
 | **Incompatible same-version region sets when merging matching segments** | `VectorSessionToken.merge(...)` throws `InternalServerErrorException` (`INVALID_REGIONS_IN_SESSION_TOKEN`), matching Compute Gateway and Direct mode | **No** |
-| **Metadata cache lookup throws an error** | Propagates the underlying lookup exception (unexpected `null` value holders without an error fall back gracefully per Section 4) | **No** |
+| **Collection cache returns `null` (`collection.v == null`) or errors** | Fails fast with `IllegalStateException("Collection cannot be null")` or the underlying lookup exception | **No** |
+| **Routing map cache returns `null` (`cached.v == null` or `refreshed.v == null`) or errors** | Fails fast with `CollectionRoutingMapNotFoundException` or the underlying lookup exception | **No** |
 | **Unattainable LSN in a matched target or parent segment** (e.g., `lsn + 1_000_000`) | Scoped `<targetId>:<advancedToken>` is sent on the wire; backend enforces the barrier and returns `404 / 1002 (READ_SESSION_NOT_AVAILABLE)` | **Yes** — barrier enforced. |
 
-### Why Malformed Tokens Are Validated Client-Side (and Parity Notes)
+### Why Malformed Tokens and Missing Metadata Fail Fast (and Parity Notes)
 
 - **Preserving prior Gateway V1 rejection behavior**: Before client-side scoping, Gateway V1 forwarded the full compound token to Compute Gateway, where the server's `SessionTokenHelper.GetLocalSessionToken` parsed **every** comma- or semicolon-separated segment and rejected any malformed segment (even an unrelated one) with **HTTP 400 (`CosmosException`, `statusCode == 400`)**. Once the client strips non-matching segments before sending, Compute Gateway never sees those segments — so validating all segments client-side prevents a previously rejected 400 from silently succeeding with 200.
 - **Direct `BadRequestException` parity**: `scopeCompoundSessionToken` uses `SessionTokenHelper.tryParse(...)` and throws `BadRequestException` (`CosmosException`, HTTP 400) directly for every malformed segment (both invalid `:` structure and invalid vector syntax) rather than `SessionTokenHelper.parse(...)`'s wrapped `RuntimeException`, preserving exact exception-type parity with prior Gateway V1 behavior.
-- **Graceful `null` cache-holder fallback**: When `collectionCache` or `partitionKeyRangeCache` returns an unexpected `null` value holder without throwing, `prepareCompoundSessionToken` records the unmatched fallback and omits the wire token instead of throwing a synthetic `IllegalStateException` / `CollectionRoutingMapNotFoundException`, preserving pre-PR Gateway V1 behavior while still propagating real cache errors.
+- **Fail-fast on `null` metadata holders**: `RxPartitionKeyRangeCache.tryLookupAsync` converts non-1002 metadata `404` responses into `ValueHolder(null)`. Silently falling back to an omitted session token on `collection.v == null`, `cached.v == null`, or `refreshed.v == null` would dispatch a tokenless data read and discard a valid caller session barrier (for example, a parent-only advanced barrier after a split when the forced refresh returns `ValueHolder(null)`). Failing fast with `IllegalStateException` / `CollectionRoutingMapNotFoundException` guarantees no tokenless read is sent when metadata resolution fails.
 
 ---
 
@@ -189,7 +189,8 @@ All scenarios below are implemented and verified in PR #51626:
 | Exact match & merging (point ops, single-range EPK, HPK prefix, direct `PARTITION_KEY_RANGE_ID` header, system-key `PartitionKeyInternal.Empty`, `,`/`;` delimiters, duplicate target/parent merging, child+parent merging) | Wire token equals `<targetId>:<mergedToken>`; original compound header unchanged; zero refresh when exact target matches on Pass 1 | `RxGatewayStoreModelTest`, `ThinClientRangeHeadersTest`, `SessionTokenHelperTests`, `GatewayCompoundSessionTokenE2ETest` |
 | Stale parent cache + post-split child compound token (including stale intermediate range with parent & grandchild in token) | Pass 1 misses (no exact match for stale intermediate); exactly 1 forced refresh; Pass 2 selects/merges child/grandchild token | `RxGatewayStoreModelTest`, `GatewaySessionTokenSplitE2ETest` |
 | Post-split parent-only compound token (single parent, duplicate parent, multi-parent merge, and advanced parent barrier) | Pass 1 misses; 1 forced refresh; Pass 2 re-keys merged parent progress as `<childId>:<token>`; advanced parent barrier enforced with `404/1002` | `SessionTokenHelperTests`, `RxGatewayStoreModelTest`, `GatewaySessionTokenSplitE2ETest` |
-| Fallback cases (missing target, multi-range EPK overlap, unrelated ranges only, unexpected `null` metadata cache holder) | Wire token omitted (`null` / absent RNTBD token); bounded (`<= 512` char preview + `length=`) diagnostic recorded; `WARN` gated by config | `SessionTokenHelperTests`, `RxGatewayStoreModelTest`, `GatewayCompoundSessionTokenE2ETest` |
+| Fallback cases (missing target, multi-range EPK overlap, unrelated ranges only) | Wire token omitted (`null` / absent RNTBD token); bounded (`<= 512` char preview + `length=`) diagnostic recorded; `WARN` gated by config | `SessionTokenHelperTests`, `RxGatewayStoreModelTest`, `GatewayCompoundSessionTokenE2ETest` |
+| Missing metadata (`collection.v == null`, `cached.v == null`, `refreshed.v == null` including after parent-only Pass-1 miss) | Fails fast with `IllegalStateException` / `CollectionRoutingMapNotFoundException`; `HttpClient.send` never invoked | `RxGatewayStoreModelTest`, `ThinClientRangeHeadersTest` |
 | Malformed segment (matching or non-matching) | Throws `BadRequestException` (`CosmosException`, HTTP 400); `HttpClient.send` never invoked | `SessionTokenHelperTests`, `RxGatewayStoreModelTest` |
 | Null-cache safety (`collectionCache == null` or `partitionKeyRangeCache == null`) | No NPE; compound header passes through unchanged | `RxGatewayStoreModelTest` |
 | Retries and concurrent cross-region availability hedges | Original compound token preserved across attempts and hedge clones | `RxGatewayStoreModelTest`, `GatewayCompoundSessionTokenE2ETest` |

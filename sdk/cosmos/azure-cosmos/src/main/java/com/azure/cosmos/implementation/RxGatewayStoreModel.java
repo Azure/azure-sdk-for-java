@@ -476,9 +476,7 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
         return this.collectionCache.resolveCollectionAsync(diagnostics, request)
             .flatMap(collection -> {
                 if (collection == null || collection.v == null) {
-                    request.requestContext.sessionToken = null;
-                    SessionTokenHelper.recordUnmatchedSessionToken(request, originalToken, "");
-                    return Mono.empty();
+                    return Mono.error(new IllegalStateException("Collection cannot be null"));
                 }
                 String collectionRid = collection.v.getResourceId();
                 PartitionKeyDefinition definition = collection.v.getPartitionKey();
@@ -487,9 +485,8 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                     diagnostics, collectionRid, null, false, request.properties)
                     .flatMap(cached -> {
                         if (cached == null || cached.v == null) {
-                            request.requestContext.sessionToken = null;
-                            SessionTokenHelper.recordUnmatchedSessionToken(request, originalToken, "");
-                            return Mono.empty();
+                            return Mono.error(new CollectionRoutingMapNotFoundException(
+                                "No collection routing map found for collection rid " + collectionRid));
                         }
                         PartitionKeyRange target = resolveCompoundSessionTokenRange(request, definition, cached.v);
                         ISessionToken token = SessionTokenHelper.scopeCompoundSessionToken(originalToken, target);
@@ -502,9 +499,8 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                             diagnostics, collectionRid, cached.v, true, request.properties)
                             .doOnNext(refreshed -> {
                                 if (refreshed == null || refreshed.v == null) {
-                                    request.requestContext.sessionToken = null;
-                                    SessionTokenHelper.recordUnmatchedSessionToken(request, originalToken, "");
-                                    return;
+                                    throw new CollectionRoutingMapNotFoundException(
+                                        "No collection routing map found for collection rid " + collectionRid);
                                 }
                                 PartitionKeyRange refreshedTarget = resolveCompoundSessionTokenRange(
                                     request, definition, refreshed.v);

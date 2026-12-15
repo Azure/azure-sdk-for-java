@@ -4,6 +4,7 @@
 package com.azure.cosmos.implementation.directconnectivity.rntbd;
 
 import com.azure.cosmos.ConsistencyLevel;
+import com.azure.cosmos.implementation.CollectionRoutingMapNotFoundException;
 import com.azure.cosmos.implementation.DatabaseAccount;
 import com.azure.cosmos.implementation.DiagnosticsClientContext;
 import com.azure.cosmos.implementation.DocumentCollection;
@@ -46,6 +47,7 @@ import java.util.Map;
 
 import static com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdConstants.RntbdRequestHeader;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ThinClientRangeHeadersTest {
     @DataProvider
@@ -305,6 +307,46 @@ public class ThinClientRangeHeadersTest {
             assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
         }
         Mockito.verify(request, Mockito.never()).clone();
+    }
+
+    @Test(groups = "unit")
+    public void failsFastWhenRefreshReturnsNullRoutingMapForParentOnlyBarrier() throws Exception {
+        HttpClient httpClient = Mockito.mock(HttpClient.class);
+        ThinClientStoreModel model = createModel(httpClient);
+        String originalToken = "0:1#1000000#1=1000000,9:1#20#1=20";
+        RxDocumentServiceRequest request = createRequest(OperationType.Read, "", "FF");
+        request.setPartitionKeyRangeIdentity(new PartitionKeyRangeIdentity("1"));
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/partitionKey"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setPartitionKey(definition);
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.eq(request)))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(collection)));
+        model.setCollectionCache(collectionCache);
+
+        PartitionKeyRange child = new PartitionKeyRange("1", "", "05C1D0", Collections.singletonList("0"));
+        CollectionRoutingMap cached = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(cached.getRangeByPartitionKeyRangeId("1")).thenReturn(child);
+        Mockito.when(cached.tryGetRangeByPartitionKeyRangeId("1")).thenReturn(child);
+
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(cached)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(null)));
+        model.setPartitionKeyRangeCache(rangeCache);
+
+        assertThatThrownBy(() -> model.performRequestInternal(request, new URI("https://localhost:10250")).block())
+            .isInstanceOf(CollectionRoutingMapNotFoundException.class);
+
+        Mockito.verify(httpClient, Mockito.never()).send(Mockito.any(), Mockito.any());
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
     }
 
     @Test(groups = "unit")
