@@ -42,7 +42,7 @@ import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDi
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSupportedResourceSkusResultInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapVirtualInstanceInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SAPVirtualInstanceListResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SapVirtualInstanceListResult;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZoneDetailsRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfigurationsRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSizingRecommendationRequest;
@@ -168,7 +168,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> listByResourceGroup(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapVirtualInstanceListResult>> listByResourceGroup(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @HeaderParam("Accept") String accept,
             Context context);
@@ -177,7 +177,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listByResourceGroupSync(@HostParam("endpoint") String endpoint,
+        Response<SapVirtualInstanceListResult> listByResourceGroupSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @HeaderParam("Accept") String accept,
             Context context);
@@ -186,7 +186,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapVirtualInstanceListResult>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -194,7 +194,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
+        Response<SapVirtualInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -314,7 +314,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> listByResourceGroupNext(
+        Mono<Response<SapVirtualInstanceListResult>> listByResourceGroupNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -322,7 +322,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listByResourceGroupNextSync(
+        Response<SapVirtualInstanceListResult> listByResourceGroupNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -330,7 +330,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> listBySubscriptionNext(
+        Mono<Response<SapVirtualInstanceListResult>> listBySubscriptionNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -338,7 +338,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listBySubscriptionNextSync(
+        Response<SapVirtualInstanceListResult> listBySubscriptionNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
     }
@@ -819,7 +819,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SapVirtualInstanceInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        Response<SAPVirtualInstanceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
+        Response<SapVirtualInstanceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
@@ -880,7 +880,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SapVirtualInstanceInner> listSinglePage(Context context) {
-        Response<SAPVirtualInstanceListResult> res = service.listSync(this.client.getEndpoint(),
+        Response<SapVirtualInstanceListResult> res = service.listSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
@@ -1474,7 +1474,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SapVirtualInstanceInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        Response<SAPVirtualInstanceListResult> res
+        Response<SapVirtualInstanceListResult> res
             = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
@@ -1523,7 +1523,7 @@ public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SapVirtualInstanceInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        Response<SAPVirtualInstanceListResult> res
+        Response<SapVirtualInstanceListResult> res
             = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }

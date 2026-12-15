@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineDiskJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_Get_CreateVolume.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_Get_CreateVolume.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_Get_CreateVolume.

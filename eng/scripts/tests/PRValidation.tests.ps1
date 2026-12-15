@@ -443,6 +443,34 @@ Describe 'Shared Java package selection and changelog validation' -Tag 'UnitTest
         $result.Packages[0].Name | Should -Be 'azure-fixture-template'
     }
 
+    It 'accepts an explicitly empty Artifacts list without discovering a release package' {
+        $validationCi = 'sdk/validation-only/ci.yml'
+        Set-ValidationFixtureFile $fixture.Root $validationCi @'
+extends:
+  template: /eng/pipelines/templates/stages/validation.yml
+  parameters:
+    ServiceDirectory: validation-only
+    Artifacts: []
+'@
+        $result = Invoke-FixtureChangelogs $fixture @('sdk/fixture/azure-fixture-alpha/pom.xml', $validationCi)
+        $result.Status | Should -Be 'Passed' -Because ($result.Messages -join "`n")
+        $result.Packages.Count | Should -Be 1
+        $result.Packages[0].Name | Should -Be 'azure-fixture-alpha'
+    }
+
+    It 'rejects CI metadata that omits the Artifacts list' {
+        $ci = 'sdk/fixture/ci.yml'
+        Set-ValidationFixtureFile $fixture.Root $ci @'
+extends:
+  template: /eng/pipelines/templates/stages/validation.yml
+  parameters:
+    ServiceDirectory: fixture
+'@
+        $result = Invoke-FixtureChangelogs $fixture
+        $result.Status | Should -Be 'Failed'
+        ($result.Messages -join "`n") | Should -Match 'must declare ServiceDirectory and an Artifacts list'
+    }
+
     It 'retains packages selected by artifact triggeringPaths outside the package directory' {
         Set-ValidationFixtureFile $fixture.Root 'eng/shared/config.json' '{}'
         $ci = Join-Path $fixture.Root 'sdk/fixture/ci.yml'

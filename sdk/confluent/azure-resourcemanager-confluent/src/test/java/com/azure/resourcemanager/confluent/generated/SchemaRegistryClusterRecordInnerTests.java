@@ -12,25 +12,25 @@ public final class SchemaRegistryClusterRecordInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SchemaRegistryClusterRecordInner model = BinaryData.fromString(
-            "{\"kind\":\"ofmxagkvtmelmqkr\",\"id\":\"hvljuahaquh\",\"properties\":{\"metadata\":{\"self\":\"duala\",\"resourceName\":\"qpv\",\"createdTimestamp\":\"dmwsrcrgvxpvgomz\",\"updatedTimestamp\":\"misgwbnb\",\"deletedTimestamp\":\"ldawkzbaliourqha\"},\"spec\":{\"name\":\"hashsfwxosow\",\"httpEndpoint\":\"cugicjoox\",\"package\":\"ebwpucwwfvo\",\"region\":{\"id\":\"meue\",\"related\":\"vyhzceuojgjrwj\",\"resourceName\":\"iotwmcdytdxwit\"},\"environment\":{\"id\":\"jawgqwg\",\"related\":\"ni\",\"resourceName\":\"x\"},\"cloud\":\"kpycgklwndnhjd\"},\"status\":{\"phase\":\"hvylwzbt\"}}}")
+            "{\"kind\":\"ogqxndlkzgxhuri\",\"id\":\"bpodxunkbebxm\",\"properties\":{\"metadata\":{\"self\":\"ntwlrbqtkoie\",\"resourceName\":\"eotg\",\"createdTimestamp\":\"l\",\"updatedTimestamp\":\"muwlauwzizxbm\",\"deletedTimestamp\":\"cjefuzmu\"},\"spec\":{\"name\":\"ttdumorppxebmnzb\",\"httpEndpoint\":\"hjpglkf\",\"package\":\"hdneuelfph\",\"region\":{\"id\":\"htozfikdow\",\"related\":\"uuvxz\",\"resourceName\":\"lvithhqzonosgg\"},\"environment\":{\"id\":\"ohfwds\",\"related\":\"ka\",\"resourceName\":\"utiiswacf\"},\"cloud\":\"dkzzewkfvhqcrail\"},\"status\":{\"phase\":\"ppfufl\"}}}")
             .toObject(SchemaRegistryClusterRecordInner.class);
-        Assertions.assertEquals("ofmxagkvtmelmqkr", model.kind());
-        Assertions.assertEquals("hvljuahaquh", model.id());
-        Assertions.assertEquals("duala", model.metadata().self());
-        Assertions.assertEquals("qpv", model.metadata().resourceName());
-        Assertions.assertEquals("dmwsrcrgvxpvgomz", model.metadata().createdTimestamp());
-        Assertions.assertEquals("misgwbnb", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("ldawkzbaliourqha", model.metadata().deletedTimestamp());
-        Assertions.assertEquals("hashsfwxosow", model.spec().name());
-        Assertions.assertEquals("cugicjoox", model.spec().httpEndpoint());
-        Assertions.assertEquals("ebwpucwwfvo", model.spec().packageProperty());
-        Assertions.assertEquals("meue", model.spec().region().id());
-        Assertions.assertEquals("vyhzceuojgjrwj", model.spec().region().related());
-        Assertions.assertEquals("iotwmcdytdxwit", model.spec().region().resourceName());
-        Assertions.assertEquals("jawgqwg", model.spec().environment().id());
-        Assertions.assertEquals("ni", model.spec().environment().related());
-        Assertions.assertEquals("x", model.spec().environment().resourceName());
-        Assertions.assertEquals("kpycgklwndnhjd", model.spec().cloud());
-        Assertions.assertEquals("hvylwzbt", model.status().phase());
+        Assertions.assertEquals("ogqxndlkzgxhuri", model.kind());
+        Assertions.assertEquals("bpodxunkbebxm", model.id());
+        Assertions.assertEquals("ntwlrbqtkoie", model.metadata().self());
+        Assertions.assertEquals("eotg", model.metadata().resourceName());
+        Assertions.assertEquals("l", model.metadata().createdTimestamp());
+        Assertions.assertEquals("muwlauwzizxbm", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("cjefuzmu", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("ttdumorppxebmnzb", model.spec().name());
+        Assertions.assertEquals("hjpglkf", model.spec().httpEndpoint());
+        Assertions.assertEquals("hdneuelfph", model.spec().packageProperty());
+        Assertions.assertEquals("htozfikdow", model.spec().region().id());
+        Assertions.assertEquals("uuvxz", model.spec().region().related());
+        Assertions.assertEquals("lvithhqzonosgg", model.spec().region().resourceName());
+        Assertions.assertEquals("ohfwds", model.spec().environment().id());
+        Assertions.assertEquals("ka", model.spec().environment().related());
+        Assertions.assertEquals("utiiswacf", model.spec().environment().resourceName());
+        Assertions.assertEquals("dkzzewkfvhqcrail", model.spec().cloud());
+        Assertions.assertEquals("ppfufl", model.status().phase());
     }
 }

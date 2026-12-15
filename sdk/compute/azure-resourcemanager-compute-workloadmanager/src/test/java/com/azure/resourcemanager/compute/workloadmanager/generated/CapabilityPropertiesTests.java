@@ -6,22 +6,31 @@ package com.azure.resourcemanager.compute.workloadmanager.generated;
 
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityProperties;
+import com.azure.resourcemanager.compute.workloadmanager.models.CapabilitySetting;
 import com.azure.resourcemanager.compute.workloadmanager.models.VersionPolicy;
+import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 
 public final class CapabilityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapabilityProperties model = BinaryData.fromString(
-            "{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"ivkwlzuvccfwnfnb\",\"provisioningState\":\"Accepted\"}")
+            "{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"vudwtiukbldng\",\"value\":\"pocipazyxoegu\"},{\"name\":\"g\",\"value\":\"npiucgygevqznty\"},{\"name\":\"mrbpizcdrqj\",\"value\":\"dpydn\"}],\"provisioningState\":\"Updating\",\"state\":\"Failed\",\"message\":\"oejzi\"}")
             .toObject(CapabilityProperties.class);
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, model.versionPolicy());
+        Assertions.assertEquals("vudwtiukbldng", model.settings().get(0).name());
+        Assertions.assertEquals("pocipazyxoegu", model.settings().get(0).value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapabilityProperties model = new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED);
+        CapabilityProperties model = new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED)
+            .withSettings(Arrays.asList(new CapabilitySetting().withName("vudwtiukbldng").withValue("pocipazyxoegu"),
+                new CapabilitySetting().withName("g").withValue("npiucgygevqznty"),
+                new CapabilitySetting().withName("mrbpizcdrqj").withValue("dpydn")));
         model = BinaryData.fromObject(model).toObject(CapabilityProperties.class);
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, model.versionPolicy());
+        Assertions.assertEquals("vudwtiukbldng", model.settings().get(0).name());
+        Assertions.assertEquals("pocipazyxoegu", model.settings().get(0).value());
     }
 }

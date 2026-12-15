@@ -13,39 +13,39 @@ public final class NicDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NicDetail model = BinaryData.fromString(
-            "{\"adapterName\":\"udypohyuems\",\"interfaceDescription\":\"nsqyrpfoobrltt\",\"componentId\":\"sjnygqdnfwqzdzgt\",\"driverVersion\":\"axhnfh\",\"ip4Address\":\"yvi\",\"subnetMask\":\"uwivkxoy\",\"defaultGateway\":\"nbixxrti\",\"dnsServers\":[\"pwpgclrci\",\"tso\"],\"defaultIsolationId\":\"rkenx\"}")
+            "{\"adapterName\":\"uyav\",\"interfaceDescription\":\"wmn\",\"componentId\":\"ttijfybvpoekrs\",\"driverVersion\":\"gbdhuzqgnjdg\",\"ip4Address\":\"nscliqhzvhxnk\",\"subnetMask\":\"tkubotppn\",\"defaultGateway\":\"xz\",\"dnsServers\":[\"hfrbbc\",\"vqagtltdhlf\",\"qojpy\"],\"defaultIsolationId\":\"gtrd\"}")
             .toObject(NicDetail.class);
-        Assertions.assertEquals("udypohyuems", model.adapterName());
-        Assertions.assertEquals("nsqyrpfoobrltt", model.interfaceDescription());
-        Assertions.assertEquals("sjnygqdnfwqzdzgt", model.componentId());
-        Assertions.assertEquals("axhnfh", model.driverVersion());
-        Assertions.assertEquals("yvi", model.ip4Address());
-        Assertions.assertEquals("uwivkxoy", model.subnetMask());
-        Assertions.assertEquals("nbixxrti", model.defaultGateway());
-        Assertions.assertEquals("pwpgclrci", model.dnsServers().get(0));
-        Assertions.assertEquals("rkenx", model.defaultIsolationId());
+        Assertions.assertEquals("uyav", model.adapterName());
+        Assertions.assertEquals("wmn", model.interfaceDescription());
+        Assertions.assertEquals("ttijfybvpoekrs", model.componentId());
+        Assertions.assertEquals("gbdhuzqgnjdg", model.driverVersion());
+        Assertions.assertEquals("nscliqhzvhxnk", model.ip4Address());
+        Assertions.assertEquals("tkubotppn", model.subnetMask());
+        Assertions.assertEquals("xz", model.defaultGateway());
+        Assertions.assertEquals("hfrbbc", model.dnsServers().get(0));
+        Assertions.assertEquals("gtrd", model.defaultIsolationId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NicDetail model = new NicDetail().withAdapterName("udypohyuems")
-            .withInterfaceDescription("nsqyrpfoobrltt")
-            .withComponentId("sjnygqdnfwqzdzgt")
-            .withDriverVersion("axhnfh")
-            .withIp4Address("yvi")
-            .withSubnetMask("uwivkxoy")
-            .withDefaultGateway("nbixxrti")
-            .withDnsServers(Arrays.asList("pwpgclrci", "tso"))
-            .withDefaultIsolationId("rkenx");
+        NicDetail model = new NicDetail().withAdapterName("uyav")
+            .withInterfaceDescription("wmn")
+            .withComponentId("ttijfybvpoekrs")
+            .withDriverVersion("gbdhuzqgnjdg")
+            .withIp4Address("nscliqhzvhxnk")
+            .withSubnetMask("tkubotppn")
+            .withDefaultGateway("xz")
+            .withDnsServers(Arrays.asList("hfrbbc", "vqagtltdhlf", "qojpy"))
+            .withDefaultIsolationId("gtrd");
         model = BinaryData.fromObject(model).toObject(NicDetail.class);
-        Assertions.assertEquals("udypohyuems", model.adapterName());
-        Assertions.assertEquals("nsqyrpfoobrltt", model.interfaceDescription());
-        Assertions.assertEquals("sjnygqdnfwqzdzgt", model.componentId());
-        Assertions.assertEquals("axhnfh", model.driverVersion());
-        Assertions.assertEquals("yvi", model.ip4Address());
-        Assertions.assertEquals("uwivkxoy", model.subnetMask());
-        Assertions.assertEquals("nbixxrti", model.defaultGateway());
-        Assertions.assertEquals("pwpgclrci", model.dnsServers().get(0));
-        Assertions.assertEquals("rkenx", model.defaultIsolationId());
+        Assertions.assertEquals("uyav", model.adapterName());
+        Assertions.assertEquals("wmn", model.interfaceDescription());
+        Assertions.assertEquals("ttijfybvpoekrs", model.componentId());
+        Assertions.assertEquals("gbdhuzqgnjdg", model.driverVersion());
+        Assertions.assertEquals("nscliqhzvhxnk", model.ip4Address());
+        Assertions.assertEquals("tkubotppn", model.subnetMask());
+        Assertions.assertEquals("xz", model.defaultGateway());
+        Assertions.assertEquals("hfrbbc", model.dnsServers().get(0));
+        Assertions.assertEquals("gtrd", model.defaultIsolationId());
     }
 }

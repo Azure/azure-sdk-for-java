@@ -22,71 +22,80 @@ public final class LocalRulestackResourceUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LocalRulestackResourceUpdate model = BinaryData.fromString(
-            "{\"identity\":{\"tenantId\":\"ylfsbtk\",\"principalId\":\"pysownbt\",\"type\":\"None\",\"userAssignedIdentities\":{\"cmisofie\":{\"clientId\":\"rj\",\"principalId\":\"to\"}}},\"tags\":{\"qdhcu\":\"foj\",\"khihihlhzds\":\"lcplc\",\"mvec\":\"tzbsrgnowcjhf\"},\"properties\":{\"panEtag\":\"xmwoteyowcluqo\",\"panLocation\":\"kqvgqouw\",\"scope\":\"LOCAL\",\"associatedSubscriptions\":[\"j\",\"yivqikfxcvhrfsp\"],\"description\":\"agr\",\"defaultMode\":\"NONE\",\"minAppIdVersion\":\"teusqczkvyklxu\",\"securityServices\":{\"vulnerabilityProfile\":\"affmmfblcqc\",\"antiSpywareProfile\":\"bgq\",\"antiVirusProfile\":\"rtalmet\",\"urlFilteringProfile\":\"wgdsl\",\"fileBlockingProfile\":\"ihhrmo\",\"dnsSubscription\":\"z\",\"outboundUnTrustCertificate\":\"eypxiutcxapzhyr\",\"outboundTrustCertificate\":\"togebjoxsl\"}}}")
+            "{\"identity\":{\"tenantId\":\"hrfsphuagrtti\",\"principalId\":\"eusqczkvyklxu\",\"type\":\"None\",\"userAssignedIdentities\":{\"dslqxihhrmooizqs\":{\"clientId\":\"fmmfblcqcu\",\"principalId\":\"gqibrtalmetttw\"},\"etoge\":{\"clientId\":\"pxiutc\",\"principalId\":\"pzhyr\"},\"kkzjcjbtrga\":{\"clientId\":\"oxslh\",\"principalId\":\"hlabrq\"}}},\"tags\":{\"jj\":\"vibr\"},\"properties\":{\"panEtag\":\"qbeitpkxztmoob\",\"panLocation\":\"ft\",\"scope\":\"GLOBAL\",\"associatedSubscriptions\":[\"wqmpimaqxzhemjyh\"],\"description\":\"uj\",\"defaultMode\":\"NONE\",\"minAppIdVersion\":\"kozzwculkb\",\"securityServices\":{\"vulnerabilityProfile\":\"fajnjwltlwtjjguk\",\"antiSpywareProfile\":\"lhsnvkcdmx\",\"antiVirusProfile\":\"poaimlnwiaaomyl\",\"urlFilteringProfile\":\"azul\",\"fileBlockingProfile\":\"ethwwnpjhlfz\",\"dnsSubscription\":\"pchwa\",\"outboundUnTrustCertificate\":\"bousn\",\"outboundTrustCertificate\":\"pgfewetwlyx\"}}}")
             .toObject(LocalRulestackResourceUpdate.class);
         Assertions.assertEquals(ManagedIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("rj", model.identity().userAssignedIdentities().get("cmisofie").clientId());
-        Assertions.assertEquals("to", model.identity().userAssignedIdentities().get("cmisofie").principalId());
-        Assertions.assertEquals("foj", model.tags().get("qdhcu"));
-        Assertions.assertEquals("xmwoteyowcluqo", model.properties().panEtag());
-        Assertions.assertEquals("kqvgqouw", model.properties().panLocation());
-        Assertions.assertEquals(ScopeType.LOCAL, model.properties().scope());
-        Assertions.assertEquals("j", model.properties().associatedSubscriptions().get(0));
-        Assertions.assertEquals("agr", model.properties().description());
+        Assertions.assertEquals("fmmfblcqcu",
+            model.identity().userAssignedIdentities().get("dslqxihhrmooizqs").clientId());
+        Assertions.assertEquals("gqibrtalmetttw",
+            model.identity().userAssignedIdentities().get("dslqxihhrmooizqs").principalId());
+        Assertions.assertEquals("vibr", model.tags().get("jj"));
+        Assertions.assertEquals("qbeitpkxztmoob", model.properties().panEtag());
+        Assertions.assertEquals("ft", model.properties().panLocation());
+        Assertions.assertEquals(ScopeType.GLOBAL, model.properties().scope());
+        Assertions.assertEquals("wqmpimaqxzhemjyh", model.properties().associatedSubscriptions().get(0));
+        Assertions.assertEquals("uj", model.properties().description());
         Assertions.assertEquals(DefaultMode.NONE, model.properties().defaultMode());
-        Assertions.assertEquals("teusqczkvyklxu", model.properties().minAppIdVersion());
-        Assertions.assertEquals("affmmfblcqc", model.properties().securityServices().vulnerabilityProfile());
-        Assertions.assertEquals("bgq", model.properties().securityServices().antiSpywareProfile());
-        Assertions.assertEquals("rtalmet", model.properties().securityServices().antiVirusProfile());
-        Assertions.assertEquals("wgdsl", model.properties().securityServices().urlFilteringProfile());
-        Assertions.assertEquals("ihhrmo", model.properties().securityServices().fileBlockingProfile());
-        Assertions.assertEquals("z", model.properties().securityServices().dnsSubscription());
-        Assertions.assertEquals("eypxiutcxapzhyr", model.properties().securityServices().outboundUnTrustCertificate());
-        Assertions.assertEquals("togebjoxsl", model.properties().securityServices().outboundTrustCertificate());
+        Assertions.assertEquals("kozzwculkb", model.properties().minAppIdVersion());
+        Assertions.assertEquals("fajnjwltlwtjjguk", model.properties().securityServices().vulnerabilityProfile());
+        Assertions.assertEquals("lhsnvkcdmx", model.properties().securityServices().antiSpywareProfile());
+        Assertions.assertEquals("poaimlnwiaaomyl", model.properties().securityServices().antiVirusProfile());
+        Assertions.assertEquals("azul", model.properties().securityServices().urlFilteringProfile());
+        Assertions.assertEquals("ethwwnpjhlfz", model.properties().securityServices().fileBlockingProfile());
+        Assertions.assertEquals("pchwa", model.properties().securityServices().dnsSubscription());
+        Assertions.assertEquals("bousn", model.properties().securityServices().outboundUnTrustCertificate());
+        Assertions.assertEquals("pgfewetwlyx", model.properties().securityServices().outboundTrustCertificate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         LocalRulestackResourceUpdate model = new LocalRulestackResourceUpdate()
             .withIdentity(new AzureResourceManagerManagedIdentityProperties().withType(ManagedIdentityType.NONE)
-                .withUserAssignedIdentities(mapOf("cmisofie",
-                    new AzureResourceManagerUserAssignedIdentity().withClientId("rj").withPrincipalId("to"))))
-            .withTags(mapOf("qdhcu", "foj", "khihihlhzds", "lcplc", "mvec", "tzbsrgnowcjhf"))
-            .withProperties(new LocalRulestackResourceUpdateProperties().withPanEtag("xmwoteyowcluqo")
-                .withPanLocation("kqvgqouw")
-                .withScope(ScopeType.LOCAL)
-                .withAssociatedSubscriptions(Arrays.asList("j", "yivqikfxcvhrfsp"))
-                .withDescription("agr")
+                .withUserAssignedIdentities(mapOf("dslqxihhrmooizqs",
+                    new AzureResourceManagerUserAssignedIdentity().withClientId("fmmfblcqcu")
+                        .withPrincipalId("gqibrtalmetttw"),
+                    "etoge",
+                    new AzureResourceManagerUserAssignedIdentity().withClientId("pxiutc").withPrincipalId("pzhyr"),
+                    "kkzjcjbtrga",
+                    new AzureResourceManagerUserAssignedIdentity().withClientId("oxslh").withPrincipalId("hlabrq"))))
+            .withTags(mapOf("jj", "vibr"))
+            .withProperties(new LocalRulestackResourceUpdateProperties().withPanEtag("qbeitpkxztmoob")
+                .withPanLocation("ft")
+                .withScope(ScopeType.GLOBAL)
+                .withAssociatedSubscriptions(Arrays.asList("wqmpimaqxzhemjyh"))
+                .withDescription("uj")
                 .withDefaultMode(DefaultMode.NONE)
-                .withMinAppIdVersion("teusqczkvyklxu")
-                .withSecurityServices(new SecurityServices().withVulnerabilityProfile("affmmfblcqc")
-                    .withAntiSpywareProfile("bgq")
-                    .withAntiVirusProfile("rtalmet")
-                    .withUrlFilteringProfile("wgdsl")
-                    .withFileBlockingProfile("ihhrmo")
-                    .withDnsSubscription("z")
-                    .withOutboundUnTrustCertificate("eypxiutcxapzhyr")
-                    .withOutboundTrustCertificate("togebjoxsl")));
+                .withMinAppIdVersion("kozzwculkb")
+                .withSecurityServices(new SecurityServices().withVulnerabilityProfile("fajnjwltlwtjjguk")
+                    .withAntiSpywareProfile("lhsnvkcdmx")
+                    .withAntiVirusProfile("poaimlnwiaaomyl")
+                    .withUrlFilteringProfile("azul")
+                    .withFileBlockingProfile("ethwwnpjhlfz")
+                    .withDnsSubscription("pchwa")
+                    .withOutboundUnTrustCertificate("bousn")
+                    .withOutboundTrustCertificate("pgfewetwlyx")));
         model = BinaryData.fromObject(model).toObject(LocalRulestackResourceUpdate.class);
         Assertions.assertEquals(ManagedIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("rj", model.identity().userAssignedIdentities().get("cmisofie").clientId());
-        Assertions.assertEquals("to", model.identity().userAssignedIdentities().get("cmisofie").principalId());
-        Assertions.assertEquals("foj", model.tags().get("qdhcu"));
-        Assertions.assertEquals("xmwoteyowcluqo", model.properties().panEtag());
-        Assertions.assertEquals("kqvgqouw", model.properties().panLocation());
-        Assertions.assertEquals(ScopeType.LOCAL, model.properties().scope());
-        Assertions.assertEquals("j", model.properties().associatedSubscriptions().get(0));
-        Assertions.assertEquals("agr", model.properties().description());
+        Assertions.assertEquals("fmmfblcqcu",
+            model.identity().userAssignedIdentities().get("dslqxihhrmooizqs").clientId());
+        Assertions.assertEquals("gqibrtalmetttw",
+            model.identity().userAssignedIdentities().get("dslqxihhrmooizqs").principalId());
+        Assertions.assertEquals("vibr", model.tags().get("jj"));
+        Assertions.assertEquals("qbeitpkxztmoob", model.properties().panEtag());
+        Assertions.assertEquals("ft", model.properties().panLocation());
+        Assertions.assertEquals(ScopeType.GLOBAL, model.properties().scope());
+        Assertions.assertEquals("wqmpimaqxzhemjyh", model.properties().associatedSubscriptions().get(0));
+        Assertions.assertEquals("uj", model.properties().description());
         Assertions.assertEquals(DefaultMode.NONE, model.properties().defaultMode());
-        Assertions.assertEquals("teusqczkvyklxu", model.properties().minAppIdVersion());
-        Assertions.assertEquals("affmmfblcqc", model.properties().securityServices().vulnerabilityProfile());
-        Assertions.assertEquals("bgq", model.properties().securityServices().antiSpywareProfile());
-        Assertions.assertEquals("rtalmet", model.properties().securityServices().antiVirusProfile());
-        Assertions.assertEquals("wgdsl", model.properties().securityServices().urlFilteringProfile());
-        Assertions.assertEquals("ihhrmo", model.properties().securityServices().fileBlockingProfile());
-        Assertions.assertEquals("z", model.properties().securityServices().dnsSubscription());
-        Assertions.assertEquals("eypxiutcxapzhyr", model.properties().securityServices().outboundUnTrustCertificate());
-        Assertions.assertEquals("togebjoxsl", model.properties().securityServices().outboundTrustCertificate());
+        Assertions.assertEquals("kozzwculkb", model.properties().minAppIdVersion());
+        Assertions.assertEquals("fajnjwltlwtjjguk", model.properties().securityServices().vulnerabilityProfile());
+        Assertions.assertEquals("lhsnvkcdmx", model.properties().securityServices().antiSpywareProfile());
+        Assertions.assertEquals("poaimlnwiaaomyl", model.properties().securityServices().antiVirusProfile());
+        Assertions.assertEquals("azul", model.properties().securityServices().urlFilteringProfile());
+        Assertions.assertEquals("ethwwnpjhlfz", model.properties().securityServices().fileBlockingProfile());
+        Assertions.assertEquals("pchwa", model.properties().securityServices().dnsSubscription());
+        Assertions.assertEquals("bousn", model.properties().securityServices().outboundUnTrustCertificate());
+        Assertions.assertEquals("pgfewetwlyx", model.properties().securityServices().outboundTrustCertificate());
     }
 
     // Use "Map.of" if available

@@ -14,6 +14,14 @@
 - [Reconcile](#arcsettings_reconcile)
 - [Update](#arcsettings_update)
 
+## CapacitySettings
+
+- [CreateOrUpdate](#capacitysettings_createorupdate)
+- [Delete](#capacitysettings_delete)
+- [Get](#capacitysettings_get)
+- [ListByClusters](#capacitysettings_listbyclusters)
+- [Update](#capacitysettings_update)
+
 ## ClusterJobs
 
 - [CreateOrUpdate](#clusterjobs_createorupdate)
@@ -85,6 +93,20 @@
 - [Delete](#edgemachinedisks_delete)
 - [Get](#edgemachinedisks_get)
 - [List](#edgemachinedisks_list)
+
+## EdgeMachineGpuJobs
+
+- [CreateOrUpdate](#edgemachinegpujobs_createorupdate)
+- [Delete](#edgemachinegpujobs_delete)
+- [Get](#edgemachinegpujobs_get)
+- [List](#edgemachinegpujobs_list)
+
+## EdgeMachineGpus
+
+- [CreateOrUpdate](#edgemachinegpus_createorupdate)
+- [Delete](#edgemachinegpus_delete)
+- [Get](#edgemachinegpus_get)
+- [List](#edgemachinegpus_list)
 
 ## EdgeMachineJobs
 
@@ -211,7 +233,7 @@
  */
 public final class ArcSettingsConsentAndInstallDefaultExtensionsSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ConsentAndInstallDefaultExtensions.json
+     * x-ms-original-file: 2027-01-01/ConsentAndInstallDefaultExtensions.json
      */
     /**
      * Sample code: Consent And Install Default Extensions.
@@ -235,7 +257,7 @@ public final class ArcSettingsConsentAndInstallDefaultExtensionsSamples {
  */
 public final class ArcSettingsCreateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutArcSetting.json
+     * x-ms-original-file: 2027-01-01/PutArcSetting.json
      */
     /**
      * Sample code: Create ArcSetting.
@@ -256,7 +278,7 @@ public final class ArcSettingsCreateSamples {
  */
 public final class ArcSettingsCreateIdentitySamples {
     /*
-     * x-ms-original-file: 2026-10-01/CreateArcIdentity.json
+     * x-ms-original-file: 2027-01-01/CreateArcIdentity.json
      */
     /**
      * Sample code: Create Arc Identity.
@@ -277,7 +299,7 @@ public final class ArcSettingsCreateIdentitySamples {
  */
 public final class ArcSettingsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteArcSetting.json
+     * x-ms-original-file: 2027-01-01/DeleteArcSetting.json
      */
     /**
      * Sample code: Delete ArcSetting.
@@ -298,7 +320,7 @@ public final class ArcSettingsDeleteSamples {
  */
 public final class ArcSettingsGeneratePasswordSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GeneratePassword.json
+     * x-ms-original-file: 2027-01-01/GeneratePassword.json
      */
     /**
      * Sample code: Generate Password.
@@ -320,7 +342,7 @@ public final class ArcSettingsGeneratePasswordSamples {
  */
 public final class ArcSettingsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetArcSetting.json
+     * x-ms-original-file: 2027-01-01/GetArcSetting.json
      */
     /**
      * Sample code: Get ArcSetting.
@@ -341,7 +363,7 @@ public final class ArcSettingsGetSamples {
  */
 public final class ArcSettingsInitializeDisableProcessSamples {
     /*
-     * x-ms-original-file: 2026-10-01/InitializeDisableProcess.json
+     * x-ms-original-file: 2027-01-01/InitializeDisableProcess.json
      */
     /**
      * Sample code: Trigger ARC Disable.
@@ -363,7 +385,7 @@ public final class ArcSettingsInitializeDisableProcessSamples {
  */
 public final class ArcSettingsListByClusterSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListArcSettingsByCluster.json
+     * x-ms-original-file: 2027-01-01/ListArcSettingsByCluster.json
      */
     /**
      * Sample code: List ArcSetting resources by HCI Cluster.
@@ -389,7 +411,7 @@ import java.util.Arrays;
  */
 public final class ArcSettingsReconcileSamples {
     /*
-     * x-ms-original-file: 2026-10-01/reconcileArcSettings.json
+     * x-ms-original-file: 2027-01-01/reconcileArcSettings.json
      */
     /**
      * Sample code: Reconcile Arc Settings.
@@ -422,7 +444,7 @@ import java.util.Arrays;
  */
 public final class ArcSettingsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PatchArcSetting.json
+     * x-ms-original-file: 2027-01-01/PatchArcSetting.json
      */
     /**
      * Sample code: Patch ArcSetting.
@@ -442,16 +464,156 @@ public final class ArcSettingsUpdateSamples {
 }
 ```
 
+### CapacitySettings_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.azurestackhci.models.AppliedCapacityPolicy;
+import com.azure.resourcemanager.azurestackhci.models.CapacitySettingProperties;
+import java.util.Arrays;
+
+/**
+ * Samples for CapacitySettings CreateOrUpdate.
+ */
+public final class CapacitySettingsCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/CreateOrUpdateCapacitySettings.json
+     */
+    /**
+     * Sample code: Create or update Capacity Settings.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        createOrUpdateCapacitySettings(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.capacitySettings()
+            .define("default")
+            .withExistingCluster("test-rg", "myCluster")
+            .withProperties(new CapacitySettingProperties()
+                .withAppliedPolicy(new AppliedCapacityPolicy().withCpuOvercommitRatio(1.5D)
+                    .withSystemReservationRatio(0.1D)
+                    .withFailureDomainReservationCount(1)
+                    .withReservedNodes(Arrays.asList("machine-2"))))
+            .create();
+    }
+}
+```
+
+### CapacitySettings_Delete
+
+```java
+/**
+ * Samples for CapacitySettings Delete.
+ */
+public final class CapacitySettingsDeleteSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/DeleteCapacitySettings.json
+     */
+    /**
+     * Sample code: Delete Capacity Settings.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void deleteCapacitySettings(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.capacitySettings().delete("test-rg", "myCluster", "default", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### CapacitySettings_Get
+
+```java
+/**
+ * Samples for CapacitySettings Get.
+ */
+public final class CapacitySettingsGetSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/GetCapacitySettings.json
+     */
+    /**
+     * Sample code: Get CapacitySettings.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void getCapacitySettings(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.capacitySettings().getWithResponse("test-rg", "myCluster", "default", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### CapacitySettings_ListByClusters
+
+```java
+/**
+ * Samples for CapacitySettings ListByClusters.
+ */
+public final class CapacitySettingsListByClustersSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/ListCapacitySettingsByCluster.json
+     */
+    /**
+     * Sample code: List Capacity Settings by Cluster.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        listCapacitySettingsByCluster(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.capacitySettings().listByClusters("test-rg", "myCluster", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### CapacitySettings_Update
+
+```java
+import com.azure.resourcemanager.azurestackhci.models.AppliedCapacityPolicy;
+import com.azure.resourcemanager.azurestackhci.models.CapacitySetting;
+import com.azure.resourcemanager.azurestackhci.models.CapacitySettingPatchProperties;
+import java.util.Arrays;
+
+/**
+ * Samples for CapacitySettings Update.
+ */
+public final class CapacitySettingsUpdateSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/UpdateCapacitySettings.json
+     */
+    /**
+     * Sample code: Update Capacity Settings policy (Day N edit).
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        updateCapacitySettingsPolicyDayNEdit(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        CapacitySetting resource = manager.capacitySettings()
+            .getWithResponse("test-rg", "myCluster", "default", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update()
+            .withProperties(new CapacitySettingPatchProperties()
+                .withAppliedPolicy(new AppliedCapacityPolicy().withCpuOvercommitRatio(1.5D)
+                    .withSystemReservationRatio(0.1D)
+                    .withFailureDomainReservationCount(1)
+                    .withReservedNodes(Arrays.asList("machine-2"))))
+            .apply();
+    }
+}
+```
+
 ### ClusterJobs_CreateOrUpdate
 
 ```java
 import com.azure.resourcemanager.azurestackhci.models.AddServerJobServerDetails;
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmIntent;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentMode;
 import com.azure.resourcemanager.azurestackhci.models.EceDeploymentSecrets;
 import com.azure.resourcemanager.azurestackhci.models.EceSecrets;
+import com.azure.resourcemanager.azurestackhci.models.GpuCreatePartitionJobProperties;
 import com.azure.resourcemanager.azurestackhci.models.HciAddServerJobProperties;
+import com.azure.resourcemanager.azurestackhci.models.HciConfigureCvmJobProperties;
+import com.azure.resourcemanager.azurestackhci.models.HciConfigureLocalAvailabilityZoneJobProperties;
 import com.azure.resourcemanager.azurestackhci.models.HciConfigureSdnIntegrationJobProperties;
 import com.azure.resourcemanager.azurestackhci.models.HciRepairServerJobProperties;
+import com.azure.resourcemanager.azurestackhci.models.LocalAvailabilityZoneConfiguration;
+import com.azure.resourcemanager.azurestackhci.models.LocalAvailabilityZoneEntry;
 import com.azure.resourcemanager.azurestackhci.models.RepairServerJobServerDetails;
 import com.azure.resourcemanager.azurestackhci.models.SdnIntegrationIntent;
 import java.util.Arrays;
@@ -461,7 +623,50 @@ import java.util.Arrays;
  */
 public final class ClusterJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_RepairServer.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_GpuCreatePartition.json
+     */
+    /**
+     * Sample code: ClusterJobs_CreateOrUpdate_GpuCreatePartitionJob.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void clusterJobsCreateOrUpdateGpuCreatePartitionJob(
+        com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .define("gpuCreatePartition")
+            .withExistingCluster("test-rg", "myCluster")
+            .withProperties(
+                new GpuCreatePartitionJobProperties().withDeploymentMode(DeploymentMode.DEPLOY).withPartitionCount(4))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureLocalAvailabilityZone.json
+     */
+    /**
+     * Sample code: ClusterJobs_CreateOrUpdate_ConfigureLocalAvailabilityZone.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void clusterJobsCreateOrUpdateConfigureLocalAvailabilityZone(
+        com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .define("ConfigureLocalAvailabilityZone")
+            .withExistingCluster("test-rg", "myCluster")
+            .withProperties(new HciConfigureLocalAvailabilityZoneJobProperties()
+                .withDeploymentMode(DeploymentMode.DEPLOY)
+                .withLocalAvailabilityZoneConfiguration(new LocalAvailabilityZoneConfiguration().withPrefix("Rack")
+                    .withZones(Arrays.asList(
+                        new LocalAvailabilityZoneEntry().withNodes(Arrays.asList("ASRR1N42R13U17", "ASRR1N42R13U18")),
+                        new LocalAvailabilityZoneEntry().withNodes(Arrays.asList("ASRR1N42R13U19", "ASRR1N42R13U20")),
+                        new LocalAvailabilityZoneEntry().withNodes(Arrays.asList("ASRR1N42R13U21", "ASRR1N42R13U22")),
+                        new LocalAvailabilityZoneEntry()
+                            .withNodes(Arrays.asList("ASRR1N42R13U23", "ASRR1N42R13U24"))))))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_RepairServer.json
      */
     /**
      * Sample code: ClusterJobs_CreateOrUpdate_RepairServerJob.
@@ -489,7 +694,7 @@ public final class ClusterJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.json
      */
     /**
      * Sample code: ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.
@@ -507,7 +712,7 @@ public final class ClusterJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_AddServer.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_AddServer.json
      */
     /**
      * Sample code: ClusterJobs_CreateOrUpdate_AddServerJob.
@@ -533,6 +738,24 @@ public final class ClusterJobsCreateOrUpdateSamples {
                         .withSecretLocation("fakeTokenPlaceholder"))))
             .create();
     }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureCVM.json
+     */
+    /**
+     * Sample code: ClusterJobs_CreateOrUpdate_ConfigureCVMJob.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        clusterJobsCreateOrUpdateConfigureCVMJob(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .define("ConfigureCVM")
+            .withExistingCluster("test-rg", "myCluster")
+            .withProperties(new HciConfigureCvmJobProperties().withDeploymentMode(DeploymentMode.DEPLOY)
+                .withConfidentialVmIntent(ConfidentialVmIntent.ENABLE))
+            .create();
+    }
 }
 ```
 
@@ -544,7 +767,7 @@ public final class ClusterJobsCreateOrUpdateSamples {
  */
 public final class ClusterJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_Delete.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Delete.json
      */
     /**
      * Sample code: ClusterJobs_Delete.
@@ -566,7 +789,7 @@ public final class ClusterJobsDeleteSamples {
  */
 public final class ClusterJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_Get_AddServerJob.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_AddServerJob.json
      */
     /**
      * Sample code: ClusterJobs_Get_AddServerJob.
@@ -579,7 +802,22 @@ public final class ClusterJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_Get_ConfigureSdnIntegrationJob.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_ConfigureLocalAvailabilityZoneJob.json
+     */
+    /**
+     * Sample code: ClusterJobs_Get_ConfigureLocalAvailabilityZone.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void clusterJobsGetConfigureLocalAvailabilityZone(
+        com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .getWithResponse("test-rg", "myCluster", "ConfigureLocalAvailabilityZone",
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_ConfigureSdnIntegrationJob.json
      */
     /**
      * Sample code: ClusterJobs_Get_ConfigureSdnIntegrationJob.
@@ -593,7 +831,21 @@ public final class ClusterJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_Get_RepairServerJob.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_GpuCreatePartitionJob.json
+     */
+    /**
+     * Sample code: ClusterJobs_Get_GpuCreatePartitionJob.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        clusterJobsGetGpuCreatePartitionJob(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .getWithResponse("test-rg", "myCluster", "gpuCreatePartition", com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_RepairServerJob.json
      */
     /**
      * Sample code: ClusterJobs_Get_RepairServerJob.
@@ -615,7 +867,7 @@ public final class ClusterJobsGetSamples {
  */
 public final class ClusterJobsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_List.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_List.json
      */
     /**
      * Sample code: ClusterJobs_List.
@@ -641,7 +893,7 @@ import java.time.OffsetDateTime;
  */
 public final class ClustersConfigureRemoteSupportSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ConfigureRemoteSupport.json
+     * x-ms-original-file: 2027-01-01/ConfigureRemoteSupport.json
      */
     /**
      * Sample code: Configure Remote Support.
@@ -669,7 +921,7 @@ import com.azure.resourcemanager.azurestackhci.models.ManagedServiceIdentityType
  */
 public final class ClustersCreateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/CreateCluster.json
+     * x-ms-original-file: 2027-01-01/CreateCluster.json
      */
     /**
      * Sample code: Create cluster.
@@ -698,7 +950,7 @@ public final class ClustersCreateSamples {
  */
 public final class ClustersCreateIdentitySamples {
     /*
-     * x-ms-original-file: 2026-10-01/CreateClusterIdentity.json
+     * x-ms-original-file: 2027-01-01/CreateClusterIdentity.json
      */
     /**
      * Sample code: Create cluster Identity.
@@ -719,7 +971,7 @@ public final class ClustersCreateIdentitySamples {
  */
 public final class ClustersDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteCluster.json
+     * x-ms-original-file: 2027-01-01/DeleteCluster.json
      */
     /**
      * Sample code: Delete cluster.
@@ -744,7 +996,7 @@ import com.azure.resourcemanager.azurestackhci.models.SoftwareAssuranceIntent;
  */
 public final class ClustersExtendSoftwareAssuranceBenefitSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ExtendSoftwareAssuranceBenefit.json
+     * x-ms-original-file: 2027-01-01/ExtendSoftwareAssuranceBenefit.json
      */
     /**
      * Sample code: Create cluster Identity.
@@ -769,7 +1021,7 @@ public final class ClustersExtendSoftwareAssuranceBenefitSamples {
  */
 public final class ClustersGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetCluster.json
+     * x-ms-original-file: 2027-01-01/GetCluster.json
      */
     /**
      * Sample code: Get cluster.
@@ -790,7 +1042,7 @@ public final class ClustersGetByResourceGroupSamples {
  */
 public final class ClustersListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListClustersBySubscription.json
+     * x-ms-original-file: 2027-01-01/ListClustersBySubscription.json
      */
     /**
      * Sample code: List clusters in a given subscription.
@@ -812,7 +1064,7 @@ public final class ClustersListSamples {
  */
 public final class ClustersListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListClustersByResourceGroup.json
+     * x-ms-original-file: 2027-01-01/ListClustersByResourceGroup.json
      */
     /**
      * Sample code: List clusters in a given resource group.
@@ -838,7 +1090,7 @@ import java.time.OffsetDateTime;
  */
 public final class ClustersTriggerLogCollectionSamples {
     /*
-     * x-ms-original-file: 2026-10-01/TriggerLogCollection.json
+     * x-ms-original-file: 2027-01-01/TriggerLogCollection.json
      */
     /**
      * Sample code: Trigger Log Collection.
@@ -872,7 +1124,7 @@ import java.util.Map;
  */
 public final class ClustersUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/UpdateCluster.json
+     * x-ms-original-file: 2027-01-01/UpdateCluster.json
      */
     /**
      * Sample code: Update cluster.
@@ -920,7 +1172,7 @@ import java.util.Arrays;
  */
 public final class ClustersUpdateSecretsLocationsSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Clusters_UpdateSecretsLocations.json
+     * x-ms-original-file: 2027-01-01/Clusters_UpdateSecretsLocations.json
      */
     /**
      * Sample code: Update secrets locations for a Cluster.
@@ -951,7 +1203,7 @@ import java.util.Arrays;
  */
 public final class ClustersUploadCertificateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/UploadCertificate.json
+     * x-ms-original-file: 2027-01-01/UploadCertificate.json
      */
     /**
      * Sample code: Upload certificate.
@@ -971,6 +1223,8 @@ public final class ClustersUploadCertificateSamples {
 ### DeploymentSettings_CreateOrUpdate
 
 ```java
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmIntent;
+import com.azure.resourcemanager.azurestackhci.models.DeploymentCapacityPolicy;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentCluster;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentConfiguration;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentData;
@@ -1019,7 +1273,7 @@ import java.util.Arrays;
  */
 public final class DeploymentSettingsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettings_StorageS2D.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettings_StorageS2D.json
      */
     /**
      * Sample code: Create Deployment Settings with S2D Storage.
@@ -1131,7 +1385,7 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettingsWithADLess.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettingsWithADLess.json
      */
     /**
      * Sample code: Create Deployment Settings Without Active Directory Integration.
@@ -1260,7 +1514,7 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettings.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettings.json
      */
     /**
      * Sample code: Create Deployment Settings.
@@ -1297,7 +1551,8 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
                                 .withWitnessType("Cloud")
                                 .withWitnessPath("Cloud")
                                 .withCloudAccountName("myasestoragacct")
-                                .withAzureServiceEndpoint("core.windows.net"))
+                                .withAzureServiceEndpoint("core.windows.net")
+                                .withWitnessLunId("PURE1234567890ABCDEF"))
                             .withStorage(new Storage().withConfigurationMode("Express")
                                 .withStorageType(StorageType.S2D)
                                 .withS2d(new StorageS2dConfig().withVolumeType(VolumeType.THIN_PROVISIONED)
@@ -1369,7 +1624,12 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
                                 new EceDeploymentSecrets().withSecretName("fakeTokenPlaceholder")
                                     .withEceSecretName(EceSecrets.AZURE_STACK_LCMUSER_CREDENTIAL)
                                     .withSecretLocation("fakeTokenPlaceholder")))
-                            .withOptionalServices(new OptionalServices().withCustomLocation("customLocationName")))
+                            .withOptionalServices(new OptionalServices().withCustomLocation("customLocationName")
+                                .withCapacityPolicy(new DeploymentCapacityPolicy().withCpuOvercommitRatio(1.5D)
+                                    .withSystemReservationRatio(0.1D)
+                                    .withFailureDomainReservationCount(1)
+                                    .withReservedNodes(Arrays.asList("ms169host")))
+                                .withConfidentialVmIntent(ConfidentialVmIntent.DISABLE)))
                         .withSbePartnerInfo(new SbePartnerInfo()
                             .withSbeDeploymentInfo(new SbeDeploymentInfo().withVersion("4.0.2309.13")
                                 .withFamily("Gen5")
@@ -1388,7 +1648,7 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/PutDeploymentSettings_StorageSAN.json
+     * x-ms-original-file: 2027-01-01/PutDeploymentSettings_StorageSAN.json
      */
     /**
      * Sample code: Create Deployment Settings with SAN Storage.
@@ -1522,7 +1782,7 @@ public final class DeploymentSettingsCreateOrUpdateSamples {
  */
 public final class DeploymentSettingsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteDeploymentSettings.json
+     * x-ms-original-file: 2027-01-01/DeleteDeploymentSettings.json
      */
     /**
      * Sample code: Delete Deployment Settings.
@@ -1543,7 +1803,7 @@ public final class DeploymentSettingsDeleteSamples {
  */
 public final class DeploymentSettingsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetDeploymentSettings.json
+     * x-ms-original-file: 2027-01-01/GetDeploymentSettings.json
      */
     /**
      * Sample code: Get Deployment Settings.
@@ -1565,7 +1825,7 @@ public final class DeploymentSettingsGetSamples {
  */
 public final class DeploymentSettingsListByClustersSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListDeploymentSettingsByCluster.json
+     * x-ms-original-file: 2027-01-01/ListDeploymentSettingsByCluster.json
      */
     /**
      * Sample code: List Deployment Settings.
@@ -1593,7 +1853,7 @@ import java.time.OffsetDateTime;
  */
 public final class EdgeDeviceJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeDeviceJobs_CreateOrUpdate_RemoteSupport.json
+     * x-ms-original-file: 2027-01-01/EdgeDeviceJobs_CreateOrUpdate_RemoteSupport.json
      */
     /**
      * Sample code: EdgeDeviceJobs_CreateOrUpdate_RemoteSupport.
@@ -1614,7 +1874,7 @@ public final class EdgeDeviceJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeDeviceJobs_CreateOrUpdate_CollectLog.json
+     * x-ms-original-file: 2027-01-01/EdgeDeviceJobs_CreateOrUpdate_CollectLog.json
      */
     /**
      * Sample code: EdgeDeviceJobs_CreateOrUpdate_CollectLog.
@@ -1643,7 +1903,7 @@ public final class EdgeDeviceJobsCreateOrUpdateSamples {
  */
 public final class EdgeDeviceJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeDeviceJobs_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeDeviceJobs_Delete.json
      */
     /**
      * Sample code: EdgeDeviceJobs_Delete.
@@ -1667,7 +1927,7 @@ public final class EdgeDeviceJobsDeleteSamples {
  */
 public final class EdgeDeviceJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeDeviceJobs_Get_RemoteSupport.json
+     * x-ms-original-file: 2027-01-01/EdgeDeviceJobs_Get_RemoteSupport.json
      */
     /**
      * Sample code: EdgeDeviceJobs_Get_RemoteSupport.
@@ -1692,7 +1952,7 @@ public final class EdgeDeviceJobsGetSamples {
  */
 public final class EdgeDeviceJobsListByEdgeDeviceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeDeviceJobs_ListByEdgeDevice.json
+     * x-ms-original-file: 2027-01-01/EdgeDeviceJobs_ListByEdgeDevice.json
      */
     /**
      * Sample code: EdgeDeviceJobs_ListByEdgeDevice.
@@ -1723,7 +1983,7 @@ import java.util.Arrays;
  */
 public final class EdgeDevicesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/CreateHciEdgeDevice.json
+     * x-ms-original-file: 2027-01-01/CreateHciEdgeDevice.json
      */
     /**
      * Sample code: Create HCI Edge Device.
@@ -1758,7 +2018,7 @@ public final class EdgeDevicesCreateOrUpdateSamples {
  */
 public final class EdgeDevicesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteEdgeDevices.json
+     * x-ms-original-file: 2027-01-01/DeleteEdgeDevices.json
      */
     /**
      * Sample code: Delete Edge Devices.
@@ -1782,7 +2042,7 @@ public final class EdgeDevicesDeleteSamples {
  */
 public final class EdgeDevicesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetEdgeDevices.json
+     * x-ms-original-file: 2027-01-01/GetEdgeDevices.json
      */
     /**
      * Sample code: Get Edge Device.
@@ -1806,7 +2066,7 @@ public final class EdgeDevicesGetSamples {
  */
 public final class EdgeDevicesListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListEdgeDevices.json
+     * x-ms-original-file: 2027-01-01/ListEdgeDevices.json
      */
     /**
      * Sample code: List Edge Devices.
@@ -1833,7 +2093,7 @@ import java.util.Arrays;
  */
 public final class EdgeDevicesValidateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ValidateEdgeDevices.json
+     * x-ms-original-file: 2027-01-01/ValidateEdgeDevices.json
      */
     /**
      * Sample code: Validate Edge Devices.
@@ -1878,7 +2138,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineDeploymentSettingsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDeploymentSettings_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDeploymentSettings_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachineDeploymentSettings_CreateOrUpdate.
@@ -1926,7 +2186,7 @@ public final class EdgeMachineDeploymentSettingsCreateOrUpdateSamples {
  */
 public final class EdgeMachineDeploymentSettingsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDeploymentSettings_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDeploymentSettings_Delete.json
      */
     /**
      * Sample code: EdgeMachineDeploymentSettings_Delete.
@@ -1949,7 +2209,7 @@ public final class EdgeMachineDeploymentSettingsDeleteSamples {
  */
 public final class EdgeMachineDeploymentSettingsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDeploymentSettings_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDeploymentSettings_Get.json
      */
     /**
      * Sample code: EdgeMachineDeploymentSettings_Get.
@@ -1972,7 +2232,7 @@ public final class EdgeMachineDeploymentSettingsGetSamples {
  */
 public final class EdgeMachineDeploymentSettingsListByEdgeMachineSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDeploymentSettings_ListByEdgeMachine.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDeploymentSettings_ListByEdgeMachine.json
      */
     /**
      * Sample code: EdgeMachineDeploymentSettings_ListByEdgeMachine.
@@ -1999,7 +2259,7 @@ import com.azure.resourcemanager.azurestackhci.models.DiskFileSystemType;
  */
 public final class EdgeMachineDiskJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_CreateOrUpdate_CreateVolume.
@@ -2028,7 +2288,7 @@ public final class EdgeMachineDiskJobsCreateOrUpdateSamples {
  */
 public final class EdgeMachineDiskJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_Delete.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_Delete.
@@ -2050,7 +2310,7 @@ public final class EdgeMachineDiskJobsDeleteSamples {
  */
 public final class EdgeMachineDiskJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_Get_CreateVolume.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_Get_CreateVolume.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_Get_CreateVolume.
@@ -2073,7 +2333,7 @@ public final class EdgeMachineDiskJobsGetSamples {
  */
 public final class EdgeMachineDiskJobsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_List.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_List.
@@ -2097,7 +2357,7 @@ import com.azure.resourcemanager.azurestackhci.models.DeploymentMode;
  */
 public final class EdgeMachineDiskPrivilegedJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_CreateOrUpdate_DeleteVolume.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_CreateOrUpdate_DeleteVolume.json
      */
     /**
      * Sample code: EdgeMachineDiskPrivilegedJobs_CreateOrUpdate_DeleteVolume.
@@ -2125,7 +2385,7 @@ public final class EdgeMachineDiskPrivilegedJobsCreateOrUpdateSamples {
  */
 public final class EdgeMachineDiskPrivilegedJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_Delete.json
      */
     /**
      * Sample code: EdgeMachineDiskPrivilegedJobs_Delete.
@@ -2148,7 +2408,7 @@ public final class EdgeMachineDiskPrivilegedJobsDeleteSamples {
  */
 public final class EdgeMachineDiskPrivilegedJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_Get_DeleteVolume.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_Get_DeleteVolume.json
      */
     /**
      * Sample code: EdgeMachineDiskPrivilegedJobs_Get_DeleteVolume.
@@ -2171,7 +2431,7 @@ public final class EdgeMachineDiskPrivilegedJobsGetSamples {
  */
 public final class EdgeMachineDiskPrivilegedJobsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskPrivilegedJobs_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskPrivilegedJobs_List.json
      */
     /**
      * Sample code: EdgeMachineDiskPrivilegedJobs_List.
@@ -2200,7 +2460,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineDisksCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDisks_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDisks_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachineDisks_CreateOrUpdate.
@@ -2229,7 +2489,7 @@ public final class EdgeMachineDisksCreateOrUpdateSamples {
  */
 public final class EdgeMachineDisksDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDisks_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDisks_Delete.json
      */
     /**
      * Sample code: EdgeMachineDisks_Delete.
@@ -2250,7 +2510,7 @@ public final class EdgeMachineDisksDeleteSamples {
  */
 public final class EdgeMachineDisksGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDisks_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDisks_Get.json
      */
     /**
      * Sample code: EdgeMachineDisks_Get.
@@ -2272,7 +2532,7 @@ public final class EdgeMachineDisksGetSamples {
  */
 public final class EdgeMachineDisksListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDisks_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDisks_List.json
      */
     /**
      * Sample code: EdgeMachineDisks_List.
@@ -2281,6 +2541,211 @@ public final class EdgeMachineDisksListSamples {
      */
     public static void edgeMachineDisksList(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
         manager.edgeMachineDisks().list("test-rg", "EdgeMachine01", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeMachineGpuJobs_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.azurestackhci.models.CreatePartitionGpuJobProperties;
+import com.azure.resourcemanager.azurestackhci.models.DeploymentMode;
+
+/**
+ * Samples for EdgeMachineGpuJobs CreateOrUpdate.
+ */
+public final class EdgeMachineGpuJobsCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpuJobs_CreateOrUpdate_CreatePartition.json
+     */
+    /**
+     * Sample code: EdgeMachineGpuJobs_CreateOrUpdate_CreatePartition.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void edgeMachineGpuJobsCreateOrUpdateCreatePartition(
+        com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpuJobs()
+            .define("CreatePartition")
+            .withExistingGpus("ArcInstance-rg", "machine1", "default")
+            .withProperties(
+                new CreatePartitionGpuJobProperties().withDeploymentMode(DeploymentMode.VALIDATE).withPartitionCount(4))
+            .create();
+    }
+}
+```
+
+### EdgeMachineGpuJobs_Delete
+
+```java
+/**
+ * Samples for EdgeMachineGpuJobs Delete.
+ */
+public final class EdgeMachineGpuJobsDeleteSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpuJobs_Delete_MaximumSet.json
+     */
+    /**
+     * Sample code: EdgeMachineGpuJobs_Delete_MaximumSet.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        edgeMachineGpuJobsDeleteMaximumSet(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpuJobs()
+            .delete("ArcInstance-rg", "machine1", "default", "CreatePartition", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeMachineGpuJobs_Get
+
+```java
+/**
+ * Samples for EdgeMachineGpuJobs Get.
+ */
+public final class EdgeMachineGpuJobsGetSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpuJobs_Get_CreatePartition.json
+     */
+    /**
+     * Sample code: EdgeMachineGpuJobs_Get_CreatePartition.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        edgeMachineGpuJobsGetCreatePartition(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpuJobs()
+            .getWithResponse("ArcInstance-rg", "machine1", "default", "CreatePartition",
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpuJobs_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeMachineGpuJobs_Get.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void edgeMachineGpuJobsGet(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpuJobs()
+            .getWithResponse("ArcInstance-rg", "machine1", "gpu-001", "CreatePartition",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeMachineGpuJobs_List
+
+```java
+/**
+ * Samples for EdgeMachineGpuJobs List.
+ */
+public final class EdgeMachineGpuJobsListSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpuJobs_List_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeMachineGpuJobs_List_MaximumSet_Gen.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        edgeMachineGpuJobsListMaximumSetGen(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpuJobs().list("ArcInstance-rg", "machine1", "default", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeMachineGpus_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.azurestackhci.models.EdgeMachineGpuProperties;
+
+/**
+ * Samples for EdgeMachineGpus CreateOrUpdate.
+ */
+public final class EdgeMachineGpusCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpus_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeMachineGpus_CreateOrUpdate.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        edgeMachineGpusCreateOrUpdate(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpus()
+            .define("gpu-001")
+            .withExistingEdgeMachine("test-rg", "EdgeMachine01")
+            .withProperties(new EdgeMachineGpuProperties())
+            .create();
+    }
+}
+```
+
+### EdgeMachineGpus_Delete
+
+```java
+/**
+ * Samples for EdgeMachineGpus Delete.
+ */
+public final class EdgeMachineGpusDeleteSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpus_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeMachineGpus_Delete.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void edgeMachineGpusDelete(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpus().delete("test-rg", "EdgeMachine01", "gpu-001", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeMachineGpus_Get
+
+```java
+/**
+ * Samples for EdgeMachineGpus Get.
+ */
+public final class EdgeMachineGpusGetSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpus_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeMachineGpus_Get.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void edgeMachineGpusGet(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpus()
+            .getWithResponse("test-rg", "EdgeMachine01", "gpu-001", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeMachineGpus_List
+
+```java
+/**
+ * Samples for EdgeMachineGpus List.
+ */
+public final class EdgeMachineGpusListSamples {
+    /*
+     * x-ms-original-file: 2027-01-01/EdgeMachineGpus_List_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeMachineGpus_List.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void edgeMachineGpusList(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.edgeMachineGpus().list("test-rg", "EdgeMachine01", com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -2321,7 +2786,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_DownloadOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_DownloadOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_DownloadOs.
@@ -2346,7 +2811,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_ProvisionOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_ProvisionOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_ProvisionOs.
@@ -2402,7 +2867,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_UpdateOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_UpdateOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_UpdateOs.
@@ -2457,7 +2922,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_CollectLog.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_CollectLog.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_CollectLog.
@@ -2474,7 +2939,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_RemoteSupport.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_RemoteSupport.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_RemoteSupport.
@@ -2503,7 +2968,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
  */
 public final class EdgeMachineJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: EdgeMachineJobs_Delete_MaximumSet.
@@ -2526,7 +2991,7 @@ public final class EdgeMachineJobsDeleteSamples {
  */
 public final class EdgeMachineJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Get_ProvisionOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Get_ProvisionOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_Get_ProvisionOs.
@@ -2540,7 +3005,7 @@ public final class EdgeMachineJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Get_CollectLog.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Get_CollectLog.json
      */
     /**
      * Sample code: EdgeMachineJobs_Get_CollectLog.
@@ -2554,7 +3019,7 @@ public final class EdgeMachineJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Get_RemoteSupport.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Get_RemoteSupport.json
      */
     /**
      * Sample code: EdgeMachineJobs_Get_RemoteSupport.
@@ -2577,7 +3042,7 @@ public final class EdgeMachineJobsGetSamples {
  */
 public final class EdgeMachineJobsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: EdgeMachineJobs_List_MaximumSet.
@@ -2606,7 +3071,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineNetworkAdapterJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.
@@ -2641,7 +3106,7 @@ public final class EdgeMachineNetworkAdapterJobsCreateOrUpdateSamples {
  */
 public final class EdgeMachineNetworkAdapterJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_Delete.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapterJobs_Delete.
@@ -2664,7 +3129,7 @@ public final class EdgeMachineNetworkAdapterJobsDeleteSamples {
  */
 public final class EdgeMachineNetworkAdapterJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_Get.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapterJobs_Get.
@@ -2688,7 +3153,7 @@ public final class EdgeMachineNetworkAdapterJobsGetSamples {
  */
 public final class EdgeMachineNetworkAdapterJobsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_List.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapterJobs_List.
@@ -2711,7 +3176,7 @@ public final class EdgeMachineNetworkAdapterJobsListSamples {
  */
 public final class EdgeMachineNetworkAdaptersGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapters_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapters_Get.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapters_Get.
@@ -2734,7 +3199,7 @@ public final class EdgeMachineNetworkAdaptersGetSamples {
  */
 public final class EdgeMachineNetworkAdaptersListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapters_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapters_List.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapters_List.
@@ -2758,7 +3223,7 @@ import com.azure.resourcemanager.azurestackhci.models.EdgeMachineSecurityPropert
  */
 public final class EdgeMachineSecuritySettingsOperationsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_CreateOrUpdate.json
      */
     /**
      * Sample code: Create or update edge machine security settings.
@@ -2784,7 +3249,7 @@ public final class EdgeMachineSecuritySettingsOperationsCreateOrUpdateSamples {
  */
 public final class EdgeMachineSecuritySettingsOperationsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_Delete.json
      */
     /**
      * Sample code: Delete edge machine security settings.
@@ -2807,7 +3272,7 @@ public final class EdgeMachineSecuritySettingsOperationsDeleteSamples {
  */
 public final class EdgeMachineSecuritySettingsOperationsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_Get.json
      */
     /**
      * Sample code: Get edge machine security settings.
@@ -2830,7 +3295,7 @@ public final class EdgeMachineSecuritySettingsOperationsGetSamples {
  */
 public final class EdgeMachineSecuritySettingsOperationsListByEdgeMachineSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_ListByEdgeMachine.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_ListByEdgeMachine.json
      */
     /**
      * Sample code: List edge machine security settings.
@@ -2856,7 +3321,7 @@ import com.azure.resourcemanager.azurestackhci.models.VolumeConfiguration;
  */
 public final class EdgeMachineVolumesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachineVolumes_CreateOrUpdate.
@@ -2883,7 +3348,7 @@ public final class EdgeMachineVolumesCreateOrUpdateSamples {
  */
 public final class EdgeMachineVolumesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_Delete.json
      */
     /**
      * Sample code: EdgeMachineVolumes_Delete.
@@ -2904,7 +3369,7 @@ public final class EdgeMachineVolumesDeleteSamples {
  */
 public final class EdgeMachineVolumesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_Get.json
      */
     /**
      * Sample code: EdgeMachineVolumes_Get.
@@ -2926,7 +3391,7 @@ public final class EdgeMachineVolumesGetSamples {
  */
 public final class EdgeMachineVolumesListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_List.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_List.json
      */
     /**
      * Sample code: EdgeMachineVolumes_List.
@@ -2949,7 +3414,7 @@ import com.azure.resourcemanager.azurestackhci.models.EdgeMachineProperties;
  */
 public final class EdgeMachinesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachines_CreateOrUpdate.
@@ -2980,7 +3445,7 @@ public final class EdgeMachinesCreateOrUpdateSamples {
  */
 public final class EdgeMachinesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_Delete.json
      */
     /**
      * Sample code: EdgeMachines_Delete_MaximumSet.
@@ -3002,7 +3467,7 @@ public final class EdgeMachinesDeleteSamples {
  */
 public final class EdgeMachinesGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_Get.json
      */
     /**
      * Sample code: EdgeMachines_Get_MaximumSet.
@@ -3024,7 +3489,7 @@ public final class EdgeMachinesGetByResourceGroupSamples {
  */
 public final class EdgeMachinesListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_ListBySubscription.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_ListBySubscription.json
      */
     /**
      * Sample code: List edge machines in a given subscription.
@@ -3046,7 +3511,7 @@ public final class EdgeMachinesListSamples {
  */
 public final class EdgeMachinesListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_ListByResourceGroup.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_ListByResourceGroup.json
      */
     /**
      * Sample code: List edge machines in a given resource group.
@@ -3068,7 +3533,7 @@ public final class EdgeMachinesListByResourceGroupSamples {
  */
 public final class EdgeMachinesRefreshApplicableUpdatesSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_RefreshApplicableUpdates.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_RefreshApplicableUpdates.json
      */
     /**
      * Sample code: Refresh edge machine applicable updates.
@@ -3090,7 +3555,7 @@ public final class EdgeMachinesRefreshApplicableUpdatesSamples {
  */
 public final class EdgeMachinesRefreshSecuritySettingsSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_RefreshSecuritySettings.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_RefreshSecuritySettings.json
      */
     /**
      * Sample code: Refresh edge machine security settings.
@@ -3116,7 +3581,7 @@ import java.util.Map;
  */
 public final class EdgeMachinesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_Update.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_Update.json
      */
     /**
      * Sample code: EdgeMachines_Update.
@@ -3155,7 +3620,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachinesValidateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_Validate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_Validate.json
      */
     /**
      * Sample code: EdgeMachines_Validate.
@@ -3184,7 +3649,7 @@ import java.io.IOException;
  */
 public final class ExtensionsCreateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutExtension.json
+     * x-ms-original-file: 2027-01-01/PutExtension.json
      */
     /**
      * Sample code: Create Arc Extension.
@@ -3217,7 +3682,7 @@ public final class ExtensionsCreateSamples {
  */
 public final class ExtensionsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteExtension.json
+     * x-ms-original-file: 2027-01-01/DeleteExtension.json
      */
     /**
      * Sample code: Delete Arc Extension.
@@ -3239,7 +3704,7 @@ public final class ExtensionsDeleteSamples {
  */
 public final class ExtensionsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetExtension.json
+     * x-ms-original-file: 2027-01-01/GetExtension.json
      */
     /**
      * Sample code: Get ArcSettings Extension.
@@ -3262,7 +3727,7 @@ public final class ExtensionsGetSamples {
  */
 public final class ExtensionsListByArcSettingSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListExtensionsByArcSetting.json
+     * x-ms-original-file: 2027-01-01/ListExtensionsByArcSetting.json
      */
     /**
      * Sample code: List Extensions under ArcSetting resource.
@@ -3290,7 +3755,7 @@ import java.io.IOException;
  */
 public final class ExtensionsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PatchExtension.json
+     * x-ms-original-file: 2027-01-01/PatchExtension.json
      */
     /**
      * Sample code: Update Arc Extension.
@@ -3325,7 +3790,7 @@ import com.azure.resourcemanager.azurestackhci.models.ExtensionUpgradeParameters
  */
 public final class ExtensionsUpgradeSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Extensions_Upgrade.json
+     * x-ms-original-file: 2027-01-01/Extensions_Upgrade.json
      */
     /**
      * Sample code: Upgrade Machine Extensions.
@@ -3348,7 +3813,7 @@ public final class ExtensionsUpgradeSamples {
  */
 public final class OffersGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetOffer.json
+     * x-ms-original-file: 2027-01-01/GetOffer.json
      */
     /**
      * Sample code: Get Offer.
@@ -3370,7 +3835,7 @@ public final class OffersGetSamples {
  */
 public final class OffersListByClusterSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListOffersByCluster.json
+     * x-ms-original-file: 2027-01-01/ListOffersByCluster.json
      */
     /**
      * Sample code: List Offer resources by HCI Cluster.
@@ -3392,7 +3857,7 @@ public final class OffersListByClusterSamples {
  */
 public final class OffersListByPublisherSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListOffersByPublisher.json
+     * x-ms-original-file: 2027-01-01/ListOffersByPublisher.json
      */
     /**
      * Sample code: List Offer resources by publisher for the HCI Cluster.
@@ -3414,7 +3879,7 @@ public final class OffersListByPublisherSamples {
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Operations_List.json
+     * x-ms-original-file: 2027-01-01/Operations_List.json
      */
     /**
      * Sample code: List the operations for the provider.
@@ -3436,7 +3901,7 @@ public final class OperationsListSamples {
  */
 public final class OsImagesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/OsImages_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2027-01-01/OsImages_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: OsImages_Get_MaximumSet.
@@ -3457,7 +3922,7 @@ public final class OsImagesGetSamples {
  */
 public final class OsImagesListBySubscriptionLocationResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/OsImages_ListBySubscriptionLocationResource_MaximumSet_Gen.json
+     * x-ms-original-file: 2027-01-01/OsImages_ListBySubscriptionLocationResource_MaximumSet_Gen.json
      */
     /**
      * Sample code: OsImages_ListBySubscriptionLocationResource_MaximumSet.
@@ -3484,7 +3949,7 @@ import java.util.Arrays;
  */
 public final class OwnershipVouchersValidateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ValidateOwnershipVouchers_ByResourceGroup.json
+     * x-ms-original-file: 2027-01-01/ValidateOwnershipVouchers_ByResourceGroup.json
      */
     /**
      * Sample code: Validate ownership vouchers in a given resource group.
@@ -3513,7 +3978,7 @@ import com.azure.resourcemanager.azurestackhci.models.ComplianceAssignmentType;
  */
 public final class SecuritySettingsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutSecuritySettings.json
+     * x-ms-original-file: 2027-01-01/PutSecuritySettings.json
      */
     /**
      * Sample code: Create Security Settings.
@@ -3540,7 +4005,7 @@ public final class SecuritySettingsCreateOrUpdateSamples {
  */
 public final class SecuritySettingsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteSecuritySettings.json
+     * x-ms-original-file: 2027-01-01/DeleteSecuritySettings.json
      */
     /**
      * Sample code: Delete Security Settings.
@@ -3561,7 +4026,7 @@ public final class SecuritySettingsDeleteSamples {
  */
 public final class SecuritySettingsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetSecuritySettings.json
+     * x-ms-original-file: 2027-01-01/GetSecuritySettings.json
      */
     /**
      * Sample code: Get Security Settings.
@@ -3582,7 +4047,7 @@ public final class SecuritySettingsGetSamples {
  */
 public final class SecuritySettingsListByClustersSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListSecuritySettingsByCluster.json
+     * x-ms-original-file: 2027-01-01/ListSecuritySettingsByCluster.json
      */
     /**
      * Sample code: List Security Settings.
@@ -3603,7 +4068,7 @@ public final class SecuritySettingsListByClustersSamples {
  */
 public final class SkusGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetSku.json
+     * x-ms-original-file: 2027-01-01/GetSku.json
      */
     /**
      * Sample code: Get Sku.
@@ -3626,7 +4091,7 @@ public final class SkusGetSamples {
  */
 public final class SkusListByOfferSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListSkusByOffer.json
+     * x-ms-original-file: 2027-01-01/ListSkusByOffer.json
      */
     /**
      * Sample code: List SKU resources by offer for the HCI Cluster.
@@ -3649,7 +4114,7 @@ public final class SkusListByOfferSamples {
  */
 public final class UpdateRunsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteUpdateRuns.json
+     * x-ms-original-file: 2027-01-01/DeleteUpdateRuns.json
      */
     /**
      * Sample code: Delete an Update.
@@ -3672,7 +4137,7 @@ public final class UpdateRunsDeleteSamples {
  */
 public final class UpdateRunsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetUpdateRuns.json
+     * x-ms-original-file: 2027-01-01/GetUpdateRuns.json
      */
     /**
      * Sample code: Get Update runs under cluster resource.
@@ -3696,7 +4161,7 @@ public final class UpdateRunsGetSamples {
  */
 public final class UpdateRunsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListUpdateRuns.json
+     * x-ms-original-file: 2027-01-01/ListUpdateRuns.json
      */
     /**
      * Sample code: List Update runs under cluster resource.
@@ -3723,7 +4188,7 @@ import java.util.Arrays;
  */
 public final class UpdateRunsPutSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutUpdateRuns.json
+     * x-ms-original-file: 2027-01-01/PutUpdateRuns.json
      */
     /**
      * Sample code: Get Update runs under cluster resource.
@@ -3765,7 +4230,7 @@ public final class UpdateRunsPutSamples {
  */
 public final class UpdateSummariesOperationDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteUpdateSummaries.json
+     * x-ms-original-file: 2027-01-01/DeleteUpdateSummaries.json
      */
     /**
      * Sample code: Delete an Update.
@@ -3786,7 +4251,7 @@ public final class UpdateSummariesOperationDeleteSamples {
  */
 public final class UpdateSummariesOperationGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetUpdateSummaries.json
+     * x-ms-original-file: 2027-01-01/GetUpdateSummaries.json
      */
     /**
      * Sample code: Get Update summaries under cluster resource.
@@ -3808,7 +4273,7 @@ public final class UpdateSummariesOperationGetSamples {
  */
 public final class UpdateSummariesOperationListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListUpdateSummaries.json
+     * x-ms-original-file: 2027-01-01/ListUpdateSummaries.json
      */
     /**
      * Sample code: Get Update summaries under cluster resource.
@@ -3834,7 +4299,7 @@ import java.time.OffsetDateTime;
  */
 public final class UpdateSummariesOperationPutSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutUpdateSummaries.json
+     * x-ms-original-file: 2027-01-01/PutUpdateSummaries.json
      */
     /**
      * Sample code: Put Update summaries under cluster resource.
@@ -3864,7 +4329,7 @@ public final class UpdateSummariesOperationPutSamples {
  */
 public final class UpdateSummariesOperationGroupCheckHealthSamples {
     /*
-     * x-ms-original-file: 2026-10-01/UpdateSummaries_CheckHealth.json
+     * x-ms-original-file: 2027-01-01/UpdateSummaries_CheckHealth.json
      */
     /**
      * Sample code: Check health of UpdateSummaries.
@@ -3888,7 +4353,7 @@ import com.azure.resourcemanager.azurestackhci.models.CheckUpdatesRequest;
  */
 public final class UpdateSummariesOperationGroupCheckUpdatesSamples {
     /*
-     * x-ms-original-file: 2026-10-01/UpdateSummaries_CheckUpdates.json
+     * x-ms-original-file: 2027-01-01/UpdateSummaries_CheckUpdates.json
      */
     /**
      * Sample code: Check for updates.
@@ -3901,7 +4366,7 @@ public final class UpdateSummariesOperationGroupCheckUpdatesSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/UpdateSummaries_CheckUpdates_MaximumSet.json
+     * x-ms-original-file: 2027-01-01/UpdateSummaries_CheckUpdates_MaximumSet.json
      */
     /**
      * Sample code: Check for specific update by name.
@@ -3925,7 +4390,7 @@ public final class UpdateSummariesOperationGroupCheckUpdatesSamples {
  */
 public final class UpdatesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteUpdates.json
+     * x-ms-original-file: 2027-01-01/DeleteUpdates.json
      */
     /**
      * Sample code: Delete an Update.
@@ -3946,7 +4411,7 @@ public final class UpdatesDeleteSamples {
  */
 public final class UpdatesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetUpdates.json
+     * x-ms-original-file: 2027-01-01/GetUpdates.json
      */
     /**
      * Sample code: Get a specific update.
@@ -3968,7 +4433,7 @@ public final class UpdatesGetSamples {
  */
 public final class UpdatesListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListUpdates.json
+     * x-ms-original-file: 2027-01-01/ListUpdates.json
      */
     /**
      * Sample code: List available updates.
@@ -3989,7 +4454,7 @@ public final class UpdatesListSamples {
  */
 public final class UpdatesPostSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PostUpdates.json
+     * x-ms-original-file: 2027-01-01/PostUpdates.json
      */
     /**
      * Sample code: List available updates.
@@ -4010,7 +4475,7 @@ public final class UpdatesPostSamples {
  */
 public final class UpdatesPrepareSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Updates_Prepare.json
+     * x-ms-original-file: 2027-01-01/Updates_Prepare.json
      */
     /**
      * Sample code: Prepare Update.
@@ -4038,7 +4503,7 @@ import java.util.Arrays;
  */
 public final class UpdatesPutSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutUpdates.json
+     * x-ms-original-file: 2027-01-01/PutUpdates.json
      */
     /**
      * Sample code: Put a specific update.
@@ -4080,7 +4545,7 @@ public final class UpdatesPutSamples {
  */
 public final class ValidatedSolutionRecipesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ValidatedSolutionRecipes_Get.json
+     * x-ms-original-file: 2027-01-01/ValidatedSolutionRecipes_Get.json
      */
     /**
      * Sample code: ValidatedSolutionRecipes_Get.
@@ -4102,7 +4567,7 @@ public final class ValidatedSolutionRecipesGetSamples {
  */
 public final class ValidatedSolutionRecipesListBySubscriptionLocationResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ValidatedSolutionRecipes_ListBySubscriptionLocationResource.json
+     * x-ms-original-file: 2027-01-01/ValidatedSolutionRecipes_ListBySubscriptionLocationResource.json
      */
     /**
      * Sample code: ValidatedSolutionRecipes_ListBySubscriptionLocationResource.

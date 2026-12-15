@@ -4,6 +4,7 @@ package com.azure.spring.cloud.appconfiguration.config.implementation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
 
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import tools.jackson.databind.JsonNode;
@@ -120,6 +122,35 @@ public class JsonConfigurationParserTest {
         JsonConfigurationParser.parseSetting(currentKey, json, settings);
 
         assertEquals(13, settings.size());
+    }
+
+    @Test
+    public void flattensNestedObjectsAndArraysWithTheirValues() {
+        ConfigurationSetting setting = new ConfigurationSetting().setKey("config")
+            .setValue("{\"name\":\"sample\",\"retries\":3,\"enabled\":true,"
+                + "\"servers\":[{\"host\":\"first\",\"ports\":[8080,8443]},{\"host\":\"second\"}]}");
+
+        assertEquals(Map.of(
+            "config.name", "sample",
+            "config.retries", "3",
+            "config.enabled", "true",
+            "config.servers[0].host", "first",
+            "config.servers[0].ports[0]", "8080",
+            "config.servers[0].ports[1]", "8443",
+            "config.servers[1].host", "second"), JsonConfigurationParser.parseJsonSetting(setting));
+    }
+
+    @Test
+    public void rejectsMalformedJsonWithoutIncludingItsValueInDiagnostics() {
+        ConfigurationSetting setting = new ConfigurationSetting().setKey("config.credentials")
+            .setValue("{\"password\":\"synthetic-value\",");
+
+        InvalidConfigurationPropertyValueException exception = assertThrows(
+            InvalidConfigurationPropertyValueException.class, () -> JsonConfigurationParser.parseJsonSetting(setting));
+
+        assertEquals("config.credentials", exception.getName());
+        assertEquals("<Redacted>", exception.getValue());
+        assertFalse(exception.getMessage().contains("synthetic-value"));
     }
 
 }

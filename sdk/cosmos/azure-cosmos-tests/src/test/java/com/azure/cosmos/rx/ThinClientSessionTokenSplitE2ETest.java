@@ -59,12 +59,12 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ThinClientSessionTokenSplitE2ETest {
     private static final Logger LOGGER = LoggerFactory.getLogger(ThinClientSessionTokenSplitE2ETest.class);
@@ -75,6 +75,8 @@ public class ThinClientSessionTokenSplitE2ETest {
     private final CosmosClientBuilder builder;
     private String accountEndpoint;
     private String databaseId;
+    private boolean createdOwnDatabase;
+    private String containerId;
     private CosmosAsyncContainer staleContainer;
     private CosmosAsyncContainer currentContainer;
     private String collectionRid;
@@ -121,12 +123,21 @@ public class ThinClientSessionTokenSplitE2ETest {
         awaitThinClient(observer);
         assertThat(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleReader)))
             .isNotSameAs(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(observer)));
-        CosmosAsyncDatabase database = TestSuiteBase.createTestDatabase(staleReader, "compound-session-split");
+        String sharedDbId = TestSuiteBase.getSharedDatabaseId();
+        CosmosAsyncDatabase database;
+        if (sharedDbId != null) {
+            database = staleReader.getDatabase(sharedDbId);
+            createdOwnDatabase = false;
+        } else {
+            database = TestSuiteBase.createTestDatabase(staleReader, "compound-session-split");
+            createdOwnDatabase = true;
+        }
         databaseId = database.getId();
-        CosmosContainerProperties properties = new CosmosContainerProperties("items", "/pk");
+        containerId = "session-split-" + UUID.randomUUID();
+        CosmosContainerProperties properties = new CosmosContainerProperties(containerId, "/pk");
         staleContainer = TestSuiteBase.createCollection(
             database, properties, new CosmosContainerRequestOptions(), 400, observer);
-        currentContainer = observer.getDatabase(database.getId()).getContainer("items");
+        currentContainer = observer.getDatabase(database.getId()).getContainer(containerId);
         CosmosContainerProperties actual = staleContainer.read().block(WAIT).getProperties();
         collectionRid = actual.getResourceId();
         partitionKeyDefinition = actual.getPartitionKeyDefinition();
@@ -284,19 +295,17 @@ public class ThinClientSessionTokenSplitE2ETest {
             .isNotEmpty();
     }
 
-    @AfterClass(groups = "thinclientEndpointProbe", alwaysRun = true, timeOut = 240000)
+    @AfterClass(groups = "thinclientEndpointProbe", alwaysRun = true, timeOut = 360000)
     public void cleanup() {
         if (databaseId != null) {
             try (CosmosAsyncClient cleanupClient = builder.endpoint(accountEndpoint).buildAsyncClient()) {
                 CosmosAsyncDatabase database = cleanupClient.getDatabase(databaseId);
-                TestSuiteBase.safeDeleteDatabase(database);
-                assertThatThrownBy(() -> database.read()
-                    .retryWhen(Retry.fixedDelay(5, Duration.ofSeconds(2))
-                        .filter(error -> error instanceof CosmosException
-                            && ((CosmosException) error).getStatusCode() == 429)
-                        .onRetryExhaustedThrow((spec, signal) -> signal.failure()))
-                    .block(Duration.ofSeconds(120)))
-                    .isInstanceOfSatisfying(CosmosException.class, error -> assertThat(error.getStatusCode()).isEqualTo(404));
+                if (createdOwnDatabase) {
+                    TestSuiteBase.safeDeleteDatabase(database);
+                    TestSuiteBase.waitForDatabaseDeletion(cleanupClient, databaseId);
+                } else {
+                    TestSuiteBase.safeDeleteCollection(database, containerId);
+                }
             }
         }
     }

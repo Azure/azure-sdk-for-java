@@ -12,14 +12,14 @@ public final class StorageConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageConfiguration model
-            = BinaryData.fromString("{\"partitionSize\":\"wakwseivmakxhys\"}").toObject(StorageConfiguration.class);
-        Assertions.assertEquals("wakwseivmakxhys", model.partitionSize());
+            = BinaryData.fromString("{\"partitionSize\":\"qqzlgcndhz\"}").toObject(StorageConfiguration.class);
+        Assertions.assertEquals("qqzlgcndhz", model.partitionSize());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StorageConfiguration model = new StorageConfiguration().withPartitionSize("wakwseivmakxhys");
+        StorageConfiguration model = new StorageConfiguration().withPartitionSize("qqzlgcndhz");
         model = BinaryData.fromObject(model).toObject(StorageConfiguration.class);
-        Assertions.assertEquals("wakwseivmakxhys", model.partitionSize());
+        Assertions.assertEquals("qqzlgcndhz", model.partitionSize());
     }
 }

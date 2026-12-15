@@ -50,7 +50,8 @@ final class JdkHttpRequest extends HttpRequest {
             : BodyPublisherUtils.toBodyPublisher(coreRequest, writeTimeout);
         this.uri = coreRequest.getUri();
 
-        this.headers = HttpHeaders.of(new HeaderFilteringMap(coreRequest.getHeaders(), restrictedHeaders, logger),
+        this.headers = HttpHeaders.of(
+            new HeaderFilteringMap(coreRequest.getHeaders(), restrictedHeaders, logger, bodyPublisher.contentLength()),
             (ignored1, ignored2) -> true);
         this.responseTimeout = Optional.ofNullable(responseTimeout);
     }

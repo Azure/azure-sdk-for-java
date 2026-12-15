@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -237,12 +238,15 @@ public class ThinClientProbeWiringTests {
                 .as("only the single known thin-client region (East US) is probed on the initial refresh")
                 .isEqualTo(1);
             assertThat(gem.getProxyProbeDecision()).isEqualTo(Boolean.TRUE);
+            // The gate turns green before doFinally releases the cycle's single-flight guard.
+            waitForProbeCycleCompletion(gem, Duration.ofSeconds(5));
 
             // Phase 2: East Asia is added to the topology; a forced refresh must probe ONLY the new region.
             currentAccount.set(new DatabaseAccount(DB_ACCOUNT_WITH_THINCLIENT_LOCATIONS));
             gem.refreshLocationAsync(null, true).block();
 
             waitForProbeCallCount(probeCallCount, 2, Duration.ofSeconds(5));
+            waitForProxyDecision(gem, Boolean.TRUE, Duration.ofSeconds(5));
 
             assertThat(probeCallCount.get())
                 .as("delta refresh probes only the newly-added region (East Asia); East US is not re-probed")
@@ -696,6 +700,23 @@ public class ThinClientProbeWiringTests {
         while (System.currentTimeMillis() < deadline && counter.get() < expected) {
             Thread.sleep(50);
         }
+    }
+
+    private static void waitForProbeCycleCompletion(GlobalEndpointManager gem, Duration timeout) throws Exception {
+        Field clientField = GlobalEndpointManager.class.getDeclaredField("thinClientProbeClient");
+        clientField.setAccessible(true);
+        EndpointProbeClient probeClient = (EndpointProbeClient) ((AtomicReference<?>) clientField.get(gem)).get();
+        assertThat(probeClient).as("the thin-client probe client is wired").isNotNull();
+
+        Field cycleField = EndpointProbeClient.class.getDeclaredField("cycleInProgress");
+        cycleField.setAccessible(true);
+        AtomicBoolean cycleInProgress = (AtomicBoolean) cycleField.get(probeClient);
+
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (cycleInProgress.get() && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertThat(cycleInProgress.get()).as("the previous probe cycle completed").isFalse();
     }
 
     private static void waitForProxyDecision(GlobalEndpointManager gem, Boolean expected, Duration timeout)

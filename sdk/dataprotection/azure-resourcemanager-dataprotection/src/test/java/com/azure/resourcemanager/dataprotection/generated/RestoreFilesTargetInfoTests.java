@@ -15,30 +15,30 @@ public final class RestoreFilesTargetInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RestoreFilesTargetInfo model = BinaryData.fromString(
-            "{\"objectType\":\"RestoreFilesTargetInfo\",\"targetDetails\":{\"filePrefix\":\"pycanuzbpz\",\"restoreTargetLocationType\":\"Invalid\",\"url\":\"fkuwbcrnwbmehhse\",\"targetResourceArmId\":\"jusrtslhspk\"},\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"maofmxagkv\"}")
+            "{\"objectType\":\"RestoreFilesTargetInfo\",\"targetDetails\":{\"filePrefix\":\"fbkrvrnsvs\",\"restoreTargetLocationType\":\"Invalid\",\"url\":\"johxcrsb\",\"targetResourceArmId\":\"vasrruvwb\"},\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"fsubcgjbirxbpy\"}")
             .toObject(RestoreFilesTargetInfo.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS, model.recoveryOption());
-        Assertions.assertEquals("maofmxagkv", model.restoreLocation());
-        Assertions.assertEquals("pycanuzbpz", model.targetDetails().filePrefix());
+        Assertions.assertEquals("fsubcgjbirxbpy", model.restoreLocation());
+        Assertions.assertEquals("fbkrvrnsvs", model.targetDetails().filePrefix());
         Assertions.assertEquals(RestoreTargetLocationType.INVALID, model.targetDetails().restoreTargetLocationType());
-        Assertions.assertEquals("fkuwbcrnwbmehhse", model.targetDetails().url());
-        Assertions.assertEquals("jusrtslhspk", model.targetDetails().targetResourceArmId());
+        Assertions.assertEquals("johxcrsb", model.targetDetails().url());
+        Assertions.assertEquals("vasrruvwb", model.targetDetails().targetResourceArmId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RestoreFilesTargetInfo model = new RestoreFilesTargetInfo().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-            .withRestoreLocation("maofmxagkv")
-            .withTargetDetails(new TargetDetails().withFilePrefix("pycanuzbpz")
+            .withRestoreLocation("fsubcgjbirxbpy")
+            .withTargetDetails(new TargetDetails().withFilePrefix("fbkrvrnsvs")
                 .withRestoreTargetLocationType(RestoreTargetLocationType.INVALID)
-                .withUrl("fkuwbcrnwbmehhse")
-                .withTargetResourceArmId("jusrtslhspk"));
+                .withUrl("johxcrsb")
+                .withTargetResourceArmId("vasrruvwb"));
         model = BinaryData.fromObject(model).toObject(RestoreFilesTargetInfo.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS, model.recoveryOption());
-        Assertions.assertEquals("maofmxagkv", model.restoreLocation());
-        Assertions.assertEquals("pycanuzbpz", model.targetDetails().filePrefix());
+        Assertions.assertEquals("fsubcgjbirxbpy", model.restoreLocation());
+        Assertions.assertEquals("fbkrvrnsvs", model.targetDetails().filePrefix());
         Assertions.assertEquals(RestoreTargetLocationType.INVALID, model.targetDetails().restoreTargetLocationType());
-        Assertions.assertEquals("fkuwbcrnwbmehhse", model.targetDetails().url());
-        Assertions.assertEquals("jusrtslhspk", model.targetDetails().targetResourceArmId());
+        Assertions.assertEquals("johxcrsb", model.targetDetails().url());
+        Assertions.assertEquals("vasrruvwb", model.targetDetails().targetResourceArmId());
     }
 }

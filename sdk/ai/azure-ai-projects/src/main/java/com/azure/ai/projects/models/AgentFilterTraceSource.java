@@ -33,6 +33,8 @@ public final class AgentFilterTraceSource extends TraceSource {
 
     /*
      * The name of the agent to filter traces by.
+     * When omitted and the evaluation's `testing_criteria` references a rubric evaluator generated from an agent source
+     * (`generation_agent_source`), the service automatically infers `agent_name` from that rubric evaluator.
      */
     @Generated
     private String agentName;
@@ -97,6 +99,8 @@ public final class AgentFilterTraceSource extends TraceSource {
 
     /**
      * Get the agentName property: The name of the agent to filter traces by.
+     * When omitted and the evaluation's `testing_criteria` references a rubric evaluator generated from an agent source
+     * (`generation_agent_source`), the service automatically infers `agent_name` from that rubric evaluator.
      *
      * @return the agentName value.
      */
@@ -107,6 +111,8 @@ public final class AgentFilterTraceSource extends TraceSource {
 
     /**
      * Set the agentName property: The name of the agent to filter traces by.
+     * When omitted and the evaluation's `testing_criteria` references a rubric evaluator generated from an agent source
+     * (`generation_agent_source`), the service automatically infers `agent_name` from that rubric evaluator.
      *
      * @param agentName the agentName value to set.
      * @return the AgentFilterTraceSource object itself.

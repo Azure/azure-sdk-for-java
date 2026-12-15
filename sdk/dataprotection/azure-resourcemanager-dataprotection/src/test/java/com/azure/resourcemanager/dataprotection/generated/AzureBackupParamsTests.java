@@ -12,15 +12,15 @@ public final class AzureBackupParamsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupParams model
-            = BinaryData.fromString("{\"objectType\":\"AzureBackupParams\",\"backupType\":\"sdbnwdcfhucqdpf\"}")
+            = BinaryData.fromString("{\"objectType\":\"AzureBackupParams\",\"backupType\":\"luwmncst\"}")
                 .toObject(AzureBackupParams.class);
-        Assertions.assertEquals("sdbnwdcfhucqdpf", model.backupType());
+        Assertions.assertEquals("luwmncst", model.backupType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureBackupParams model = new AzureBackupParams().withBackupType("sdbnwdcfhucqdpf");
+        AzureBackupParams model = new AzureBackupParams().withBackupType("luwmncst");
         model = BinaryData.fromObject(model).toObject(AzureBackupParams.class);
-        Assertions.assertEquals("sdbnwdcfhucqdpf", model.backupType());
+        Assertions.assertEquals("luwmncst", model.backupType());
     }
 }

@@ -124,6 +124,7 @@ public class KeyVaultPaginationTest {
             { "https://paging.managedhsm.azure.cn", "https://managedhsm.azure.cn" },
             { "https://paging.managedhsm.usgovcloudapi.net", "https://managedhsm.usgovcloudapi.net" },
             { "https://hsm.arbitrary.example:8443", "https://arbitrary.example" },
+            { "https://vault_dev.example:8443", "https://example" },
             { "HTTPS://HSM.XN--BCHER-KVA.EXAMPLE:443", "https://xn--bcher-kva.example" } };
         for (boolean disableVerification : new boolean[] { false, true }) {
             for (String[] endpoint : endpoints) {

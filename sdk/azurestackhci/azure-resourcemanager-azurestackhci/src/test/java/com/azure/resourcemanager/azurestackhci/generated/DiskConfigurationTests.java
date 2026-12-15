@@ -14,23 +14,24 @@ import org.junit.jupiter.api.Assertions;
 public final class DiskConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DiskConfiguration model = BinaryData.fromString(
-            "{\"volumes\":[{\"sizeInBytes\":\"vzopaxmfmvsm\",\"path\":\"woxfaxdtnqifbsa\",\"fileSystem\":\"fat\"}]}")
+        DiskConfiguration model = BinaryData
+            .fromString(
+                "{\"volumes\":[{\"sizeInBytes\":\"vrtrfz\",\"path\":\"hezvhjudxdyy\",\"fileSystem\":\"vfat\"}]}")
             .toObject(DiskConfiguration.class);
-        Assertions.assertEquals("vzopaxmfmvsm", model.volumes().get(0).sizeInBytes());
-        Assertions.assertEquals("woxfaxdtnqifbsa", model.volumes().get(0).path());
-        Assertions.assertEquals(DiskFileSystemType.FAT, model.volumes().get(0).fileSystem());
+        Assertions.assertEquals("vrtrfz", model.volumes().get(0).sizeInBytes());
+        Assertions.assertEquals("hezvhjudxdyy", model.volumes().get(0).path());
+        Assertions.assertEquals(DiskFileSystemType.VFAT, model.volumes().get(0).fileSystem());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DiskConfiguration model = new DiskConfiguration()
-            .withVolumes(Arrays.asList(new DiskVolumeConfiguration().withSizeInBytes("vzopaxmfmvsm")
-                .withPath("woxfaxdtnqifbsa")
-                .withFileSystem(DiskFileSystemType.FAT)));
+        DiskConfiguration model
+            = new DiskConfiguration().withVolumes(Arrays.asList(new DiskVolumeConfiguration().withSizeInBytes("vrtrfz")
+                .withPath("hezvhjudxdyy")
+                .withFileSystem(DiskFileSystemType.VFAT)));
         model = BinaryData.fromObject(model).toObject(DiskConfiguration.class);
-        Assertions.assertEquals("vzopaxmfmvsm", model.volumes().get(0).sizeInBytes());
-        Assertions.assertEquals("woxfaxdtnqifbsa", model.volumes().get(0).path());
-        Assertions.assertEquals(DiskFileSystemType.FAT, model.volumes().get(0).fileSystem());
+        Assertions.assertEquals("vrtrfz", model.volumes().get(0).sizeInBytes());
+        Assertions.assertEquals("hezvhjudxdyy", model.volumes().get(0).path());
+        Assertions.assertEquals(DiskFileSystemType.VFAT, model.volumes().get(0).fileSystem());
     }
 }

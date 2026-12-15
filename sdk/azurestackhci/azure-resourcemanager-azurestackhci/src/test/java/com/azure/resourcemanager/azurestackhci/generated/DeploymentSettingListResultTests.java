@@ -14,12 +14,12 @@ public final class DeploymentSettingListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSettingListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Moving\",\"arcNodeResourceIds\":[\"fffiak\"],\"deploymentMode\":\"Validate\",\"operationType\":\"ClusterUpgrade\",\"deploymentConfiguration\":{\"version\":\"m\",\"scaleUnits\":[{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"mmji\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"phvwauyqncygu\",\"steps\":[{},{},{},{}]}}},\"id\":\"p\",\"name\":\"dscwxqupevzhf\",\"type\":\"totxhojujb\"},{\"properties\":{\"provisioningState\":\"Deleting\",\"arcNodeResourceIds\":[\"c\"],\"deploymentMode\":\"Validate\",\"operationType\":\"ClusterProvisioning\",\"deploymentConfiguration\":{\"version\":\"bjx\",\"scaleUnits\":[{\"deploymentData\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"lrcoolsttpki\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"ujrywvtyl\",\"steps\":[{},{}]}}},\"id\":\"curdoiwiitht\",\"name\":\"wubxc\",\"type\":\"ihwqknfdntwjchr\"}],\"nextLink\":\"oihxumwctondzjlu\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"arcNodeResourceIds\":[\"syqtfi\",\"whbotzingamv\"],\"deploymentMode\":\"Validate\",\"operationType\":\"ClusterProvisioning\",\"deploymentConfiguration\":{\"version\":\"zqzudph\",\"scaleUnits\":[{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"kfwynw\",\"steps\":[{},{},{},{}]},\"deploymentStatus\":{\"status\":\"kayh\",\"steps\":[{}]}}},\"id\":\"yqiatkzwp\",\"name\":\"npwzcjaes\",\"type\":\"vvsccyajguq\"},{\"properties\":{\"provisioningState\":\"PartiallySucceeded\",\"arcNodeResourceIds\":[\"zlvdnkfxusemdw\",\"rmuhapfcq\",\"psqxq\"],\"deploymentMode\":\"Deploy\",\"operationType\":\"ClusterProvisioning\",\"deploymentConfiguration\":{\"version\":\"oymgccelvezr\",\"scaleUnits\":[{\"deploymentData\":{}},{\"deploymentData\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"feo\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"kyhkobopg\",\"steps\":[{}]}}},\"id\":\"owepbqpcrfkb\",\"name\":\"ccsnjvcdwxlpq\",\"type\":\"kftnkhtjsyin\"}],\"nextLink\":\"fq\"}")
             .toObject(DeploymentSettingListResult.class);
-        Assertions.assertEquals("fffiak", model.value().get(0).arcNodeResourceIds().get(0));
+        Assertions.assertEquals("syqtfi", model.value().get(0).arcNodeResourceIds().get(0));
         Assertions.assertEquals(DeploymentMode.VALIDATE, model.value().get(0).deploymentMode());
-        Assertions.assertEquals(OperationType.CLUSTER_UPGRADE, model.value().get(0).operationType());
-        Assertions.assertEquals("m", model.value().get(0).deploymentConfiguration().version());
-        Assertions.assertEquals("oihxumwctondzjlu", model.nextLink());
+        Assertions.assertEquals(OperationType.CLUSTER_PROVISIONING, model.value().get(0).operationType());
+        Assertions.assertEquals("zqzudph", model.value().get(0).deploymentConfiguration().version());
+        Assertions.assertEquals("fq", model.nextLink());
     }
 }

@@ -40,6 +40,7 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.DateTimeRfc1123;
 import com.azure.core.util.ExpandableStringEnum;
 import com.azure.core.util.UrlBuilder;
+import com.azure.core.util.UrlEscapers;
 import com.azure.core.util.serializer.SerializerAdapter;
 import org.reactivestreams.Publisher;
 import reactor.core.publisher.Flux;

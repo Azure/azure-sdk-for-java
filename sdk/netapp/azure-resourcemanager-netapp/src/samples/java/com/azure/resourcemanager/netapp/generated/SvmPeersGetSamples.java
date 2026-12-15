@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class SvmPeersGetSamples {
     /*
-     * x-ms-original-file: 2026-09-15-preview/SvmPeers_Get.json
+     * x-ms-original-file: 2026-10-15-preview/SvmPeers_Get.json
      */
     /**
      * Sample code: SvmPeers_Get.

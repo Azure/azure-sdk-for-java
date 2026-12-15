@@ -17,29 +17,29 @@ public final class StorageTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Storage model = BinaryData.fromString(
-            "{\"configurationMode\":\"qxwbpokulpiu\",\"storageType\":\"S2D\",\"s2d\":{\"volumeType\":\"ThinProvisioned\",\"overprovisioningRatio\":\"1\"},\"san\":{\"infraVolLunId\":\"obyu\",\"infraPerfLunId\":\"rpqlp\"}}")
+            "{\"configurationMode\":\"vpbttd\",\"storageType\":\"S2D\",\"s2d\":{\"volumeType\":\"ThinProvisioned\",\"overprovisioningRatio\":\"2\"},\"san\":{\"infraVolLunId\":\"nzbtbhj\",\"infraPerfLunId\":\"lkfg\"}}")
             .toObject(Storage.class);
-        Assertions.assertEquals("qxwbpokulpiu", model.configurationMode());
+        Assertions.assertEquals("vpbttd", model.configurationMode());
         Assertions.assertEquals(StorageType.S2D, model.storageType());
         Assertions.assertEquals(VolumeType.THIN_PROVISIONED, model.s2d().volumeType());
-        Assertions.assertEquals(OverprovisioningRatio.ONE, model.s2d().overprovisioningRatio());
-        Assertions.assertEquals("obyu", model.san().infraVolLunId());
-        Assertions.assertEquals("rpqlp", model.san().infraPerfLunId());
+        Assertions.assertEquals(OverprovisioningRatio.TWO, model.s2d().overprovisioningRatio());
+        Assertions.assertEquals("nzbtbhj", model.san().infraVolLunId());
+        Assertions.assertEquals("lkfg", model.san().infraPerfLunId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Storage model = new Storage().withConfigurationMode("qxwbpokulpiu")
+        Storage model = new Storage().withConfigurationMode("vpbttd")
             .withStorageType(StorageType.S2D)
             .withS2d(new StorageS2dConfig().withVolumeType(VolumeType.THIN_PROVISIONED)
-                .withOverprovisioningRatio(OverprovisioningRatio.ONE))
-            .withSan(new StorageSanConfig().withInfraVolLunId("obyu").withInfraPerfLunId("rpqlp"));
+                .withOverprovisioningRatio(OverprovisioningRatio.TWO))
+            .withSan(new StorageSanConfig().withInfraVolLunId("nzbtbhj").withInfraPerfLunId("lkfg"));
         model = BinaryData.fromObject(model).toObject(Storage.class);
-        Assertions.assertEquals("qxwbpokulpiu", model.configurationMode());
+        Assertions.assertEquals("vpbttd", model.configurationMode());
         Assertions.assertEquals(StorageType.S2D, model.storageType());
         Assertions.assertEquals(VolumeType.THIN_PROVISIONED, model.s2d().volumeType());
-        Assertions.assertEquals(OverprovisioningRatio.ONE, model.s2d().overprovisioningRatio());
-        Assertions.assertEquals("obyu", model.san().infraVolLunId());
-        Assertions.assertEquals("rpqlp", model.san().infraPerfLunId());
+        Assertions.assertEquals(OverprovisioningRatio.TWO, model.s2d().overprovisioningRatio());
+        Assertions.assertEquals("nzbtbhj", model.san().infraVolLunId());
+        Assertions.assertEquals("lkfg", model.san().infraPerfLunId());
     }
 }

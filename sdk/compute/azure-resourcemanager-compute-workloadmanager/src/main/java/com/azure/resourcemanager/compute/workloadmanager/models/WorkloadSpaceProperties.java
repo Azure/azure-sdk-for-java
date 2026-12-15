@@ -20,6 +20,16 @@ public final class WorkloadSpaceProperties implements JsonSerializable<WorkloadS
      */
     private ProvisioningState provisioningState;
 
+    /*
+     * The readiness of the composed runtime environment.
+     */
+    private WorkloadSpaceState state;
+
+    /*
+     * Aggregate status across children and dependencies.
+     */
+    private AggregateOperationStatus operationStatus;
+
     /**
      * Creates an instance of WorkloadSpaceProperties class.
      */
@@ -33,6 +43,24 @@ public final class WorkloadSpaceProperties implements JsonSerializable<WorkloadS
      */
     public ProvisioningState provisioningState() {
         return this.provisioningState;
+    }
+
+    /**
+     * Get the state property: The readiness of the composed runtime environment.
+     * 
+     * @return the state value.
+     */
+    public WorkloadSpaceState state() {
+        return this.state;
+    }
+
+    /**
+     * Get the operationStatus property: Aggregate status across children and dependencies.
+     * 
+     * @return the operationStatus value.
+     */
+    public AggregateOperationStatus operationStatus() {
+        return this.operationStatus;
     }
 
     /**
@@ -58,6 +86,10 @@ public final class WorkloadSpaceProperties implements JsonSerializable<WorkloadS
                 if ("provisioningState".equals(fieldName)) {
                     deserializedWorkloadSpaceProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
+                } else if ("state".equals(fieldName)) {
+                    deserializedWorkloadSpaceProperties.state = WorkloadSpaceState.fromString(reader.getString());
+                } else if ("operationStatus".equals(fieldName)) {
+                    deserializedWorkloadSpaceProperties.operationStatus = AggregateOperationStatus.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
