@@ -28,7 +28,7 @@ public class SessionTokenHelper {
     static final int MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH = 512;
 
     public static boolean isCompoundSessionToken(String sessionToken) {
-        return sessionToken != null && sessionToken.indexOf(',') >= 0;
+        return sessionToken != null && (sessionToken.indexOf(',') >= 0 || sessionToken.indexOf(';') >= 0);
     }
 
     public static void setOriginalSessionToken(RxDocumentServiceRequest request, String originalSessionToken) {
@@ -164,28 +164,29 @@ public class SessionTokenHelper {
         }
     }
 
-    // Selects a unique exact-range token. Missing or duplicate matches cannot be scoped.
+    // Pass 1 (includeParents=false): requires at least one exact target.getId() match before merging
+    // all matching target and parent segments (so stale caches still trigger a routing-map refresh).
     public static ISessionToken scopeCompoundSessionToken(String originalToken, PartitionKeyRange target) {
         return scopeCompoundSessionToken(originalToken, target, false);
     }
 
-    // Selects a unique exact-range token, or (when includeParents is true and no exact match exists)
-    // merges unique matching parent tokens. Missing or duplicate matches cannot be scoped.
+    // Validates every segment upfront and merges all matching target and parent segments.
+    // When includeParents is false, returns null unless at least one exact target.getId() match exists.
     public static ISessionToken scopeCompoundSessionToken(
         String originalToken, PartitionKeyRange target, boolean includeParents) {
 
-        ISessionToken selected = null;
-        boolean duplicateMatch = false;
-        Set<String> parentIds = null;
-        if (includeParents && target != null && target.getParents() != null && !target.getParents().isEmpty()) {
-            parentIds = new HashSet<>(target.getParents());
+        Set<String> partitionKeyRangeSet = null;
+        if (target != null && target.getParents() != null && !target.getParents().isEmpty()) {
+            partitionKeyRangeSet = new HashSet<>(target.getParents().size() + 1);
+            partitionKeyRangeSet.add(target.getId());
+            partitionKeyRangeSet.addAll(target.getParents());
         }
-        Set<String> matchedParentIds = null;
-        List<ISessionToken> parentTokens = null;
-        boolean duplicateParentMatch = false;
+
+        boolean matchedTarget = false;
+        List<ISessionToken> matchedTokens = null;
         ValueHolder<ISessionToken> parsedHolder = ValueHolder.initialize(null);
 
-        for (String segment : StringUtils.split(originalToken, ",")) {
+        for (String segment : StringUtils.split(originalToken, ",;")) {
             String[] items = StringUtils.split(segment, ":");
             if (items.length != 2) {
                 throw new BadRequestException(String.format(
@@ -196,40 +197,29 @@ public class SessionTokenHelper {
                 throw new BadRequestException(String.format(RMResources.InvalidSessionToken, items[1]));
             }
             ISessionToken parsed = parsedHolder.v;
-            if (target != null && items[0].equals(target.getId())) {
-                if (selected == null) {
-                    selected = parsed;
-                } else {
-                    duplicateMatch = true;
-                }
-            } else if (parentIds != null && parentIds.contains(items[0])) {
-                if (matchedParentIds == null) {
-                    matchedParentIds = new HashSet<>();
-                    parentTokens = new ArrayList<>();
-                }
-                if (!matchedParentIds.add(items[0])) {
-                    duplicateParentMatch = true;
-                } else {
-                    parentTokens.add(parsed);
+            if (target != null) {
+                boolean isTarget = items[0].equals(target.getId());
+                if (isTarget || (partitionKeyRangeSet != null && partitionKeyRangeSet.contains(items[0]))) {
+                    if (isTarget) {
+                        matchedTarget = true;
+                    }
+                    if (matchedTokens == null) {
+                        matchedTokens = new ArrayList<>(2);
+                    }
+                    matchedTokens.add(parsed);
                 }
             }
         }
 
-        if (duplicateMatch) {
-            return null;
-        }
-        if (selected != null) {
-            return selected;
-        }
-        if (duplicateParentMatch || parentTokens == null) {
+        if (matchedTokens == null || (!includeParents && !matchedTarget)) {
             return null;
         }
 
-        ISessionToken mergedParent = null;
-        for (ISessionToken parentToken : parentTokens) {
-            mergedParent = mergedParent == null ? parentToken : mergedParent.merge(parentToken);
+        ISessionToken highestSessionToken = null;
+        for (ISessionToken matched : matchedTokens) {
+            highestSessionToken = highestSessionToken == null ? matched : highestSessionToken.merge(matched);
         }
-        return mergedParent;
+        return highestSessionToken;
     }
 
     static ISessionToken resolvePartitionLocalSessionToken(RxDocumentServiceRequest request,

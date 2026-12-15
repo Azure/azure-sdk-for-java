@@ -475,8 +475,10 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
         MetadataDiagnosticsContext diagnostics = statistics == null ? null : statistics.getMetadataDiagnosticsContext();
         return this.collectionCache.resolveCollectionAsync(diagnostics, request)
             .flatMap(collection -> {
-                if (collection.v == null) {
-                    return Mono.error(new IllegalStateException("Collection cannot be null"));
+                if (collection == null || collection.v == null) {
+                    request.requestContext.sessionToken = null;
+                    SessionTokenHelper.recordUnmatchedSessionToken(request, originalToken, "");
+                    return Mono.empty();
                 }
                 String collectionRid = collection.v.getResourceId();
                 PartitionKeyDefinition definition = collection.v.getPartitionKey();
@@ -484,9 +486,10 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                 return this.partitionKeyRangeCache.tryLookupAsync(
                     diagnostics, collectionRid, null, false, request.properties)
                     .flatMap(cached -> {
-                        if (cached.v == null) {
-                            return Mono.error(new CollectionRoutingMapNotFoundException(
-                                "No collection routing map found for collection rid " + collectionRid));
+                        if (cached == null || cached.v == null) {
+                            request.requestContext.sessionToken = null;
+                            SessionTokenHelper.recordUnmatchedSessionToken(request, originalToken, "");
+                            return Mono.empty();
                         }
                         PartitionKeyRange target = resolveCompoundSessionTokenRange(request, definition, cached.v);
                         ISessionToken token = SessionTokenHelper.scopeCompoundSessionToken(originalToken, target);
@@ -498,9 +501,10 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                         return this.partitionKeyRangeCache.tryLookupAsync(
                             diagnostics, collectionRid, cached.v, true, request.properties)
                             .doOnNext(refreshed -> {
-                                if (refreshed.v == null) {
-                                    throw new CollectionRoutingMapNotFoundException(
-                                        "No collection routing map found for collection rid " + collectionRid);
+                                if (refreshed == null || refreshed.v == null) {
+                                    request.requestContext.sessionToken = null;
+                                    SessionTokenHelper.recordUnmatchedSessionToken(request, originalToken, "");
+                                    return;
                                 }
                                 PartitionKeyRange refreshedTarget = resolveCompoundSessionTokenRange(
                                     request, definition, refreshed.v);

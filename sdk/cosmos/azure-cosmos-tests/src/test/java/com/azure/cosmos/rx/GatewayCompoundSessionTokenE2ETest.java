@@ -352,8 +352,12 @@ public class GatewayCompoundSessionTokenE2ETest {
         String originalToken = oversizedCompoundToken;
         if (duplicateTarget) {
             Map.Entry<String, ISessionToken> target = tokens.entrySet().iterator().next();
-            originalToken = target.getKey() + ":" + target.getValue().convertToString() + "," + oversizedCompoundToken;
-            expectedProgress.put(target.getKey(), null);
+            ISessionToken duplicateEntry = target.getValue();
+            if (duplicateEntry.getLSN() > 1) {
+                duplicateEntry = ConsistencyTestsBase.createSessionToken(duplicateEntry, duplicateEntry.getLSN() - 1);
+            }
+            originalToken = target.getKey() + ":" + duplicateEntry.convertToString() + "," + oversizedCompoundToken;
+            expectedProgress.put(target.getKey(), target.getValue().merge(duplicateEntry));
         }
         try (CosmosAsyncClient reader = buildReadyClient()) {
             CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(itemsContainerId);
@@ -436,14 +440,18 @@ public class GatewayCompoundSessionTokenE2ETest {
     }
 
     @Test(groups = {"fast", "thinclient", "thinclientEndpointProbe"}, timeOut = 180000)
-    public void duplicateTargetAndUnscopableQueryFallbackOmitWireHeader() throws Exception {
+    public void duplicateTargetMergesAndUnmatchedQueryFallbackOmitsWireHeader() throws Exception {
         try (CosmosAsyncClient reader = buildReadyClient()) {
             CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(itemsContainerId);
             Map.Entry<String, ObjectNode> target = representatives.entrySet().iterator().next();
             ObjectNode item = target.getValue();
 
-            // 1. Duplicate target range inside an oversized compound token on point read
-            String duplicateTargetToken = target.getKey() + ":" + tokens.get(target.getKey()).convertToString()
+            // 1. Duplicate target range inside an oversized compound token merges to max progress on point read
+            ISessionToken existingTargetToken = tokens.get(target.getKey());
+            ISessionToken lowerDuplicate = existingTargetToken.getLSN() > 1
+                ? ConsistencyTestsBase.createSessionToken(existingTargetToken, existingTargetToken.getLSN() - 1)
+                : existingTargetToken;
+            String duplicateTargetToken = target.getKey() + ":" + lowerDuplicate.convertToString()
                 + "," + oversizedCompoundToken;
             try (WireTokenRecorder recorder = new WireTokenRecorder(reader, useThinClient, OperationType.Read)) {
                 CosmosItemRequestOptions options = new CosmosItemRequestOptions()
@@ -457,11 +465,11 @@ public class GatewayCompoundSessionTokenE2ETest {
                 assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
                 assertExpectedTransportUsed(response.getDiagnostics());
                 String diagnosticsText = response.getDiagnostics().toString();
-                assertThat(diagnosticsText).contains(
-                    "could not be evaluated", "truncated, length=" + duplicateTargetToken.length());
+                assertThat(diagnosticsText).doesNotContain("could not be evaluated");
                 assertThat(diagnosticsText).doesNotContain(duplicateTargetToken);
                 assertThat(options.getSessionToken()).isEqualTo(duplicateTargetToken);
-                assertThat(recorder.wireTokens).containsExactly((String) null);
+                assertThat(recorder.wireTokens).containsExactly(
+                    target.getKey() + ":" + existingTargetToken.merge(lowerDuplicate).convertToString());
             }
 
             // 2. Oversized unscopable token (no matching range ID) on cross-partition query

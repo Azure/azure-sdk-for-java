@@ -1651,12 +1651,174 @@ public class RxGatewayStoreModelTest {
         assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
     }
 
+    @DataProvider(name = "mergedCompoundTokens")
+    public Object[][] mergedCompoundTokens() {
+        return new Object[][] {
+            // description, token, targetId, parentId, expectedWireToken, expectRefresh
+            {"semicolon delimited", "0:1#10#1=10;1:1#20#1=20", "1", null, "1:1#20#1=20", false},
+            {"duplicate target merged", "0:1#10#1=10,0:1#25#1=25", "0", null, "0:1#25#1=25", false},
+            {"child and higher parent merged on pass 1", "0:1#100#1=100,1:1#50#1=50", "1", "0", "1:1#100#1=100", false},
+            {"duplicate parent merged on pass 2", "0:1#10#1=10,0:1#30#1=30", "1", "0", "1:1#30#1=30", true}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "mergedCompoundTokens")
+    public void compoundSessionTokenMergesDuplicatesParentsAndSemicolons(
+        String description,
+        String originalToken,
+        String targetId,
+        String parentId,
+        String expectedWireToken,
+        boolean expectRefresh) throws Exception {
+
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        AtomicReference<HttpRequest> sentRequest = new AtomicReference<>();
+        HttpClient httpClient = mockCapturingHttpClient(sentRequest);
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/pk"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setPartitionKey(definition);
+
+        PartitionKeyRange target = new PartitionKeyRange(
+            targetId, "", "FF", parentId == null ? null : Collections.singletonList(parentId));
+        CollectionRoutingMap cached = Mockito.mock(CollectionRoutingMap.class);
+        CollectionRoutingMap refreshed = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(cached.getRangeByPartitionKeyRangeId(targetId)).thenReturn(target);
+        Mockito.when(cached.tryGetRangeByPartitionKeyRangeId(targetId)).thenReturn(target);
+        Mockito.when(refreshed.getRangeByPartitionKeyRangeId(targetId)).thenReturn(target);
+        Mockito.when(refreshed.tryGetRangeByPartitionKeyRangeId(targetId)).thenReturn(target);
+
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(collection)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(cached)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(refreshed)));
+        storeModel.setCollectionCache(collectionCache);
+        storeModel.setPartitionKeyRangeCache(rangeCache);
+
+        RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(
+            clientContext, OperationType.Read, "/dbs/db/colls/col/docs/doc1", ResourceType.Document);
+        request.setResponseTimeout(Duration.ofMillis(TIMEOUT));
+        request.setPartitionKeyRangeIdentity(new PartitionKeyRangeIdentity(targetId));
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        storeModel.performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")).block();
+
+        assertThat(sentRequest.get().headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .as(description)
+            .isEqualTo(expectedWireToken);
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .as(description)
+            .isEqualTo(originalToken);
+        assertThat(request.requestContext.getSessionTokenEvaluationResults()).as(description).isEmpty();
+        Mockito.verify(rangeCache, Mockito.times(expectRefresh ? 1 : 0)).tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any());
+    }
+
+    @DataProvider(name = "nullMetadataLookupCases")
+    public Object[][] nullMetadataLookupCases() {
+        return new Object[][] {
+            {"null collection value", true, false, false},
+            {"null cached routing map", false, true, false},
+            {"null refreshed routing map", false, false, true}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "nullMetadataLookupCases")
+    public void compoundSessionTokenNullMetadataHolderFallsBackGracefully(
+        String description, boolean nullCollection, boolean nullCachedMap, boolean nullRefreshedMap) throws Exception {
+
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        AtomicReference<HttpRequest> sentRequest = new AtomicReference<>();
+        HttpClient httpClient = mockCapturingHttpClient(sentRequest);
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/pk"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setPartitionKey(definition);
+
+        CollectionRoutingMap cached = Mockito.mock(CollectionRoutingMap.class);
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(nullCollection ? null : collection)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(nullCachedMap ? null : cached)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(nullRefreshedMap ? null : cached)));
+        storeModel.setCollectionCache(collectionCache);
+        storeModel.setPartitionKeyRangeCache(rangeCache);
+
+        String originalToken = "8:1#10#1=10,9:1#20#1=20";
+        RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(
+            clientContext, OperationType.Read, "/dbs/db/colls/col/docs/doc1", ResourceType.Document);
+        request.setResponseTimeout(Duration.ofMillis(TIMEOUT));
+        request.requestContext.sessionToken = SessionTokenHelper.parse("1#99#1=99");
+        request.setPartitionKeyRangeIdentity(new PartitionKeyRangeIdentity("0"));
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        storeModel.performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")).block();
+
+        assertThat(sentRequest.get()).as(description).isNotNull();
+        assertThat(sentRequest.get().headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .as(description)
+            .isNull();
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .as(description)
+            .isEqualTo(originalToken);
+        assertThat(request.requestContext.sessionToken).as(description).isNull();
+        assertThat(request.requestContext.getSessionTokenEvaluationResults())
+            .as(description)
+            .hasSize(1)
+            .allSatisfy(entry -> assertThat(entry).contains(originalToken, "could not be evaluated"));
+    }
+
+    @Test(groups = "unit")
+    public void compoundSessionTokenCacheExceptionStillPropagates() throws Exception {
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        HttpClient httpClient = Mockito.mock(HttpClient.class);
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.any()))
+            .thenReturn(Mono.error(new IllegalStateException("cache failure")));
+        storeModel.setCollectionCache(collectionCache);
+        storeModel.setPartitionKeyRangeCache(rangeCache);
+
+        RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(
+            clientContext, OperationType.Read, "/dbs/db/colls/col/docs/doc1", ResourceType.Document);
+        request.setResponseTimeout(Duration.ofMillis(TIMEOUT));
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, "0:1#10#1=10,1:1#20#1=20");
+
+        StepVerifier.create(
+                storeModel.performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")))
+            .expectErrorMessage("cache failure")
+            .verify(Duration.ofMillis(TIMEOUT));
+        Mockito.verify(httpClient, Mockito.never()).send(any(), any());
+    }
+
     @DataProvider(name = "unscopableCompoundCases")
     public Object[][] unscopableCompoundCases() {
         return new Object[][] {
             // description, token, targetId, parentId, hasTargetInMap, setIdentity
-            {"duplicate parent entries", "0:1#10#1=10,0:1#20#2=20", "1", "0", true, true},
-            {"duplicate target entries", "0:1#10#1=10,0:1#20#2=20", "0", null, true, true},
+            {"unrelated ranges only", "8:1#10#1=10,9:1#20#1=20", "0", null, true, true},
+            {"unrelated ranges with parent", "8:1#10#1=10,9:1#20#1=20", "1", "0", true, true},
             {"missing target in request", "0:1#10#1=10,1:1#20#1=20", "0", null, true, false},
             {"missing target in routing map", "0:1#10#1=10,1:1#20#1=20", "0", null, false, true}
         };

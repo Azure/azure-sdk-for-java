@@ -175,22 +175,24 @@ public class ThinClientRangeHeadersTest {
     @DataProvider
     public Object[][] compoundSessionTokenTopologies() {
         return new Object[][] {
-            // cachedMatch, refreshedMatch, originalToken, targetId, parentId, expectToken, expectRefresh
-            {true, false, "0:1#10#1=10,1:1#20#1=20", "0", null, true, false},
-            {true, false, "0:1#10#1=10,9:1#20#1=20", "0", null, true, false},
-            {true, false, "0:1#999#1=999#2=999,1:1#10#1=10", "1", "0", true, false},
-            {false, true, "1:1#10#1=10,2:1#20#1=20", "1", "0", true, true},
-            {false, false, "0:1#10#1=10,1:1#20#1=20", "0", null, false, true},
-            {true, false, "0:1#10#1=10,9:1#20#1=20", "1", "0", true, true},
-            {true, false, "0:1#10#1=10,0:1#20#2=20", "1", "0", false, true},
-            {true, false, "0:1#10#1=10,0:1#20#2=20", "0", null, false, true}
+            // cachedMatch, refreshedMatch, originalToken, targetId, parentId, expectedToken, expectRefresh
+            {true, false, "0:1#10#1=10,1:1#20#1=20", "0", null, "1#10#1=10", false},
+            {true, false, "0:1#10#1=10;1:1#20#1=20", "0", null, "1#10#1=10", false},
+            {true, false, "0:1#10#1=10,9:1#20#1=20", "0", null, "1#10#1=10", false},
+            {true, false, "0:1#999#1=999,1:1#10#1=10", "1", "0", "1#999#1=999", false},
+            {false, true, "1:1#10#1=10,2:1#20#1=20", "1", "0", "1#10#1=10", true},
+            {false, false, "0:1#10#1=10,1:1#20#1=20", "0", null, null, true},
+            {true, false, "0:1#10#1=10,9:1#20#1=20", "1", "0", "1#10#1=10", true},
+            {true, false, "0:1#10#1=10,0:1#20#1=20", "1", "0", "1#20#1=20", true},
+            {true, false, "0:1#10#1=10,0:1#20#1=20", "0", null, "1#20#1=20", false},
+            {true, false, "8:1#10#1=10,9:1#20#1=20", "0", null, null, true}
         };
     }
 
     @Test(groups = "unit", dataProvider = "compoundSessionTokenTopologies")
     public void scopesCompoundSessionTokenWithAtMostOneRefresh(
         boolean cachedMatch, boolean refreshedMatch, String originalToken, String targetId, String parentId,
-        boolean expectToken, boolean expectRefresh)
+        String expectedToken, boolean expectRefresh)
         throws Exception {
         HttpClient httpClient = Mockito.mock(HttpClient.class);
         Mockito.when(httpClient.send(Mockito.any(), Mockito.any())).thenReturn(Mono.empty());
@@ -251,12 +253,12 @@ public class ThinClientRangeHeadersTest {
             Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any());
         Mockito.verifyNoMoreInteractions(rangeCache);
         assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
-        if (expectToken) {
+        if (expectedToken != null) {
             assertThat(request.requestContext.resolvedPartitionKeyRange).isSameAs(target);
-            assertThat(request.requestContext.sessionToken).isEqualTo(SessionTokenHelper.parse("1#10#1=10"));
+            assertThat(request.requestContext.sessionToken).isEqualTo(SessionTokenHelper.parse(expectedToken));
             assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
             assertThat(serialize(model, request).get(RntbdRequestHeader.SessionToken.id()))
-                .containsExactly((targetId + ":1#10#1=10").getBytes(StandardCharsets.UTF_8));
+                .containsExactly((targetId + ":" + expectedToken).getBytes(StandardCharsets.UTF_8));
         } else {
             if (cachedMatch) {
                 assertThat(request.requestContext.resolvedPartitionKeyRange).isSameAs(target);
