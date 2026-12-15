@@ -27,6 +27,17 @@ profile tool.
    as a fix for a failing test or CI check; diagnose the production/test failure.
    Record only newly added or intentionally changed service interactions.
 
+   When consolidating or renaming tests, map old recording names to the new
+   class/method/case names. Migrate the existing sanitized fixtures in their
+   assets checkout rather than recording unchanged interactions again.
+   Inspect the destination's setup for additional resource-namer calls;
+   preserve the variable sequence and explain any setup-only metadata change.
+   Verify that recorded requests/responses are unchanged and that every moved
+   case replays under its new selector. Do not add a recording-name override,
+   keep a redundant test class, weaken matchers, or rewrite service responses
+   to hide a placement or setup mismatch. Asset publication still requires
+   authorization as described below.
+
 3. Before recording, verify appropriate test-resource capabilities and supported
    endpoints using the module's current configuration. Do not infer cloud
    endpoints from account names or change shared test endpoint code as a hidden

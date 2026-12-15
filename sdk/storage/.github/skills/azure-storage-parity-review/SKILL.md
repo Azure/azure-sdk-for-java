@@ -51,6 +51,13 @@ substitutes for the source and destination.
    with the new production behavior removed, omitted failure cases, or one
    client's tests incorrectly being used as evidence for another client.
 
+   Check [test placement](../azure-storage-java-test-catalog/SKILL.md#test-placement):
+   service-backed cases should extend existing operation/client API test files.
+   Every new test file needs a concrete reason an existing home is unsuitable;
+   isolated mocked wiring can justify one, but a cross-cutting feature alone
+   does not. When tests moved, verify their new selectors and recording mapping
+   without accepting fewer cases or weakened assertions.
+
 4. Verify the consumed spec, its source PR lifecycle, and generation evidence.
    Check source-to-Swagger traceability when applicable and inspect the
    generated contract actually called by Java. Keep contract readiness distinct
