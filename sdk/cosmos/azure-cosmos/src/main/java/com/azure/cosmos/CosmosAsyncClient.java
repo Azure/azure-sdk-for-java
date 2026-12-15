@@ -589,16 +589,15 @@ public final class CosmosAsyncClient implements Closeable {
         try {
             asyncDocumentClient.close();
         } finally {
-            try {
-                if (this.gatewayVersionMetrics != null) {
+            if (this.gatewayVersionMetrics != null) {
+                try {
                     this.gatewayVersionMetrics.close();
+                } catch (Throwable t) {
+                    logger.warn("Could not close Gateway V2 enabled metric", t);
                 }
-            } catch (Throwable t) {
-                logger.warn("Could not close Gateway V2 enabled metric", t);
-            } finally {
-                if (this.clientMetricRegistrySnapshot != null) {
-                    ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
-                }
+            }
+            if (this.clientMetricRegistrySnapshot != null) {
+                ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
             }
         }
     }
