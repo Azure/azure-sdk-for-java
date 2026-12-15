@@ -92,17 +92,32 @@ pre-agent-steps:
 
 engine:
   id: copilot
+  args:
+    - --deny-tool=shell
+    - --deny-tool=write
 model: gpt-5.6-sol
 
 tools:
+  bash: false
+  cli-proxy: false
+  edit: false
   github:
     toolsets: [repos, issues, pull_requests]
     min-integrity: approved
 
 safe-outputs:
   report-failure-as-issue: false
-  # Branch dispatches preview comments without publishing them.
+  # Branch dispatches stage comments; conclusion handlers need separate gates.
   staged: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+  report-incomplete:
+    # Omit the issue writer; gh-aw v1.2.2 misserializes the conditional setting.
+    create-issue: false
+  report-missing-tool:
+    create-issue: ${{ github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
+  report-missing-data:
+    create-issue: ${{ github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
+  threat-detection:
+    report-as-issue: false
   steps:
     - name: Download publication snapshot
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -196,6 +211,7 @@ report contract. Follow them exactly.
 ---
 description: Verifies Management AutoPR review candidates and rejects false positives, duplicates, and unsupported assertions.
 model: gpt-5.6-sol
+tools: [read]
 ---
 # Management AutoPR Review Critic
 
