@@ -19,33 +19,34 @@ public final class ProjectCostControlListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProjectCostControlListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"namkuuyiuyu\",\"value\":[{\"properties\":{\"provider\":\"Microsoft.CognitiveServices\",\"grouping\":[{\"name\":\"project\"},{\"name\":\"sessionId\"},{\"name\":\"agent\"}],\"category\":\"Cost\",\"amount\":7.323948009632497,\"timeGrain\":\"Daily\",\"timePeriod\":{\"startDate\":\"2021-08-20T05:32:51Z\",\"endDate\":\"2021-02-06T09:44:02Z\"},\"filter\":{\"additionalInfo\":{\"name\":\"deployment\",\"values\":[\"fasfod\",\"opalvngtwyu\",\"kwgqrn\"]},\"and\":[{},{},{},{}]},\"notifications\":{\"zmiyddeeqzq\":{\"eventGridConnectionId\":\"rcjlvkrkegtyczup\",\"thresholdType\":\"Absolute\",\"threshold\":23.380484572613724,\"enabled\":true},\"duetbapf\":{\"eventGridConnectionId\":\"abm\",\"thresholdType\":\"Absolute\",\"threshold\":3.793909953486996,\"enabled\":true},\"ir\":{\"eventGridConnectionId\":\"zewxtrlqbpxy\",\"thresholdType\":\"Percentage\",\"threshold\":77.75353228804418,\"enabled\":true},\"uiggruno\":{\"eventGridConnectionId\":\"zxvbczwhyegbthms\",\"thresholdType\":\"Percentage\",\"threshold\":62.707380204259046,\"enabled\":true}},\"providerProperties\":{\"actions\":{\"thoivsdwsngk\":{\"thresholdType\":\"Absolute\",\"threshold\":41.99825651829664}}}},\"etag\":\"ihscjvakmhzbhw\",\"id\":\"fbwih\",\"name\":\"nnx\",\"type\":\"mvynuqqko\"}]}")
+            "{\"nextLink\":\"iyxfwkztsmsfbevy\",\"value\":[{\"properties\":{\"provider\":\"Microsoft.CognitiveServices\",\"grouping\":[{\"name\":\"project\"},{\"name\":\"project\"},{\"name\":\"sessionId\"},{\"name\":\"agent\"}],\"category\":\"Tokens\",\"amount\":61.224084631266365,\"timeGrain\":\"Daily\",\"timePeriod\":{\"startDate\":\"2021-05-12T04:14:49Z\",\"endDate\":\"2021-02-06T02:37:58Z\"},\"filter\":{\"additionalInfo\":{\"name\":\"sessionId\",\"values\":[\"gjfcycrsvloyyh\",\"gqkzjuqw\"]},\"and\":[{},{}]},\"notifications\":{\"bgsosc\":{\"eventGridConnectionId\":\"zxpixhyo\",\"thresholdType\":\"Absolute\",\"threshold\":92.60778729125599,\"enabled\":false}},\"providerProperties\":{\"actions\":{\"bennmfkbp\":{\"thresholdType\":\"Absolute\",\"threshold\":82.66104288753624},\"ekwwnthropmdudsy\":{\"thresholdType\":\"Percentage\",\"threshold\":21.297406694944865}}}},\"etag\":\"rzt\",\"id\":\"tjhffecqkoqy\",\"name\":\"uergaghpuzxkpye\",\"type\":\"hfdyldhgye\"},{\"properties\":{\"provider\":\"Microsoft.CognitiveServices\",\"grouping\":[{\"name\":\"sessionId\"}],\"category\":\"Tokens\",\"amount\":96.62126525076424,\"timeGrain\":\"Monthly\",\"timePeriod\":{\"startDate\":\"2021-04-11T18:58:55Z\",\"endDate\":\"2021-03-20T00:19:41Z\"},\"filter\":{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"oka\"]},\"and\":[{},{}]},\"notifications\":{\"mckewvmyif\":{\"eventGridConnectionId\":\"jlwyxedzn\",\"thresholdType\":\"Percentage\",\"threshold\":15.378207632162166,\"enabled\":true},\"dyzoutxfptofhg\":{\"eventGridConnectionId\":\"px\",\"thresholdType\":\"Absolute\",\"threshold\":6.636111214375628,\"enabled\":false}},\"providerProperties\":{\"actions\":{\"gvad\":{\"thresholdType\":\"Percentage\",\"threshold\":97.06858123692184},\"wv\":{\"thresholdType\":\"Percentage\",\"threshold\":99.7972917642757},\"yt\":{\"thresholdType\":\"Absolute\",\"threshold\":28.444565684038324},\"dnogehlufbor\":{\"thresholdType\":\"Absolute\",\"threshold\":31.588025652672236}}}},\"etag\":\"nukkfaxzsvb\",\"id\":\"yjisskobq\",\"name\":\"clflioe\",\"type\":\"yhxess\"},{\"properties\":{\"provider\":\"Microsoft.CognitiveServices\",\"grouping\":[{\"name\":\"project\"}],\"category\":\"Cost\",\"amount\":28.4713873176899,\"timeGrain\":\"Daily\",\"timePeriod\":{\"startDate\":\"2021-11-03T14:05:31Z\",\"endDate\":\"2021-03-05T09:13:35Z\"},\"filter\":{\"additionalInfo\":{\"name\":\"deployment\",\"values\":[\"esbrujbjpppktl\"]},\"and\":[{}]},\"notifications\":{\"tkihonikzs\":{\"eventGridConnectionId\":\"mthieatnejrnmin\",\"thresholdType\":\"Absolute\",\"threshold\":99.04391542996697,\"enabled\":true},\"sckhbmc\":{\"eventGridConnectionId\":\"zfffjilzfbpnt\",\"thresholdType\":\"Absolute\",\"threshold\":43.39670344316154,\"enabled\":true},\"ykhkg\":{\"eventGridConnectionId\":\"rmoyfxxkwykuq\",\"thresholdType\":\"Percentage\",\"threshold\":90.61048935424951,\"enabled\":false}},\"providerProperties\":{\"actions\":{\"fpeerscdxrnr\":{\"thresholdType\":\"Absolute\",\"threshold\":14.958019616286721},\"ufmbgacnrg\":{\"thresholdType\":\"Absolute\",\"threshold\":98.90294975765275},\"cmspsanmameubkqi\":{\"thresholdType\":\"Percentage\",\"threshold\":73.53423470992482}}}},\"etag\":\"lfvhlqcskkqjm\",\"id\":\"tueipuugkwdr\",\"name\":\"mrpahuuonj\",\"type\":\"kxukguehvvpxjoe\"},{\"properties\":{\"provider\":\"Microsoft.CognitiveServices\",\"grouping\":[{\"name\":\"agent\"},{\"name\":\"agent\"},{\"name\":\"sessionId\"},{\"name\":\"agent\"}],\"category\":\"Tokens\",\"amount\":71.71345218711669,\"timeGrain\":\"Monthly\",\"timePeriod\":{\"startDate\":\"2021-04-05T02:49:41Z\",\"endDate\":\"2021-03-04T15:46:50Z\"},\"filter\":{\"additionalInfo\":{\"name\":\"deployment\",\"values\":[\"htmep\",\"hbpjbapmummmkv\",\"vucgji\"]},\"and\":[{},{}]},\"notifications\":{\"x\":{\"eventGridConnectionId\":\"mnuf\",\"thresholdType\":\"Percentage\",\"threshold\":81.84134751070738,\"enabled\":false}},\"providerProperties\":{\"actions\":{\"vwlvivjmxmlit\":{\"thresholdType\":\"Absolute\",\"threshold\":65.455885642534}}}},\"etag\":\"sjipdviscot\",\"id\":\"bri\",\"name\":\"fefndslvrqoemwsi\",\"type\":\"eailwdqmqf\"}]}")
             .toObject(ProjectCostControlListResult.class);
-        Assertions.assertEquals("namkuuyiuyu", model.nextLink());
+        Assertions.assertEquals("iyxfwkztsmsfbevy", model.nextLink());
         Assertions.assertEquals(ListParameterProviderNamespace.MICROSOFT_COGNITIVE_SERVICES,
             model.value().get(0).properties().provider());
         Assertions.assertEquals(CostControlGroupingName.PROJECT,
             model.value().get(0).properties().grouping().get(0).name());
-        Assertions.assertEquals(CostControlCategory.COST, model.value().get(0).properties().category());
-        Assertions.assertEquals(7.323948009632497, model.value().get(0).properties().amount());
+        Assertions.assertEquals(CostControlCategory.TOKENS, model.value().get(0).properties().category());
+        Assertions.assertEquals(61.224084631266365, model.value().get(0).properties().amount());
         Assertions.assertEquals(CostControlTimeGrain.DAILY, model.value().get(0).properties().timeGrain());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-20T05:32:51Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-12T04:14:49Z"),
             model.value().get(0).properties().timePeriod().startDate());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-06T09:44:02Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-06T02:37:58Z"),
             model.value().get(0).properties().timePeriod().endDate());
-        Assertions.assertEquals(CostControlFilterName.DEPLOYMENT,
+        Assertions.assertEquals(CostControlFilterName.SESSION_ID,
             model.value().get(0).properties().filter().additionalInfo().name());
-        Assertions.assertEquals("fasfod", model.value().get(0).properties().filter().additionalInfo().values().get(0));
-        Assertions.assertEquals("rcjlvkrkegtyczup",
-            model.value().get(0).properties().notifications().get("zmiyddeeqzq").eventGridConnectionId());
+        Assertions.assertEquals("gjfcycrsvloyyh",
+            model.value().get(0).properties().filter().additionalInfo().values().get(0));
+        Assertions.assertEquals("zxpixhyo",
+            model.value().get(0).properties().notifications().get("bgsosc").eventGridConnectionId());
         Assertions.assertEquals(CostControlThresholdType.ABSOLUTE,
-            model.value().get(0).properties().notifications().get("zmiyddeeqzq").thresholdType());
-        Assertions.assertEquals(23.380484572613724,
-            model.value().get(0).properties().notifications().get("zmiyddeeqzq").threshold());
-        Assertions.assertTrue(model.value().get(0).properties().notifications().get("zmiyddeeqzq").enabled());
+            model.value().get(0).properties().notifications().get("bgsosc").thresholdType());
+        Assertions.assertEquals(92.60778729125599,
+            model.value().get(0).properties().notifications().get("bgsosc").threshold());
+        Assertions.assertFalse(model.value().get(0).properties().notifications().get("bgsosc").enabled());
         Assertions.assertEquals(CostControlThresholdType.ABSOLUTE,
-            model.value().get(0).properties().providerProperties().actions().get("thoivsdwsngk").thresholdType());
-        Assertions.assertEquals(41.99825651829664,
-            model.value().get(0).properties().providerProperties().actions().get("thoivsdwsngk").threshold());
+            model.value().get(0).properties().providerProperties().actions().get("bennmfkbp").thresholdType());
+        Assertions.assertEquals(82.66104288753624,
+            model.value().get(0).properties().providerProperties().actions().get("bennmfkbp").threshold());
     }
 }

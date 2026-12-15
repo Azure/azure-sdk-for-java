@@ -12,11 +12,11 @@ public final class ArcDeploymentVllmParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcDeploymentVllmParameters model = BinaryData.fromString(
-            "{\"tensorParallelSize\":785124359,\"maxModelLen\":922071943,\"gpuMemoryUtilization\":67.60059,\"enforceEager\":false}")
+            "{\"tensorParallelSize\":1391472186,\"maxModelLen\":964234974,\"gpuMemoryUtilization\":4.403472,\"enforceEager\":true}")
             .toObject(ArcDeploymentVllmParameters.class);
-        Assertions.assertEquals(785124359, model.tensorParallelSize());
-        Assertions.assertEquals(922071943, model.maxModelLen());
-        Assertions.assertEquals(67.60059F, model.gpuMemoryUtilization());
-        Assertions.assertFalse(model.enforceEager());
+        Assertions.assertEquals(1391472186, model.tensorParallelSize());
+        Assertions.assertEquals(964234974, model.maxModelLen());
+        Assertions.assertEquals(4.403472F, model.gpuMemoryUtilization());
+        Assertions.assertTrue(model.enforceEager());
     }
 }

@@ -17,15 +17,14 @@ public final class PrivateEndpointConnectionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointConnectionInner model = BinaryData.fromString(
-            "{\"properties\":{\"privateEndpoint\":{\"id\":\"kyfi\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"dfvzwdzuhty\",\"actionsRequired\":\"isdkfthwxmnteiw\"},\"provisioningState\":\"Failed\",\"groupIds\":[\"mijcmmxdcufufs\"]},\"etag\":\"ymzidn\",\"location\":\"zcxtbzsgfyccsn\",\"id\":\"mdwzjeiachboo\",\"name\":\"flnrosfqpteehzz\",\"type\":\"ypyqrimzinp\"}")
+            "{\"properties\":{\"privateEndpoint\":{\"id\":\"zcxtbzsgfyccsn\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"wzjeiach\",\"actionsRequired\":\"osfln\"},\"provisioningState\":\"Deleting\",\"groupIds\":[\"pteehzzv\",\"pyqr\"]},\"etag\":\"z\",\"location\":\"pvswjdkirso\",\"id\":\"qxhcrmn\",\"name\":\"hjtckwhd\",\"type\":\"oifiyipjxsqwpgr\"}")
             .toObject(PrivateEndpointConnectionInner.class);
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING,
             model.properties().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("dfvzwdzuhty", model.properties().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("isdkfthwxmnteiw",
-            model.properties().privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("mijcmmxdcufufs", model.properties().groupIds().get(0));
-        Assertions.assertEquals("zcxtbzsgfyccsn", model.location());
+        Assertions.assertEquals("wzjeiach", model.properties().privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("osfln", model.properties().privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("pteehzzv", model.properties().groupIds().get(0));
+        Assertions.assertEquals("pvswjdkirso", model.location());
     }
 
     @org.junit.jupiter.api.Test
@@ -35,17 +34,16 @@ public final class PrivateEndpointConnectionInnerTests {
                 .withProperties(new PrivateEndpointConnectionProperties().withPrivateEndpoint(new PrivateEndpoint())
                     .withPrivateLinkServiceConnectionState(new PrivateLinkServiceConnectionState()
                         .withStatus(PrivateEndpointServiceConnectionStatus.PENDING)
-                        .withDescription("dfvzwdzuhty")
-                        .withActionsRequired("isdkfthwxmnteiw"))
-                    .withGroupIds(Arrays.asList("mijcmmxdcufufs")))
-                .withLocation("zcxtbzsgfyccsn");
+                        .withDescription("wzjeiach")
+                        .withActionsRequired("osfln"))
+                    .withGroupIds(Arrays.asList("pteehzzv", "pyqr")))
+                .withLocation("pvswjdkirso");
         model = BinaryData.fromObject(model).toObject(PrivateEndpointConnectionInner.class);
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING,
             model.properties().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("dfvzwdzuhty", model.properties().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("isdkfthwxmnteiw",
-            model.properties().privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("mijcmmxdcufufs", model.properties().groupIds().get(0));
-        Assertions.assertEquals("zcxtbzsgfyccsn", model.location());
+        Assertions.assertEquals("wzjeiach", model.properties().privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("osfln", model.properties().privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("pteehzzv", model.properties().groupIds().get(0));
+        Assertions.assertEquals("pvswjdkirso", model.location());
     }
 }

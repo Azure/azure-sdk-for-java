@@ -14,27 +14,27 @@ public final class PatchResourceSkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PatchResourceSku model = BinaryData.fromString(
-            "{\"sku\":{\"name\":\"dscnkzzo\",\"tier\":\"Premium\",\"size\":\"d\",\"family\":\"zeqozre\",\"capacity\":792246439}}")
+            "{\"sku\":{\"name\":\"qutibhl\",\"tier\":\"Premium\",\"size\":\"rvrk\",\"family\":\"abdu\",\"capacity\":1647930950}}")
             .toObject(PatchResourceSku.class);
-        Assertions.assertEquals("dscnkzzo", model.sku().name());
+        Assertions.assertEquals("qutibhl", model.sku().name());
         Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("d", model.sku().size());
-        Assertions.assertEquals("zeqozre", model.sku().family());
-        Assertions.assertEquals(792246439, model.sku().capacity());
+        Assertions.assertEquals("rvrk", model.sku().size());
+        Assertions.assertEquals("abdu", model.sku().family());
+        Assertions.assertEquals(1647930950, model.sku().capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PatchResourceSku model = new PatchResourceSku().withSku(new Sku().withName("dscnkzzo")
+        PatchResourceSku model = new PatchResourceSku().withSku(new Sku().withName("qutibhl")
             .withTier(SkuTier.PREMIUM)
-            .withSize("d")
-            .withFamily("zeqozre")
-            .withCapacity(792246439));
+            .withSize("rvrk")
+            .withFamily("abdu")
+            .withCapacity(1647930950));
         model = BinaryData.fromObject(model).toObject(PatchResourceSku.class);
-        Assertions.assertEquals("dscnkzzo", model.sku().name());
+        Assertions.assertEquals("qutibhl", model.sku().name());
         Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
-        Assertions.assertEquals("d", model.sku().size());
-        Assertions.assertEquals("zeqozre", model.sku().family());
-        Assertions.assertEquals(792246439, model.sku().capacity());
+        Assertions.assertEquals("rvrk", model.sku().size());
+        Assertions.assertEquals("abdu", model.sku().family());
+        Assertions.assertEquals(1647930950, model.sku().capacity());
     }
 }

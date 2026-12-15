@@ -14,28 +14,27 @@ public final class ArcDeploymentPatchKubernetesResourcesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcDeploymentPatchKubernetesResources model = BinaryData.fromString(
-            "{\"requests\":{\"cpu\":\"yohzixyq\",\"memory\":\"nkvycqqqdseipnqu\"},\"limits\":{\"cpu\":\"hrptyodlhkfktltd\",\"memory\":\"objopnou\",\"gpu\":1705704626}}")
+            "{\"requests\":{\"cpu\":\"kkcxwnujvqynvav\",\"memory\":\"mdmuqoh\"},\"limits\":{\"cpu\":\"raxq\",\"memory\":\"drwjcljbrhlh\",\"gpu\":1496418758}}")
             .toObject(ArcDeploymentPatchKubernetesResources.class);
-        Assertions.assertEquals("yohzixyq", model.requests().cpu());
-        Assertions.assertEquals("nkvycqqqdseipnqu", model.requests().memory());
-        Assertions.assertEquals("hrptyodlhkfktltd", model.limits().cpu());
-        Assertions.assertEquals("objopnou", model.limits().memory());
-        Assertions.assertEquals(1705704626, model.limits().gpu());
+        Assertions.assertEquals("kkcxwnujvqynvav", model.requests().cpu());
+        Assertions.assertEquals("mdmuqoh", model.requests().memory());
+        Assertions.assertEquals("raxq", model.limits().cpu());
+        Assertions.assertEquals("drwjcljbrhlh", model.limits().memory());
+        Assertions.assertEquals(1496418758, model.limits().gpu());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ArcDeploymentPatchKubernetesResources model = new ArcDeploymentPatchKubernetesResources()
-            .withRequests(new ArcDeploymentPatchCpuMemoryResourceRequirements().withCpu("yohzixyq")
-                .withMemory("nkvycqqqdseipnqu"))
-            .withLimits(new ArcDeploymentResourceRequirements().withCpu("hrptyodlhkfktltd")
-                .withMemory("objopnou")
-                .withGpu(1705704626));
+            .withRequests(
+                new ArcDeploymentPatchCpuMemoryResourceRequirements().withCpu("kkcxwnujvqynvav").withMemory("mdmuqoh"))
+            .withLimits(
+                new ArcDeploymentResourceRequirements().withCpu("raxq").withMemory("drwjcljbrhlh").withGpu(1496418758));
         model = BinaryData.fromObject(model).toObject(ArcDeploymentPatchKubernetesResources.class);
-        Assertions.assertEquals("yohzixyq", model.requests().cpu());
-        Assertions.assertEquals("nkvycqqqdseipnqu", model.requests().memory());
-        Assertions.assertEquals("hrptyodlhkfktltd", model.limits().cpu());
-        Assertions.assertEquals("objopnou", model.limits().memory());
-        Assertions.assertEquals(1705704626, model.limits().gpu());
+        Assertions.assertEquals("kkcxwnujvqynvav", model.requests().cpu());
+        Assertions.assertEquals("mdmuqoh", model.requests().memory());
+        Assertions.assertEquals("raxq", model.limits().cpu());
+        Assertions.assertEquals("drwjcljbrhlh", model.limits().memory());
+        Assertions.assertEquals(1496418758, model.limits().gpu());
     }
 }

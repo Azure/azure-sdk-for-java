@@ -19,50 +19,51 @@ public final class ArcDeploymentPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcDeploymentProperties model = BinaryData.fromString(
-            "{\"model\":{\"format\":\"pdpg\",\"name\":\"vzqazvbkarkptg\",\"version\":\"ngru\",\"assetId\":\"tsyiys\"},\"extensionId\":\"qheni\",\"runtime\":\"onnx-genai\",\"compute\":\"gpu\",\"deploymentTemplate\":\"ngu\",\"vllmParameters\":{\"tensorParallelSize\":1025569146,\"maxModelLen\":1245347267,\"gpuMemoryUtilization\":66.487076,\"enforceEager\":false},\"replicas\":1478318125,\"resources\":{\"requests\":{\"cpu\":\"ey\",\"memory\":\"zjemexmnvkvm\"},\"limits\":{\"cpu\":\"xlniwmcpm\",\"memory\":\"dlhvdv\",\"gpu\":189127944}},\"nodeSelector\":{\"czfmunerkelux\":\"eaeqjzmhkdclacr\",\"uzudlevzskejcg\":\"shxzezb\"},\"deploymentState\":\"Running\",\"raiPolicyName\":\"qkstyecupyui\",\"provisioningState\":\"Creating\",\"provisioningDetails\":{\"message\":\"avsjcfmazpzdq\",\"lastOperationTimestamp\":\"2021-04-03T00:31:36Z\"},\"inferenceEndpoint\":\"cmcokxizekuv\",\"capabilities\":{\"krdemdi\":\"wucaonzvajbvb\",\"ydamisvpztdivykp\":\"ackzidgzw\",\"shxuknsykdtoi\":\"kqejtpjfojiunr\"}}")
+            "{\"model\":{\"format\":\"gjwdab\",\"name\":\"lfdxaglz\",\"version\":\"ytlbtlqhopxouvm\",\"assetId\":\"siflikyypzkgxf\"},\"extensionId\":\"fmy\",\"runtime\":\"vllm\",\"compute\":\"cpu\",\"deploymentTemplate\":\"bpoks\",\"vllmParameters\":{\"tensorParallelSize\":1339537395,\"maxModelLen\":278486302,\"gpuMemoryUtilization\":23.608572,\"enforceEager\":false},\"replicas\":624604693,\"resources\":{\"requests\":{\"cpu\":\"iuwkirkskwzts\",\"memory\":\"etjygowifcqpolz\"},\"limits\":{\"cpu\":\"sdgzyy\",\"memory\":\"oxlvocptvdxxheig\",\"gpu\":1706348146}},\"nodeSelector\":{\"jhjvmabzzbw\":\"zg\",\"reojxrjnbsc\":\"ybfmdafbgymqtna\"},\"deploymentState\":\"Paused\",\"raiPolicyName\":\"vi\",\"provisioningState\":\"Deleting\",\"provisioningDetails\":{\"message\":\"hbjizqfsgnwdx\",\"lastOperationTimestamp\":\"2021-03-09T03:46:54Z\"},\"inferenceEndpoint\":\"q\",\"capabilities\":{\"p\":\"borx\"}}")
             .toObject(ArcDeploymentProperties.class);
-        Assertions.assertEquals("tsyiys", model.model().assetId());
-        Assertions.assertEquals("qheni", model.extensionId());
-        Assertions.assertEquals("ngu", model.deploymentTemplate());
-        Assertions.assertEquals(1478318125, model.replicas());
-        Assertions.assertEquals("ey", model.resources().requests().cpu());
-        Assertions.assertEquals("zjemexmnvkvm", model.resources().requests().memory());
-        Assertions.assertEquals("xlniwmcpm", model.resources().limits().cpu());
-        Assertions.assertEquals("dlhvdv", model.resources().limits().memory());
-        Assertions.assertEquals(189127944, model.resources().limits().gpu());
-        Assertions.assertEquals("eaeqjzmhkdclacr", model.nodeSelector().get("czfmunerkelux"));
-        Assertions.assertEquals(DeploymentState.RUNNING, model.deploymentState());
-        Assertions.assertEquals("qkstyecupyui", model.raiPolicyName());
+        Assertions.assertEquals("siflikyypzkgxf", model.model().assetId());
+        Assertions.assertEquals("fmy", model.extensionId());
+        Assertions.assertEquals("bpoks", model.deploymentTemplate());
+        Assertions.assertEquals(624604693, model.replicas());
+        Assertions.assertEquals("iuwkirkskwzts", model.resources().requests().cpu());
+        Assertions.assertEquals("etjygowifcqpolz", model.resources().requests().memory());
+        Assertions.assertEquals("sdgzyy", model.resources().limits().cpu());
+        Assertions.assertEquals("oxlvocptvdxxheig", model.resources().limits().memory());
+        Assertions.assertEquals(1706348146, model.resources().limits().gpu());
+        Assertions.assertEquals("zg", model.nodeSelector().get("jhjvmabzzbw"));
+        Assertions.assertEquals(DeploymentState.PAUSED, model.deploymentState());
+        Assertions.assertEquals("vi", model.raiPolicyName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ArcDeploymentProperties model = new ArcDeploymentProperties()
-            .withModel(new ArcDeploymentModel().withAssetId("tsyiys"))
-            .withExtensionId("qheni")
-            .withDeploymentTemplate("ngu")
-            .withReplicas(1478318125)
-            .withResources(new ArcDeploymentKubernetesResources()
-                .withRequests(new ArcDeploymentCpuMemoryResourceRequirements().withCpu("ey").withMemory("zjemexmnvkvm"))
-                .withLimits(new ArcDeploymentResourceRequirements().withCpu("xlniwmcpm")
-                    .withMemory("dlhvdv")
-                    .withGpu(189127944)))
-            .withNodeSelector(mapOf("czfmunerkelux", "eaeqjzmhkdclacr", "uzudlevzskejcg", "shxzezb"))
-            .withDeploymentState(DeploymentState.RUNNING)
-            .withRaiPolicyName("qkstyecupyui");
+        ArcDeploymentProperties model
+            = new ArcDeploymentProperties().withModel(new ArcDeploymentModel().withAssetId("siflikyypzkgxf"))
+                .withExtensionId("fmy")
+                .withDeploymentTemplate("bpoks")
+                .withReplicas(624604693)
+                .withResources(new ArcDeploymentKubernetesResources()
+                    .withRequests(new ArcDeploymentCpuMemoryResourceRequirements().withCpu("iuwkirkskwzts")
+                        .withMemory("etjygowifcqpolz"))
+                    .withLimits(new ArcDeploymentResourceRequirements().withCpu("sdgzyy")
+                        .withMemory("oxlvocptvdxxheig")
+                        .withGpu(1706348146)))
+                .withNodeSelector(mapOf("jhjvmabzzbw", "zg", "reojxrjnbsc", "ybfmdafbgymqtna"))
+                .withDeploymentState(DeploymentState.PAUSED)
+                .withRaiPolicyName("vi");
         model = BinaryData.fromObject(model).toObject(ArcDeploymentProperties.class);
-        Assertions.assertEquals("tsyiys", model.model().assetId());
-        Assertions.assertEquals("qheni", model.extensionId());
-        Assertions.assertEquals("ngu", model.deploymentTemplate());
-        Assertions.assertEquals(1478318125, model.replicas());
-        Assertions.assertEquals("ey", model.resources().requests().cpu());
-        Assertions.assertEquals("zjemexmnvkvm", model.resources().requests().memory());
-        Assertions.assertEquals("xlniwmcpm", model.resources().limits().cpu());
-        Assertions.assertEquals("dlhvdv", model.resources().limits().memory());
-        Assertions.assertEquals(189127944, model.resources().limits().gpu());
-        Assertions.assertEquals("eaeqjzmhkdclacr", model.nodeSelector().get("czfmunerkelux"));
-        Assertions.assertEquals(DeploymentState.RUNNING, model.deploymentState());
-        Assertions.assertEquals("qkstyecupyui", model.raiPolicyName());
+        Assertions.assertEquals("siflikyypzkgxf", model.model().assetId());
+        Assertions.assertEquals("fmy", model.extensionId());
+        Assertions.assertEquals("bpoks", model.deploymentTemplate());
+        Assertions.assertEquals(624604693, model.replicas());
+        Assertions.assertEquals("iuwkirkskwzts", model.resources().requests().cpu());
+        Assertions.assertEquals("etjygowifcqpolz", model.resources().requests().memory());
+        Assertions.assertEquals("sdgzyy", model.resources().limits().cpu());
+        Assertions.assertEquals("oxlvocptvdxxheig", model.resources().limits().memory());
+        Assertions.assertEquals(1706348146, model.resources().limits().gpu());
+        Assertions.assertEquals("zg", model.nodeSelector().get("jhjvmabzzbw"));
+        Assertions.assertEquals(DeploymentState.PAUSED, model.deploymentState());
+        Assertions.assertEquals("vi", model.raiPolicyName());
     }
 
     // Use "Map.of" if available

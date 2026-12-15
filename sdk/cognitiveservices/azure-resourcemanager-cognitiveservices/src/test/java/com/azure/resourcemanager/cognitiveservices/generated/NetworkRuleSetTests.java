@@ -17,30 +17,33 @@ public final class NetworkRuleSetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkRuleSet model = BinaryData.fromString(
-            "{\"defaultAction\":\"Deny\",\"bypass\":\"None\",\"ipRules\":[{\"value\":\"xppbhtqqro\"}],\"virtualNetworkRules\":[{\"id\":\"fpsalgbqu\",\"state\":\"gjyjgzjaoyfhrtxi\",\"ignoreMissingVnetServiceEndpoint\":false}]}")
+            "{\"defaultAction\":\"Deny\",\"bypass\":\"None\",\"ipRules\":[{\"value\":\"ppbhtqqrolfp\"},{\"value\":\"psalgbqux\"},{\"value\":\"gjyjgzjaoyfhrtxi\"}],\"virtualNetworkRules\":[{\"id\":\"rkujy\",\"state\":\"l\",\"ignoreMissingVnetServiceEndpoint\":true},{\"id\":\"vfqawrlyxwjkcpr\",\"state\":\"wbxgjvt\",\"ignoreMissingVnetServiceEndpoint\":false}]}")
             .toObject(NetworkRuleSet.class);
         Assertions.assertEquals(NetworkRuleAction.DENY, model.defaultAction());
         Assertions.assertEquals(ByPassSelection.NONE, model.bypass());
-        Assertions.assertEquals("xppbhtqqro", model.ipRules().get(0).value());
-        Assertions.assertEquals("fpsalgbqu", model.virtualNetworkRules().get(0).id());
-        Assertions.assertEquals("gjyjgzjaoyfhrtxi", model.virtualNetworkRules().get(0).state());
-        Assertions.assertFalse(model.virtualNetworkRules().get(0).ignoreMissingVnetServiceEndpoint());
+        Assertions.assertEquals("ppbhtqqrolfp", model.ipRules().get(0).value());
+        Assertions.assertEquals("rkujy", model.virtualNetworkRules().get(0).id());
+        Assertions.assertEquals("l", model.virtualNetworkRules().get(0).state());
+        Assertions.assertTrue(model.virtualNetworkRules().get(0).ignoreMissingVnetServiceEndpoint());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkRuleSet model = new NetworkRuleSet().withDefaultAction(NetworkRuleAction.DENY)
             .withBypass(ByPassSelection.NONE)
-            .withIpRules(Arrays.asList(new IpRule().withValue("xppbhtqqro")))
-            .withVirtualNetworkRules(Arrays.asList(new VirtualNetworkRule().withId("fpsalgbqu")
-                .withState("gjyjgzjaoyfhrtxi")
-                .withIgnoreMissingVnetServiceEndpoint(false)));
+            .withIpRules(Arrays.asList(new IpRule().withValue("ppbhtqqrolfp"), new IpRule().withValue("psalgbqux"),
+                new IpRule().withValue("gjyjgzjaoyfhrtxi")))
+            .withVirtualNetworkRules(Arrays.asList(
+                new VirtualNetworkRule().withId("rkujy").withState("l").withIgnoreMissingVnetServiceEndpoint(true),
+                new VirtualNetworkRule().withId("vfqawrlyxwjkcpr")
+                    .withState("wbxgjvt")
+                    .withIgnoreMissingVnetServiceEndpoint(false)));
         model = BinaryData.fromObject(model).toObject(NetworkRuleSet.class);
         Assertions.assertEquals(NetworkRuleAction.DENY, model.defaultAction());
         Assertions.assertEquals(ByPassSelection.NONE, model.bypass());
-        Assertions.assertEquals("xppbhtqqro", model.ipRules().get(0).value());
-        Assertions.assertEquals("fpsalgbqu", model.virtualNetworkRules().get(0).id());
-        Assertions.assertEquals("gjyjgzjaoyfhrtxi", model.virtualNetworkRules().get(0).state());
-        Assertions.assertFalse(model.virtualNetworkRules().get(0).ignoreMissingVnetServiceEndpoint());
+        Assertions.assertEquals("ppbhtqqrolfp", model.ipRules().get(0).value());
+        Assertions.assertEquals("rkujy", model.virtualNetworkRules().get(0).id());
+        Assertions.assertEquals("l", model.virtualNetworkRules().get(0).state());
+        Assertions.assertTrue(model.virtualNetworkRules().get(0).ignoreMissingVnetServiceEndpoint());
     }
 }

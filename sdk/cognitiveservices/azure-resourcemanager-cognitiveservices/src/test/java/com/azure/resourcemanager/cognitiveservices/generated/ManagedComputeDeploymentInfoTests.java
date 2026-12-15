@@ -12,12 +12,12 @@ public final class ManagedComputeDeploymentInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeDeploymentInfo model = BinaryData.fromString(
-            "{\"deploymentId\":\"cedpksriwmmtmqrx\",\"projectId\":\"qvvyczyay\",\"modelId\":\"tg\",\"acceleratorCount\":6751834384345759270,\"instanceCount\":736296216}")
+            "{\"deploymentId\":\"emjpequ\",\"projectId\":\"lzaudg\",\"modelId\":\"f\",\"acceleratorCount\":5635511308581974346,\"instanceCount\":2034535876}")
             .toObject(ManagedComputeDeploymentInfo.class);
-        Assertions.assertEquals("cedpksriwmmtmqrx", model.deploymentId());
-        Assertions.assertEquals("qvvyczyay", model.projectId());
-        Assertions.assertEquals("tg", model.modelId());
-        Assertions.assertEquals(6751834384345759270L, model.acceleratorCount());
-        Assertions.assertEquals(736296216, model.instanceCount());
+        Assertions.assertEquals("emjpequ", model.deploymentId());
+        Assertions.assertEquals("lzaudg", model.projectId());
+        Assertions.assertEquals("f", model.modelId());
+        Assertions.assertEquals(5635511308581974346L, model.acceleratorCount());
+        Assertions.assertEquals(2034535876, model.instanceCount());
     }
 }

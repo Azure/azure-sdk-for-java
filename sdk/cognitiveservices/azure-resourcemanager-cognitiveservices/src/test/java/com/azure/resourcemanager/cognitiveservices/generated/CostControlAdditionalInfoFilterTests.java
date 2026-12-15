@@ -13,20 +13,20 @@ import org.junit.jupiter.api.Assertions;
 public final class CostControlAdditionalInfoFilterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CostControlAdditionalInfoFilter model = BinaryData
-            .fromString("{\"name\":\"sessionId\",\"values\":[\"h\",\"gsiqikvllr\",\"tpmglxkoikmtr\",\"wrqkza\"]}")
-            .toObject(CostControlAdditionalInfoFilter.class);
-        Assertions.assertEquals(CostControlFilterName.SESSION_ID, model.name());
-        Assertions.assertEquals("h", model.values().get(0));
+        CostControlAdditionalInfoFilter model
+            = BinaryData.fromString("{\"name\":\"agent\",\"values\":[\"szp\",\"usdekpd\"]}")
+                .toObject(CostControlAdditionalInfoFilter.class);
+        Assertions.assertEquals(CostControlFilterName.AGENT, model.name());
+        Assertions.assertEquals("szp", model.values().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CostControlAdditionalInfoFilter model
-            = new CostControlAdditionalInfoFilter().withName(CostControlFilterName.SESSION_ID)
-                .withValues(Arrays.asList("h", "gsiqikvllr", "tpmglxkoikmtr", "wrqkza"));
+            = new CostControlAdditionalInfoFilter().withName(CostControlFilterName.AGENT)
+                .withValues(Arrays.asList("szp", "usdekpd"));
         model = BinaryData.fromObject(model).toObject(CostControlAdditionalInfoFilter.class);
-        Assertions.assertEquals(CostControlFilterName.SESSION_ID, model.name());
-        Assertions.assertEquals("h", model.values().get(0));
+        Assertions.assertEquals(CostControlFilterName.AGENT, model.name());
+        Assertions.assertEquals("szp", model.values().get(0));
     }
 }

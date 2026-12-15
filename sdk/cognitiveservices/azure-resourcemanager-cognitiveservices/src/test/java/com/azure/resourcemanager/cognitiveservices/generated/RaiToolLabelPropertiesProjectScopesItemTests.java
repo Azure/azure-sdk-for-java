@@ -13,21 +13,22 @@ import org.junit.jupiter.api.Assertions;
 public final class RaiToolLabelPropertiesProjectScopesItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RaiToolLabelPropertiesProjectScopesItem model = BinaryData.fromString(
-            "{\"project\":\"n\",\"labelValues\":{\"vym\":\"ywsxvjabjqqaxu\",\"oabhjxwxqweuip\":\"nudn\",\"sqxtltclkrdpq\":\"pvksmit\",\"d\":\"fhyrfrakk\"}}")
+        RaiToolLabelPropertiesProjectScopesItem model = BinaryData
+            .fromString(
+                "{\"project\":\"ehokamvfej\",\"labelValues\":{\"abzfivf\":\"nttmbq\",\"yyrlhgenu\":\"kpysthhzagjf\"}}")
             .toObject(RaiToolLabelPropertiesProjectScopesItem.class);
-        Assertions.assertEquals("n", model.project());
-        Assertions.assertEquals("ywsxvjabjqqaxu", model.labelValues().get("vym"));
+        Assertions.assertEquals("ehokamvfej", model.project());
+        Assertions.assertEquals("nttmbq", model.labelValues().get("abzfivf"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiToolLabelPropertiesProjectScopesItem model = new RaiToolLabelPropertiesProjectScopesItem().withProject("n")
-            .withLabelValues(
-                mapOf("vym", "ywsxvjabjqqaxu", "oabhjxwxqweuip", "nudn", "sqxtltclkrdpq", "pvksmit", "d", "fhyrfrakk"));
+        RaiToolLabelPropertiesProjectScopesItem model
+            = new RaiToolLabelPropertiesProjectScopesItem().withProject("ehokamvfej")
+                .withLabelValues(mapOf("abzfivf", "nttmbq", "yyrlhgenu", "kpysthhzagjf"));
         model = BinaryData.fromObject(model).toObject(RaiToolLabelPropertiesProjectScopesItem.class);
-        Assertions.assertEquals("n", model.project());
-        Assertions.assertEquals("ywsxvjabjqqaxu", model.labelValues().get("vym"));
+        Assertions.assertEquals("ehokamvfej", model.project());
+        Assertions.assertEquals("nttmbq", model.labelValues().get("abzfivf"));
     }
 
     // Use "Map.of" if available

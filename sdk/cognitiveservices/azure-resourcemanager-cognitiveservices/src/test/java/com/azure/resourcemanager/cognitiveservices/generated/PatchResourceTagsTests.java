@@ -13,16 +13,17 @@ import org.junit.jupiter.api.Assertions;
 public final class PatchResourceTagsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PatchResourceTags model = BinaryData.fromString("{\"tags\":{\"jioolvrwxk\":\"jinrvgoupmfiibfg\"}}")
-            .toObject(PatchResourceTags.class);
-        Assertions.assertEquals("jinrvgoupmfiibfg", model.tags().get("jioolvrwxk"));
+        PatchResourceTags model
+            = BinaryData.fromString("{\"tags\":{\"dhszfjv\":\"lsj\",\"qmqhldvriii\":\"bgofeljag\"}}")
+                .toObject(PatchResourceTags.class);
+        Assertions.assertEquals("lsj", model.tags().get("dhszfjv"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PatchResourceTags model = new PatchResourceTags().withTags(mapOf("jioolvrwxk", "jinrvgoupmfiibfg"));
+        PatchResourceTags model = new PatchResourceTags().withTags(mapOf("dhszfjv", "lsj", "qmqhldvriii", "bgofeljag"));
         model = BinaryData.fromObject(model).toObject(PatchResourceTags.class);
-        Assertions.assertEquals("jinrvgoupmfiibfg", model.tags().get("jioolvrwxk"));
+        Assertions.assertEquals("lsj", model.tags().get("dhszfjv"));
     }
 
     // Use "Map.of" if available

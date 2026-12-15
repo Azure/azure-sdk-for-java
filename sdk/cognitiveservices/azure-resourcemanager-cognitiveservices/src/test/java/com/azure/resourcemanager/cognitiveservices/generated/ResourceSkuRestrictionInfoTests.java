@@ -12,9 +12,9 @@ public final class ResourceSkuRestrictionInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceSkuRestrictionInfo model = BinaryData.fromString(
-            "{\"locations\":[\"sbsyogjmqjhgc\"],\"zones\":[\"jnmcvjbssfcriqx\",\"ixtdlxw\",\"vcdkucpxpyafrwr\",\"orogeuv\"]}")
+            "{\"locations\":[\"fvvraab\",\"urdeewlsuxp\",\"bwkdwjyjiznioroo\"],\"zones\":[\"taspmcrei\",\"uftrni\"]}")
             .toObject(ResourceSkuRestrictionInfo.class);
-        Assertions.assertEquals("sbsyogjmqjhgc", model.locations().get(0));
-        Assertions.assertEquals("jnmcvjbssfcriqx", model.zones().get(0));
+        Assertions.assertEquals("fvvraab", model.locations().get(0));
+        Assertions.assertEquals("taspmcrei", model.zones().get(0));
     }
 }

@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class CommitmentQuotaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CommitmentQuota model = BinaryData.fromString("{\"quantity\":2058814101276583221,\"unit\":\"xjvfoimwksl\"}")
+        CommitmentQuota model = BinaryData.fromString("{\"quantity\":5181737987441817400,\"unit\":\"hftwesgog\"}")
             .toObject(CommitmentQuota.class);
-        Assertions.assertEquals(2058814101276583221L, model.quantity());
-        Assertions.assertEquals("xjvfoimwksl", model.unit());
+        Assertions.assertEquals(5181737987441817400L, model.quantity());
+        Assertions.assertEquals("hftwesgog", model.unit());
     }
 }

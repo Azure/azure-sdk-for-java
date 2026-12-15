@@ -17,33 +17,33 @@ public final class ServiceTagOutboundRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceTagOutboundRule model = BinaryData.fromString(
-            "{\"type\":\"ServiceTag\",\"destination\":{\"serviceTag\":\"crtnuguefxxi\",\"protocol\":\"ebdvey\",\"portRanges\":\"tkrhlolmc\",\"action\":\"Deny\",\"addressPrefixes\":[\"gsvbbv\",\"qdljnpe\",\"l\",\"n\"]},\"category\":\"Recommended\",\"status\":\"Inactive\",\"errorInformation\":\"evxehuekdxljz\",\"parentRuleNames\":[\"vbrblerlprdaqc\",\"dd\",\"bnygdjc\",\"xwbpwyykdig\"]}")
+            "{\"type\":\"ServiceTag\",\"destination\":{\"serviceTag\":\"bgpijpkhcyoaqxuk\",\"protocol\":\"cjuftekio\",\"portRanges\":\"nd\",\"action\":\"Deny\",\"addressPrefixes\":[\"vpxjhxzubfj\",\"abbwzgvzu\"]},\"category\":\"UserDefined\",\"status\":\"Deleting\",\"errorInformation\":\"kixsps\",\"parentRuleNames\":[\"avkmvyxzerejrkpz\",\"byetjxr\"]}")
             .toObject(ServiceTagOutboundRule.class);
-        Assertions.assertEquals(RuleCategory.RECOMMENDED, model.category());
-        Assertions.assertEquals(RuleStatus.INACTIVE, model.status());
-        Assertions.assertEquals("crtnuguefxxi", model.destination().serviceTag());
-        Assertions.assertEquals("ebdvey", model.destination().protocol());
-        Assertions.assertEquals("tkrhlolmc", model.destination().portRanges());
+        Assertions.assertEquals(RuleCategory.USER_DEFINED, model.category());
+        Assertions.assertEquals(RuleStatus.DELETING, model.status());
+        Assertions.assertEquals("bgpijpkhcyoaqxuk", model.destination().serviceTag());
+        Assertions.assertEquals("cjuftekio", model.destination().protocol());
+        Assertions.assertEquals("nd", model.destination().portRanges());
         Assertions.assertEquals(RuleAction.DENY, model.destination().action());
-        Assertions.assertEquals("gsvbbv", model.destination().addressPrefixes().get(0));
+        Assertions.assertEquals("vpxjhxzubfj", model.destination().addressPrefixes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServiceTagOutboundRule model = new ServiceTagOutboundRule().withCategory(RuleCategory.RECOMMENDED)
-            .withStatus(RuleStatus.INACTIVE)
-            .withDestination(new ServiceTagOutboundRuleDestination().withServiceTag("crtnuguefxxi")
-                .withProtocol("ebdvey")
-                .withPortRanges("tkrhlolmc")
+        ServiceTagOutboundRule model = new ServiceTagOutboundRule().withCategory(RuleCategory.USER_DEFINED)
+            .withStatus(RuleStatus.DELETING)
+            .withDestination(new ServiceTagOutboundRuleDestination().withServiceTag("bgpijpkhcyoaqxuk")
+                .withProtocol("cjuftekio")
+                .withPortRanges("nd")
                 .withAction(RuleAction.DENY)
-                .withAddressPrefixes(Arrays.asList("gsvbbv", "qdljnpe", "l", "n")));
+                .withAddressPrefixes(Arrays.asList("vpxjhxzubfj", "abbwzgvzu")));
         model = BinaryData.fromObject(model).toObject(ServiceTagOutboundRule.class);
-        Assertions.assertEquals(RuleCategory.RECOMMENDED, model.category());
-        Assertions.assertEquals(RuleStatus.INACTIVE, model.status());
-        Assertions.assertEquals("crtnuguefxxi", model.destination().serviceTag());
-        Assertions.assertEquals("ebdvey", model.destination().protocol());
-        Assertions.assertEquals("tkrhlolmc", model.destination().portRanges());
+        Assertions.assertEquals(RuleCategory.USER_DEFINED, model.category());
+        Assertions.assertEquals(RuleStatus.DELETING, model.status());
+        Assertions.assertEquals("bgpijpkhcyoaqxuk", model.destination().serviceTag());
+        Assertions.assertEquals("cjuftekio", model.destination().protocol());
+        Assertions.assertEquals("nd", model.destination().portRanges());
         Assertions.assertEquals(RuleAction.DENY, model.destination().action());
-        Assertions.assertEquals("gsvbbv", model.destination().addressPrefixes().get(0));
+        Assertions.assertEquals("vpxjhxzubfj", model.destination().addressPrefixes().get(0));
     }
 }

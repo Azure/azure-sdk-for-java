@@ -12,11 +12,11 @@ public final class AttachedAksClusterAccountIdentityStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterAccountIdentityStatus model = BinaryData.fromString(
-            "{\"resourceId\":\"c\",\"principalId\":\"dtjinfw\",\"tenantId\":\"fltkacjv\",\"revision\":6490344131392989957}")
+            "{\"resourceId\":\"nwabfatkldd\",\"principalId\":\"jhwuaanozjos\",\"tenantId\":\"youlp\",\"revision\":455874937915263471}")
             .toObject(AttachedAksClusterAccountIdentityStatus.class);
-        Assertions.assertEquals("c", model.resourceId());
-        Assertions.assertEquals("dtjinfw", model.principalId());
-        Assertions.assertEquals("fltkacjv", model.tenantId());
-        Assertions.assertEquals(6490344131392989957L, model.revision());
+        Assertions.assertEquals("nwabfatkldd", model.resourceId());
+        Assertions.assertEquals("jhwuaanozjos", model.principalId());
+        Assertions.assertEquals("youlp", model.tenantId());
+        Assertions.assertEquals(455874937915263471L, model.revision());
     }
 }

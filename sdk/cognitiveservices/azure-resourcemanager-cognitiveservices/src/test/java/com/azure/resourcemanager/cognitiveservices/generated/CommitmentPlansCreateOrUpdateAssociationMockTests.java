@@ -23,7 +23,7 @@ public final class CommitmentPlansCreateOrUpdateAssociationMockTests {
     @Test
     public void testCreateOrUpdateAssociation() throws Exception {
         String responseStr
-            = "{\"properties\":{\"accountId\":\"qycymzrlcfg\"},\"etag\":\"zauzfdhe\",\"tags\":{\"kqadfgesvzohabb\":\"yciwzkil\"},\"id\":\"zmadjrsbgail\",\"name\":\"qovqm\",\"type\":\"qsxofxqnkiuok\"}";
+            = "{\"properties\":{\"accountId\":\"kihai\"},\"etag\":\"kefkzlxvcozcgoeo\",\"tags\":{\"sajvv\":\"bcbnunzu\",\"livgti\":\"lhonyon\",\"jgofytkh\":\"tkqjqjc\",\"xeoj\":\"kemrv\"},\"id\":\"yulglh\",\"name\":\"lwruklfq\",\"type\":\"xspxgogypbztgae\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,15 +33,15 @@ public final class CommitmentPlansCreateOrUpdateAssociationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CommitmentPlanAccountAssociation response = manager.commitmentPlans()
-            .defineAssociation("ayfiq")
-            .withExistingCommitmentPlan("pdwzjggkwdep", "mz")
+            .defineAssociation("tvmijccpk")
+            .withExistingCommitmentPlan("kqwucqsd", "bxc")
             .withTags(
-                mapOf("xowqzrt", "mmxzifbqgq", "kvf", "qrq", "gobot", "gkuobpwain", "zyvextchslro", "xiewhpnyjtuq"))
-            .withAccountId("xcor")
+                mapOf("vo", "lbhxjppcbqetfzfp", "jh", "zayjwdu", "rwgxeegxbnjnczep", "prklatwiuujxsuj", "mgbf", "pc"))
+            .withAccountId("amyvwprjm")
             .create();
 
-        Assertions.assertEquals("yciwzkil", response.tags().get("kqadfgesvzohabb"));
-        Assertions.assertEquals("qycymzrlcfg", response.accountId());
+        Assertions.assertEquals("bcbnunzu", response.tags().get("sajvv"));
+        Assertions.assertEquals("kihai", response.accountId());
     }
 
     // Use "Map.of" if available

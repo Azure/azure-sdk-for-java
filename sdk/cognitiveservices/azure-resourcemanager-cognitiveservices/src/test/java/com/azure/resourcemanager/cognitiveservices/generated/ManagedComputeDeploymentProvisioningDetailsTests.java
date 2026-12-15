@@ -13,9 +13,9 @@ public final class ManagedComputeDeploymentProvisioningDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeDeploymentProvisioningDetails model = BinaryData
-            .fromString("{\"message\":\"wbgodtggrssg\",\"lastOperationTimestamp\":\"2021-08-02T12:13:11Z\"}")
+            .fromString("{\"message\":\"lokfpmijpdvzv\",\"lastOperationTimestamp\":\"2021-06-24T17:49:05Z\"}")
             .toObject(ManagedComputeDeploymentProvisioningDetails.class);
-        Assertions.assertEquals("wbgodtggrssg", model.message());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-02T12:13:11Z"), model.lastOperationTimestamp());
+        Assertions.assertEquals("lokfpmijpdvzv", model.message());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-24T17:49:05Z"), model.lastOperationTimestamp());
     }
 }

@@ -13,18 +13,18 @@ public final class DeploymentScaleSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentScaleSettings model
-            = BinaryData.fromString("{\"scaleType\":\"Manual\",\"capacity\":1438651983,\"activeCapacity\":1068554694}")
+            = BinaryData.fromString("{\"scaleType\":\"Manual\",\"capacity\":948234782,\"activeCapacity\":1918019278}")
                 .toObject(DeploymentScaleSettings.class);
         Assertions.assertEquals(DeploymentScaleType.MANUAL, model.scaleType());
-        Assertions.assertEquals(1438651983, model.capacity());
+        Assertions.assertEquals(948234782, model.capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DeploymentScaleSettings model
-            = new DeploymentScaleSettings().withScaleType(DeploymentScaleType.MANUAL).withCapacity(1438651983);
+            = new DeploymentScaleSettings().withScaleType(DeploymentScaleType.MANUAL).withCapacity(948234782);
         model = BinaryData.fromObject(model).toObject(DeploymentScaleSettings.class);
         Assertions.assertEquals(DeploymentScaleType.MANUAL, model.scaleType());
-        Assertions.assertEquals(1438651983, model.capacity());
+        Assertions.assertEquals(948234782, model.capacity());
     }
 }

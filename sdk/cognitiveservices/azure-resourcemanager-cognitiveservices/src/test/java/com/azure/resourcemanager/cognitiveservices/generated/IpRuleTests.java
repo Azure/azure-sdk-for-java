@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class IpRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpRule model = BinaryData.fromString("{\"value\":\"rkujy\"}").toObject(IpRule.class);
-        Assertions.assertEquals("rkujy", model.value());
+        IpRule model = BinaryData.fromString("{\"value\":\"ysszdnrujqguh\"}").toObject(IpRule.class);
+        Assertions.assertEquals("ysszdnrujqguh", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpRule model = new IpRule().withValue("rkujy");
+        IpRule model = new IpRule().withValue("ysszdnrujqguh");
         model = BinaryData.fromObject(model).toObject(IpRule.class);
-        Assertions.assertEquals("rkujy", model.value());
+        Assertions.assertEquals("ysszdnrujqguh", model.value());
     }
 }

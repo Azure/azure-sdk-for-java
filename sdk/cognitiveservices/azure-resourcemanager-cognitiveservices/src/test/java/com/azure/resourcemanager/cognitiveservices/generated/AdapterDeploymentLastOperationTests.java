@@ -15,12 +15,12 @@ public final class AdapterDeploymentLastOperationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdapterDeploymentLastOperation model = BinaryData.fromString(
-            "{\"type\":\"Update\",\"status\":\"Failed\",\"requestedTargetDeploymentName\":\"rfijhggabq\",\"startedAt\":\"2021-11-23T09:11:13Z\",\"completedAt\":\"2021-07-29T07:35:42Z\"}")
+            "{\"type\":\"Delete\",\"status\":\"Succeeded\",\"requestedTargetDeploymentName\":\"cjfwblqhxk\",\"startedAt\":\"2021-01-20T16:13:54Z\",\"completedAt\":\"2021-04-18T20:03:42Z\"}")
             .toObject(AdapterDeploymentLastOperation.class);
-        Assertions.assertEquals(AdapterDeploymentOperationType.UPDATE, model.type());
-        Assertions.assertEquals(AdapterDeploymentOperationState.FAILED, model.status());
-        Assertions.assertEquals("rfijhggabq", model.requestedTargetDeploymentName());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-23T09:11:13Z"), model.startedAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-29T07:35:42Z"), model.completedAt());
+        Assertions.assertEquals(AdapterDeploymentOperationType.DELETE, model.type());
+        Assertions.assertEquals(AdapterDeploymentOperationState.SUCCEEDED, model.status());
+        Assertions.assertEquals("cjfwblqhxk", model.requestedTargetDeploymentName());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-20T16:13:54Z"), model.startedAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-18T20:03:42Z"), model.completedAt());
     }
 }

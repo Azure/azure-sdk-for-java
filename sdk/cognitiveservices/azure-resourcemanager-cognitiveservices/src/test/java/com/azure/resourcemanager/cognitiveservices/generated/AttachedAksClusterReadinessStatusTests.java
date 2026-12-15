@@ -12,12 +12,12 @@ public final class AttachedAksClusterReadinessStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterReadinessStatus model = BinaryData.fromString(
-            "{\"connectorReady\":true,\"capabilities\":[{\"name\":\"unygaeqid\",\"ready\":true,\"message\":\"t\"},{\"name\":\"llrxcyjmoad\",\"ready\":true,\"message\":\"r\"},{\"name\":\"wdmjsjqbjhhyx\",\"ready\":true,\"message\":\"yc\"}],\"blockers\":[\"hp\",\"xkgymareqnajxqu\",\"jhkycub\"]}")
+            "{\"connectorReady\":false,\"capabilities\":[{\"name\":\"y\",\"ready\":true,\"message\":\"jlt\"},{\"name\":\"bnnhadoocrkvcik\",\"ready\":false,\"message\":\"amqgxqquezikyw\"}],\"blockers\":[\"kallatmel\",\"uipiccjzk\"]}")
             .toObject(AttachedAksClusterReadinessStatus.class);
-        Assertions.assertTrue(model.connectorReady());
-        Assertions.assertEquals("unygaeqid", model.capabilities().get(0).name());
+        Assertions.assertFalse(model.connectorReady());
+        Assertions.assertEquals("y", model.capabilities().get(0).name());
         Assertions.assertTrue(model.capabilities().get(0).ready());
-        Assertions.assertEquals("t", model.capabilities().get(0).message());
-        Assertions.assertEquals("hp", model.blockers().get(0));
+        Assertions.assertEquals("jlt", model.capabilities().get(0).message());
+        Assertions.assertEquals("kallatmel", model.blockers().get(0));
     }
 }

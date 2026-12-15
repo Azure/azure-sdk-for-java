@@ -14,27 +14,27 @@ public final class ServiceTagOutboundRuleDestinationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceTagOutboundRuleDestination model = BinaryData.fromString(
-            "{\"serviceTag\":\"lrzndas\",\"protocol\":\"id\",\"portRanges\":\"q\",\"action\":\"Allow\",\"addressPrefixes\":[\"kiqlarhqtwvcaze\",\"d\"]}")
+            "{\"serviceTag\":\"glyuqvcmla\",\"protocol\":\"bzbqufpnezsjzaym\",\"portRanges\":\"rorh\",\"action\":\"Deny\",\"addressPrefixes\":[\"simehtcuu\",\"dhtqqhyhnimxtns\",\"gi\",\"nomwnwnghojovke\"]}")
             .toObject(ServiceTagOutboundRuleDestination.class);
-        Assertions.assertEquals("lrzndas", model.serviceTag());
-        Assertions.assertEquals("id", model.protocol());
-        Assertions.assertEquals("q", model.portRanges());
-        Assertions.assertEquals(RuleAction.ALLOW, model.action());
-        Assertions.assertEquals("kiqlarhqtwvcaze", model.addressPrefixes().get(0));
+        Assertions.assertEquals("glyuqvcmla", model.serviceTag());
+        Assertions.assertEquals("bzbqufpnezsjzaym", model.protocol());
+        Assertions.assertEquals("rorh", model.portRanges());
+        Assertions.assertEquals(RuleAction.DENY, model.action());
+        Assertions.assertEquals("simehtcuu", model.addressPrefixes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServiceTagOutboundRuleDestination model = new ServiceTagOutboundRuleDestination().withServiceTag("lrzndas")
-            .withProtocol("id")
-            .withPortRanges("q")
-            .withAction(RuleAction.ALLOW)
-            .withAddressPrefixes(Arrays.asList("kiqlarhqtwvcaze", "d"));
+        ServiceTagOutboundRuleDestination model = new ServiceTagOutboundRuleDestination().withServiceTag("glyuqvcmla")
+            .withProtocol("bzbqufpnezsjzaym")
+            .withPortRanges("rorh")
+            .withAction(RuleAction.DENY)
+            .withAddressPrefixes(Arrays.asList("simehtcuu", "dhtqqhyhnimxtns", "gi", "nomwnwnghojovke"));
         model = BinaryData.fromObject(model).toObject(ServiceTagOutboundRuleDestination.class);
-        Assertions.assertEquals("lrzndas", model.serviceTag());
-        Assertions.assertEquals("id", model.protocol());
-        Assertions.assertEquals("q", model.portRanges());
-        Assertions.assertEquals(RuleAction.ALLOW, model.action());
-        Assertions.assertEquals("kiqlarhqtwvcaze", model.addressPrefixes().get(0));
+        Assertions.assertEquals("glyuqvcmla", model.serviceTag());
+        Assertions.assertEquals("bzbqufpnezsjzaym", model.protocol());
+        Assertions.assertEquals("rorh", model.portRanges());
+        Assertions.assertEquals(RuleAction.DENY, model.action());
+        Assertions.assertEquals("simehtcuu", model.addressPrefixes().get(0));
     }
 }

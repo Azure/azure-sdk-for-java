@@ -11,17 +11,19 @@ import org.junit.jupiter.api.Assertions;
 public final class UserOwnedAmlWorkspaceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UserOwnedAmlWorkspace model = BinaryData.fromString("{\"resourceId\":\"tnwu\",\"identityClientId\":\"gazxuf\"}")
-            .toObject(UserOwnedAmlWorkspace.class);
-        Assertions.assertEquals("tnwu", model.resourceId());
-        Assertions.assertEquals("gazxuf", model.identityClientId());
+        UserOwnedAmlWorkspace model
+            = BinaryData.fromString("{\"resourceId\":\"waopvkmijcmmxd\",\"identityClientId\":\"fufsrpymzi\"}")
+                .toObject(UserOwnedAmlWorkspace.class);
+        Assertions.assertEquals("waopvkmijcmmxd", model.resourceId());
+        Assertions.assertEquals("fufsrpymzi", model.identityClientId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UserOwnedAmlWorkspace model = new UserOwnedAmlWorkspace().withResourceId("tnwu").withIdentityClientId("gazxuf");
+        UserOwnedAmlWorkspace model
+            = new UserOwnedAmlWorkspace().withResourceId("waopvkmijcmmxd").withIdentityClientId("fufsrpymzi");
         model = BinaryData.fromObject(model).toObject(UserOwnedAmlWorkspace.class);
-        Assertions.assertEquals("tnwu", model.resourceId());
-        Assertions.assertEquals("gazxuf", model.identityClientId());
+        Assertions.assertEquals("waopvkmijcmmxd", model.resourceId());
+        Assertions.assertEquals("fufsrpymzi", model.identityClientId());
     }
 }
