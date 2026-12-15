@@ -10,8 +10,8 @@ TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 LIMIT = 5_000_000
 
 
-def git(*args):
-    return subprocess.check_output(["git", "--literal-pathspecs", *args])
+def git(*args, input=None):
+    return subprocess.check_output(["git", "--literal-pathspecs", *args], input=input)
 
 
 def api_pages(endpoint):
@@ -106,17 +106,27 @@ def export(pr_endpoint, comments_endpoint, repo, number, output):
         })
         old, new = tree(merge_base, candidates), tree(head, candidates)
         evidence = {}
-        for i, path in enumerate(candidates):
-            entry = {}
-            for label, blobs in (("base", old), ("head", new)):
-                if path in blobs:
-                    oid = blobs[path]
-                    if int(git("cat-file", "-s", oid)) > budget:
-                        raise ValueError("Review snapshot exceeds the size limit")
-                    name = f"{i}-{label}.txt"
-                    write(name, git("cat-file", "blob", oid))
-                    entry[label] = name
-            evidence[path] = entry
+        partial = git("config", "--default", "false", "--get", "remote.origin.promisor").strip() == b"true"
+        for start in range(0, len(candidates), 32):
+            batch = candidates[start:start + 32]
+            if partial:
+                # Match Git's promisor fetch: object IDs are blobs, not negotiation tips.
+                objects = sorted({blobs[path] for path in batch for blobs in (old, new) if path in blobs})
+                if objects:
+                    git("-c", "fetch.negotiationAlgorithm=noop", *fetch, "--quiet",
+                        "--no-write-fetch-head", "origin", "--stdin",
+                        input=("\n".join(objects) + "\n").encode())
+            for i, path in enumerate(batch, start):
+                entry = {}
+                for label, blobs in (("base", old), ("head", new)):
+                    if path in blobs:
+                        oid = blobs[path]
+                        if int(git("cat-file", "-s", oid)) > budget:
+                            raise ValueError("Review snapshot exceeds the size limit")
+                        name = f"{i}-{label}.txt"
+                        write(name, git("cat-file", "blob", oid))
+                        entry[label] = name
+                evidence[path] = entry
 
         comments = []
         for page in api_pages(comments_endpoint):
@@ -130,11 +140,11 @@ def export(pr_endpoint, comments_endpoint, repo, number, output):
         current = read_pr()
         if any(current[key]["sha"] != pr[key]["sha"] for key in ("head", "base")):
             raise ValueError("PR changed during snapshot export")
-        index.update(title=pr["title"], body=pr["body"], author=pr["user"]["login"],
+        index.update(title=pr["title"], author=pr["user"]["login"],
                      draft=pr["draft"], base_ref=pr["base"]["ref"], repository=repo,
-                     changed=paths, modules=modules, files=evidence)
-        write("comments.json", json.dumps(comments).encode())
-        write("index.json", json.dumps(index).encode())
+                     changed=paths, modules=modules, files=evidence, body=pr["body"])
+        write("comments.json", json.dumps(comments, indent=2).encode())
+        write("index.json", json.dumps(index, indent=2).encode())
     else:
         (output / "index.json").write_text(json.dumps(index), encoding="utf-8")
     return index
