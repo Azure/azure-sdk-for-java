@@ -12,8 +12,8 @@ public final class UsageNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageName model
-            = BinaryData.fromString("{\"value\":\"tffyaqit\",\"localizedValue\":\"heioqa\"}").toObject(UsageName.class);
-        Assertions.assertEquals("tffyaqit", model.value());
-        Assertions.assertEquals("heioqa", model.localizedValue());
+            = BinaryData.fromString("{\"value\":\"q\",\"localizedValue\":\"kwv\"}").toObject(UsageName.class);
+        Assertions.assertEquals("q", model.value());
+        Assertions.assertEquals("kwv", model.localizedValue());
     }
 }

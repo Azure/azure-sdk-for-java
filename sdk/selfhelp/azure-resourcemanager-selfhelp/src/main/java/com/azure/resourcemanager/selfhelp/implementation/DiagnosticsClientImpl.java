@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.selfhelp.implementation;
 
+import static com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -24,7 +26,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.selfhelp.fluent.DiagnosticsClient;
@@ -102,6 +103,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
             @BodyParam("application/json") DiagnosticResourceInner diagnosticResourceRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the diagnostics using the 'diagnosticsResourceName' you chose while creating the diagnostic.
      * 
@@ -115,11 +118,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiagnosticResourceInner>> getWithResponseAsync(String scope, String diagnosticsResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                diagnosticsResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            diagnosticsResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -142,9 +142,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiagnosticResourceInner> getWithResponse(String scope, String diagnosticsResourceName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, diagnosticsResourceName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -169,11 +168,10 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String scope, String diagnosticsResourceName,
         DiagnosticResourceInner diagnosticResourceRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                diagnosticsResourceName, accept, diagnosticResourceRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                diagnosticsResourceName, APPLICATION_JSON, diagnosticResourceRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -212,9 +210,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String scope, String diagnosticsResourceName,
         DiagnosticResourceInner diagnosticResourceRequest, Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            diagnosticsResourceName, accept, diagnosticResourceRequest, context);
+            diagnosticsResourceName, APPLICATION_JSON, diagnosticResourceRequest, context);
     }
 
     /**
@@ -261,25 +258,6 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
         return this.client.<DiagnosticResourceInner, DiagnosticResourceInner>getLroResult(mono,
             this.client.getHttpPipeline(), DiagnosticResourceInner.class, DiagnosticResourceInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Creates a diagnostic for the specific resource using solutionId from discovery solutions. &lt;br/&gt;Diagnostics
-     * are powerful solutions that access product resources or other relevant data and provide the root cause of the
-     * issue and the steps to address the issue.&lt;br/&gt;&lt;br/&gt;.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param diagnosticsResourceName Unique resource name for insight resources.
-     * @param diagnosticResourceRequest The required request body for this insightResource invocation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of diagnostic resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<DiagnosticResourceInner>, DiagnosticResourceInner> beginCreate(String scope,
-        String diagnosticsResourceName, DiagnosticResourceInner diagnosticResourceRequest) {
-        return beginCreate(scope, diagnosticsResourceName, diagnosticResourceRequest, Context.NONE);
     }
 
     @Override

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,22 +68,15 @@ public final class BareMetalMachineCordonParameters implements JsonSerializable<
      * @throws IOException If an error occurs while reading the BareMetalMachineCordonParameters.
      */
     public static BareMetalMachineCordonParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BareMetalMachineCordonParameters deserializedBareMetalMachineCordonParameters
-                = new BareMetalMachineCordonParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BareMetalMachineCordonParameters::new,
+            (deserializedBareMetalMachineCordonParameters, fieldName, reader) -> {
                 if ("evacuate".equals(fieldName)) {
                     deserializedBareMetalMachineCordonParameters.evacuate
                         = BareMetalMachineEvacuate.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBareMetalMachineCordonParameters;
-        });
+            });
     }
 }

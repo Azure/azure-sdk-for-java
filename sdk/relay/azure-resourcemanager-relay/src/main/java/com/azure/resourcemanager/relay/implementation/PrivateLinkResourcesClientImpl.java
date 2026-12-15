@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.relay.implementation;
 
+import static com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.relay.fluent.PrivateLinkResourcesClient;
 import com.azure.resourcemanager.relay.fluent.models.PrivateLinkResourceInner;
 import com.azure.resourcemanager.relay.fluent.models.PrivateLinkResourcesListResultInner;
@@ -97,6 +98,8 @@ public final class PrivateLinkResourcesClientImpl implements PrivateLinkResource
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a private link resource by a specified group name for a container registry.
      * 
@@ -112,12 +115,9 @@ public final class PrivateLinkResourcesClientImpl implements PrivateLinkResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateLinkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String namespaceName, String privateLinkResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, privateLinkResourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, privateLinkResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -143,9 +143,8 @@ public final class PrivateLinkResourcesClientImpl implements PrivateLinkResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateLinkResourceInner> getWithResponse(String resourceGroupName, String namespaceName,
         String privateLinkResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, privateLinkResourceName, accept, context);
+            resourceGroupName, namespaceName, privateLinkResourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -169,11 +168,10 @@ public final class PrivateLinkResourcesClientImpl implements PrivateLinkResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateLinkResourcesListResultInner>> listWithResponseAsync(String resourceGroupName,
         String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, namespaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -195,9 +193,8 @@ public final class PrivateLinkResourcesClientImpl implements PrivateLinkResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateLinkResourcesListResultInner> listWithResponse(String resourceGroupName,
         String namespaceName, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, accept, context);
+            resourceGroupName, namespaceName, APPLICATION_JSON, context);
     }
 
     @Override

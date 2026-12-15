@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,20 +54,13 @@ public final class VMResourcesInner implements JsonSerializable<VMResourcesInner
      * @throws IOException If an error occurs while reading the VMResourcesInner.
      */
     public static VMResourcesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMResourcesInner deserializedVMResourcesInner = new VMResourcesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VMResourcesInner::new, (deserializedVMResourcesInner, fieldName, reader) -> {
                 if ("vmResourceId".equals(fieldName)) {
                     deserializedVMResourcesInner.vmResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMResourcesInner;
-        });
+            });
     }
 }

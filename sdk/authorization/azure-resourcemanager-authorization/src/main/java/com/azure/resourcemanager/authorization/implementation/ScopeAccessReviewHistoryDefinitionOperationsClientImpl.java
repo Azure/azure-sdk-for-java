@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.ScopeAccessReviewHistoryDefinitionOperationsClient;
 import com.azure.resourcemanager.authorization.fluent.models.AccessReviewHistoryDefinitionInner;
 import com.azure.resourcemanager.authorization.fluent.models.AccessReviewHistoryDefinitionProperties;
@@ -81,33 +83,37 @@ public final class ScopeAccessReviewHistoryDefinitionOperationsClientImpl
             @PathParam("historyDefinitionId") String historyDefinitionId, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW = "2021-12-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AccessReviewHistoryDefinitionInner>> createWithResponseAsync(String scope,
         String historyDefinitionId, AccessReviewHistoryDefinitionProperties properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion, scope, historyDefinitionId,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+                historyDefinitionId, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -125,28 +131,24 @@ public final class ScopeAccessReviewHistoryDefinitionOperationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessReviewHistoryDefinitionInner>> createWithResponseAsync(String scope,
         String historyDefinitionId, AccessReviewHistoryDefinitionProperties properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, scope, historyDefinitionId, contentType, accept,
-            properties, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            historyDefinitionId, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -174,21 +176,19 @@ public final class ScopeAccessReviewHistoryDefinitionOperationsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteByIdWithResponseAsync(String scope, String historyDefinitionId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil.withContext(
-            context -> service.deleteById(this.client.getEndpoint(), apiVersion, scope, historyDefinitionId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteById(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope, historyDefinitionId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -205,20 +205,19 @@ public final class ScopeAccessReviewHistoryDefinitionOperationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteByIdWithResponseAsync(String scope, String historyDefinitionId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.deleteById(this.client.getEndpoint(), apiVersion, scope, historyDefinitionId, context);
+        return service.deleteById(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            historyDefinitionId, context);
     }
 
     @Override

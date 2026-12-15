@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.machinelearning.models.ManagedNetworkStatus;
 import java.io.IOException;
@@ -93,13 +92,9 @@ public final class ManagedNetworkProvisionStatusInner implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ManagedNetworkProvisionStatusInner.
      */
     public static ManagedNetworkProvisionStatusInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedNetworkProvisionStatusInner deserializedManagedNetworkProvisionStatusInner
-                = new ManagedNetworkProvisionStatusInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedNetworkProvisionStatusInner::new,
+            (deserializedManagedNetworkProvisionStatusInner, fieldName, reader) -> {
                 if ("sparkReady".equals(fieldName)) {
                     deserializedManagedNetworkProvisionStatusInner.sparkReady
                         = reader.getNullable(JsonReader::getBoolean);
@@ -109,9 +104,6 @@ public final class ManagedNetworkProvisionStatusInner implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedNetworkProvisionStatusInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -98,13 +97,9 @@ public final class HybridIdentityMetadataProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the HybridIdentityMetadataProperties.
      */
     public static HybridIdentityMetadataProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HybridIdentityMetadataProperties deserializedHybridIdentityMetadataProperties
-                = new HybridIdentityMetadataProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HybridIdentityMetadataProperties::new,
+            (deserializedHybridIdentityMetadataProperties, fieldName, reader) -> {
                 if ("resourceUid".equals(fieldName)) {
                     deserializedHybridIdentityMetadataProperties.resourceUid = reader.getString();
                 } else if ("publicKey".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class HybridIdentityMetadataProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHybridIdentityMetadataProperties;
-        });
+            });
     }
 }

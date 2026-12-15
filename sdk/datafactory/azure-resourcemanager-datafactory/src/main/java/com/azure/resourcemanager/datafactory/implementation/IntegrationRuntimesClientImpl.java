@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.datafactory.fluent.IntegrationRuntimesClient;
@@ -443,6 +444,8 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an integration runtime.
      * 
@@ -459,12 +462,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IntegrationRuntimeResourceInner>> getWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName, String ifNoneMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, ifNoneMatch,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, ifNoneMatch,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -490,9 +490,8 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IntegrationRuntimeResourceInner> getWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, String ifNoneMatch, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, integrationRuntimeName, ifNoneMatch, accept, context);
+            resourceGroupName, factoryName, integrationRuntimeName, ifNoneMatch, APPLICATION_JSON, context);
     }
 
     @Override
@@ -522,13 +521,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     private Mono<Response<IntegrationRuntimeResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName, IntegrationRuntimeResourceInner integrationRuntime,
         String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, ifMatch,
-                contentType, accept, integrationRuntime, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, integrationRuntime, context), () -> this.client.getContext());
     }
 
     /**
@@ -556,11 +551,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     public Response<IntegrationRuntimeResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName, IntegrationRuntimeResourceInner integrationRuntime,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, ifMatch,
-            contentType, accept, integrationRuntime, context);
+            APPLICATION_JSON, APPLICATION_JSON, integrationRuntime, context);
     }
 
     @Override
@@ -588,13 +581,11 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     private Mono<Response<IntegrationRuntimeResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName,
         UpdateIntegrationRuntimeRequest updateIntegrationRuntimeRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
-                accept, updateIntegrationRuntimeRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName,
+                APPLICATION_JSON, APPLICATION_JSON, updateIntegrationRuntimeRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -621,11 +612,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     public Response<IntegrationRuntimeResourceInner> updateWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, UpdateIntegrationRuntimeRequest updateIntegrationRuntimeRequest,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
-            accept, updateIntegrationRuntimeRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            APPLICATION_JSON, updateIntegrationRuntimeRequest, context);
     }
 
     @Override
@@ -650,10 +639,10 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -701,13 +690,12 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IntegrationRuntimeResourceInner>> listByFactorySinglePageAsync(String resourceGroupName,
         String factoryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context))
-            .<PagedResponse<IntegrationRuntimeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFactory(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, factoryName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -732,22 +720,6 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of integration runtime resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IntegrationRuntimeResourceInner> listByFactorySinglePage(String resourceGroupName,
-        String factoryName) {
-        return listByFactorySinglePage(resourceGroupName, factoryName, Context.NONE);
-    }
-
-    /**
-     * Lists integration runtimes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -757,12 +729,10 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IntegrationRuntimeResourceInner> listByFactorySinglePage(String resourceGroupName,
         String factoryName, Context context) {
-        final String accept = "application/json";
         Response<IntegrationRuntimeListResponse> res
             = service.listByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -794,10 +764,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IntegrationRuntimeStatusResponseInner>> getStatusWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -822,9 +791,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IntegrationRuntimeStatusResponseInner> getStatusWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.getStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -850,12 +819,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     private Mono<Response<IntegrationRuntimeOutboundNetworkDependenciesEndpointsResponseInner>>
         listOutboundNetworkDependenciesEndpointsWithResponseAsync(String resourceGroupName, String factoryName,
             String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listOutboundNetworkDependenciesEndpoints(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                integrationRuntimeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listOutboundNetworkDependenciesEndpoints(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
+            integrationRuntimeName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -883,10 +849,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     public Response<IntegrationRuntimeOutboundNetworkDependenciesEndpointsResponseInner>
         listOutboundNetworkDependenciesEndpointsWithResponse(String resourceGroupName, String factoryName,
             String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.listOutboundNetworkDependenciesEndpointsSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-            integrationRuntimeName, accept, context);
+            integrationRuntimeName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -913,12 +878,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IntegrationRuntimeConnectionInfoInner>> getConnectionInfoWithResponseAsync(
         String resourceGroupName, String factoryName, String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getConnectionInfo(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getConnectionInfo(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -945,9 +907,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IntegrationRuntimeConnectionInfoInner> getConnectionInfoWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.getConnectionInfoSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -975,13 +937,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     private Mono<Response<IntegrationRuntimeAuthKeysInner>> regenerateAuthKeyWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName,
         IntegrationRuntimeRegenerateKeyParameters regenerateKeyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regenerateAuthKey(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
-                accept, regenerateKeyParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.regenerateAuthKey(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            APPLICATION_JSON, regenerateKeyParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1008,11 +966,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     public Response<IntegrationRuntimeAuthKeysInner> regenerateAuthKeyWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName,
         IntegrationRuntimeRegenerateKeyParameters regenerateKeyParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.regenerateAuthKeySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
-            accept, regenerateKeyParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            APPLICATION_JSON, regenerateKeyParameters, context);
     }
 
     @Override
@@ -1038,12 +994,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IntegrationRuntimeAuthKeysInner>> listAuthKeysWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAuthKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAuthKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1068,9 +1021,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IntegrationRuntimeAuthKeysInner> listAuthKeysWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.listAuthKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1095,10 +1048,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1133,9 +1085,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -1224,10 +1176,10 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1349,10 +1301,10 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> syncCredentialsWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        return FluxUtil
-            .withContext(context -> service.syncCredentials(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.syncCredentials(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1406,12 +1358,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IntegrationRuntimeMonitoringDataInner>> getMonitoringDataWithResponseAsync(
         String resourceGroupName, String factoryName, String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getMonitoringData(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getMonitoringData(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1438,9 +1387,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IntegrationRuntimeMonitoringDataInner> getMonitoringDataWithResponse(String resourceGroupName,
         String factoryName, String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.getMonitoringDataSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1465,10 +1414,10 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> upgradeWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName) {
-        return FluxUtil
-            .withContext(context -> service.upgrade(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.upgrade(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1517,12 +1466,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> removeLinksWithResponseAsync(String resourceGroupName, String factoryName,
         String integrationRuntimeName, LinkedIntegrationRuntimeRequest linkedIntegrationRuntimeRequest) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.removeLinks(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
-                linkedIntegrationRuntimeRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.removeLinks(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            linkedIntegrationRuntimeRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -1549,9 +1495,8 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     public Response<Void> removeLinksWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, LinkedIntegrationRuntimeRequest linkedIntegrationRuntimeRequest,
         Context context) {
-        final String contentType = "application/json";
         return service.removeLinksSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
             linkedIntegrationRuntimeRequest, context);
     }
 
@@ -1579,13 +1524,11 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     private Mono<Response<IntegrationRuntimeStatusResponseInner>> createLinkedIntegrationRuntimeWithResponseAsync(
         String resourceGroupName, String factoryName, String integrationRuntimeName,
         CreateLinkedIntegrationRuntimeRequest createLinkedIntegrationRuntimeRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createLinkedIntegrationRuntime(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                integrationRuntimeName, contentType, accept, createLinkedIntegrationRuntimeRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createLinkedIntegrationRuntime(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName,
+                APPLICATION_JSON, APPLICATION_JSON, createLinkedIntegrationRuntimeRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1613,11 +1556,9 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     public Response<IntegrationRuntimeStatusResponseInner> createLinkedIntegrationRuntimeWithResponse(
         String resourceGroupName, String factoryName, String integrationRuntimeName,
         CreateLinkedIntegrationRuntimeRequest createLinkedIntegrationRuntimeRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createLinkedIntegrationRuntimeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
-            accept, createLinkedIntegrationRuntimeRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            APPLICATION_JSON, createLinkedIntegrationRuntimeRequest, context);
     }
 
     @Override
@@ -1641,12 +1582,10 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IntegrationRuntimeResourceInner>> listByFactoryNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IntegrationRuntimeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1676,10 +1615,8 @@ public final class IntegrationRuntimesClientImpl implements IntegrationRuntimesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IntegrationRuntimeResourceInner> listByFactoryNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<IntegrationRuntimeListResponse> res
-            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

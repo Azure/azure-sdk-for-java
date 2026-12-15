@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.DatasetsClient;
 import com.azure.resourcemanager.datafactory.fluent.models.DatasetResourceInner;
 import com.azure.resourcemanager.datafactory.implementation.models.DatasetListResponse;
@@ -157,6 +158,8 @@ public final class DatasetsClientImpl implements DatasetsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a dataset.
      * 
@@ -173,10 +176,9 @@ public final class DatasetsClientImpl implements DatasetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DatasetResourceInner>> getWithResponseAsync(String resourceGroupName, String factoryName,
         String datasetName, String ifNoneMatch) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, ifNoneMatch, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, ifNoneMatch, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -201,9 +203,8 @@ public final class DatasetsClientImpl implements DatasetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DatasetResourceInner> getWithResponse(String resourceGroupName, String factoryName,
         String datasetName, String ifNoneMatch, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, datasetName, ifNoneMatch, accept, context);
+            resourceGroupName, factoryName, datasetName, ifNoneMatch, APPLICATION_JSON, context);
     }
 
     @Override
@@ -230,13 +231,9 @@ public final class DatasetsClientImpl implements DatasetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DatasetResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String factoryName, String datasetName, DatasetResourceInner dataset, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, ifMatch, contentType,
-                accept, dataset, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, ifMatch, APPLICATION_JSON,
+            APPLICATION_JSON, dataset, context), () -> this.client.getContext());
     }
 
     /**
@@ -263,11 +260,9 @@ public final class DatasetsClientImpl implements DatasetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DatasetResourceInner> createOrUpdateWithResponse(String resourceGroupName, String factoryName,
         String datasetName, DatasetResourceInner dataset, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, ifMatch, contentType, accept,
-            dataset, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, ifMatch, APPLICATION_JSON,
+            APPLICATION_JSON, dataset, context);
     }
 
     @Override
@@ -293,10 +288,10 @@ public final class DatasetsClientImpl implements DatasetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String factoryName,
         String datasetName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, datasetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -342,13 +337,12 @@ public final class DatasetsClientImpl implements DatasetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DatasetResourceInner>> listByFactorySinglePageAsync(String resourceGroupName,
         String factoryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactory(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context))
-            .<PagedResponse<DatasetResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFactory(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, factoryName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -372,21 +366,6 @@ public final class DatasetsClientImpl implements DatasetsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param factoryName The factory name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of dataset resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DatasetResourceInner> listByFactorySinglePage(String resourceGroupName, String factoryName) {
-        return listByFactorySinglePage(resourceGroupName, factoryName, Context.NONE);
-    }
-
-    /**
-     * Lists datasets.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -396,12 +375,10 @@ public final class DatasetsClientImpl implements DatasetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DatasetResourceInner> listByFactorySinglePage(String resourceGroupName, String factoryName,
         Context context) {
-        final String accept = "application/json";
         Response<DatasetListResponse> res
             = service.listByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -429,12 +406,10 @@ public final class DatasetsClientImpl implements DatasetsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DatasetResourceInner>> listByFactoryNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DatasetResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFactoryNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -463,10 +438,8 @@ public final class DatasetsClientImpl implements DatasetsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DatasetResourceInner> listByFactoryNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DatasetListResponse> res
-            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFactoryNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.FleetResourceProperties;
 import java.io.IOException;
@@ -103,12 +102,8 @@ public final class FleetResourceUpdate implements JsonSerializable<FleetResource
      * @throws IOException If an error occurs while reading the FleetResourceUpdate.
      */
     public static FleetResourceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetResourceUpdate deserializedFleetResourceUpdate = new FleetResourceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FleetResourceUpdate::new, (deserializedFleetResourceUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedFleetResourceUpdate.tags = tags;
@@ -117,9 +112,6 @@ public final class FleetResourceUpdate implements JsonSerializable<FleetResource
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetResourceUpdate;
-        });
+            });
     }
 }

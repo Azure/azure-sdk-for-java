@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ContentPackageOperationsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.PackageModelInner;
 import reactor.core.publisher.Mono;
@@ -98,6 +99,8 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
             @PathParam("packageId") String packageId, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Install a package to the workspace.
      * 
@@ -114,13 +117,9 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PackageModelInner>> installWithResponseAsync(String resourceGroupName, String workspaceName,
         String packageId, PackageModelInner packageInstallationProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.install(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, contentType, accept,
-                packageInstallationProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.install(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, APPLICATION_JSON,
+            APPLICATION_JSON, packageInstallationProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -146,11 +145,9 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PackageModelInner> installWithResponse(String resourceGroupName, String workspaceName,
         String packageId, PackageModelInner packageInstallationProperties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.installSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, contentType, accept,
-            packageInstallationProperties, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, APPLICATION_JSON,
+            APPLICATION_JSON, packageInstallationProperties, context);
     }
 
     @Override
@@ -175,10 +172,10 @@ public final class ContentPackageOperationsClientImpl implements ContentPackageO
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> uninstallWithResponseAsync(String resourceGroupName, String workspaceName,
         String packageId) {
-        return FluxUtil
-            .withContext(context -> service.uninstall(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.uninstall(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, context),
+            () -> this.client.getContext());
     }
 
     /**

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservices.implementation;
 
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservices.fluent.RegisteredIdentitiesClient;
 import reactor.core.publisher.Mono;
 
@@ -88,10 +89,10 @@ public final class RegisteredIdentitiesClientImpl implements RegisteredIdentitie
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String vaultName,
         String identityName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, identityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, identityName, context),
+            () -> this.client.getContext());
     }
 
     /**

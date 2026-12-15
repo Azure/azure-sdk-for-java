@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appconfiguration.implementation;
 
+import static com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appconfiguration.fluent.ConfigurationStoresClient;
@@ -348,6 +349,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the properties of the specified configuration store.
      * 
@@ -362,11 +365,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigurationStoreInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String configStoreName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -389,9 +391,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationStoreInner> getByResourceGroupWithResponse(String resourceGroupName,
         String configStoreName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configStoreName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -415,13 +416,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String configStoreName,
         ConfigurationStoreInner configStoreCreationParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, contentType, accept,
-                configStoreCreationParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, APPLICATION_JSON,
+            configStoreCreationParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -456,10 +453,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String configStoreName,
         ConfigurationStoreInner configStoreCreationParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configStoreName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, APPLICATION_JSON,
             configStoreCreationParameters, context);
     }
 
@@ -550,13 +545,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String configStoreName,
         ConfigurationStoreUpdateParameters configStoreUpdateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, contentType, accept,
-                configStoreUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, APPLICATION_JSON,
+            configStoreUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -591,10 +582,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String configStoreName,
         ConfigurationStoreUpdateParameters configStoreUpdateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configStoreName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, APPLICATION_JSON,
             configStoreUpdateParameters, context);
     }
 
@@ -684,10 +673,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String configStoreName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, configStoreName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -797,13 +786,12 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigurationStoreInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skipToken, accept, context))
-            .<PagedResponse<ConfigurationStoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -847,24 +835,6 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
      * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
      * parameter that specifies a starting point to use for subsequent calls.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ConfigurationStore list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConfigurationStoreInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String skipToken) {
-        return listByResourceGroupSinglePage(resourceGroupName, skipToken, Context.NONE);
-    }
-
-    /**
-     * Lists the configuration stores for a given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
-     * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
-     * parameter that specifies a starting point to use for subsequent calls.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -874,12 +844,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationStoreInner> listByResourceGroupSinglePage(String resourceGroupName,
         String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ConfigurationStoreListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -911,13 +879,12 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigurationStoreInner>> listSinglePageAsync(String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), skipToken, accept, context))
-            .<PagedResponse<ConfigurationStoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -955,22 +922,6 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
      * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
      * parameter that specifies a starting point to use for subsequent calls.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ConfigurationStore list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConfigurationStoreInner> listSinglePage(String skipToken) {
-        return listSinglePage(skipToken, Context.NONE);
-    }
-
-    /**
-     * Lists the configuration stores for a given subscription.
-     * 
-     * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
-     * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
-     * parameter that specifies a starting point to use for subsequent calls.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -979,11 +930,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationStoreInner> listSinglePage(String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ConfigurationStoreListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1017,13 +966,12 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApiKeyInner>> listKeysSinglePageAsync(String resourceGroupName, String configStoreName,
         String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, skipToken, accept, context))
-            .<PagedResponse<ApiKeyInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listKeys(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, configStoreName, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1070,25 +1018,6 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
      * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
      * parameter that specifies a starting point to use for subsequent calls.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result of a request to list API keys along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApiKeyInner> listKeysSinglePage(String resourceGroupName, String configStoreName,
-        String skipToken) {
-        return listKeysSinglePage(resourceGroupName, configStoreName, skipToken, Context.NONE);
-    }
-
-    /**
-     * Lists the access key for the specified configuration store.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param configStoreName The name of the configuration store.
-     * @param skipToken A skip token is used to continue retrieving items after an operation returns a partial result.
-     * If a previous response contains a nextLink element, the value of the nextLink element will include a skipToken
-     * parameter that specifies a starting point to use for subsequent calls.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1098,11 +1027,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApiKeyInner> listKeysSinglePage(String resourceGroupName, String configStoreName,
         String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ApiKeyListResult> res = service.listKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configStoreName, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1135,13 +1062,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApiKeyInner>> regenerateKeyWithResponseAsync(String resourceGroupName, String configStoreName,
         RegenerateKeyParameters regenerateKeyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regenerateKey(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configStoreName, contentType, accept,
-                regenerateKeyParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.regenerateKey(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, APPLICATION_JSON,
+            regenerateKeyParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1167,10 +1090,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApiKeyInner> regenerateKeyWithResponse(String resourceGroupName, String configStoreName,
         RegenerateKeyParameters regenerateKeyParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.regenerateKeySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configStoreName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, configStoreName, APPLICATION_JSON, APPLICATION_JSON,
             regenerateKeyParameters, context);
     }
 
@@ -1196,11 +1117,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeletedConfigurationStoreInner>> getDeletedWithResponseAsync(String location,
         String configStoreName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeleted(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, configStoreName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getDeleted(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, configStoreName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1222,9 +1142,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeletedConfigurationStoreInner> getDeletedWithResponse(String location, String configStoreName,
         Context context) {
-        final String accept = "application/json";
         return service.getDeletedSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, configStoreName, accept, context);
+            this.client.getSubscriptionId(), location, configStoreName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1245,10 +1164,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> purgeDeletedWithResponseAsync(String location, String configStoreName) {
-        return FluxUtil
-            .withContext(context -> service.purgeDeleted(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, configStoreName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.purgeDeleted(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, configStoreName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1351,13 +1268,12 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedConfigurationStoreInner>> listDeletedSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listDeleted(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<DeletedConfigurationStoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listDeleted(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1377,18 +1293,6 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
     /**
      * Gets information about the deleted configuration stores in a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about the deleted configuration stores in a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeletedConfigurationStoreInner> listDeletedSinglePage() {
-        return listDeletedSinglePage(Context.NONE);
-    }
-
-    /**
-     * Gets information about the deleted configuration stores in a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1397,11 +1301,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedConfigurationStoreInner> listDeletedSinglePage(Context context) {
-        final String accept = "application/json";
         Response<DeletedConfigurationStoreListResult> res = service.listDeletedSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1429,13 +1331,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigurationStoreInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConfigurationStoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1464,11 +1363,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationStoreInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ConfigurationStoreListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1483,11 +1380,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigurationStoreInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConfigurationStoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1516,11 +1412,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationStoreInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ConfigurationStoreListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1535,12 +1429,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApiKeyInner>> listKeysNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeysNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApiKeyInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listKeysNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1569,10 +1461,9 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApiKeyInner> listKeysNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ApiKeyListResult> res = service.listKeysNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ApiKeyListResult> res
+            = service.listKeysNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1587,12 +1478,10 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedConfigurationStoreInner>> listDeletedNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listDeletedNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeletedConfigurationStoreInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listDeletedNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1621,10 +1510,8 @@ public final class ConfigurationStoresClientImpl implements ConfigurationStoresC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedConfigurationStoreInner> listDeletedNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeletedConfigurationStoreListResult> res
-            = service.listDeletedNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listDeletedNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

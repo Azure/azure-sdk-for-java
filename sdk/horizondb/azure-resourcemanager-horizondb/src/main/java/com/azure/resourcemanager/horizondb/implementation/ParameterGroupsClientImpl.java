@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.horizondb.implementation;
 
+import static com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.horizondb.fluent.ParameterGroupsClient;
@@ -256,15 +257,16 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ParameterGroupInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String parameterGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -278,9 +280,8 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ParameterGroupInner> getByResourceGroupWithResponse(String resourceGroupName,
         String parameterGroupName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -293,13 +294,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrReplaceWithResponseAsync(String resourceGroupName,
         String parameterGroupName, ParameterGroupInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -334,11 +331,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String parameterGroupName,
         ParameterGroupInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     @Override
@@ -395,13 +390,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String parameterGroupName,
         ParameterGroupForPatchUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -444,11 +435,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String parameterGroupName,
         ParameterGroupForPatchUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     @Override
@@ -504,10 +493,10 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String parameterGroupName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -598,13 +587,12 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ParameterGroupInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ParameterGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -612,20 +600,6 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     public PagedFlux<ParameterGroupInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists all HorizonDB parameter groups in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ParameterGroup list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ParameterGroupInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
     }
 
     /**
@@ -641,11 +615,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ParameterGroupInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ParameterGroupListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -671,13 +643,12 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ParameterGroupInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ParameterGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -685,18 +656,6 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     public PagedFlux<ParameterGroupInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(),
             nextLink -> listBySubscriptionNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists all HorizonDB parameter groups in a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ParameterGroup list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ParameterGroupInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
     }
 
     /**
@@ -710,11 +669,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ParameterGroupInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ParameterGroupListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -744,14 +701,12 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ParameterGroupConnectionPropertiesInner>>
         listConnectionsSinglePageAsync(String resourceGroupName, String parameterGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listConnections(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, accept, context))
-            .<PagedResponse<ParameterGroupConnectionPropertiesInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listConnections(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -760,22 +715,6 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
         String parameterGroupName) {
         return new PagedFlux<>(() -> listConnectionsSinglePageAsync(resourceGroupName, parameterGroupName),
             nextLink -> listConnectionsNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Gets all connections to a parameter group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param parameterGroupName The name of the HorizonDB parameter group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all connections to a parameter group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ParameterGroupConnectionPropertiesInner> listConnectionsSinglePage(String resourceGroupName,
-        String parameterGroupName) {
-        return listConnectionsSinglePage(resourceGroupName, parameterGroupName, Context.NONE);
     }
 
     /**
@@ -792,12 +731,10 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ParameterGroupConnectionPropertiesInner> listConnectionsSinglePage(String resourceGroupName,
         String parameterGroupName, Context context) {
-        final String accept = "application/json";
         Response<PagedParameterGroupConnectionProperties> res
             = service.listConnectionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, parameterGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -827,13 +764,10 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ParameterGroupInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ParameterGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -862,11 +796,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ParameterGroupInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ParameterGroupListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -881,13 +813,10 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ParameterGroupInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ParameterGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -916,11 +845,9 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ParameterGroupInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ParameterGroupListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -936,13 +863,10 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ParameterGroupConnectionPropertiesInner>>
         listConnectionsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listConnectionsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ParameterGroupConnectionPropertiesInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listConnectionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -972,10 +896,8 @@ public final class ParameterGroupsClientImpl implements ParameterGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ParameterGroupConnectionPropertiesInner> listConnectionsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<PagedParameterGroupConnectionProperties> res
-            = service.listConnectionsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listConnectionsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

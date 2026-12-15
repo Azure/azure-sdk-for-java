@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -68,12 +67,8 @@ public final class PropertySelectorPatch implements JsonSerializable<PropertySel
      * @throws IOException If an error occurs while reading the PropertySelectorPatch.
      */
     public static PropertySelectorPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PropertySelectorPatch deserializedPropertySelectorPatch = new PropertySelectorPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PropertySelectorPatch::new, (deserializedPropertySelectorPatch, fieldName, reader) -> {
                 if ("matchExpressions".equals(fieldName)) {
                     List<PropertySelectorRequirementPatch> matchExpressions
                         = reader.readArray(reader1 -> PropertySelectorRequirementPatch.fromJson(reader1));
@@ -81,9 +76,6 @@ public final class PropertySelectorPatch implements JsonSerializable<PropertySel
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPropertySelectorPatch;
-        });
+            });
     }
 }

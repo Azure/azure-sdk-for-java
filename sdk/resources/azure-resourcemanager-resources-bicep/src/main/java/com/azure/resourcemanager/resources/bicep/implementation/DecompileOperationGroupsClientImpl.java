@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.resources.bicep.implementation;
 
+import static com.azure.resourcemanager.resources.bicep.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.bicep.fluent.DecompileOperationGroupsClient;
 import com.azure.resourcemanager.resources.bicep.fluent.models.DecompileOperationSuccessResponseInner;
 import com.azure.resourcemanager.resources.bicep.models.DecompileOperationRequest;
@@ -75,6 +76,8 @@ public final class DecompileOperationGroupsClientImpl implements DecompileOperat
             @BodyParam("application/json") DecompileOperationRequest decompileOperationRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Decompiles an ARM json template into a Bicep template.
      * 
@@ -88,12 +91,9 @@ public final class DecompileOperationGroupsClientImpl implements DecompileOperat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DecompileOperationSuccessResponseInner>>
         bicepWithResponseAsync(DecompileOperationRequest decompileOperationRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bicep(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, decompileOperationRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bicep(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, decompileOperationRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -115,10 +115,8 @@ public final class DecompileOperationGroupsClientImpl implements DecompileOperat
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DecompileOperationSuccessResponseInner>
         bicepWithResponse(DecompileOperationRequest decompileOperationRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bicepSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, decompileOperationRequest, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, decompileOperationRequest, context);
     }
 
     @Override

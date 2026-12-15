@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -161,13 +160,9 @@ public final class DatabaseConnectionPatchRequestProperties
      * @throws IOException If an error occurs while reading the DatabaseConnectionPatchRequestProperties.
      */
     public static DatabaseConnectionPatchRequestProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatabaseConnectionPatchRequestProperties deserializedDatabaseConnectionPatchRequestProperties
-                = new DatabaseConnectionPatchRequestProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatabaseConnectionPatchRequestProperties::new,
+            (deserializedDatabaseConnectionPatchRequestProperties, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedDatabaseConnectionPatchRequestProperties.resourceId = reader.getString();
                 } else if ("connectionIdentity".equals(fieldName)) {
@@ -179,9 +174,6 @@ public final class DatabaseConnectionPatchRequestProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatabaseConnectionPatchRequestProperties;
-        });
+            });
     }
 }

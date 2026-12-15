@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -197,12 +196,8 @@ public final class WebTestPropertiesRequest implements JsonSerializable<WebTestP
      * @throws IOException If an error occurs while reading the WebTestPropertiesRequest.
      */
     public static WebTestPropertiesRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebTestPropertiesRequest deserializedWebTestPropertiesRequest = new WebTestPropertiesRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WebTestPropertiesRequest::new, (deserializedWebTestPropertiesRequest, fieldName, reader) -> {
                 if ("RequestUrl".equals(fieldName)) {
                     deserializedWebTestPropertiesRequest.requestUrl = reader.getString();
                 } else if ("Headers".equals(fieldName)) {
@@ -220,9 +215,6 @@ public final class WebTestPropertiesRequest implements JsonSerializable<WebTestP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWebTestPropertiesRequest;
-        });
+            });
     }
 }

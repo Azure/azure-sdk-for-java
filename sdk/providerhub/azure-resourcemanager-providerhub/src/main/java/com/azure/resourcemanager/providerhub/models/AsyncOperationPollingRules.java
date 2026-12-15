@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -103,12 +102,8 @@ public final class AsyncOperationPollingRules implements JsonSerializable<AsyncO
      * @throws IOException If an error occurs while reading the AsyncOperationPollingRules.
      */
     public static AsyncOperationPollingRules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AsyncOperationPollingRules deserializedAsyncOperationPollingRules = new AsyncOperationPollingRules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AsyncOperationPollingRules::new, (deserializedAsyncOperationPollingRules, fieldName, reader) -> {
                 if ("authorizationActions".equals(fieldName)) {
                     List<String> authorizationActions = reader.readArray(reader1 -> reader1.getString());
                     deserializedAsyncOperationPollingRules.authorizationActions = authorizationActions;
@@ -118,9 +113,6 @@ public final class AsyncOperationPollingRules implements JsonSerializable<AsyncO
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAsyncOperationPollingRules;
-        });
+            });
     }
 }

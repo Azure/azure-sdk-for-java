@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.RaiExternalSafetyProvidersClient;
@@ -119,6 +120,8 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
             @PathParam("safetyProviderName") String safetyProviderName, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified external safety provider associated with the Subscription.
      * 
@@ -132,11 +135,10 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiExternalSafetyProviderSchemaInner>> getWithResponseAsync(String safetyProviderName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), safetyProviderName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), safetyProviderName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -158,9 +160,8 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiExternalSafetyProviderSchemaInner> getWithResponse(String safetyProviderName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            safetyProviderName, accept, context);
+            safetyProviderName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -184,12 +185,9 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiExternalSafetyProviderSchemaInner>> createOrUpdateWithResponseAsync(
         String safetyProviderName, RaiExternalSafetyProviderSchemaInner safetyProvider) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), safetyProviderName, contentType, accept, safetyProvider, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), safetyProviderName, APPLICATION_JSON, APPLICATION_JSON, safetyProvider,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -214,10 +212,9 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiExternalSafetyProviderSchemaInner> createOrUpdateWithResponse(String safetyProviderName,
         RaiExternalSafetyProviderSchemaInner safetyProvider, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), safetyProviderName, contentType, accept, safetyProvider, context);
+            this.client.getSubscriptionId(), safetyProviderName, APPLICATION_JSON, APPLICATION_JSON, safetyProvider,
+            context);
     }
 
     @Override
@@ -239,10 +236,8 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String safetyProviderName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), safetyProviderName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), safetyProviderName, context), () -> this.client.getContext());
     }
 
     /**

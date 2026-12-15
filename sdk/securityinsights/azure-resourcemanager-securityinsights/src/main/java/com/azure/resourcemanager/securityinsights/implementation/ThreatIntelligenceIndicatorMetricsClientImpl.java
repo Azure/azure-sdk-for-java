@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ThreatIntelligenceIndicatorMetricsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.ThreatIntelligenceMetricsListInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class ThreatIntelligenceIndicatorMetricsClientImpl implements Threa
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get threat intelligence indicators metrics (Indicators counts by Type, Threat Type, Source).
      * 
@@ -90,11 +93,10 @@ public final class ThreatIntelligenceIndicatorMetricsClientImpl implements Threa
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThreatIntelligenceMetricsListInner>> listWithResponseAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -117,9 +119,8 @@ public final class ThreatIntelligenceIndicatorMetricsClientImpl implements Threa
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ThreatIntelligenceMetricsListInner> listWithResponse(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, accept, context);
+            resourceGroupName, workspaceName, APPLICATION_JSON, context);
     }
 
     @Override

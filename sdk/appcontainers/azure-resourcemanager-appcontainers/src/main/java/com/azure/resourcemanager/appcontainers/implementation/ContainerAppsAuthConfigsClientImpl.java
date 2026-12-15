@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,11 +25,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ContainerAppsAuthConfigsClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.AuthConfigInner;
 import com.azure.resourcemanager.appcontainers.implementation.models.AuthConfigCollection;
@@ -162,6 +163,8 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AuthConfig of a Container App.
      * 
@@ -176,11 +179,9 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AuthConfigInner>> getWithResponseAsync(String resourceGroupName, String containerAppName,
         String authConfigName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -204,9 +205,8 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AuthConfigInner> getWithResponse(String resourceGroupName, String containerAppName,
         String authConfigName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, containerAppName, authConfigName, accept, context);
+            resourceGroupName, containerAppName, authConfigName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -231,13 +231,9 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AuthConfigInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String containerAppName, String authConfigName, AuthConfigInner authConfigEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, contentType,
-                accept, authConfigEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, APPLICATION_JSON,
+            APPLICATION_JSON, authConfigEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -264,11 +260,9 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AuthConfigInner> createOrUpdateWithResponse(String resourceGroupName, String containerAppName,
         String authConfigName, AuthConfigInner authConfigEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, contentType, accept,
-            authConfigEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, APPLICATION_JSON,
+            APPLICATION_JSON, authConfigEnvelope, context);
     }
 
     @Override
@@ -293,10 +287,10 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String containerAppName,
         String authConfigName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, authConfigName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -344,13 +338,12 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AuthConfigInner>> listByContainerAppSinglePageAsync(String resourceGroupName,
         String containerAppName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByContainerApp(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, accept, context))
-            .<PagedResponse<AuthConfigInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByContainerApp(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, containerAppName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -374,22 +367,6 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param containerAppName Name of the Container App.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Container App AuthConfigs in a given resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AuthConfigInner> listByContainerAppSinglePage(String resourceGroupName,
-        String containerAppName) {
-        return listByContainerAppSinglePage(resourceGroupName, containerAppName, Context.NONE);
-    }
-
-    /**
-     * Get the Container App AuthConfigs in a given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -399,12 +376,10 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AuthConfigInner> listByContainerAppSinglePage(String resourceGroupName,
         String containerAppName, Context context) {
-        final String accept = "application/json";
         Response<AuthConfigCollection> res
             = service.listByContainerAppSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -435,13 +410,10 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AuthConfigInner>> listByContainerAppNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByContainerAppNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AuthConfigInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByContainerAppNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -474,10 +446,8 @@ public final class ContainerAppsAuthConfigsClientImpl implements ContainerAppsAu
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AuthConfigInner> listByContainerAppNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AuthConfigCollection> res
-            = service.listByContainerAppNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByContainerAppNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

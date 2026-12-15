@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,12 +118,8 @@ public final class UpdateWorkspaceQuotas implements JsonSerializable<UpdateWorks
      * @throws IOException If an error occurs while reading the UpdateWorkspaceQuotas.
      */
     public static UpdateWorkspaceQuotas fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateWorkspaceQuotas deserializedUpdateWorkspaceQuotas = new UpdateWorkspaceQuotas();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateWorkspaceQuotas::new, (deserializedUpdateWorkspaceQuotas, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedUpdateWorkspaceQuotas.id = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -138,9 +133,6 @@ public final class UpdateWorkspaceQuotas implements JsonSerializable<UpdateWorks
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateWorkspaceQuotas;
-        });
+            });
     }
 }

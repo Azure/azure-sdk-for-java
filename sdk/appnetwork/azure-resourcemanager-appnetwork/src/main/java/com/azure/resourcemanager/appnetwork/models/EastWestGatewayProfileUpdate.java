@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appnetwork.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class EastWestGatewayProfileUpdate implements JsonSerializable<East
      * @throws IOException If an error occurs while reading the EastWestGatewayProfileUpdate.
      */
     public static EastWestGatewayProfileUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EastWestGatewayProfileUpdate deserializedEastWestGatewayProfileUpdate = new EastWestGatewayProfileUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EastWestGatewayProfileUpdate::new, (deserializedEastWestGatewayProfileUpdate, fieldName, reader) -> {
                 if ("visibility".equals(fieldName)) {
                     deserializedEastWestGatewayProfileUpdate.visibility
                         = EastWestGatewayVisibility.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEastWestGatewayProfileUpdate;
-        });
+            });
     }
 }

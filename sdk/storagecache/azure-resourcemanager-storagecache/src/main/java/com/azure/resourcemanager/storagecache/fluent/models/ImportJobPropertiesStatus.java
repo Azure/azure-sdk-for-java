@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.ImportStatusType;
 import java.io.IOException;
@@ -278,12 +277,8 @@ public final class ImportJobPropertiesStatus implements JsonSerializable<ImportJ
      * @throws IOException If an error occurs while reading the ImportJobPropertiesStatus.
      */
     public static ImportJobPropertiesStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImportJobPropertiesStatus deserializedImportJobPropertiesStatus = new ImportJobPropertiesStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImportJobPropertiesStatus::new, (deserializedImportJobPropertiesStatus, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedImportJobPropertiesStatus.state = ImportStatusType.fromString(reader.getString());
                 } else if ("statusMessage".equals(fieldName)) {
@@ -324,9 +319,6 @@ public final class ImportJobPropertiesStatus implements JsonSerializable<ImportJ
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImportJobPropertiesStatus;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -138,12 +137,8 @@ public final class ElasticCloudDeployment implements JsonSerializable<ElasticClo
      * @throws IOException If an error occurs while reading the ElasticCloudDeployment.
      */
     public static ElasticCloudDeployment fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticCloudDeployment deserializedElasticCloudDeployment = new ElasticCloudDeployment();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticCloudDeployment::new, (deserializedElasticCloudDeployment, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedElasticCloudDeployment.name = reader.getString();
                 } else if ("deploymentId".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class ElasticCloudDeployment implements JsonSerializable<ElasticClo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticCloudDeployment;
-        });
+            });
     }
 }

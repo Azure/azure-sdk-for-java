@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.providerhub.implementation;
 
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.providerhub.fluent.NotificationRegistrationsClient;
 import com.azure.resourcemanager.providerhub.fluent.models.NotificationRegistrationInner;
@@ -161,6 +163,20 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets the notification registration details.
      * 
@@ -175,27 +191,19 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NotificationRegistrationInner>> getWithResponseAsync(String providerNamespace,
         String notificationRegistrationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRegistrationName, "notificationRegistrationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationRegistrationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter notificationRegistrationName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -219,28 +227,18 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NotificationRegistrationInner> getWithResponse(String providerNamespace,
         String notificationRegistrationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRegistrationName, "notificationRegistrationName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (notificationRegistrationName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter notificationRegistrationName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            providerNamespace, notificationRegistrationName, accept, context);
+            providerNamespace, notificationRegistrationName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -264,34 +262,24 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NotificationRegistrationInner>> createOrUpdateWithResponseAsync(String providerNamespace,
         String notificationRegistrationName, NotificationRegistrationInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRegistrationName, "notificationRegistrationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationRegistrationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter notificationRegistrationName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -317,36 +305,24 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NotificationRegistrationInner> createOrUpdateWithResponse(String providerNamespace,
         String notificationRegistrationName, NotificationRegistrationInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRegistrationName, "notificationRegistrationName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (notificationRegistrationName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter notificationRegistrationName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -370,26 +346,20 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String providerNamespace,
         String notificationRegistrationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRegistrationName, "notificationRegistrationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (notificationRegistrationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter notificationRegistrationName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -412,24 +382,15 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String providerNamespace, String notificationRegistrationName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
-        }
-        if (notificationRegistrationName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter notificationRegistrationName is required and cannot be null."));
+        if ((validationError = validateNotNull(notificationRegistrationName, "notificationRegistrationName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, notificationRegistrationName, context);
@@ -454,25 +415,19 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NotificationRegistrationInner>>
         listByProviderRegistrationSinglePageAsync(String providerNamespace) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByProviderRegistration(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, accept, context))
-            .<PagedResponse<NotificationRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByProviderRegistration(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), providerNamespace, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -495,21 +450,6 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
      * Gets the list of the notification registrations for the given provider.
      * 
      * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of the notification registrations for the given provider along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NotificationRegistrationInner>
-        listByProviderRegistrationSinglePage(String providerNamespace) {
-        return listByProviderRegistrationSinglePage(providerNamespace, Context.NONE);
-    }
-
-    /**
-     * Gets the list of the notification registrations for the given provider.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -519,26 +459,17 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NotificationRegistrationInner> listByProviderRegistrationSinglePage(String providerNamespace,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<NotificationRegistrationArrayResponseWithContinuation> res
             = service.listByProviderRegistrationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), providerNamespace, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -568,20 +499,18 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NotificationRegistrationInner>>
         listByProviderRegistrationNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByProviderRegistrationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NotificationRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByProviderRegistrationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -611,20 +540,16 @@ public final class NotificationRegistrationsClientImpl implements NotificationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NotificationRegistrationInner> listByProviderRegistrationNextSinglePage(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
-        Response<NotificationRegistrationArrayResponseWithContinuation> res
-            = service.listByProviderRegistrationNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NotificationRegistrationArrayResponseWithContinuation> res = service
+            .listByProviderRegistrationNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(NotificationRegistrationsClientImpl.class);

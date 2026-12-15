@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.newrelicobservability.implementation;
 
+import static com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.newrelicobservability.fluent.ConnectedPartnerResourcesClient;
 import com.azure.resourcemanager.newrelicobservability.fluent.models.ConnectedPartnerResourcesListFormatInner;
 import com.azure.resourcemanager.newrelicobservability.implementation.models.ConnectedPartnerResourcesListResponse;
@@ -99,6 +100,8 @@ public final class ConnectedPartnerResourcesClientImpl implements ConnectedPartn
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List of all active deployments that are associated with the marketplace subscription linked to the given monitor.
      * 
@@ -116,14 +119,12 @@ public final class ConnectedPartnerResourcesClientImpl implements ConnectedPartn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectedPartnerResourcesListFormatInner>> listSinglePageAsync(String resourceGroupName,
         String monitorName, String body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, context))
-            .<PagedResponse<ConnectedPartnerResourcesListFormatInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, monitorName, APPLICATION_JSON, body, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -174,25 +175,6 @@ public final class ConnectedPartnerResourcesClientImpl implements ConnectedPartn
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param monitorName Name of the Monitors resource.
      * @param body Email Id of the user.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of all active newrelic deployments along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConnectedPartnerResourcesListFormatInner> listSinglePage(String resourceGroupName,
-        String monitorName, String body) {
-        return listSinglePage(resourceGroupName, monitorName, body, Context.NONE);
-    }
-
-    /**
-     * List of all active deployments that are associated with the marketplace subscription linked to the given monitor.
-     * 
-     * A synchronous resource action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Name of the Monitors resource.
-     * @param body Email Id of the user.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -202,12 +184,10 @@ public final class ConnectedPartnerResourcesClientImpl implements ConnectedPartn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectedPartnerResourcesListFormatInner> listSinglePage(String resourceGroupName,
         String monitorName, String body, Context context) {
-        final String accept = "application/json";
         Response<ConnectedPartnerResourcesListResponse> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, monitorName, accept, body, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, monitorName, APPLICATION_JSON, body, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -239,12 +219,10 @@ public final class ConnectedPartnerResourcesClientImpl implements ConnectedPartn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectedPartnerResourcesListFormatInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConnectedPartnerResourcesListFormatInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -278,10 +256,8 @@ public final class ConnectedPartnerResourcesClientImpl implements ConnectedPartn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectedPartnerResourcesListFormatInner> listNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ConnectedPartnerResourcesListResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

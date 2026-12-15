@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkcloud.implementation;
 
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkcloud.fluent.ConsolesClient;
@@ -195,6 +196,8 @@ public final class ConsolesClientImpl implements ConsolesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get properties of the provided virtual machine console.
      * 
@@ -210,11 +213,9 @@ public final class ConsolesClientImpl implements ConsolesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConsoleInner>> getWithResponseAsync(String resourceGroupName, String virtualMachineName,
         String consoleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -238,9 +239,8 @@ public final class ConsolesClientImpl implements ConsolesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConsoleInner> getWithResponse(String resourceGroupName, String virtualMachineName,
         String consoleName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, virtualMachineName, consoleName, accept, context);
+            resourceGroupName, virtualMachineName, consoleName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -270,13 +270,11 @@ public final class ConsolesClientImpl implements ConsolesClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualMachineName, String consoleName, ConsoleInner consoleParameters, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, ifMatch,
-                ifNoneMatch, contentType, accept, consoleParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, consoleParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -324,11 +322,9 @@ public final class ConsolesClientImpl implements ConsolesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String virtualMachineName,
         String consoleName, ConsoleInner consoleParameters, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, ifMatch, ifNoneMatch,
-            contentType, accept, consoleParameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, consoleParameters, context);
     }
 
     /**
@@ -380,31 +376,6 @@ public final class ConsolesClientImpl implements ConsolesClient {
             consoleName, consoleParameters, ifMatch, ifNoneMatch);
         return this.client.<ConsoleInner, ConsoleInner>getLroResult(mono, this.client.getHttpPipeline(),
             ConsoleInner.class, ConsoleInner.class, this.client.getContext());
-    }
-
-    /**
-     * Create a new virtual machine console or update the properties of the existing virtual machine console.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualMachineName The name of the virtual machine.
-     * @param consoleName The name of the virtual machine console.
-     * @param consoleParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of console represents the console of an on-premises Network Cloud
-     * virtual machine.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ConsoleInner>, ConsoleInner> beginCreateOrUpdate(String resourceGroupName,
-        String virtualMachineName, String consoleName, ConsoleInner consoleParameters, String ifMatch,
-        String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, virtualMachineName, consoleName, consoleParameters, ifMatch,
-            ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -514,12 +485,9 @@ public final class ConsolesClientImpl implements ConsolesClient {
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String virtualMachineName, String consoleName, String ifMatch, String ifNoneMatch,
         ConsolePatchParameters consoleUpdateParameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, ifMatch,
-                ifNoneMatch, accept, consoleUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, consoleUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -570,10 +538,9 @@ public final class ConsolesClientImpl implements ConsolesClient {
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String virtualMachineName,
         String consoleName, String ifMatch, String ifNoneMatch, ConsolePatchParameters consoleUpdateParameters,
         Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, ifMatch, ifNoneMatch,
-            accept, consoleUpdateParameters, context);
+            APPLICATION_JSON, consoleUpdateParameters, context);
     }
 
     /**
@@ -627,32 +594,6 @@ public final class ConsolesClientImpl implements ConsolesClient {
             consoleName, ifMatch, ifNoneMatch, consoleUpdateParameters);
         return this.client.<ConsoleInner, ConsoleInner>getLroResult(mono, this.client.getHttpPipeline(),
             ConsoleInner.class, ConsoleInner.class, this.client.getContext());
-    }
-
-    /**
-     * Patch the properties of the provided virtual machine console, or update the tags associated with the virtual
-     * machine console. Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualMachineName The name of the virtual machine.
-     * @param consoleName The name of the virtual machine console.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param consoleUpdateParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of console represents the console of an on-premises Network Cloud
-     * virtual machine.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ConsoleInner>, ConsoleInner> beginUpdate(String resourceGroupName,
-        String virtualMachineName, String consoleName, String ifMatch, String ifNoneMatch,
-        ConsolePatchParameters consoleUpdateParameters) {
-        return beginUpdate(resourceGroupName, virtualMachineName, consoleName, ifMatch, ifNoneMatch,
-            consoleUpdateParameters, Context.NONE);
     }
 
     @Override
@@ -760,11 +701,9 @@ public final class ConsolesClientImpl implements ConsolesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String virtualMachineName, String consoleName, String ifMatch, String ifNoneMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, ifMatch,
-                ifNoneMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, consoleName, ifMatch, ifNoneMatch,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -859,27 +798,6 @@ public final class ConsolesClientImpl implements ConsolesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete the provided virtual machine console.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualMachineName The name of the virtual machine.
-     * @param consoleName The name of the virtual machine console.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualMachineName,
-        String consoleName, String ifMatch, String ifNoneMatch) {
-        return beginDelete(resourceGroupName, virtualMachineName, consoleName, ifMatch, ifNoneMatch, Context.NONE);
-    }
-
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualMachineName,
@@ -972,14 +890,13 @@ public final class ConsolesClientImpl implements ConsolesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConsoleInner>> listByVirtualMachineSinglePageAsync(String resourceGroupName,
         String virtualMachineName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByVirtualMachine(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, top, skipToken, accept,
-                context))
-            .<PagedResponse<ConsoleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByVirtualMachine(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, top, skipToken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1030,25 +947,6 @@ public final class ConsolesClientImpl implements ConsolesClient {
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of consoles for the provided virtual machine along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConsoleInner> listByVirtualMachineSinglePage(String resourceGroupName,
-        String virtualMachineName, Integer top, String skipToken) {
-        return listByVirtualMachineSinglePage(resourceGroupName, virtualMachineName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Get a list of consoles for the provided virtual machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualMachineName The name of the virtual machine.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1058,12 +956,10 @@ public final class ConsolesClientImpl implements ConsolesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConsoleInner> listByVirtualMachineSinglePage(String resourceGroupName,
         String virtualMachineName, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ConsoleList> res = service.listByVirtualMachineSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, virtualMachineName, top,
-            skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1095,13 +991,10 @@ public final class ConsolesClientImpl implements ConsolesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConsoleInner>> listByVirtualMachineNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByVirtualMachineNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConsoleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByVirtualMachineNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1130,10 +1023,8 @@ public final class ConsolesClientImpl implements ConsolesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConsoleInner> listByVirtualMachineNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ConsoleList> res
-            = service.listByVirtualMachineNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByVirtualMachineNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

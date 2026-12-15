@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservices.implementation;
 
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservices.fluent.VaultCertificatesClient;
 import com.azure.resourcemanager.recoveryservices.fluent.models.VaultCertificateResponseInner;
 import com.azure.resourcemanager.recoveryservices.models.CertificateRequest;
@@ -79,6 +80,8 @@ public final class VaultCertificatesClientImpl implements VaultCertificatesClien
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Uploads a certificate for a resource.
      * 
@@ -95,13 +98,9 @@ public final class VaultCertificatesClientImpl implements VaultCertificatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VaultCertificateResponseInner>> createWithResponseAsync(String resourceGroupName,
         String vaultName, String certificateName, CertificateRequest certificateRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, certificateName, contentType, accept,
-                certificateRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, certificateName, APPLICATION_JSON,
+            APPLICATION_JSON, certificateRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -128,11 +127,9 @@ public final class VaultCertificatesClientImpl implements VaultCertificatesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VaultCertificateResponseInner> createWithResponse(String resourceGroupName, String vaultName,
         String certificateName, CertificateRequest certificateRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, certificateName, contentType, accept,
-            certificateRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, certificateName, APPLICATION_JSON,
+            APPLICATION_JSON, certificateRequest, context);
     }
 
     @Override

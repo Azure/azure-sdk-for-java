@@ -7,7 +7,6 @@ package com.azure.resourcemanager.nginx.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -171,13 +170,8 @@ public final class NginxDeploymentUpdateParameters implements JsonSerializable<N
      * @throws IOException If an error occurs while reading the NginxDeploymentUpdateParameters.
      */
     public static NginxDeploymentUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxDeploymentUpdateParameters deserializedNginxDeploymentUpdateParameters
-                = new NginxDeploymentUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxDeploymentUpdateParameters::new, (deserializedNginxDeploymentUpdateParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedNginxDeploymentUpdateParameters.identity = IdentityProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -193,9 +187,6 @@ public final class NginxDeploymentUpdateParameters implements JsonSerializable<N
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxDeploymentUpdateParameters;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datadog.implementation;
 
+import static com.azure.resourcemanager.datadog.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.datadog.fluent.OrganizationsClient;
@@ -86,6 +87,8 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Reinstate integration with your Datadog organization by choosing one of the available subscription plans.
      * 
@@ -101,11 +104,10 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resubscribeWithResponseAsync(String resourceGroupName, String monitorName,
         ResubscribeProperties body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resubscribe(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resubscribe(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -142,9 +144,8 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resubscribeWithResponse(String resourceGroupName, String monitorName,
         ResubscribeProperties body, Context context) {
-        final String accept = "application/json";
         return service.resubscribeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -187,24 +188,6 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
         return this.client.<DatadogMonitorResourceInner, DatadogMonitorResourceInner>getLroResult(mono,
             this.client.getHttpPipeline(), DatadogMonitorResourceInner.class, DatadogMonitorResourceInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Reinstate integration with your Datadog organization by choosing one of the available subscription plans.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @param body Resubscribe Properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete tracked resource types can be created by aliasing this
-     * type using a specific property type.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<DatadogMonitorResourceInner>, DatadogMonitorResourceInner>
-        beginResubscribe(String resourceGroupName, String monitorName, ResubscribeProperties body) {
-        return beginResubscribe(resourceGroupName, monitorName, body, Context.NONE);
     }
 
     @Override

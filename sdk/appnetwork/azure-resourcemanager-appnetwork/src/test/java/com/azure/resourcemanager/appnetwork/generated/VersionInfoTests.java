@@ -11,9 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class VersionInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VersionInfo model = BinaryData.fromString("{\"version\":\"fvjrbirphxepcy\",\"upgrades\":[\"hfnljkyq\"]}")
+        VersionInfo model = BinaryData.fromString(
+            "{\"version\":\"xnehmpvec\",\"upgrades\":[\"odebfqkkrbmpu\",\"gr\",\"wflzlfbxzpuzy\",\"ispnqzahmgkbrp\"]}")
             .toObject(VersionInfo.class);
-        Assertions.assertEquals("fvjrbirphxepcy", model.version());
-        Assertions.assertEquals("hfnljkyq", model.upgrades().get(0));
+        Assertions.assertEquals("xnehmpvec", model.version());
+        Assertions.assertEquals("odebfqkkrbmpu", model.upgrades().get(0));
     }
 }

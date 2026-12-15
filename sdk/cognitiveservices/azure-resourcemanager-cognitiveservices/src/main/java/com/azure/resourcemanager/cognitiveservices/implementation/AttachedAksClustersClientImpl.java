@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.AttachedAksClustersClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.AttachedAksClusterInner;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.AttachedAksClusterListItemInner;
@@ -168,6 +169,8 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an AKS attachment and its current provisioning and health status.
      * 
@@ -184,10 +187,9 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AttachedAksClusterInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String attachedAksClusterName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -214,9 +216,8 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AttachedAksClusterInner> getWithResponse(String resourceGroupName, String accountName,
         String attachedAksClusterName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, attachedAksClusterName, accept, context);
+            resourceGroupName, accountName, attachedAksClusterName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -245,13 +246,9 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AttachedAksClusterInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String attachedAksClusterName, AttachedAksClusterInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -282,11 +279,9 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AttachedAksClusterInner> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String attachedAksClusterName, AttachedAksClusterInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -316,12 +311,9 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AttachedAksClusterInner>> deleteWithResponseAsync(String resourceGroupName,
         String accountName, String attachedAksClusterName, DeleteRequestClusterDisposition clusterDisposition) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName,
-                clusterDisposition, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, clusterDisposition,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -351,10 +343,9 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AttachedAksClusterInner> deleteWithResponse(String resourceGroupName, String accountName,
         String attachedAksClusterName, DeleteRequestClusterDisposition clusterDisposition, Context context) {
-        final String accept = "application/json";
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, attachedAksClusterName, clusterDisposition,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -384,14 +375,12 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AttachedAksClusterListItemInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, String filter, String orderby, Integer top, Integer skip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, filter, orderby, top, skip, accept,
-                context))
-            .<PagedResponse<AttachedAksClusterListItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, filter, orderby, top, skip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -447,27 +436,6 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
      * @param orderby OData ordering expression for attachment summaries.
      * @param top Maximum number of attachments per page, from 1 to 100. Defaults to 50.
      * @param skip Number of attachments to skip. Defaults to zero.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of lightweight attachment summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AttachedAksClusterListItemInner> listSinglePage(String resourceGroupName, String accountName,
-        String filter, String orderby, Integer top, Integer skip) {
-        return listSinglePage(resourceGroupName, accountName, filter, orderby, top, skip, Context.NONE);
-    }
-
-    /**
-     * Lists lightweight AKS attachment summaries for the account.
-     * Use GET on an individual attachment to retrieve its full status and bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param filter OData filter expression for attachment summaries.
-     * @param orderby OData ordering expression for attachment summaries.
-     * @param top Maximum number of attachments per page, from 1 to 100. Defaults to 50.
-     * @param skip Number of attachments to skip. Defaults to zero.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -477,12 +445,10 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AttachedAksClusterListItemInner> listSinglePage(String resourceGroupName, String accountName,
         String filter, String orderby, Integer top, Integer skip, Context context) {
-        final String accept = "application/json";
         Response<AttachedAksClusterListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, filter, orderby, top, skip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, accountName, filter, orderby, top, skip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -516,11 +482,10 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AttachedAksClusterListItemInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AttachedAksClusterListItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -549,10 +514,8 @@ public final class AttachedAksClustersClientImpl implements AttachedAksClustersC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AttachedAksClusterListItemInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AttachedAksClusterListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.avs.implementation;
 
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.avs.fluent.MaintenancesClient;
 import com.azure.resourcemanager.avs.fluent.models.MaintenanceInner;
@@ -197,6 +199,20 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * List Maintenance resources by subscription ID.
      * 
@@ -215,30 +231,22 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MaintenanceInner>> listSinglePageAsync(String resourceGroupName, String privateCloudName,
         MaintenanceStateName stateName, MaintenanceStatusFilter status, OffsetDateTime from, OffsetDateTime to) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, stateName, status, from, to,
-                accept, context))
-            .<PagedResponse<MaintenanceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, privateCloudName, stateName, status, from, to, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -293,26 +301,6 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
      * @param status Filter active or inactive maintenances.
      * @param from date from which result should be returned. ie. scheduledStartTime &gt;= from.
      * @param to date till which result should be returned. i.e. scheduledStartTime &lt;= to.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Maintenance list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MaintenanceInner> listSinglePage(String resourceGroupName, String privateCloudName,
-        MaintenanceStateName stateName, MaintenanceStatusFilter status, OffsetDateTime from, OffsetDateTime to) {
-        return listSinglePage(resourceGroupName, privateCloudName, stateName, status, from, to, Context.NONE);
-    }
-
-    /**
-     * List Maintenance resources by subscription ID.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateCloudName Name of the private cloud.
-     * @param stateName Filter maintenances based on state.
-     * @param status Filter active or inactive maintenances.
-     * @param from date from which result should be returned. ie. scheduledStartTime &gt;= from.
-     * @param to date till which result should be returned. i.e. scheduledStartTime &lt;= to.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -323,30 +311,20 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     private PagedResponse<MaintenanceInner> listSinglePage(String resourceGroupName, String privateCloudName,
         MaintenanceStateName stateName, MaintenanceStatusFilter status, OffsetDateTime from, OffsetDateTime to,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<MaintenanceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, privateCloudName, stateName, status, from, to, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, privateCloudName, stateName, status, from, to, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -383,31 +361,22 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MaintenanceInner>> getWithResponseAsync(String resourceGroupName, String privateCloudName,
         String maintenanceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (maintenanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -431,31 +400,21 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MaintenanceInner> getWithResponse(String resourceGroupName, String privateCloudName,
         String maintenanceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (maintenanceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, privateCloudName, maintenanceName, accept, context);
+            resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -479,38 +438,27 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MaintenanceInner>> rescheduleWithResponseAsync(String resourceGroupName,
         String privateCloudName, String maintenanceName, MaintenanceReschedule body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (maintenanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reschedule(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reschedule(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -536,38 +484,27 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MaintenanceInner> rescheduleWithResponse(String resourceGroupName, String privateCloudName,
         String maintenanceName, MaintenanceReschedule body, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (maintenanceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.rescheduleSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -593,38 +530,27 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MaintenanceInner>> scheduleWithResponseAsync(String resourceGroupName,
         String privateCloudName, String maintenanceName, MaintenanceSchedule body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (maintenanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.schedule(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.schedule(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -650,38 +576,27 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MaintenanceInner> scheduleWithResponse(String resourceGroupName, String privateCloudName,
         String maintenanceName, MaintenanceSchedule body, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (maintenanceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.scheduleSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -706,31 +621,22 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MaintenanceInner>> initiateChecksWithResponseAsync(String resourceGroupName,
         String privateCloudName, String maintenanceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (maintenanceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.initiateChecks(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.initiateChecks(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -755,31 +661,22 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MaintenanceInner> initiateChecksWithResponse(String resourceGroupName, String privateCloudName,
         String maintenanceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(maintenanceName, "maintenanceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (maintenanceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter maintenanceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.initiateChecksSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, maintenanceName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -801,18 +698,17 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MaintenanceInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MaintenanceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -841,20 +737,16 @@ public final class MaintenancesClientImpl implements MaintenancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MaintenanceInner> listNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<MaintenanceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(MaintenancesClientImpl.class);

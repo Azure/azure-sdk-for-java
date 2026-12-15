@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,21 +67,13 @@ public final class DeviceCredentialsRevokeRequest implements JsonSerializable<De
      * @throws IOException If an error occurs while reading the DeviceCredentialsRevokeRequest.
      */
     public static DeviceCredentialsRevokeRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceCredentialsRevokeRequest deserializedDeviceCredentialsRevokeRequest
-                = new DeviceCredentialsRevokeRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeviceCredentialsRevokeRequest::new, (deserializedDeviceCredentialsRevokeRequest, fieldName, reader) -> {
                 if ("disable".equals(fieldName)) {
                     deserializedDeviceCredentialsRevokeRequest.disable = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceCredentialsRevokeRequest;
-        });
+            });
     }
 }

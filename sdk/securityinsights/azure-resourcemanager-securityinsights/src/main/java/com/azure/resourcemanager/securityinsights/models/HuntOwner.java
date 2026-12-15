@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class HuntOwner implements JsonSerializable<HuntOwner> {
      * @throws IOException If an error occurs while reading the HuntOwner.
      */
     public static HuntOwner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HuntOwner deserializedHuntOwner = new HuntOwner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HuntOwner::new, (deserializedHuntOwner, fieldName, reader) -> {
                 if ("email".equals(fieldName)) {
                     deserializedHuntOwner.email = reader.getString();
                 } else if ("assignedTo".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class HuntOwner implements JsonSerializable<HuntOwner> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHuntOwner;
-        });
+            });
     }
 }

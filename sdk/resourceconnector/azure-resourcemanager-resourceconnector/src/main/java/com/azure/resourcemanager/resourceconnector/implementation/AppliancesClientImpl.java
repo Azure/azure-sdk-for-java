@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resourceconnector.implementation;
 
+import static com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resourceconnector.fluent.AppliancesClient;
@@ -321,6 +322,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an Appliance.
      * 
@@ -339,11 +342,10 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplianceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -371,9 +373,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplianceInner> getByResourceGroupWithResponse(String resourceGroupName, String resourceName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -398,13 +399,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, ApplianceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -443,10 +440,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String resourceName,
         ApplianceInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -538,11 +534,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplianceInner>> updateWithResponseAsync(String resourceGroupName, String resourceName,
         PatchableAppliance parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -569,10 +563,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplianceInner> updateWithResponse(String resourceGroupName, String resourceName,
         PatchableAppliance parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     @Override
@@ -595,10 +588,10 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String resourceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -716,13 +709,12 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplianceInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -753,25 +745,6 @@ public final class AppliancesClientImpl implements AppliancesClient {
      * each Appliance.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Appliances in the specified subscription and resource group.
-     * 
-     * Gets a list of Appliances in the specified subscription and resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApplianceInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Gets a list of Appliances in the specified subscription and resource group.
-     * 
-     * Gets a list of Appliances in the specified subscription and resource group. The operation returns properties of
-     * each Appliance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -782,11 +755,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplianceInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<ApplianceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -816,13 +787,12 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplianceInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -847,22 +817,6 @@ public final class AppliancesClientImpl implements AppliancesClient {
      * 
      * Gets a list of Appliances in the specified subscription. The operation returns properties of each Appliance.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Appliances in a subscription.
-     * 
-     * Gets a list of Appliances in the specified subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApplianceInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Gets a list of Appliances in a subscription.
-     * 
-     * Gets a list of Appliances in the specified subscription. The operation returns properties of each Appliance.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -873,11 +827,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplianceInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ApplianceListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -909,12 +861,10 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplianceListCredentialResultsInner>>
         listClusterUserCredentialWithResponseAsync(String resourceGroupName, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listClusterUserCredential(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listClusterUserCredential(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -940,9 +890,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplianceListCredentialResultsInner> listClusterUserCredentialWithResponse(String resourceGroupName,
         String resourceName, Context context) {
-        final String accept = "application/json";
         return service.listClusterUserCredentialSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -971,11 +920,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplianceListKeysResultsInner>> listKeysWithResponseAsync(String resourceGroupName,
         String resourceName, String artifactType) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, artifactType, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, artifactType, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1003,9 +950,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplianceListKeysResultsInner> listKeysWithResponse(String resourceGroupName, String resourceName,
         String artifactType, Context context) {
-        final String accept = "application/json";
         return service.listKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, artifactType, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, artifactType, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1034,11 +980,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<UpgradeGraphInner>> getUpgradeGraphWithResponseAsync(String resourceGroupName,
         String resourceName, String upgradeGraph) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getUpgradeGraph(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, upgradeGraph, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getUpgradeGraph(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, upgradeGraph, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1068,9 +1012,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UpgradeGraphInner> getUpgradeGraphWithResponse(String resourceGroupName, String resourceName,
         String upgradeGraph, Context context) {
-        final String accept = "application/json";
         return service.getUpgradeGraphSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, upgradeGraph, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, upgradeGraph, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1089,12 +1032,11 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplianceOperationInner>> listOperationsSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listOperations(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .<PagedResponse<ApplianceOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listOperations(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1113,18 +1055,6 @@ public final class AppliancesClientImpl implements AppliancesClient {
     /**
      * Lists all available Appliances operations.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of ApplianceOperation items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApplianceOperationInner> listOperationsSinglePage() {
-        return listOperationsSinglePage(Context.NONE);
-    }
-
-    /**
-     * Lists all available Appliances operations.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1133,11 +1063,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplianceOperationInner> listOperationsSinglePage(Context context) {
-        final String accept = "application/json";
-        Response<ApplianceOperationsList> res
-            = service.listOperationsSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ApplianceOperationsList> res = service.listOperationsSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1162,11 +1090,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplianceGetTelemetryConfigResultInner>> getTelemetryConfigWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getTelemetryConfig(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getTelemetryConfig(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1184,9 +1109,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplianceGetTelemetryConfigResultInner> getTelemetryConfigWithResponse(Context context) {
-        final String accept = "application/json";
         return service.getTelemetryConfigSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -1211,13 +1135,10 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplianceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1254,11 +1175,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplianceInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ApplianceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1277,13 +1196,10 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplianceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApplianceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1320,11 +1236,9 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplianceInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ApplianceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1339,12 +1253,10 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplianceOperationInner>> listOperationsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listOperationsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApplianceOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listOperationsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1373,10 +1285,8 @@ public final class AppliancesClientImpl implements AppliancesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplianceOperationInner> listOperationsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ApplianceOperationsList> res
-            = service.listOperationsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listOperationsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

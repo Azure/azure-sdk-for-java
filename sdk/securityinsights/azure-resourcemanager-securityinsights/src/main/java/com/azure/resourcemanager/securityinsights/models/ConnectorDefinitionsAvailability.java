@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,13 +94,9 @@ public final class ConnectorDefinitionsAvailability implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ConnectorDefinitionsAvailability.
      */
     public static ConnectorDefinitionsAvailability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectorDefinitionsAvailability deserializedConnectorDefinitionsAvailability
-                = new ConnectorDefinitionsAvailability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectorDefinitionsAvailability::new,
+            (deserializedConnectorDefinitionsAvailability, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedConnectorDefinitionsAvailability.status = reader.getNullable(JsonReader::getInt);
                 } else if ("isPreview".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class ConnectorDefinitionsAvailability implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectorDefinitionsAvailability;
-        });
+            });
     }
 }

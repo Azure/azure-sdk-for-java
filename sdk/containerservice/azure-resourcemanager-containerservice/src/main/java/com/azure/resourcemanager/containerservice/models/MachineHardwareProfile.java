@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -164,12 +163,8 @@ public final class MachineHardwareProfile implements JsonSerializable<MachineHar
      * @throws IOException If an error occurs while reading the MachineHardwareProfile.
      */
     public static MachineHardwareProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineHardwareProfile deserializedMachineHardwareProfile = new MachineHardwareProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineHardwareProfile::new, (deserializedMachineHardwareProfile, fieldName, reader) -> {
                 if ("vmSize".equals(fieldName)) {
                     deserializedMachineHardwareProfile.vmSize = reader.getString();
                 } else if ("gpuInstanceProfile".equals(fieldName)) {
@@ -182,9 +177,6 @@ public final class MachineHardwareProfile implements JsonSerializable<MachineHar
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineHardwareProfile;
-        });
+            });
     }
 }

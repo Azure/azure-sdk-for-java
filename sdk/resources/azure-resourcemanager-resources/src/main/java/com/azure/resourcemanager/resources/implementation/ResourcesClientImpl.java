@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.resources.implementation;
 
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,13 +29,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resources.fluent.ResourcesClient;
@@ -238,6 +240,20 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get all the resources for a resource group.
      * 
@@ -266,25 +282,19 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, String filter, String expand, Integer top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, filter, expand, top, accept, context))
-            .<PagedResponse<GenericResourceExpandedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, filter, expand, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -316,25 +326,18 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>> listByResourceGroupSinglePageAsync(
         String resourceGroupName, String filter, String expand, Integer top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, filter, expand, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                this.client.getSubscriptionId(), resourceGroupName, filter, expand, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -408,28 +411,22 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> moveResourcesWithResponseAsync(String sourceResourceGroupName,
         ResourcesMoveInfo parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(sourceResourceGroupName, "sourceResourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (sourceResourceGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sourceResourceGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.moveResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), sourceResourceGroupName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.moveResources(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), sourceResourceGroupName, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -451,27 +448,21 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> moveResourcesWithResponseAsync(String sourceResourceGroupName,
         ResourcesMoveInfo parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(sourceResourceGroupName, "sourceResourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (sourceResourceGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sourceResourceGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
         context = this.client.mergeContext(context);
         return service.moveResources(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), sourceResourceGroupName, contentType, parameters, context);
+            this.client.getSubscriptionId(), sourceResourceGroupName, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -569,29 +560,22 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> validateMoveResourcesWithResponseAsync(String sourceResourceGroupName,
         ResourcesMoveInfo parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(sourceResourceGroupName, "sourceResourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (sourceResourceGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sourceResourceGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.validateMoveResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), sourceResourceGroupName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateMoveResources(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), sourceResourceGroupName, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -614,27 +598,21 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateMoveResourcesWithResponseAsync(String sourceResourceGroupName,
         ResourcesMoveInfo parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(sourceResourceGroupName, "sourceResourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (sourceResourceGroupName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sourceResourceGroupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
         context = this.client.mergeContext(context);
         return service.validateMoveResources(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), sourceResourceGroupName, contentType, parameters, context);
+            this.client.getSubscriptionId(), sourceResourceGroupName, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -734,20 +712,19 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Boolean>> checkExistenceByIdWithResponseAsync(String resourceId, String apiVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        return FluxUtil
-            .withContext(
-                context -> service.checkExistenceById(this.client.getEndpoint(), resourceId, apiVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkExistenceById(this.client.getEndpoint(), resourceId, apiVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -766,15 +743,15 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Boolean>> checkExistenceByIdWithResponseAsync(String resourceId, String apiVersion,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.checkExistenceById(this.client.getEndpoint(), resourceId, apiVersion, context);
@@ -802,20 +779,19 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<GenericResourceInner>> getByIdWithResponseAsync(String resourceId, String apiVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getById(this.client.getEndpoint(), resourceId, apiVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getById(this.client.getEndpoint(), resourceId, apiVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -832,19 +808,18 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GenericResourceInner>> getByIdWithResponseAsync(String resourceId, String apiVersion,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getById(this.client.getEndpoint(), resourceId, apiVersion, accept, context);
+        return service.getById(this.client.getEndpoint(), resourceId, apiVersion, APPLICATION_JSON, context);
     }
 
     @Override
@@ -869,27 +844,23 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateByIdWithResponseAsync(String resourceId, String apiVersion,
         GenericResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateById(this.client.getEndpoint(), resourceId, apiVersion,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateById(this.client.getEndpoint(), resourceId, apiVersion,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -907,26 +878,24 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateByIdWithResponseAsync(String resourceId, String apiVersion,
         GenericResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdateById(this.client.getEndpoint(), resourceId, apiVersion, contentType, accept,
-            parameters, context);
+        return service.createOrUpdateById(this.client.getEndpoint(), resourceId, apiVersion, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -1019,27 +988,23 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateByIdWithResponseAsync(String resourceId, String apiVersion,
         GenericResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateById(this.client.getEndpoint(), resourceId, apiVersion, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateById(this.client.getEndpoint(), resourceId, apiVersion,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1057,26 +1022,24 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateByIdWithResponseAsync(String resourceId, String apiVersion,
         GenericResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateById(this.client.getEndpoint(), resourceId, apiVersion, contentType, accept, parameters,
-            context);
+        return service.updateById(this.client.getEndpoint(), resourceId, apiVersion, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     @Override
@@ -1167,19 +1130,18 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteByIdWithResponseAsync(String resourceId, String apiVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        return FluxUtil
-            .withContext(context -> service.deleteById(this.client.getEndpoint(), resourceId, apiVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteById(this.client.getEndpoint(), resourceId, apiVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1196,15 +1158,15 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteByIdWithResponseAsync(String resourceId, String apiVersion,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.deleteById(this.client.getEndpoint(), resourceId, apiVersion, context);
@@ -1290,40 +1252,31 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     public Mono<Response<Boolean>> checkExistenceWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.checkExistence(this.client.getEndpoint(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName,
-                apiVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkExistence(this.client.getEndpoint(), this.client.getSubscriptionId(),
+            resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1346,34 +1299,27 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     private Mono<Response<Boolean>> checkExistenceWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.checkExistence(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName,
@@ -1409,41 +1355,31 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     public Mono<Response<GenericResourceInner>> getWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName,
-                apiVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getSubscriptionId(),
+            resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1466,39 +1402,32 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     private Mono<Response<GenericResourceInner>> getWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, accept, context);
+            resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1530,47 +1459,36 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion, GenericResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName,
-                apiVersion, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getSubscriptionId(),
+            resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1594,46 +1512,37 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion, GenericResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, contentType, accept,
-            parameters, context);
+            resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -1754,47 +1663,36 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion, GenericResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName,
-                apiVersion, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getSubscriptionId(),
+            resourceGroupName, resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1818,46 +1716,37 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion, GenericResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, contentType, accept,
-            parameters, context);
+            resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -1978,40 +1867,32 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName,
-                    resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName,
+                resourceProviderNamespace, parentResourcePath, resourceType, resourceName, apiVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2034,34 +1915,27 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String resourceProviderNamespace, String parentResourcePath, String resourceType, String resourceName,
         String apiVersion, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(parentResourcePath, "parentResourcePath")) != null) {
+            return Mono.error(validationError);
         }
-        if (parentResourcePath == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter parentResourcePath is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (apiVersion == null) {
-            return Mono.error(new IllegalArgumentException("Parameter apiVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(apiVersion, "apiVersion")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getSubscriptionId(), resourceGroupName,
@@ -2207,21 +2081,16 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>> listSinglePageAsync(String filter, String expand,
         Integer top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), filter, expand, top, accept, context))
-            .<PagedResponse<GenericResourceExpandedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), filter,
+                    expand, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2259,21 +2128,15 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>> listSinglePageAsync(String filter, String expand,
         Integer top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), filter,
-                expand, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                expand, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -2359,20 +2222,17 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GenericResourceExpandedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2389,18 +2249,16 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2415,18 +2273,17 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GenericResourceExpandedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2443,17 +2300,15 @@ public final class ResourcesClientImpl implements InnerSupportsListing<GenericRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GenericResourceExpandedInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

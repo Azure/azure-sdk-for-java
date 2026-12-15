@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networksecurity.fluent.AgentFabricsClient;
@@ -218,6 +219,10 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW = "2026-11-03-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AgentFabric.
      * 
@@ -231,12 +236,9 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgentFabricInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -259,10 +261,8 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgentFabricInner> getByResourceGroupWithResponse(String resourceGroupName, String agentFabricName,
         Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return service.getByResourceGroupSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, accept, context);
+        return service.getByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -364,14 +364,9 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String agentFabricName, AgentFabricInner resource) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -564,11 +559,9 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String agentFabricName,
         AgentFabricInner resource, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, contentType, accept, resource, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -813,14 +806,9 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String agentFabricName,
         AgentFabricTagsUpdate properties) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, agentFabricName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -855,11 +843,9 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String agentFabricName,
         AgentFabricTagsUpdate properties, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, contentType, accept, properties, context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -941,11 +927,10 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -976,9 +961,8 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String agentFabricName, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, context);
     }
 
     /**
@@ -1052,14 +1036,12 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentFabricInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<AgentFabricInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1081,20 +1063,6 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      * List AgentFabric resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AgentFabric list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AgentFabricInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * List AgentFabric resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1103,12 +1071,10 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentFabricInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        Response<AgentFabricListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AgentFabricListResult> res
+            = service.listByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1134,14 +1100,12 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentFabricInner>> listSinglePageAsync() {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<AgentFabricInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1160,18 +1124,6 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
     /**
      * List AgentFabric resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AgentFabric list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AgentFabricInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * List AgentFabric resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1180,12 +1132,9 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentFabricInner> listSinglePage(Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        Response<AgentFabricListResult> res
-            = service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AgentFabricListResult> res = service.listSync(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1213,13 +1162,10 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentFabricInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AgentFabricInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1248,11 +1194,9 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentFabricInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AgentFabricListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1267,13 +1211,10 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentFabricInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AgentFabricInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1302,10 +1243,8 @@ public final class AgentFabricsClientImpl implements AgentFabricsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentFabricInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AgentFabricListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

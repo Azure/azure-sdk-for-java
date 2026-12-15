@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.ManagedEnvironmentsClient;
@@ -303,6 +304,8 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the properties of a Managed Environment.
      * 
@@ -321,11 +324,10 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedEnvironmentInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -352,9 +354,8 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedEnvironmentInner> getByResourceGroupWithResponse(String resourceGroupName,
         String environmentName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -380,13 +381,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, ManagedEnvironmentInner environmentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, contentType, accept,
-                environmentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, APPLICATION_JSON,
+            environmentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -425,10 +422,8 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         ManagedEnvironmentInner environmentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, APPLICATION_JSON,
             environmentEnvelope, context);
     }
 
@@ -525,13 +520,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String environmentName,
         ManagedEnvironmentInner environmentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, contentType, accept,
-                environmentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, APPLICATION_JSON,
+            environmentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -570,10 +561,8 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String environmentName,
         ManagedEnvironmentInner environmentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, APPLICATION_JSON,
             environmentEnvelope, context);
     }
 
@@ -667,10 +656,10 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String environmentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -788,13 +777,12 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedEnvironmentInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ManagedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -822,24 +810,6 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      * Get all the Managed Environments in a resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Environments in a resource group.
-     * 
-     * Get all the Managed Environments in a resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedEnvironmentInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Get all the Environments in a resource group.
-     * 
-     * Get all the Managed Environments in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -851,11 +821,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedEnvironmentInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ManagedEnvironmentsCollection> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -885,13 +853,12 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedEnvironmentInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ManagedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -916,22 +883,6 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      * 
      * Get all Managed Environments for a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Environments for a subscription.
-     * 
-     * Get all Managed Environments for a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedEnvironmentInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Get all Environments for a subscription.
-     * 
-     * Get all Managed Environments for a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -942,11 +893,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedEnvironmentInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ManagedEnvironmentsCollection> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -979,11 +928,10 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnvironmentAuthTokenInner>> getAuthTokenWithResponseAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAuthToken(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAuthToken(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1010,9 +958,8 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnvironmentAuthTokenInner> getAuthTokenWithResponse(String resourceGroupName,
         String environmentName, Context context) {
-        final String accept = "application/json";
         return service.getAuthTokenSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1039,14 +986,12 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkloadProfileStatesInner>>
         listWorkloadProfileStatesSinglePageAsync(String resourceGroupName, String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listWorkloadProfileStates(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .<PagedResponse<WorkloadProfileStatesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listWorkloadProfileStates(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1077,26 +1022,6 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param environmentName Name of the Environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all workload Profile States for a Managed Environment..
-     * 
-     * Get all workload Profile States for a Managed Environment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkloadProfileStatesInner> listWorkloadProfileStatesSinglePage(String resourceGroupName,
-        String environmentName) {
-        return listWorkloadProfileStatesSinglePage(resourceGroupName, environmentName, Context.NONE);
-    }
-
-    /**
-     * Get all workload Profile States for a Managed Environment..
-     * 
-     * Get all workload Profile States for a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1108,12 +1033,10 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadProfileStatesInner> listWorkloadProfileStatesSinglePage(String resourceGroupName,
         String environmentName, Context context) {
-        final String accept = "application/json";
         Response<WorkloadProfileStatesCollection> res
             = service.listWorkloadProfileStatesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1147,13 +1070,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckMigrationEligibilityResponseInner>> checkMigrationEligibilityWithResponseAsync(
         String resourceGroupName, String environmentName, CheckMigrationEligibilityRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkMigrationEligibility(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, environmentName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkMigrationEligibility(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, environmentName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1179,10 +1098,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckMigrationEligibilityResponseInner> checkMigrationEligibilityWithResponse(
         String resourceGroupName, String environmentName, CheckMigrationEligibilityRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkMigrationEligibilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -1208,13 +1126,10 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedEnvironmentInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1251,11 +1166,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedEnvironmentInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ManagedEnvironmentsCollection> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1274,13 +1187,10 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedEnvironmentInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1317,11 +1227,9 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedEnvironmentInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ManagedEnvironmentsCollection> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1341,13 +1249,11 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkloadProfileStatesInner>>
         listWorkloadProfileStatesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listWorkloadProfileStatesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkloadProfileStatesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listWorkloadProfileStatesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1385,10 +1291,8 @@ public final class ManagedEnvironmentsClientImpl implements ManagedEnvironmentsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadProfileStatesInner> listWorkloadProfileStatesNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<WorkloadProfileStatesCollection> res
-            = service.listWorkloadProfileStatesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listWorkloadProfileStatesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

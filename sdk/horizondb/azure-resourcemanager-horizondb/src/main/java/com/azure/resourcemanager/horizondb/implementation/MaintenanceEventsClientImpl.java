@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.horizondb.implementation;
 
+import static com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.horizondb.fluent.MaintenanceEventsClient;
@@ -169,16 +170,15 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MaintenanceEventInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     @Override
@@ -193,9 +193,8 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MaintenanceEventInner> getWithResponse(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, poolName, maintenanceEventId, accept, context);
+            resourceGroupName, clusterName, poolName, maintenanceEventId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -223,13 +222,12 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MaintenanceEventInner>> listSinglePageAsync(String resourceGroupName, String clusterName,
         String poolName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, filter, accept, context))
-            .<PagedResponse<MaintenanceEventInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, poolName, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -257,26 +255,6 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
      * @param clusterName The name of the HorizonDB cluster.
      * @param poolName The name of the HorizonDB pool.
      * @param filter The OData filter expression to apply to the list operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MaintenanceEvent list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MaintenanceEventInner> listSinglePage(String resourceGroupName, String clusterName,
-        String poolName, String filter) {
-        return listSinglePage(resourceGroupName, clusterName, poolName, filter, Context.NONE);
-    }
-
-    /**
-     * Lists maintenance events for a HorizonDB pool. Use the OData $filter query parameter to filter by
-     * properties/status with the eq and or operators. For example, properties/status eq 'Planned' or properties/status
-     * eq 'InProgress' returns upcoming events.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the HorizonDB cluster.
-     * @param poolName The name of the HorizonDB pool.
-     * @param filter The OData filter expression to apply to the list operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -286,12 +264,10 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MaintenanceEventInner> listSinglePage(String resourceGroupName, String clusterName,
         String poolName, String filter, Context context) {
-        final String accept = "application/json";
         Response<MaintenanceEventListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, clusterName, poolName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, clusterName, poolName, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -313,13 +289,9 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> rescheduleWithResponseAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId, MaintenanceEventRescheduleRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reschedule(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reschedule(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -358,11 +330,9 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> rescheduleWithResponse(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, MaintenanceEventRescheduleRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.rescheduleSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -423,12 +393,9 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> applyNowWithResponseAsync(String resourceGroupName, String clusterName,
         String poolName, String maintenanceEventId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.applyNow(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.applyNow(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -465,10 +432,9 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> applyNowWithResponse(String resourceGroupName, String clusterName, String poolName,
         String maintenanceEventId, Context context) {
-        final String accept = "application/json";
         return service.applyNowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, poolName, maintenanceEventId,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -535,11 +501,10 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MaintenanceEventInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MaintenanceEventInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -568,10 +533,8 @@ public final class MaintenanceEventsClientImpl implements MaintenanceEventsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MaintenanceEventInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MaintenanceEventListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

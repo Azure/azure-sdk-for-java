@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.compute.recommender.implementation;
 
+import static com.azure.resourcemanager.compute.recommender.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.recommender.fluent.SkuMixPlacementScoresClient;
 import com.azure.resourcemanager.compute.recommender.fluent.models.SkuMixPlacementBaseInner;
 import com.azure.resourcemanager.compute.recommender.fluent.models.SkuMixPlacementResponseInner;
@@ -96,6 +97,8 @@ public final class SkuMixPlacementScoresClientImpl implements SkuMixPlacementSco
             @BodyParam("application/json") SkuMixPlacementRequest skuMixPlacementRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets SkuMixPlacement scoring metadata.
      * 
@@ -107,11 +110,8 @@ public final class SkuMixPlacementScoresClientImpl implements SkuMixPlacementSco
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuMixPlacementBaseInner>> getWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -131,9 +131,8 @@ public final class SkuMixPlacementScoresClientImpl implements SkuMixPlacementSco
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuMixPlacementBaseInner> getWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, context);
+            location, APPLICATION_JSON, context);
     }
 
     @Override
@@ -155,12 +154,9 @@ public final class SkuMixPlacementScoresClientImpl implements SkuMixPlacementSco
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuMixPlacementResponseInner>> postWithResponseAsync(String location,
         SkuMixPlacementRequest skuMixPlacementRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, skuMixPlacementRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, skuMixPlacementRequest,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -183,10 +179,8 @@ public final class SkuMixPlacementScoresClientImpl implements SkuMixPlacementSco
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuMixPlacementResponseInner> postWithResponse(String location,
         SkuMixPlacementRequest skuMixPlacementRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, contentType, accept, skuMixPlacementRequest, context);
+            location, APPLICATION_JSON, APPLICATION_JSON, skuMixPlacementRequest, context);
     }
 
     @Override

@@ -271,6 +271,8 @@ public final class EventGridReceiverClientImpl {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Receive a batch of Cloud Events from a subscription.
      * <p><strong>Query Parameters</strong></p>
@@ -327,9 +329,9 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> receiveWithResponseAsync(String topicName, String eventSubscriptionName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.receive(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), topicName, eventSubscriptionName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.receive(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                topicName, eventSubscriptionName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -387,9 +389,8 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> receiveWithResponse(String topicName, String eventSubscriptionName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.receiveSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
-            eventSubscriptionName, accept, requestOptions, Context.NONE);
+            eventSubscriptionName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -442,11 +443,9 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> acknowledgeWithResponseAsync(String topicName, String eventSubscriptionName,
         BinaryData acknowledgeRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.acknowledge(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                topicName, eventSubscriptionName, contentType, accept, acknowledgeRequest, requestOptions, context));
+        return FluxUtil.withContext(context -> service.acknowledge(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), topicName, eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON,
+            acknowledgeRequest, requestOptions, context));
     }
 
     /**
@@ -498,10 +497,9 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> acknowledgeWithResponse(String topicName, String eventSubscriptionName,
         BinaryData acknowledgeRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.acknowledgeSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
-            eventSubscriptionName, contentType, accept, acknowledgeRequest, requestOptions, Context.NONE);
+            eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON, acknowledgeRequest, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -561,11 +559,9 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> releaseWithResponseAsync(String topicName, String eventSubscriptionName,
         BinaryData releaseRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.release(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                topicName, eventSubscriptionName, contentType, accept, releaseRequest, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.release(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
+                eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON, releaseRequest, requestOptions, context));
     }
 
     /**
@@ -625,10 +621,8 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> releaseWithResponse(String topicName, String eventSubscriptionName,
         BinaryData releaseRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.releaseSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
-            eventSubscriptionName, contentType, accept, releaseRequest, requestOptions, Context.NONE);
+            eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON, releaseRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -680,10 +674,9 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> rejectWithResponseAsync(String topicName, String eventSubscriptionName,
         BinaryData rejectRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.reject(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            topicName, eventSubscriptionName, contentType, accept, rejectRequest, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.reject(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
+                eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON, rejectRequest, requestOptions, context));
     }
 
     /**
@@ -735,10 +728,8 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> rejectWithResponse(String topicName, String eventSubscriptionName,
         BinaryData rejectRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.rejectSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
-            eventSubscriptionName, contentType, accept, rejectRequest, requestOptions, Context.NONE);
+            eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON, rejectRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -791,11 +782,9 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> renewLocksWithResponseAsync(String topicName, String eventSubscriptionName,
         BinaryData renewLocksRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.renewLocks(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                topicName, eventSubscriptionName, contentType, accept, renewLocksRequest, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.renewLocks(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
+                eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON, renewLocksRequest, requestOptions, context));
     }
 
     /**
@@ -847,9 +836,7 @@ public final class EventGridReceiverClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> renewLocksWithResponse(String topicName, String eventSubscriptionName,
         BinaryData renewLocksRequest, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.renewLocksSync(this.getEndpoint(), this.getServiceVersion().getVersion(), topicName,
-            eventSubscriptionName, contentType, accept, renewLocksRequest, requestOptions, Context.NONE);
+            eventSubscriptionName, APPLICATION_JSON, APPLICATION_JSON, renewLocksRequest, requestOptions, Context.NONE);
     }
 }

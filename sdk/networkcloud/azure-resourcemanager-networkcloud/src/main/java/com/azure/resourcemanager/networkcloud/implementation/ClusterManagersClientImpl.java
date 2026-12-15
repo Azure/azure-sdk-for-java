@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkcloud.implementation;
 
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkcloud.fluent.ClusterManagersClient;
@@ -253,6 +254,8 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the properties of the provided cluster manager.
      * 
@@ -267,11 +270,10 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterManagerInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String clusterManagerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -294,9 +296,8 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterManagerInner> getByResourceGroupWithResponse(String resourceGroupName,
         String clusterManagerName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -324,13 +325,9 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String clusterManagerName, ClusterManagerInner clusterManagerParameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch,
-                contentType, accept, clusterManagerParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, APPLICATION_JSON, clusterManagerParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -376,11 +373,9 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterManagerName,
         ClusterManagerInner clusterManagerParameters, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch, contentType,
-            accept, clusterManagerParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, APPLICATION_JSON, clusterManagerParameters, context);
     }
 
     /**
@@ -430,30 +425,6 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
             clusterManagerParameters, ifMatch, ifNoneMatch);
         return this.client.<ClusterManagerInner, ClusterManagerInner>getLroResult(mono, this.client.getHttpPipeline(),
             ClusterManagerInner.class, ClusterManagerInner.class, this.client.getContext());
-    }
-
-    /**
-     * Create a new cluster manager or update properties of the cluster manager if it exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterManagerName The name of the cluster manager.
-     * @param clusterManagerParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterManager represents a control-plane to manage one or more
-     * on-premises clusters.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ClusterManagerInner>, ClusterManagerInner> beginCreateOrUpdate(
-        String resourceGroupName, String clusterManagerName, ClusterManagerInner clusterManagerParameters,
-        String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, clusterManagerName, clusterManagerParameters, ifMatch,
-            ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -560,12 +531,9 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     private Mono<Response<ClusterManagerInner>> updateWithResponseAsync(String resourceGroupName,
         String clusterManagerName, String ifMatch, String ifNoneMatch,
         ClusterManagerPatchParameters clusterManagerUpdateParameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch, accept,
-                clusterManagerUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, clusterManagerUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -594,10 +562,9 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     public Response<ClusterManagerInner> updateWithResponse(String resourceGroupName, String clusterManagerName,
         String ifMatch, String ifNoneMatch, ClusterManagerPatchParameters clusterManagerUpdateParameters,
         Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch, accept,
-            clusterManagerUpdateParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, clusterManagerUpdateParameters, context);
     }
 
     @Override
@@ -627,10 +594,10 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String clusterManagerName, String ifMatch, String ifNoneMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -716,26 +683,6 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
             = deleteWithResponseAsync(resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Delete the provided cluster manager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterManagerName The name of the cluster manager.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterManagerName,
-        String ifMatch, String ifNoneMatch) {
-        return beginDelete(resourceGroupName, clusterManagerName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -826,13 +773,12 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterManagerInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, accept, context))
-            .<PagedResponse<ClusterManagerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -878,24 +824,6 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of cluster managers in the provided resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ClusterManagerInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top,
-        String skipToken) {
-        return listByResourceGroupSinglePage(resourceGroupName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Get a list of cluster managers in the provided resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -905,12 +833,10 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterManagerInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top,
         String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ClusterManagerList> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -943,13 +869,12 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterManagerInner>> listSinglePageAsync(Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), top, skipToken, accept, context))
-            .<PagedResponse<ClusterManagerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), top,
+                    skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -990,22 +915,6 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of cluster managers in the provided subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ClusterManagerInner> listSinglePage(Integer top, String skipToken) {
-        return listSinglePage(top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Get a list of cluster managers in the provided subscription.
-     * 
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1014,11 +923,9 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterManagerInner> listSinglePage(Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ClusterManagerList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1053,11 +960,9 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
     private Mono<Response<Flux<ByteBuffer>>> updateRelayPrivateEndpointConnectionWithResponseAsync(
         String resourceGroupName, String clusterManagerName,
         ClusterManagerUpdateRelayPrivateEndpointConnectionParameters clusterManagerUpdateRelayPrivateEndpointConnectionParameters) {
-        return FluxUtil
-            .withContext(context -> service.updateRelayPrivateEndpointConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterManagerName,
-                clusterManagerUpdateRelayPrivateEndpointConnectionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateRelayPrivateEndpointConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterManagerName,
+            clusterManagerUpdateRelayPrivateEndpointConnectionParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1151,27 +1056,6 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
         return this.client.<OperationStatusResult, OperationStatusResult>getLroResult(mono,
             this.client.getHttpPipeline(), OperationStatusResult.class, OperationStatusResult.class,
             this.client.getContext());
-    }
-
-    /**
-     * Update the private endpoint connection for the Azure Relay namespace managed by the specified cluster manager.
-     * Use this operation to approve or reject a pending private endpoint connection request for the relay namespace
-     * managed by the cluster manager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterManagerName The name of the cluster manager.
-     * @param clusterManagerUpdateRelayPrivateEndpointConnectionParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OperationStatusResult>, OperationStatusResult>
-        beginUpdateRelayPrivateEndpointConnection(String resourceGroupName, String clusterManagerName,
-            ClusterManagerUpdateRelayPrivateEndpointConnectionParameters clusterManagerUpdateRelayPrivateEndpointConnectionParameters) {
-        return beginUpdateRelayPrivateEndpointConnection(resourceGroupName, clusterManagerName,
-            clusterManagerUpdateRelayPrivateEndpointConnectionParameters, Context.NONE);
     }
 
     @Override
@@ -1272,13 +1156,10 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterManagerInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ClusterManagerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1307,11 +1188,9 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterManagerInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ClusterManagerList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1326,13 +1205,10 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterManagerInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ClusterManagerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1361,10 +1237,8 @@ public final class ClusterManagersClientImpl implements ClusterManagersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterManagerInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ClusterManagerList> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

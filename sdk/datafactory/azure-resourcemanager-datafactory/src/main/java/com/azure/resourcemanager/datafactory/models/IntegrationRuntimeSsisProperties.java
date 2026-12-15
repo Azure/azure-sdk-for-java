@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -289,14 +288,9 @@ public final class IntegrationRuntimeSsisProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the IntegrationRuntimeSsisProperties.
      */
     public static IntegrationRuntimeSsisProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeSsisProperties deserializedIntegrationRuntimeSsisProperties
-                = new IntegrationRuntimeSsisProperties();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeSsisProperties::new,
+            (deserializedIntegrationRuntimeSsisProperties, fieldName, reader) -> {
                 if ("catalogInfo".equals(fieldName)) {
                     deserializedIntegrationRuntimeSsisProperties.catalogInfo
                         = IntegrationRuntimeSsisCatalogInfo.fromJson(reader);
@@ -323,16 +317,13 @@ public final class IntegrationRuntimeSsisProperties implements JsonSerializable<
                 } else if ("credential".equals(fieldName)) {
                     deserializedIntegrationRuntimeSsisProperties.credential = CredentialReference.fromJson(reader);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedIntegrationRuntimeSsisProperties.additionalProperties == null) {
+                        deserializedIntegrationRuntimeSsisProperties.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedIntegrationRuntimeSsisProperties.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedIntegrationRuntimeSsisProperties.additionalProperties = additionalProperties;
-
-            return deserializedIntegrationRuntimeSsisProperties;
-        });
+            });
     }
 }

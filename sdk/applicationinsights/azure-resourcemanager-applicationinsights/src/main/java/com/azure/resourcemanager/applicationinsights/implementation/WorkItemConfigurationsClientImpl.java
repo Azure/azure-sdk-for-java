@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.WorkItemConfigurationsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.WorkItemConfigurationInner;
 import com.azure.resourcemanager.applicationinsights.implementation.models.WorkItemConfigurationsListResult;
@@ -201,6 +202,10 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE = "2015-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the list work item configurations that exist for the application.
      * 
@@ -215,14 +220,12 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkItemConfigurationInner>> listSinglePageAsync(String resourceGroupName,
         String resourceName) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, accept, context))
-            .<PagedResponse<WorkItemConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -247,21 +250,6 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceName The name of the Application Insights component resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws WorkItemConfigurationErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list work item configurations that exist for the application along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkItemConfigurationInner> listSinglePage(String resourceGroupName, String resourceName) {
-        return listSinglePage(resourceGroupName, resourceName, Context.NONE);
-    }
-
-    /**
-     * Gets the list work item configurations that exist for the application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws WorkItemConfigurationErrorException thrown if the request is rejected by server.
@@ -271,12 +259,10 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkItemConfigurationInner> listSinglePage(String resourceGroupName, String resourceName,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        Response<WorkItemConfigurationsListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkItemConfigurationsListResult> res
+            = service.listSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -308,14 +294,9 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkItemConfigurationInner>> createWithResponseAsync(String resourceGroupName,
         String resourceName, WorkItemCreateConfiguration workItemConfigurationProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, resourceName, contentType, accept, workItemConfigurationProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            workItemConfigurationProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -341,11 +322,9 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkItemConfigurationInner> createWithResponse(String resourceGroupName, String resourceName,
         WorkItemCreateConfiguration workItemConfigurationProperties, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, contentType, accept, workItemConfigurationProperties, context);
+        return service.createSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            workItemConfigurationProperties, context);
     }
 
     @Override
@@ -370,12 +349,10 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkItemConfigurationInner>> getDefaultWithResponseAsync(String resourceGroupName,
         String resourceName) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefault(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getDefault(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -398,10 +375,8 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkItemConfigurationInner> getDefaultWithResponse(String resourceGroupName, String resourceName,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getDefaultSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, accept, context);
+        return service.getDefaultSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -425,11 +400,10 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String workItemConfigId) {
-        final String apiVersion = "2015-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, workItemConfigId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                resourceGroupName, this.client.getSubscriptionId(), resourceName, workItemConfigId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -454,8 +428,7 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, String workItemConfigId,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
             this.client.getSubscriptionId(), resourceName, workItemConfigId, context);
     }
 
@@ -481,12 +454,9 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkItemConfigurationInner>> getItemWithResponseAsync(String resourceGroupName,
         String resourceName, String workItemConfigId) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getItem(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, workItemConfigId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getItem(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            resourceGroupName, this.client.getSubscriptionId(), resourceName, workItemConfigId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -513,10 +483,8 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkItemConfigurationInner> getItemWithResponse(String resourceGroupName, String resourceName,
         String workItemConfigId, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getItemSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, workItemConfigId, accept, context);
+        return service.getItemSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, workItemConfigId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -543,14 +511,10 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkItemConfigurationInner>> updateItemWithResponseAsync(String resourceGroupName,
         String resourceName, String workItemConfigId, WorkItemCreateConfiguration workItemConfigurationProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateItem(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, workItemConfigId, contentType, accept,
-                workItemConfigurationProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateItem(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName, this.client.getSubscriptionId(), resourceName,
+            workItemConfigId, APPLICATION_JSON, APPLICATION_JSON, workItemConfigurationProperties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -579,12 +543,9 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkItemConfigurationInner> updateItemWithResponse(String resourceGroupName, String resourceName,
         String workItemConfigId, WorkItemCreateConfiguration workItemConfigurationProperties, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateItemSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, workItemConfigId, contentType, accept,
-            workItemConfigurationProperties, context);
+        return service.updateItemSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            resourceGroupName, this.client.getSubscriptionId(), resourceName, workItemConfigId, APPLICATION_JSON,
+            APPLICATION_JSON, workItemConfigurationProperties, context);
     }
 
     @Override
@@ -607,11 +568,10 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkItemConfigurationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkItemConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -640,10 +600,8 @@ public final class WorkItemConfigurationsClientImpl implements WorkItemConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkItemConfigurationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkItemConfigurationsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

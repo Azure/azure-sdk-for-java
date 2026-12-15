@@ -7,7 +7,6 @@ package com.azure.resourcemanager.mongocluster.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -82,6 +81,11 @@ public final class MongoClusterUpdateProperties implements JsonSerializable<Mong
      * network restrictions.
      */
     private NetworkBypassMode networkBypassMode;
+
+    /*
+     * The service-managed failover configuration for the cluster.
+     */
+    private ServiceManagedFailoverProperties serviceManagedFailover;
 
     /**
      * Creates an instance of MongoClusterUpdateProperties class.
@@ -356,6 +360,27 @@ public final class MongoClusterUpdateProperties implements JsonSerializable<Mong
     }
 
     /**
+     * Get the serviceManagedFailover property: The service-managed failover configuration for the cluster.
+     * 
+     * @return the serviceManagedFailover value.
+     */
+    public ServiceManagedFailoverProperties serviceManagedFailover() {
+        return this.serviceManagedFailover;
+    }
+
+    /**
+     * Set the serviceManagedFailover property: The service-managed failover configuration for the cluster.
+     * 
+     * @param serviceManagedFailover the serviceManagedFailover value to set.
+     * @return the MongoClusterUpdateProperties object itself.
+     */
+    public MongoClusterUpdateProperties
+        withServiceManagedFailover(ServiceManagedFailoverProperties serviceManagedFailover) {
+        this.serviceManagedFailover = serviceManagedFailover;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -377,6 +402,7 @@ public final class MongoClusterUpdateProperties implements JsonSerializable<Mong
         jsonWriter.writeJsonField("encryption", this.encryption);
         jsonWriter.writeStringField("networkBypassMode",
             this.networkBypassMode == null ? null : this.networkBypassMode.toString());
+        jsonWriter.writeJsonField("serviceManagedFailover", this.serviceManagedFailover);
         return jsonWriter.writeEndObject();
     }
 
@@ -389,12 +415,8 @@ public final class MongoClusterUpdateProperties implements JsonSerializable<Mong
      * @throws IOException If an error occurs while reading the MongoClusterUpdateProperties.
      */
     public static MongoClusterUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MongoClusterUpdateProperties deserializedMongoClusterUpdateProperties = new MongoClusterUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.mongocluster.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MongoClusterUpdateProperties::new, (deserializedMongoClusterUpdateProperties, fieldName, reader) -> {
                 if ("administrator".equals(fieldName)) {
                     deserializedMongoClusterUpdateProperties.administrator = AdministratorProperties.fromJson(reader);
                 } else if ("serverVersion".equals(fieldName)) {
@@ -426,12 +448,12 @@ public final class MongoClusterUpdateProperties implements JsonSerializable<Mong
                 } else if ("networkBypassMode".equals(fieldName)) {
                     deserializedMongoClusterUpdateProperties.networkBypassMode
                         = NetworkBypassMode.fromString(reader.getString());
+                } else if ("serviceManagedFailover".equals(fieldName)) {
+                    deserializedMongoClusterUpdateProperties.serviceManagedFailover
+                        = ServiceManagedFailoverProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMongoClusterUpdateProperties;
-        });
+            });
     }
 }

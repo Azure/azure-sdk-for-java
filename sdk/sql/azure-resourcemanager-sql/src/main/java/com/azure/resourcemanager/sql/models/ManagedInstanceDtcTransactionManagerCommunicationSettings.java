@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,13 +130,9 @@ public final class ManagedInstanceDtcTransactionManagerCommunicationSettings
      */
     public static ManagedInstanceDtcTransactionManagerCommunicationSettings fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedInstanceDtcTransactionManagerCommunicationSettings deserializedManagedInstanceDtcTransactionManagerCommunicationSettings
-                = new ManagedInstanceDtcTransactionManagerCommunicationSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedInstanceDtcTransactionManagerCommunicationSettings::new,
+            (deserializedManagedInstanceDtcTransactionManagerCommunicationSettings, fieldName, reader) -> {
                 if ("allowInboundEnabled".equals(fieldName)) {
                     deserializedManagedInstanceDtcTransactionManagerCommunicationSettings.allowInboundEnabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -150,9 +145,6 @@ public final class ManagedInstanceDtcTransactionManagerCommunicationSettings
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedInstanceDtcTransactionManagerCommunicationSettings;
-        });
+            });
     }
 }

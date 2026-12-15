@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class SignalRServiceUsageName implements JsonSerializable<SignalRSe
      * @throws IOException If an error occurs while reading the SignalRServiceUsageName.
      */
     public static SignalRServiceUsageName fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SignalRServiceUsageName deserializedSignalRServiceUsageName = new SignalRServiceUsageName();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SignalRServiceUsageName::new, (deserializedSignalRServiceUsageName, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedSignalRServiceUsageName.value = reader.getString();
                 } else if ("localizedValue".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class SignalRServiceUsageName implements JsonSerializable<SignalRSe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSignalRServiceUsageName;
-        });
+            });
     }
 }

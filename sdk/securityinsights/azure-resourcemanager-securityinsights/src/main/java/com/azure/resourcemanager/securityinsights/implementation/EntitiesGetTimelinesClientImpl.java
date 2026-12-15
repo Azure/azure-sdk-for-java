@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.EntitiesGetTimelinesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.EntityTimelineResponseInner;
 import com.azure.resourcemanager.securityinsights.models.EntityTimelineParameters;
@@ -79,6 +80,8 @@ public final class EntitiesGetTimelinesClientImpl implements EntitiesGetTimeline
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Timeline for an entity.
      * 
@@ -95,13 +98,9 @@ public final class EntitiesGetTimelinesClientImpl implements EntitiesGetTimeline
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EntityTimelineResponseInner>> listWithResponseAsync(String resourceGroupName,
         String workspaceName, String entityId, EntityTimelineParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, entityId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -127,10 +126,8 @@ public final class EntitiesGetTimelinesClientImpl implements EntitiesGetTimeline
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EntityTimelineResponseInner> listWithResponse(String resourceGroupName, String workspaceName,
         String entityId, EntityTimelineParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, entityId, contentType, accept, parameters, context);
+            resourceGroupName, workspaceName, entityId, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.oracledatabase.fluent.DbNodesClient;
@@ -147,6 +148,8 @@ public final class DbNodesClientImpl implements DbNodesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DbNode.
      * 
@@ -161,11 +164,9 @@ public final class DbNodesClientImpl implements DbNodesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DbNodeInner>> getWithResponseAsync(String resourceGroupName, String cloudvmclustername,
         String dbnodeocid) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, dbnodeocid, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, dbnodeocid, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -189,9 +190,8 @@ public final class DbNodesClientImpl implements DbNodesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DbNodeInner> getWithResponse(String resourceGroupName, String cloudvmclustername, String dbnodeocid,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudvmclustername, dbnodeocid, accept, context);
+            resourceGroupName, cloudvmclustername, dbnodeocid, APPLICATION_JSON, context);
     }
 
     @Override
@@ -214,13 +214,12 @@ public final class DbNodesClientImpl implements DbNodesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DbNodeInner>> listByCloudVmClusterSinglePageAsync(String resourceGroupName,
         String cloudvmclustername) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCloudVmCluster(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, accept, context))
-            .<PagedResponse<DbNodeInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCloudVmCluster(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -244,22 +243,6 @@ public final class DbNodesClientImpl implements DbNodesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudvmclustername CloudVmCluster name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbNode list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DbNodeInner> listByCloudVmClusterSinglePage(String resourceGroupName,
-        String cloudvmclustername) {
-        return listByCloudVmClusterSinglePage(resourceGroupName, cloudvmclustername, Context.NONE);
-    }
-
-    /**
-     * List DbNode resources by CloudVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudvmclustername CloudVmCluster name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -269,12 +252,10 @@ public final class DbNodesClientImpl implements DbNodesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbNodeInner> listByCloudVmClusterSinglePage(String resourceGroupName,
         String cloudvmclustername, Context context) {
-        final String accept = "application/json";
         Response<DbNodeListResult> res
             = service.listByCloudVmClusterSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -307,13 +288,9 @@ public final class DbNodesClientImpl implements DbNodesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> actionWithResponseAsync(String resourceGroupName,
         String cloudvmclustername, String dbnodeocid, DbNodeAction body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.action(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, dbnodeocid, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.action(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, dbnodeocid, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -350,11 +327,9 @@ public final class DbNodesClientImpl implements DbNodesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> actionWithResponse(String resourceGroupName, String cloudvmclustername,
         String dbnodeocid, DbNodeAction body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.actionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, dbnodeocid, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudvmclustername, dbnodeocid, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -441,13 +416,10 @@ public final class DbNodesClientImpl implements DbNodesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DbNodeInner>> listByCloudVmClusterNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByCloudVmClusterNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DbNodeInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByCloudVmClusterNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -476,10 +448,8 @@ public final class DbNodesClientImpl implements DbNodesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbNodeInner> listByCloudVmClusterNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DbNodeListResult> res
-            = service.listByCloudVmClusterNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByCloudVmClusterNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

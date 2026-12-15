@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerservicefleet.implementation;
 
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerservicefleet.fluent.UpdateRunsClient;
@@ -230,6 +231,8 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a UpdateRun.
      * 
@@ -244,11 +247,9 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<UpdateRunInner>> getWithResponseAsync(String resourceGroupName, String fleetName,
         String updateRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, updateRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, updateRunName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -272,9 +273,8 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UpdateRunInner> getWithResponse(String resourceGroupName, String fleetName, String updateRunName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, fleetName, updateRunName, accept, context);
+            resourceGroupName, fleetName, updateRunName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -301,13 +301,9 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String fleetName,
         String updateRunName, UpdateRunInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, updateRunName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, updateRunName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -349,11 +345,9 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String fleetName,
         String updateRunName, UpdateRunInner resource, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, updateRunName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -402,28 +396,6 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
             updateRunName, resource, ifMatch, ifNoneMatch);
         return this.client.<UpdateRunInner, UpdateRunInner>getLroResult(mono, this.client.getHttpPipeline(),
             UpdateRunInner.class, UpdateRunInner.class, this.client.getContext());
-    }
-
-    /**
-     * Create a UpdateRun.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateRunName The name of the UpdateRun resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a multi-stage process to perform update operations across members
-     * of a Fleet.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<UpdateRunInner>, UpdateRunInner> beginCreateOrUpdate(String resourceGroupName,
-        String fleetName, String updateRunName, UpdateRunInner resource, String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, fleetName, updateRunName, resource, ifMatch, ifNoneMatch,
-            Context.NONE);
     }
 
     @Override
@@ -526,10 +498,10 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String fleetName,
         String updateRunName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -610,24 +582,6 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
             = deleteWithResponseAsync(resourceGroupName, fleetName, updateRunName, ifMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Delete a UpdateRun.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateRunName The name of the UpdateRun resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
-        String updateRunName, String ifMatch) {
-        return beginDelete(resourceGroupName, fleetName, updateRunName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -714,13 +668,12 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpdateRunInner>> listByFleetSinglePageAsync(String resourceGroupName, String fleetName,
         Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleet(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, context))
-            .<PagedResponse<UpdateRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFleet(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, fleetName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -767,24 +720,6 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
      * @param fleetName The name of the Fleet resource.
      * @param top The number of result items to return.
      * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a UpdateRun list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UpdateRunInner> listByFleetSinglePage(String resourceGroupName, String fleetName, Integer top,
-        String skipToken) {
-        return listByFleetSinglePage(resourceGroupName, fleetName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * List UpdateRun resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param top The number of result items to return.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -794,12 +729,10 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpdateRunInner> listByFleetSinglePage(String resourceGroupName, String fleetName, Integer top,
         String skipToken, Context context) {
-        final String accept = "application/json";
-        Response<UpdateRunListResult> res
-            = service.listByFleetSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<UpdateRunListResult> res = service.listByFleetSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -834,11 +767,9 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName, String fleetName,
         String updateRunName, String ifMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -875,9 +806,9 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String fleetName, String updateRunName,
         String ifMatch, Context context) {
-        final String accept = "application/json";
         return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -922,25 +853,6 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
             = startWithResponseAsync(resourceGroupName, fleetName, updateRunName, ifMatch);
         return this.client.<UpdateRunInner, UpdateRunInner>getLroResult(mono, this.client.getHttpPipeline(),
             UpdateRunInner.class, UpdateRunInner.class, this.client.getContext());
-    }
-
-    /**
-     * Starts an UpdateRun.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateRunName The name of the UpdateRun resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a multi-stage process to perform update operations across members
-     * of a Fleet.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<UpdateRunInner>, UpdateRunInner> beginStart(String resourceGroupName,
-        String fleetName, String updateRunName, String ifMatch) {
-        return beginStart(resourceGroupName, fleetName, updateRunName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -1031,11 +943,9 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopWithResponseAsync(String resourceGroupName, String fleetName,
         String updateRunName, String ifMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1072,9 +982,8 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopWithResponse(String resourceGroupName, String fleetName, String updateRunName,
         String ifMatch, Context context) {
-        final String accept = "application/json";
         return service.stopSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, ifMatch, fleetName, updateRunName, accept, context);
+            resourceGroupName, ifMatch, fleetName, updateRunName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1119,25 +1028,6 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
             = stopWithResponseAsync(resourceGroupName, fleetName, updateRunName, ifMatch);
         return this.client.<UpdateRunInner, UpdateRunInner>getLroResult(mono, this.client.getHttpPipeline(),
             UpdateRunInner.class, UpdateRunInner.class, this.client.getContext());
-    }
-
-    /**
-     * Stops an UpdateRun.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateRunName The name of the UpdateRun resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a multi-stage process to perform update operations across members
-     * of a Fleet.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<UpdateRunInner>, UpdateRunInner> beginStop(String resourceGroupName, String fleetName,
-        String updateRunName, String ifMatch) {
-        return beginStop(resourceGroupName, fleetName, updateRunName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -1228,13 +1118,9 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> skipWithResponseAsync(String resourceGroupName, String fleetName,
         String updateRunName, SkipProperties body, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.skip(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.skip(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, updateRunName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1273,10 +1159,8 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> skipWithResponse(String resourceGroupName, String fleetName, String updateRunName,
         SkipProperties body, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.skipSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, ifMatch, fleetName, updateRunName, contentType, accept, body, context);
+            resourceGroupName, ifMatch, fleetName, updateRunName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1323,26 +1207,6 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
             = skipWithResponseAsync(resourceGroupName, fleetName, updateRunName, body, ifMatch);
         return this.client.<UpdateRunInner, UpdateRunInner>getLroResult(mono, this.client.getHttpPipeline(),
             UpdateRunInner.class, UpdateRunInner.class, this.client.getContext());
-    }
-
-    /**
-     * Skips one or a combination of member/group/stage/afterStageWait(s) of an update run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param updateRunName The name of the UpdateRun resource.
-     * @param body The content of the action request.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a multi-stage process to perform update operations across members
-     * of a Fleet.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<UpdateRunInner>, UpdateRunInner> beginSkip(String resourceGroupName, String fleetName,
-        String updateRunName, SkipProperties body, String ifMatch) {
-        return beginSkip(resourceGroupName, fleetName, updateRunName, body, ifMatch, Context.NONE);
     }
 
     @Override
@@ -1432,12 +1296,10 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpdateRunInner>> listByFleetNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UpdateRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1466,10 +1328,8 @@ public final class UpdateRunsClientImpl implements UpdateRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpdateRunInner> listByFleetNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<UpdateRunListResult> res
-            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

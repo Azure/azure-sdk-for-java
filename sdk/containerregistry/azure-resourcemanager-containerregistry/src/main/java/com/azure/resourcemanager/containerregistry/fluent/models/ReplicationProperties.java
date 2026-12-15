@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.ProvisioningState;
 import com.azure.resourcemanager.containerregistry.models.Status;
@@ -143,12 +142,8 @@ public final class ReplicationProperties implements JsonSerializable<Replication
      * @throws IOException If an error occurs while reading the ReplicationProperties.
      */
     public static ReplicationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationProperties deserializedReplicationProperties = new ReplicationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicationProperties::new, (deserializedReplicationProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedReplicationProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -162,9 +157,6 @@ public final class ReplicationProperties implements JsonSerializable<Replication
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationProperties;
-        });
+            });
     }
 }

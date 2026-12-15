@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupResourceEncryptionConfigsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.BackupResourceEncryptionConfigExtendedResourceInner;
 import com.azure.resourcemanager.recoveryservicesbackup.models.BackupResourceEncryptionConfigResource;
@@ -99,6 +100,8 @@ public final class BackupResourceEncryptionConfigsClientImpl implements BackupRe
             @BodyParam("application/json") BackupResourceEncryptionConfigResource parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Fetches Vault Encryption config.
      * 
@@ -112,11 +115,10 @@ public final class BackupResourceEncryptionConfigsClientImpl implements BackupRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BackupResourceEncryptionConfigExtendedResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -139,9 +141,8 @@ public final class BackupResourceEncryptionConfigsClientImpl implements BackupRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BackupResourceEncryptionConfigExtendedResourceInner> getWithResponse(String vaultName,
         String resourceGroupName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, accept, context);
+            resourceGroupName, vaultName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -164,11 +165,10 @@ public final class BackupResourceEncryptionConfigsClientImpl implements BackupRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateWithResponseAsync(String vaultName, String resourceGroupName,
         BackupResourceEncryptionConfigResource parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -192,9 +192,8 @@ public final class BackupResourceEncryptionConfigsClientImpl implements BackupRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateWithResponse(String vaultName, String resourceGroupName,
         BackupResourceEncryptionConfigResource parameters, Context context) {
-        final String contentType = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, parameters, context);
     }
 
     @Override

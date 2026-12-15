@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class ClientDiscoveryDisplay implements JsonSerializable<ClientDisc
      * @throws IOException If an error occurs while reading the ClientDiscoveryDisplay.
      */
     public static ClientDiscoveryDisplay fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClientDiscoveryDisplay deserializedClientDiscoveryDisplay = new ClientDiscoveryDisplay();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ClientDiscoveryDisplay::new, (deserializedClientDiscoveryDisplay, fieldName, reader) -> {
                 if ("provider".equals(fieldName)) {
                     deserializedClientDiscoveryDisplay.provider = reader.getString();
                 } else if ("resource".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class ClientDiscoveryDisplay implements JsonSerializable<ClientDisc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClientDiscoveryDisplay;
-        });
+            });
     }
 }

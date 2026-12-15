@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.workloadorchestration.implementation;
 
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadorchestration.fluent.SolutionTemplateVersionsClient;
@@ -179,6 +180,8 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Solution Template Version Resource.
      * 
@@ -194,12 +197,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionTemplateVersionInner>> getWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -224,9 +224,8 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SolutionTemplateVersionInner> getWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, solutionTemplateName, solutionTemplateVersionName, accept, context);
+            resourceGroupName, solutionTemplateName, solutionTemplateVersionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -251,14 +250,12 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SolutionTemplateVersionInner>>
         listBySolutionTemplateSinglePageAsync(String resourceGroupName, String solutionTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySolutionTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, accept, context))
-            .<PagedResponse<SolutionTemplateVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySolutionTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -283,22 +280,6 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param solutionTemplateName The name of the SolutionTemplate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SolutionTemplateVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SolutionTemplateVersionInner> listBySolutionTemplateSinglePage(String resourceGroupName,
-        String solutionTemplateName) {
-        return listBySolutionTemplateSinglePage(resourceGroupName, solutionTemplateName, Context.NONE);
-    }
-
-    /**
-     * List Solution Template Version Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionTemplateName The name of the SolutionTemplate.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -308,12 +289,10 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SolutionTemplateVersionInner> listBySolutionTemplateSinglePage(String resourceGroupName,
         String solutionTemplateName, Context context) {
-        final String accept = "application/json";
         Response<SolutionTemplateVersionListResult> res
             = service.listBySolutionTemplateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -347,12 +326,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> bulkDeploySolutionWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkDeploySolutionParameter body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkDeploySolution(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkDeploySolution(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -390,10 +366,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> bulkDeploySolutionWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkDeploySolutionParameter body, Context context) {
-        final String contentType = "application/json";
         return service.bulkDeploySolutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, body, context);
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -485,12 +460,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> bulkPublishSolutionWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkPublishSolutionParameter body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkPublishSolution(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkPublishSolution(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName,
+            solutionTemplateVersionName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -528,10 +500,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> bulkPublishSolutionWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkPublishSolutionParameter body, Context context) {
-        final String contentType = "application/json";
         return service.bulkPublishSolutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, body, context);
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -621,13 +592,11 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SolutionTemplateVersionInner>>
         listBySolutionTemplateNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySolutionTemplateNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SolutionTemplateVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySolutionTemplateNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -657,10 +626,8 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SolutionTemplateVersionInner> listBySolutionTemplateNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SolutionTemplateVersionListResult> res
-            = service.listBySolutionTemplateNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySolutionTemplateNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hardwaresecuritymodules.implementation;
 
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hardwaresecuritymodules.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hardwaresecuritymodules.fluent.PaymentHsmClusterPrivateLinkResourcesClient;
 import com.azure.resourcemanager.hardwaresecuritymodules.fluent.models.PrivateLinkResourceInner;
 import com.azure.resourcemanager.hardwaresecuritymodules.implementation.models.PrivateLinkResourceListResult;
@@ -102,6 +103,8 @@ public final class PaymentHsmClusterPrivateLinkResourcesClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the private link resources supported for the Payment Hsm Cluster.
      * 
@@ -117,14 +120,11 @@ public final class PaymentHsmClusterPrivateLinkResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PrivateLinkResourceInner>>
         listByPaymentHsmClusterSinglePageAsync(String resourceGroupName, String paymentHsmClusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByPaymentHsmCluster(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, accept, context))
-            .<PagedResponse<PrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByPaymentHsmCluster(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -152,23 +152,6 @@ public final class PaymentHsmClusterPrivateLinkResourcesClientImpl
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
      * Cluster names must be between 3 and 23 characters in length.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the private link resources supported for the Payment Hsm Cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PrivateLinkResourceInner> listByPaymentHsmClusterSinglePage(String resourceGroupName,
-        String paymentHsmClusterName) {
-        return listByPaymentHsmClusterSinglePage(resourceGroupName, paymentHsmClusterName, Context.NONE);
-    }
-
-    /**
-     * Gets the private link resources supported for the Payment Hsm Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param paymentHsmClusterName The name of the Payment HSM Cluster within the specified resource group. Payment HSM
-     * Cluster names must be between 3 and 23 characters in length.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -178,12 +161,10 @@ public final class PaymentHsmClusterPrivateLinkResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PrivateLinkResourceInner> listByPaymentHsmClusterSinglePage(String resourceGroupName,
         String paymentHsmClusterName, Context context) {
-        final String accept = "application/json";
         Response<PrivateLinkResourceListResult> res
             = service.listByPaymentHsmClusterSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, paymentHsmClusterName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -214,13 +195,11 @@ public final class PaymentHsmClusterPrivateLinkResourcesClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PrivateLinkResourceInner>> listByPaymentHsmClusterNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByPaymentHsmClusterNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByPaymentHsmClusterNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -250,10 +229,8 @@ public final class PaymentHsmClusterPrivateLinkResourcesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PrivateLinkResourceInner> listByPaymentHsmClusterNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<PrivateLinkResourceListResult> res
-            = service.listByPaymentHsmClusterNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByPaymentHsmClusterNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

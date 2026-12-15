@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -127,12 +126,8 @@ public final class Cron implements JsonSerializable<Cron> {
      * @throws IOException If an error occurs while reading the Cron.
      */
     public static Cron fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Cron deserializedCron = new Cron();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Cron::new, (deserializedCron, fieldName, reader) -> {
                 if ("startTime".equals(fieldName)) {
                     deserializedCron.startTime = reader.getString();
                 } else if ("timeZone".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class Cron implements JsonSerializable<Cron> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCron;
-        });
+            });
     }
 }

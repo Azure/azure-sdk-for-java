@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.RaiRegosClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.RaiRegoInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.RaiRegoListResult;
@@ -155,6 +156,8 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets one reusable Rego artifact.
      * 
@@ -169,11 +172,9 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<RaiRegosGetResponse> getWithResponseAsync(String resourceGroupName, String accountName,
         String raiRegoName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiRegoName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiRegoName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -197,9 +198,8 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RaiRegosGetResponse getWithResponse(String resourceGroupName, String accountName, String raiRegoName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, raiRegoName, accept, context);
+            resourceGroupName, accountName, raiRegoName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -225,13 +225,9 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<RaiRegosCreateOrUpdateResponse> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String raiRegoName, RaiRegoInner raiRego, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiRegoName, ifMatch, ifNoneMatch,
-                contentType, accept, raiRego, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, raiRegoName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, APPLICATION_JSON, raiRego, context), () -> this.client.getContext());
     }
 
     /**
@@ -259,11 +255,9 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RaiRegosCreateOrUpdateResponse createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String raiRegoName, RaiRegoInner raiRego, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, raiRegoName, ifMatch, ifNoneMatch,
-            contentType, accept, raiRego, context);
+            APPLICATION_JSON, APPLICATION_JSON, raiRego, context);
     }
 
     @Override
@@ -291,10 +285,10 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String raiRegoName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, raiRegoName, ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, raiRegoName, ifMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -345,13 +339,12 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RaiRegoInner>> listSinglePageAsync(String resourceGroupName, String accountName,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, top, accept, context))
-            .<PagedResponse<RaiRegoInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -394,22 +387,6 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
      * @param top The maximum number of reusable Rego artifacts to return. Defaults to 10.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of account-scoped reusable Rego resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RaiRegoInner> listSinglePage(String resourceGroupName, String accountName, Integer top) {
-        return listSinglePage(resourceGroupName, accountName, top, Context.NONE);
-    }
-
-    /**
-     * Lists reusable Rego artifacts on an account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param top The maximum number of reusable Rego artifacts to return. Defaults to 10.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -419,11 +396,9 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RaiRegoInner> listSinglePage(String resourceGroupName, String accountName, Integer top,
         Context context) {
-        final String accept = "application/json";
         Response<RaiRegoListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -453,11 +428,10 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RaiRegoInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RaiRegoInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -486,9 +460,8 @@ public final class RaiRegosClientImpl implements RaiRegosClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RaiRegoInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<RaiRegoListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<RaiRegoListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

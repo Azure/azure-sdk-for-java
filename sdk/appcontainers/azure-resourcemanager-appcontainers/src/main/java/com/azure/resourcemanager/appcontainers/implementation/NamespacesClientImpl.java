@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.NamespacesClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.CheckNameAvailabilityResponseInner;
 import com.azure.resourcemanager.appcontainers.models.CheckNameAvailabilityRequest;
@@ -79,6 +80,8 @@ public final class NamespacesClientImpl implements NamespacesClient {
             @BodyParam("application/json") CheckNameAvailabilityRequest checkNameAvailabilityRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Checks the resource name availability.
      * 
@@ -95,13 +98,9 @@ public final class NamespacesClientImpl implements NamespacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseInner>> checkNameAvailabilityWithResponseAsync(
         String resourceGroupName, String environmentName, CheckNameAvailabilityRequest checkNameAvailabilityRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, environmentName,
-                contentType, accept, checkNameAvailabilityRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, environmentName,
+            APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -128,10 +127,8 @@ public final class NamespacesClientImpl implements NamespacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner> checkNameAvailabilityWithResponse(String resourceGroupName,
         String environmentName, CheckNameAvailabilityRequest checkNameAvailabilityRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, APPLICATION_JSON,
             checkNameAvailabilityRequest, context);
     }
 

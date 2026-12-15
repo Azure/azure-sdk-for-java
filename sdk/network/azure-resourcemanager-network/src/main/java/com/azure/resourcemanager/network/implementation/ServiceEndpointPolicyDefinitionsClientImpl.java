@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.ServiceEndpointPolicyDefinitionsClient;
@@ -124,36 +126,43 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ServiceEndpointPolicyDefinitionInner>> getWithResponseAsync(String resourceGroupName,
         String serviceEndpointPolicyName, String serviceEndpointPolicyDefinitionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyDefinitionName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, serviceEndpointPolicyName, serviceEndpointPolicyDefinitionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
+            serviceEndpointPolicyDefinitionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -172,31 +181,24 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceEndpointPolicyDefinitionInner>> getWithResponseAsync(String resourceGroupName,
         String serviceEndpointPolicyName, String serviceEndpointPolicyDefinitionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyDefinitionName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            serviceEndpointPolicyName, serviceEndpointPolicyDefinitionName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
+            serviceEndpointPolicyDefinitionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -228,40 +230,30 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String serviceEndpointPolicyName, String serviceEndpointPolicyDefinitionName,
         ServiceEndpointPolicyDefinitionInner serviceEndpointPolicyDefinitions) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyDefinitionName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitionName is required and cannot be null."));
-        }
-        if (serviceEndpointPolicyDefinitions == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitions is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyDefinitions, "serviceEndpointPolicyDefinitions"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             serviceEndpointPolicyDefinitions.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
-                serviceEndpointPolicyDefinitionName, contentType, accept, serviceEndpointPolicyDefinitions, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            serviceEndpointPolicyName, serviceEndpointPolicyDefinitionName, APPLICATION_JSON, APPLICATION_JSON,
+            serviceEndpointPolicyDefinitions, context), () -> this.client.getContext());
     }
 
     /**
@@ -283,39 +275,31 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String serviceEndpointPolicyName, String serviceEndpointPolicyDefinitionName,
         ServiceEndpointPolicyDefinitionInner serviceEndpointPolicyDefinitions, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyDefinitionName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitionName is required and cannot be null."));
-        }
-        if (serviceEndpointPolicyDefinitions == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitions is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyDefinitions, "serviceEndpointPolicyDefinitions"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             serviceEndpointPolicyDefinitions.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, serviceEndpointPolicyName, serviceEndpointPolicyDefinitionName, contentType, accept,
-            serviceEndpointPolicyDefinitions, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
+            serviceEndpointPolicyDefinitionName, APPLICATION_JSON, APPLICATION_JSON, serviceEndpointPolicyDefinitions,
+            context);
     }
 
     @Override
@@ -439,32 +423,23 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String serviceEndpointPolicyName, String serviceEndpointPolicyDefinitionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyDefinitionName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, serviceEndpointPolicyName, serviceEndpointPolicyDefinitionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
+            serviceEndpointPolicyDefinitionName, context), () -> this.client.getContext());
     }
 
     /**
@@ -483,30 +458,24 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String serviceEndpointPolicyName, String serviceEndpointPolicyDefinitionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(serviceEndpointPolicyDefinitionName, "serviceEndpointPolicyDefinitionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyDefinitionName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceEndpointPolicyDefinitionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            serviceEndpointPolicyName, serviceEndpointPolicyDefinitionName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName,
+            serviceEndpointPolicyDefinitionName, context);
     }
 
     @Override
@@ -617,30 +586,23 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceEndpointPolicyDefinitionInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, String serviceEndpointPolicyName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName, accept, context))
-            .<PagedResponse<ServiceEndpointPolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -658,30 +620,20 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceEndpointPolicyDefinitionInner>> listByResourceGroupSinglePageAsync(
         String resourceGroupName, String serviceEndpointPolicyName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceEndpointPolicyName, "serviceEndpointPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceEndpointPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter serviceEndpointPolicyName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, serviceEndpointPolicyName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, serviceEndpointPolicyName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -739,20 +691,17 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceEndpointPolicyDefinitionInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ServiceEndpointPolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -769,17 +718,15 @@ public final class ServiceEndpointPolicyDefinitionsClientImpl implements Service
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ServiceEndpointPolicyDefinitionInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

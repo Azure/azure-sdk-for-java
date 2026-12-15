@@ -107,6 +107,28 @@ directory. On a failure, inspect the named step log and summary, then correct th
 artifact metadata, or dependency download. Changelog format guidance is in the
 [release policy's Change Logs section](https://azure.github.io/azure-sdk/policies_releases.html#change-logs).
 
+## Daily Feed Publishing
+
+The batch release template's Integration publishing job has a 120-minute timeout, a sparse checkout of
+engineering files, the selected service, and SDK parents, and service-scoped SBOM component detection.
+It publishes one pipeline artifact, `integration-packages-javadevfeed`, containing the signed package
+directory, instead of duplicating that directory and its SBOM for each library. An entirely skipped
+artifact list produces no Integration output.
+
+[Publish-MavenPackages.ps1](scripts/Publish-MavenPackages.ps1) supports bounded parallel deployment;
+Integration opts into four workers. Existing callers retain serial, fail-fast publishing.
+Before parallel deployment it resolves the pinned Maven GPG plugin and its dependencies once.
+The publishing step template accepts `ThrottleLimit` (1-16; default 1 for serial deployment).
+Versions of the same group/artifact coordinate remain serial to avoid racing on remote Maven metadata.
+Existing group/artifact filters remain supported. Integration instead passes `ArtifactsJson`, a JSON array
+of `groupId`, `name`, and optional `skipPublishDevFeed` properties, through the `MAVEN_PUBLISH_ARTIFACTS`
+environment variable. Only listed, non-skipped coordinate pairs are deployed; an empty or entirely skipped
+list deploys nothing. Missing eligible packages fail the job. Without a list or filters, all discovered
+packages are deployed, as in release jobs. Maven failures retain the remote-content verification before
+being accepted as successful deployments.
+
+An Azure Pipelines run is still needed to verify 1ES template expansion, SBOM duration, and real feed throughput.
+
 ## Sparse Checkouts
 
 Java-owned pipeline jobs use the native Azure Pipelines

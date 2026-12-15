@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.BillingMetersClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.BillingMeterCollectionInner;
 import com.azure.resourcemanager.appcontainers.models.DefaultErrorResponseErrorException;
@@ -74,6 +75,8 @@ public final class BillingMetersClientImpl implements BillingMetersClient {
             @PathParam("location") String location, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get billing meters by location.
      * 
@@ -89,11 +92,8 @@ public final class BillingMetersClientImpl implements BillingMetersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BillingMeterCollectionInner>> getWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -117,9 +117,8 @@ public final class BillingMetersClientImpl implements BillingMetersClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BillingMeterCollectionInner> getWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, context);
+            location, APPLICATION_JSON, context);
     }
 
     @Override

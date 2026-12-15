@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,13 +24,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.monitor.fluent.NspScheduledQueryRulesClient;
@@ -106,36 +108,44 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE = "2021-10-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkSecurityPerimeterConfigurationInner>> getNSPWithResponseAsync(String resourceGroupName,
         String ruleName, String networkSecurityPerimeterConfigurationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, ruleName, networkSecurityPerimeterConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, ruleName, networkSecurityPerimeterConfigurationName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -154,30 +164,25 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkSecurityPerimeterConfigurationInner>> getNSPWithResponseAsync(String resourceGroupName,
         String ruleName, String networkSecurityPerimeterConfigurationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            ruleName, networkSecurityPerimeterConfigurationName, accept, context);
+        return service.getNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, ruleName, networkSecurityPerimeterConfigurationName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -218,30 +223,22 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>
         listNSPSinglePageAsync(String resourceGroupName, String ruleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listNSP(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ruleName, accept, context))
-            .<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, ruleName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -259,29 +256,21 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>
         listNSPSinglePageAsync(String resourceGroupName, String ruleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                ruleName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, ruleName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -329,31 +318,24 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> reconcileNSPWithResponseAsync(String resourceGroupName, String ruleName,
         String networkSecurityPerimeterConfigurationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
-        return FluxUtil
-            .withContext(
-                context -> service.reconcileNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, ruleName, networkSecurityPerimeterConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reconcileNSP(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ruleName,
+            networkSecurityPerimeterConfigurationName, context), () -> this.client.getContext());
     }
 
     /**
@@ -371,29 +353,25 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> reconcileNSPWithResponseAsync(String resourceGroupName, String ruleName,
         String networkSecurityPerimeterConfigurationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(networkSecurityPerimeterConfigurationName, "networkSecurityPerimeterConfigurationName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (networkSecurityPerimeterConfigurationName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter networkSecurityPerimeterConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01";
         context = this.client.mergeContext(context);
-        return service.reconcileNSP(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, ruleName, networkSecurityPerimeterConfigurationName, context);
+        return service.reconcileNSP(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, ruleName, networkSecurityPerimeterConfigurationName,
+            context);
     }
 
     @Override
@@ -500,20 +478,17 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>
         listNSPNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listNSPNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkSecurityPerimeterConfigurationInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNSPNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -530,17 +505,15 @@ public final class NspScheduledQueryRulesClientImpl implements NspScheduledQuery
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkSecurityPerimeterConfigurationInner>> listNSPNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNSPNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNSPNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

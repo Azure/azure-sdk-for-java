@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -226,12 +225,8 @@ public final class CacheNodeProperty implements JsonSerializable<CacheNodeProper
      * @throws IOException If an error occurs while reading the CacheNodeProperty.
      */
     public static CacheNodeProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheNodeProperty deserializedCacheNodeProperty = new CacheNodeProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.connectedcache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheNodeProperty::new, (deserializedCacheNodeProperty, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedCacheNodeProperty.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("cacheNode".equals(fieldName)) {
@@ -252,9 +247,6 @@ public final class CacheNodeProperty implements JsonSerializable<CacheNodeProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheNodeProperty;
-        });
+            });
     }
 }

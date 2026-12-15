@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -82,12 +81,8 @@ public final class GitLabGroupListResponseInner implements JsonSerializable<GitL
      * @throws IOException If an error occurs while reading the GitLabGroupListResponseInner.
      */
     public static GitLabGroupListResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GitLabGroupListResponseInner deserializedGitLabGroupListResponseInner = new GitLabGroupListResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GitLabGroupListResponseInner::new, (deserializedGitLabGroupListResponseInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<GitLabGroupInner> value = reader.readArray(reader1 -> GitLabGroupInner.fromJson(reader1));
                     deserializedGitLabGroupListResponseInner.value = value;
@@ -96,9 +91,6 @@ public final class GitLabGroupListResponseInner implements JsonSerializable<GitL
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGitLabGroupListResponseInner;
-        });
+            });
     }
 }

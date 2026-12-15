@@ -1,6 +1,6 @@
 # Release History
 
-## 2.67.0-beta.1 (Unreleased)
+## 2.68.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,56 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 2.67.0 (2026-12-04)
+
+### azure-resourcemanager-network
+
+#### Features Added
+
+- Package api-version Microsoft.Network: 2026-05-01, Microsoft.Compute: 2018-10-01.
+
+### azure-resourcemanager-containerservice
+
+#### Features Added
+
+- Package api-version 2026-09-01.
+
+### azure-resourcemanager-containerregistry
+
+#### Features Added
+
+- Package api-version 2026-11-01.
+
+### azure-resourcemanager-containerinstance
+
+#### Features Added
+
+- Package api-version 2026-07-01.
+
+### azure-resourcemanager-search
+
+#### Features Added
+
+- Package api-version 2026-11-01.
+
+#### Breaking Changes
+
+##### `models.PublicNetworkAccess` was modified
+
+* `valueOf(java.lang.String)` was removed
+* `toString()` was removed
+* `models.PublicNetworkAccess[] values()` -> `java.util.Collection values()`
+
+##### `models.IdentityType` was modified
+
+* `models.IdentityType[] values()` -> `java.util.Collection values()`
+* `toString()` was removed
+* `valueOf(java.lang.String)` was removed
+
+### Other Changes
+
+- Updated dependencies from resources.
 
 ## 2.66.0 (2026-11-04)
 

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class SourceScanConfiguration implements JsonSerializable<SourceSca
      * @throws IOException If an error occurs while reading the SourceScanConfiguration.
      */
     public static SourceScanConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SourceScanConfiguration deserializedSourceScanConfiguration = new SourceScanConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SourceScanConfiguration::new, (deserializedSourceScanConfiguration, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedSourceScanConfiguration.state = State.fromString(reader.getString());
                 } else if ("sourceScanIdentity".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class SourceScanConfiguration implements JsonSerializable<SourceSca
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSourceScanConfiguration;
-        });
+            });
     }
 }

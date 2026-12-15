@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.computelimit.implementation;
 
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.computelimit.fluent.MemberCapOverridesClient;
 import com.azure.resourcemanager.computelimit.fluent.models.MemberCapOverrideInner;
 import com.azure.resourcemanager.computelimit.implementation.models.MemberCapOverrideListResult;
@@ -158,6 +159,8 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the cap override configured for a single member subscription.
      * 
@@ -173,11 +176,9 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MemberCapOverrideInner>> getWithResponseAsync(String location, String vmFamilyName,
         String memberSubscriptionId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -201,9 +202,8 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MemberCapOverrideInner> getWithResponse(String location, String vmFamilyName,
         String memberSubscriptionId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, vmFamilyName, memberSubscriptionId, accept, context);
+            location, vmFamilyName, memberSubscriptionId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -230,13 +230,9 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MemberCapOverrideInner>> createOrUpdateWithResponseAsync(String location, String vmFamilyName,
         String memberSubscriptionId, MemberCapOverrideInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -264,11 +260,9 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MemberCapOverrideInner> createOrUpdateWithResponse(String location, String vmFamilyName,
         String memberSubscriptionId, MemberCapOverrideInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -293,10 +287,10 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String location, String vmFamilyName,
         String memberSubscriptionId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, vmFamilyName, memberSubscriptionId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -343,13 +337,12 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MemberCapOverrideInner>> listByParentSinglePageAsync(String location,
         String vmFamilyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, accept, context))
-            .<PagedResponse<MemberCapOverrideInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    location, vmFamilyName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -373,21 +366,6 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
      * 
      * @param location The name of the Azure region.
      * @param vmFamilyName The name of the SharedLimitCap.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MemberCapOverride list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MemberCapOverrideInner> listByParentSinglePage(String location, String vmFamilyName) {
-        return listByParentSinglePage(location, vmFamilyName, Context.NONE);
-    }
-
-    /**
-     * Lists all per-member cap overrides configured under a SharedLimitCap.
-     * 
-     * @param location The name of the Azure region.
-     * @param vmFamilyName The name of the SharedLimitCap.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -397,11 +375,10 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MemberCapOverrideInner> listByParentSinglePage(String location, String vmFamilyName,
         Context context) {
-        final String accept = "application/json";
-        Response<MemberCapOverrideListResult> res = service.listByParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, vmFamilyName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MemberCapOverrideListResult> res
+            = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, vmFamilyName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -429,12 +406,10 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MemberCapOverrideInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MemberCapOverrideInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -463,10 +438,8 @@ public final class MemberCapOverridesClientImpl implements MemberCapOverridesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MemberCapOverrideInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MemberCapOverrideListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

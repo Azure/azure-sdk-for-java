@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.durabletask.implementation;
 
+import static com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.durabletask.fluent.TaskQueuesClient;
@@ -188,6 +189,8 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Task Queue.
      * 
@@ -203,12 +206,9 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskQueueInner>> getWithResponseAsync(String resourceGroupName, String schedulerName,
         String taskHubName, String taskQueueName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -234,9 +234,8 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskQueueInner> getWithResponse(String resourceGroupName, String schedulerName, String taskHubName,
         String taskQueueName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, schedulerName, taskHubName, taskQueueName, accept, context);
+            resourceGroupName, schedulerName, taskHubName, taskQueueName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -263,13 +262,9 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String schedulerName, String taskHubName, String taskQueueName, TaskQueueInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -309,11 +304,9 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String schedulerName,
         String taskHubName, String taskQueueName, TaskQueueInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -408,13 +401,9 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String schedulerName,
         String taskHubName, String taskQueueName, TaskQueueUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -454,11 +443,9 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String schedulerName, String taskHubName,
         String taskQueueName, TaskQueueUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -550,10 +537,10 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String schedulerName,
         String taskHubName, String taskQueueName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, taskQueueName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -679,13 +666,12 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskQueueInner>> listByTaskHubSinglePageAsync(String resourceGroupName,
         String schedulerName, String taskHubName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByTaskHub(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, accept, context))
-            .<PagedResponse<TaskQueueInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByTaskHub(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, schedulerName, taskHubName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -712,23 +698,6 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param schedulerName The name of the Scheduler.
      * @param taskHubName The name of the TaskHub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TaskQueue list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TaskQueueInner> listByTaskHubSinglePage(String resourceGroupName, String schedulerName,
-        String taskHubName) {
-        return listByTaskHubSinglePage(resourceGroupName, schedulerName, taskHubName, Context.NONE);
-    }
-
-    /**
-     * List Task Queues by Task Hub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param taskHubName The name of the TaskHub.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -738,12 +707,10 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskQueueInner> listByTaskHubSinglePage(String resourceGroupName, String schedulerName,
         String taskHubName, Context context) {
-        final String accept = "application/json";
-        Response<TaskQueueListResult> res
-            = service.listByTaskHubSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<TaskQueueListResult> res = service.listByTaskHubSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName, taskHubName,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -774,12 +741,10 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskQueueInner>> listByTaskHubNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByTaskHubNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TaskQueueInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByTaskHubNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -808,10 +773,8 @@ public final class TaskQueuesClientImpl implements TaskQueuesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskQueueInner> listByTaskHubNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<TaskQueueListResult> res
-            = service.listByTaskHubNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByTaskHubNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

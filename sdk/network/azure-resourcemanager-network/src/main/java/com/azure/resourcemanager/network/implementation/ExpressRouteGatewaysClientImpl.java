@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -26,7 +29,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.TypeReference;
@@ -200,32 +202,36 @@ public final class ExpressRouteGatewaysClientImpl
             Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ExpressRouteGatewayInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -242,27 +248,19 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExpressRouteGatewayInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, expressRouteGatewayName, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -290,36 +288,26 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, ExpressRouteGatewayInner putExpressRouteGatewayParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        if (putExpressRouteGatewayParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter putExpressRouteGatewayParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(putExpressRouteGatewayParameters, "putExpressRouteGatewayParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             putExpressRouteGatewayParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, contentType, accept,
-                putExpressRouteGatewayParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteGatewayName, APPLICATION_JSON, APPLICATION_JSON, putExpressRouteGatewayParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -337,34 +325,26 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, ExpressRouteGatewayInner putExpressRouteGatewayParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        if (putExpressRouteGatewayParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter putExpressRouteGatewayParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(putExpressRouteGatewayParameters, "putExpressRouteGatewayParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             putExpressRouteGatewayParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, expressRouteGatewayName, contentType, accept, putExpressRouteGatewayParameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
+            APPLICATION_JSON, putExpressRouteGatewayParameters, context);
     }
 
     @Override
@@ -471,36 +451,25 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateTagsWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, TagsObject expressRouteGatewayParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        if (expressRouteGatewayParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter expressRouteGatewayParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayParameters, "expressRouteGatewayParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             expressRouteGatewayParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateTags(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, contentType, accept,
-                expressRouteGatewayParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
+            APPLICATION_JSON, expressRouteGatewayParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -518,34 +487,26 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateTagsWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, TagsObject expressRouteGatewayParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        if (expressRouteGatewayParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter expressRouteGatewayParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayParameters, "expressRouteGatewayParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             expressRouteGatewayParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, expressRouteGatewayName, contentType, accept, expressRouteGatewayParameters, context);
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
+            APPLICATION_JSON, expressRouteGatewayParameters, context);
     }
 
     @Override
@@ -647,27 +608,20 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -685,26 +639,19 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            expressRouteGatewayName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, context);
     }
 
     @Override
@@ -791,24 +738,17 @@ public final class ExpressRouteGatewaysClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ExpressRouteGatewayListInner>> listByResourceGroupWithResponseAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -824,23 +764,16 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExpressRouteGatewayListInner>> listByResourceGroupWithResponseAsync(String resourceGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, accept, context);
+        return service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -865,20 +798,13 @@ public final class ExpressRouteGatewaysClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ExpressRouteGatewayListInner>> listBySubscriptionWithResponseAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listBySubscription(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -892,19 +818,13 @@ public final class ExpressRouteGatewaysClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExpressRouteGatewayListInner>> listBySubscriptionWithResponseAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listBySubscription(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            accept, context);
+        return service.listBySubscription(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -929,29 +849,19 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getFailoverAllTestsDetailsWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, String type, Boolean fetchLatest) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFailoverAllTestsDetails(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, type, fetchLatest, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getFailoverAllTestsDetails(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteGatewayName, type, fetchLatest, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -971,28 +881,20 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getFailoverAllTestsDetailsWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, String type, Boolean fetchLatest, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getFailoverAllTestsDetails(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, type, fetchLatest, accept,
-            context);
+        return service.getFailoverAllTestsDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, type, fetchLatest,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1140,36 +1042,27 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getFailoverSingleTestDetailsWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, String peeringLocation, String failoverTestId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringLocation, "peeringLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringLocation == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter peeringLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(failoverTestId, "failoverTestId")) != null) {
+            return Mono.error(validationError);
         }
-        if (failoverTestId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter failoverTestId is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFailoverSingleTestDetails(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, peeringLocation,
-                failoverTestId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getFailoverSingleTestDetails(this.client.getEndpoint(),
+                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                expressRouteGatewayName, peeringLocation, failoverTestId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1188,35 +1081,26 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getFailoverSingleTestDetailsWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, String peeringLocation, String failoverTestId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringLocation, "peeringLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringLocation == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter peeringLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(failoverTestId, "failoverTestId")) != null) {
+            return Mono.error(validationError);
         }
-        if (failoverTestId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter failoverTestId is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getFailoverSingleTestDetails(this.client.getEndpoint(), apiVersion,
+        return service.getFailoverSingleTestDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, peeringLocation,
-            failoverTestId, accept, context);
+            failoverTestId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1337,33 +1221,22 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> startSiteFailoverTestWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, String peeringLocation) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringLocation, "peeringLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringLocation == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter peeringLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.startSiteFailoverTest(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, peeringLocation, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.startSiteFailoverTest(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteGatewayName, peeringLocation, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1381,31 +1254,23 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startSiteFailoverTestWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, String peeringLocation, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(peeringLocation, "peeringLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (peeringLocation == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter peeringLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.startSiteFailoverTest(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, expressRouteGatewayName, peeringLocation, accept, context);
+        return service.startSiteFailoverTest(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, peeringLocation,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1503,35 +1368,25 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> stopSiteFailoverTestWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, ExpressRouteFailoverStopApiParameters stopParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        if (stopParameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter stopParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(stopParameters, "stopParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             stopParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.stopSiteFailoverTest(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, contentType, accept,
-                stopParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stopSiteFailoverTest(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteGatewayName, APPLICATION_JSON, APPLICATION_JSON, stopParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1549,33 +1404,25 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopSiteFailoverTestWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, ExpressRouteFailoverStopApiParameters stopParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        if (stopParameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter stopParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(stopParameters, "stopParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             stopParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.stopSiteFailoverTest(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, expressRouteGatewayName, contentType, accept, stopParameters, context);
+        return service.stopSiteFailoverTest(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
+            APPLICATION_JSON, stopParameters, context);
     }
 
     @Override
@@ -1672,29 +1519,19 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getRoutesInformationWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, Boolean attemptRefresh) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getRoutesInformation(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, attemptRefresh, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getRoutesInformation(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteGatewayName, attemptRefresh, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1712,27 +1549,20 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getRoutesInformationWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, Boolean attemptRefresh, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getRoutesInformation(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, expressRouteGatewayName, attemptRefresh, accept, context);
+        return service.getRoutesInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, attemptRefresh,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1857,29 +1687,19 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getResiliencyInformationWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, Boolean attemptRefresh) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getResiliencyInformation(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, attemptRefresh, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getResiliencyInformation(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteGatewayName, attemptRefresh, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1897,27 +1717,20 @@ public final class ExpressRouteGatewaysClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getResiliencyInformationWithResponseAsync(String resourceGroupName,
         String expressRouteGatewayName, Boolean attemptRefresh, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(expressRouteGatewayName, "expressRouteGatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (expressRouteGatewayName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter expressRouteGatewayName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getResiliencyInformation(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, expressRouteGatewayName, attemptRefresh, accept, context);
+        return service.getResiliencyInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, attemptRefresh,
+            APPLICATION_JSON, context);
     }
 
     @Override

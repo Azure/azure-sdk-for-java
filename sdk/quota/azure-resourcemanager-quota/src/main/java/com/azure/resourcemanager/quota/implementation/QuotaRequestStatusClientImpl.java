@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.quota.fluent.QuotaRequestStatusClient;
 import com.azure.resourcemanager.quota.fluent.models.QuotaRequestDetailsInner;
 import com.azure.resourcemanager.quota.implementation.models.QuotaRequestDetailsList;
@@ -111,6 +112,8 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the quota request details and status by quota request ID for the resources of the resource provider at a
      * specific location. The quota request ID **id** is returned in the response of the PUT operation.
@@ -125,10 +128,8 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<QuotaRequestDetailsInner>> getWithResponseAsync(String id, String scope) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope, id, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope, id,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -151,8 +152,8 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<QuotaRequestDetailsInner> getWithResponse(String id, String scope, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, id, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, id, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -184,13 +185,12 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<QuotaRequestDetailsInner>> listSinglePageAsync(String scope, String filter, Integer top,
         String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope, filter,
-                top, skiptoken, accept, context))
-            .<PagedResponse<QuotaRequestDetailsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), scope, filter, top, skiptoken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -253,32 +253,6 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
      * @param skiptoken The **Skiptoken** parameter is used only if a previous operation returned a partial result. If a
      * previous response contains a **nextLink** element, its value includes a **skiptoken** parameter that specifies a
      * starting point to use for subsequent calls.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return quota request information along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<QuotaRequestDetailsInner> listSinglePage(String scope, String filter, Integer top,
-        String skiptoken) {
-        return listSinglePage(scope, filter, top, skiptoken, Context.NONE);
-    }
-
-    /**
-     * For the specified scope, get the current quota requests for a one year period ending at the time is made. Use the
-     * **oData** filter to select quota requests.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param filter | Field | Supported operators
-     * |---------------------|------------------------
-     * 
-     * |requestSubmitTime | ge, le, eq, gt, lt
-     * |provisioningState eq {QuotaRequestState}
-     * |resourceName eq {resourceName}.
-     * @param top Number of records to return.
-     * @param skiptoken The **Skiptoken** parameter is used only if a previous operation returned a partial result. If a
-     * previous response contains a **nextLink** element, its value includes a **skiptoken** parameter that specifies a
-     * starting point to use for subsequent calls.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -288,11 +262,9 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<QuotaRequestDetailsInner> listSinglePage(String scope, String filter, Integer top,
         String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<QuotaRequestDetailsList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            scope, filter, top, skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            scope, filter, top, skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -323,11 +295,10 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<QuotaRequestDetailsInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<QuotaRequestDetailsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -356,10 +327,8 @@ public final class QuotaRequestStatusClientImpl implements QuotaRequestStatusCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<QuotaRequestDetailsInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<QuotaRequestDetailsList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

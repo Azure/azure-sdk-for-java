@@ -9,7 +9,7 @@ package com.azure.resourcemanager.mongocluster.generated;
  */
 public final class ReplicasListByParentSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_ReplicaList.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_ReplicaList.json
      */
     /**
      * Sample code: List the replicas linked to a DocumentDB cluster resource.

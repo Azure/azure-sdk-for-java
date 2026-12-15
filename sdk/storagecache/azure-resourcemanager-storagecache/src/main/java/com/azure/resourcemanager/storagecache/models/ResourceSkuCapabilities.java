@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class ResourceSkuCapabilities implements JsonSerializable<ResourceS
      * @throws IOException If an error occurs while reading the ResourceSkuCapabilities.
      */
     public static ResourceSkuCapabilities fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceSkuCapabilities deserializedResourceSkuCapabilities = new ResourceSkuCapabilities();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceSkuCapabilities::new, (deserializedResourceSkuCapabilities, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedResourceSkuCapabilities.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class ResourceSkuCapabilities implements JsonSerializable<ResourceS
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceSkuCapabilities;
-        });
+            });
     }
 }

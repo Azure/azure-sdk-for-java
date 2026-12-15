@@ -18,11 +18,11 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.BeanUtils;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
+import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -35,6 +35,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadModernHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -78,13 +80,16 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
 
     @Override
     WebApplicationContextRunner getDefaultContextRunner() {
+        return webContextRunner(aadHttpAutoConfigurations());
+    }
+
+    private WebApplicationContextRunner webContextRunner(AutoConfigurations http) {
         return new WebApplicationContextRunner()
+            .withConfiguration(http)
             .withConfiguration(AutoConfigurations.of(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 WebOAuth2ClientTestApp.class,
-                AadB2cAutoConfiguration.class,
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+                AadB2cAutoConfiguration.class))
             .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
             .withPropertyValues(getWebappCommonPropertyValuesWithOutGlobalConfigurableItems())
             .withPropertyValues(getGlobalConfigurableItems());
@@ -167,12 +172,10 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
     @Test
     void setDefaultValueFromAzureGlobalPropertiesTest() {
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
+            .withConfiguration(aadHttpAutoConfigurations(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 WebOAuth2ClientTestApp.class,
-                AadB2cAutoConfiguration.class,
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+                AadB2cAutoConfiguration.class))
             .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
             .withPropertyValues(getWebappCommonPropertyValuesWithOutGlobalConfigurableItems())
             .withPropertyValues(
@@ -191,12 +194,10 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
                 assertEquals("aad-tenant-id", properties.getProfile().getTenantId());
             });
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
+            .withConfiguration(aadHttpAutoConfigurations(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 WebOAuth2ClientTestApp.class,
-                AadB2cAutoConfiguration.class,
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+                AadB2cAutoConfiguration.class))
             .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
             .withPropertyValues(getWebappCommonPropertyValuesWithOutGlobalConfigurableItems())
             .withPropertyValues(
@@ -263,11 +264,9 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
             beanUtils.when(() -> BeanUtils.instantiateClass(AadB2cConditions.ClientRegistrationCondition.class))
                 .thenReturn(clientRegistrationCondition);
             new WebApplicationContextRunner()
-                .withConfiguration(AutoConfigurations.of(
+                .withConfiguration(aadHttpAutoConfigurations(
                         WebResourceServerTestApp.class,
-                        AadB2cResourceServerAutoConfiguration.class,
-                        HttpMessageConvertersAutoConfiguration.class,
-                        RestTemplateAutoConfiguration.class))
+                        AadB2cResourceServerAutoConfiguration.class))
                 .withPropertyValues(getWebappCommonPropertyValuesWithOutGlobalConfigurableItems())
                 .withPropertyValues(getGlobalConfigurableItems())
                 .run(c -> {
@@ -275,6 +274,19 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
                     verify(clientRegistrationCondition, never()).getMatchOutcome(any(), any());
                 });
         }
+    }
+
+    @Test
+    void tokenClientsUseRestClientBuilder() {
+        ClientHttpRequestFactory factory = mock(ClientHttpRequestFactory.class);
+        webContextRunner(aadModernHttpAutoConfigurations())
+            .withBean(RestClientCustomizer.class, () -> builder -> builder.requestFactory(factory))
+            .withUserConfiguration(AadB2cTestWebSecurityConfiguration.class)
+            .withPropertyValues("spring.cloud.azure.active-directory.b2c.enabled=true")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                RestTemplateTestUtil.assertTokenClientRequestFactories(context, factory);
+            });
     }
 
     @Test

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.networksecurity.fluent.OperationStatusClient;
 import com.azure.resourcemanager.networksecurity.fluent.models.OperationStatusResultInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,10 @@ public final class OperationStatusClientImpl implements OperationStatusClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW = "2026-11-03-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns the current status of an async operation.
      * 
@@ -89,12 +94,10 @@ public final class OperationStatusClientImpl implements OperationStatusClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>> getWithResponseAsync(String location, String operationId) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                location, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), location, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -115,10 +118,8 @@ public final class OperationStatusClientImpl implements OperationStatusClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusResultInner> getWithResponse(String location, String operationId, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            operationId, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), location, operationId, APPLICATION_JSON, context);
     }
 
     @Override

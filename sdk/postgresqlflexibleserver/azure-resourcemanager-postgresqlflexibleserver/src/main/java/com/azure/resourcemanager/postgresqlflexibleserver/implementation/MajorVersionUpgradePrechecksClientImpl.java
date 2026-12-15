@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.MajorVersionUpgradePrechecksClient;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.MajorVersionUpgradePrecheckResourceInner;
 import com.azure.resourcemanager.postgresqlflexibleserver.implementation.models.MajorVersionUpgradePrecheckResourceListResult;
@@ -117,15 +118,15 @@ public final class MajorVersionUpgradePrechecksClientImpl implements MajorVersio
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MajorVersionUpgradePrecheckResourceInner>> getWithResponseAsync(String resourceGroupName,
         String serverName, String precheckValidationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, precheckValidationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, precheckValidationId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     @Override
@@ -140,9 +141,8 @@ public final class MajorVersionUpgradePrechecksClientImpl implements MajorVersio
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MajorVersionUpgradePrecheckResourceInner> getWithResponse(String resourceGroupName,
         String serverName, String precheckValidationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, precheckValidationId, accept, context);
+            resourceGroupName, serverName, precheckValidationId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -166,14 +166,12 @@ public final class MajorVersionUpgradePrechecksClientImpl implements MajorVersio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MajorVersionUpgradePrecheckResourceInner>> listSinglePageAsync(String resourceGroupName,
         String serverName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context))
-            .<PagedResponse<MajorVersionUpgradePrecheckResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, serverName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -181,22 +179,6 @@ public final class MajorVersionUpgradePrechecksClientImpl implements MajorVersio
     public PagedFlux<MajorVersionUpgradePrecheckResourceInner> listAsync(String resourceGroupName, String serverName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, serverName),
             nextLink -> listNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists major version upgrade prechecks for a flexible server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MajorVersionUpgradePrecheckResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MajorVersionUpgradePrecheckResourceInner> listSinglePage(String resourceGroupName,
-        String serverName) {
-        return listSinglePage(resourceGroupName, serverName, Context.NONE);
     }
 
     /**
@@ -213,12 +195,10 @@ public final class MajorVersionUpgradePrechecksClientImpl implements MajorVersio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MajorVersionUpgradePrecheckResourceInner> listSinglePage(String resourceGroupName,
         String serverName, Context context) {
-        final String accept = "application/json";
         Response<MajorVersionUpgradePrecheckResourceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, serverName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, serverName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -247,12 +227,10 @@ public final class MajorVersionUpgradePrechecksClientImpl implements MajorVersio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MajorVersionUpgradePrecheckResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MajorVersionUpgradePrecheckResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -282,10 +260,8 @@ public final class MajorVersionUpgradePrechecksClientImpl implements MajorVersio
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MajorVersionUpgradePrecheckResourceInner> listNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<MajorVersionUpgradePrecheckResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

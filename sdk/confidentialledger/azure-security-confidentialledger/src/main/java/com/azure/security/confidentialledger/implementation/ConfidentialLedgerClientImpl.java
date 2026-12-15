@@ -4,6 +4,8 @@
 
 package com.azure.security.confidentialledger.implementation;
 
+import static com.azure.security.confidentialledger.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -32,7 +34,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -987,6 +988,10 @@ public final class ConfidentialLedgerClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
     /**
      * Gets the constitution used for governance.
      * 
@@ -1015,9 +1020,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getConstitutionWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getConstitution(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1048,9 +1052,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getConstitutionWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getConstitutionSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getConstitutionSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1078,12 +1081,11 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listConsortiumMembersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listConsortiumMembers(this.getLedgerEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "members"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "members"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1141,11 +1143,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listConsortiumMembersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listConsortiumMembersSync(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "members"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "members"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1214,9 +1215,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEnclaveQuotesWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getEnclaveQuotes(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1254,9 +1254,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEnclaveQuotesWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEnclaveQuotesSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getEnclaveQuotesSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1283,12 +1282,11 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listCollectionsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listCollections(this.getLedgerEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "collections"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "collections"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1344,11 +1342,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listCollectionsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listCollectionsSync(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "collections"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "collections"),
+            getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -1412,12 +1409,11 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTagsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTags(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "tags"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "tags"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1487,11 +1483,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTagsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTagsSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "tags"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "tags"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1593,12 +1588,11 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listLedgerEntriesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listLedgerEntries(this.getLedgerEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "entries"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "entries"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1730,11 +1724,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listLedgerEntriesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listLedgerEntriesSync(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "entries"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "entries"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1882,10 +1875,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createLedgerEntryWithResponseAsync(BinaryData entry,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createLedgerEntry(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, entry, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, entry, requestOptions, context));
     }
 
     /**
@@ -1963,10 +1954,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createLedgerEntryWithResponse(BinaryData entry, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createLedgerEntrySync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, accept, entry, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, entry, requestOptions, Context.NONE);
     }
 
     /**
@@ -2034,9 +2023,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getLedgerEntryWithResponseAsync(String transactionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getLedgerEntry(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), transactionId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), transactionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2102,9 +2090,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getLedgerEntryWithResponse(String transactionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getLedgerEntrySync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            transactionId, accept, requestOptions, Context.NONE);
+            transactionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2167,9 +2154,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getReceiptWithResponseAsync(String transactionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getReceipt(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), transactionId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), transactionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2231,9 +2217,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getReceiptWithResponse(String transactionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getReceiptSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), transactionId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2261,9 +2246,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTransactionStatusWithResponseAsync(String transactionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTransactionStatus(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), transactionId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), transactionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2289,9 +2273,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTransactionStatusWithResponse(String transactionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTransactionStatusSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            transactionId, accept, requestOptions, Context.NONE);
+            transactionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2350,9 +2333,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCurrentLedgerEntryWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCurrentLedgerEntry(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2411,9 +2393,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCurrentLedgerEntryWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCurrentLedgerEntrySync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2443,12 +2424,11 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listUsersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listUsers(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2510,11 +2490,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listUsersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listUsersSync(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+            getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -2579,12 +2558,11 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listLedgerUsersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listLedgerUsers(this.getLedgerEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2650,11 +2628,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listLedgerUsersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listLedgerUsersSync(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+            getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -2749,9 +2726,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUserWithResponseAsync(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUser(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), userId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2777,9 +2753,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUserWithResponse(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getUserSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), userId, accept,
-            requestOptions, Context.NONE);
+        return service.getUserSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), userId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2821,10 +2796,9 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateUserWithResponseAsync(String userId, BinaryData userDetails,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdateUser(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, userId, accept, userDetails, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateUser(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_MERGE_PATCH_JSON, userId, APPLICATION_JSON, userDetails, requestOptions, context));
     }
 
     /**
@@ -2865,10 +2839,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateUserWithResponse(String userId, BinaryData userDetails,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateUserSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, userId, accept, userDetails, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, userId, APPLICATION_JSON, userDetails, requestOptions, Context.NONE);
     }
 
     /**
@@ -2930,9 +2902,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getLedgerUserWithResponseAsync(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getLedgerUser(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), userId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2960,9 +2931,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getLedgerUserWithResponse(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getLedgerUserSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), userId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3008,11 +2978,9 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateLedgerUserWithResponseAsync(String userId,
         BinaryData userMultipleRoles, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrUpdateLedgerUser(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-                contentType, userId, accept, userMultipleRoles, requestOptions, context));
+                APPLICATION_MERGE_PATCH_JSON, userId, APPLICATION_JSON, userMultipleRoles, requestOptions, context));
     }
 
     /**
@@ -3057,10 +3025,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateLedgerUserWithResponse(String userId, BinaryData userMultipleRoles,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateLedgerUserSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, userId, accept, userMultipleRoles, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, userId, APPLICATION_JSON, userMultipleRoles, requestOptions, Context.NONE);
     }
 
     /**
@@ -3122,9 +3088,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUserDefinedEndpointWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUserDefinedEndpoint(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3185,9 +3150,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUserDefinedEndpointWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getUserDefinedEndpointSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3248,9 +3212,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createUserDefinedEndpointWithResponseAsync(BinaryData bundle,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.createUserDefinedEndpoint(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, bundle, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, bundle, requestOptions, context));
     }
 
     /**
@@ -3310,9 +3273,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createUserDefinedEndpointWithResponse(BinaryData bundle, RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.createUserDefinedEndpointSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, bundle, requestOptions, Context.NONE);
+            APPLICATION_JSON, bundle, requestOptions, Context.NONE);
     }
 
     /**
@@ -3344,9 +3306,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRuntimeOptionsWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRuntimeOptions(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3377,9 +3338,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRuntimeOptionsWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getRuntimeOptionsSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getRuntimeOptionsSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3428,10 +3388,9 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateRuntimeOptionsStableWithResponseAsync(BinaryData jsRuntimeOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.updateRuntimeOptionsStable(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, jsRuntimeOptions, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, jsRuntimeOptions,
+            requestOptions, context));
     }
 
     /**
@@ -3479,10 +3438,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateRuntimeOptionsStableWithResponse(BinaryData jsRuntimeOptions,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateRuntimeOptionsStableSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, accept, jsRuntimeOptions, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, jsRuntimeOptions, requestOptions, Context.NONE);
     }
 
     /**
@@ -3511,9 +3468,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUserDefinedEndpointsModuleWithResponseAsync(String moduleName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUserDefinedEndpointsModule(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), moduleName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), moduleName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3542,9 +3498,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUserDefinedEndpointsModuleWithResponse(String moduleName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getUserDefinedEndpointsModuleSync(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), moduleName, accept, requestOptions, Context.NONE);
+            this.getServiceVersion().getVersion(), moduleName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3572,12 +3527,11 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listUserDefinedFunctionsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listUserDefinedFunctions(this.getLedgerEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "functions"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "functions"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3636,11 +3590,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listUserDefinedFunctionsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listUserDefinedFunctionsSync(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "functions"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "functions"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3739,9 +3692,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUserDefinedFunctionWithResponseAsync(String functionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUserDefinedFunction(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), functionId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), functionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3771,9 +3723,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUserDefinedFunctionWithResponse(String functionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getUserDefinedFunctionSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            functionId, accept, requestOptions, Context.NONE);
+            functionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3823,11 +3774,9 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createUserDefinedFunctionWithResponseAsync(String functionId,
         BinaryData userDefinedFunction, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createUserDefinedFunction(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), functionId, contentType, accept, userDefinedFunction, requestOptions,
-            context));
+            this.getServiceVersion().getVersion(), functionId, APPLICATION_JSON, APPLICATION_JSON, userDefinedFunction,
+            requestOptions, context));
     }
 
     /**
@@ -3876,10 +3825,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createUserDefinedFunctionWithResponse(String functionId, BinaryData userDefinedFunction,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createUserDefinedFunctionSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            functionId, contentType, accept, userDefinedFunction, requestOptions, Context.NONE);
+            functionId, APPLICATION_JSON, APPLICATION_JSON, userDefinedFunction, requestOptions, Context.NONE);
     }
 
     /**
@@ -3943,7 +3890,6 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> executeUserDefinedFunctionWithResponseAsync(String functionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -3951,7 +3897,7 @@ public final class ConfidentialLedgerClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.executeUserDefinedFunction(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), functionId, accept, requestOptionsLocal, context));
+            this.getServiceVersion().getVersion(), functionId, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -4014,7 +3960,6 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> executeUserDefinedFunctionWithResponse(String functionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -4022,7 +3967,7 @@ public final class ConfidentialLedgerClientImpl {
             }
         });
         return service.executeUserDefinedFunctionSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            functionId, accept, requestOptionsLocal, Context.NONE);
+            functionId, APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -4060,9 +4005,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUserDefinedRoleWithResponseAsync(String roleName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUserDefinedRole(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), roleName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), roleName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4098,9 +4042,8 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUserDefinedRoleWithResponse(String roleName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getUserDefinedRoleSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(), roleName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4152,10 +4095,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createUserDefinedRoleStableWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.createUserDefinedRoleStable(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4207,10 +4148,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createUserDefinedRoleStableWithResponse(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createUserDefinedRoleStableSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -4263,10 +4202,9 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateUserDefinedRoleStableWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.updateUserDefinedRoleStable(this.getLedgerEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions,
+            context));
     }
 
     /**
@@ -4319,10 +4257,8 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateUserDefinedRoleStableWithResponse(BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateUserDefinedRoleStableSync(this.getLedgerEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, accept, body, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -4393,12 +4329,11 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listConsortiumMembersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listConsortiumMembersNext(nextLink, this.getLedgerEndpoint(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "members"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listConsortiumMembersNext(nextLink, this.getLedgerEndpoint(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "members"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4427,11 +4362,10 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listConsortiumMembersNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listConsortiumMembersNextSync(nextLink, this.getLedgerEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "members"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listConsortiumMembersNextSync(nextLink, this.getLedgerEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "members"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4460,11 +4394,11 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listCollectionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listCollectionsNext(nextLink, this.getLedgerEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "collections"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listCollectionsNext(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "collections"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4491,11 +4425,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listCollectionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listCollectionsNextSync(nextLink, this.getLedgerEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "collections"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listCollectionsNextSync(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "collections"),
+            getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -4524,12 +4457,11 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTagsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listTagsNext(nextLink, this.getLedgerEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "tags"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listTagsNext(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "tags"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4556,11 +4488,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTagsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listTagsNextSync(nextLink, this.getLedgerEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "tags"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listTagsNextSync(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "tags"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4615,12 +4546,11 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listLedgerEntriesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listLedgerEntriesNext(nextLink, this.getLedgerEndpoint(), accept,
+            .withContext(context -> service.listLedgerEntriesNext(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "entries"), getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "entries"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4673,11 +4603,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listLedgerEntriesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listLedgerEntriesNextSync(nextLink, this.getLedgerEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "entries"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listLedgerEntriesNextSync(nextLink, this.getLedgerEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "entries"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4709,12 +4638,11 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listUsersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listUsersNext(nextLink, this.getLedgerEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listUsersNext(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4744,11 +4672,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listUsersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listUsersNextSync(nextLink, this.getLedgerEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listUsersNextSync(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+            getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -4782,11 +4709,11 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listLedgerUsersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listLedgerUsersNext(nextLink, this.getLedgerEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listLedgerUsersNext(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4818,11 +4745,10 @@ public final class ConfidentialLedgerClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listLedgerUsersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listLedgerUsersNextSync(nextLink, this.getLedgerEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "ledgerUsers"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listLedgerUsersNextSync(nextLink, this.getLedgerEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "ledgerUsers"),
+            getNextLink(res.getValue(), "nextLink"), null);
     }
 
     /**
@@ -4852,12 +4778,11 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listUserDefinedFunctionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listUserDefinedFunctionsNext(nextLink, this.getLedgerEndpoint(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "functions"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listUserDefinedFunctionsNext(nextLink, this.getLedgerEndpoint(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "functions"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4886,11 +4811,10 @@ public final class ConfidentialLedgerClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listUserDefinedFunctionsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listUserDefinedFunctionsNextSync(nextLink, this.getLedgerEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "functions"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listUserDefinedFunctionsNextSync(nextLink, this.getLedgerEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "functions"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

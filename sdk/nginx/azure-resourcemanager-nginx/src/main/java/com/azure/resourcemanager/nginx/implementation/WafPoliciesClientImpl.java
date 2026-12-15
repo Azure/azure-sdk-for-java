@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.nginx.implementation;
 
+import static com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.nginx.fluent.WafPoliciesClient;
@@ -169,6 +170,8 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List Waf Policies of given Nginx deployment.
      * 
@@ -183,13 +186,12 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NginxDeploymentWafPolicyMetadataInner>> listSinglePageAsync(String resourceGroupName,
         String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, accept, context))
-            .<PagedResponse<NginxDeploymentWafPolicyMetadataInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, deploymentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -214,22 +216,6 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param deploymentName The name of targeted NGINX deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return nginx Deployment Waf Policy List Response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NginxDeploymentWafPolicyMetadataInner> listSinglePage(String resourceGroupName,
-        String deploymentName) {
-        return listSinglePage(resourceGroupName, deploymentName, Context.NONE);
-    }
-
-    /**
-     * List Waf Policies of given Nginx deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of targeted NGINX deployment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -239,12 +225,10 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NginxDeploymentWafPolicyMetadataInner> listSinglePage(String resourceGroupName,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         Response<NginxDeploymentWafPolicyListResponse> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, deploymentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, deploymentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -276,11 +260,9 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NginxDeploymentWafPolicyInner>> getWithResponseAsync(String resourceGroupName,
         String deploymentName, String wafPolicyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -305,9 +287,8 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NginxDeploymentWafPolicyInner> getWithResponse(String resourceGroupName, String deploymentName,
         String wafPolicyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, deploymentName, wafPolicyName, accept, context);
+            resourceGroupName, deploymentName, wafPolicyName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -331,10 +312,9 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String deploymentName,
         String wafPolicyName, NginxDeploymentWafPolicyInner body) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -371,9 +351,9 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String deploymentName,
         String wafPolicyName, NginxDeploymentWafPolicyInner body, Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -418,24 +398,6 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
         return this.client.<NginxDeploymentWafPolicyInner, NginxDeploymentWafPolicyInner>getLroResult(mono,
             this.client.getHttpPipeline(), NginxDeploymentWafPolicyInner.class, NginxDeploymentWafPolicyInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Create or update the Nginx Waf Policy for given Nginx deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of targeted NGINX deployment.
-     * @param wafPolicyName The name of Waf Policy.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of nginx Deployment Waf Policy.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<NginxDeploymentWafPolicyInner>, NginxDeploymentWafPolicyInner> beginCreate(
-        String resourceGroupName, String deploymentName, String wafPolicyName, NginxDeploymentWafPolicyInner body) {
-        return beginCreate(resourceGroupName, deploymentName, wafPolicyName, body, Context.NONE);
     }
 
     @Override
@@ -524,10 +486,10 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String deploymentName,
         String wafPolicyName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -642,11 +604,10 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NginxDeploymentWafPolicyMetadataInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NginxDeploymentWafPolicyMetadataInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -675,10 +636,8 @@ public final class WafPoliciesClientImpl implements WafPoliciesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NginxDeploymentWafPolicyMetadataInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NginxDeploymentWafPolicyListResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

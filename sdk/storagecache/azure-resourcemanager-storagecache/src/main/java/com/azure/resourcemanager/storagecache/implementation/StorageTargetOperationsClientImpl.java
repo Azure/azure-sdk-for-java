@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.storagecache.implementation;
 
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -21,7 +23,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagecache.fluent.StorageTargetOperationsClient;
@@ -150,10 +151,10 @@ public final class StorageTargetOperationsClientImpl implements StorageTargetOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> flushWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName) {
-        return FluxUtil
-            .withContext(context -> service.flush(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.flush(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -278,10 +279,10 @@ public final class StorageTargetOperationsClientImpl implements StorageTargetOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> suspendWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName) {
-        return FluxUtil
-            .withContext(context -> service.suspend(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.suspend(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -403,10 +404,10 @@ public final class StorageTargetOperationsClientImpl implements StorageTargetOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resumeWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName) {
-        return FluxUtil
-            .withContext(context -> service.resume(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resume(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -529,10 +530,10 @@ public final class StorageTargetOperationsClientImpl implements StorageTargetOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> invalidateWithResponseAsync(String resourceGroupName, String cacheName,
         String storageTargetName) {
-        return FluxUtil
-            .withContext(context -> service.invalidate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.invalidate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cacheName, storageTargetName, context),
+            () -> this.client.getContext());
     }
 
     /**

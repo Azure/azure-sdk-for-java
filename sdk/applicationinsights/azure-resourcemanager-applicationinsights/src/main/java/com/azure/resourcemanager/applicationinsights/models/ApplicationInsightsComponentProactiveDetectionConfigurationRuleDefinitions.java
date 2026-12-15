@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -259,13 +258,10 @@ public final class ApplicationInsightsComponentProactiveDetectionConfigurationRu
      */
     public static ApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions
         fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions deserializedApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions
-                = new ApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions::new,
+            (deserializedApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions, fieldName,
+                reader) -> {
                 if ("Name".equals(fieldName)) {
                     deserializedApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions.name
                         = reader.getString();
@@ -293,9 +289,6 @@ public final class ApplicationInsightsComponentProactiveDetectionConfigurationRu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationInsightsComponentProactiveDetectionConfigurationRuleDefinitions;
-        });
+            });
     }
 }

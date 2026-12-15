@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.OperationStatusBackupVaultContextsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.OperationResourceInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class OperationStatusBackupVaultContextsClientImpl implements Opera
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the operation status for an operation over a BackupVault's context.
      * 
@@ -91,11 +94,10 @@ public final class OperationStatusBackupVaultContextsClientImpl implements Opera
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationResourceInner>> getWithResponseAsync(String resourceGroupName, String vaultName,
         String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -120,9 +122,8 @@ public final class OperationStatusBackupVaultContextsClientImpl implements Opera
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationResourceInner> getWithResponse(String resourceGroupName, String vaultName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, operationId, accept, context);
+            resourceGroupName, vaultName, operationId, APPLICATION_JSON, context);
     }
 
     @Override

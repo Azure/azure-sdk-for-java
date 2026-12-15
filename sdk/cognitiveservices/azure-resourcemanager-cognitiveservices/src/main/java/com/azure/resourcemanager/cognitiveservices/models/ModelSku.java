@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -135,12 +134,8 @@ public final class ModelSku implements JsonSerializable<ModelSku> {
      * @throws IOException If an error occurs while reading the ModelSku.
      */
     public static ModelSku fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ModelSku deserializedModelSku = new ModelSku();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ModelSku::new, (deserializedModelSku, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedModelSku.name = reader.getString();
                 } else if ("usageName".equals(fieldName)) {
@@ -159,9 +154,6 @@ public final class ModelSku implements JsonSerializable<ModelSku> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedModelSku;
-        });
+            });
     }
 }

@@ -13,12 +13,12 @@ public final class NetworkSiblingSetInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkSiblingSetInner model = BinaryData.fromString(
-            "{\"networkSiblingSetId\":\"dhzmmesckdlp\",\"subnetId\":\"zrcxfailcfxwmdbo\",\"networkSiblingSetStateId\":\"fgsftufqob\",\"networkFeatures\":\"Standard\",\"provisioningState\":\"Canceled\",\"nicInfoList\":[{\"ipAddress\":\"ckknhxkizvy\",\"volumeResourceIds\":[\"zvulj\",\"aaeranokqgukk\"]},{\"ipAddress\":\"nvbroylaxx\",\"volumeResourceIds\":[\"disdosfjbjsvgj\",\"whryvycytdcl\"]},{\"ipAddress\":\"ccknfnwmbtmvp\",\"volumeResourceIds\":[\"dhttzaefedxihchr\",\"hk\",\"crjdqnsdfzpbgtg\",\"ylkdghrje\"]},{\"ipAddress\":\"tl\",\"volumeResourceIds\":[\"z\"]}]}")
+            "{\"networkSiblingSetId\":\"hsgz\",\"subnetId\":\"zbgomfgbeg\",\"networkSiblingSetStateId\":\"gleohi\",\"networkFeatures\":\"Basic_Standard\",\"provisioningState\":\"Succeeded\",\"nicInfoList\":[{\"ipAddress\":\"krrfx\",\"volumeResourceIds\":[\"btijvacvbm\",\"z\",\"qqxlajr\",\"wxacevehj\"]},{\"ipAddress\":\"yxoaf\",\"volumeResourceIds\":[\"qltfaey\",\"inmfgvxirp\"]},{\"ipAddress\":\"riypoqeyhlqhyk\",\"volumeResourceIds\":[\"pyznuciqd\",\"mexiitdfuxt\",\"asiibmiybnnust\",\"nlj\"]}]}")
             .toObject(NetworkSiblingSetInner.class);
-        Assertions.assertEquals("dhzmmesckdlp", model.networkSiblingSetId());
-        Assertions.assertEquals("zrcxfailcfxwmdbo", model.subnetId());
-        Assertions.assertEquals("fgsftufqob", model.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.STANDARD, model.networkFeatures());
-        Assertions.assertEquals("zvulj", model.nicInfoList().get(0).volumeResourceIds().get(0));
+        Assertions.assertEquals("hsgz", model.networkSiblingSetId());
+        Assertions.assertEquals("zbgomfgbeg", model.subnetId());
+        Assertions.assertEquals("gleohi", model.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, model.networkFeatures());
+        Assertions.assertEquals("btijvacvbm", model.nicInfoList().get(0).volumeResourceIds().get(0));
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,20 +75,13 @@ public final class CacheRuleUpdateProperties implements JsonSerializable<CacheRu
      * @throws IOException If an error occurs while reading the CacheRuleUpdateProperties.
      */
     public static CacheRuleUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheRuleUpdateProperties deserializedCacheRuleUpdateProperties = new CacheRuleUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheRuleUpdateProperties::new, (deserializedCacheRuleUpdateProperties, fieldName, reader) -> {
                 if ("credentialSetResourceId".equals(fieldName)) {
                     deserializedCacheRuleUpdateProperties.credentialSetResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheRuleUpdateProperties;
-        });
+            });
     }
 }

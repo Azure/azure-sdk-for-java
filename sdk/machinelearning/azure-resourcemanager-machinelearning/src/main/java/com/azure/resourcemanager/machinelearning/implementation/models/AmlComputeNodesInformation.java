@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.machinelearning.models.AmlComputeNodeInformation;
 import java.io.IOException;
@@ -70,12 +69,8 @@ public final class AmlComputeNodesInformation implements JsonSerializable<AmlCom
      * @throws IOException If an error occurs while reading the AmlComputeNodesInformation.
      */
     public static AmlComputeNodesInformation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AmlComputeNodesInformation deserializedAmlComputeNodesInformation = new AmlComputeNodesInformation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AmlComputeNodesInformation::new, (deserializedAmlComputeNodesInformation, fieldName, reader) -> {
                 if ("nodes".equals(fieldName)) {
                     List<AmlComputeNodeInformation> nodes
                         = reader.readArray(reader1 -> AmlComputeNodeInformation.fromJson(reader1));
@@ -85,9 +80,6 @@ public final class AmlComputeNodesInformation implements JsonSerializable<AmlCom
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAmlComputeNodesInformation;
-        });
+            });
     }
 }

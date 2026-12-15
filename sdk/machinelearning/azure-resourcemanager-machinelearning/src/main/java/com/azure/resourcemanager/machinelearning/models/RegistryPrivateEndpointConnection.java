@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.machinelearning.fluent.models.RegistryPrivateEndpointConnectionProperties;
 import java.io.IOException;
@@ -213,13 +212,9 @@ public final class RegistryPrivateEndpointConnection implements JsonSerializable
      * @throws IOException If an error occurs while reading the RegistryPrivateEndpointConnection.
      */
     public static RegistryPrivateEndpointConnection fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegistryPrivateEndpointConnection deserializedRegistryPrivateEndpointConnection
-                = new RegistryPrivateEndpointConnection();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegistryPrivateEndpointConnection::new,
+            (deserializedRegistryPrivateEndpointConnection, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedRegistryPrivateEndpointConnection.id = reader.getString();
                 } else if ("location".equals(fieldName)) {
@@ -230,9 +225,6 @@ public final class RegistryPrivateEndpointConnection implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegistryPrivateEndpointConnection;
-        });
+            });
     }
 }

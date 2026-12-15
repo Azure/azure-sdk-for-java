@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -184,12 +183,8 @@ public final class MicrosoftFabricDestination implements JsonSerializable<Micros
      * @throws IOException If an error occurs while reading the MicrosoftFabricDestination.
      */
     public static MicrosoftFabricDestination fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MicrosoftFabricDestination deserializedMicrosoftFabricDestination = new MicrosoftFabricDestination();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MicrosoftFabricDestination::new, (deserializedMicrosoftFabricDestination, fieldName, reader) -> {
                 if ("tenantId".equals(fieldName)) {
                     deserializedMicrosoftFabricDestination.tenantId = reader.getString();
                 } else if ("artifactId".equals(fieldName)) {
@@ -203,9 +198,6 @@ public final class MicrosoftFabricDestination implements JsonSerializable<Micros
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMicrosoftFabricDestination;
-        });
+            });
     }
 }

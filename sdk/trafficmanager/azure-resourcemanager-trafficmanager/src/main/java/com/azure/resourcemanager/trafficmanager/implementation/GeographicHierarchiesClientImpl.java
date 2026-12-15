@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.trafficmanager.implementation;
 
+import static com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.trafficmanager.fluent.GeographicHierarchiesClient;
 import com.azure.resourcemanager.trafficmanager.fluent.models.TrafficManagerGeographicHierarchyInner;
 import reactor.core.publisher.Mono;
@@ -64,18 +66,21 @@ public final class GeographicHierarchiesClientImpl implements GeographicHierarch
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TrafficManagerGeographicHierarchyInner>> getDefaultWithResponseAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getDefault(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefault(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -90,13 +95,12 @@ public final class GeographicHierarchiesClientImpl implements GeographicHierarch
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TrafficManagerGeographicHierarchyInner>> getDefaultWithResponseAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getDefault(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
+        return service.getDefault(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
     @Override

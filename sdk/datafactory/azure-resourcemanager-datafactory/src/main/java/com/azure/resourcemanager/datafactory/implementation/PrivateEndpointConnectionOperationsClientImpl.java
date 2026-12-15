@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.PrivateEndpointConnectionOperationsClient;
 import com.azure.resourcemanager.datafactory.fluent.models.PrivateEndpointConnectionResourceInner;
 import com.azure.resourcemanager.datafactory.models.PrivateLinkConnectionApprovalRequestResource;
@@ -122,6 +123,8 @@ public final class PrivateEndpointConnectionOperationsClientImpl implements Priv
             @PathParam("privateEndpointConnectionName") String privateEndpointConnectionName, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a private endpoint connection.
      * 
@@ -138,12 +141,9 @@ public final class PrivateEndpointConnectionOperationsClientImpl implements Priv
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateEndpointConnectionResourceInner>> getWithResponseAsync(String resourceGroupName,
         String factoryName, String privateEndpointConnectionName, String ifNoneMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, privateEndpointConnectionName,
-                ifNoneMatch, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, privateEndpointConnectionName, ifNoneMatch,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -169,9 +169,8 @@ public final class PrivateEndpointConnectionOperationsClientImpl implements Priv
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateEndpointConnectionResourceInner> getWithResponse(String resourceGroupName,
         String factoryName, String privateEndpointConnectionName, String ifNoneMatch, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, factoryName, privateEndpointConnectionName, ifNoneMatch, accept, context);
+            resourceGroupName, factoryName, privateEndpointConnectionName, ifNoneMatch, APPLICATION_JSON, context);
     }
 
     @Override
@@ -202,13 +201,9 @@ public final class PrivateEndpointConnectionOperationsClientImpl implements Priv
     private Mono<Response<PrivateEndpointConnectionResourceInner>> createOrUpdateWithResponseAsync(
         String resourceGroupName, String factoryName, String privateEndpointConnectionName,
         PrivateLinkConnectionApprovalRequestResource resource, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, factoryName, privateEndpointConnectionName, ifMatch,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, privateEndpointConnectionName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -237,11 +232,9 @@ public final class PrivateEndpointConnectionOperationsClientImpl implements Priv
     public Response<PrivateEndpointConnectionResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String factoryName, String privateEndpointConnectionName, PrivateLinkConnectionApprovalRequestResource resource,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, factoryName, privateEndpointConnectionName, ifMatch,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -267,9 +260,9 @@ public final class PrivateEndpointConnectionOperationsClientImpl implements Priv
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String factoryName,
         String privateEndpointConnectionName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, privateEndpointConnectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, privateEndpointConnectionName, context),
+            () -> this.client.getContext());
     }
 
     /**

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -98,12 +97,8 @@ public final class UpdateStateProperties implements JsonSerializable<UpdateState
      * @throws IOException If an error occurs while reading the UpdateStateProperties.
      */
     public static UpdateStateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateStateProperties deserializedUpdateStateProperties = new UpdateStateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateStateProperties::new, (deserializedUpdateStateProperties, fieldName, reader) -> {
                 if ("progressPercentage".equals(fieldName)) {
                     deserializedUpdateStateProperties.progressPercentage = reader.getNullable(JsonReader::getDouble);
                 } else if ("notifyMessage".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class UpdateStateProperties implements JsonSerializable<UpdateState
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateStateProperties;
-        });
+            });
     }
 }

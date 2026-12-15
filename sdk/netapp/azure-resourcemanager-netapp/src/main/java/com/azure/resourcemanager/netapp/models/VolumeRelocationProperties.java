@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -88,12 +87,8 @@ public final class VolumeRelocationProperties implements JsonSerializable<Volume
      * @throws IOException If an error occurs while reading the VolumeRelocationProperties.
      */
     public static VolumeRelocationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeRelocationProperties deserializedVolumeRelocationProperties = new VolumeRelocationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeRelocationProperties::new, (deserializedVolumeRelocationProperties, fieldName, reader) -> {
                 if ("relocationRequested".equals(fieldName)) {
                     deserializedVolumeRelocationProperties.relocationRequested
                         = reader.getNullable(JsonReader::getBoolean);
@@ -103,9 +98,6 @@ public final class VolumeRelocationProperties implements JsonSerializable<Volume
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeRelocationProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.WorkbenchInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class WorkbenchListResult implements JsonSerializable<WorkbenchList
      * @throws IOException If an error occurs while reading the WorkbenchListResult.
      */
     public static WorkbenchListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkbenchListResult deserializedWorkbenchListResult = new WorkbenchListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkbenchListResult::new, (deserializedWorkbenchListResult, fieldName, reader) -> {
                 if ("nextLink".equals(fieldName)) {
                     deserializedWorkbenchListResult.nextLink = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -86,9 +81,6 @@ public final class WorkbenchListResult implements JsonSerializable<WorkbenchList
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkbenchListResult;
-        });
+            });
     }
 }

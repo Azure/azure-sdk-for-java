@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagecache.implementation;
 
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagecache.fluent.ImportJobsClient;
@@ -190,6 +191,8 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns an import job.
      * 
@@ -206,11 +209,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ImportJobInner>> getWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String importJobName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -236,9 +237,8 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ImportJobInner> getWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, amlFilesystemName, importJobName, accept, context);
+            resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -265,13 +265,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String amlFilesystemName, String importJobName, ImportJobInner importJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType,
-                accept, importJob, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context), () -> this.client.getContext());
     }
 
     /**
@@ -314,11 +310,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobInner importJob, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType, accept,
-            importJob, context);
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context);
     }
 
     /**
@@ -417,13 +411,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobUpdate importJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType,
-                accept, importJob, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context), () -> this.client.getContext());
     }
 
     /**
@@ -466,11 +456,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobUpdate importJob, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType, accept,
-            importJob, context);
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context);
     }
 
     /**
@@ -567,10 +555,10 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String importJobName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -697,13 +685,12 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImportJobInner>> listByAmlFilesystemSinglePageAsync(String resourceGroupName,
         String amlFilesystemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context))
-            .<PagedResponse<ImportJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -729,23 +716,6 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
      * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list import jobs along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ImportJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
-        String amlFilesystemName) {
-        return listByAmlFilesystemSinglePage(resourceGroupName, amlFilesystemName, Context.NONE);
-    }
-
-    /**
-     * Returns all import jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -755,12 +725,10 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImportJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
         String amlFilesystemName, Context context) {
-        final String accept = "application/json";
         Response<ImportJobsListResult> res
             = service.listByAmlFilesystemSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -789,13 +757,10 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImportJobInner>> listByAmlFilesystemNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ImportJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -824,10 +789,8 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImportJobInner> listByAmlFilesystemNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ImportJobsListResult> res
-            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

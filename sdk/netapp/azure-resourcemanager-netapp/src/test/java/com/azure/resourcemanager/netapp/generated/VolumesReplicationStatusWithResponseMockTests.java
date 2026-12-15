@@ -23,7 +23,7 @@ public final class VolumesReplicationStatusWithResponseMockTests {
     @Test
     public void testReplicationStatusWithResponse() throws Exception {
         String responseStr
-            = "{\"healthy\":true,\"relationshipStatus\":\"Transferring\",\"mirrorState\":\"Broken\",\"totalProgress\":\"qvhpsylkkshkbff\",\"errorMessage\":\"mxzjrgywwpgjx\"}";
+            = "{\"healthy\":false,\"relationshipStatus\":\"Transferring\",\"mirrorState\":\"Broken\",\"totalProgress\":\"wrpqafgfugsnnf\",\"errorMessage\":\"et\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,14 +33,14 @@ public final class VolumesReplicationStatusWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ReplicationStatus response = manager.volumes()
-            .replicationStatusWithResponse("wetnpsihc", "afzvaylptrs", "qwztcmwqkc", "cxwaxfewz",
+            .replicationStatusWithResponse("rngbtcjuahokqtob", "auxofshfph", "pnulaiywzej", "whslwkoj",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertTrue(response.healthy());
+        Assertions.assertFalse(response.healthy());
         Assertions.assertEquals(VolumeReplicationRelationshipStatus.TRANSFERRING, response.relationshipStatus());
         Assertions.assertEquals(MirrorState.BROKEN, response.mirrorState());
-        Assertions.assertEquals("qvhpsylkkshkbff", response.totalProgress());
-        Assertions.assertEquals("mxzjrgywwpgjx", response.errorMessage());
+        Assertions.assertEquals("wrpqafgfugsnnf", response.totalProgress());
+        Assertions.assertEquals("et", response.errorMessage());
     }
 }

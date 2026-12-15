@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class NetworkSecurityGroupArmReference implements JsonSerializable<
      * @throws IOException If an error occurs while reading the NetworkSecurityGroupArmReference.
      */
     public static NetworkSecurityGroupArmReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkSecurityGroupArmReference deserializedNetworkSecurityGroupArmReference
-                = new NetworkSecurityGroupArmReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkSecurityGroupArmReference::new,
+            (deserializedNetworkSecurityGroupArmReference, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedNetworkSecurityGroupArmReference.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkSecurityGroupArmReference;
-        });
+            });
     }
 }

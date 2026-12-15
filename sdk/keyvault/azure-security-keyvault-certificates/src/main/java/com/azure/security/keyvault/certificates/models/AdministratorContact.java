@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -160,12 +159,8 @@ public final class AdministratorContact implements JsonSerializable<Administrato
      */
     @Generated
     public static AdministratorContact fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdministratorContact deserializedAdministratorContact = new AdministratorContact();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
+            AdministratorContact::new, (deserializedAdministratorContact, fieldName, reader) -> {
                 if ("first_name".equals(fieldName)) {
                     deserializedAdministratorContact.firstName = reader.getString();
                 } else if ("last_name".equals(fieldName)) {
@@ -177,9 +172,6 @@ public final class AdministratorContact implements JsonSerializable<Administrato
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdministratorContact;
-        });
+            });
     }
 }

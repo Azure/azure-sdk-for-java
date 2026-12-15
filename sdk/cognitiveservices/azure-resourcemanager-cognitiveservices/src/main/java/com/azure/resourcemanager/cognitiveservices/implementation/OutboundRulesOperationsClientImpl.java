@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,13 +24,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.OutboundRulesOperationsClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ManagedNetworkSettingsBasicResourceInner;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.OutboundRuleBasicResourceInner;
@@ -103,6 +104,8 @@ public final class OutboundRulesOperationsClientImpl implements OutboundRulesOpe
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The POST API for updating the outbound rules of the managed network associated with the cognitive services
      * account.
@@ -121,24 +124,20 @@ public final class OutboundRulesOperationsClientImpl implements OutboundRulesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OutboundRuleBasicResourceInner>> postSinglePageAsync(String resourceGroupName,
         String accountName, String managedNetworkName, ManagedNetworkSettingsBasicResourceInner body) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> {
+        return withContext(context -> {
             Mono<Response<Flux<ByteBuffer>>> mono
                 = service
                     .post(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                        resourceGroupName, accountName, managedNetworkName, accept, body, context)
+                        resourceGroupName, accountName, managedNetworkName, APPLICATION_JSON, body, context)
                     .cache();
-            return Mono.zip(mono,
-                this.client
+            return Mono
+                .zip(mono, this.client
                     .<OutboundRuleListResult, OutboundRuleListResult>getLroResult(mono, this.client.getHttpPipeline(),
                         OutboundRuleListResult.class, OutboundRuleListResult.class, this.client.getContext())
                     .last()
-                    .flatMap(this.client::getLroFinalResultOrError));
-        })
-            .<PagedResponse<OutboundRuleBasicResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getT1().getRequest(), res.getT1().getStatusCode(),
-                    res.getT1().getHeaders(), res.getT2().value(), res.getT2().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                    .flatMap(this.client::getLroFinalResultOrError))
+                .map(res -> createPagedResponse(res.getT1(), res.getT2().value(), res.getT2().nextLink(), null));
+        }, () -> this.client.getContext());
     }
 
     /**
@@ -172,27 +171,6 @@ public final class OutboundRulesOperationsClientImpl implements OutboundRulesOpe
      * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
      * 'default' is supported.
      * @param body The Managed Network Settings object of the account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of outbound rules for the managed network of a cognitive services account along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OutboundRuleBasicResourceInner> postSinglePage(String resourceGroupName, String accountName,
-        String managedNetworkName, ManagedNetworkSettingsBasicResourceInner body) {
-        return postSinglePage(resourceGroupName, accountName, managedNetworkName, body, Context.NONE);
-    }
-
-    /**
-     * The POST API for updating the outbound rules of the managed network associated with the cognitive services
-     * account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param managedNetworkName Name of the managedNetwork associated with the cognitive services account. Only
-     * 'default' is supported.
-     * @param body The Managed Network Settings object of the account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -203,14 +181,13 @@ public final class OutboundRulesOperationsClientImpl implements OutboundRulesOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OutboundRuleBasicResourceInner> postSinglePage(String resourceGroupName, String accountName,
         String managedNetworkName, ManagedNetworkSettingsBasicResourceInner body, Context context) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.postSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, managedNetworkName, accept, body, context);
+        Response<BinaryData> res
+            = service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, accountName, managedNetworkName, APPLICATION_JSON, body, context);
         OutboundRuleListResult lroPageableResult = this.client
             .getLroFinalResultOrError(this.client.<OutboundRuleListResult, OutboundRuleListResult>getLroResult(res,
                 OutboundRuleListResult.class, OutboundRuleListResult.class, context));
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            lroPageableResult.value(), lroPageableResult.nextLink(), null);
+        return createPagedResponse(res, lroPageableResult.value(), lroPageableResult.nextLink(), null);
     }
 
     @Override
@@ -244,11 +221,10 @@ public final class OutboundRulesOperationsClientImpl implements OutboundRulesOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OutboundRuleBasicResourceInner>> postNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.postNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OutboundRuleBasicResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.postNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -285,10 +261,8 @@ public final class OutboundRulesOperationsClientImpl implements OutboundRulesOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OutboundRuleBasicResourceInner> postNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OutboundRuleListResult> res
-            = service.postNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.postNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

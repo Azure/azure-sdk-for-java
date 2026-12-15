@@ -19,6 +19,8 @@
 
 ### Other Changes
 
+- Upgraded `reactor-core` in the logging sample from `3.8.7` to `3.8.9`.
+
 ## 5.22.1 (2026-11-02)
 
 ### Other Changes

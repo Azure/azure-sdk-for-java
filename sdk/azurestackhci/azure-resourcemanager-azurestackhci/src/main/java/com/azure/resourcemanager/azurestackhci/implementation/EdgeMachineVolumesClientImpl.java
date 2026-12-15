@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineVolumesClient;
@@ -168,6 +169,8 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a specific volume on an Edge Machine.
      * 
@@ -183,11 +186,9 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EdgeMachineVolumeInner>> getWithResponseAsync(String resourceGroupName,
         String edgeMachineName, String volumeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -211,9 +212,8 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EdgeMachineVolumeInner> getWithResponse(String resourceGroupName, String edgeMachineName,
         String volumeName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, edgeMachineName, volumeName, accept, context);
+            resourceGroupName, edgeMachineName, volumeName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -236,13 +236,12 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeMachineVolumeInner>> listSinglePageAsync(String resourceGroupName,
         String edgeMachineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, accept, context))
-            .<PagedResponse<EdgeMachineVolumeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, edgeMachineName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -266,21 +265,6 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeMachineName Name of Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeMachineVolume list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EdgeMachineVolumeInner> listSinglePage(String resourceGroupName, String edgeMachineName) {
-        return listSinglePage(resourceGroupName, edgeMachineName, Context.NONE);
-    }
-
-    /**
-     * List all volumes on an Edge Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -290,12 +274,10 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeMachineVolumeInner> listSinglePage(String resourceGroupName, String edgeMachineName,
         Context context) {
-        final String accept = "application/json";
         Response<EdgeMachineVolumeListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, edgeMachineName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, edgeMachineName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -328,13 +310,9 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String edgeMachineName, String volumeName, EdgeMachineVolumeInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -371,11 +349,9 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String edgeMachineName,
         String volumeName, EdgeMachineVolumeInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -467,10 +443,10 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String edgeMachineName,
         String volumeName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, volumeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -584,11 +560,10 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeMachineVolumeInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EdgeMachineVolumeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -617,10 +592,8 @@ public final class EdgeMachineVolumesClientImpl implements EdgeMachineVolumesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeMachineVolumeInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EdgeMachineVolumeListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

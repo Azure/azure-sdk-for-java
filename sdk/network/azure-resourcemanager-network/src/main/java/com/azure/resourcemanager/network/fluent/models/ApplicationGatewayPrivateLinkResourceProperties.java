@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -94,13 +93,9 @@ public final class ApplicationGatewayPrivateLinkResourceProperties
      * @throws IOException If an error occurs while reading the ApplicationGatewayPrivateLinkResourceProperties.
      */
     public static ApplicationGatewayPrivateLinkResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayPrivateLinkResourceProperties deserializedApplicationGatewayPrivateLinkResourceProperties
-                = new ApplicationGatewayPrivateLinkResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayPrivateLinkResourceProperties::new,
+            (deserializedApplicationGatewayPrivateLinkResourceProperties, fieldName, reader) -> {
                 if ("groupId".equals(fieldName)) {
                     deserializedApplicationGatewayPrivateLinkResourceProperties.groupId = reader.getString();
                 } else if ("requiredMembers".equals(fieldName)) {
@@ -112,9 +107,6 @@ public final class ApplicationGatewayPrivateLinkResourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayPrivateLinkResourceProperties;
-        });
+            });
     }
 }

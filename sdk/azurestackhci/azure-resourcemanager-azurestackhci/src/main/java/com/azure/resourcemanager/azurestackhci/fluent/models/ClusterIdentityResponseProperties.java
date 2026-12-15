@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,13 +99,9 @@ public final class ClusterIdentityResponseProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the ClusterIdentityResponseProperties.
      */
     public static ClusterIdentityResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterIdentityResponseProperties deserializedClusterIdentityResponseProperties
-                = new ClusterIdentityResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterIdentityResponseProperties::new,
+            (deserializedClusterIdentityResponseProperties, fieldName, reader) -> {
                 if ("aadClientId".equals(fieldName)) {
                     deserializedClusterIdentityResponseProperties.aadClientId = reader.getString();
                 } else if ("aadTenantId".equals(fieldName)) {
@@ -118,9 +113,6 @@ public final class ClusterIdentityResponseProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterIdentityResponseProperties;
-        });
+            });
     }
 }

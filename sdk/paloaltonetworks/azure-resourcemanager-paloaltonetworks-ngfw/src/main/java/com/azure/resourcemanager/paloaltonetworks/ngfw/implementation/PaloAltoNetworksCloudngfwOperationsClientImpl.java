@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PaloAltoNetworksCloudngfwOperationsClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.CloudManagerTenantListInner;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.ProductSerialNumberRequestStatusInner;
@@ -126,8 +127,10 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
-     * The createProductSerialNumber operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -136,15 +139,13 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProductSerialNumberRequestStatusInner>> createProductSerialNumberWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createProductSerialNumber(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createProductSerialNumber(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * The createProductSerialNumber operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -158,9 +159,8 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProductSerialNumberRequestStatusInner> createProductSerialNumberWithResponse(Context context) {
-        final String accept = "application/json";
         return service.createProductSerialNumberSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -170,7 +170,7 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
     }
 
     /**
-     * The listCloudManagerTenants operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -178,15 +178,13 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CloudManagerTenantListInner>> listCloudManagerTenantsWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCloudManagerTenants(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listCloudManagerTenants(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * The listCloudManagerTenants operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -200,9 +198,8 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CloudManagerTenantListInner> listCloudManagerTenantsWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listCloudManagerTenantsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -212,7 +209,7 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
     }
 
     /**
-     * The listProductSerialNumberStatus operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -221,15 +218,13 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProductSerialNumberStatusInner>> listProductSerialNumberStatusWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listProductSerialNumberStatus(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listProductSerialNumberStatus(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * The listProductSerialNumberStatus operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -243,9 +238,8 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProductSerialNumberStatusInner> listProductSerialNumberStatusWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listProductSerialNumberStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -255,7 +249,7 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
     }
 
     /**
-     * The listSupportInfo operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -263,15 +257,12 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SupportInfoModelInner>> listSupportInfoWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSupportInfo(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSupportInfo(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
-     * The listSupportInfo operation.
+     * A long-running provider action.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -285,9 +276,8 @@ public final class PaloAltoNetworksCloudngfwOperationsClientImpl implements Palo
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SupportInfoModelInner> listSupportInfoWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listSupportInfoSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override

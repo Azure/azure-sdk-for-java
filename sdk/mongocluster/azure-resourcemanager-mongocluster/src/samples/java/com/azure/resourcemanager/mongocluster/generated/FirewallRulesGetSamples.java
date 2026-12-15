@@ -9,7 +9,7 @@ package com.azure.resourcemanager.mongocluster.generated;
  */
 public final class FirewallRulesGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_FirewallRuleGet.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_FirewallRuleGet.json
      */
     /**
      * Sample code: Gets a firewall rule on a DocumentDB cluster resource.

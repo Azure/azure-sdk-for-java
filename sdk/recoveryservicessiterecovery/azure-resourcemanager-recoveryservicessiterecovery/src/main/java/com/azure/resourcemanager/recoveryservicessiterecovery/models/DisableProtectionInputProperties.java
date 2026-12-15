@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,13 +107,9 @@ public final class DisableProtectionInputProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the DisableProtectionInputProperties.
      */
     public static DisableProtectionInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DisableProtectionInputProperties deserializedDisableProtectionInputProperties
-                = new DisableProtectionInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DisableProtectionInputProperties::new,
+            (deserializedDisableProtectionInputProperties, fieldName, reader) -> {
                 if ("disableProtectionReason".equals(fieldName)) {
                     deserializedDisableProtectionInputProperties.disableProtectionReason
                         = DisableProtectionReason.fromString(reader.getString());
@@ -124,9 +119,6 @@ public final class DisableProtectionInputProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDisableProtectionInputProperties;
-        });
+            });
     }
 }

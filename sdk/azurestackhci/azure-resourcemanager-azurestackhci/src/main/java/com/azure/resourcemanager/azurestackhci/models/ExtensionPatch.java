@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.fluent.models.ExtensionPatchProperties;
 import java.io.IOException;
@@ -79,20 +78,13 @@ public final class ExtensionPatch implements JsonSerializable<ExtensionPatch> {
      * @throws IOException If an error occurs while reading the ExtensionPatch.
      */
     public static ExtensionPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionPatch deserializedExtensionPatch = new ExtensionPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExtensionPatch::new, (deserializedExtensionPatch, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedExtensionPatch.innerProperties = ExtensionPatchProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionPatch;
-        });
+            });
     }
 }

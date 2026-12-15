@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.ExposureControlsClient;
 import com.azure.resourcemanager.datafactory.fluent.models.ExposureControlBatchResponseInner;
 import com.azure.resourcemanager.datafactory.fluent.models.ExposureControlResponseInner;
@@ -117,6 +118,8 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
             @BodyParam("application/json") ExposureControlRequest exposureControlRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get exposure control feature for specific factory.
      * 
@@ -132,13 +135,9 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExposureControlResponseInner>> getFeatureValueByFactoryWithResponseAsync(
         String resourceGroupName, String factoryName, ExposureControlRequest exposureControlRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFeatureValueByFactory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                contentType, accept, exposureControlRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getFeatureValueByFactory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
+            APPLICATION_JSON, APPLICATION_JSON, exposureControlRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -163,10 +162,8 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExposureControlResponseInner> getFeatureValueByFactoryWithResponse(String resourceGroupName,
         String factoryName, ExposureControlRequest exposureControlRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getFeatureValueByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, APPLICATION_JSON,
             exposureControlRequest, context);
     }
 
@@ -193,13 +190,9 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExposureControlBatchResponseInner>> queryFeatureValuesByFactoryWithResponseAsync(
         String resourceGroupName, String factoryName, ExposureControlBatchRequest exposureControlBatchRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryFeatureValuesByFactory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                contentType, accept, exposureControlBatchRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.queryFeatureValuesByFactory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
+            APPLICATION_JSON, APPLICATION_JSON, exposureControlBatchRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -224,10 +217,8 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExposureControlBatchResponseInner> queryFeatureValuesByFactoryWithResponse(String resourceGroupName,
         String factoryName, ExposureControlBatchRequest exposureControlBatchRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.queryFeatureValuesByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, APPLICATION_JSON,
             exposureControlBatchRequest, context);
     }
 
@@ -253,12 +244,9 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExposureControlResponseInner>> getFeatureValueWithResponseAsync(String locationId,
         ExposureControlRequest exposureControlRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFeatureValue(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationId, contentType, accept, exposureControlRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getFeatureValue(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), locationId, APPLICATION_JSON, APPLICATION_JSON, exposureControlRequest,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -282,10 +270,9 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExposureControlResponseInner> getFeatureValueWithResponse(String locationId,
         ExposureControlRequest exposureControlRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getFeatureValueSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), locationId, contentType, accept, exposureControlRequest, context);
+            this.client.getSubscriptionId(), locationId, APPLICATION_JSON, APPLICATION_JSON, exposureControlRequest,
+            context);
     }
 
     @Override

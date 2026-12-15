@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.CommissionedState;
 import com.azure.resourcemanager.network.models.CustomIpPrefixType;
@@ -385,13 +384,8 @@ public final class CustomIpPrefixPropertiesFormat implements JsonSerializable<Cu
      * @throws IOException If an error occurs while reading the CustomIpPrefixPropertiesFormat.
      */
     public static CustomIpPrefixPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomIpPrefixPropertiesFormat deserializedCustomIpPrefixPropertiesFormat
-                = new CustomIpPrefixPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomIpPrefixPropertiesFormat::new, (deserializedCustomIpPrefixPropertiesFormat, fieldName, reader) -> {
                 if ("asn".equals(fieldName)) {
                     deserializedCustomIpPrefixPropertiesFormat.asn = reader.getString();
                 } else if ("cidr".equals(fieldName)) {
@@ -433,9 +427,6 @@ public final class CustomIpPrefixPropertiesFormat implements JsonSerializable<Cu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomIpPrefixPropertiesFormat;
-        });
+            });
     }
 }

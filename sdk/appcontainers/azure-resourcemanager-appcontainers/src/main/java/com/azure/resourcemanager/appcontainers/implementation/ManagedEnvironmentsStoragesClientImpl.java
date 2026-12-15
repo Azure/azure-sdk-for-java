@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,7 +24,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ManagedEnvironmentsStoragesClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.ManagedEnvironmentStorageInner;
 import com.azure.resourcemanager.appcontainers.fluent.models.ManagedEnvironmentStoragesCollectionInner;
@@ -142,6 +143,8 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get storage for a managedEnvironment.
      * 
@@ -156,11 +159,9 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedEnvironmentStorageInner>> getWithResponseAsync(String resourceGroupName,
         String environmentName, String storageName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -185,9 +186,8 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedEnvironmentStorageInner> getWithResponse(String resourceGroupName, String environmentName,
         String storageName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, storageName, accept, context);
+            resourceGroupName, environmentName, storageName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -212,13 +212,9 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedEnvironmentStorageInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, String storageName, ManagedEnvironmentStorageInner storageEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, contentType, accept,
-                storageEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -244,11 +240,9 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedEnvironmentStorageInner> createOrUpdateWithResponse(String resourceGroupName,
         String environmentName, String storageName, ManagedEnvironmentStorageInner storageEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, contentType, accept,
-            storageEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context);
     }
 
     @Override
@@ -273,10 +267,10 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String environmentName,
         String storageName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, storageName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -324,11 +318,10 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedEnvironmentStoragesCollectionInner>> listWithResponseAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -352,9 +345,8 @@ public final class ManagedEnvironmentsStoragesClientImpl implements ManagedEnvir
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedEnvironmentStoragesCollectionInner> listWithResponse(String resourceGroupName,
         String environmentName, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, accept, context);
+            resourceGroupName, environmentName, APPLICATION_JSON, context);
     }
 
     @Override

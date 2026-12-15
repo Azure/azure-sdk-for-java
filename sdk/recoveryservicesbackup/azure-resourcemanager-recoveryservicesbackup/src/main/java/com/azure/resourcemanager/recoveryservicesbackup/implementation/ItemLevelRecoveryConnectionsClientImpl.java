@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ItemLevelRecoveryConnectionsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.models.IlrRequestResource;
 import com.azure.resourcemanager.recoveryservicesbackup.models.InstantItemRecoveryOperationResultRequest;
@@ -133,6 +134,8 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
             @BodyParam("application/json") InstantItemRecoveryOperationResultRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Provisions a script which invokes an iSCSI connection to the backup data. Executing this script opens a file
      * explorer displaying all the recoverable files and folders. This is an asynchronous operation. To know the status
@@ -155,12 +158,11 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     private Mono<Response<Void>> provisionWithResponseAsync(String vaultName, String resourceGroupName,
         String fabricName, String containerName, String protectedItemName, String recoveryPointId,
         IlrRequestResource parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.provision(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.provision(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, recoveryPointId, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                protectedItemName, recoveryPointId, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -193,10 +195,9 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     public Response<Void> provisionWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, String recoveryPointId, IlrRequestResource parameters,
         Context context) {
-        final String contentType = "application/json";
         return service.provisionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
-            recoveryPointId, contentType, parameters, context);
+            recoveryPointId, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -225,11 +226,9 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> revokeWithResponseAsync(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, String recoveryPointId) {
-        return FluxUtil
-            .withContext(context -> service.revoke(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, recoveryPointId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.revoke(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
+            recoveryPointId, context), () -> this.client.getContext());
     }
 
     /**
@@ -293,13 +292,11 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     private Mono<Response<InstantItemRecoveryTarget>> listInstantItemRecoveryOperationResultWithResponseAsync(
         String resourceGroupName, String vaultName, String fabricName, String containerName, String protectedItemName,
         String recoveryPointId, InstantItemRecoveryOperationResultRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listInstantItemRecoveryOperationResult(this.client.getEndpoint(),
+        return withContext(
+            context -> service.listInstantItemRecoveryOperationResult(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName,
-                containerName, protectedItemName, recoveryPointId, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                containerName, protectedItemName, recoveryPointId, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -332,11 +329,9 @@ public final class ItemLevelRecoveryConnectionsClientImpl implements ItemLevelRe
     public Response<InstantItemRecoveryTarget> listInstantItemRecoveryOperationResultWithResponse(
         String resourceGroupName, String vaultName, String fabricName, String containerName, String protectedItemName,
         String recoveryPointId, InstantItemRecoveryOperationResultRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listInstantItemRecoveryOperationResultSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName,
-            containerName, protectedItemName, recoveryPointId, contentType, accept, body, context);
+            containerName, protectedItemName, recoveryPointId, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override

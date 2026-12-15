@@ -11,8 +11,12 @@ import com.azure.spring.cloud.autoconfigure.implementation.context.properties.Az
 import com.azure.spring.cloud.core.credential.AzureCredentialResolver;
 import com.azure.spring.cloud.service.implementation.kafka.KafkaOAuth2AuthenticateCallbackHandler;
 import com.azure.spring.cloud.service.implementation.passwordless.AzurePasswordlessProperties;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.config.types.Password;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
@@ -27,8 +31,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
-import static com.azure.spring.cloud.autoconfigure.implementation.util.TestCompatibilityUtils.invokeBuildKafkaProperties;
 import static org.apache.kafka.clients.CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG;
 import static org.apache.kafka.common.config.SaslConfigs.SASL_JAAS_CONFIG;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("unchecked")
 class AzureKafkaOAuth2BinderConfigurationTests extends AbstractAzureKafkaOAuth2AutoConfigurationTests<KafkaBinderConfigurationProperties, KafkaBinderConfigurationPropertiesBeanPostProcessor> {
+
+    private static final String CLUSTER_CHECK = "metadata.cluster.check.enable";
 
     AzureKafkaOAuth2BinderConfigurationTests() {
         super(new KafkaBinderConfigurationPropertiesBeanPostProcessor());
@@ -60,6 +66,58 @@ class AzureKafkaOAuth2BinderConfigurationTests extends AbstractAzureKafkaOAuth2A
     @Override
     protected ApplicationContextRunner getContextRunnerWithoutEventHubsURL() {
         return this.contextRunnerWithoutEventHubsURL;
+    }
+
+    @Test
+    void defaultsClusterCheckInBinderWithoutChangingBootPropertiesOrTheExplicitConsumerSetting() {
+        getContextRunnerWithEventHubsURL()
+            .withPropertyValues("spring.cloud.stream.kafka.binder.consumer-properties[" + CLUSTER_CHECK + "]=true")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                KafkaBinderConfigurationProperties properties = getKafkaSpringProperties(context);
+                assertClusterCheckDefault(properties.mergedProducerConfiguration(), ProducerConfig.configNames());
+                assertThat(properties.mergedConsumerConfiguration()).containsEntry(CLUSTER_CHECK, "true");
+                assertThat(context.getBean(KafkaProperties.class).getProperties()).doesNotContainKey(CLUSTER_CHECK);
+            });
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "myehnamespace.servicebus.windows.net:9093 | true",
+        "myehnamespace.servicebus.chinacloudapi.cn:9093 | true",
+        "myehnamespace.servicebus.usgovcloudapi.net:9093 | true",
+        "kafka.example.com:9093 | false",
+        "myehnamespace.servicebus.windows.net:9093,kafka.example.com:9093 | false",
+        "myehnamespace.servicebus.windows.net.example.com:9093 | false"
+    })
+    void defaultsClusterCheckOnlyWhenAllPlainBinderBrokersAreEventHubs(String brokers, boolean eventHubs) {
+        getContextRunnerWithoutEventHubsURL()
+            .withPropertyValues("spring.cloud.stream.kafka.binder.configuration.security.protocol=SASL_SSL",
+                "spring.cloud.stream.kafka.binder.configuration.sasl.mechanism=PLAIN",
+                "spring.cloud.stream.kafka.binder.brokers=" + brokers)
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                KafkaBinderConfigurationProperties properties = getKafkaSpringProperties(context);
+                Map<String, Object> consumerConfiguration = properties.mergedConsumerConfiguration();
+                Map<String, Object> producerConfiguration = properties.mergedProducerConfiguration();
+                assertThat(consumerConfiguration).containsEntry(BOOTSTRAP_SERVERS_CONFIG, brokers);
+                assertThat(producerConfiguration).containsEntry(BOOTSTRAP_SERVERS_CONFIG, brokers);
+                if (eventHubs) {
+                    assertClusterCheckDefault(consumerConfiguration, ConsumerConfig.configNames());
+                    assertClusterCheckDefault(producerConfiguration, ProducerConfig.configNames());
+                } else {
+                    assertThat(consumerConfiguration).doesNotContainKey(CLUSTER_CHECK);
+                    assertThat(producerConfiguration).doesNotContainKey(CLUSTER_CHECK);
+                }
+            });
+    }
+
+    private static void assertClusterCheckDefault(Map<String, Object> properties, Set<String> configNames) {
+        if (configNames.contains(CLUSTER_CHECK)) {
+            assertThat(properties).containsEntry(CLUSTER_CHECK, "false");
+        } else {
+            assertThat(properties).doesNotContainKey(CLUSTER_CHECK);
+        }
     }
 
     @Test
@@ -157,12 +215,13 @@ class AzureKafkaOAuth2BinderConfigurationTests extends AbstractAzureKafkaOAuth2A
             )
             .run(context -> {
                 KafkaProperties kafkaProperties = context.getBean(KafkaProperties.class);
+                KafkaPropertiesBeanPostProcessor bootProcessor = new KafkaPropertiesBeanPostProcessor();
                 assertFalse(kafkaProperties.getProperties().containsKey("azure.credential.client-id"));
-                assertFalse(invokeBuildKafkaProperties(kafkaProperties, "buildConsumerProperties").containsKey("azure.credential.client-id"));
+                assertFalse(bootProcessor.getMergedConsumerProperties(kafkaProperties).containsKey("azure.credential.client-id"));
                 assertFalse(kafkaProperties.getProducer().getProperties().get(SASL_JAAS_CONFIG).contains("azure.credential.client-id"));
-                assertFalse(invokeBuildKafkaProperties(kafkaProperties, "buildProducerProperties").containsKey("azure.credential.client-id"));
+                assertFalse(bootProcessor.getMergedProducerProperties(kafkaProperties).containsKey("azure.credential.client-id"));
                 assertFalse(kafkaProperties.getConsumer().getProperties().get(SASL_JAAS_CONFIG).contains("azure.credential.client-id"));
-                assertFalse(invokeBuildKafkaProperties(kafkaProperties, "buildAdminProperties").containsKey("azure.credential.client-id"));
+                assertFalse(bootProcessor.getMergedAdminProperties(kafkaProperties).containsKey("azure.credential.client-id"));
                 assertFalse(kafkaProperties.getAdmin().getProperties().get(SASL_JAAS_CONFIG).contains("azure.credential.client-id"));
             });
     }

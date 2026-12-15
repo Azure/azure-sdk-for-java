@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -584,12 +583,8 @@ public final class KubeletConfig implements JsonSerializable<KubeletConfig> {
      * @throws IOException If an error occurs while reading the KubeletConfig.
      */
     public static KubeletConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KubeletConfig deserializedKubeletConfig = new KubeletConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KubeletConfig::new, (deserializedKubeletConfig, fieldName, reader) -> {
                 if ("cpuManagerPolicy".equals(fieldName)) {
                     deserializedKubeletConfig.cpuManagerPolicy = reader.getString();
                 } else if ("cpuCfsQuota".equals(fieldName)) {
@@ -629,9 +624,6 @@ public final class KubeletConfig implements JsonSerializable<KubeletConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKubeletConfig;
-        });
+            });
     }
 }

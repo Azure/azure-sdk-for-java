@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class DataLakeAnalyticsSchemaProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the DataLakeAnalyticsSchemaProperties.
      */
     public static DataLakeAnalyticsSchemaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataLakeAnalyticsSchemaProperties deserializedDataLakeAnalyticsSchemaProperties
-                = new DataLakeAnalyticsSchemaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataLakeAnalyticsSchemaProperties::new,
+            (deserializedDataLakeAnalyticsSchemaProperties, fieldName, reader) -> {
                 if ("dataLakeStoreAccountName".equals(fieldName)) {
                     deserializedDataLakeAnalyticsSchemaProperties.dataLakeStoreAccountName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataLakeAnalyticsSchemaProperties;
-        });
+            });
     }
 }

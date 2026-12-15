@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class PendingUploadRequestDto implements JsonSerializable<PendingUp
      * @throws IOException If an error occurs while reading the PendingUploadRequestDto.
      */
     public static PendingUploadRequestDto fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PendingUploadRequestDto deserializedPendingUploadRequestDto = new PendingUploadRequestDto();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PendingUploadRequestDto::new, (deserializedPendingUploadRequestDto, fieldName, reader) -> {
                 if ("pendingUploadId".equals(fieldName)) {
                     deserializedPendingUploadRequestDto.pendingUploadId = reader.getString();
                 } else if ("pendingUploadType".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class PendingUploadRequestDto implements JsonSerializable<PendingUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPendingUploadRequestDto;
-        });
+            });
     }
 }

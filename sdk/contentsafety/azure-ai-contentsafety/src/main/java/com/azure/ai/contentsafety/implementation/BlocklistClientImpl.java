@@ -4,6 +4,8 @@
 
 package com.azure.ai.contentsafety.implementation;
 
+import static com.azure.ai.contentsafety.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.ai.contentsafety.ContentSafetyServiceVersion;
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -373,6 +374,10 @@ public final class BlocklistClientImpl {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
     /**
      * Add or update BlocklistItems To Text Blocklist
      * 
@@ -425,10 +430,9 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> addOrUpdateBlocklistItemsWithResponseAsync(String name, BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.addOrUpdateBlocklistItems(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, contentType, accept, options, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.addOrUpdateBlocklistItems(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -482,10 +486,8 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> addOrUpdateBlocklistItemsWithResponse(String name, BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addOrUpdateBlocklistItemsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            contentType, accept, options, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -526,10 +528,9 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrUpdateTextBlocklistWithResponseAsync(String name, BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdateTextBlocklist(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, contentType, accept, options, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.createOrUpdateTextBlocklist(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                name, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -570,10 +571,8 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createOrUpdateTextBlocklistWithResponse(String name, BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.createOrUpdateTextBlocklistSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            contentType, accept, options, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -641,9 +640,8 @@ public final class BlocklistClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTextBlocklistWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTextBlocklist(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), name, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -673,9 +671,8 @@ public final class BlocklistClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTextBlocklistWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getTextBlocklistSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name, accept,
-            requestOptions, Context.NONE);
+        return service.getTextBlocklistSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -710,9 +707,8 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTextBlocklistItemWithResponseAsync(String name, String blocklistItemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTextBlocklistItem(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, blocklistItemId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), name, blocklistItemId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -746,9 +742,8 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTextBlocklistItemWithResponse(String name, String blocklistItemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTextBlocklistItemSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            blocklistItemId, accept, requestOptions, Context.NONE);
+            blocklistItemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -791,12 +786,11 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTextBlocklistItemsSinglePageAsync(String name,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTextBlocklistItems(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), name, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), name, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -902,11 +896,10 @@ public final class BlocklistClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTextBlocklistItemsSinglePage(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTextBlocklistItemsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), name, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1000,12 +993,11 @@ public final class BlocklistClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTextBlocklistsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTextBlocklists(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1067,11 +1059,10 @@ public final class BlocklistClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTextBlocklistsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTextBlocklistsSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1135,9 +1126,8 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeBlocklistItemsWithResponseAsync(String name, BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.removeBlocklistItems(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), name, contentType, options, requestOptions, context));
+            this.getServiceVersion().getVersion(), name, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -1168,9 +1158,8 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> removeBlocklistItemsWithResponse(String name, BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.removeBlocklistItemsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), name,
-            contentType, options, requestOptions, Context.NONE);
+            APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -1204,12 +1193,11 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTextBlocklistItemsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listTextBlocklistItemsNext(nextLink, this.getEndpoint(), accept,
+            .withContext(context -> service.listTextBlocklistItemsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1242,11 +1230,10 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTextBlocklistItemsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listTextBlocklistItemsNextSync(nextLink, this.getEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listTextBlocklistItemsNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1277,11 +1264,11 @@ public final class BlocklistClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTextBlocklistsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listTextBlocklistsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listTextBlocklistsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1311,11 +1298,10 @@ public final class BlocklistClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTextBlocklistsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listTextBlocklistsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listTextBlocklistsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

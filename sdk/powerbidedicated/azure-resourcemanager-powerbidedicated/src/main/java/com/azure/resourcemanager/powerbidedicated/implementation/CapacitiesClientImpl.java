@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.powerbidedicated.implementation;
 
+import static com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.powerbidedicated.fluent.CapacitiesClient;
@@ -313,6 +314,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets details about the specified dedicated capacity.
      * 
@@ -328,11 +331,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DedicatedCapacityInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -357,9 +359,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DedicatedCapacityInner> getByResourceGroupWithResponse(String resourceGroupName,
         String dedicatedCapacityName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -384,13 +385,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityInner capacityParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-                capacityParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -427,11 +424,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityInner capacityParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-            capacityParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityParameters, context);
     }
 
     /**
@@ -523,13 +518,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName, DedicatedCapacityUpdateParameters capacityUpdateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-                capacityUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -566,11 +557,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dedicatedCapacityName,
         DedicatedCapacityUpdateParameters capacityUpdateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, contentType, accept,
-            capacityUpdateParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON,
+            APPLICATION_JSON, capacityUpdateParameters, context);
     }
 
     /**
@@ -661,10 +650,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -776,13 +765,12 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -804,20 +792,6 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      * Gets all the Dedicated capacities for the given resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Dedicated capacities for the given resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DedicatedCapacityInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Gets all the Dedicated capacities for the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -827,11 +801,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<DedicatedCapacities> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -857,13 +829,12 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -881,18 +852,6 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     /**
      * Lists all the Dedicated capacities for the given subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of Dedicated capacities resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DedicatedCapacityInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Lists all the Dedicated capacities for the given subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -901,11 +860,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<DedicatedCapacities> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -934,10 +891,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> suspendWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        return FluxUtil
-            .withContext(context -> service.suspend(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.suspend(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1051,10 +1008,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resumeWithResponseAsync(String resourceGroupName,
         String dedicatedCapacityName) {
-        return FluxUtil
-            .withContext(context -> service.resume(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resume(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1169,11 +1126,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuEnumerationForExistingResourceResultInner>>
         listSkusForCapacityWithResponseAsync(String resourceGroupName, String dedicatedCapacityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSkusForCapacity(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listSkusForCapacity(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1199,9 +1155,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuEnumerationForExistingResourceResultInner>
         listSkusForCapacityWithResponse(String resourceGroupName, String dedicatedCapacityName, Context context) {
-        final String accept = "application/json";
         return service.listSkusForCapacitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, dedicatedCapacityName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1221,11 +1176,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuEnumerationForNewResourceResultInner>> listSkusWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSkus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSkus(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1243,9 +1195,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuEnumerationForNewResourceResultInner> listSkusWithResponse(Context context) {
-        final String accept = "application/json";
         return service.listSkusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -1268,13 +1219,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckCapacityNameAvailabilityResultInner>> checkNameAvailabilityWithResponseAsync(
         String location, CheckCapacityNameAvailabilityParameters capacityParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), location, contentType, accept, capacityParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON,
+            capacityParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1298,10 +1245,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckCapacityNameAvailabilityResultInner> checkNameAvailabilityWithResponse(String location,
         CheckCapacityNameAvailabilityParameters capacityParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, capacityParameters, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, capacityParameters, context);
     }
 
     @Override
@@ -1323,13 +1268,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1358,11 +1300,9 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DedicatedCapacities> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1377,11 +1317,10 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DedicatedCapacityInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DedicatedCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1410,9 +1349,8 @@ public final class CapacitiesClientImpl implements CapacitiesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DedicatedCapacityInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<DedicatedCapacities> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DedicatedCapacities> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

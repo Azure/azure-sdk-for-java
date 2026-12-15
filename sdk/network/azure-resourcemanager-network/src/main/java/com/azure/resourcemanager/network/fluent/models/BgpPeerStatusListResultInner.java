@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.BgpPeerStatus;
 import java.io.IOException;
@@ -68,21 +67,14 @@ public final class BgpPeerStatusListResultInner implements JsonSerializable<BgpP
      * @throws IOException If an error occurs while reading the BgpPeerStatusListResultInner.
      */
     public static BgpPeerStatusListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BgpPeerStatusListResultInner deserializedBgpPeerStatusListResultInner = new BgpPeerStatusListResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BgpPeerStatusListResultInner::new, (deserializedBgpPeerStatusListResultInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<BgpPeerStatus> value = reader.readArray(reader1 -> BgpPeerStatus.fromJson(reader1));
                     deserializedBgpPeerStatusListResultInner.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBgpPeerStatusListResultInner;
-        });
+            });
     }
 }

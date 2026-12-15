@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networksecurity.fluent.NeuroShieldProtectedResourcesClient;
@@ -201,6 +202,10 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW = "2026-10-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a protected resource
      * 
@@ -219,12 +224,9 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<NeuroShieldProtectedResourcesGetResponse> getWithResponseAsync(String resourceGroupName,
         String neuroShieldName, String protectedResourceName) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, protectedResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -253,10 +255,9 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NeuroShieldProtectedResourcesGetResponse getWithResponse(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, neuroShieldName, protectedResourceName, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -286,14 +287,10 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String neuroShieldName, String protectedResourceName, NeuroShieldProtectedResourceInner resource,
         String ifMatch) {
-        final String apiVersion = "2026-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, ifMatch,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, protectedResourceName, ifMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -339,11 +336,9 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, NeuroShieldProtectedResourceInner resource, String ifMatch, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, neuroShieldName, protectedResourceName, ifMatch, contentType, accept, resource, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -398,30 +393,6 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
         return this.client.<NeuroShieldProtectedResourceInner, NeuroShieldProtectedResourceInner>getLroResult(mono,
             this.client.getHttpPipeline(), NeuroShieldProtectedResourceInner.class,
             NeuroShieldProtectedResourceInner.class, this.client.getContext());
-    }
-
-    /**
-     * Create or update a protected resource
-     * 
-     * Creates or updates a protected resource under a NeuroShield resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param neuroShieldName The name of the NeuroShield resource.
-     * @param protectedResourceName The name of the protected resource.
-     * @param resource The create or update request body for a protected resource.
-     * @param ifMatch The entity tag that makes the request conditional.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of azure Resource Manager proxy child resource representing a
-     * protected resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<NeuroShieldProtectedResourceInner>, NeuroShieldProtectedResourceInner>
-        beginCreateOrUpdate(String resourceGroupName, String neuroShieldName, String protectedResourceName,
-            NeuroShieldProtectedResourceInner resource, String ifMatch) {
-        return beginCreateOrUpdate(resourceGroupName, neuroShieldName, protectedResourceName, resource, ifMatch,
-            Context.NONE);
     }
 
     @Override
@@ -528,12 +499,9 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, String ifMatch) {
-        final String apiVersion = "2026-10-01-preview";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, neuroShieldName, protectedResourceName, ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, protectedResourceName, ifMatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -574,9 +542,9 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String neuroShieldName,
         String protectedResourceName, String ifMatch, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, neuroShieldName, protectedResourceName, ifMatch, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, ifMatch,
+            context);
     }
 
     /**
@@ -623,26 +591,6 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
             = deleteWithResponseAsync(resourceGroupName, neuroShieldName, protectedResourceName, ifMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Delete a protected resource
-     * 
-     * Deletes a protected resource under a NeuroShield resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param neuroShieldName The name of the NeuroShield resource.
-     * @param protectedResourceName The name of the protected resource.
-     * @param ifMatch The entity tag that makes the request conditional.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String neuroShieldName,
-        String protectedResourceName, String ifMatch) {
-        return beginDelete(resourceGroupName, neuroShieldName, protectedResourceName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -736,14 +684,13 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldProtectedResourceInner>> listSinglePageAsync(String resourceGroupName,
         String neuroShieldName, Integer top, String skipToken) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, top, skipToken, accept, context))
-            .<PagedResponse<NeuroShieldProtectedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, top, skipToken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -798,26 +745,6 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
      * @param neuroShieldName The name of the NeuroShield resource.
      * @param top The maximum number of items to return.
      * @param skipToken The continuation token used to retrieve the next page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NeuroShieldProtectedResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NeuroShieldProtectedResourceInner> listSinglePage(String resourceGroupName,
-        String neuroShieldName, Integer top, String skipToken) {
-        return listSinglePage(resourceGroupName, neuroShieldName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * List protected resources
-     * 
-     * Lists all protected resources under a NeuroShield resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param neuroShieldName The name of the NeuroShield resource.
-     * @param top The maximum number of items to return.
-     * @param skipToken The continuation token used to retrieve the next page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -827,12 +754,10 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldProtectedResourceInner> listSinglePage(String resourceGroupName,
         String neuroShieldName, Integer top, String skipToken, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        Response<NeuroShieldProtectedResourceListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NeuroShieldProtectedResourceListResult> res = service.listSync(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -868,13 +793,9 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NeuroShieldInventoryUploadRequestResultInner>> triggerInventoryUploadWithResponseAsync(
         String resourceGroupName, String neuroShieldName, String protectedResourceName) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.triggerInventoryUpload(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.triggerInventoryUpload(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            neuroShieldName, protectedResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -901,11 +822,9 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NeuroShieldInventoryUploadRequestResultInner> triggerInventoryUploadWithResponse(
         String resourceGroupName, String neuroShieldName, String protectedResourceName, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return service.triggerInventoryUploadSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName, accept,
-            context);
+        return service.triggerInventoryUploadSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, protectedResourceName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -930,11 +849,10 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldProtectedResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NeuroShieldProtectedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -967,10 +885,8 @@ public final class NeuroShieldProtectedResourcesClientImpl implements NeuroShiel
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldProtectedResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NeuroShieldProtectedResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

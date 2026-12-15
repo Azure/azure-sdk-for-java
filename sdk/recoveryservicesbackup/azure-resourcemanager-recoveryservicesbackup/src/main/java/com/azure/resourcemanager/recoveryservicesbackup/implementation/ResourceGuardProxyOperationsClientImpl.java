@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ResourceGuardProxyOperationsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.ResourceGuardProxyBaseResourceInner;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.UnlockDeleteResponseInner;
@@ -181,6 +182,8 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns ResourceGuardProxy under vault and with the name referenced in request.
      * 
@@ -195,11 +198,9 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceGuardProxyBaseResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName, String resourceGuardProxyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -224,9 +225,8 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceGuardProxyBaseResourceInner> getWithResponse(String vaultName, String resourceGroupName,
         String resourceGuardProxyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, resourceGuardProxyName, accept, context);
+            resourceGroupName, vaultName, resourceGuardProxyName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -252,13 +252,9 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceGuardProxyBaseResourceInner>> putWithResponseAsync(String vaultName,
         String resourceGroupName, String resourceGuardProxyName, ResourceGuardProxyBaseResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -285,10 +281,9 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceGuardProxyBaseResourceInner> putWithResponse(String vaultName, String resourceGroupName,
         String resourceGuardProxyName, ResourceGuardProxyBaseResourceInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.putSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, resourceGuardProxyName, contentType, accept, parameters, context);
+            resourceGroupName, vaultName, resourceGuardProxyName, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context);
     }
 
     @Override
@@ -313,10 +308,10 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String vaultName, String resourceGroupName,
         String resourceGuardProxyName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -365,13 +360,9 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<UnlockDeleteResponseInner>> unlockDeleteWithResponseAsync(String vaultName,
         String resourceGroupName, String resourceGuardProxyName, UnlockDeleteRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.unlockDelete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.unlockDelete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -397,11 +388,9 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UnlockDeleteResponseInner> unlockDeleteWithResponse(String vaultName, String resourceGroupName,
         String resourceGuardProxyName, UnlockDeleteRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.unlockDeleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, resourceGuardProxyName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -426,13 +415,12 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceGuardProxyBaseResourceInner>> listSinglePageAsync(String vaultName,
         String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, accept, context))
-            .<PagedResponse<ResourceGuardProxyBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, vaultName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -456,22 +444,6 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
      * 
      * @param vaultName The name of the VaultResource.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ResourceGuardProxyBase resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceGuardProxyBaseResourceInner> listSinglePage(String vaultName,
-        String resourceGroupName) {
-        return listSinglePage(vaultName, resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * List the ResourceGuardProxies under vault.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -481,12 +453,10 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardProxyBaseResourceInner> listSinglePage(String vaultName,
         String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<ResourceGuardProxyBaseResourceList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, vaultName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, vaultName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -515,11 +485,10 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceGuardProxyBaseResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResourceGuardProxyBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -548,10 +517,8 @@ public final class ResourceGuardProxyOperationsClientImpl implements ResourceGua
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardProxyBaseResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ResourceGuardProxyBaseResourceList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.chaos.implementation;
 
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,14 +23,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.chaos.fluent.ScenarioRunsClient;
@@ -142,6 +143,8 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a scenario run.
      * 
@@ -166,10 +169,9 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ScenarioRunsGetResponse> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String scenarioName, String runId) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, runId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, runId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -204,9 +206,8 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScenarioRunsGetResponse getWithResponse(String resourceGroupName, String workspaceName, String scenarioName,
         String runId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, scenarioName, runId, accept, context);
+            resourceGroupName, workspaceName, scenarioName, runId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -229,13 +230,12 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScenarioRunInner>> listAllSinglePageAsync(String resourceGroupName, String workspaceName,
         String scenarioName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAll(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, accept, context))
-            .<PagedResponse<ScenarioRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAll(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, scenarioName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -262,23 +262,6 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName String that represents a Workspace resource name.
      * @param scenarioName Name of the scenario.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of scenario runs along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScenarioRunInner> listAllSinglePage(String resourceGroupName, String workspaceName,
-        String scenarioName) {
-        return listAllSinglePage(resourceGroupName, workspaceName, scenarioName, Context.NONE);
-    }
-
-    /**
-     * Get a list of scenario runs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param scenarioName Name of the scenario.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -288,12 +271,10 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScenarioRunInner> listAllSinglePage(String resourceGroupName, String workspaceName,
         String scenarioName, Context context) {
-        final String accept = "application/json";
-        Response<ScenarioRunListResult> res
-            = service.listAllSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ScenarioRunListResult> res = service.listAllSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName,
+            scenarioName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -326,10 +307,10 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> cancelWithResponseAsync(String resourceGroupName, String workspaceName,
         String scenarioName, String runId) {
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, runId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, runId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -452,12 +433,10 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScenarioRunInner>> listAllNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAllNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScenarioRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -486,10 +465,8 @@ public final class ScenarioRunsClientImpl implements ScenarioRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScenarioRunInner> listAllNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScenarioRunListResult> res
-            = service.listAllNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAllNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

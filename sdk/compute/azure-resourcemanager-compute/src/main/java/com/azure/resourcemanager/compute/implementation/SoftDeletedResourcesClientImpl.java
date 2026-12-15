@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,11 +23,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.fluent.SoftDeletedResourcesClient;
 import com.azure.resourcemanager.compute.fluent.models.GallerySoftDeletedResourceInner;
 import com.azure.resourcemanager.compute.implementation.models.GallerySoftDeletedResourceList;
@@ -81,6 +83,22 @@ public final class SoftDeletedResourcesClientImpl implements SoftDeletedResource
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * List soft-deleted resources of an artifact in the gallery, such as soft-deleted gallery image version of an
      * image.
@@ -99,36 +117,29 @@ public final class SoftDeletedResourcesClientImpl implements SoftDeletedResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GallerySoftDeletedResourceInner>> listByArtifactNameSinglePageAsync(
         String resourceGroupName, String galleryName, String artifactType, String artifactName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(artifactType, "artifactType")) != null) {
+            return Mono.error(validationError);
         }
-        if (artifactType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter artifactType is required and cannot be null."));
+        if ((validationError = validateNotNull(artifactName, "artifactName")) != null) {
+            return Mono.error(validationError);
         }
-        if (artifactName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter artifactName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByArtifactName(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, galleryName, artifactType, artifactName, accept,
-                context))
-            .<PagedResponse<GallerySoftDeletedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByArtifactName(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+                    this.client.getSubscriptionId(), resourceGroupName, galleryName, artifactType, artifactName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -150,35 +161,28 @@ public final class SoftDeletedResourcesClientImpl implements SoftDeletedResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GallerySoftDeletedResourceInner>> listByArtifactNameSinglePageAsync(
         String resourceGroupName, String galleryName, String artifactType, String artifactName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(artifactType, "artifactType")) != null) {
+            return Mono.error(validationError);
         }
-        if (artifactType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter artifactType is required and cannot be null."));
+        if ((validationError = validateNotNull(artifactName, "artifactName")) != null) {
+            return Mono.error(validationError);
         }
-        if (artifactName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter artifactName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByArtifactName(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, galleryName, artifactType, artifactName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByArtifactName(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+                this.client.getSubscriptionId(), resourceGroupName, galleryName, artifactType, artifactName,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -240,20 +244,17 @@ public final class SoftDeletedResourcesClientImpl implements SoftDeletedResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GallerySoftDeletedResourceInner>>
         listByArtifactNameNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByArtifactNameNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GallerySoftDeletedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByArtifactNameNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -270,17 +271,15 @@ public final class SoftDeletedResourcesClientImpl implements SoftDeletedResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GallerySoftDeletedResourceInner>> listByArtifactNameNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByArtifactNameNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByArtifactNameNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

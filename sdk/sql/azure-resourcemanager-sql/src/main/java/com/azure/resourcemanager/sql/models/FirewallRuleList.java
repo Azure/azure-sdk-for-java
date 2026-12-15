@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.FirewallRuleInner;
 import java.io.IOException;
@@ -79,21 +78,14 @@ public final class FirewallRuleList implements JsonSerializable<FirewallRuleList
      * @throws IOException If an error occurs while reading the FirewallRuleList.
      */
     public static FirewallRuleList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FirewallRuleList deserializedFirewallRuleList = new FirewallRuleList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FirewallRuleList::new, (deserializedFirewallRuleList, fieldName, reader) -> {
                 if ("values".equals(fieldName)) {
                     List<FirewallRuleInner> values = reader.readArray(reader1 -> FirewallRuleInner.fromJson(reader1));
                     deserializedFirewallRuleList.values = values;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFirewallRuleList;
-        });
+            });
     }
 }

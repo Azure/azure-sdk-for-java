@@ -9,7 +9,7 @@ package com.azure.resourcemanager.mongocluster.generated;
  */
 public final class UsersListByMongoClusterSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_UserList.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_UserList.json
      */
     /**
      * Sample code: List the users on a DocumentDB cluster resource.

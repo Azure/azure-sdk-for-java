@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.deployments.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,21 +67,15 @@ public final class ExpressionEvaluationOptions implements JsonSerializable<Expre
      * @throws IOException If an error occurs while reading the ExpressionEvaluationOptions.
      */
     public static ExpressionEvaluationOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressionEvaluationOptions deserializedExpressionEvaluationOptions = new ExpressionEvaluationOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ExpressionEvaluationOptions::new,
+            (deserializedExpressionEvaluationOptions, fieldName, reader) -> {
                 if ("scope".equals(fieldName)) {
                     deserializedExpressionEvaluationOptions.scope
                         = ExpressionEvaluationOptionsScopeType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressionEvaluationOptions;
-        });
+            });
     }
 }

@@ -569,7 +569,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
      *     .setIfUnmodifiedSince&#40;OffsetDateTime.now&#40;&#41;.minusDays&#40;3&#41;&#41;;
      *
      * client.uploadFromUrlWithResponse&#40;new BlobUploadFromUrlOptions&#40;sourceUrl&#41;.setHeaders&#40;headers&#41;
-     *     .setTags&#40;tags&#41;.setTier&#40;AccessTier.HOT&#41;.setContentMd5&#40;md5&#41;
+     *     .setMetadata&#40;metadata&#41;.setTags&#40;tags&#41;.setTier&#40;AccessTier.HOT&#41;.setContentMd5&#40;md5&#41;
      *     .setDestinationRequestConditions&#40;requestConditions&#41;&#41;
      *     .subscribe&#40;response -&gt; System.out.printf&#40;&quot;Uploaded BlockBlob from URL, MD5 is %s%n&quot;,
      *         Base64.getEncoder&#40;&#41;.encodeToString&#40;response.getValue&#40;&#41;.getContentMd5&#40;&#41;&#41;&#41;&#41;;
@@ -613,14 +613,14 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
             throw LOGGER.logExceptionAsError(new IllegalArgumentException("'sourceUrl' is not a valid url.", ex));
         }
 
-        // TODO (kasobol-msft) add metadata back (https://github.com/Azure/azure-sdk-for-net/issues/15969)
         BlobHttpHeaders fromUrlHeaders = options.getHeaders() == null ? new BlobHttpHeaders() : options.getHeaders();
         CpkInfo fromUrlCpk = getCustomerProvidedKey();
 
-        return this.blockBlobClientInternal.uploadBlobFromUrlWithResponse(options.getSourceUrl(), null, null, null,
-            fromUrlHeaders.getContentType(), fromUrlHeaders.getContentEncoding(), fromUrlHeaders.getContentLanguage(),
-            fromUrlHeaders.getContentMd5(), fromUrlHeaders.getCacheControl(), destinationRequestConditions.getLeaseId(),
-            fromUrlHeaders.getContentDisposition(), fromUrlCpk == null ? null : fromUrlCpk.getEncryptionKey(),
+        return this.blockBlobClientInternal.uploadBlobFromUrlWithResponse(options.getSourceUrl(), options.getMetadata(),
+            null, null, fromUrlHeaders.getContentType(), fromUrlHeaders.getContentEncoding(),
+            fromUrlHeaders.getContentLanguage(), fromUrlHeaders.getContentMd5(), fromUrlHeaders.getCacheControl(),
+            destinationRequestConditions.getLeaseId(), fromUrlHeaders.getContentDisposition(),
+            fromUrlCpk == null ? null : fromUrlCpk.getEncryptionKey(),
             fromUrlCpk == null ? null : fromUrlCpk.getEncryptionKeySha256(),
             fromUrlCpk == null ? null : fromUrlCpk.getEncryptionAlgorithm(),
             encryptionScope == null ? null : encryptionScope.getEncryptionScope(), options.getTier(),

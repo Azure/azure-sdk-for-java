@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -256,13 +255,8 @@ public final class CustomService implements JsonSerializable<CustomService> {
      * @throws IOException If an error occurs while reading the CustomService.
      */
     public static CustomService fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomService deserializedCustomService = new CustomService();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomService::new, (deserializedCustomService, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedCustomService.name = reader.getString();
                 } else if ("image".equals(fieldName)) {
@@ -282,16 +276,12 @@ public final class CustomService implements JsonSerializable<CustomService> {
                 } else if ("kernel".equals(fieldName)) {
                     deserializedCustomService.kernel = JupyterKernelConfig.fromJson(reader);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedCustomService.additionalProperties == null) {
+                        deserializedCustomService.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedCustomService.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedCustomService.additionalProperties = additionalProperties;
-
-            return deserializedCustomService;
-        });
+            });
     }
 }

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.VpnLinkConnectionsClient;
@@ -164,39 +166,45 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ConnectionSharedKeyResultInner>> getDefaultSharedKeyWithResponseAsync(String resourceGroupName,
         String gatewayName, String connectionName, String linkConnectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefaultSharedKey(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefaultSharedKey(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            connectionName, linkConnectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -217,33 +225,26 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     private Mono<Response<ConnectionSharedKeyResultInner>> getDefaultSharedKeyWithResponseAsync(
         String resourceGroupName, String gatewayName, String connectionName, String linkConnectionName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getDefaultSharedKey(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, gatewayName, connectionName, linkConnectionName, accept, context);
+        return service.getDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -275,42 +276,33 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     public Mono<Response<Flux<ByteBuffer>>> setOrInitDefaultSharedKeyWithResponseAsync(String resourceGroupName,
         String gatewayName, String connectionName, String linkConnectionName,
         ConnectionSharedKeyResultInner connectionSharedKeyParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        if (connectionSharedKeyParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter connectionSharedKeyParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionSharedKeyParameters, "connectionSharedKeyParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             connectionSharedKeyParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setOrInitDefaultSharedKey(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.setOrInitDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
-                contentType, accept, connectionSharedKeyParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, connectionSharedKeyParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -333,41 +325,32 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     private Mono<Response<Flux<ByteBuffer>>> setOrInitDefaultSharedKeyWithResponseAsync(String resourceGroupName,
         String gatewayName, String connectionName, String linkConnectionName,
         ConnectionSharedKeyResultInner connectionSharedKeyParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        if (connectionSharedKeyParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter connectionSharedKeyParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionSharedKeyParameters, "connectionSharedKeyParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             connectionSharedKeyParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.setOrInitDefaultSharedKey(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, gatewayName, connectionName, linkConnectionName, contentType, accept,
-            connectionSharedKeyParameters, context);
+        return service.setOrInitDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+            APPLICATION_JSON, APPLICATION_JSON, connectionSharedKeyParameters, context);
     }
 
     @Override
@@ -499,37 +482,29 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectionSharedKeyResultInner>> getAllSharedKeysSinglePageAsync(
         String resourceGroupName, String gatewayName, String connectionName, String linkConnectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAllSharedKeys(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
-                accept, context))
-            .<PagedResponse<ConnectionSharedKeyResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getAllSharedKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -550,36 +525,28 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     private Mono<PagedResponse<ConnectionSharedKeyResultInner>> getAllSharedKeysSinglePageAsync(
         String resourceGroupName, String gatewayName, String connectionName, String linkConnectionName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .getAllSharedKeys(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                gatewayName, connectionName, linkConnectionName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .getAllSharedKeys(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -631,35 +598,25 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ConnectionSharedKeyResultInner>> listDefaultSharedKeyWithResponseAsync(
         String resourceGroupName, String gatewayName, String connectionName, String linkConnectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listDefaultSharedKey(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listDefaultSharedKey(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            connectionName, linkConnectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -680,33 +637,26 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     private Mono<Response<ConnectionSharedKeyResultInner>> listDefaultSharedKeyWithResponseAsync(
         String resourceGroupName, String gatewayName, String connectionName, String linkConnectionName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listDefaultSharedKey(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, gatewayName, connectionName, linkConnectionName, accept, context);
+        return service.listDefaultSharedKey(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -748,32 +698,26 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnSiteLinkConnectionInner>> listByVpnConnectionSinglePageAsync(String resourceGroupName,
         String gatewayName, String connectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByVpnConnection(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, accept, context))
-            .<PagedResponse<VpnSiteLinkConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByVpnConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -792,32 +736,23 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnSiteLinkConnectionInner>> listByVpnConnectionSinglePageAsync(String resourceGroupName,
         String gatewayName, String connectionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .listByVpnConnection(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, gatewayName, connectionName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByVpnConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -867,34 +802,25 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> resetConnectionWithResponseAsync(String resourceGroupName,
         String gatewayName, String connectionName, String linkConnectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        return FluxUtil
-            .withContext(context -> service.resetConnection(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.resetConnection(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, gatewayName,
+            connectionName, linkConnectionName, context), () -> this.client.getContext());
     }
 
     /**
@@ -913,32 +839,26 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resetConnectionWithResponseAsync(String resourceGroupName,
         String gatewayName, String connectionName, String linkConnectionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.resetConnection(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, gatewayName, connectionName, linkConnectionName, context);
+        return service.resetConnection(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+            context);
     }
 
     @Override
@@ -1038,35 +958,25 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> getIkeSasWithResponseAsync(String resourceGroupName, String gatewayName,
         String connectionName, String linkConnectionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getIkeSas(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, gatewayName, connectionName, linkConnectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getIkeSas(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1085,33 +995,26 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getIkeSasWithResponseAsync(String resourceGroupName, String gatewayName,
         String connectionName, String linkConnectionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
+            return Mono.error(validationError);
         }
-        if (gatewayName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter gatewayName is required and cannot be null."));
+        if ((validationError = validateNotNull(connectionName, "connectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (connectionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter connectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(linkConnectionName, "linkConnectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (linkConnectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter linkConnectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getIkeSas(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, gatewayName, connectionName, linkConnectionName, accept, context);
+        return service.getIkeSas(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, gatewayName, connectionName, linkConnectionName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1217,19 +1120,17 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectionSharedKeyResultInner>> getAllSharedKeysNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAllSharedKeysNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConnectionSharedKeyResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAllSharedKeysNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1246,18 +1147,16 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectionSharedKeyResultInner>> getAllSharedKeysNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getAllSharedKeysNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.getAllSharedKeysNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1272,20 +1171,17 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnSiteLinkConnectionInner>> listByVpnConnectionNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByVpnConnectionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VpnSiteLinkConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByVpnConnectionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1302,17 +1198,15 @@ public final class VpnLinkConnectionsClientImpl implements VpnLinkConnectionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VpnSiteLinkConnectionInner>> listByVpnConnectionNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByVpnConnectionNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByVpnConnectionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

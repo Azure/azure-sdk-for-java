@@ -9,7 +9,7 @@ package com.azure.resourcemanager.mongocluster.generated;
  */
 public final class UsersGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_UserGet.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_UserGet.json
      */
     /**
      * Sample code: Gets a user on a DocumentDB cluster resource.

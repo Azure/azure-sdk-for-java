@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.relay.implementation;
 
+import static com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.relay.fluent.WcfRelaysClient;
 import com.azure.resourcemanager.relay.fluent.models.AccessKeysInner;
 import com.azure.resourcemanager.relay.fluent.models.AuthorizationRuleInner;
@@ -295,6 +296,8 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get authorizationRule for a WCF relay by name.
      * 
@@ -311,12 +314,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AuthorizationRuleInner>> getAuthorizationRuleWithResponseAsync(String resourceGroupName,
         String namespaceName, String relayName, String authorizationRuleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAuthorizationRule(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAuthorizationRule(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName,
+            authorizationRuleName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -342,10 +342,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AuthorizationRuleInner> getAuthorizationRuleWithResponse(String resourceGroupName,
         String namespaceName, String relayName, String authorizationRuleName, Context context) {
-        final String accept = "application/json";
         return service.getAuthorizationRuleSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -374,13 +373,10 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     private Mono<Response<AuthorizationRuleInner>> createOrUpdateAuthorizationRuleWithResponseAsync(
         String resourceGroupName, String namespaceName, String relayName, String authorizationRuleName,
         AuthorizationRuleInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAuthorizationRule(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, namespaceName,
-                relayName, authorizationRuleName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateAuthorizationRule(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName,
+            authorizationRuleName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -408,11 +404,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     public Response<AuthorizationRuleInner> createOrUpdateAuthorizationRuleWithResponse(String resourceGroupName,
         String namespaceName, String relayName, String authorizationRuleName, AuthorizationRuleInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAuthorizationRuleSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -438,11 +432,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteAuthorizationRuleWithResponseAsync(String resourceGroupName,
         String namespaceName, String relayName, String authorizationRuleName) {
-        return FluxUtil
-            .withContext(context -> service.deleteAuthorizationRule(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, namespaceName,
-                relayName, authorizationRuleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteAuthorizationRule(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName,
+            authorizationRuleName, context), () -> this.client.getContext());
     }
 
     /**
@@ -496,14 +488,11 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AuthorizationRuleInner>> listAuthorizationRulesSinglePageAsync(String resourceGroupName,
         String namespaceName, String relayName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAuthorizationRules(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, accept, context))
-            .<PagedResponse<AuthorizationRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAuthorizationRules(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -530,23 +519,6 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param namespaceName The namespace name.
      * @param relayName The relay name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AuthorizationRule list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AuthorizationRuleInner> listAuthorizationRulesSinglePage(String resourceGroupName,
-        String namespaceName, String relayName) {
-        return listAuthorizationRulesSinglePage(resourceGroupName, namespaceName, relayName, Context.NONE);
-    }
-
-    /**
-     * Authorization rules for a WCF relay.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The namespace name.
-     * @param relayName The relay name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -556,12 +528,10 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AuthorizationRuleInner> listAuthorizationRulesSinglePage(String resourceGroupName,
         String namespaceName, String relayName, Context context) {
-        final String accept = "application/json";
-        Response<AuthorizationRuleListResult> res
-            = service.listAuthorizationRulesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AuthorizationRuleListResult> res = service.listAuthorizationRulesSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -595,12 +565,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessKeysInner>> listKeysWithResponseAsync(String resourceGroupName, String namespaceName,
         String relayName, String authorizationRuleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -626,10 +593,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessKeysInner> listKeysWithResponse(String resourceGroupName, String namespaceName,
         String relayName, String authorizationRuleName, Context context) {
-        final String accept = "application/json";
         return service.listKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -657,13 +623,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     private Mono<Response<AccessKeysInner>> regenerateKeysWithResponseAsync(String resourceGroupName,
         String namespaceName, String relayName, String authorizationRuleName,
         RegenerateAccessKeyParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regenerateKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.regenerateKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -690,11 +652,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessKeysInner> regenerateKeysWithResponse(String resourceGroupName, String namespaceName,
         String relayName, String authorizationRuleName, RegenerateAccessKeyParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.regenerateKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, authorizationRuleName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -720,11 +680,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WcfRelayInner>> getWithResponseAsync(String resourceGroupName, String namespaceName,
         String relayName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -748,9 +706,8 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WcfRelayInner> getWithResponse(String resourceGroupName, String namespaceName, String relayName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, relayName, accept, context);
+            resourceGroupName, namespaceName, relayName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -775,13 +732,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WcfRelayInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String namespaceName, String relayName, WcfRelayInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -807,11 +760,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WcfRelayInner> createOrUpdateWithResponse(String resourceGroupName, String namespaceName,
         String relayName, WcfRelayInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -836,10 +787,10 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String namespaceName,
         String relayName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, namespaceName, relayName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -886,13 +837,12 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WcfRelayInner>> listByNamespaceSinglePageAsync(String resourceGroupName,
         String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNamespace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, accept, context))
-            .<PagedResponse<WcfRelayInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByNamespace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, namespaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -916,21 +866,6 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param namespaceName The namespace name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the list WCF relay operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WcfRelayInner> listByNamespaceSinglePage(String resourceGroupName, String namespaceName) {
-        return listByNamespaceSinglePage(resourceGroupName, namespaceName, Context.NONE);
-    }
-
-    /**
-     * Lists the WCF relays within the namespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The namespace name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -940,12 +875,10 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WcfRelayInner> listByNamespaceSinglePage(String resourceGroupName, String namespaceName,
         Context context) {
-        final String accept = "application/json";
         Response<WcfRelaysListResult> res
             = service.listByNamespaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, namespaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -974,13 +907,11 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AuthorizationRuleInner>> listAuthorizationRulesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAuthorizationRulesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AuthorizationRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAuthorizationRulesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1010,11 +941,9 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AuthorizationRuleInner> listAuthorizationRulesNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AuthorizationRuleListResult> res
-            = service.listAuthorizationRulesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAuthorizationRulesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1029,12 +958,10 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WcfRelayInner>> listByNamespaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNamespaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WcfRelayInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByNamespaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1063,10 +990,8 @@ public final class WcfRelaysClientImpl implements WcfRelaysClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WcfRelayInner> listByNamespaceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WcfRelaysListResult> res
-            = service.listByNamespaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByNamespaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

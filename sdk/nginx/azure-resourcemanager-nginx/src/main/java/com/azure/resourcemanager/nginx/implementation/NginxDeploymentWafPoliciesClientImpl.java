@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.nginx.implementation;
 
+import static com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.nginx.fluent.NginxDeploymentWafPoliciesClient;
 import com.azure.resourcemanager.nginx.fluent.models.NginxDeploymentWafPolicyAnalysisResponseInner;
 import com.azure.resourcemanager.nginx.models.NginxDeploymentWafPolicyAnalysisCreateRequest;
@@ -82,6 +83,8 @@ public final class NginxDeploymentWafPoliciesClientImpl implements NginxDeployme
             @BodyParam("application/json") NginxDeploymentWafPolicyAnalysisCreateRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Analyze an Nginx Waf Policy.
      * 
@@ -99,10 +102,9 @@ public final class NginxDeploymentWafPoliciesClientImpl implements NginxDeployme
     private Mono<Response<NginxDeploymentWafPolicyAnalysisResponseInner>> analysisWithResponseAsync(
         String resourceGroupName, String deploymentName, String wafPolicyName,
         NginxDeploymentWafPolicyAnalysisCreateRequest body) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.analysis(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.analysis(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -129,9 +131,9 @@ public final class NginxDeploymentWafPoliciesClientImpl implements NginxDeployme
     public Response<NginxDeploymentWafPolicyAnalysisResponseInner> analysisWithResponse(String resourceGroupName,
         String deploymentName, String wafPolicyName, NginxDeploymentWafPolicyAnalysisCreateRequest body,
         Context context) {
-        final String accept = "application/json";
         return service.analysisSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, wafPolicyName, APPLICATION_JSON, body,
+            context);
     }
 
     @Override

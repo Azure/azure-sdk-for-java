@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.SupportedActions;
 import java.io.IOException;
@@ -167,12 +166,8 @@ public final class ChaosFaultProperties implements JsonSerializable<ChaosFaultPr
      * @throws IOException If an error occurs while reading the ChaosFaultProperties.
      */
     public static ChaosFaultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ChaosFaultProperties deserializedChaosFaultProperties = new ChaosFaultProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ChaosFaultProperties::new, (deserializedChaosFaultProperties, fieldName, reader) -> {
                 if ("action".equals(fieldName)) {
                     deserializedChaosFaultProperties.action = SupportedActions.fromString(reader.getString());
                 } else if ("region".equals(fieldName)) {
@@ -186,9 +181,6 @@ public final class ChaosFaultProperties implements JsonSerializable<ChaosFaultPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedChaosFaultProperties;
-        });
+            });
     }
 }

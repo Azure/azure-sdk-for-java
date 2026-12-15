@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,14 +27,12 @@ import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
@@ -3039,6 +3041,22 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.getEndpoint(), "this.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.getSubscriptionId(), "this.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.getEndpoint(), "this.getEndpoint()");
+    }
+
     /**
      * Creates a Bastion Shareable Links for all the VMs specified in the request.
      * 
@@ -3054,43 +3072,35 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> putBastionShareableLinkSinglePageAsync(
         String resourceGroupName, String bastionHostName, BastionShareableLinkListRequest bslRequest) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter bslRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslRequest, "bslRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> {
+        return withContext(context -> {
             Mono<Response<Flux<ByteBuffer>>> mono = service
-                .putBastionShareableLink(this.getEndpoint(), apiVersion, this.getSubscriptionId(), resourceGroupName,
-                    bastionHostName, accept, bslRequest, context)
+                .putBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
                 .cache();
-            return Mono.zip(mono,
-                this.<BastionShareableLinkListResult, BastionShareableLinkListResult>getLroResult(mono,
-                    this.getHttpPipeline(), BastionShareableLinkListResult.class, BastionShareableLinkListResult.class,
-                    this.getContext()).last().flatMap(this::getLroFinalResultOrError));
-        })
-            .<PagedResponse<BastionShareableLinkInner>>map(
-                res -> new PagedResponseBase<>(res.getT1().getRequest(), res.getT1().getStatusCode(),
-                    res.getT1().getHeaders(), res.getT2().value(), res.getT2().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+            return Mono
+                .zip(mono,
+                    this.<BastionShareableLinkListResult, BastionShareableLinkListResult>getLroResult(mono,
+                        this.getHttpPipeline(), BastionShareableLinkListResult.class,
+                        BastionShareableLinkListResult.class, this.getContext())
+                        .last()
+                        .flatMap(this::getLroFinalResultOrError))
+                .map(res -> createPagedResponse(res.getT1(), res.getT2().value(), res.getT2().nextLink(), null));
+        }, () -> this.getContext());
     }
 
     /**
@@ -3109,41 +3119,32 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> putBastionShareableLinkSinglePageAsync(
         String resourceGroupName, String bastionHostName, BastionShareableLinkListRequest bslRequest, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter bslRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslRequest, "bslRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono = service
-            .putBastionShareableLink(this.getEndpoint(), apiVersion, this.getSubscriptionId(), resourceGroupName,
-                bastionHostName, accept, bslRequest, context)
+            .putBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
+                resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
             .cache();
         return Mono
             .zip(mono,
                 this.<BastionShareableLinkListResult, BastionShareableLinkListResult>getLroResult(
                     mono, this.getHttpPipeline(), BastionShareableLinkListResult.class,
                     BastionShareableLinkListResult.class, context).last().flatMap(this::getLroFinalResultOrError))
-            .map(res -> new PagedResponseBase<>(res.getT1().getRequest(), res.getT1().getStatusCode(),
-                res.getT1().getHeaders(), res.getT2().value(), res.getT2().nextLink(), null));
+            .map(res -> createPagedResponse(res.getT1(), res.getT2().value(), res.getT2().nextLink(), null));
     }
 
     @Override
@@ -3194,33 +3195,25 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteBastionShareableLinkWithResponseAsync(String resourceGroupName,
         String bastionHostName, BastionShareableLinkListRequest bslRequest) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter bslRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslRequest, "bslRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deleteBastionShareableLink(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), resourceGroupName, bastionHostName, contentType, bslRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context),
+            () -> this.getContext());
     }
 
     /**
@@ -3238,32 +3231,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteBastionShareableLinkWithResponseAsync(String resourceGroupName,
         String bastionHostName, BastionShareableLinkListRequest bslRequest, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter bslRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslRequest, "bslRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
         context = this.mergeContext(context);
-        return service.deleteBastionShareableLink(this.getEndpoint(), apiVersion, this.getSubscriptionId(),
-            resourceGroupName, bastionHostName, contentType, bslRequest, context);
+        return service.deleteBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context);
     }
 
     @Override
@@ -3357,34 +3342,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteBastionShareableLinkByTokenWithResponseAsync(String resourceGroupName,
         String bastionHostName, BastionShareableLinkTokenListRequest bslTokenRequest) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslTokenRequest == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bslTokenRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslTokenRequest, "bslTokenRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslTokenRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deleteBastionShareableLinkByToken(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), resourceGroupName, bastionHostName, contentType, bslTokenRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.deleteBastionShareableLinkByToken(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, bastionHostName,
+            APPLICATION_JSON, bslTokenRequest, context), () -> this.getContext());
     }
 
     /**
@@ -3403,33 +3378,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     private Mono<Response<Flux<ByteBuffer>>> deleteBastionShareableLinkByTokenWithResponseAsync(
         String resourceGroupName, String bastionHostName, BastionShareableLinkTokenListRequest bslTokenRequest,
         Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslTokenRequest == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bslTokenRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslTokenRequest, "bslTokenRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslTokenRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
         context = this.mergeContext(context);
-        return service.deleteBastionShareableLinkByToken(this.getEndpoint(), apiVersion, this.getSubscriptionId(),
-            resourceGroupName, bastionHostName, contentType, bslTokenRequest, context);
+        return service.deleteBastionShareableLinkByToken(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslTokenRequest, context);
     }
 
     @Override
@@ -3536,35 +3502,27 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> getBastionShareableLinkSinglePageAsync(
         String resourceGroupName, String bastionHostName, BastionShareableLinkListRequest bslRequest) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter bslRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslRequest, "bslRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBastionShareableLink(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), resourceGroupName, bastionHostName, accept, bslRequest, context))
-            .<PagedResponse<BastionShareableLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.getContext());
     }
 
     /**
@@ -3583,35 +3541,26 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> getBastionShareableLinkSinglePageAsync(
         String resourceGroupName, String bastionHostName, BastionShareableLinkListRequest bslRequest, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (bslRequest == null) {
-            return Mono.error(new IllegalArgumentException("Parameter bslRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(bslRequest, "bslRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             bslRequest.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.mergeContext(context);
         return service
-            .getBastionShareableLink(this.getEndpoint(), apiVersion, this.getSubscriptionId(), resourceGroupName,
-                bastionHostName, accept, bslRequest, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .getBastionShareableLink(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
+                resourceGroupName, bastionHostName, APPLICATION_JSON, bslRequest, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -3671,39 +3620,31 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionActiveSessionInner>> getActiveSessionsSinglePageAsync(String resourceGroupName,
         String bastionHostName) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> {
+        return withContext(context -> {
             Mono<Response<Flux<ByteBuffer>>> mono
                 = service
-                    .getActiveSessions(this.getEndpoint(), apiVersion, this.getSubscriptionId(), resourceGroupName,
-                        bastionHostName, accept, context)
+                    .getActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                        this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, context)
                     .cache();
-            return Mono.zip(mono,
-                this.<BastionActiveSessionListResult, BastionActiveSessionListResult>getLroResult(mono,
-                    this.getHttpPipeline(), BastionActiveSessionListResult.class, BastionActiveSessionListResult.class,
-                    this.getContext()).last().flatMap(this::getLroFinalResultOrError));
-        })
-            .<PagedResponse<BastionActiveSessionInner>>map(
-                res -> new PagedResponseBase<>(res.getT1().getRequest(), res.getT1().getStatusCode(),
-                    res.getT1().getHeaders(), res.getT2().value(), res.getT2().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+            return Mono
+                .zip(mono,
+                    this.<BastionActiveSessionListResult, BastionActiveSessionListResult>getLroResult(mono,
+                        this.getHttpPipeline(), BastionActiveSessionListResult.class,
+                        BastionActiveSessionListResult.class, this.getContext())
+                        .last()
+                        .flatMap(this::getLroFinalResultOrError))
+                .map(res -> createPagedResponse(res.getT1(), res.getT2().value(), res.getT2().nextLink(), null));
+        }, () -> this.getContext());
     }
 
     /**
@@ -3720,37 +3661,27 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionActiveSessionInner>> getActiveSessionsSinglePageAsync(String resourceGroupName,
         String bastionHostName, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = service
-                .getActiveSessions(this.getEndpoint(), apiVersion, this.getSubscriptionId(), resourceGroupName,
-                    bastionHostName, accept, context)
-                .cache();
+        Mono<Response<Flux<ByteBuffer>>> mono = service
+            .getActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
+                resourceGroupName, bastionHostName, APPLICATION_JSON, context)
+            .cache();
         return Mono
             .zip(mono,
                 this.<BastionActiveSessionListResult, BastionActiveSessionListResult>getLroResult(
                     mono, this.getHttpPipeline(), BastionActiveSessionListResult.class,
                     BastionActiveSessionListResult.class, context).last().flatMap(this::getLroFinalResultOrError))
-            .map(res -> new PagedResponseBase<>(res.getT1().getRequest(), res.getT1().getStatusCode(),
-                res.getT1().getHeaders(), res.getT2().value(), res.getT2().nextLink(), null));
+            .map(res -> createPagedResponse(res.getT1(), res.getT2().value(), res.getT2().nextLink(), null));
     }
 
     @Override
@@ -3808,35 +3739,27 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionSessionStateInner>> disconnectActiveSessionsSinglePageAsync(
         String resourceGroupName, String bastionHostName, SessionIds sessionIds) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (sessionIds == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sessionIds is required and cannot be null."));
+        if ((validationError = validateNotNull(sessionIds, "sessionIds")) != null) {
+            return Mono.error(validationError);
         } else {
             sessionIds.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.disconnectActiveSessions(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), resourceGroupName, bastionHostName, accept, sessionIds, context))
-            .<PagedResponse<BastionSessionStateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .disconnectActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                    this.getSubscriptionId(), resourceGroupName, bastionHostName, APPLICATION_JSON, sessionIds, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.getContext());
     }
 
     /**
@@ -3855,35 +3778,26 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionSessionStateInner>> disconnectActiveSessionsSinglePageAsync(
         String resourceGroupName, String bastionHostName, SessionIds sessionIds, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(bastionHostName, "bastionHostName")) != null) {
+            return Mono.error(validationError);
         }
-        if (bastionHostName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter bastionHostName is required and cannot be null."));
-        }
-        if (sessionIds == null) {
-            return Mono.error(new IllegalArgumentException("Parameter sessionIds is required and cannot be null."));
+        if ((validationError = validateNotNull(sessionIds, "sessionIds")) != null) {
+            return Mono.error(validationError);
         } else {
             sessionIds.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.mergeContext(context);
         return service
-            .disconnectActiveSessions(this.getEndpoint(), apiVersion, this.getSubscriptionId(), resourceGroupName,
-                bastionHostName, accept, sessionIds, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .disconnectActiveSessions(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(),
+                resourceGroupName, bastionHostName, APPLICATION_JSON, sessionIds, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -3934,23 +3848,16 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ExpressRouteProviderPortInner>>
         expressRouteProviderPortWithResponseAsync(String providerport) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerport, "providerport")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerport == null) {
-            return Mono.error(new IllegalArgumentException("Parameter providerport is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.expressRouteProviderPort(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), providerport, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.expressRouteProviderPort(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), providerport, APPLICATION_JSON, context),
+            () -> this.getContext());
     }
 
     /**
@@ -3966,22 +3873,16 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExpressRouteProviderPortInner>> expressRouteProviderPortWithResponseAsync(String providerport,
         Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerport, "providerport")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerport == null) {
-            return Mono.error(new IllegalArgumentException("Parameter providerport is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.expressRouteProviderPort(this.getEndpoint(), apiVersion, this.getSubscriptionId(), providerport,
-            accept, context);
+        return service.expressRouteProviderPort(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.getSubscriptionId(), providerport, APPLICATION_JSON, context);
     }
 
     @Override
@@ -4008,35 +3909,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     public Mono<Response<ActiveConnectivityConfigurationsListResultInner>>
         listActiveConnectivityConfigurationsWithResponseAsync(String resourceGroupName, String networkManagerName,
             ActiveConfigurationParameter parameters, Integer top) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listActiveConnectivityConfigurations(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), resourceGroupName, networkManagerName, top, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.listActiveConnectivityConfigurations(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, networkManagerName, top,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
     /**
@@ -4058,33 +3948,25 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     private Mono<Response<ActiveConnectivityConfigurationsListResultInner>>
         listActiveConnectivityConfigurationsWithResponseAsync(String resourceGroupName, String networkManagerName,
             ActiveConfigurationParameter parameters, Integer top, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.listActiveConnectivityConfigurations(this.getEndpoint(), apiVersion, this.getSubscriptionId(),
-            resourceGroupName, networkManagerName, top, contentType, accept, parameters, context);
+        return service.listActiveConnectivityConfigurations(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.getSubscriptionId(), resourceGroupName, networkManagerName, top, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     @Override
@@ -4118,35 +4000,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ActiveSecurityAdminRulesListResultInner>> listActiveSecurityAdminRulesWithResponseAsync(
         String resourceGroupName, String networkManagerName, ActiveConfigurationParameter parameters, Integer top) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listActiveSecurityAdminRules(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), resourceGroupName, networkManagerName, top, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.listActiveSecurityAdminRules(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, networkManagerName, top,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
     /**
@@ -4168,33 +4039,25 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     private Mono<Response<ActiveSecurityAdminRulesListResultInner>> listActiveSecurityAdminRulesWithResponseAsync(
         String resourceGroupName, String networkManagerName, ActiveConfigurationParameter parameters, Integer top,
         Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.listActiveSecurityAdminRules(this.getEndpoint(), apiVersion, this.getSubscriptionId(),
-            resourceGroupName, networkManagerName, top, contentType, accept, parameters, context);
+        return service.listActiveSecurityAdminRules(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.getSubscriptionId(), resourceGroupName, networkManagerName, top, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     @Override
@@ -4229,35 +4092,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     public Mono<Response<NetworkManagerEffectiveConnectivityConfigurationListResultInner>>
         listNetworkManagerEffectiveConnectivityConfigurationsWithResponseAsync(String resourceGroupName,
             String virtualNetworkName, QueryRequestOptions parameters, Integer top) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkName, "virtualNetworkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter virtualNetworkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listNetworkManagerEffectiveConnectivityConfigurations(this.getEndpoint(),
-                apiVersion, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.listNetworkManagerEffectiveConnectivityConfigurations(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
     /**
@@ -4279,34 +4131,25 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     private Mono<Response<NetworkManagerEffectiveConnectivityConfigurationListResultInner>>
         listNetworkManagerEffectiveConnectivityConfigurationsWithResponseAsync(String resourceGroupName,
             String virtualNetworkName, QueryRequestOptions parameters, Integer top, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkName, "virtualNetworkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter virtualNetworkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.listNetworkManagerEffectiveConnectivityConfigurations(this.getEndpoint(), apiVersion,
-            this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, contentType, accept, parameters,
-            context);
+        return service.listNetworkManagerEffectiveConnectivityConfigurations(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -4343,35 +4186,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     public Mono<Response<NetworkManagerEffectiveSecurityAdminRulesListResultInner>>
         listNetworkManagerEffectiveSecurityAdminRulesWithResponseAsync(String resourceGroupName,
             String virtualNetworkName, QueryRequestOptions parameters, Integer top) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkName, "virtualNetworkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter virtualNetworkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listNetworkManagerEffectiveSecurityAdminRules(this.getEndpoint(),
-                apiVersion, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.listNetworkManagerEffectiveSecurityAdminRules(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.getContext());
     }
 
     /**
@@ -4393,34 +4225,25 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     private Mono<Response<NetworkManagerEffectiveSecurityAdminRulesListResultInner>>
         listNetworkManagerEffectiveSecurityAdminRulesWithResponseAsync(String resourceGroupName,
             String virtualNetworkName, QueryRequestOptions parameters, Integer top, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkName, "virtualNetworkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter virtualNetworkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.listNetworkManagerEffectiveSecurityAdminRules(this.getEndpoint(), apiVersion,
-            this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, contentType, accept, parameters,
-            context);
+        return service.listNetworkManagerEffectiveSecurityAdminRules(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualNetworkName, top,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -4455,27 +4278,20 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualWanSecurityProvidersInner>>
         supportedSecurityProvidersWithResponseAsync(String resourceGroupName, String virtualWANName) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualWANName, "virtualWANName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualWANName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualWANName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.supportedSecurityProviders(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), resourceGroupName, virtualWANName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.supportedSecurityProviders(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, context),
+            () -> this.getContext());
     }
 
     /**
@@ -4492,26 +4308,19 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualWanSecurityProvidersInner>>
         supportedSecurityProvidersWithResponseAsync(String resourceGroupName, String virtualWANName, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualWANName, "virtualWANName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualWANName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualWANName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.supportedSecurityProviders(this.getEndpoint(), apiVersion, this.getSubscriptionId(),
-            resourceGroupName, virtualWANName, accept, context);
+        return service.supportedSecurityProviders(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.getSubscriptionId(), resourceGroupName, virtualWANName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -4540,35 +4349,24 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> generatevirtualwanvpnserverconfigurationvpnprofileWithResponseAsync(
         String resourceGroupName, String virtualWANName, VirtualWanVpnProfileParameters vpnClientParams) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualWANName, "virtualWANName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualWANName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualWANName is required and cannot be null."));
-        }
-        if (vpnClientParams == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vpnClientParams is required and cannot be null."));
+        if ((validationError = validateNotNull(vpnClientParams, "vpnClientParams")) != null) {
+            return Mono.error(validationError);
         } else {
             vpnClientParams.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generatevirtualwanvpnserverconfigurationvpnprofile(this.getEndpoint(),
-                apiVersion, this.getSubscriptionId(), resourceGroupName, virtualWANName, contentType, accept,
-                vpnClientParams, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.generatevirtualwanvpnserverconfigurationvpnprofile(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualWANName,
+            APPLICATION_JSON, APPLICATION_JSON, vpnClientParams, context), () -> this.getContext());
     }
 
     /**
@@ -4589,33 +4387,25 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     private Mono<Response<Flux<ByteBuffer>>> generatevirtualwanvpnserverconfigurationvpnprofileWithResponseAsync(
         String resourceGroupName, String virtualWANName, VirtualWanVpnProfileParameters vpnClientParams,
         Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualWANName, "virtualWANName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualWANName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualWANName is required and cannot be null."));
-        }
-        if (vpnClientParams == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter vpnClientParams is required and cannot be null."));
+        if ((validationError = validateNotNull(vpnClientParams, "vpnClientParams")) != null) {
+            return Mono.error(validationError);
         } else {
             vpnClientParams.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.generatevirtualwanvpnserverconfigurationvpnprofile(this.getEndpoint(), apiVersion,
-            this.getSubscriptionId(), resourceGroupName, virtualWANName, contentType, accept, vpnClientParams, context);
+        return service.generatevirtualwanvpnserverconfigurationvpnprofile(this.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.getSubscriptionId(), resourceGroupName, virtualWANName,
+            APPLICATION_JSON, APPLICATION_JSON, vpnClientParams, context);
     }
 
     @Override
@@ -4724,27 +4514,20 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DnsNameAvailabilityResultInner>> checkDnsNameAvailabilityWithResponseAsync(String location,
         String domainNameLabel) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(domainNameLabel, "domainNameLabel")) != null) {
+            return Mono.error(validationError);
         }
-        if (domainNameLabel == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter domainNameLabel is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkDnsNameAvailability(this.getEndpoint(), apiVersion,
-                this.getSubscriptionId(), location, domainNameLabel, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkDnsNameAvailability(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.getSubscriptionId(), location, domainNameLabel, APPLICATION_JSON, context),
+            () -> this.getContext());
     }
 
     /**
@@ -4763,26 +4546,19 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DnsNameAvailabilityResultInner>> checkDnsNameAvailabilityWithResponseAsync(String location,
         String domainNameLabel, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(domainNameLabel, "domainNameLabel")) != null) {
+            return Mono.error(validationError);
         }
-        if (domainNameLabel == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter domainNameLabel is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.checkDnsNameAvailability(this.getEndpoint(), apiVersion, this.getSubscriptionId(), location,
-            domainNameLabel, accept, context);
+        return service.checkDnsNameAvailability(this.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.getSubscriptionId(), location, domainNameLabel, APPLICATION_JSON, context);
     }
 
     @Override
@@ -4817,19 +4593,17 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> putBastionShareableLinkNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.putBastionShareableLinkNext(nextLink, this.getEndpoint(), accept, context))
-            .<PagedResponse<BastionShareableLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.putBastionShareableLinkNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.getContext());
     }
 
     /**
@@ -4846,18 +4620,16 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> putBastionShareableLinkNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.putBastionShareableLinkNext(nextLink, this.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.putBastionShareableLinkNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -4872,19 +4644,17 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> getBastionShareableLinkNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBastionShareableLinkNext(nextLink, this.getEndpoint(), accept, context))
-            .<PagedResponse<BastionShareableLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.getBastionShareableLinkNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.getContext());
     }
 
     /**
@@ -4901,18 +4671,16 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionShareableLinkInner>> getBastionShareableLinkNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.getBastionShareableLinkNext(nextLink, this.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.getBastionShareableLinkNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -4926,19 +4694,17 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionActiveSessionInner>> getActiveSessionsNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getActiveSessionsNext(nextLink, this.getEndpoint(), accept, context))
-            .<PagedResponse<BastionActiveSessionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.getActiveSessionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.getContext());
     }
 
     /**
@@ -4954,18 +4720,16 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionActiveSessionInner>> getActiveSessionsNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.getActiveSessionsNext(nextLink, this.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.getActiveSessionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -4980,19 +4744,17 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionSessionStateInner>> disconnectActiveSessionsNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.disconnectActiveSessionsNext(nextLink, this.getEndpoint(), accept, context))
-            .<PagedResponse<BastionSessionStateInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.disconnectActiveSessionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.getContext());
     }
 
     /**
@@ -5009,17 +4771,15 @@ public final class NetworkManagementClientImpl extends AzureServiceClient implem
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BastionSessionStateInner>> disconnectActiveSessionsNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.disconnectActiveSessionsNext(nextLink, this.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.disconnectActiveSessionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

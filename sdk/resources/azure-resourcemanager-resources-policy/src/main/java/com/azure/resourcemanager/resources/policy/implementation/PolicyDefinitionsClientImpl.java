@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resources.policy.implementation;
 
+import static com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.policy.fluent.PolicyDefinitionsClient;
 import com.azure.resourcemanager.resources.policy.fluent.models.PolicyDefinitionInner;
 import com.azure.resourcemanager.resources.policy.implementation.models.PolicyDefinitionListResult;
@@ -288,6 +289,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * This operation retrieves the policy definition in the given subscription with the given name.
      * 
@@ -299,11 +302,10 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionInner>> getWithResponseAsync(String policyDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), policyDefinitionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), policyDefinitionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -323,9 +325,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionInner> getWithResponse(String policyDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            policyDefinitionName, accept, context);
+            policyDefinitionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -347,12 +348,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionInner>> createOrUpdateWithResponseAsync(String policyDefinitionName,
         PolicyDefinitionInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), policyDefinitionName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), policyDefinitionName, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -376,10 +374,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionInner> createOrUpdateWithResponse(String policyDefinitionName,
         PolicyDefinitionInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), policyDefinitionName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), policyDefinitionName, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context);
     }
 
     @Override
@@ -399,10 +396,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String policyDefinitionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), policyDefinitionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), policyDefinitionName, context), () -> this.client.getContext());
     }
 
     /**
@@ -459,13 +454,12 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionInner>> listSinglePageAsync(String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), filter, top, accept, context))
-            .<PagedResponse<PolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), filter,
+                    top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -538,35 +532,6 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      * $filter='category -eq {value}' is provided, the returned list only includes all policy definitions whose category
      * match the {value}.
      * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinition list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PolicyDefinitionInner> listSinglePage(String filter, Integer top) {
-        return listSinglePage(filter, top, Context.NONE);
-    }
-
-    /**
-     * This operation retrieves a list of all the policy definitions in a given subscription that match the optional
-     * given $filter. Valid values for $filter are: 'atExactScope()', 'policyType -eq {value}' or 'category eq
-     * '{value}''. If $filter is not provided, the unfiltered list includes all policy definitions associated with the
-     * subscription, including those that apply directly or from management groups that contain the given subscription.
-     * If $filter=atExactScope() is provided, the returned list only includes all policy definitions that at the given
-     * subscription. If $filter='policyType -eq {value}' is provided, the returned list only includes all policy
-     * definitions whose type match the {value}. Possible policyType values are NotSpecified, BuiltIn, Custom, and
-     * Static. If $filter='category -eq {value}' is provided, the returned list only includes all policy definitions
-     * whose category match the {value}.
-     * 
-     * @param filter The filter to apply on the operation. Valid values for $filter are: 'atExactScope()', 'policyType
-     * -eq {value}' or 'category eq '{value}''. If $filter is not provided, no filtering is performed. If
-     * $filter=atExactScope() is provided, the returned list only includes all policy definitions that at the given
-     * scope. If $filter='policyType -eq {value}' is provided, the returned list only includes all policy definitions
-     * whose type match the {value}. Possible policyType values are NotSpecified, BuiltIn, Custom, and Static. If
-     * $filter='category -eq {value}' is provided, the returned list only includes all policy definitions whose category
-     * match the {value}.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -575,11 +540,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionInner> listSinglePage(String filter, Integer top, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -608,11 +571,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionInner>> getBuiltInWithResponseAsync(String policyDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(),
-                policyDefinitionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(),
+            policyDefinitionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -632,9 +592,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionInner> getBuiltInWithResponse(String policyDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.getBuiltInSync(this.client.getEndpoint(), this.client.getApiVersion(), policyDefinitionName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -666,13 +625,12 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionInner>> listBuiltInSinglePageAsync(String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(), filter,
-                top, accept, context))
-            .<PagedResponse<PolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBuiltIn(this.client.getEndpoint(), this.client.getApiVersion(), filter, top, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -735,31 +693,6 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      * $filter='category -eq {value}' is provided, the returned list only includes all policy definitions whose category
      * match the {value}.
      * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinition list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PolicyDefinitionInner> listBuiltInSinglePage(String filter, Integer top) {
-        return listBuiltInSinglePage(filter, top, Context.NONE);
-    }
-
-    /**
-     * This operation retrieves a list of all the built-in policy definitions that match the optional given $filter. If
-     * $filter='policyType -eq {value}' is provided, the returned list only includes all built-in policy definitions
-     * whose type match the {value}. Possible policyType values are NotSpecified, BuiltIn, Custom, and Static. If
-     * $filter='category -eq {value}' is provided, the returned list only includes all built-in policy definitions whose
-     * category match the {value}.
-     * 
-     * @param filter The filter to apply on the operation. Valid values for $filter are: 'atExactScope()', 'policyType
-     * -eq {value}' or 'category eq '{value}''. If $filter is not provided, no filtering is performed. If
-     * $filter=atExactScope() is provided, the returned list only includes all policy definitions that at the given
-     * scope. If $filter='policyType -eq {value}' is provided, the returned list only includes all policy definitions
-     * whose type match the {value}. Possible policyType values are NotSpecified, BuiltIn, Custom, and Static. If
-     * $filter='category -eq {value}' is provided, the returned list only includes all policy definitions whose category
-     * match the {value}.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -768,11 +701,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionInner> listBuiltInSinglePage(String filter, Integer top, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionListResult> res = service.listBuiltInSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -803,11 +734,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionInner>> getAtManagementGroupWithResponseAsync(String managementGroupId,
         String policyDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, policyDefinitionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtManagementGroup(this.client.getEndpoint(),
+            this.client.getApiVersion(), managementGroupId, policyDefinitionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -831,9 +760,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionInner> getAtManagementGroupWithResponse(String managementGroupId,
         String policyDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.getAtManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupId, policyDefinitionName, accept, context);
+            managementGroupId, policyDefinitionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -856,13 +784,10 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyDefinitionInner>> createOrUpdateAtManagementGroupWithResponseAsync(
         String managementGroupId, String policyDefinitionName, PolicyDefinitionInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAtManagementGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), managementGroupId, policyDefinitionName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdateAtManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                managementGroupId, policyDefinitionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -887,10 +812,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyDefinitionInner> createOrUpdateAtManagementGroupWithResponse(String managementGroupId,
         String policyDefinitionName, PolicyDefinitionInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAtManagementGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupId, policyDefinitionName, contentType, accept, parameters, context);
+            managementGroupId, policyDefinitionName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -914,10 +837,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteAtManagementGroupWithResponseAsync(String managementGroupId,
         String policyDefinitionName) {
-        return FluxUtil
-            .withContext(context -> service.deleteAtManagementGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), managementGroupId, policyDefinitionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteAtManagementGroup(this.client.getEndpoint(),
+            this.client.getApiVersion(), managementGroupId, policyDefinitionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -979,13 +901,12 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionInner>> listByManagementGroupSinglePageAsync(String managementGroupId,
         String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByManagementGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), managementGroupId, filter, top, accept, context))
-            .<PagedResponse<PolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByManagementGroup(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
+                    filter, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1065,37 +986,6 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      * $filter='category -eq {value}' is provided, the returned list only includes all policy definitions whose category
      * match the {value}.
      * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PolicyDefinition list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PolicyDefinitionInner> listByManagementGroupSinglePage(String managementGroupId,
-        String filter, Integer top) {
-        return listByManagementGroupSinglePage(managementGroupId, filter, top, Context.NONE);
-    }
-
-    /**
-     * This operation retrieves a list of all the policy definitions in a given management group that match the optional
-     * given $filter. Valid values for $filter are: 'atExactScope()', 'policyType -eq {value}' or 'category eq
-     * '{value}''. If $filter is not provided, the unfiltered list includes all policy definitions associated with the
-     * management group, including those that apply directly or from management groups that contain the given management
-     * group. If $filter=atExactScope() is provided, the returned list only includes all policy definitions that at the
-     * given management group. If $filter='policyType -eq {value}' is provided, the returned list only includes all
-     * policy definitions whose type match the {value}. Possible policyType values are NotSpecified, BuiltIn, Custom,
-     * and Static. If $filter='category -eq {value}' is provided, the returned list only includes all policy definitions
-     * whose category match the {value}.
-     * 
-     * @param managementGroupId The ID of the management group.
-     * @param filter The filter to apply on the operation. Valid values for $filter are: 'atExactScope()', 'policyType
-     * -eq {value}' or 'category eq '{value}''. If $filter is not provided, no filtering is performed. If
-     * $filter=atExactScope() is provided, the returned list only includes all policy definitions that at the given
-     * scope. If $filter='policyType -eq {value}' is provided, the returned list only includes all policy definitions
-     * whose type match the {value}. Possible policyType values are NotSpecified, BuiltIn, Custom, and Static. If
-     * $filter='category -eq {value}' is provided, the returned list only includes all policy definitions whose category
-     * match the {value}.
-     * @param top Maximum number of records to return. When the $top filter is not provided, it will return 500 records.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1105,11 +995,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionInner> listByManagementGroupSinglePage(String managementGroupId,
         String filter, Integer top, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionListResult> res = service.listByManagementGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), managementGroupId, filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), managementGroupId, filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1140,11 +1028,10 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1173,11 +1060,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1192,12 +1077,10 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionInner>> listBuiltInNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBuiltInNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBuiltInNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1226,11 +1109,9 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionInner> listBuiltInNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionListResult> res
-            = service.listBuiltInNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBuiltInNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1245,13 +1126,10 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PolicyDefinitionInner>> listByManagementGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByManagementGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PolicyDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByManagementGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1280,10 +1158,8 @@ public final class PolicyDefinitionsClientImpl implements PolicyDefinitionsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PolicyDefinitionInner> listByManagementGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PolicyDefinitionListResult> res
-            = service.listByManagementGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByManagementGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

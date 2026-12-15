@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.AdvancedThreatProtectionsClient;
 import com.azure.resourcemanager.security.fluent.models.AdvancedThreatProtectionSettingInner;
 import reactor.core.publisher.Mono;
@@ -80,6 +82,16 @@ public final class AdvancedThreatProtectionsClientImpl implements AdvancedThreat
             Context context);
     }
 
+    private static final String TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE = "2019-01-01";
+
+    private static final String CURRENT = "current";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets the Advanced Threat Protection settings for the specified resource.
      * 
@@ -92,20 +104,15 @@ public final class AdvancedThreatProtectionsClientImpl implements AdvancedThreat
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvancedThreatProtectionSettingInner>> getWithResponseAsync(String resourceId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2019-01-01";
-        final String settingName = "current";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), apiVersion, resourceId, settingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE,
+            resourceId, CURRENT, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -122,18 +129,16 @@ public final class AdvancedThreatProtectionsClientImpl implements AdvancedThreat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvancedThreatProtectionSettingInner>> getWithResponseAsync(String resourceId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2019-01-01";
-        final String settingName = "current";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, resourceId, settingName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE, resourceId, CURRENT,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -177,27 +182,23 @@ public final class AdvancedThreatProtectionsClientImpl implements AdvancedThreat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvancedThreatProtectionSettingInner>> createWithResponseAsync(String resourceId,
         AdvancedThreatProtectionSettingInner advancedThreatProtectionSetting) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (advancedThreatProtectionSetting == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter advancedThreatProtectionSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(advancedThreatProtectionSetting, "advancedThreatProtectionSetting"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             advancedThreatProtectionSetting.validate();
         }
-        final String apiVersion = "2019-01-01";
-        final String settingName = "current";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), apiVersion, resourceId, settingName,
-                contentType, accept, advancedThreatProtectionSetting, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE, resourceId,
+                CURRENT, APPLICATION_JSON, APPLICATION_JSON, advancedThreatProtectionSetting, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -215,26 +216,22 @@ public final class AdvancedThreatProtectionsClientImpl implements AdvancedThreat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvancedThreatProtectionSettingInner>> createWithResponseAsync(String resourceId,
         AdvancedThreatProtectionSettingInner advancedThreatProtectionSetting, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (advancedThreatProtectionSetting == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter advancedThreatProtectionSetting is required and cannot be null."));
+        if ((validationError = validateNotNull(advancedThreatProtectionSetting, "advancedThreatProtectionSetting"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             advancedThreatProtectionSetting.validate();
         }
-        final String apiVersion = "2019-01-01";
-        final String settingName = "current";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, resourceId, settingName, contentType, accept,
-            advancedThreatProtectionSetting, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE, resourceId, CURRENT,
+            APPLICATION_JSON, APPLICATION_JSON, advancedThreatProtectionSetting, context);
     }
 
     /**

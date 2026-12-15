@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.elastic.implementation;
 
+import static com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.elastic.fluent.AllTrafficFiltersClient;
 import com.azure.resourcemanager.elastic.fluent.models.ElasticTrafficFilterResponseInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class AllTrafficFiltersClientImpl implements AllTrafficFiltersClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List all traffic filters associated with your Elastic monitor resource, helping you manage network traffic
      * control.
@@ -91,11 +94,10 @@ public final class AllTrafficFiltersClientImpl implements AllTrafficFiltersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ElasticTrafficFilterResponseInner>> listWithResponseAsync(String resourceGroupName,
         String monitorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -118,9 +120,8 @@ public final class AllTrafficFiltersClientImpl implements AllTrafficFiltersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ElasticTrafficFilterResponseInner> listWithResponse(String resourceGroupName, String monitorName,
         Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, monitorName, accept, context);
+            resourceGroupName, monitorName, APPLICATION_JSON, context);
     }
 
     @Override

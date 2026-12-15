@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.datafactory.fluent.IntegrationRuntimeOperationsClient;
@@ -108,6 +109,8 @@ public final class IntegrationRuntimeOperationsClientImpl implements Integration
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Enable interactive authoring of Managed Virtual Network integration runtime.
      * 
@@ -124,13 +127,11 @@ public final class IntegrationRuntimeOperationsClientImpl implements Integration
     private Mono<Response<Flux<ByteBuffer>>> enableInteractiveQueryWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName,
         EnableInteractiveQueryRequest enableInteractiveQueryRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.enableInteractiveQuery(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                integrationRuntimeName, contentType, accept, enableInteractiveQueryRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.enableInteractiveQuery(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName,
+                APPLICATION_JSON, APPLICATION_JSON, enableInteractiveQueryRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -168,11 +169,9 @@ public final class IntegrationRuntimeOperationsClientImpl implements Integration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> enableInteractiveQueryWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, EnableInteractiveQueryRequest enableInteractiveQueryRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.enableInteractiveQuerySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, contentType,
-            accept, enableInteractiveQueryRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            APPLICATION_JSON, enableInteractiveQueryRequest, context);
     }
 
     /**
@@ -268,12 +267,9 @@ public final class IntegrationRuntimeOperationsClientImpl implements Integration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableInteractiveQueryWithResponseAsync(String resourceGroupName,
         String factoryName, String integrationRuntimeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.disableInteractiveQuery(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                integrationRuntimeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.disableInteractiveQuery(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
+            integrationRuntimeName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -309,9 +305,9 @@ public final class IntegrationRuntimeOperationsClientImpl implements Integration
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> disableInteractiveQueryWithResponse(String resourceGroupName, String factoryName,
         String integrationRuntimeName, Context context) {
-        final String accept = "application/json";
         return service.disableInteractiveQuerySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, integrationRuntimeName, APPLICATION_JSON,
+            context);
     }
 
     /**

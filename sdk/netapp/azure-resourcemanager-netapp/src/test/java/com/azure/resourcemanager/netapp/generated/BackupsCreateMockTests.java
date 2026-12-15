@@ -21,7 +21,7 @@ public final class BackupsCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"backupId\":\"ifrygzn\",\"creationDate\":\"2021-10-21T02:02:38Z\",\"snapshotCreationDate\":\"2021-01-10T17:29:41Z\",\"completionDate\":\"2021-01-20T19:10:08Z\",\"provisioningState\":\"Succeeded\",\"size\":3393588735058009506,\"label\":\"hsln\",\"backupType\":\"Scheduled\",\"failureReason\":\"eixynllxecwcroj\",\"volumeResourceId\":\"hslhca\",\"useExistingSnapshot\":false,\"snapshotName\":\"i\",\"backupPolicyResourceId\":\"wfmvigorqjbt\",\"isLargeVolume\":false},\"id\":\"aglkafhon\",\"name\":\"juj\",\"type\":\"ickpz\"}";
+            = "{\"properties\":{\"backupId\":\"xqszdtmaajquh\",\"creationDate\":\"2021-05-14T07:03:55Z\",\"snapshotCreationDate\":\"2021-03-25T12:19:33Z\",\"completionDate\":\"2021-10-25T23:02:29Z\",\"provisioningState\":\"Succeeded\",\"size\":1747598045330044731,\"label\":\"yospspshc\",\"backupType\":\"Scheduled\",\"failureReason\":\"jpmspbpssdfppy\",\"volumeResourceId\":\"gt\",\"useExistingSnapshot\":true,\"snapshotName\":\"jtvczkcnyxrxmun\",\"backupPolicyResourceId\":\"xvglnkvxlxp\",\"isLargeVolume\":true},\"id\":\"ivbgkcv\",\"name\":\"hpzvuqdflvoniyp\",\"type\":\"pubcpzgpxtivhjk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,17 +31,17 @@ public final class BackupsCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Backup response = manager.backups()
-            .define("waz")
-            .withExistingBackupVault("ucljgkyexaoguya", "p", "dsdaultxijjumf")
-            .withVolumeResourceId("sovwxznptgoeiyb")
-            .withLabel("fh")
-            .withUseExistingSnapshot(false)
-            .withSnapshotName("fhvfsl")
+            .define("hkwfbkgozxwop")
+            .withExistingBackupVault("zjvkviirhgfgrws", "pgratzvzbglbyvi", "tctbrxkjzwrgxffm")
+            .withVolumeResourceId("uyilflqoiquvrehm")
+            .withLabel("j")
+            .withUseExistingSnapshot(true)
+            .withSnapshotName("vsujztczytqjtwh")
             .create();
 
-        Assertions.assertEquals("hsln", response.label());
-        Assertions.assertEquals("hslhca", response.volumeResourceId());
-        Assertions.assertFalse(response.useExistingSnapshot());
-        Assertions.assertEquals("i", response.snapshotName());
+        Assertions.assertEquals("yospspshc", response.label());
+        Assertions.assertEquals("gt", response.volumeResourceId());
+        Assertions.assertTrue(response.useExistingSnapshot());
+        Assertions.assertEquals("jtvczkcnyxrxmun", response.snapshotName());
     }
 }

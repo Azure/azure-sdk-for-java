@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.quota.fluent.GroupQuotaUsagesClient;
 import com.azure.resourcemanager.quota.fluent.models.ResourceUsagesInner;
 import com.azure.resourcemanager.quota.implementation.models.ResourceUsageList;
@@ -97,6 +98,8 @@ public final class GroupQuotaUsagesClientImpl implements GroupQuotaUsagesClient 
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the GroupQuotas usages and limits(quota). Location is required paramter.
      * 
@@ -114,13 +117,12 @@ public final class GroupQuotaUsagesClientImpl implements GroupQuotaUsagesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceUsagesInner>> listSinglePageAsync(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, resourceProviderName, location, accept, context))
-            .<PagedResponse<ResourceUsagesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId, groupQuotaName,
+                    resourceProviderName, location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -152,25 +154,6 @@ public final class GroupQuotaUsagesClientImpl implements GroupQuotaUsagesClient 
      * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
      * Microsoft.Compute resource provider supports this API.
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the GroupQuotas usages and limits(quota) along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceUsagesInner> listSinglePage(String managementGroupId, String groupQuotaName,
-        String resourceProviderName, String location) {
-        return listSinglePage(managementGroupId, groupQuotaName, resourceProviderName, location, Context.NONE);
-    }
-
-    /**
-     * Gets the GroupQuotas usages and limits(quota). Location is required paramter.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -180,11 +163,9 @@ public final class GroupQuotaUsagesClientImpl implements GroupQuotaUsagesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceUsagesInner> listSinglePage(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, Context context) {
-        final String accept = "application/json";
         Response<ResourceUsageList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            managementGroupId, groupQuotaName, resourceProviderName, location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            managementGroupId, groupQuotaName, resourceProviderName, location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -215,11 +196,10 @@ public final class GroupQuotaUsagesClientImpl implements GroupQuotaUsagesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceUsagesInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResourceUsagesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -248,9 +228,8 @@ public final class GroupQuotaUsagesClientImpl implements GroupQuotaUsagesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceUsagesInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ResourceUsageList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ResourceUsageList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

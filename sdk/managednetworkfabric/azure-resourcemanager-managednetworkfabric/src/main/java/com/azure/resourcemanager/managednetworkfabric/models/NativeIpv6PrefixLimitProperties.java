@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,13 +66,8 @@ public final class NativeIpv6PrefixLimitProperties implements JsonSerializable<N
      * @throws IOException If an error occurs while reading the NativeIpv6PrefixLimitProperties.
      */
     public static NativeIpv6PrefixLimitProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NativeIpv6PrefixLimitProperties deserializedNativeIpv6PrefixLimitProperties
-                = new NativeIpv6PrefixLimitProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NativeIpv6PrefixLimitProperties::new, (deserializedNativeIpv6PrefixLimitProperties, fieldName, reader) -> {
                 if ("prefixLimits".equals(fieldName)) {
                     List<PrefixLimitProperties> prefixLimits
                         = reader.readArray(reader1 -> PrefixLimitProperties.fromJson(reader1));
@@ -81,9 +75,6 @@ public final class NativeIpv6PrefixLimitProperties implements JsonSerializable<N
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNativeIpv6PrefixLimitProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appnetwork.implementation;
 
+import static com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appnetwork.fluent.AppLinkMembersClient;
@@ -186,6 +187,8 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a member of an Azure Kubernetes Application Network resource.
      * 
@@ -201,11 +204,9 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AppLinkMemberInner>> getWithResponseAsync(String resourceGroupName, String appLinkName,
         String appLinkMemberName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -229,9 +230,8 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AppLinkMemberInner> getWithResponse(String resourceGroupName, String appLinkName,
         String appLinkMemberName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, appLinkName, appLinkMemberName, accept, context);
+            resourceGroupName, appLinkName, appLinkMemberName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -256,13 +256,9 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String appLinkName, String appLinkMemberName, AppLinkMemberInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -299,11 +295,9 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String appLinkName,
         String appLinkMemberName, AppLinkMemberInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -394,13 +388,9 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String appLinkName,
         String appLinkMemberName, AppLinkMemberUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -437,11 +427,9 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String appLinkName,
         String appLinkMemberName, AppLinkMemberUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -530,10 +518,10 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String appLinkName,
         String appLinkMemberName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -650,13 +638,12 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AppLinkMemberInner>> listByAppLinkSinglePageAsync(String resourceGroupName,
         String appLinkName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAppLink(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, accept, context))
-            .<PagedResponse<AppLinkMemberInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAppLink(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, appLinkName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -680,21 +667,6 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param appLinkName The name of the AppLink.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AppLinkMember list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AppLinkMemberInner> listByAppLinkSinglePage(String resourceGroupName, String appLinkName) {
-        return listByAppLinkSinglePage(resourceGroupName, appLinkName, Context.NONE);
-    }
-
-    /**
-     * List the members of an Azure Kubernetes Application Network resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param appLinkName The name of the AppLink.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -704,12 +676,10 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AppLinkMemberInner> listByAppLinkSinglePage(String resourceGroupName, String appLinkName,
         Context context) {
-        final String accept = "application/json";
         Response<AppLinkMemberListResult> res
             = service.listByAppLinkSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, appLinkName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -738,12 +708,10 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AppLinkMemberInner>> listByAppLinkNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAppLinkNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AppLinkMemberInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAppLinkNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -772,10 +740,8 @@ public final class AppLinkMembersClientImpl implements AppLinkMembersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AppLinkMemberInner> listByAppLinkNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AppLinkMemberListResult> res
-            = service.listByAppLinkNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAppLinkNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

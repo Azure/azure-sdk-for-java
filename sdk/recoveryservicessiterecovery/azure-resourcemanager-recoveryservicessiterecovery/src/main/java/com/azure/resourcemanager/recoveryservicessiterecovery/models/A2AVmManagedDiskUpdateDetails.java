@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -242,13 +241,9 @@ public final class A2AVmManagedDiskUpdateDetails implements JsonSerializable<A2A
      * @throws IOException If an error occurs while reading the A2AVmManagedDiskUpdateDetails.
      */
     public static A2AVmManagedDiskUpdateDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            A2AVmManagedDiskUpdateDetails deserializedA2AVmManagedDiskUpdateDetails
-                = new A2AVmManagedDiskUpdateDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, A2AVmManagedDiskUpdateDetails::new,
+            (deserializedA2AVmManagedDiskUpdateDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedA2AVmManagedDiskUpdateDetails.diskId = reader.getString();
                 } else if ("recoveryTargetDiskAccountType".equals(fieldName)) {
@@ -267,9 +262,6 @@ public final class A2AVmManagedDiskUpdateDetails implements JsonSerializable<A2A
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedA2AVmManagedDiskUpdateDetails;
-        });
+            });
     }
 }

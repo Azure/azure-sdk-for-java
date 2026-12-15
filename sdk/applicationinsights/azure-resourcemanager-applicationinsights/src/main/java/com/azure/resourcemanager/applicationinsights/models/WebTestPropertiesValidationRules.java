@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -174,13 +173,9 @@ public final class WebTestPropertiesValidationRules implements JsonSerializable<
      * @throws IOException If an error occurs while reading the WebTestPropertiesValidationRules.
      */
     public static WebTestPropertiesValidationRules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebTestPropertiesValidationRules deserializedWebTestPropertiesValidationRules
-                = new WebTestPropertiesValidationRules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WebTestPropertiesValidationRules::new,
+            (deserializedWebTestPropertiesValidationRules, fieldName, reader) -> {
                 if ("ContentValidation".equals(fieldName)) {
                     deserializedWebTestPropertiesValidationRules.contentValidation
                         = WebTestPropertiesValidationRulesContentValidation.fromJson(reader);
@@ -198,9 +193,6 @@ public final class WebTestPropertiesValidationRules implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWebTestPropertiesValidationRules;
-        });
+            });
     }
 }

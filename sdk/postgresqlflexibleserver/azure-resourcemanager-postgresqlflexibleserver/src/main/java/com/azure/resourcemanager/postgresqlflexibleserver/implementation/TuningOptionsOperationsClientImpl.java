@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.TuningOptionsOperationsClient;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.ObjectRecommendationInner;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.TuningOptionsInner;
@@ -158,15 +159,15 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TuningOptionsInner>> getWithResponseAsync(String resourceGroupName, String serverName,
         TuningOptionParameterEnum tuningOption) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, tuningOption, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, tuningOption, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -181,9 +182,8 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TuningOptionsInner> getWithResponse(String resourceGroupName, String serverName,
         TuningOptionParameterEnum tuningOption, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, tuningOption, accept, context);
+            resourceGroupName, serverName, tuningOption, APPLICATION_JSON, context);
     }
 
     @Override
@@ -205,13 +205,12 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TuningOptionsInner>> listByServerSinglePageAsync(String resourceGroupName,
         String serverName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServer(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context))
-            .<PagedResponse<TuningOptionsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, serverName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -219,21 +218,6 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
     public PagedFlux<TuningOptionsInner> listByServerAsync(String resourceGroupName, String serverName) {
         return new PagedFlux<>(() -> listByServerSinglePageAsync(resourceGroupName, serverName),
             nextLink -> listByServerNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Lists the tuning options of a server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of server tuning options along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TuningOptionsInner> listByServerSinglePage(String resourceGroupName, String serverName) {
-        return listByServerSinglePage(resourceGroupName, serverName, Context.NONE);
     }
 
     /**
@@ -250,12 +234,10 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TuningOptionsInner> listByServerSinglePage(String resourceGroupName, String serverName,
         Context context) {
-        final String accept = "application/json";
         Response<TuningOptionsList> res
             = service.listByServerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -288,14 +270,13 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ObjectRecommendationInner>> listRecommendationsSinglePageAsync(String resourceGroupName,
         String serverName, TuningOptionParameterEnum tuningOption, RecommendationTypeParameterEnum recommendationType) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRecommendations(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, tuningOption, recommendationType,
-                accept, context))
-            .<PagedResponse<ObjectRecommendationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listRecommendations(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, serverName, tuningOption, recommendationType,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -324,25 +305,6 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
      * @param serverName The name of the server.
      * @param tuningOption The name of the tuning option.
      * @param recommendationType Recommendations list filter. Retrieves recommendations based on type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of available object recommendations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ObjectRecommendationInner> listRecommendationsSinglePage(String resourceGroupName,
-        String serverName, TuningOptionParameterEnum tuningOption, RecommendationTypeParameterEnum recommendationType) {
-        return listRecommendationsSinglePage(resourceGroupName, serverName, tuningOption, recommendationType,
-            Context.NONE);
-    }
-
-    /**
-     * Lists available object recommendations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param tuningOption The name of the tuning option.
-     * @param recommendationType Recommendations list filter. Retrieves recommendations based on type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -353,12 +315,10 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
     private PagedResponse<ObjectRecommendationInner> listRecommendationsSinglePage(String resourceGroupName,
         String serverName, TuningOptionParameterEnum tuningOption, RecommendationTypeParameterEnum recommendationType,
         Context context) {
-        final String accept = "application/json";
         Response<ObjectRecommendationList> res = service.listRecommendationsSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, serverName, tuningOption,
-            recommendationType, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            recommendationType, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -388,12 +348,10 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TuningOptionsInner>> listByServerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TuningOptionsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -422,11 +380,9 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TuningOptionsInner> listByServerNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<TuningOptionsList> res
-            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByServerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -441,13 +397,10 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ObjectRecommendationInner>> listRecommendationsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listRecommendationsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ObjectRecommendationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listRecommendationsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -477,10 +430,8 @@ public final class TuningOptionsOperationsClientImpl implements TuningOptionsOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ObjectRecommendationInner> listRecommendationsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ObjectRecommendationList> res
-            = service.listRecommendationsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listRecommendationsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

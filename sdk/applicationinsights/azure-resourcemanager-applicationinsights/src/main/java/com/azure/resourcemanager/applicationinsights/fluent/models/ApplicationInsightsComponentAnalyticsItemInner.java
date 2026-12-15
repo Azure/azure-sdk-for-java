@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.applicationinsights.models.ApplicationInsightsComponentAnalyticsItemProperties;
 import com.azure.resourcemanager.applicationinsights.models.ItemScope;
@@ -249,13 +248,9 @@ public final class ApplicationInsightsComponentAnalyticsItemInner
      * @throws IOException If an error occurs while reading the ApplicationInsightsComponentAnalyticsItemInner.
      */
     public static ApplicationInsightsComponentAnalyticsItemInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationInsightsComponentAnalyticsItemInner deserializedApplicationInsightsComponentAnalyticsItemInner
-                = new ApplicationInsightsComponentAnalyticsItemInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationInsightsComponentAnalyticsItemInner::new,
+            (deserializedApplicationInsightsComponentAnalyticsItemInner, fieldName, reader) -> {
                 if ("Id".equals(fieldName)) {
                     deserializedApplicationInsightsComponentAnalyticsItemInner.id = reader.getString();
                 } else if ("Name".equals(fieldName)) {
@@ -280,9 +275,6 @@ public final class ApplicationInsightsComponentAnalyticsItemInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationInsightsComponentAnalyticsItemInner;
-        });
+            });
     }
 }

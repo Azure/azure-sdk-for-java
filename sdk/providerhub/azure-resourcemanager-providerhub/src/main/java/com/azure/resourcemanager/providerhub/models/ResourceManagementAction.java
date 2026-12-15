@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,12 +77,8 @@ public final class ResourceManagementAction implements JsonSerializable<Resource
      * @throws IOException If an error occurs while reading the ResourceManagementAction.
      */
     public static ResourceManagementAction fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceManagementAction deserializedResourceManagementAction = new ResourceManagementAction();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceManagementAction::new, (deserializedResourceManagementAction, fieldName, reader) -> {
                 if ("resources".equals(fieldName)) {
                     List<ResourceManagementEntity> resources
                         = reader.readArray(reader1 -> ResourceManagementEntity.fromJson(reader1));
@@ -91,9 +86,6 @@ public final class ResourceManagementAction implements JsonSerializable<Resource
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceManagementAction;
-        });
+            });
     }
 }

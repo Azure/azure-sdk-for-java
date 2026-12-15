@@ -117,6 +117,10 @@ public class RealtimeServerEvent implements JsonSerializable<RealtimeServerEvent
                     return RealtimeMcpListToolsFailedEvent.fromJson(readerToUse.reset());
                 } else if ("mcp_list_tools.in_progress".equals(discriminatorValue)) {
                     return RealtimeMcpListToolsInProgressEvent.fromJson(readerToUse.reset());
+                } else if ("output_audio_buffer.started".equals(discriminatorValue)) {
+                    return RealtimeOutputAudioBufferStartedEvent.fromJson(readerToUse.reset());
+                } else if ("output_audio_buffer.stopped".equals(discriminatorValue)) {
+                    return RealtimeOutputAudioBufferStoppedEvent.fromJson(readerToUse.reset());
                 } else if ("output_audio_buffer.cleared".equals(discriminatorValue)) {
                     return RealtimeOutputAudioBufferClearedEvent.fromJson(readerToUse.reset());
                 } else if ("rate_limits.updated".equals(discriminatorValue)) {
@@ -205,10 +209,6 @@ public class RealtimeServerEvent implements JsonSerializable<RealtimeServerEvent
                     return RealtimeConversationCreatedEvent.fromJson(readerToUse.reset());
                 } else if ("input_audio_buffer.dtmf_event_received".equals(discriminatorValue)) {
                     return RealtimeInputAudioBufferDtmfReceivedEvent.fromJson(readerToUse.reset());
-                } else if ("output_audio_buffer.started".equals(discriminatorValue)) {
-                    return RealtimeOutputAudioBufferStartedEvent.fromJson(readerToUse.reset());
-                } else if ("output_audio_buffer.stopped".equals(discriminatorValue)) {
-                    return RealtimeOutputAudioBufferStoppedEvent.fromJson(readerToUse.reset());
                 } else if ("error".equals(discriminatorValue)) {
                     return RealtimeErrorEvent.fromJson(readerToUse.reset());
                 } else if ("session.handoff.completed".equals(discriminatorValue)) {

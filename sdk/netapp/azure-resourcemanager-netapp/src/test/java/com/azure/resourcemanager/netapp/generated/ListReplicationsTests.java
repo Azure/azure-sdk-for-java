@@ -14,12 +14,12 @@ public final class ListReplicationsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListReplications model = BinaryData.fromString(
-            "{\"value\":[{\"replicationId\":\"bncblylpstdbhhx\",\"endpointType\":\"dst\",\"replicationSchedule\":\"_10minutely\",\"remoteVolumeResourceId\":\"cers\",\"remoteVolumeRegion\":\"ntnev\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-02-26T00:24:19Z\",\"replicationDeletionTime\":\"2021-01-16T04:39:20Z\"}],\"nextLink\":\"dsslswt\"}")
+            "{\"value\":[{\"replicationId\":\"hqmibzyhwit\",\"endpointType\":\"dst\",\"replicationSchedule\":\"daily\",\"remoteVolumeResourceId\":\"npcdpumnzgm\",\"remoteVolumeRegion\":\"nmabik\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-07-29T00:05:15Z\",\"replicationDeletionTime\":\"2021-11-14T17:16:41Z\"},{\"replicationId\":\"bldtlww\",\"endpointType\":\"dst\",\"replicationSchedule\":\"hourly\",\"remoteVolumeResourceId\":\"ncvokotllxdyhg\",\"remoteVolumeRegion\":\"ocogj\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-06-15T18:00:57Z\",\"replicationDeletionTime\":\"2021-05-14T07:14:11Z\"},{\"replicationId\":\"adoocrkvc\",\"endpointType\":\"dst\",\"replicationSchedule\":\"daily\",\"remoteVolumeResourceId\":\"amqgxqquezikyw\",\"remoteVolumeRegion\":\"xkalla\",\"mirrorState\":\"Mirrored\",\"replicationCreationTime\":\"2021-10-17T13:51:53Z\",\"replicationDeletionTime\":\"2021-06-18T06:04:26Z\"},{\"replicationId\":\"iccjzkzivgvvcna\",\"endpointType\":\"src\",\"replicationSchedule\":\"_10minutely\",\"remoteVolumeResourceId\":\"xxmueedn\",\"remoteVolumeRegion\":\"dvstkw\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-07-16T17:22:34Z\",\"replicationDeletionTime\":\"2021-06-20T11:42:34Z\"}],\"nextLink\":\"mfmtdaaygdvw\"}")
             .toObject(ListReplications.class);
         Assertions.assertEquals(EndpointType.DST, model.value().get(0).endpointType());
-        Assertions.assertEquals(ReplicationSchedule.ONE_ZEROMINUTELY, model.value().get(0).replicationSchedule());
-        Assertions.assertEquals("cers", model.value().get(0).remoteVolumeResourceId());
-        Assertions.assertEquals("ntnev", model.value().get(0).remoteVolumeRegion());
-        Assertions.assertEquals("dsslswt", model.nextLink());
+        Assertions.assertEquals(ReplicationSchedule.DAILY, model.value().get(0).replicationSchedule());
+        Assertions.assertEquals("npcdpumnzgm", model.value().get(0).remoteVolumeResourceId());
+        Assertions.assertEquals("nmabik", model.value().get(0).remoteVolumeRegion());
+        Assertions.assertEquals("mfmtdaaygdvw", model.nextLink());
     }
 }

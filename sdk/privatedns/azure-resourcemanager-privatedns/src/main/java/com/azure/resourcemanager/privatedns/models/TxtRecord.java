@@ -7,7 +7,6 @@ package com.azure.resourcemanager.privatedns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -75,21 +74,14 @@ public final class TxtRecord implements JsonSerializable<TxtRecord> {
      * @throws IOException If an error occurs while reading the TxtRecord.
      */
     public static TxtRecord fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TxtRecord deserializedTxtRecord = new TxtRecord();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TxtRecord::new, (deserializedTxtRecord, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<String> value = reader.readArray(reader1 -> reader1.getString());
                     deserializedTxtRecord.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTxtRecord;
-        });
+            });
     }
 }

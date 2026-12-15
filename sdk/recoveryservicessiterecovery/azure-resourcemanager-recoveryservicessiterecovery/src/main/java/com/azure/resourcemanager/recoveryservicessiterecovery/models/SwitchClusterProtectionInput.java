@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,21 +76,15 @@ public final class SwitchClusterProtectionInput implements JsonSerializable<Swit
      * @throws IOException If an error occurs while reading the SwitchClusterProtectionInput.
      */
     public static SwitchClusterProtectionInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SwitchClusterProtectionInput deserializedSwitchClusterProtectionInput = new SwitchClusterProtectionInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SwitchClusterProtectionInput::new,
+            (deserializedSwitchClusterProtectionInput, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedSwitchClusterProtectionInput.properties
                         = SwitchClusterProtectionInputProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSwitchClusterProtectionInput;
-        });
+            });
     }
 }

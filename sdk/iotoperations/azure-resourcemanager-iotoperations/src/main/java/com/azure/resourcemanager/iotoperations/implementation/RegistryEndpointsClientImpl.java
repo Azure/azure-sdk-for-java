@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.iotoperations.implementation;
 
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.iotoperations.fluent.RegistryEndpointsClient;
@@ -165,6 +166,8 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a RegistryEndpointResource.
      * 
@@ -179,10 +182,9 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RegistryEndpointResourceInner>> getWithResponseAsync(String resourceGroupName,
         String instanceName, String registryEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -207,9 +209,8 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RegistryEndpointResourceInner> getWithResponse(String resourceGroupName, String instanceName,
         String registryEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, instanceName, registryEndpointName, accept, context);
+            resourceGroupName, instanceName, registryEndpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -234,13 +235,9 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String instanceName, String registryEndpointName, RegistryEndpointResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -278,11 +275,9 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String instanceName,
         String registryEndpointName, RegistryEndpointResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -375,10 +370,10 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String instanceName,
         String registryEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, instanceName, registryEndpointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -497,14 +492,12 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RegistryEndpointResourceInner>>
         listByInstanceResourceSinglePageAsync(String resourceGroupName, String instanceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByInstanceResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, context))
-            .<PagedResponse<RegistryEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstanceResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, instanceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -529,22 +522,6 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param instanceName Name of instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RegistryEndpointResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RegistryEndpointResourceInner> listByInstanceResourceSinglePage(String resourceGroupName,
-        String instanceName) {
-        return listByInstanceResourceSinglePage(resourceGroupName, instanceName, Context.NONE);
-    }
-
-    /**
-     * List RegistryEndpointResource resources by InstanceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -554,12 +531,10 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RegistryEndpointResourceInner> listByInstanceResourceSinglePage(String resourceGroupName,
         String instanceName, Context context) {
-        final String accept = "application/json";
         Response<RegistryEndpointResourceListResult> res
             = service.listByInstanceResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, instanceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -590,13 +565,11 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RegistryEndpointResourceInner>>
         listByInstanceResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByInstanceResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RegistryEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstanceResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -626,10 +599,8 @@ public final class RegistryEndpointsClientImpl implements RegistryEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RegistryEndpointResourceInner> listByInstanceResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<RegistryEndpointResourceListResult> res
-            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

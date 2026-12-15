@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.DataConnectorsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.DataConnectorInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.DataConnectorList;
@@ -196,6 +197,8 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a data connector.
      * 
@@ -210,11 +213,9 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DataConnectorInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String dataConnectorId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -238,9 +239,8 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataConnectorInner> getWithResponse(String resourceGroupName, String workspaceName,
         String dataConnectorId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, dataConnectorId, accept, context);
+            resourceGroupName, workspaceName, dataConnectorId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -264,13 +264,9 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DataConnectorInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String dataConnectorId, DataConnectorInner dataConnector) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, contentType, accept,
-                dataConnector, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, APPLICATION_JSON,
+            APPLICATION_JSON, dataConnector, context), () -> this.client.getContext());
     }
 
     /**
@@ -296,11 +292,9 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DataConnectorInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String dataConnectorId, DataConnectorInner dataConnector, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, contentType, accept,
-            dataConnector, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, APPLICATION_JSON,
+            APPLICATION_JSON, dataConnector, context);
     }
 
     @Override
@@ -325,10 +319,10 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String dataConnectorId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -375,13 +369,12 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataConnectorInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .<PagedResponse<DataConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -405,21 +398,6 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the monitor workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all data connectors along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DataConnectorInner> listSinglePage(String resourceGroupName, String workspaceName) {
-        return listSinglePage(resourceGroupName, workspaceName, Context.NONE);
-    }
-
-    /**
-     * Gets all data connectors.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -429,11 +407,9 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataConnectorInner> listSinglePage(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         Response<DataConnectorList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -464,12 +440,9 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> connectWithResponseAsync(String resourceGroupName, String workspaceName,
         String dataConnectorId, DataConnectorConnectBody connectBody) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.connect(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, contentType,
-                connectBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.connect(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, APPLICATION_JSON,
+            connectBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -495,9 +468,8 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> connectWithResponse(String resourceGroupName, String workspaceName, String dataConnectorId,
         DataConnectorConnectBody connectBody, Context context) {
-        final String contentType = "application/json";
         return service.connectSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, APPLICATION_JSON,
             connectBody, context);
     }
 
@@ -522,10 +494,10 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> disconnectWithResponseAsync(String resourceGroupName, String workspaceName,
         String dataConnectorId) {
-        return FluxUtil
-            .withContext(context -> service.disconnect(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.disconnect(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, dataConnectorId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -570,11 +542,10 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DataConnectorInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DataConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -603,9 +574,8 @@ public final class DataConnectorsClientImpl implements DataConnectorsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DataConnectorInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<DataConnectorList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DataConnectorList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

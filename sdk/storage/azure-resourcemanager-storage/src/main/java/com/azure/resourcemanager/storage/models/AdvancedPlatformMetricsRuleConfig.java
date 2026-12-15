@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -112,13 +111,9 @@ public final class AdvancedPlatformMetricsRuleConfig implements JsonSerializable
      * @throws IOException If an error occurs while reading the AdvancedPlatformMetricsRuleConfig.
      */
     public static AdvancedPlatformMetricsRuleConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdvancedPlatformMetricsRuleConfig deserializedAdvancedPlatformMetricsRuleConfig
-                = new AdvancedPlatformMetricsRuleConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdvancedPlatformMetricsRuleConfig::new,
+            (deserializedAdvancedPlatformMetricsRuleConfig, fieldName, reader) -> {
                 if ("filterType".equals(fieldName)) {
                     deserializedAdvancedPlatformMetricsRuleConfig.filterType
                         = AdvancedPlatformMetricsFilterType.fromString(reader.getString());
@@ -128,9 +123,6 @@ public final class AdvancedPlatformMetricsRuleConfig implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdvancedPlatformMetricsRuleConfig;
-        });
+            });
     }
 }

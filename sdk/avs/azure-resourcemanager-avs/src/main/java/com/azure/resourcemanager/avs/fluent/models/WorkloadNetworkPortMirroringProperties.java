@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.models.PortMirroringDirectionEnum;
 import com.azure.resourcemanager.avs.models.PortMirroringStatusEnum;
@@ -210,13 +209,9 @@ public final class WorkloadNetworkPortMirroringProperties
      * @throws IOException If an error occurs while reading the WorkloadNetworkPortMirroringProperties.
      */
     public static WorkloadNetworkPortMirroringProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkloadNetworkPortMirroringProperties deserializedWorkloadNetworkPortMirroringProperties
-                = new WorkloadNetworkPortMirroringProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkloadNetworkPortMirroringProperties::new,
+            (deserializedWorkloadNetworkPortMirroringProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedWorkloadNetworkPortMirroringProperties.displayName = reader.getString();
                 } else if ("direction".equals(fieldName)) {
@@ -238,9 +233,6 @@ public final class WorkloadNetworkPortMirroringProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkloadNetworkPortMirroringProperties;
-        });
+            });
     }
 }

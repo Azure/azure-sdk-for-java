@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,21 +54,14 @@ public final class VirtualMachineInstanceView implements JsonSerializable<Virtua
      * @throws IOException If an error occurs while reading the VirtualMachineInstanceView.
      */
     public static VirtualMachineInstanceView fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineInstanceView deserializedVirtualMachineInstanceView = new VirtualMachineInstanceView();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineInstanceView::new, (deserializedVirtualMachineInstanceView, fieldName, reader) -> {
                 if ("vmAgent".equals(fieldName)) {
                     deserializedVirtualMachineInstanceView.vmAgent
                         = VirtualMachineConfigAgentInstanceView.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineInstanceView;
-        });
+            });
     }
 }

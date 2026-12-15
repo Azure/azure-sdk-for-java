@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.policy.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.policy.models.DataEffect;
 import com.azure.resourcemanager.resources.policy.models.DataManifestCustomResourceFunctionDefinition;
@@ -168,12 +167,8 @@ public final class DataPolicyManifestProperties implements JsonSerializable<Data
      * @throws IOException If an error occurs while reading the DataPolicyManifestProperties.
      */
     public static DataPolicyManifestProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataPolicyManifestProperties deserializedDataPolicyManifestProperties = new DataPolicyManifestProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataPolicyManifestProperties::new, (deserializedDataPolicyManifestProperties, fieldName, reader) -> {
                 if ("namespaces".equals(fieldName)) {
                     List<String> namespaces = reader.readArray(reader1 -> reader1.getString());
                     deserializedDataPolicyManifestProperties.namespaces = namespaces;
@@ -197,9 +192,6 @@ public final class DataPolicyManifestProperties implements JsonSerializable<Data
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataPolicyManifestProperties;
-        });
+            });
     }
 }

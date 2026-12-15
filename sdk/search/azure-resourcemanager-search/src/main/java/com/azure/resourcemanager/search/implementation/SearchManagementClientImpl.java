@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.search.implementation;
 
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +26,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.resourcemanager.resources.fluentcore.AzureServiceClient;
 import com.azure.resourcemanager.search.fluent.AdminKeysClient;
@@ -309,29 +311,35 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.getEndpoint(), "this.getEndpoint()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.getSubscriptionId(), "this.getSubscriptionId()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<QuotaUsageResultInner>> usageBySubscriptionSkuWithResponseAsync(String location,
         String skuName) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (skuName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skuName is required and cannot be null."));
+        if ((validationError = validateNotNull(skuName, "skuName")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.usageBySubscriptionSku(this.getEndpoint(), this.getApiVersion(), location,
-                this.getSubscriptionId(), skuName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.usageBySubscriptionSku(this.getEndpoint(), this.getApiVersion(), location,
+            this.getSubscriptionId(), skuName, APPLICATION_JSON, context), () -> this.getContext());
     }
 
     /**
@@ -349,24 +357,22 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<QuotaUsageResultInner>> usageBySubscriptionSkuWithResponseAsync(String location,
         String skuName, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (skuName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter skuName is required and cannot be null."));
+        if ((validationError = validateNotNull(skuName, "skuName")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.mergeContext(context);
         return service.usageBySubscriptionSku(this.getEndpoint(), this.getApiVersion(), location,
-            this.getSubscriptionId(), skuName, accept, context);
+            this.getSubscriptionId(), skuName, APPLICATION_JSON, context);
     }
 
     @Override

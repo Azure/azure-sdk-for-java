@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class PrivateLinkScopedResource implements JsonSerializable<Private
      * @throws IOException If an error occurs while reading the PrivateLinkScopedResource.
      */
     public static PrivateLinkScopedResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateLinkScopedResource deserializedPrivateLinkScopedResource = new PrivateLinkScopedResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateLinkScopedResource::new, (deserializedPrivateLinkScopedResource, fieldName, reader) -> {
                 if ("ResourceId".equals(fieldName)) {
                     deserializedPrivateLinkScopedResource.resourceId = reader.getString();
                 } else if ("ScopeId".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class PrivateLinkScopedResource implements JsonSerializable<Private
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateLinkScopedResource;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.ConnectedEnvironmentsDaprComponentsClient;
@@ -192,6 +193,8 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a dapr component.
      * 
@@ -206,12 +209,9 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DaprComponentInner>> getWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String componentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -236,9 +236,8 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DaprComponentInner> getWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String componentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectedEnvironmentName, componentName, accept, context);
+            resourceGroupName, connectedEnvironmentName, componentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -264,13 +263,9 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String componentName, DaprComponentInner daprComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName,
-                contentType, accept, daprComponentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName,
+            APPLICATION_JSON, APPLICATION_JSON, daprComponentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -312,11 +307,9 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String componentName, DaprComponentInner daprComponentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName, contentType,
-            accept, daprComponentEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName,
+            APPLICATION_JSON, APPLICATION_JSON, daprComponentEnvelope, context);
     }
 
     /**
@@ -415,10 +408,10 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String componentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -546,13 +539,12 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DaprComponentInner>> listSinglePageAsync(String resourceGroupName,
         String connectedEnvironmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, context))
-            .<PagedResponse<DaprComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -576,22 +568,6 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param connectedEnvironmentName Name of the connected environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Dapr Components for a connected environment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DaprComponentInner> listSinglePage(String resourceGroupName,
-        String connectedEnvironmentName) {
-        return listSinglePage(resourceGroupName, connectedEnvironmentName, Context.NONE);
-    }
-
-    /**
-     * Get the Dapr Components for a connected environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the connected environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -601,12 +577,10 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DaprComponentInner> listSinglePage(String resourceGroupName, String connectedEnvironmentName,
         Context context) {
-        final String accept = "application/json";
         Response<DaprComponentsCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, connectedEnvironmentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -638,12 +612,9 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DaprSecretsCollectionInner>> listSecretsWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String componentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -668,10 +639,9 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DaprSecretsCollectionInner> listSecretsWithResponse(String resourceGroupName,
         String connectedEnvironmentName, String componentName, Context context) {
-        final String accept = "application/json";
         return service.listSecretsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, componentName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -696,11 +666,10 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DaprComponentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DaprComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -733,10 +702,8 @@ public final class ConnectedEnvironmentsDaprComponentsClientImpl implements Conn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DaprComponentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DaprComponentsCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

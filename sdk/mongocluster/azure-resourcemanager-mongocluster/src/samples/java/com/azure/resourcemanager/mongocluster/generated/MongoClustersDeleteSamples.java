@@ -9,7 +9,7 @@ package com.azure.resourcemanager.mongocluster.generated;
  */
 public final class MongoClustersDeleteSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_Delete.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_Delete.json
      */
     /**
      * Sample code: Deletes a DocumentDB cluster resource.

@@ -263,6 +263,8 @@ public final class ContentSafetyClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Analyze Image
      * 
@@ -310,10 +312,9 @@ public final class ContentSafetyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> analyzeImageWithResponseAsync(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.analyzeImage(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, options, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.analyzeImage(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -363,10 +364,8 @@ public final class ContentSafetyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> analyzeImageWithResponse(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.analyzeImageSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
-            options, requestOptions, Context.NONE);
+        return service.analyzeImageSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -424,10 +423,9 @@ public final class ContentSafetyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> analyzeTextWithResponseAsync(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.analyzeText(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, options, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.analyzeText(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -485,10 +483,8 @@ public final class ContentSafetyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> analyzeTextWithResponse(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.analyzeTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
-            options, requestOptions, Context.NONE);
+        return service.analyzeTextSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -529,10 +525,9 @@ public final class ContentSafetyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> detectTextProtectedMaterialWithResponseAsync(BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.detectTextProtectedMaterial(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, options, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.detectTextProtectedMaterial(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -572,10 +567,8 @@ public final class ContentSafetyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> detectTextProtectedMaterialWithResponse(BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.detectTextProtectedMaterialSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, accept, options, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -623,10 +616,9 @@ public final class ContentSafetyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> shieldPromptWithResponseAsync(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.shieldPrompt(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, options, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.shieldPrompt(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -674,10 +666,8 @@ public final class ContentSafetyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> shieldPromptWithResponse(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.shieldPromptSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
-            options, requestOptions, Context.NONE);
+        return service.shieldPromptSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -774,10 +764,9 @@ public final class ContentSafetyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> unifiedModerateWithResponseAsync(BinaryData options,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.unifiedModerate(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, options, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.unifiedModerate(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -872,9 +861,7 @@ public final class ContentSafetyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> unifiedModerateWithResponse(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.unifiedModerateSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType,
-            accept, options, requestOptions, Context.NONE);
+        return service.unifiedModerateSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 }

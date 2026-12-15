@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,13 +84,8 @@ public final class WorkloadProfileStatesProperties implements JsonSerializable<W
      * @throws IOException If an error occurs while reading the WorkloadProfileStatesProperties.
      */
     public static WorkloadProfileStatesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkloadProfileStatesProperties deserializedWorkloadProfileStatesProperties
-                = new WorkloadProfileStatesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkloadProfileStatesProperties::new, (deserializedWorkloadProfileStatesProperties, fieldName, reader) -> {
                 if ("minimumCount".equals(fieldName)) {
                     deserializedWorkloadProfileStatesProperties.minimumCount = reader.getNullable(JsonReader::getInt);
                 } else if ("maximumCount".equals(fieldName)) {
@@ -101,9 +95,6 @@ public final class WorkloadProfileStatesProperties implements JsonSerializable<W
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkloadProfileStatesProperties;
-        });
+            });
     }
 }

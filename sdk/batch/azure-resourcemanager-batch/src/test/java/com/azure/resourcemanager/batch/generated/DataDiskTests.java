@@ -18,37 +18,37 @@ public final class DataDiskTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataDisk model = BinaryData.fromString(
-            "{\"lun\":1397433575,\"caching\":\"None\",\"diskSizeGB\":1403476628,\"managedDisk\":{\"storageAccountType\":\"StandardSSD_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"NonPersistedTPM\",\"diskEncryptionSet\":{\"id\":\"bq\"}},\"diskEncryptionSet\":{\"id\":\"vmkcx\"}}}")
+            "{\"lun\":1383778705,\"caching\":\"ReadWrite\",\"diskSizeGB\":620924213,\"managedDisk\":{\"storageAccountType\":\"Standard_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"VMGuestStateOnly\",\"diskEncryptionSet\":{\"id\":\"xhuri\"}},\"diskEncryptionSet\":{\"id\":\"bpodxunkbebxm\"}}}")
             .toObject(DataDisk.class);
-        Assertions.assertEquals(1397433575, model.lun());
-        Assertions.assertEquals(CachingType.NONE, model.caching());
-        Assertions.assertEquals(1403476628, model.diskSizeGB());
-        Assertions.assertEquals(StorageAccountType.STANDARD_SSD_LRS, model.managedDisk().storageAccountType());
-        Assertions.assertEquals(SecurityEncryptionTypes.NON_PERSISTED_TPM,
+        Assertions.assertEquals(1383778705, model.lun());
+        Assertions.assertEquals(CachingType.READ_WRITE, model.caching());
+        Assertions.assertEquals(620924213, model.diskSizeGB());
+        Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.managedDisk().storageAccountType());
+        Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.managedDisk().securityProfile().securityEncryptionType());
-        Assertions.assertEquals("bq", model.managedDisk().securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("vmkcx", model.managedDisk().diskEncryptionSet().id());
+        Assertions.assertEquals("xhuri", model.managedDisk().securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("bpodxunkbebxm", model.managedDisk().diskEncryptionSet().id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataDisk model
-            = new DataDisk().withLun(1397433575)
-                .withCaching(CachingType.NONE)
-                .withDiskSizeGB(1403476628)
-                .withManagedDisk(new ManagedDisk().withStorageAccountType(StorageAccountType.STANDARD_SSD_LRS)
+            = new DataDisk().withLun(1383778705)
+                .withCaching(CachingType.READ_WRITE)
+                .withDiskSizeGB(620924213)
+                .withManagedDisk(new ManagedDisk().withStorageAccountType(StorageAccountType.STANDARD_LRS)
                     .withSecurityProfile(new VMDiskSecurityProfile()
-                        .withSecurityEncryptionType(SecurityEncryptionTypes.NON_PERSISTED_TPM)
-                        .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("bq")))
-                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("vmkcx")));
+                        .withSecurityEncryptionType(SecurityEncryptionTypes.VMGUEST_STATE_ONLY)
+                        .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("xhuri")))
+                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("bpodxunkbebxm")));
         model = BinaryData.fromObject(model).toObject(DataDisk.class);
-        Assertions.assertEquals(1397433575, model.lun());
-        Assertions.assertEquals(CachingType.NONE, model.caching());
-        Assertions.assertEquals(1403476628, model.diskSizeGB());
-        Assertions.assertEquals(StorageAccountType.STANDARD_SSD_LRS, model.managedDisk().storageAccountType());
-        Assertions.assertEquals(SecurityEncryptionTypes.NON_PERSISTED_TPM,
+        Assertions.assertEquals(1383778705, model.lun());
+        Assertions.assertEquals(CachingType.READ_WRITE, model.caching());
+        Assertions.assertEquals(620924213, model.diskSizeGB());
+        Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.managedDisk().storageAccountType());
+        Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.managedDisk().securityProfile().securityEncryptionType());
-        Assertions.assertEquals("bq", model.managedDisk().securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("vmkcx", model.managedDisk().diskEncryptionSet().id());
+        Assertions.assertEquals("xhuri", model.managedDisk().securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("bpodxunkbebxm", model.managedDisk().diskEncryptionSet().id());
     }
 }

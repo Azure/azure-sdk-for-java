@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.GalleryScriptVersionsClient;
@@ -134,39 +136,45 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE = "2026-03-03";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<GalleryScriptVersionInner>> getWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryScriptName, String galleryScriptVersionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, galleryName, galleryScriptName, galleryScriptVersionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
+            galleryScriptVersionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -186,34 +194,26 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GalleryScriptVersionInner>> getWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryScriptName, String galleryScriptVersionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, galleryScriptName, galleryScriptVersionName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
+            galleryScriptVersionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -245,43 +245,32 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String galleryName, String galleryScriptName, String galleryScriptVersionName,
         GalleryScriptVersionInner galleryScriptVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        if (galleryScriptVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersion, "galleryScriptVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryScriptVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
                 this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
-                galleryScriptVersionName, contentType, accept, galleryScriptVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                galleryScriptVersionName, APPLICATION_JSON, APPLICATION_JSON, galleryScriptVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -303,42 +292,31 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String galleryName, String galleryScriptName, String galleryScriptVersionName,
         GalleryScriptVersionInner galleryScriptVersion, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        if (galleryScriptVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersion, "galleryScriptVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryScriptVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, galleryName, galleryScriptName, galleryScriptVersionName, contentType, accept,
-            galleryScriptVersion, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
+            galleryScriptVersionName, APPLICATION_JSON, APPLICATION_JSON, galleryScriptVersion, context);
     }
 
     @Override
@@ -453,43 +431,32 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryScriptName, String galleryScriptVersionName, GalleryScriptVersionUpdate galleryScriptVersion) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        if (galleryScriptVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersion, "galleryScriptVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryScriptVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
                 this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
-                galleryScriptVersionName, contentType, accept, galleryScriptVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                galleryScriptVersionName, APPLICATION_JSON, APPLICATION_JSON, galleryScriptVersion, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -511,42 +478,31 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryScriptName, String galleryScriptVersionName, GalleryScriptVersionUpdate galleryScriptVersion,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        if (galleryScriptVersion == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptVersion is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersion, "galleryScriptVersion")) != null) {
+            return Mono.error(validationError);
         } else {
             galleryScriptVersion.validate();
         }
-        final String apiVersion = "2026-03-03";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, galleryScriptName, galleryScriptVersionName, contentType, accept, galleryScriptVersion,
-            context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
+            galleryScriptVersionName, APPLICATION_JSON, APPLICATION_JSON, galleryScriptVersion, context);
     }
 
     @Override
@@ -660,35 +616,25 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryScriptName, String galleryScriptVersionName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, galleryName, galleryScriptName, galleryScriptVersionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
+            galleryScriptVersionName, context), () -> this.client.getContext());
     }
 
     /**
@@ -707,33 +653,26 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String galleryName,
         String galleryScriptName, String galleryScriptVersionName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptVersionName, "galleryScriptVersionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptVersionName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter galleryScriptVersionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            galleryName, galleryScriptName, galleryScriptVersionName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+            this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
+            galleryScriptVersionName, context);
     }
 
     @Override
@@ -844,33 +783,26 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryScriptVersionInner>> listByGalleryScriptSinglePageAsync(String resourceGroupName,
         String galleryName, String galleryScriptName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByGalleryScript(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName, accept, context))
-            .<PagedResponse<GalleryScriptVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByGalleryScript(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+                    this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -889,33 +821,25 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryScriptVersionInner>> listByGalleryScriptSinglePageAsync(String resourceGroupName,
         String galleryName, String galleryScriptName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryName, "galleryName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter galleryName is required and cannot be null."));
+        if ((validationError = validateNotNull(galleryScriptName, "galleryScriptName")) != null) {
+            return Mono.error(validationError);
         }
-        if (galleryScriptName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter galleryScriptName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-03";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByGalleryScript(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, galleryName, galleryScriptName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByGalleryScript(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_THREE,
+                this.client.getSubscriptionId(), resourceGroupName, galleryName, galleryScriptName, APPLICATION_JSON,
+                context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -974,20 +898,17 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryScriptVersionInner>> listByGalleryScriptNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByGalleryScriptNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GalleryScriptVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByGalleryScriptNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1004,17 +925,15 @@ public final class GalleryScriptVersionsClientImpl implements GalleryScriptVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GalleryScriptVersionInner>> listByGalleryScriptNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByGalleryScriptNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByGalleryScriptNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

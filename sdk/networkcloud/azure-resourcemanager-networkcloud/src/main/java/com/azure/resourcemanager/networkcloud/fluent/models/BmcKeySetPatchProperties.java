@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.models.KeySetUser;
 import java.io.IOException;
@@ -101,12 +100,8 @@ public final class BmcKeySetPatchProperties implements JsonSerializable<BmcKeySe
      * @throws IOException If an error occurs while reading the BmcKeySetPatchProperties.
      */
     public static BmcKeySetPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BmcKeySetPatchProperties deserializedBmcKeySetPatchProperties = new BmcKeySetPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BmcKeySetPatchProperties::new, (deserializedBmcKeySetPatchProperties, fieldName, reader) -> {
                 if ("expiration".equals(fieldName)) {
                     deserializedBmcKeySetPatchProperties.expiration = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -116,9 +111,6 @@ public final class BmcKeySetPatchProperties implements JsonSerializable<BmcKeySe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBmcKeySetPatchProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,20 +74,13 @@ public final class Placement implements JsonSerializable<Placement> {
      * @throws IOException If an error occurs while reading the Placement.
      */
     public static Placement fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Placement deserializedPlacement = new Placement();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Placement::new, (deserializedPlacement, fieldName, reader) -> {
                 if ("zonePlacementPolicy".equals(fieldName)) {
                     deserializedPlacement.zonePlacementPolicy = ZonePlacementPolicy.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlacement;
-        });
+            });
     }
 }

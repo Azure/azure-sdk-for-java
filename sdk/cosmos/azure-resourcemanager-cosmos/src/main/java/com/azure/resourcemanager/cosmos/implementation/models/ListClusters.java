@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.ClusterResourceInner;
 import java.io.IOException;
@@ -83,12 +82,8 @@ public final class ListClusters implements JsonSerializable<ListClusters> {
      * @throws IOException If an error occurs while reading the ListClusters.
      */
     public static ListClusters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListClusters deserializedListClusters = new ListClusters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListClusters::new, (deserializedListClusters, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ClusterResourceInner> value
                         = reader.readArray(reader1 -> ClusterResourceInner.fromJson(reader1));
@@ -98,9 +93,6 @@ public final class ListClusters implements JsonSerializable<ListClusters> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListClusters;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.impactreporting.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,12 +96,8 @@ public final class ClientIncidentDetails implements JsonSerializable<ClientIncid
      * @throws IOException If an error occurs while reading the ClientIncidentDetails.
      */
     public static ClientIncidentDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClientIncidentDetails deserializedClientIncidentDetails = new ClientIncidentDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.impactreporting.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClientIncidentDetails::new, (deserializedClientIncidentDetails, fieldName, reader) -> {
                 if ("clientIncidentId".equals(fieldName)) {
                     deserializedClientIncidentDetails.clientIncidentId = reader.getString();
                 } else if ("clientIncidentSource".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class ClientIncidentDetails implements JsonSerializable<ClientIncid
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClientIncidentDetails;
-        });
+            });
     }
 }

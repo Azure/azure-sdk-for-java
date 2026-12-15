@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,18 +77,13 @@ public final class RubricScoring implements JsonSerializable<RubricScoring> {
      */
     @Generated
     public static RubricScoring fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RubricScoring deserializedRubricScoring = new RubricScoring();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.projects.implementation.ClientUtils.readObject(jsonReader, RubricScoring::new,
+            (deserializedRubricScoring, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedRubricScoring.mode = RubricScoringMode.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedRubricScoring;
-        });
+            });
     }
 }

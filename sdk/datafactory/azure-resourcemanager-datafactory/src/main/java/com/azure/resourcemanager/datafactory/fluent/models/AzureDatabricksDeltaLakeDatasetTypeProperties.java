@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,13 +96,9 @@ public final class AzureDatabricksDeltaLakeDatasetTypeProperties
      * @throws IOException If an error occurs while reading the AzureDatabricksDeltaLakeDatasetTypeProperties.
      */
     public static AzureDatabricksDeltaLakeDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureDatabricksDeltaLakeDatasetTypeProperties deserializedAzureDatabricksDeltaLakeDatasetTypeProperties
-                = new AzureDatabricksDeltaLakeDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureDatabricksDeltaLakeDatasetTypeProperties::new,
+            (deserializedAzureDatabricksDeltaLakeDatasetTypeProperties, fieldName, reader) -> {
                 if ("table".equals(fieldName)) {
                     deserializedAzureDatabricksDeltaLakeDatasetTypeProperties.table = reader.readUntyped();
                 } else if ("database".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class AzureDatabricksDeltaLakeDatasetTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureDatabricksDeltaLakeDatasetTypeProperties;
-        });
+            });
     }
 }

@@ -9,7 +9,6 @@ import com.azure.core.util.Base64Url;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Objects;
@@ -112,12 +111,8 @@ public final class ManagedHsmKeyReleasePolicy implements JsonSerializable<Manage
      * @throws IOException If an error occurs while reading the ManagedHsmKeyReleasePolicy.
      */
     public static ManagedHsmKeyReleasePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedHsmKeyReleasePolicy deserializedManagedHsmKeyReleasePolicy = new ManagedHsmKeyReleasePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedHsmKeyReleasePolicy::new, (deserializedManagedHsmKeyReleasePolicy, fieldName, reader) -> {
                 if ("contentType".equals(fieldName)) {
                     deserializedManagedHsmKeyReleasePolicy.contentType = reader.getString();
                 } else if ("data".equals(fieldName)) {
@@ -126,9 +121,6 @@ public final class ManagedHsmKeyReleasePolicy implements JsonSerializable<Manage
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedHsmKeyReleasePolicy;
-        });
+            });
     }
 }

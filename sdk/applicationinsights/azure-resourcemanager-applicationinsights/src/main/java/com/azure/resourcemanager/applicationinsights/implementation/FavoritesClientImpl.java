@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.FavoritesClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ApplicationInsightsComponentFavoriteInner;
 import com.azure.resourcemanager.applicationinsights.models.FavoriteSourceType;
@@ -171,6 +172,10 @@ public final class FavoritesClientImpl implements FavoritesClient {
             @PathParam("favoriteId") String favoriteId, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE = "2015-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a list of favorites defined within an Application Insights component.
      * 
@@ -192,18 +197,14 @@ public final class FavoritesClientImpl implements FavoritesClient {
     private Mono<Response<List<ApplicationInsightsComponentFavoriteInner>>> listWithResponseAsync(
         String resourceGroupName, String resourceName, FavoriteType favoriteType, FavoriteSourceType sourceType,
         Boolean canFetchContent, List<String> tags) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent, tagsConverted, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent,
+            tagsConverted, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -233,15 +234,14 @@ public final class FavoritesClientImpl implements FavoritesClient {
     public Response<List<ApplicationInsightsComponentFavoriteInner>> listWithResponse(String resourceGroupName,
         String resourceName, FavoriteType favoriteType, FavoriteSourceType sourceType, Boolean canFetchContent,
         List<String> tags, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent, tagsConverted, accept, context);
+        return service.listSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent,
+            tagsConverted, APPLICATION_JSON, context);
     }
 
     @Override
@@ -270,12 +270,10 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentFavoriteInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, String favoriteId) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+                this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -301,10 +299,8 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentFavoriteInner> getWithResponse(String resourceGroupName,
         String resourceName, String favoriteId, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, favoriteId, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -331,14 +327,9 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentFavoriteInner>> addWithResponseAsync(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.add(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.add(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            resourceGroupName, this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON,
+            APPLICATION_JSON, favoriteProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -367,12 +358,9 @@ public final class FavoritesClientImpl implements FavoritesClient {
     public Response<ApplicationInsightsComponentFavoriteInner> addWithResponse(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.addSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-            context);
+        return service.addSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, APPLICATION_JSON,
+            favoriteProperties, context);
     }
 
     @Override
@@ -399,14 +387,9 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentFavoriteInner>> updateWithResponseAsync(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            resourceGroupName, this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON,
+            APPLICATION_JSON, favoriteProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -434,12 +417,9 @@ public final class FavoritesClientImpl implements FavoritesClient {
     public Response<ApplicationInsightsComponentFavoriteInner> updateWithResponse(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-            context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, APPLICATION_JSON,
+            favoriteProperties, context);
     }
 
     @Override
@@ -464,11 +444,10 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String favoriteId) {
-        final String apiVersion = "2015-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                resourceGroupName, this.client.getSubscriptionId(), resourceName, favoriteId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -491,8 +470,7 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, String favoriteId,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
             this.client.getSubscriptionId(), resourceName, favoriteId, context);
     }
 

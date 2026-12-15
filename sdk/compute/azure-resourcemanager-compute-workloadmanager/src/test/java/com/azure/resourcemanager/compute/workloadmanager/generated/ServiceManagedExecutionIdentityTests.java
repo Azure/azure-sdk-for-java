@@ -13,7 +13,7 @@ public final class ServiceManagedExecutionIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceManagedExecutionIdentity model = BinaryData.fromString(
-            "{\"provisioningMode\":\"ServiceManaged\",\"userAssignedIdentityResourceId\":\"jzrnf\",\"scope\":\"SandboxGroup\"}")
+            "{\"provisioningMode\":\"ServiceManaged\",\"userAssignedIdentityResourceId\":\"gug\",\"scope\":\"SandboxGroup\"}")
             .toObject(ServiceManagedExecutionIdentity.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP, model.scope());
     }

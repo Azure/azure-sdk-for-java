@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redisenterprise.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class MaintenanceWindowSchedule implements JsonSerializable<Mainten
      * @throws IOException If an error occurs while reading the MaintenanceWindowSchedule.
      */
     public static MaintenanceWindowSchedule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceWindowSchedule deserializedMaintenanceWindowSchedule = new MaintenanceWindowSchedule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redisenterprise.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceWindowSchedule::new, (deserializedMaintenanceWindowSchedule, fieldName, reader) -> {
                 if ("dayOfWeek".equals(fieldName)) {
                     deserializedMaintenanceWindowSchedule.dayOfWeek
                         = MaintenanceDayOfWeek.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceWindowSchedule;
-        });
+            });
     }
 }

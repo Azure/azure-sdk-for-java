@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -159,12 +158,8 @@ public final class SupportedCapabilities implements JsonSerializable<SupportedCa
      * @throws IOException If an error occurs while reading the SupportedCapabilities.
      */
     public static SupportedCapabilities fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SupportedCapabilities deserializedSupportedCapabilities = new SupportedCapabilities();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SupportedCapabilities::new, (deserializedSupportedCapabilities, fieldName, reader) -> {
                 if ("diskControllerTypes".equals(fieldName)) {
                     deserializedSupportedCapabilities.diskControllerTypes = reader.getString();
                 } else if ("acceleratedNetwork".equals(fieldName)) {
@@ -177,9 +172,6 @@ public final class SupportedCapabilities implements JsonSerializable<SupportedCa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSupportedCapabilities;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,12 +145,8 @@ public final class SoftEvictionGracePeriod implements JsonSerializable<SoftEvict
      * @throws IOException If an error occurs while reading the SoftEvictionGracePeriod.
      */
     public static SoftEvictionGracePeriod fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftEvictionGracePeriod deserializedSoftEvictionGracePeriod = new SoftEvictionGracePeriod();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftEvictionGracePeriod::new, (deserializedSoftEvictionGracePeriod, fieldName, reader) -> {
                 if ("memoryAvailable".equals(fieldName)) {
                     deserializedSoftEvictionGracePeriod.memoryAvailable = reader.getString();
                 } else if ("nodeFsAvailable".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class SoftEvictionGracePeriod implements JsonSerializable<SoftEvict
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftEvictionGracePeriod;
-        });
+            });
     }
 }

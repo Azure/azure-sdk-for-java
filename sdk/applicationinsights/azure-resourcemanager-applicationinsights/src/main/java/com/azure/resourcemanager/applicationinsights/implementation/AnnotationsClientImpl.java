@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.AnnotationsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.AnnotationInner;
 import com.azure.resourcemanager.applicationinsights.implementation.models.AnnotationsListResult;
@@ -156,6 +157,10 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE = "2015-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the list of annotations for a component for given time range.
      * 
@@ -172,14 +177,12 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AnnotationInner>> listSinglePageAsync(String resourceGroupName, String resourceName,
         String start, String end) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, start, end, accept, context))
-            .<PagedResponse<AnnotationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, start, end, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -209,24 +212,6 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
      * @param resourceName The name of the Application Insights component resource.
      * @param start The start time to query from for annotations, cannot be older than 90 days from current date.
      * @param end The end time to query for annotations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws AnnotationErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of annotations for a component for given time range along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AnnotationInner> listSinglePage(String resourceGroupName, String resourceName, String start,
-        String end) {
-        return listSinglePage(resourceGroupName, resourceName, start, end, Context.NONE);
-    }
-
-    /**
-     * Gets the list of annotations for a component for given time range.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param start The start time to query from for annotations, cannot be older than 90 days from current date.
-     * @param end The end time to query for annotations.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws AnnotationErrorException thrown if the request is rejected by server.
@@ -236,12 +221,10 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AnnotationInner> listSinglePage(String resourceGroupName, String resourceName, String start,
         String end, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        Response<AnnotationsListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, start, end, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AnnotationsListResult> res = service.listSync(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, resourceName,
+            start, end, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -274,14 +257,9 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<AnnotationInner>>> createWithResponseAsync(String resourceGroupName, String resourceName,
         AnnotationInner annotationProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, resourceName, contentType, accept, annotationProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            annotationProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -307,11 +285,9 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<AnnotationInner>> createWithResponse(String resourceGroupName, String resourceName,
         AnnotationInner annotationProperties, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, contentType, accept, annotationProperties, context);
+        return service.createSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            annotationProperties, context);
     }
 
     @Override
@@ -335,11 +311,10 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String annotationId) {
-        final String apiVersion = "2015-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, annotationId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                resourceGroupName, this.client.getSubscriptionId(), resourceName, annotationId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -362,8 +337,7 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, String annotationId,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
             this.client.getSubscriptionId(), resourceName, annotationId, context);
     }
 
@@ -387,12 +361,10 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<AnnotationInner>>> getWithResponseAsync(String resourceGroupName, String resourceName,
         String annotationId) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, annotationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+                this.client.getSubscriptionId(), resourceName, annotationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -416,10 +388,8 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<AnnotationInner>> getWithResponse(String resourceGroupName, String resourceName,
         String annotationId, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, annotationId, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, annotationId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -440,11 +410,10 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AnnotationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AnnotationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -473,10 +442,8 @@ public final class AnnotationsClientImpl implements AnnotationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AnnotationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AnnotationsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -145,12 +144,8 @@ public final class MasterProfile implements JsonSerializable<MasterProfile> {
      * @throws IOException If an error occurs while reading the MasterProfile.
      */
     public static MasterProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MasterProfile deserializedMasterProfile = new MasterProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MasterProfile::new, (deserializedMasterProfile, fieldName, reader) -> {
                 if ("vmSize".equals(fieldName)) {
                     deserializedMasterProfile.vmSize = reader.getString();
                 } else if ("subnetId".equals(fieldName)) {
@@ -162,9 +157,6 @@ public final class MasterProfile implements JsonSerializable<MasterProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMasterProfile;
-        });
+            });
     }
 }

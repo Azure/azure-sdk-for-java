@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class HeaderField implements JsonSerializable<HeaderField> {
      * @throws IOException If an error occurs while reading the HeaderField.
      */
     public static HeaderField fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HeaderField deserializedHeaderField = new HeaderField();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HeaderField::new, (deserializedHeaderField, fieldName, reader) -> {
                 if ("key".equals(fieldName)) {
                     deserializedHeaderField.headerFieldName = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class HeaderField implements JsonSerializable<HeaderField> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHeaderField;
-        });
+            });
     }
 }

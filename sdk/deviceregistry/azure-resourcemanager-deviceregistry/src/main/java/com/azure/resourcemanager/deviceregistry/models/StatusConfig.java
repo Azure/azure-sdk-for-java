@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -92,12 +91,8 @@ public final class StatusConfig implements JsonSerializable<StatusConfig> {
      * @throws IOException If an error occurs while reading the StatusConfig.
      */
     public static StatusConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StatusConfig deserializedStatusConfig = new StatusConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StatusConfig::new, (deserializedStatusConfig, fieldName, reader) -> {
                 if ("version".equals(fieldName)) {
                     deserializedStatusConfig.version = reader.getNullable(JsonReader::getLong);
                 } else if ("lastTransitionTime".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class StatusConfig implements JsonSerializable<StatusConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStatusConfig;
-        });
+            });
     }
 }

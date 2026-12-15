@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayClientAuthConfiguration;
 import com.azure.resourcemanager.network.models.ApplicationGatewaySslPolicy;
@@ -159,13 +158,9 @@ public final class ApplicationGatewaySslProfilePropertiesFormat
      * @throws IOException If an error occurs while reading the ApplicationGatewaySslProfilePropertiesFormat.
      */
     public static ApplicationGatewaySslProfilePropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewaySslProfilePropertiesFormat deserializedApplicationGatewaySslProfilePropertiesFormat
-                = new ApplicationGatewaySslProfilePropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewaySslProfilePropertiesFormat::new,
+            (deserializedApplicationGatewaySslProfilePropertiesFormat, fieldName, reader) -> {
                 if ("trustedClientCertificates".equals(fieldName)) {
                     List<SubResource> trustedClientCertificates
                         = reader.readArray(reader1 -> SubResource.fromJson(reader1));
@@ -183,9 +178,6 @@ public final class ApplicationGatewaySslProfilePropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewaySslProfilePropertiesFormat;
-        });
+            });
     }
 }

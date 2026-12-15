@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.DataProtectionsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.FeatureValidationResponseBaseInner;
 import com.azure.resourcemanager.dataprotection.models.FeatureValidationRequestBase;
@@ -77,6 +78,8 @@ public final class DataProtectionsClientImpl implements DataProtectionsClient {
             @BodyParam("application/json") FeatureValidationRequestBase parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Validates if a feature is supported.
      * 
@@ -91,12 +94,10 @@ public final class DataProtectionsClientImpl implements DataProtectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FeatureValidationResponseBaseInner>> checkFeatureSupportWithResponseAsync(String location,
         FeatureValidationRequestBase parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkFeatureSupport(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkFeatureSupport(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -120,10 +121,8 @@ public final class DataProtectionsClientImpl implements DataProtectionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FeatureValidationResponseBaseInner> checkFeatureSupportWithResponse(String location,
         FeatureValidationRequestBase parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkFeatureSupportSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override

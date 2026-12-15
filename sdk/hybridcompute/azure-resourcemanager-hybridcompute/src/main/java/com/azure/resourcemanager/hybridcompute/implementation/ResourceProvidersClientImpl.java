@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridcompute.fluent.ResourceProvidersClient;
@@ -104,6 +105,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             @BodyParam("application/json") SetupExtensionRequestInner extensions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The operation to Upgrade Machine Extensions.
      * 
@@ -118,12 +121,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> upgradeExtensionsWithResponseAsync(String resourceGroupName,
         String machineName, MachineExtensionUpgrade extensionUpgradeParameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.upgradeExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, contentType,
-                extensionUpgradeParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.upgradeExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON,
+            extensionUpgradeParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -158,10 +158,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> upgradeExtensionsWithResponse(String resourceGroupName, String machineName,
         MachineExtensionUpgrade extensionUpgradeParameters, Context context) {
-        final String contentType = "application/json";
         return service.upgradeExtensionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, extensionUpgradeParameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON,
+            extensionUpgradeParameters, context);
     }
 
     /**
@@ -247,13 +246,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setupExtensionsWithResponseAsync(String resourceGroupName,
         String machineName, SetupExtensionRequestInner extensions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setupExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, accept, extensions,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setupExtensions(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, APPLICATION_JSON,
+            extensions, context), () -> this.client.getContext());
     }
 
     /**
@@ -288,10 +283,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> setupExtensionsWithResponse(String resourceGroupName, String machineName,
         SetupExtensionRequestInner extensions, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setupExtensionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, accept, extensions, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, APPLICATION_JSON,
+            extensions, context);
     }
 
     /**

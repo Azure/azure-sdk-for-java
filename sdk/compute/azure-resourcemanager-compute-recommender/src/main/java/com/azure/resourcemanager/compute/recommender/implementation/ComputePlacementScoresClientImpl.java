@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.compute.recommender.implementation;
 
+import static com.azure.resourcemanager.compute.recommender.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.recommender.fluent.ComputePlacementScoresClient;
 import com.azure.resourcemanager.compute.recommender.fluent.models.ComputePlacementScoresBaseInner;
 import com.azure.resourcemanager.compute.recommender.fluent.models.ComputePlacementScoresResponseInner;
@@ -96,6 +97,8 @@ public final class ComputePlacementScoresClientImpl implements ComputePlacementS
             @BodyParam("application/json") ComputePlacementScoresInput computePlacementScoresInput, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets Compute Placement Scores metadata.
      * 
@@ -107,11 +110,8 @@ public final class ComputePlacementScoresClientImpl implements ComputePlacementS
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComputePlacementScoresBaseInner>> getWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -131,9 +131,8 @@ public final class ComputePlacementScoresClientImpl implements ComputePlacementS
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComputePlacementScoresBaseInner> getWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, context);
+            location, APPLICATION_JSON, context);
     }
 
     @Override
@@ -156,12 +155,9 @@ public final class ComputePlacementScoresClientImpl implements ComputePlacementS
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComputePlacementScoresResponseInner>> postWithResponseAsync(String location,
         ComputePlacementScoresInput computePlacementScoresInput) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, computePlacementScoresInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, computePlacementScoresInput,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -186,10 +182,8 @@ public final class ComputePlacementScoresClientImpl implements ComputePlacementS
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComputePlacementScoresResponseInner> postWithResponse(String location,
         ComputePlacementScoresInput computePlacementScoresInput, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, contentType, accept, computePlacementScoresInput, context);
+            location, APPLICATION_JSON, APPLICATION_JSON, computePlacementScoresInput, context);
     }
 
     @Override

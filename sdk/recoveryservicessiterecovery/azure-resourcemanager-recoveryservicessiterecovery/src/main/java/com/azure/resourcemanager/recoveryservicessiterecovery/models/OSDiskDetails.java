@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class OSDiskDetails implements JsonSerializable<OSDiskDetails> {
      * @throws IOException If an error occurs while reading the OSDiskDetails.
      */
     public static OSDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OSDiskDetails deserializedOSDiskDetails = new OSDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, OSDiskDetails::new, (deserializedOSDiskDetails, fieldName, reader) -> {
                 if ("osVhdId".equals(fieldName)) {
                     deserializedOSDiskDetails.osVhdId = reader.getString();
                 } else if ("osType".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class OSDiskDetails implements JsonSerializable<OSDiskDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOSDiskDetails;
-        });
+            });
     }
 }

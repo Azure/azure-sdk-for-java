@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.DevOpsOperationResultsClient;
 import com.azure.resourcemanager.security.fluent.models.OperationStatusResultInner;
 import reactor.core.publisher.Mono;
@@ -69,6 +71,18 @@ public final class DevOpsOperationResultsClientImpl implements DevOpsOperationRe
             Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW = "2025-11-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     /**
      * Get devops long running operation result.
      * 
@@ -84,32 +98,22 @@ public final class DevOpsOperationResultsClientImpl implements DevOpsOperationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>> getWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String operationResultId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(operationResultId, "operationResultId")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationResultId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter operationResultId is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, securityConnectorName, operationResultId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, operationResultId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -128,31 +132,23 @@ public final class DevOpsOperationResultsClientImpl implements DevOpsOperationRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>> getWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String operationResultId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(operationResultId, "operationResultId")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationResultId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter operationResultId is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            securityConnectorName, operationResultId, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, operationResultId,
+            APPLICATION_JSON, context);
     }
 
     /**

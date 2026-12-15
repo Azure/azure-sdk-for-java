@@ -7,7 +7,6 @@ package com.azure.resourcemanager.nginx.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class NginxCertificateErrorResponseBody implements JsonSerializable
      * @throws IOException If an error occurs while reading the NginxCertificateErrorResponseBody.
      */
     public static NginxCertificateErrorResponseBody fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxCertificateErrorResponseBody deserializedNginxCertificateErrorResponseBody
-                = new NginxCertificateErrorResponseBody();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxCertificateErrorResponseBody::new,
+            (deserializedNginxCertificateErrorResponseBody, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedNginxCertificateErrorResponseBody.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class NginxCertificateErrorResponseBody implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxCertificateErrorResponseBody;
-        });
+            });
     }
 }

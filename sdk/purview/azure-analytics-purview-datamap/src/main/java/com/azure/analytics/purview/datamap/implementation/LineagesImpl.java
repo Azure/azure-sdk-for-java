@@ -131,6 +131,8 @@ public final class LineagesImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get lineage info of the entity specified by GUID.
      * <p><strong>Query Parameters</strong></p>
@@ -241,9 +243,8 @@ public final class LineagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String guid, String direction,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.get(this.client.getEndpoint(), guid, direction, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), guid, direction, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -354,8 +355,8 @@ public final class LineagesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String guid, String direction, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), guid, direction, accept, requestOptions, Context.NONE);
+        return service.getSync(this.client.getEndpoint(), guid, direction, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -468,9 +469,8 @@ public final class LineagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getNextPageWithResponseAsync(String guid, String direction,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getNextPage(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), guid, direction, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), guid, direction, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -582,9 +582,8 @@ public final class LineagesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getNextPageWithResponse(String guid, String direction, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getNextPageSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), guid,
-            direction, accept, requestOptions, Context.NONE);
+            direction, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -714,9 +713,8 @@ public final class LineagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getByUniqueAttributeWithResponseAsync(String typeName, String direction,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getByUniqueAttribute(this.client.getEndpoint(), typeName,
-            direction, accept, requestOptions, context));
+            direction, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -846,8 +844,7 @@ public final class LineagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getByUniqueAttributeWithResponse(String typeName, String direction,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getByUniqueAttributeSync(this.client.getEndpoint(), typeName, direction, accept, requestOptions,
-            Context.NONE);
+        return service.getByUniqueAttributeSync(this.client.getEndpoint(), typeName, direction, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 }

@@ -15,58 +15,73 @@ public final class VolumePatchPropertiesExportPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumePatchPropertiesExportPolicy model = BinaryData.fromString(
-            "{\"rules\":[{\"ruleIndex\":181665784,\"unixReadOnly\":true,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":false,\"kerberos5pReadOnly\":false,\"kerberos5pReadWrite\":false,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":false,\"allowedClients\":\"bjf\",\"hasRootAccess\":false,\"chownMode\":\"Restricted\"}]}")
+            "{\"rules\":[{\"ruleIndex\":1408264365,\"unixReadOnly\":true,\"unixReadWrite\":false,\"kerberos5ReadOnly\":false,\"kerberos5ReadWrite\":false,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":false,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":true,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":true,\"allowedClients\":\"gbdbutauv\",\"hasRootAccess\":true,\"chownMode\":\"Unrestricted\"},{\"ruleIndex\":752172532,\"unixReadOnly\":true,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":false,\"kerberos5iReadOnly\":false,\"kerberos5iReadWrite\":false,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":true,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":false,\"allowedClients\":\"kcdyhbpk\",\"hasRootAccess\":true,\"chownMode\":\"Unrestricted\"}]}")
             .toObject(VolumePatchPropertiesExportPolicy.class);
-        Assertions.assertEquals(181665784, model.rules().get(0).ruleIndex());
+        Assertions.assertEquals(1408264365, model.rules().get(0).ruleIndex());
         Assertions.assertTrue(model.rules().get(0).unixReadOnly());
-        Assertions.assertTrue(model.rules().get(0).unixReadWrite());
-        Assertions.assertTrue(model.rules().get(0).kerberos5ReadOnly());
-        Assertions.assertTrue(model.rules().get(0).kerberos5ReadWrite());
+        Assertions.assertFalse(model.rules().get(0).unixReadWrite());
+        Assertions.assertFalse(model.rules().get(0).kerberos5ReadOnly());
+        Assertions.assertFalse(model.rules().get(0).kerberos5ReadWrite());
         Assertions.assertTrue(model.rules().get(0).kerberos5IReadOnly());
         Assertions.assertFalse(model.rules().get(0).kerberos5IReadWrite());
-        Assertions.assertFalse(model.rules().get(0).kerberos5PReadOnly());
-        Assertions.assertFalse(model.rules().get(0).kerberos5PReadWrite());
+        Assertions.assertTrue(model.rules().get(0).kerberos5PReadOnly());
+        Assertions.assertTrue(model.rules().get(0).kerberos5PReadWrite());
         Assertions.assertTrue(model.rules().get(0).cifs());
         Assertions.assertFalse(model.rules().get(0).nfsv3());
-        Assertions.assertFalse(model.rules().get(0).nfsv41());
-        Assertions.assertEquals("bjf", model.rules().get(0).allowedClients());
-        Assertions.assertFalse(model.rules().get(0).hasRootAccess());
-        Assertions.assertEquals(ChownMode.RESTRICTED, model.rules().get(0).chownMode());
+        Assertions.assertTrue(model.rules().get(0).nfsv41());
+        Assertions.assertEquals("gbdbutauv", model.rules().get(0).allowedClients());
+        Assertions.assertTrue(model.rules().get(0).hasRootAccess());
+        Assertions.assertEquals(ChownMode.UNRESTRICTED, model.rules().get(0).chownMode());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumePatchPropertiesExportPolicy model = new VolumePatchPropertiesExportPolicy()
-            .withRules(Arrays.asList(new ExportPolicyRule().withRuleIndex(181665784)
+        VolumePatchPropertiesExportPolicy model = new VolumePatchPropertiesExportPolicy().withRules(Arrays.asList(
+            new ExportPolicyRule().withRuleIndex(1408264365)
+                .withUnixReadOnly(true)
+                .withUnixReadWrite(false)
+                .withKerberos5ReadOnly(false)
+                .withKerberos5ReadWrite(false)
+                .withKerberos5IReadOnly(true)
+                .withKerberos5IReadWrite(false)
+                .withKerberos5PReadOnly(true)
+                .withKerberos5PReadWrite(true)
+                .withCifs(true)
+                .withNfsv3(false)
+                .withNfsv41(true)
+                .withAllowedClients("gbdbutauv")
+                .withHasRootAccess(true)
+                .withChownMode(ChownMode.UNRESTRICTED),
+            new ExportPolicyRule().withRuleIndex(752172532)
                 .withUnixReadOnly(true)
                 .withUnixReadWrite(true)
                 .withKerberos5ReadOnly(true)
-                .withKerberos5ReadWrite(true)
-                .withKerberos5IReadOnly(true)
+                .withKerberos5ReadWrite(false)
+                .withKerberos5IReadOnly(false)
                 .withKerberos5IReadWrite(false)
-                .withKerberos5PReadOnly(false)
-                .withKerberos5PReadWrite(false)
+                .withKerberos5PReadOnly(true)
+                .withKerberos5PReadWrite(true)
                 .withCifs(true)
                 .withNfsv3(false)
                 .withNfsv41(false)
-                .withAllowedClients("bjf")
-                .withHasRootAccess(false)
-                .withChownMode(ChownMode.RESTRICTED)));
+                .withAllowedClients("kcdyhbpk")
+                .withHasRootAccess(true)
+                .withChownMode(ChownMode.UNRESTRICTED)));
         model = BinaryData.fromObject(model).toObject(VolumePatchPropertiesExportPolicy.class);
-        Assertions.assertEquals(181665784, model.rules().get(0).ruleIndex());
+        Assertions.assertEquals(1408264365, model.rules().get(0).ruleIndex());
         Assertions.assertTrue(model.rules().get(0).unixReadOnly());
-        Assertions.assertTrue(model.rules().get(0).unixReadWrite());
-        Assertions.assertTrue(model.rules().get(0).kerberos5ReadOnly());
-        Assertions.assertTrue(model.rules().get(0).kerberos5ReadWrite());
+        Assertions.assertFalse(model.rules().get(0).unixReadWrite());
+        Assertions.assertFalse(model.rules().get(0).kerberos5ReadOnly());
+        Assertions.assertFalse(model.rules().get(0).kerberos5ReadWrite());
         Assertions.assertTrue(model.rules().get(0).kerberos5IReadOnly());
         Assertions.assertFalse(model.rules().get(0).kerberos5IReadWrite());
-        Assertions.assertFalse(model.rules().get(0).kerberos5PReadOnly());
-        Assertions.assertFalse(model.rules().get(0).kerberos5PReadWrite());
+        Assertions.assertTrue(model.rules().get(0).kerberos5PReadOnly());
+        Assertions.assertTrue(model.rules().get(0).kerberos5PReadWrite());
         Assertions.assertTrue(model.rules().get(0).cifs());
         Assertions.assertFalse(model.rules().get(0).nfsv3());
-        Assertions.assertFalse(model.rules().get(0).nfsv41());
-        Assertions.assertEquals("bjf", model.rules().get(0).allowedClients());
-        Assertions.assertFalse(model.rules().get(0).hasRootAccess());
-        Assertions.assertEquals(ChownMode.RESTRICTED, model.rules().get(0).chownMode());
+        Assertions.assertTrue(model.rules().get(0).nfsv41());
+        Assertions.assertEquals("gbdbutauv", model.rules().get(0).allowedClients());
+        Assertions.assertTrue(model.rules().get(0).hasRootAccess());
+        Assertions.assertEquals(ChownMode.UNRESTRICTED, model.rules().get(0).chownMode());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class GenerateUploadUriParameter implements JsonSerializable<Genera
      * @throws IOException If an error occurs while reading the GenerateUploadUriParameter.
      */
     public static GenerateUploadUriParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GenerateUploadUriParameter deserializedGenerateUploadUriParameter = new GenerateUploadUriParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GenerateUploadUriParameter::new, (deserializedGenerateUploadUriParameter, fieldName, reader) -> {
                 if ("blobName".equals(fieldName)) {
                     deserializedGenerateUploadUriParameter.blobName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGenerateUploadUriParameter;
-        });
+            });
     }
 }

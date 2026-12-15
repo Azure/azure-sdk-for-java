@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.iothub.implementation;
 
+import static com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.iothub.fluent.IotHubsClient;
@@ -84,6 +85,8 @@ public final class IotHubsClientImpl implements IotHubsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Manually initiate a failover for the IoT Hub to its secondary region
      * 
@@ -102,11 +105,9 @@ public final class IotHubsClientImpl implements IotHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> manualFailoverWithResponseAsync(String iotHubName,
         String resourceGroupName, FailoverInput failoverInput) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.manualFailover(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, iotHubName, contentType, failoverInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.manualFailover(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, iotHubName, APPLICATION_JSON, failoverInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -149,9 +150,8 @@ public final class IotHubsClientImpl implements IotHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> manualFailoverWithResponse(String iotHubName, String resourceGroupName,
         FailoverInput failoverInput, Context context) {
-        final String contentType = "application/json";
         return service.manualFailoverSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, iotHubName, contentType, failoverInput, context);
+            this.client.getSubscriptionId(), resourceGroupName, iotHubName, APPLICATION_JSON, failoverInput, context);
     }
 
     /**

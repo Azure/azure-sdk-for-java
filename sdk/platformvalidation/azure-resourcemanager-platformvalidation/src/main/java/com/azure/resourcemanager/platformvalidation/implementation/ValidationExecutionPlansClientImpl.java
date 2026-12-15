@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.platformvalidation.implementation;
 
+import static com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.platformvalidation.fluent.ValidationExecutionPlansClient;
@@ -196,6 +197,8 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a validation test execution plan.
      * 
@@ -210,12 +213,9 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidationExecutionPlanInner>> getWithResponseAsync(String resourceGroupName,
         String cloudValidationName, String validationExecutionPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -240,9 +240,8 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidationExecutionPlanInner> getWithResponse(String resourceGroupName, String cloudValidationName,
         String validationExecutionPlanName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudValidationName, validationExecutionPlanName, accept, context);
+            resourceGroupName, cloudValidationName, validationExecutionPlanName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -268,13 +267,9 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String cloudValidationName, String validationExecutionPlanName, ValidationExecutionPlanInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -312,11 +307,9 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudValidationName,
         String validationExecutionPlanName, ValidationExecutionPlanInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -413,13 +406,9 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String cloudValidationName, String validationExecutionPlanName, ValidationExecutionPlanUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -457,11 +446,9 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String cloudValidationName,
         String validationExecutionPlanName, ValidationExecutionPlanUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -555,11 +542,9 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String cloudValidationName, String validationExecutionPlanName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, validationExecutionPlanName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -682,13 +667,13 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ValidationExecutionPlanInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, String cloudValidationName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, filter, accept, context))
-            .<PagedResponse<ValidationExecutionPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, filter, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -733,23 +718,6 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudValidationName The name of the CloudValidation.
      * @param filter The OData filter expression to apply to the list operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ValidationExecutionPlan list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ValidationExecutionPlanInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String cloudValidationName, String filter) {
-        return listByResourceGroupSinglePage(resourceGroupName, cloudValidationName, filter, Context.NONE);
-    }
-
-    /**
-     * List validation test execution plans by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudValidationName The name of the CloudValidation.
-     * @param filter The OData filter expression to apply to the list operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -759,12 +727,10 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ValidationExecutionPlanInner> listByResourceGroupSinglePage(String resourceGroupName,
         String cloudValidationName, String filter, Context context) {
-        final String accept = "application/json";
-        Response<ValidationExecutionPlanListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudValidationName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ValidationExecutionPlanListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudValidationName,
+            filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -796,13 +762,10 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ValidationExecutionPlanInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ValidationExecutionPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -832,10 +795,8 @@ public final class ValidationExecutionPlansClientImpl implements ValidationExecu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ValidationExecutionPlanInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ValidationExecutionPlanListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.elastic.implementation;
 
+import static com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -21,7 +23,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.elastic.fluent.CreateAndAssociatePLFiltersClient;
@@ -98,11 +99,9 @@ public final class CreateAndAssociatePLFiltersClientImpl implements CreateAndAss
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String monitorName,
         String name, String privateEndpointGuid, String privateEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, name, privateEndpointGuid,
-                privateEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, name, privateEndpointGuid,
+            privateEndpointName, context), () -> this.client.getContext());
     }
 
     /**
@@ -188,26 +187,6 @@ public final class CreateAndAssociatePLFiltersClientImpl implements CreateAndAss
             = createWithResponseAsync(resourceGroupName, monitorName, name, privateEndpointGuid, privateEndpointName);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Create and associate a PL filter with your Elastic monitor resource to control and manage network traffic.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @param name Name of the traffic filter.
-     * @param privateEndpointGuid Guid of the private endpoint.
-     * @param privateEndpointName Name of the private endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginCreate(String resourceGroupName, String monitorName, String name,
-        String privateEndpointGuid, String privateEndpointName) {
-        return beginCreate(resourceGroupName, monitorName, name, privateEndpointGuid, privateEndpointName,
-            Context.NONE);
     }
 
     @Override

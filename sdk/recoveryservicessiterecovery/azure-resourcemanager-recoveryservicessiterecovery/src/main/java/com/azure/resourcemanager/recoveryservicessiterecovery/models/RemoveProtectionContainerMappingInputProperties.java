@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -79,22 +78,15 @@ public final class RemoveProtectionContainerMappingInputProperties
      * @throws IOException If an error occurs while reading the RemoveProtectionContainerMappingInputProperties.
      */
     public static RemoveProtectionContainerMappingInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RemoveProtectionContainerMappingInputProperties deserializedRemoveProtectionContainerMappingInputProperties
-                = new RemoveProtectionContainerMappingInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RemoveProtectionContainerMappingInputProperties::new,
+            (deserializedRemoveProtectionContainerMappingInputProperties, fieldName, reader) -> {
                 if ("providerSpecificInput".equals(fieldName)) {
                     deserializedRemoveProtectionContainerMappingInputProperties.providerSpecificInput
                         = ReplicationProviderContainerUnmappingInput.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRemoveProtectionContainerMappingInputProperties;
-        });
+            });
     }
 }

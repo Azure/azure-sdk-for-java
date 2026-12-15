@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.computelimit.implementation;
 
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.computelimit.fluent.VmFamiliesClient;
 import com.azure.resourcemanager.computelimit.fluent.models.VmFamilyInner;
 import com.azure.resourcemanager.computelimit.implementation.models.VmFamilyListResult;
@@ -115,6 +116,8 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the properties of a VM family.
      * 
@@ -127,11 +130,10 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VmFamilyInner>> getWithResponseAsync(String location, String vmFamilyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmFamilyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, vmFamilyName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -152,9 +154,8 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VmFamilyInner> getWithResponse(String location, String vmFamilyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, vmFamilyName, accept, context);
+            location, vmFamilyName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -178,13 +179,12 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VmFamilyInner>> listBySubscriptionLocationResourceSinglePageAsync(String location,
         String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), location, filter, accept, context))
-            .<PagedResponse<VmFamilyInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -226,22 +226,6 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
      * @param location The name of the Azure region.
      * @param filter The filter to apply to the list operation. Filter can be applied to the 'category' property.
      * Example: $filter=category eq 'generalPurposeCategory'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VmFamily list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<VmFamilyInner> listBySubscriptionLocationResourceSinglePage(String location, String filter) {
-        return listBySubscriptionLocationResourceSinglePage(location, filter, Context.NONE);
-    }
-
-    /**
-     * Lists all VM families for the subscription at the specified location.
-     * 
-     * @param location The name of the Azure region.
-     * @param filter The filter to apply to the list operation. Filter can be applied to the 'category' property.
-     * Example: $filter=category eq 'generalPurposeCategory'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -251,11 +235,9 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VmFamilyInner> listBySubscriptionLocationResourceSinglePage(String location, String filter,
         Context context) {
-        final String accept = "application/json";
         Response<VmFamilyListResult> res = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -285,13 +267,11 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VmFamilyInner>> listBySubscriptionLocationResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<VmFamilyInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -321,10 +301,8 @@ public final class VmFamiliesClientImpl implements VmFamiliesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VmFamilyInner> listBySubscriptionLocationResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<VmFamilyListResult> res
-            = service.listBySubscriptionLocationResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<VmFamilyListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -182,12 +181,8 @@ public final class CloudShellProfile implements JsonSerializable<CloudShellProfi
      * @throws IOException If an error occurs while reading the CloudShellProfile.
      */
     public static CloudShellProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudShellProfile deserializedCloudShellProfile = new CloudShellProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudShellProfile::new, (deserializedCloudShellProfile, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedCloudShellProfile.mode = CloudShellProfileMode.fromString(reader.getString());
                 } else if ("network".equals(fieldName)) {
@@ -197,9 +192,6 @@ public final class CloudShellProfile implements JsonSerializable<CloudShellProfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudShellProfile;
-        });
+            });
     }
 }

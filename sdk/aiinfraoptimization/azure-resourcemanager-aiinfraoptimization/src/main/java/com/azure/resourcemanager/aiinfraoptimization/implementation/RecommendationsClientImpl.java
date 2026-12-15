@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.aiinfraoptimization.implementation;
 
+import static com.azure.resourcemanager.aiinfraoptimization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.aiinfraoptimization.fluent.RecommendationsClient;
 import com.azure.resourcemanager.aiinfraoptimization.fluent.models.RecommendVmSkuResponseInner;
 import com.azure.resourcemanager.aiinfraoptimization.models.RecommendVmSkuRequest;
@@ -77,6 +78,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Recommends Azure virtual machine sizes for an AI workload in the specified subscription and azure location.
      * 
@@ -91,12 +94,10 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RecommendVmSkuResponseInner>> recommendVmSkuWithResponseAsync(String location,
         RecommendVmSkuRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.recommendVmSku(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.recommendVmSku(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -119,10 +120,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RecommendVmSkuResponseInner> recommendVmSkuWithResponse(String location, RecommendVmSkuRequest body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.recommendVmSkuSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, body, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override

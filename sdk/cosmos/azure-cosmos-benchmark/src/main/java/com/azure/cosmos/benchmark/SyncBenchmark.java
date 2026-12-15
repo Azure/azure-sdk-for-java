@@ -105,6 +105,10 @@ abstract class SyncBenchmark<T> implements Benchmark {
             telemetryConfig.diagnosticsHandler(CosmosDiagnosticsHandler.DEFAULT_LOGGING_HANDLER);
         }
 
+        if (workloadCfg.hasTelemetryOverrides()) {
+            benchmarkSpecificClientBuilder.clientTelemetryConfig(
+                workloadCfg.configureTelemetry(telemetryConfig));
+        }
         benchmarkWorkloadClient = benchmarkSpecificClientBuilder.buildClient();
 
             try {
@@ -209,6 +213,13 @@ abstract class SyncBenchmark<T> implements Benchmark {
     }
 
     protected void init() {
+    }
+
+    @Override
+    public CosmosAsyncContainer faultInjectionContainer() {
+        return clientAccessor().getCosmosAsyncClient(benchmarkWorkloadClient)
+            .getDatabase(workloadConfig.getDatabaseId())
+            .getContainer(workloadConfig.getContainerId());
     }
 
     public void shutdown() {

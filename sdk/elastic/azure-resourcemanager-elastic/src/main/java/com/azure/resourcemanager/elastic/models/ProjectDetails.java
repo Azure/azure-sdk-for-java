@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class ProjectDetails implements JsonSerializable<ProjectDetails> {
      * @throws IOException If an error occurs while reading the ProjectDetails.
      */
     public static ProjectDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProjectDetails deserializedProjectDetails = new ProjectDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProjectDetails::new, (deserializedProjectDetails, fieldName, reader) -> {
                 if ("projectType".equals(fieldName)) {
                     deserializedProjectDetails.projectType = ProjectType.fromString(reader.getString());
                 } else if ("configurationType".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class ProjectDetails implements JsonSerializable<ProjectDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProjectDetails;
-        });
+            });
     }
 }

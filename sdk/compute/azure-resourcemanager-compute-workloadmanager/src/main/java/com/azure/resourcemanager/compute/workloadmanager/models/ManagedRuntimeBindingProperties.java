@@ -115,6 +115,13 @@ public final class ManagedRuntimeBindingProperties extends RuntimeBindingPropert
                         .withProvisioningState(ProvisioningState.fromString(reader.getString()));
                 } else if ("providerResourceId".equals(fieldName)) {
                     deserializedManagedRuntimeBindingProperties.withProviderResourceId(reader.getString());
+                } else if ("state".equals(fieldName)) {
+                    deserializedManagedRuntimeBindingProperties.withState(RuntimeState.fromString(reader.getString()));
+                } else if ("ownership".equals(fieldName)) {
+                    deserializedManagedRuntimeBindingProperties
+                        .withOwnership(RuntimeOwnership.fromString(reader.getString()));
+                } else if ("message".equals(fieldName)) {
+                    deserializedManagedRuntimeBindingProperties.withMessage(reader.getString());
                 } else if ("identityProfile".equals(fieldName)) {
                     deserializedManagedRuntimeBindingProperties
                         .withIdentityProfile(RuntimeIdentityProfile.fromJson(reader));

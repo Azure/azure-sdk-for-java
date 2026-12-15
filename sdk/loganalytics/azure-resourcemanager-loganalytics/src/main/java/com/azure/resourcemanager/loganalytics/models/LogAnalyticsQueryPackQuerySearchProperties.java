@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -97,13 +96,9 @@ public final class LogAnalyticsQueryPackQuerySearchProperties
      * @throws IOException If an error occurs while reading the LogAnalyticsQueryPackQuerySearchProperties.
      */
     public static LogAnalyticsQueryPackQuerySearchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogAnalyticsQueryPackQuerySearchProperties deserializedLogAnalyticsQueryPackQuerySearchProperties
-                = new LogAnalyticsQueryPackQuerySearchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogAnalyticsQueryPackQuerySearchProperties::new,
+            (deserializedLogAnalyticsQueryPackQuerySearchProperties, fieldName, reader) -> {
                 if ("related".equals(fieldName)) {
                     deserializedLogAnalyticsQueryPackQuerySearchProperties.related
                         = LogAnalyticsQueryPackQuerySearchPropertiesRelated.fromJson(reader);
@@ -114,9 +109,6 @@ public final class LogAnalyticsQueryPackQuerySearchProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogAnalyticsQueryPackQuerySearchProperties;
-        });
+            });
     }
 }

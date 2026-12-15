@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datadog.implementation;
 
+import static com.azure.resourcemanager.datadog.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datadog.fluent.BillingInfoesClient;
 import com.azure.resourcemanager.datadog.fluent.models.BillingInfoResponseInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class BillingInfoesClientImpl implements BillingInfoesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get marketplace and organization info mapped to the given monitor.
      * 
@@ -90,11 +93,10 @@ public final class BillingInfoesClientImpl implements BillingInfoesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BillingInfoResponseInner>> getWithResponseAsync(String resourceGroupName,
         String monitorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -116,9 +118,8 @@ public final class BillingInfoesClientImpl implements BillingInfoesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BillingInfoResponseInner> getWithResponse(String resourceGroupName, String monitorName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, monitorName, accept, context);
+            resourceGroupName, monitorName, APPLICATION_JSON, context);
     }
 
     @Override

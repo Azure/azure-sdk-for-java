@@ -19,9 +19,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.security.core.Authentication;
@@ -34,6 +31,7 @@ import java.io.IOException;
 import java.text.ParseException;
 import java.util.Map;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -45,16 +43,15 @@ import static org.mockito.Mockito.when;
 class AadAuthenticationFilterTests {
     private static final String TOKEN = "dummy-token";
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
+            .withConfiguration(aadHttpAutoConfigurations(
                     AzureGlobalPropertiesAutoConfiguration.class,
-                    AadAuthenticationFilterAutoConfiguration.class,
-                    HttpMessageConvertersAutoConfiguration.class,
-                    RestTemplateAutoConfiguration.class));
+                    AadAuthenticationFilterAutoConfiguration.class));
     private final UserPrincipalManager userPrincipalManager;
     private final HttpServletRequest request;
     private final HttpServletResponse response;
     private final AadAuthenticationFilter filter;
 
+    @SuppressWarnings("removal")
     AadAuthenticationFilterTests() {
         userPrincipalManager = mock(UserPrincipalManager.class);
         request = mock(HttpServletRequest.class);
@@ -150,6 +147,7 @@ class AadAuthenticationFilterTests {
     }
 
     @Test
+    @SuppressWarnings("removal")
     void testConstructorEnableExplicitAudienceCheck() {
         AadAuthenticationProperties properties = mock(AadAuthenticationProperties.class);
         AadCredentialProperties credentialProperties = new AadCredentialProperties();
@@ -178,7 +176,7 @@ class AadAuthenticationFilterTests {
     }
 
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({"deprecation", "removal"})
     void testConstructorWithJwkSetCacheEnableExplicitAudienceCheck() {
         AadAuthenticationProperties properties = mock(AadAuthenticationProperties.class);
         AadCredentialProperties credentialProperties = new AadCredentialProperties();

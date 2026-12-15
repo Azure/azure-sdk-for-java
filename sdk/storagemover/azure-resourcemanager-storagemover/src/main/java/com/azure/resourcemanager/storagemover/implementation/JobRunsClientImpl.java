@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagemover.implementation;
 
+import static com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.storagemover.fluent.JobRunsClient;
 import com.azure.resourcemanager.storagemover.fluent.models.JobRunInner;
 import com.azure.resourcemanager.storagemover.implementation.models.JobRunList;
@@ -120,6 +121,8 @@ public final class JobRunsClientImpl implements JobRunsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a Job Run resource.
      * 
@@ -136,12 +139,9 @@ public final class JobRunsClientImpl implements JobRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JobRunInner>> getWithResponseAsync(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, String jobRunName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                jobRunName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            jobRunName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -168,9 +168,8 @@ public final class JobRunsClientImpl implements JobRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobRunInner> getWithResponse(String resourceGroupName, String storageMoverName, String projectName,
         String jobDefinitionName, String jobRunName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, storageMoverName, projectName, jobDefinitionName, jobRunName, accept, context);
+            resourceGroupName, storageMoverName, projectName, jobDefinitionName, jobRunName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -196,14 +195,12 @@ public final class JobRunsClientImpl implements JobRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<JobRunInner>> listSinglePageAsync(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                accept, context))
-            .<PagedResponse<JobRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, storageMoverName, projectName, jobDefinitionName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -233,24 +230,6 @@ public final class JobRunsClientImpl implements JobRunsClient {
      * @param storageMoverName The name of the Storage Mover resource.
      * @param projectName The name of the Project resource.
      * @param jobDefinitionName The name of the Job Definition resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Job Runs along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<JobRunInner> listSinglePage(String resourceGroupName, String storageMoverName,
-        String projectName, String jobDefinitionName) {
-        return listSinglePage(resourceGroupName, storageMoverName, projectName, jobDefinitionName, Context.NONE);
-    }
-
-    /**
-     * Lists all Job Runs in a Job Definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageMoverName The name of the Storage Mover resource.
-     * @param projectName The name of the Project resource.
-     * @param jobDefinitionName The name of the Job Definition resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -260,12 +239,10 @@ public final class JobRunsClientImpl implements JobRunsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<JobRunInner> listSinglePage(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, Context context) {
-        final String accept = "application/json";
         Response<JobRunList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, storageMoverName, projectName, jobDefinitionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, storageMoverName, projectName, jobDefinitionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -295,11 +272,10 @@ public final class JobRunsClientImpl implements JobRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<JobRunInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<JobRunInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -328,9 +304,7 @@ public final class JobRunsClientImpl implements JobRunsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<JobRunInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<JobRunList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<JobRunList> res = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

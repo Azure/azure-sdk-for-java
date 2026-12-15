@@ -20,7 +20,7 @@ import java.util.Map;
  */
 public final class AppLinkMembersUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_Update.json
+     * x-ms-original-file: 2026-11-01/AppLinkMembers_Update.json
      */
     /**
      * Sample code: AppLinkMembers_Update.

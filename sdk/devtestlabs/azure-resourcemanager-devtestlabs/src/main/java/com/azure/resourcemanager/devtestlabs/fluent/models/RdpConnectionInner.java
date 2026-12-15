@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,20 +54,13 @@ public final class RdpConnectionInner implements JsonSerializable<RdpConnectionI
      * @throws IOException If an error occurs while reading the RdpConnectionInner.
      */
     public static RdpConnectionInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RdpConnectionInner deserializedRdpConnectionInner = new RdpConnectionInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RdpConnectionInner::new, (deserializedRdpConnectionInner, fieldName, reader) -> {
                 if ("contents".equals(fieldName)) {
                     deserializedRdpConnectionInner.contents = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRdpConnectionInner;
-        });
+            });
     }
 }

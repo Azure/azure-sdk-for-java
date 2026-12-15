@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.EnabledState;
 import com.azure.resourcemanager.cdn.models.HealthProbeParameters;
@@ -221,13 +220,9 @@ public final class AfdOriginGroupUpdatePropertiesParameters
      * @throws IOException If an error occurs while reading the AfdOriginGroupUpdatePropertiesParameters.
      */
     public static AfdOriginGroupUpdatePropertiesParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AfdOriginGroupUpdatePropertiesParameters deserializedAfdOriginGroupUpdatePropertiesParameters
-                = new AfdOriginGroupUpdatePropertiesParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AfdOriginGroupUpdatePropertiesParameters::new,
+            (deserializedAfdOriginGroupUpdatePropertiesParameters, fieldName, reader) -> {
                 if ("profileName".equals(fieldName)) {
                     deserializedAfdOriginGroupUpdatePropertiesParameters.profileName = reader.getString();
                 } else if ("loadBalancingSettings".equals(fieldName)) {
@@ -248,9 +243,6 @@ public final class AfdOriginGroupUpdatePropertiesParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAfdOriginGroupUpdatePropertiesParameters;
-        });
+            });
     }
 }

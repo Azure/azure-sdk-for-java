@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.ConflictResolutionMode;
 import com.azure.resourcemanager.storagecache.models.ImportJobAdminStatus;
@@ -359,12 +358,8 @@ public final class ImportJobProperties implements JsonSerializable<ImportJobProp
      * @throws IOException If an error occurs while reading the ImportJobProperties.
      */
     public static ImportJobProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImportJobProperties deserializedImportJobProperties = new ImportJobProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImportJobProperties::new, (deserializedImportJobProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedImportJobProperties.provisioningState
                         = ImportJobProvisioningStateType.fromString(reader.getString());
@@ -383,9 +378,6 @@ public final class ImportJobProperties implements JsonSerializable<ImportJobProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImportJobProperties;
-        });
+            });
     }
 }

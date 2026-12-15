@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hybridcompute.fluent.SettingsOperationsClient;
 import com.azure.resourcemanager.hybridcompute.fluent.models.SettingsInner;
 import reactor.core.publisher.Mono;
@@ -133,6 +134,8 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
             @BodyParam("application/json") SettingsInner parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns the base Settings for the target resource.
      * 
@@ -150,12 +153,9 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingsInner>> getWithResponseAsync(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-                settingsResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
+            settingsResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -183,9 +183,9 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SettingsInner> getWithResponse(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, baseProvider, baseResourceType, baseResourceName, settingsResourceName, accept, context);
+            resourceGroupName, baseProvider, baseResourceType, baseResourceName, settingsResourceName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -214,13 +214,11 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingsInner>> updateWithResponseAsync(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-                settingsResourceName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -250,11 +248,9 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     public Response<SettingsInner> updateWithResponse(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-            settingsResourceName, contentType, accept, parameters, context);
+            settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -283,13 +279,11 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingsInner>> patchWithResponseAsync(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-                settingsResourceName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -319,11 +313,9 @@ public final class SettingsOperationsClientImpl implements SettingsOperationsCli
     public Response<SettingsInner> patchWithResponse(String resourceGroupName, String baseProvider,
         String baseResourceType, String baseResourceName, String settingsResourceName, SettingsInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.patchSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, baseProvider, baseResourceType, baseResourceName,
-            settingsResourceName, contentType, accept, parameters, context);
+            settingsResourceName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override

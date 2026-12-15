@@ -15,21 +15,23 @@ import org.junit.jupiter.api.Assertions;
 public final class EndpointAccessProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EndpointAccessProfile model = BinaryData
-            .fromString("{\"defaultAction\":\"Allow\",\"ipRules\":[{\"action\":\"Allow\",\"value\":\"ljlahbcryf\"}]}")
+        EndpointAccessProfile model = BinaryData.fromString(
+            "{\"defaultAction\":\"Deny\",\"ipRules\":[{\"action\":\"Allow\",\"value\":\"soacctazakl\"},{\"action\":\"Allow\",\"value\":\"ahbc\"},{\"action\":\"Allow\",\"value\":\"ffdfdosygexpa\"}]}")
             .toObject(EndpointAccessProfile.class);
-        Assertions.assertEquals(EndpointAccessDefaultAction.ALLOW, model.defaultAction());
+        Assertions.assertEquals(EndpointAccessDefaultAction.DENY, model.defaultAction());
         Assertions.assertEquals(IpRuleAction.ALLOW, model.ipRules().get(0).action());
-        Assertions.assertEquals("ljlahbcryf", model.ipRules().get(0).value());
+        Assertions.assertEquals("soacctazakl", model.ipRules().get(0).value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EndpointAccessProfile model = new EndpointAccessProfile().withDefaultAction(EndpointAccessDefaultAction.ALLOW)
-            .withIpRules(Arrays.asList(new IpRule().withAction(IpRuleAction.ALLOW).withValue("ljlahbcryf")));
+        EndpointAccessProfile model = new EndpointAccessProfile().withDefaultAction(EndpointAccessDefaultAction.DENY)
+            .withIpRules(Arrays.asList(new IpRule().withAction(IpRuleAction.ALLOW).withValue("soacctazakl"),
+                new IpRule().withAction(IpRuleAction.ALLOW).withValue("ahbc"),
+                new IpRule().withAction(IpRuleAction.ALLOW).withValue("ffdfdosygexpa")));
         model = BinaryData.fromObject(model).toObject(EndpointAccessProfile.class);
-        Assertions.assertEquals(EndpointAccessDefaultAction.ALLOW, model.defaultAction());
+        Assertions.assertEquals(EndpointAccessDefaultAction.DENY, model.defaultAction());
         Assertions.assertEquals(IpRuleAction.ALLOW, model.ipRules().get(0).action());
-        Assertions.assertEquals("ljlahbcryf", model.ipRules().get(0).value());
+        Assertions.assertEquals("soacctazakl", model.ipRules().get(0).value());
     }
 }

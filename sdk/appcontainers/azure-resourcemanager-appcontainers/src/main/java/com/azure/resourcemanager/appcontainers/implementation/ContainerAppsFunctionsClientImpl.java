@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,11 +22,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ContainerAppsFunctionsClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.ContainerAppsFunctionInner;
 import com.azure.resourcemanager.appcontainers.implementation.models.ContainerAppsFunctionCollection;
@@ -119,6 +120,8 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a specific function of a Container App from the latest Revision.
      * 
@@ -138,11 +141,9 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContainerAppsFunctionInner>> getWithResponseAsync(String resourceGroupName,
         String containerAppName, String functionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, functionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, functionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -172,9 +173,8 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContainerAppsFunctionInner> getWithResponse(String resourceGroupName, String containerAppName,
         String functionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, containerAppName, functionName, accept, context);
+            resourceGroupName, containerAppName, functionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -199,13 +199,12 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerAppsFunctionInner>> listSinglePageAsync(String resourceGroupName,
         String containerAppName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, accept, context))
-            .<PagedResponse<ContainerAppsFunctionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, containerAppName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -233,24 +232,6 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param containerAppName Name of the Container App.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return container App Functions collection ARM resource along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ContainerAppsFunctionInner> listSinglePage(String resourceGroupName,
-        String containerAppName) {
-        return listSinglePage(resourceGroupName, containerAppName, Context.NONE);
-    }
-
-    /**
-     * List the functions for a given Container App from the latest Revision.
-     * 
-     * Lists the functions available in the latest revision of a Container App.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -260,12 +241,10 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ContainerAppsFunctionInner> listSinglePage(String resourceGroupName, String containerAppName,
         Context context) {
-        final String accept = "application/json";
         Response<ContainerAppsFunctionCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, containerAppName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, containerAppName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -296,11 +275,10 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerAppsFunctionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ContainerAppsFunctionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -333,10 +311,8 @@ public final class ContainerAppsFunctionsClientImpl implements ContainerAppsFunc
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ContainerAppsFunctionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ContainerAppsFunctionCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

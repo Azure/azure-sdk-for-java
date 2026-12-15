@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,22 +61,14 @@ public final class AgentFabricMembershipProperties implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the AgentFabricMembershipProperties.
      */
     public static AgentFabricMembershipProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentFabricMembershipProperties deserializedAgentFabricMembershipProperties
-                = new AgentFabricMembershipProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentFabricMembershipProperties::new, (deserializedAgentFabricMembershipProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedAgentFabricMembershipProperties.provisioningState
                         = AgentFabricMembershipProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentFabricMembershipProperties;
-        });
+            });
     }
 }

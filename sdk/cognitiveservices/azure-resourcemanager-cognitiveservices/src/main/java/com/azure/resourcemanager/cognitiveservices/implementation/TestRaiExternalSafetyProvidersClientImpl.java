@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.TestRaiExternalSafetyProvidersClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.RaiExternalSafetyProviderSchemaInner;
 import reactor.core.publisher.Mono;
@@ -78,6 +79,8 @@ public final class TestRaiExternalSafetyProvidersClientImpl implements TestRaiEx
             @BodyParam("application/json") RaiExternalSafetyProviderSchemaInner safetyProvider, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Test the rai safety provider associated with the subscription.
      * 
@@ -96,13 +99,9 @@ public final class TestRaiExternalSafetyProvidersClientImpl implements TestRaiEx
     private Mono<Response<RaiExternalSafetyProviderSchemaInner>> createOrUpdateWithResponseAsync(
         String resourceGroupName, String accountName, String safetyProviderName,
         RaiExternalSafetyProviderSchemaInner safetyProvider) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, safetyProviderName, contentType,
-                accept, safetyProvider, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, safetyProviderName, APPLICATION_JSON,
+            APPLICATION_JSON, safetyProvider, context), () -> this.client.getContext());
     }
 
     /**
@@ -130,11 +129,9 @@ public final class TestRaiExternalSafetyProvidersClientImpl implements TestRaiEx
     public Response<RaiExternalSafetyProviderSchemaInner> createOrUpdateWithResponse(String resourceGroupName,
         String accountName, String safetyProviderName, RaiExternalSafetyProviderSchemaInner safetyProvider,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, safetyProviderName, contentType, accept,
-            safetyProvider, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, safetyProviderName, APPLICATION_JSON,
+            APPLICATION_JSON, safetyProvider, context);
     }
 
     @Override

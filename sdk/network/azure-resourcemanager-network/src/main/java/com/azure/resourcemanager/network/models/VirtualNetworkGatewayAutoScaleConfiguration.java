@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,22 +77,15 @@ public final class VirtualNetworkGatewayAutoScaleConfiguration
      * @throws IOException If an error occurs while reading the VirtualNetworkGatewayAutoScaleConfiguration.
      */
     public static VirtualNetworkGatewayAutoScaleConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkGatewayAutoScaleConfiguration deserializedVirtualNetworkGatewayAutoScaleConfiguration
-                = new VirtualNetworkGatewayAutoScaleConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkGatewayAutoScaleConfiguration::new,
+            (deserializedVirtualNetworkGatewayAutoScaleConfiguration, fieldName, reader) -> {
                 if ("bounds".equals(fieldName)) {
                     deserializedVirtualNetworkGatewayAutoScaleConfiguration.bounds
                         = VirtualNetworkGatewayAutoScaleBounds.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkGatewayAutoScaleConfiguration;
-        });
+            });
     }
 }

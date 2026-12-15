@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerserviceaimanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,12 +109,8 @@ public final class CredentialValue implements JsonSerializable<CredentialValue> 
      * @throws IOException If an error occurs while reading the CredentialValue.
      */
     public static CredentialValue fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CredentialValue deserializedCredentialValue = new CredentialValue();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils
+            .readObject(jsonReader, CredentialValue::new, (deserializedCredentialValue, fieldName, reader) -> {
                 if ("inline".equals(fieldName)) {
                     deserializedCredentialValue.inline = InlineCredential.fromJson(reader);
                 } else if ("managedIdentity".equals(fieldName)) {
@@ -123,9 +118,6 @@ public final class CredentialValue implements JsonSerializable<CredentialValue> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCredentialValue;
-        });
+            });
     }
 }

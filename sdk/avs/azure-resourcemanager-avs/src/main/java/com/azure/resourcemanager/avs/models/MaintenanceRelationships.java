@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -77,12 +76,8 @@ public final class MaintenanceRelationships implements JsonSerializable<Maintena
      * @throws IOException If an error occurs while reading the MaintenanceRelationships.
      */
     public static MaintenanceRelationships fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceRelationships deserializedMaintenanceRelationships = new MaintenanceRelationships();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceRelationships::new, (deserializedMaintenanceRelationships, fieldName, reader) -> {
                 if ("dependencies".equals(fieldName)) {
                     List<String> dependencies = reader.readArray(reader1 -> reader1.getString());
                     deserializedMaintenanceRelationships.dependencies = dependencies;
@@ -92,9 +87,6 @@ public final class MaintenanceRelationships implements JsonSerializable<Maintena
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceRelationships;
-        });
+            });
     }
 }

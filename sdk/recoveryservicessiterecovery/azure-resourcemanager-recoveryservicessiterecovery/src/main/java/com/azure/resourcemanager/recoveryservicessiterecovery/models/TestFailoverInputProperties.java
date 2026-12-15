@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -156,12 +155,9 @@ public final class TestFailoverInputProperties implements JsonSerializable<TestF
      * @throws IOException If an error occurs while reading the TestFailoverInputProperties.
      */
     public static TestFailoverInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TestFailoverInputProperties deserializedTestFailoverInputProperties = new TestFailoverInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TestFailoverInputProperties::new,
+            (deserializedTestFailoverInputProperties, fieldName, reader) -> {
                 if ("failoverDirection".equals(fieldName)) {
                     deserializedTestFailoverInputProperties.failoverDirection = reader.getString();
                 } else if ("networkType".equals(fieldName)) {
@@ -174,9 +170,6 @@ public final class TestFailoverInputProperties implements JsonSerializable<TestF
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTestFailoverInputProperties;
-        });
+            });
     }
 }

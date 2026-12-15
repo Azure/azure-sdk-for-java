@@ -8,6 +8,9 @@
 
 #### Bugs Fixed
 
+* Fixed concurrent sorted queries using another query's alias in `ORDER BY`
+  ([#51255](https://github.com/Azure/azure-sdk-for-java/pull/51255)).
+
 #### Other Changes
 
 ### 6.6.0 (2026-11-24)

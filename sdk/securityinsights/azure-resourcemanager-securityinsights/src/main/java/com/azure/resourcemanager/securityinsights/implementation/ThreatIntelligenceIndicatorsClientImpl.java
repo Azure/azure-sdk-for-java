@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ThreatIntelligenceIndicatorsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.ThreatIntelligenceInformationInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.ThreatIntelligenceInformationList;
@@ -228,6 +229,8 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * View a threat intelligence indicator by name.
      * 
@@ -243,11 +246,10 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThreatIntelligenceInformationInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -272,9 +274,8 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ThreatIntelligenceInformationInner> getWithResponse(String resourceGroupName, String workspaceName,
         String name, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, name, accept, context);
+            resourceGroupName, workspaceName, name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -299,13 +300,9 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThreatIntelligenceInformationInner>> createWithResponseAsync(String resourceGroupName,
         String workspaceName, String name, ThreatIntelligenceIndicatorModel threatIntelligenceProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType, accept,
-                threatIntelligenceProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, APPLICATION_JSON,
+            threatIntelligenceProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -332,10 +329,8 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     public Response<ThreatIntelligenceInformationInner> createWithResponse(String resourceGroupName,
         String workspaceName, String name, ThreatIntelligenceIndicatorModel threatIntelligenceProperties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, APPLICATION_JSON,
             threatIntelligenceProperties, context);
     }
 
@@ -360,10 +355,10 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -411,12 +406,9 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> appendTagsWithResponseAsync(String resourceGroupName, String workspaceName,
         String name, ThreatIntelligenceAppendTags threatIntelligenceAppendTags) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.appendTags(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType,
-                threatIntelligenceAppendTags, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.appendTags(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON,
+            threatIntelligenceAppendTags, context), () -> this.client.getContext());
     }
 
     /**
@@ -442,9 +434,8 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> appendTagsWithResponse(String resourceGroupName, String workspaceName, String name,
         ThreatIntelligenceAppendTags threatIntelligenceAppendTags, Context context) {
-        final String contentType = "application/json";
         return service.appendTagsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON,
             threatIntelligenceAppendTags, context);
     }
 
@@ -471,13 +462,9 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThreatIntelligenceInformationInner>> replaceTagsWithResponseAsync(String resourceGroupName,
         String workspaceName, String name, ThreatIntelligenceIndicatorModel threatIntelligenceReplaceTags) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.replaceTags(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType, accept,
-                threatIntelligenceReplaceTags, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.replaceTags(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, APPLICATION_JSON,
+            threatIntelligenceReplaceTags, context), () -> this.client.getContext());
     }
 
     /**
@@ -504,10 +491,8 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     public Response<ThreatIntelligenceInformationInner> replaceTagsWithResponse(String resourceGroupName,
         String workspaceName, String name, ThreatIntelligenceIndicatorModel threatIntelligenceReplaceTags,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.replaceTagsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, APPLICATION_JSON,
             threatIntelligenceReplaceTags, context);
     }
 
@@ -534,13 +519,9 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThreatIntelligenceInformationInner>> createIndicatorWithResponseAsync(
         String resourceGroupName, String workspaceName, ThreatIntelligenceIndicatorModel threatIntelligenceProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createIndicator(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, contentType, accept,
-                threatIntelligenceProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createIndicator(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, APPLICATION_JSON,
+            threatIntelligenceProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -565,10 +546,8 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ThreatIntelligenceInformationInner> createIndicatorWithResponse(String resourceGroupName,
         String workspaceName, ThreatIntelligenceIndicatorModel threatIntelligenceProperties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createIndicatorSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, APPLICATION_JSON,
             threatIntelligenceProperties, context);
     }
 
@@ -596,14 +575,11 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     private Mono<PagedResponse<ThreatIntelligenceInformationInner>> queryIndicatorsSinglePageAsync(
         String resourceGroupName, String workspaceName,
         ThreatIntelligenceFilteringCriteria threatIntelligenceFilteringCriteria) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryIndicators(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept,
-                threatIntelligenceFilteringCriteria, context))
-            .<PagedResponse<ThreatIntelligenceInformationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .queryIndicators(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, workspaceName, APPLICATION_JSON, threatIntelligenceFilteringCriteria, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -631,24 +607,6 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the monitor workspace.
      * @param threatIntelligenceFilteringCriteria The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of all the threat intelligence information objects along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ThreatIntelligenceInformationInner> queryIndicatorsSinglePage(String resourceGroupName,
-        String workspaceName, ThreatIntelligenceFilteringCriteria threatIntelligenceFilteringCriteria) {
-        return queryIndicatorsSinglePage(resourceGroupName, workspaceName, threatIntelligenceFilteringCriteria,
-            Context.NONE);
-    }
-
-    /**
-     * Query threat intelligence indicators as per filtering criteria.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param threatIntelligenceFilteringCriteria The content of the action request.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -659,12 +617,10 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     private PagedResponse<ThreatIntelligenceInformationInner> queryIndicatorsSinglePage(String resourceGroupName,
         String workspaceName, ThreatIntelligenceFilteringCriteria threatIntelligenceFilteringCriteria,
         Context context) {
-        final String accept = "application/json";
         Response<ThreatIntelligenceInformationList> res = service.queryIndicatorsSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept,
-            threatIntelligenceFilteringCriteria, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName,
+            APPLICATION_JSON, threatIntelligenceFilteringCriteria, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -697,12 +653,10 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ThreatIntelligenceInformationInner>>
         queryIndicatorsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryIndicatorsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ThreatIntelligenceInformationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.queryIndicatorsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -732,10 +686,8 @@ public final class ThreatIntelligenceIndicatorsClientImpl implements ThreatIntel
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ThreatIntelligenceInformationInner> queryIndicatorsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ThreatIntelligenceInformationList> res
-            = service.queryIndicatorsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.queryIndicatorsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

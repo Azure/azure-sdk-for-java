@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -121,13 +120,9 @@ public final class NetworkBootstrapDevicePatchProperties
      * @throws IOException If an error occurs while reading the NetworkBootstrapDevicePatchProperties.
      */
     public static NetworkBootstrapDevicePatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkBootstrapDevicePatchProperties deserializedNetworkBootstrapDevicePatchProperties
-                = new NetworkBootstrapDevicePatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkBootstrapDevicePatchProperties::new,
+            (deserializedNetworkBootstrapDevicePatchProperties, fieldName, reader) -> {
                 if ("annotation".equals(fieldName)) {
                     deserializedNetworkBootstrapDevicePatchProperties.annotation = reader.getString();
                 } else if ("hostName".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class NetworkBootstrapDevicePatchProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkBootstrapDevicePatchProperties;
-        });
+            });
     }
 }

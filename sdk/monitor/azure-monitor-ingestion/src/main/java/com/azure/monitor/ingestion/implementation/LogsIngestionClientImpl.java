@@ -175,6 +175,8 @@ public final class LogsIngestionClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Ingestion API used to directly ingest data using Data Collection Rules.
      * <p><strong>Header Parameters</strong></p>
@@ -210,9 +212,8 @@ public final class LogsIngestionClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> uploadWithResponseAsync(String ruleId, String streamName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(context -> service.upload(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            ruleId, streamName, contentType, body, requestOptions, context));
+            ruleId, streamName, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -250,8 +251,7 @@ public final class LogsIngestionClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> uploadWithResponse(String ruleId, String streamName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return service.uploadSync(this.getEndpoint(), this.getServiceVersion().getVersion(), ruleId, streamName,
-            contentType, body, requestOptions, Context.NONE);
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dashboard.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -317,13 +316,9 @@ public final class ManagedGrafanaPropertiesUpdateParameters
      * @throws IOException If an error occurs while reading the ManagedGrafanaPropertiesUpdateParameters.
      */
     public static ManagedGrafanaPropertiesUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedGrafanaPropertiesUpdateParameters deserializedManagedGrafanaPropertiesUpdateParameters
-                = new ManagedGrafanaPropertiesUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedGrafanaPropertiesUpdateParameters::new,
+            (deserializedManagedGrafanaPropertiesUpdateParameters, fieldName, reader) -> {
                 if ("zoneRedundancy".equals(fieldName)) {
                     deserializedManagedGrafanaPropertiesUpdateParameters.zoneRedundancy
                         = ZoneRedundancy.fromString(reader.getString());
@@ -356,9 +351,6 @@ public final class ManagedGrafanaPropertiesUpdateParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedGrafanaPropertiesUpdateParameters;
-        });
+            });
     }
 }

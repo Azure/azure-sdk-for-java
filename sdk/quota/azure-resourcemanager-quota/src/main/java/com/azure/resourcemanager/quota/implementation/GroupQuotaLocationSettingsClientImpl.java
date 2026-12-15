@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.quota.fluent.GroupQuotaLocationSettingsClient;
@@ -131,6 +132,8 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
             @BodyParam("application/json") GroupQuotasEnforcementStatusInner locationSettings, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the GroupQuotas enforcement settings for the ResourceProvider/location. The locations, where GroupQuota
      * enforcement is not enabled will return Not Found.
@@ -149,11 +152,10 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GroupQuotasEnforcementStatusInner>> getWithResponseAsync(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, resourceProviderName, location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
+                groupQuotaName, resourceProviderName, location, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -182,9 +184,8 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GroupQuotasEnforcementStatusInner> getWithResponse(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, resourceProviderName, location, accept, context);
+            groupQuotaName, resourceProviderName, location, APPLICATION_JSON, context);
     }
 
     @Override
@@ -223,11 +224,10 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location,
         GroupQuotasEnforcementStatusInner locationSettings) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, resourceProviderName, location, accept, locationSettings, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
+                groupQuotaName, resourceProviderName, location, APPLICATION_JSON, locationSettings, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -288,9 +288,8 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
     private Response<BinaryData> createOrUpdateWithResponse(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, GroupQuotasEnforcementStatusInner locationSettings,
         Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, resourceProviderName, location, accept, locationSettings, context);
+            groupQuotaName, resourceProviderName, location, APPLICATION_JSON, locationSettings, context);
     }
 
     /**
@@ -359,37 +358,6 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
         return this.client.<GroupQuotasEnforcementStatusInner, GroupQuotasEnforcementStatusInner>getLroResult(mono,
             this.client.getHttpPipeline(), GroupQuotasEnforcementStatusInner.class,
             GroupQuotasEnforcementStatusInner.class, this.client.getContext());
-    }
-
-    /**
-     * Enables the GroupQuotas enforcement for the resource provider and the location specified. The resource provider
-     * will start using the group quotas as the overall quota for the subscriptions included in the GroupQuota. The
-     * subscriptions cannot request quota at subscription level since it is now part of an enforced group.
-     * The subscriptions share the GroupQuotaLimits assigned to the GroupQuota. If the GroupQuotaLimits is used, then
-     * submit a groupQuotaLimit request for the specific resource - provider/location/resource.
-     * Once the GroupQuota Enforcement is enabled then, it cannot be deleted or reverted back. To disable GroupQuota
-     * Enforcement -
-     * 1. Remove all the subscriptions from the groupQuota using the delete API for Subscriptions (Check the example -
-     * GroupQuotaSubscriptions_Delete).
-     * 2. Then delete the GroupQuota (Check the example - GroupQuotas_Delete).
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @param locationSettings The GroupQuota body details for creation or update of a GroupQuota entity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the GroupQuota Enforcement status for a Azure Location/Region.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<GroupQuotasEnforcementStatusInner>, GroupQuotasEnforcementStatusInner>
-        beginCreateOrUpdate(String managementGroupId, String groupQuotaName, String resourceProviderName,
-            String location, GroupQuotasEnforcementStatusInner locationSettings) {
-        return beginCreateOrUpdate(managementGroupId, groupQuotaName, resourceProviderName, location, locationSettings,
-            Context.NONE);
     }
 
     @Override
@@ -518,11 +486,10 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, GroupQuotasEnforcementStatusInner locationSettings) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, resourceProviderName, location, accept, locationSettings, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
+                groupQuotaName, resourceProviderName, location, APPLICATION_JSON, locationSettings, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -583,9 +550,8 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
     private Response<BinaryData> updateWithResponse(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, GroupQuotasEnforcementStatusInner locationSettings,
         Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, resourceProviderName, location, accept, locationSettings, context);
+            groupQuotaName, resourceProviderName, location, APPLICATION_JSON, locationSettings, context);
     }
 
     /**
@@ -654,37 +620,6 @@ public final class GroupQuotaLocationSettingsClientImpl implements GroupQuotaLoc
         return this.client.<GroupQuotasEnforcementStatusInner, GroupQuotasEnforcementStatusInner>getLroResult(mono,
             this.client.getHttpPipeline(), GroupQuotasEnforcementStatusInner.class,
             GroupQuotasEnforcementStatusInner.class, this.client.getContext());
-    }
-
-    /**
-     * Enables the GroupQuotas enforcement for the resource provider and the location specified. The resource provider
-     * will start using the group quotas as the overall quota for the subscriptions included in the GroupQuota. The
-     * subscriptions cannot request quota at subscription level since it is now part of an enforced group.
-     * The subscriptions share the GroupQuotaLimits assigned to the GroupQuota. If the GroupQuotaLimits is used, then
-     * submit a groupQuotaLimit request for the specific resource - provider/location/resource.
-     * Once the GroupQuota Enforcement is enabled then, it cannot be deleted or reverted back. To disable GroupQuota
-     * Enforcement -
-     * 1. Remove all the subscriptions from the groupQuota using the delete API for Subscriptions (Check the example -
-     * GroupQuotaSubscriptions_Delete).
-     * 2. Ten delete the GroupQuota (Check the example - GroupQuotas_Delete).
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @param locationSettings The GroupQuota body details for creation or update of a GroupQuota entity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the GroupQuota Enforcement status for a Azure Location/Region.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<GroupQuotasEnforcementStatusInner>, GroupQuotasEnforcementStatusInner> beginUpdate(
-        String managementGroupId, String groupQuotaName, String resourceProviderName, String location,
-        GroupQuotasEnforcementStatusInner locationSettings) {
-        return beginUpdate(managementGroupId, groupQuotaName, resourceProviderName, location, locationSettings,
-            Context.NONE);
     }
 
     @Override

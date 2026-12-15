@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.networksecurity.fluent.NeuroShieldSummariesClient;
 import com.azure.resourcemanager.networksecurity.fluent.models.NeuroShieldSummaryInner;
 import com.azure.resourcemanager.networksecurity.implementation.models.NeuroShieldSummaryListResult;
@@ -119,6 +120,10 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW = "2026-10-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List NeuroShield fleet summaries
      * 
@@ -136,14 +141,12 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldSummaryInner>> listSinglePageAsync(String resourceGroupName,
         String neuroShieldName, Integer top) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, top, accept, context))
-            .<PagedResponse<NeuroShieldSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -193,25 +196,6 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param neuroShieldName The name of the NeuroShield resource.
      * @param top The maximum number of items to return.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NeuroShieldSummary list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NeuroShieldSummaryInner> listSinglePage(String resourceGroupName, String neuroShieldName,
-        Integer top) {
-        return listSinglePage(resourceGroupName, neuroShieldName, top, Context.NONE);
-    }
-
-    /**
-     * List NeuroShield fleet summaries
-     * 
-     * Lists the aggregate fleet overview singleton for a NeuroShield resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param neuroShieldName The name of the NeuroShield resource.
-     * @param top The maximum number of items to return.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -221,12 +205,10 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldSummaryInner> listSinglePage(String resourceGroupName, String neuroShieldName,
         Integer top, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        Response<NeuroShieldSummaryListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NeuroShieldSummaryListResult> res
+            = service.listSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -262,12 +244,10 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NeuroShieldSummaryInner>> getWithResponseAsync(String resourceGroupName,
         String neuroShieldName) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, neuroShieldName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -294,10 +274,8 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NeuroShieldSummaryInner> getWithResponse(String resourceGroupName, String neuroShieldName,
         Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, neuroShieldName, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, neuroShieldName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -320,11 +298,10 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NeuroShieldSummaryInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NeuroShieldSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -357,10 +334,8 @@ public final class NeuroShieldSummariesClientImpl implements NeuroShieldSummarie
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NeuroShieldSummaryInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NeuroShieldSummaryListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

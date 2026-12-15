@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resources.deployments.implementation;
 
+import static com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resources.deployments.fluent.DeploymentsClient;
@@ -930,6 +931,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a deployment.
      * 
@@ -942,11 +945,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExtendedInner>> getAtScopeWithResponseAsync(String scope, String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            deploymentName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -968,9 +968,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExtendedInner> getAtScopeWithResponse(String scope, String deploymentName,
         Context context) {
-        final String accept = "application/json";
         return service.getAtScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, deploymentName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -991,10 +990,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Boolean>> checkExistenceAtScopeWithResponseAsync(String scope, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.checkExistenceAtScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), scope, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkExistenceAtScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), scope, deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1042,12 +1039,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateAtScopeWithResponseAsync(String scope, String deploymentName,
         Deployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAtScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), scope, deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdateAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1086,10 +1081,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateAtScopeWithResponse(String scope, String deploymentName,
         Deployment parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAtScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            deploymentName, contentType, accept, parameters, context);
+            deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1184,10 +1177,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteAtScopeWithResponseAsync(String scope, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.deleteAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteAtScope(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1323,13 +1314,12 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listAtScopeSinglePageAsync(String scope, String filter,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                filter, top, accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, filter, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1374,23 +1364,6 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
      * '{state}'.
      * @param top The number of results to get. If null is passed, returns all deployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the deployments at the given scope along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentExtendedInner> listAtScopeSinglePage(String scope, String filter, Integer top) {
-        return listAtScopeSinglePage(scope, filter, top, Context.NONE);
-    }
-
-    /**
-     * Get all the deployments at the given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
-     * '{state}'.
-     * @param top The number of results to get. If null is passed, returns all deployments.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1400,11 +1373,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listAtScopeSinglePage(String scope, String filter, Integer top,
         Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res = service.listAtScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), scope, filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), scope, filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1439,10 +1410,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> cancelAtScopeWithResponseAsync(String scope, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.cancelAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancelAtScope(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1493,12 +1462,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateAtScopeWithResponseAsync(String scope, String deploymentName,
         Deployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateAtScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1535,10 +1502,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateAtScopeWithResponse(String scope, String deploymentName, Deployment parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateAtScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            deploymentName, contentType, accept, parameters, context);
+            deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1623,11 +1588,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExportResultInner>> exportTemplateAtScopeWithResponseAsync(String scope,
         String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.exportTemplateAtScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), scope, deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.exportTemplateAtScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), scope, deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1650,9 +1613,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExportResultInner> exportTemplateAtScopeWithResponse(String scope, String deploymentName,
         Context context) {
-        final String accept = "application/json";
         return service.exportTemplateAtScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            deploymentName, accept, context);
+            deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1672,11 +1634,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExtendedInner>> getAtTenantScopeWithResponseAsync(String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
+            deploymentName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1696,9 +1655,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExtendedInner> getAtTenantScopeWithResponse(String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.getAtTenantScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), deploymentName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1718,10 +1676,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Boolean>> checkExistenceAtTenantScopeWithResponseAsync(String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.checkExistenceAtTenantScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkExistenceAtTenantScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1767,12 +1723,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateAtTenantScopeWithResponseAsync(String deploymentName,
         ScopedDeployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAtTenantScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdateAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1809,10 +1763,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateAtTenantScopeWithResponse(String deploymentName,
         ScopedDeployment parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAtTenantScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            deploymentName, contentType, accept, parameters, context);
+            deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1904,10 +1856,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteAtTenantScopeWithResponseAsync(String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.deleteAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteAtTenantScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -2038,10 +1988,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> cancelAtTenantScopeWithResponseAsync(String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.cancelAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancelAtTenantScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -2090,12 +2038,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateAtTenantScopeWithResponseAsync(String deploymentName,
         ScopedDeployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateAtTenantScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2129,10 +2075,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateAtTenantScopeWithResponse(String deploymentName, ScopedDeployment parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateAtTenantScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), deploymentName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -2215,12 +2159,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> whatIfAtTenantScopeWithResponseAsync(String deploymentName,
         ScopedDeploymentWhatIf parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.whatIfAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.whatIfAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2253,10 +2195,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> whatIfAtTenantScopeWithResponse(String deploymentName,
         ScopedDeploymentWhatIf parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.whatIfAtTenantScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), deploymentName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -2336,11 +2276,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExportResultInner>>
         exportTemplateAtTenantScopeWithResponseAsync(String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.exportTemplateAtTenantScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.exportTemplateAtTenantScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), deploymentName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2362,9 +2299,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExportResultInner> exportTemplateAtTenantScopeWithResponse(String deploymentName,
         Context context) {
-        final String accept = "application/json";
         return service.exportTemplateAtTenantScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            deploymentName, accept, context);
+            deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -2387,13 +2323,12 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listAtTenantScopeSinglePageAsync(String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                filter, top, accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(), filter, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2434,22 +2369,6 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
      * '{state}'.
      * @param top The number of results to get. If null is passed, returns all deployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the deployments at the tenant scope along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentExtendedInner> listAtTenantScopeSinglePage(String filter, Integer top) {
-        return listAtTenantScopeSinglePage(filter, top, Context.NONE);
-    }
-
-    /**
-     * Get all the deployments at the tenant scope.
-     * 
-     * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
-     * '{state}'.
-     * @param top The number of results to get. If null is passed, returns all deployments.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2459,11 +2378,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listAtTenantScopeSinglePage(String filter, Integer top,
         Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res = service.listAtTenantScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -2494,11 +2411,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExtendedInner>> getAtManagementGroupScopeWithResponseAsync(String groupId,
         String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtManagementGroupScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), groupId, deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2521,9 +2436,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExtendedInner> getAtManagementGroupScopeWithResponse(String groupId,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.getAtManagementGroupScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), groupId,
-            deploymentName, accept, context);
+            deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -2545,10 +2459,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Boolean>> checkExistenceAtManagementGroupScopeWithResponseAsync(String groupId,
         String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.checkExistenceAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkExistenceAtManagementGroupScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), groupId, deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -2597,12 +2509,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateAtManagementGroupScopeWithResponseAsync(String groupId,
         String deploymentName, ScopedDeployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateAtManagementGroupScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), groupId, deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -2641,10 +2550,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateAtManagementGroupScopeWithResponse(String groupId, String deploymentName,
         ScopedDeployment parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAtManagementGroupScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            groupId, deploymentName, contentType, accept, parameters, context);
+            groupId, deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -2744,10 +2651,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteAtManagementGroupScopeWithResponseAsync(String groupId,
         String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.deleteAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteAtManagementGroupScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), groupId, deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -2887,13 +2792,12 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listAtManagementGroupScopeSinglePageAsync(String groupId,
         String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, filter, top, accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtManagementGroupScope(this.client.getEndpoint(), this.client.getApiVersion(), groupId, filter,
+                    top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2939,24 +2843,6 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
      * '{state}'.
      * @param top The number of results to get. If null is passed, returns all deployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the deployments for a management group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentExtendedInner> listAtManagementGroupScopeSinglePage(String groupId, String filter,
-        Integer top) {
-        return listAtManagementGroupScopeSinglePage(groupId, filter, top, Context.NONE);
-    }
-
-    /**
-     * Get all the deployments for a management group.
-     * 
-     * @param groupId The management group ID.
-     * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
-     * '{state}'.
-     * @param top The number of results to get. If null is passed, returns all deployments.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2966,11 +2852,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listAtManagementGroupScopeSinglePage(String groupId, String filter,
         Integer top, Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res = service.listAtManagementGroupScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), groupId, filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), groupId, filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -3005,10 +2889,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> cancelAtManagementGroupScopeWithResponseAsync(String groupId, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.cancelAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancelAtManagementGroupScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), groupId, deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -3060,12 +2942,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateAtManagementGroupScopeWithResponseAsync(String groupId,
         String deploymentName, ScopedDeployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateAtManagementGroupScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                groupId, deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3102,10 +2982,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateAtManagementGroupScopeWithResponse(String groupId, String deploymentName,
         ScopedDeployment parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateAtManagementGroupScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            groupId, deploymentName, contentType, accept, parameters, context);
+            groupId, deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -3196,12 +3074,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> whatIfAtManagementGroupScopeWithResponseAsync(String groupId,
         String deploymentName, ScopedDeploymentWhatIf parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.whatIfAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.whatIfAtManagementGroupScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                groupId, deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3236,10 +3112,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> whatIfAtManagementGroupScopeWithResponse(String groupId, String deploymentName,
         ScopedDeploymentWhatIf parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.whatIfAtManagementGroupScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), groupId,
-            deploymentName, contentType, accept, parameters, context);
+            deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -3328,11 +3202,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExportResultInner>>
         exportTemplateAtManagementGroupScopeWithResponseAsync(String groupId, String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.exportTemplateAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.exportTemplateAtManagementGroupScope(this.client.getEndpoint(),
+                this.client.getApiVersion(), groupId, deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3356,9 +3229,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExportResultInner> exportTemplateAtManagementGroupScopeWithResponse(String groupId,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.exportTemplateAtManagementGroupScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            groupId, deploymentName, accept, context);
+            groupId, deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -3378,11 +3250,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExtendedInner>> getAtSubscriptionScopeWithResponseAsync(String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtSubscriptionScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAtSubscriptionScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3403,9 +3274,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExtendedInner> getAtSubscriptionScopeWithResponse(String deploymentName,
         Context context) {
-        final String accept = "application/json";
         return service.getAtSubscriptionScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deploymentName, accept, context);
+            this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -3425,10 +3295,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Boolean>> checkExistenceAtSubscriptionScopeWithResponseAsync(String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.checkExistenceAtSubscriptionScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkExistenceAtSubscriptionScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3474,13 +3343,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateAtSubscriptionScopeWithResponseAsync(String deploymentName,
         Deployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAtSubscriptionScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateAtSubscriptionScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -3517,10 +3382,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateAtSubscriptionScopeWithResponse(String deploymentName,
         Deployment parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAtSubscriptionScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deploymentName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -3613,10 +3476,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteAtSubscriptionScopeWithResponseAsync(String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.deleteAtSubscriptionScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteAtSubscriptionScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3747,13 +3609,12 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listSinglePageAsync(String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), filter, top, accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), filter,
+                    top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3794,22 +3655,6 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
      * '{state}'.
      * @param top The number of results to get. If null is passed, returns all deployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the deployments for a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentExtendedInner> listSinglePage(String filter, Integer top) {
-        return listSinglePage(filter, top, Context.NONE);
-    }
-
-    /**
-     * Get all the deployments for a subscription.
-     * 
-     * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
-     * '{state}'.
-     * @param top The number of results to get. If null is passed, returns all deployments.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -3818,11 +3663,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listSinglePage(String filter, Integer top, Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -3855,10 +3698,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> cancelAtSubscriptionScopeWithResponseAsync(String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.cancelAtSubscriptionScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancelAtSubscriptionScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3907,13 +3749,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateAtSubscriptionScopeWithResponseAsync(String deploymentName,
         Deployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.validateAtSubscriptionScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateAtSubscriptionScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -3947,10 +3785,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateAtSubscriptionScopeWithResponse(String deploymentName, Deployment parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateAtSubscriptionScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deploymentName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -4035,13 +3871,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> whatIfAtSubscriptionScopeWithResponseAsync(String deploymentName,
         DeploymentWhatIf parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.whatIfAtSubscriptionScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), deploymentName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.whatIfAtSubscriptionScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -4074,10 +3906,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> whatIfAtSubscriptionScopeWithResponse(String deploymentName,
         DeploymentWhatIf parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.whatIfAtSubscriptionScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deploymentName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -4158,11 +3988,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExportResultInner>>
         exportTemplateAtSubscriptionScopeWithResponseAsync(String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.exportTemplateAtSubscriptionScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.exportTemplateAtSubscriptionScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4184,9 +4013,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExportResultInner> exportTemplateAtSubscriptionScopeWithResponse(String deploymentName,
         Context context) {
-        final String accept = "application/json";
         return service.exportTemplateAtSubscriptionScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deploymentName, accept, context);
+            this.client.getSubscriptionId(), deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -4208,11 +4036,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExtendedInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4235,9 +4062,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExtendedInner> getByResourceGroupWithResponse(String resourceGroupName,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -4258,10 +4084,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Boolean>> checkExistenceWithResponseAsync(String resourceGroupName, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.checkExistence(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkExistence(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4310,13 +4136,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String deploymentName, Deployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -4355,11 +4177,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String deploymentName,
         Deployment parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -4457,10 +4277,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4602,13 +4422,12 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, filter, top, accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, filter, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4654,24 +4473,6 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
      * '{state}'.
      * @param top The number of results to get. If null is passed, returns all deployments.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the deployments for a resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentExtendedInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String filter, Integer top) {
-        return listByResourceGroupSinglePage(resourceGroupName, filter, top, Context.NONE);
-    }
-
-    /**
-     * Get all the deployments for a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group.
-     * @param filter The filter to apply on the operation. For example, you can use $filter=provisioningState eq
-     * '{state}'.
-     * @param top The number of results to get. If null is passed, returns all deployments.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -4681,12 +4482,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listByResourceGroupSinglePage(String resourceGroupName,
         String filter, Integer top, Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -4721,10 +4520,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> cancelWithResponseAsync(String resourceGroupName, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4775,13 +4574,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateWithResponseAsync(String resourceGroupName, String deploymentName,
         Deployment parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -4818,11 +4613,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateWithResponse(String resourceGroupName, String deploymentName,
         Deployment parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -4911,13 +4704,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> whatIfWithResponseAsync(String resourceGroupName, String deploymentName,
         DeploymentWhatIf parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.whatIf(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.whatIf(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -4952,11 +4741,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> whatIfWithResponse(String resourceGroupName, String deploymentName,
         DeploymentWhatIf parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.whatIfSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -5041,11 +4828,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentExportResultInner>> exportTemplateWithResponseAsync(String resourceGroupName,
         String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.exportTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.exportTemplate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5068,9 +4854,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentExportResultInner> exportTemplateWithResponse(String resourceGroupName,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.exportTemplateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -5091,12 +4876,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TemplateHashResultInner>> calculateTemplateHashWithResponseAsync(BinaryData template) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.calculateTemplateHash(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, template, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.calculateTemplateHash(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, template, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5116,10 +4898,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TemplateHashResultInner> calculateTemplateHashWithResponse(BinaryData template, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.calculateTemplateHashSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, template, context);
+        return service.calculateTemplateHashSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, template, context);
     }
 
     @Override
@@ -5140,12 +4920,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listAtScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAtScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5174,11 +4952,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listAtScopeNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res
-            = service.listAtScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAtScopeNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -5193,12 +4969,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listAtTenantScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5227,11 +5001,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listAtTenantScopeNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res
-            = service.listAtTenantScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAtTenantScopeNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -5247,13 +5019,11 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>>
         listAtManagementGroupScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAtManagementGroupScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtManagementGroupScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5283,11 +5053,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listAtManagementGroupScopeNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<DeploymentListResult> res
-            = service.listAtManagementGroupScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DeploymentListResult> res = service.listAtManagementGroupScopeNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -5302,13 +5070,11 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listAtSubscriptionScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAtSubscriptionScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtSubscriptionScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5338,11 +5104,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listAtSubscriptionScopeNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res
-            = service.listAtSubscriptionScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAtSubscriptionScopeNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -5357,13 +5121,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentExtendedInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentExtendedInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5392,10 +5153,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentExtendedInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

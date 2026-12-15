@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,22 +76,15 @@ public final class FabricCreationInputProperties implements JsonSerializable<Fab
      * @throws IOException If an error occurs while reading the FabricCreationInputProperties.
      */
     public static FabricCreationInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FabricCreationInputProperties deserializedFabricCreationInputProperties
-                = new FabricCreationInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, FabricCreationInputProperties::new,
+            (deserializedFabricCreationInputProperties, fieldName, reader) -> {
                 if ("customDetails".equals(fieldName)) {
                     deserializedFabricCreationInputProperties.customDetails
                         = FabricSpecificCreationInput.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFabricCreationInputProperties;
-        });
+            });
     }
 }
