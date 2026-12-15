@@ -4363,7 +4363,7 @@ public final class ShareFileAsyncClientInternal {
         }
         return getHardLinksWithResponseInternal(requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(HardLinkList.class, XML_SERIALIZER));
-    }
+}
 
     /**
      * Returns the hard links of a file, along with all user-defined metadata, content properties, and system properties

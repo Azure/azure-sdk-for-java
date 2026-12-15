@@ -4340,7 +4340,7 @@ public final class ShareFileClientInternal {
             requestOptions.setHeader(HttpHeaderName.fromString("x-ms-lease-id"), leaseId);
         }
         return getHardLinksWithResponseInternal(requestOptions).getValue().toObject(HardLinkList.class, XML_SERIALIZER);
-    }
+}
 
     /**
      * Returns the hard links of a file, along with all user-defined metadata, content properties, and system properties
