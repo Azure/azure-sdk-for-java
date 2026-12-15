@@ -264,11 +264,10 @@ stages:
           # This timeout shouldn't be necessary once we're able to parallelize better. Right now,
           # this is here to ensure larger areas (30+) libraries don't time out.
           timeoutInMinutes: 120
-          dependsOn:
-            - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
-              - PublishESRPPackage
-            - ${{ else }}:
-              - TagRepository
+          ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
+            dependsOn: PublishESRPPackage
+          ${{ else }}:
+            dependsOn: TagRepository
           pool:
             name: $(WINDOWSPOOL)
             image: $(WINDOWSVMIMAGE)

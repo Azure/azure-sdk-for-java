@@ -267,11 +267,10 @@ stages:
         displayName: Publish auto-release packages to Java Dev feed
         condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
         timeoutInMinutes: 120
-        dependsOn:
-          - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
-            - PublishESRPPackage
-          - ${{ else }}:
-            - TagRepository
+        ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
+          dependsOn: PublishESRPPackage
+        ${{ else }}:
+          dependsOn: TagRepository
         pool:
           name: $(WINDOWSPOOL)
           image: $(WINDOWSVMIMAGE)
