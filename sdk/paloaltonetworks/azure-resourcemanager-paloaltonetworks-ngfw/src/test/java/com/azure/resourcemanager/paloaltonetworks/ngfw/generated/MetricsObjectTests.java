@@ -12,21 +12,21 @@ public final class MetricsObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetricsObject model = BinaryData.fromString(
-            "{\"applicationInsightsResourceId\":\"ptil\",\"applicationInsightsConnectionString\":\"ucb\",\"panEtag\":\"tgdqohmcwsldriz\",\"provisioningState\":\"Failed\"}")
+            "{\"applicationInsightsResourceId\":\"hnomdrkywuh\",\"applicationInsightsConnectionString\":\"svfuurutlwexxwl\",\"panEtag\":\"niexzsrzpgepq\",\"provisioningState\":\"Creating\"}")
             .toObject(MetricsObject.class);
-        Assertions.assertEquals("ptil", model.applicationInsightsResourceId());
-        Assertions.assertEquals("ucb", model.applicationInsightsConnectionString());
-        Assertions.assertEquals("tgdqohmcwsldriz", model.panEtag());
+        Assertions.assertEquals("hnomdrkywuh", model.applicationInsightsResourceId());
+        Assertions.assertEquals("svfuurutlwexxwl", model.applicationInsightsConnectionString());
+        Assertions.assertEquals("niexzsrzpgepq", model.panEtag());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MetricsObject model = new MetricsObject().withApplicationInsightsResourceId("ptil")
-            .withApplicationInsightsConnectionString("ucb")
-            .withPanEtag("tgdqohmcwsldriz");
+        MetricsObject model = new MetricsObject().withApplicationInsightsResourceId("hnomdrkywuh")
+            .withApplicationInsightsConnectionString("svfuurutlwexxwl")
+            .withPanEtag("niexzsrzpgepq");
         model = BinaryData.fromObject(model).toObject(MetricsObject.class);
-        Assertions.assertEquals("ptil", model.applicationInsightsResourceId());
-        Assertions.assertEquals("ucb", model.applicationInsightsConnectionString());
-        Assertions.assertEquals("tgdqohmcwsldriz", model.panEtag());
+        Assertions.assertEquals("hnomdrkywuh", model.applicationInsightsResourceId());
+        Assertions.assertEquals("svfuurutlwexxwl", model.applicationInsightsConnectionString());
+        Assertions.assertEquals("niexzsrzpgepq", model.panEtag());
     }
 }

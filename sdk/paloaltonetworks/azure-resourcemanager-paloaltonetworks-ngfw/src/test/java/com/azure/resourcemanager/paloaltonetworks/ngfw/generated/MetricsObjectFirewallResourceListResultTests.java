@@ -12,11 +12,11 @@ public final class MetricsObjectFirewallResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetricsObjectFirewallResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"applicationInsightsResourceId\":\"pteecjme\",\"applicationInsightsConnectionString\":\"slstvasy\",\"panEtag\":\"xdza\",\"provisioningState\":\"Accepted\"},\"id\":\"oohgu\",\"name\":\"fuzboyjathwtzolb\",\"type\":\"emwmdxmebwjs\"},{\"properties\":{\"applicationInsightsResourceId\":\"jpahlxvea\",\"applicationInsightsConnectionString\":\"f\",\"panEtag\":\"nmwmqtibx\",\"provisioningState\":\"NotSpecified\"},\"id\":\"dt\",\"name\":\"qcttadijaeukmrsi\",\"type\":\"ekpndzaapmudq\"}],\"nextLink\":\"qwigpibudqwyxe\"}")
+            "{\"value\":[{\"properties\":{\"applicationInsightsResourceId\":\"spkcdqzh\",\"applicationInsightsConnectionString\":\"ctddun\",\"panEtag\":\"dyfpchrqbnj\",\"provisioningState\":\"Accepted\"},\"id\":\"egy\",\"name\":\"cw\",\"type\":\"oxjumvqqo\"},{\"properties\":{\"applicationInsightsResourceId\":\"ihrraiouaub\",\"applicationInsightsConnectionString\":\"jtlo\",\"panEtag\":\"fuojrngif\",\"provisioningState\":\"Deleted\"},\"id\":\"asccbiui\",\"name\":\"zdlyjdfqw\",\"type\":\"kyoqufdv\"},{\"properties\":{\"applicationInsightsResourceId\":\"uzslzojhpctfnmdx\",\"applicationInsightsConnectionString\":\"tngfdgugeyzihgr\",\"panEtag\":\"ui\",\"provisioningState\":\"Failed\"},\"id\":\"nmfpp\",\"name\":\"ojeevy\",\"type\":\"yhsgz\"},{\"properties\":{\"applicationInsightsResourceId\":\"czbgomfgbeg\",\"applicationInsightsConnectionString\":\"qgleohibetnluank\",\"panEtag\":\"fxeeebtijvacvbm\",\"provisioningState\":\"Creating\"},\"id\":\"q\",\"name\":\"lajrnwxacevehj\",\"type\":\"uyxoaf\"}],\"nextLink\":\"oqltfae\"}")
             .toObject(MetricsObjectFirewallResourceListResult.class);
-        Assertions.assertEquals("pteecjme", model.value().get(0).applicationInsightsResourceId());
-        Assertions.assertEquals("slstvasy", model.value().get(0).applicationInsightsConnectionString());
-        Assertions.assertEquals("xdza", model.value().get(0).panEtag());
-        Assertions.assertEquals("qwigpibudqwyxe", model.nextLink());
+        Assertions.assertEquals("spkcdqzh", model.value().get(0).applicationInsightsResourceId());
+        Assertions.assertEquals("ctddun", model.value().get(0).applicationInsightsConnectionString());
+        Assertions.assertEquals("dyfpchrqbnj", model.value().get(0).panEtag());
+        Assertions.assertEquals("oqltfae", model.nextLink());
     }
 }

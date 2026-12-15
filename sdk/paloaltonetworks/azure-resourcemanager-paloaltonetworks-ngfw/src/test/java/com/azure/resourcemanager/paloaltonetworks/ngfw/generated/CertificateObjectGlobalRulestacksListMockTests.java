@@ -23,7 +23,7 @@ public final class CertificateObjectGlobalRulestacksListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"tgjcsgguxheml\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"ae\",\"description\":\"zgfbukklelssx\",\"etag\":\"ycsxzu\",\"provisioningState\":\"Canceled\"},\"id\":\"lsmdesqplpvmjc\",\"name\":\"oewbid\",\"type\":\"vteo\"}]}";
+            = "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"pvn\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"mtx\",\"description\":\"ctwwgzw\",\"etag\":\"l\",\"provisioningState\":\"Updating\"},\"id\":\"og\",\"name\":\"gzyvnee\",\"type\":\"aifghtmoqqt\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class CertificateObjectGlobalRulestacksListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<CertificateObjectGlobalRulestackResource> response
-            = manager.certificateObjectGlobalRulestacks().list("tmhdroznnhdr", com.azure.core.util.Context.NONE);
+            = manager.certificateObjectGlobalRulestacks().list("hiqfyuttdiy", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("tgjcsgguxheml", response.iterator().next().certificateSignerResourceId());
-        Assertions.assertEquals(BooleanEnum.FALSE, response.iterator().next().certificateSelfSigned());
-        Assertions.assertEquals("ae", response.iterator().next().auditComment());
-        Assertions.assertEquals("zgfbukklelssx", response.iterator().next().description());
-        Assertions.assertEquals("ycsxzu", response.iterator().next().etag());
+        Assertions.assertEquals("pvn", response.iterator().next().certificateSignerResourceId());
+        Assertions.assertEquals(BooleanEnum.TRUE, response.iterator().next().certificateSelfSigned());
+        Assertions.assertEquals("mtx", response.iterator().next().auditComment());
+        Assertions.assertEquals("ctwwgzw", response.iterator().next().description());
+        Assertions.assertEquals("l", response.iterator().next().etag());
     }
 }

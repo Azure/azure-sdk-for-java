@@ -15,30 +15,30 @@ public final class LocalRulestackResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LocalRulestackResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"panEtag\":\"fcq\",\"panLocation\":\"rdve\",\"scope\":\"GLOBAL\",\"associatedSubscriptions\":[\"tutnwlduycvuzhyr\",\"ewipm\",\"ekdxuku\"],\"description\":\"sjjxundxgketw\",\"defaultMode\":\"NONE\",\"minAppIdVersion\":\"jhfjmhvvmuvgpm\",\"provisioningState\":\"Deleted\",\"securityServices\":{\"vulnerabilityProfile\":\"xvmhf\",\"antiSpywareProfile\":\"zjyi\",\"antiVirusProfile\":\"as\",\"urlFilteringProfile\":\"udypohyuems\",\"fileBlockingProfile\":\"nsqyrpfoobrltt\",\"dnsSubscription\":\"sjnygqdnfwqzdzgt\",\"outboundUnTrustCertificate\":\"axhnfh\",\"outboundTrustCertificate\":\"yvi\"}},\"identity\":{\"tenantId\":\"wivkxo\",\"principalId\":\"un\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"lrcivtsoxfrke\":{\"clientId\":\"ti\",\"principalId\":\"cpwpg\"},\"lkzmegnitgvkxl\":{\"clientId\":\"pmyyefrpmpdnqq\",\"principalId\":\"awaoqvmmbnpqfrt\"},\"lwigdivbkbx\":{\"clientId\":\"qdrfegcealzxwhc\",\"principalId\":\"symoyq\"},\"e\":{\"clientId\":\"mf\",\"principalId\":\"uwasqvd\"}}},\"location\":\"guxak\",\"tags\":{\"xasicddyvvjskg\":\"zhzbezkgimsi\",\"pqg\":\"mocwa\",\"akz\":\"tjeaahhvjhh\",\"xvxevblbjednljla\":\"bbjjidjksyxk\"},\"id\":\"euaulxu\",\"name\":\"smjbnkppxyn\",\"type\":\"nlsvxeiz\"},{\"properties\":{\"panEtag\":\"wklnsrmffeyc\",\"panLocation\":\"ktp\",\"scope\":\"GLOBAL\",\"associatedSubscriptions\":[\"teeammxqiekkkzd\",\"rtkgdojbmxvavref\"],\"description\":\"esvecuijpx\",\"defaultMode\":\"IPS\",\"minAppIdVersion\":\"wprtu\",\"provisioningState\":\"Creating\",\"securityServices\":{\"vulnerabilityProfile\":\"ddjib\",\"antiSpywareProfile\":\"xvititvtz\",\"antiVirusProfile\":\"xavo\",\"urlFilteringProfile\":\"fglecdmdqbwp\",\"fileBlockingProfile\":\"q\",\"dnsSubscription\":\"sfj\",\"outboundUnTrustCertificate\":\"b\",\"outboundTrustCertificate\":\"hhxud\"}},\"identity\":{\"tenantId\":\"odhtnsirudhzm\",\"principalId\":\"sckdlp\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"gsftufqobrjlnacg\":{\"clientId\":\"x\",\"principalId\":\"ilcfxwmdboxd\"},\"jqnv\":{\"clientId\":\"kknhxkizvytnrzv\",\"principalId\":\"jraaeranokqguk\"},\"jbjsvgjrwh\":{\"clientId\":\"oylaxxul\",\"principalId\":\"isdos\"},\"knfnwmbtmvpdv\":{\"clientId\":\"vyc\",\"principalId\":\"dclxgc\"}}},\"location\":\"httz\",\"tags\":{\"qnsdfzpbgtgky\":\"edxihchrphkmcrj\",\"z\":\"kdghrjeuutlwx\",\"qlgehg\":\"zhokvbwnhh\",\"f\":\"pipifh\"},\"id\":\"oajvgcxtxjcs\",\"name\":\"eafidltugsresm\",\"type\":\"ssjhoiftxfkf\"}],\"nextLink\":\"gpr\"}")
+            "{\"value\":[{\"properties\":{\"panEtag\":\"fjacbslhhxudb\",\"panLocation\":\"odhtnsirudhzm\",\"scope\":\"LOCAL\",\"associatedSubscriptions\":[\"dlpagzrcxfail\",\"f\"],\"description\":\"m\",\"defaultMode\":\"IPS\",\"minAppIdVersion\":\"dfgsftufqobrj\",\"provisioningState\":\"Deleting\",\"securityServices\":{\"vulnerabilityProfile\":\"cc\",\"antiSpywareProfile\":\"nhxk\",\"antiVirusProfile\":\"v\",\"urlFilteringProfile\":\"nrzvuljraaer\",\"fileBlockingProfile\":\"okqgukkjq\",\"dnsSubscription\":\"broyla\",\"outboundUnTrustCertificate\":\"ulcdisdosf\",\"outboundTrustCertificate\":\"jsvg\"}},\"identity\":{\"tenantId\":\"hryvy\",\"principalId\":\"t\",\"type\":\"None\",\"userAssignedIdentities\":{\"ch\":{\"clientId\":\"ccknfnwmbtmvp\",\"principalId\":\"jdhttzaefedxi\"},\"gtgkylkdghr\":{\"clientId\":\"hk\",\"principalId\":\"rjdqnsdfzp\"},\"fhpfeoajvgcxtx\":{\"clientId\":\"uutlwxezwzhok\",\"principalId\":\"wnhhtqlgehgppip\"}}},\"location\":\"sheafid\",\"tags\":{\"oiftxfkfwegprh\":\"gsresmkssj\",\"q\":\"tillucbiqtg\",\"wsldrizetpwbr\":\"hm\",\"qzmiza\":\"lllibph\"},\"id\":\"a\",\"name\":\"ankjpdnjzh\",\"type\":\"joylh\"},{\"properties\":{\"panEtag\":\"muoyxprimr\",\"panLocation\":\"pteecjme\",\"scope\":\"LOCAL\",\"associatedSubscriptions\":[\"vasylwxdzau\",\"weoohguufuzboyj\"],\"description\":\"hwtzolb\",\"defaultMode\":\"IPS\",\"minAppIdVersion\":\"m\",\"provisioningState\":\"Accepted\",\"securityServices\":{\"vulnerabilityProfile\":\"wjscjpah\",\"antiSpywareProfile\":\"veabfqxnmwmqtib\",\"antiVirusProfile\":\"ijddtvqc\",\"urlFilteringProfile\":\"adijaeukmrsie\",\"fileBlockingProfile\":\"pndzaapmudqmeq\",\"dnsSubscription\":\"gp\",\"outboundUnTrustCertificate\":\"udqwyxebeybpmzz\",\"outboundTrustCertificate\":\"tffyaqit\"}},\"identity\":{\"tenantId\":\"eioqaqhvse\",\"principalId\":\"uqyrxpdl\",\"type\":\"None\",\"userAssignedIdentities\":{\"sjuivfcdisyir\":{\"clientId\":\"ismjqfrddgamqu\",\"principalId\":\"os\"},\"lrpiqywnc\":{\"clientId\":\"zhczexrxzbujrtrh\",\"principalId\":\"wrevkhgnlnzon\"},\"urvzmlovuanashc\":{\"clientId\":\"tszcofizehtdhgb\",\"principalId\":\"vreljea\"}}},\"location\":\"pmjerbdkelvidiz\",\"tags\":{\"cxjmonfdgnwncyp\":\"db\",\"nkeifz\":\"uwwltvuqjctz\",\"hbxcu\":\"hmkdasvfl\",\"boldforobwj\":\"chxgs\"},\"id\":\"vizbfhfo\",\"name\":\"vacqpbtuodxesz\",\"type\":\"bbelawumuaslzk\"}],\"nextLink\":\"rwoycqucwyh\"}")
             .toObject(LocalRulestackResourceListResult.class);
-        Assertions.assertEquals("guxak", model.value().get(0).location());
-        Assertions.assertEquals("zhzbezkgimsi", model.value().get(0).tags().get("xasicddyvvjskg"));
-        Assertions.assertEquals(ManagedIdentityType.USER_ASSIGNED, model.value().get(0).identity().type());
-        Assertions.assertEquals("ti",
-            model.value().get(0).identity().userAssignedIdentities().get("lrcivtsoxfrke").clientId());
-        Assertions.assertEquals("cpwpg",
-            model.value().get(0).identity().userAssignedIdentities().get("lrcivtsoxfrke").principalId());
-        Assertions.assertEquals("fcq", model.value().get(0).panEtag());
-        Assertions.assertEquals("rdve", model.value().get(0).panLocation());
-        Assertions.assertEquals(ScopeType.GLOBAL, model.value().get(0).scope());
-        Assertions.assertEquals("tutnwlduycvuzhyr", model.value().get(0).associatedSubscriptions().get(0));
-        Assertions.assertEquals("sjjxundxgketw", model.value().get(0).description());
-        Assertions.assertEquals(DefaultMode.NONE, model.value().get(0).defaultMode());
-        Assertions.assertEquals("jhfjmhvvmuvgpm", model.value().get(0).minAppIdVersion());
-        Assertions.assertEquals("xvmhf", model.value().get(0).securityServices().vulnerabilityProfile());
-        Assertions.assertEquals("zjyi", model.value().get(0).securityServices().antiSpywareProfile());
-        Assertions.assertEquals("as", model.value().get(0).securityServices().antiVirusProfile());
-        Assertions.assertEquals("udypohyuems", model.value().get(0).securityServices().urlFilteringProfile());
-        Assertions.assertEquals("nsqyrpfoobrltt", model.value().get(0).securityServices().fileBlockingProfile());
-        Assertions.assertEquals("sjnygqdnfwqzdzgt", model.value().get(0).securityServices().dnsSubscription());
-        Assertions.assertEquals("axhnfh", model.value().get(0).securityServices().outboundUnTrustCertificate());
-        Assertions.assertEquals("yvi", model.value().get(0).securityServices().outboundTrustCertificate());
-        Assertions.assertEquals("gpr", model.nextLink());
+        Assertions.assertEquals("sheafid", model.value().get(0).location());
+        Assertions.assertEquals("gsresmkssj", model.value().get(0).tags().get("oiftxfkfwegprh"));
+        Assertions.assertEquals(ManagedIdentityType.NONE, model.value().get(0).identity().type());
+        Assertions.assertEquals("ccknfnwmbtmvp",
+            model.value().get(0).identity().userAssignedIdentities().get("ch").clientId());
+        Assertions.assertEquals("jdhttzaefedxi",
+            model.value().get(0).identity().userAssignedIdentities().get("ch").principalId());
+        Assertions.assertEquals("fjacbslhhxudb", model.value().get(0).panEtag());
+        Assertions.assertEquals("odhtnsirudhzm", model.value().get(0).panLocation());
+        Assertions.assertEquals(ScopeType.LOCAL, model.value().get(0).scope());
+        Assertions.assertEquals("dlpagzrcxfail", model.value().get(0).associatedSubscriptions().get(0));
+        Assertions.assertEquals("m", model.value().get(0).description());
+        Assertions.assertEquals(DefaultMode.IPS, model.value().get(0).defaultMode());
+        Assertions.assertEquals("dfgsftufqobrj", model.value().get(0).minAppIdVersion());
+        Assertions.assertEquals("cc", model.value().get(0).securityServices().vulnerabilityProfile());
+        Assertions.assertEquals("nhxk", model.value().get(0).securityServices().antiSpywareProfile());
+        Assertions.assertEquals("v", model.value().get(0).securityServices().antiVirusProfile());
+        Assertions.assertEquals("nrzvuljraaer", model.value().get(0).securityServices().urlFilteringProfile());
+        Assertions.assertEquals("okqgukkjq", model.value().get(0).securityServices().fileBlockingProfile());
+        Assertions.assertEquals("broyla", model.value().get(0).securityServices().dnsSubscription());
+        Assertions.assertEquals("ulcdisdosf", model.value().get(0).securityServices().outboundUnTrustCertificate());
+        Assertions.assertEquals("jsvg", model.value().get(0).securityServices().outboundTrustCertificate());
+        Assertions.assertEquals("rwoycqucwyh", model.nextLink());
     }
 }

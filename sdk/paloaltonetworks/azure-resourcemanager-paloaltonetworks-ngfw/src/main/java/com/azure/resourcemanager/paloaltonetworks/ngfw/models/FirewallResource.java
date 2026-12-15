@@ -81,6 +81,15 @@ public interface FirewallResource {
     String firewallSku();
 
     /**
+     * Gets the sessionDrainTimeoutInMinutes property: Time in minutes to keep serving existing traffic during scale-in
+     * or upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH, Default
+     * will be 15.
+     * 
+     * @return the sessionDrainTimeoutInMinutes value.
+     */
+    Integer sessionDrainTimeoutInMinutes();
+
+    /**
      * Gets the networkProfile property: Network settings.
      * 
      * @return the networkProfile value.
@@ -115,6 +124,25 @@ public interface FirewallResource {
      * @return the strataCloudManagerConfig value.
      */
     StrataCloudManagerConfig strataCloudManagerConfig();
+
+    /**
+     * Gets the firewallMode property: The firewall mode this resource provisions, derived by the service from the
+     * Marketplace plan.
+     * This property is read-only: any caller-supplied value is discarded and replaced with the mode
+     * derived from the plan. It is absent on firewalls stored before this property was introduced,
+     * and a reader must treat an absent value as CNGFW.
+     * 
+     * @return the firewallMode value.
+     */
+    FirewallMode firewallMode();
+
+    /**
+     * Gets the aigwConfig property: AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for
+     * CNGFW firewalls.
+     * 
+     * @return the aigwConfig value.
+     */
+    AiGatewayConfig aigwConfig();
 
     /**
      * Gets the associatedRulestack property: Associated Rulestack.
@@ -295,10 +323,11 @@ public interface FirewallResource {
          * resource to be created, but also allows for any other optional properties to be specified.
          */
         interface WithCreate extends DefinitionStages.WithTags, DefinitionStages.WithIdentity,
-            DefinitionStages.WithPanEtag, DefinitionStages.WithFirewallSku, DefinitionStages.WithIsPanoramaManaged,
+            DefinitionStages.WithPanEtag, DefinitionStages.WithFirewallSku,
+            DefinitionStages.WithSessionDrainTimeoutInMinutes, DefinitionStages.WithIsPanoramaManaged,
             DefinitionStages.WithIsStrataCloudManaged, DefinitionStages.WithPanoramaConfig,
-            DefinitionStages.WithStrataCloudManagerConfig, DefinitionStages.WithAssociatedRulestack,
-            DefinitionStages.WithFrontEndSettings {
+            DefinitionStages.WithStrataCloudManagerConfig, DefinitionStages.WithAigwConfig,
+            DefinitionStages.WithAssociatedRulestack, DefinitionStages.WithFrontEndSettings {
             /**
              * Executes the create request.
              * 
@@ -368,6 +397,23 @@ public interface FirewallResource {
         }
 
         /**
+         * The stage of the FirewallResource definition allowing to specify sessionDrainTimeoutInMinutes.
+         */
+        interface WithSessionDrainTimeoutInMinutes {
+            /**
+             * Specifies the sessionDrainTimeoutInMinutes property: Time in minutes to keep serving existing traffic
+             * during scale-in or upgrade events before removing a firewall instance. Can only be set on PUT, not
+             * updatable via PATCH, Default will be 15..
+             * 
+             * @param sessionDrainTimeoutInMinutes Time in minutes to keep serving existing traffic during scale-in or
+             * upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH,
+             * Default will be 15.
+             * @return the next definition stage.
+             */
+            WithCreate withSessionDrainTimeoutInMinutes(Integer sessionDrainTimeoutInMinutes);
+        }
+
+        /**
          * The stage of the FirewallResource definition allowing to specify isPanoramaManaged.
          */
         interface WithIsPanoramaManaged {
@@ -421,6 +467,21 @@ public interface FirewallResource {
              * @return the next definition stage.
              */
             WithCreate withStrataCloudManagerConfig(StrataCloudManagerConfig strataCloudManagerConfig);
+        }
+
+        /**
+         * The stage of the FirewallResource definition allowing to specify aigwConfig.
+         */
+        interface WithAigwConfig {
+            /**
+             * Specifies the aigwConfig property: AI Gateway configuration. Required when firewallMode is AIRSM; must be
+             * absent for CNGFW firewalls..
+             * 
+             * @param aigwConfig AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for CNGFW
+             * firewalls.
+             * @return the next definition stage.
+             */
+            WithCreate withAigwConfig(AiGatewayConfig aigwConfig);
         }
 
         /**

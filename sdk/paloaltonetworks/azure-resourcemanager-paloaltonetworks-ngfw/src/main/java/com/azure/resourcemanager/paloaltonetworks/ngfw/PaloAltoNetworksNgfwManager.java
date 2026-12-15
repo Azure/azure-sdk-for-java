@@ -25,6 +25,7 @@ import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PaloAltoNetworksNgfwManagementClient;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.AiGatewayLogSettingsResourcesImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.CertificateObjectGlobalRulestacksImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.CertificateObjectLocalRulestacksImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.CustomCaptureConfigurationsFirewallResourcesImpl;
@@ -36,14 +37,17 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.GlobalRule
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.LocalRulesImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.LocalRulestacksImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.LogIngestionSettingsResourcesImpl;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.MarketplaceOffersImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.MetricsObjectFirewallsImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.OperationsImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.PaloAltoNetworksCloudngfwOperationsImpl;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.PaloAltoNetworksCloudngfwOperationsOperationGroupsImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.PaloAltoNetworksNgfwManagementClientBuilder;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.PostRulesImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.PreRulesImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.PrefixListGlobalRulestacksImpl;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.PrefixListLocalRulestacksImpl;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayLogSettingsResources;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.CertificateObjectGlobalRulestacks;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.CertificateObjectLocalRulestacks;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.CustomCaptureConfigurationsFirewallResources;
@@ -55,9 +59,11 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.GlobalRulestacks;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LocalRules;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LocalRulestacks;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LogIngestionSettingsResources;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceOffers;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MetricsObjectFirewalls;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.Operations;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PaloAltoNetworksCloudngfwOperations;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PaloAltoNetworksCloudngfwOperationsOperationGroups;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PostRules;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PreRules;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PrefixListGlobalRulestacks;
@@ -79,6 +85,12 @@ public final class PaloAltoNetworksNgfwManager {
     private CustomCaptureConfigurationsFirewallResources customCaptureConfigurationsFirewallResources;
 
     private LogIngestionSettingsResources logIngestionSettingsResources;
+
+    private AiGatewayLogSettingsResources aiGatewayLogSettingsResources;
+
+    private PaloAltoNetworksCloudngfwOperationsOperationGroups paloAltoNetworksCloudngfwOperationsOperationGroups;
+
+    private MarketplaceOffers marketplaceOffers;
 
     private GlobalRulestacks globalRulestacks;
 
@@ -361,6 +373,45 @@ public final class PaloAltoNetworksNgfwManager {
                 = new LogIngestionSettingsResourcesImpl(clientObject.getLogIngestionSettingsResources(), this);
         }
         return logIngestionSettingsResources;
+    }
+
+    /**
+     * Gets the resource collection API of AiGatewayLogSettingsResources.
+     * 
+     * @return Resource collection API of AiGatewayLogSettingsResources.
+     */
+    public AiGatewayLogSettingsResources aiGatewayLogSettingsResources() {
+        if (this.aiGatewayLogSettingsResources == null) {
+            this.aiGatewayLogSettingsResources
+                = new AiGatewayLogSettingsResourcesImpl(clientObject.getAiGatewayLogSettingsResources(), this);
+        }
+        return aiGatewayLogSettingsResources;
+    }
+
+    /**
+     * Gets the resource collection API of PaloAltoNetworksCloudngfwOperationsOperationGroups.
+     * 
+     * @return Resource collection API of PaloAltoNetworksCloudngfwOperationsOperationGroups.
+     */
+    public PaloAltoNetworksCloudngfwOperationsOperationGroups paloAltoNetworksCloudngfwOperationsOperationGroups() {
+        if (this.paloAltoNetworksCloudngfwOperationsOperationGroups == null) {
+            this.paloAltoNetworksCloudngfwOperationsOperationGroups
+                = new PaloAltoNetworksCloudngfwOperationsOperationGroupsImpl(
+                    clientObject.getPaloAltoNetworksCloudngfwOperationsOperationGroups(), this);
+        }
+        return paloAltoNetworksCloudngfwOperationsOperationGroups;
+    }
+
+    /**
+     * Gets the resource collection API of MarketplaceOffers.
+     * 
+     * @return Resource collection API of MarketplaceOffers.
+     */
+    public MarketplaceOffers marketplaceOffers() {
+        if (this.marketplaceOffers == null) {
+            this.marketplaceOffers = new MarketplaceOffersImpl(clientObject.getMarketplaceOffers(), this);
+        }
+        return marketplaceOffers;
     }
 
     /**

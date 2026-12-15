@@ -12,15 +12,15 @@ public final class AppSeenDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AppSeenData model = BinaryData.fromString(
-            "{\"count\":141819927,\"appSeenList\":[{\"title\":\"xkgymareqnajxqu\",\"category\":\"jhkycub\",\"subCategory\":\"ddg\",\"risk\":\"sofwqmzqalkrmnji\",\"tag\":\"pxacqqudfn\",\"technology\":\"yxbaaabjyvayf\",\"standardPorts\":\"imrzrtuzqog\"},{\"title\":\"exn\",\"category\":\"vfdnwnwmewzsyyce\",\"subCategory\":\"zsoibjudpfrxtr\",\"risk\":\"hzv\",\"tag\":\"ytdw\",\"technology\":\"qbrqubpaxhexiili\",\"standardPorts\":\"pdtii\"},{\"title\":\"q\",\"category\":\"d\",\"subCategory\":\"oaxoruzfgsqu\",\"risk\":\"fxrxxle\",\"tag\":\"tramxjez\",\"technology\":\"lwnwxuqlcvydyp\",\"standardPorts\":\"tdooaoj\"}]}")
+            "{\"count\":1825254682,\"appSeenList\":[{\"title\":\"oefki\",\"category\":\"rvtp\",\"subCategory\":\"qujmqlgkf\",\"risk\":\"tndoaongbjc\",\"tag\":\"tujitcjedft\",\"technology\":\"waezkojvd\",\"standardPorts\":\"pzfoqoui\"}]}")
             .toObject(AppSeenData.class);
-        Assertions.assertEquals(141819927, model.count());
-        Assertions.assertEquals("xkgymareqnajxqu", model.appSeenList().get(0).title());
-        Assertions.assertEquals("jhkycub", model.appSeenList().get(0).category());
-        Assertions.assertEquals("ddg", model.appSeenList().get(0).subCategory());
-        Assertions.assertEquals("sofwqmzqalkrmnji", model.appSeenList().get(0).risk());
-        Assertions.assertEquals("pxacqqudfn", model.appSeenList().get(0).tag());
-        Assertions.assertEquals("yxbaaabjyvayf", model.appSeenList().get(0).technology());
-        Assertions.assertEquals("imrzrtuzqog", model.appSeenList().get(0).standardPorts());
+        Assertions.assertEquals(1825254682, model.count());
+        Assertions.assertEquals("oefki", model.appSeenList().get(0).title());
+        Assertions.assertEquals("rvtp", model.appSeenList().get(0).category());
+        Assertions.assertEquals("qujmqlgkf", model.appSeenList().get(0).subCategory());
+        Assertions.assertEquals("tndoaongbjc", model.appSeenList().get(0).risk());
+        Assertions.assertEquals("tujitcjedft", model.appSeenList().get(0).tag());
+        Assertions.assertEquals("waezkojvd", model.appSeenList().get(0).technology());
+        Assertions.assertEquals("pzfoqoui", model.appSeenList().get(0).standardPorts());
     }
 }

@@ -22,7 +22,7 @@ public final class LocalRulestacksGetSupportInfoWithResponseMockTests {
     @Test
     public void testGetSupportInfoWithResponse() throws Exception {
         String responseStr
-            = "{\"productSku\":\"f\",\"productSerial\":\"gatwmykyu\",\"accountRegistered\":\"TRUE\",\"accountId\":\"dwmf\",\"userDomainSupported\":\"FALSE\",\"userRegistered\":\"TRUE\",\"freeTrial\":\"FALSE\",\"freeTrialDaysLeft\":540329253,\"freeTrialCreditLeft\":1569289714,\"helpURL\":\"kqpldrle\",\"supportURL\":\"naa\",\"registerURL\":\"agnteta\"}";
+            = "{\"productSku\":\"miymqruqguhfupet\",\"productSerial\":\"vvoqsbpkf\",\"accountRegistered\":\"FALSE\",\"accountId\":\"k\",\"userDomainSupported\":\"FALSE\",\"userRegistered\":\"TRUE\",\"freeTrial\":\"FALSE\",\"freeTrialDaysLeft\":1884688953,\"freeTrialCreditLeft\":292024569,\"helpURL\":\"uohdkcprgukxr\",\"supportURL\":\"io\",\"registerURL\":\"lutixmq\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,20 +32,20 @@ public final class LocalRulestacksGetSupportInfoWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SupportInfo response = manager.localRulestacks()
-            .getSupportInfoWithResponse("ptnvw", "hrsidq", "xlbtp", com.azure.core.util.Context.NONE)
+            .getSupportInfoWithResponse("qagynoipr", "zcalincryq", "zxaqzibm", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("f", response.productSku());
-        Assertions.assertEquals("gatwmykyu", response.productSerial());
-        Assertions.assertEquals(BooleanEnum.TRUE, response.accountRegistered());
-        Assertions.assertEquals("dwmf", response.accountId());
+        Assertions.assertEquals("miymqruqguhfupet", response.productSku());
+        Assertions.assertEquals("vvoqsbpkf", response.productSerial());
+        Assertions.assertEquals(BooleanEnum.FALSE, response.accountRegistered());
+        Assertions.assertEquals("k", response.accountId());
         Assertions.assertEquals(BooleanEnum.FALSE, response.userDomainSupported());
         Assertions.assertEquals(BooleanEnum.TRUE, response.userRegistered());
         Assertions.assertEquals(BooleanEnum.FALSE, response.freeTrial());
-        Assertions.assertEquals(540329253, response.freeTrialDaysLeft());
-        Assertions.assertEquals(1569289714, response.freeTrialCreditLeft());
-        Assertions.assertEquals("kqpldrle", response.helpUrl());
-        Assertions.assertEquals("naa", response.supportUrl());
-        Assertions.assertEquals("agnteta", response.registerUrl());
+        Assertions.assertEquals(1884688953, response.freeTrialDaysLeft());
+        Assertions.assertEquals(292024569, response.freeTrialCreditLeft());
+        Assertions.assertEquals("uohdkcprgukxr", response.helpUrl());
+        Assertions.assertEquals("io", response.supportUrl());
+        Assertions.assertEquals("lutixmq", response.registerUrl());
     }
 }

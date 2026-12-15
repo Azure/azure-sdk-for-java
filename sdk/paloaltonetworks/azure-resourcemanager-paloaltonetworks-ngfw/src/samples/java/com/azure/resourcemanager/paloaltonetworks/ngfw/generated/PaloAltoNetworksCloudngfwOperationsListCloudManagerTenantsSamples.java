@@ -10,7 +10,7 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.generated;
 public final class PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MinimumSet_Gen.
@@ -25,7 +25,7 @@ public final class PaloAltoNetworksCloudngfwOperationsListCloudManagerTenantsSam
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.json
+     * 2026-11-27-preview/PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.json
      */
     /**
      * Sample code: PaloAltoNetworksCloudngfwOperations_listCloudManagerTenants_MaximumSet_Gen.

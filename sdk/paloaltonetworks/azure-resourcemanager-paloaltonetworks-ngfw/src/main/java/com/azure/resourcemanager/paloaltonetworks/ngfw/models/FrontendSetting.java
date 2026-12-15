@@ -36,6 +36,21 @@ public final class FrontendSetting implements JsonSerializable<FrontendSetting> 
      */
     private EndpointConfiguration backendConfiguration;
 
+    /*
+     * Time in minutes an inbound session can stay inactive before termination, Default will be 4.
+     */
+    private Integer idleTimeoutInMinutes;
+
+    /*
+     * Send a TCP reset when an inactive inbound session is terminated, Default will be Disabled.
+     */
+    private TcpReset tcpReset;
+
+    /*
+     * Hash algorithm used to distribute inbound traffic, Default will be a five-tuple hash.
+     */
+    private LoadDistribution loadDistribution;
+
     /**
      * Creates an instance of FrontendSetting class.
      */
@@ -123,6 +138,72 @@ public final class FrontendSetting implements JsonSerializable<FrontendSetting> 
     }
 
     /**
+     * Get the idleTimeoutInMinutes property: Time in minutes an inbound session can stay inactive before termination,
+     * Default will be 4.
+     * 
+     * @return the idleTimeoutInMinutes value.
+     */
+    public Integer idleTimeoutInMinutes() {
+        return this.idleTimeoutInMinutes;
+    }
+
+    /**
+     * Set the idleTimeoutInMinutes property: Time in minutes an inbound session can stay inactive before termination,
+     * Default will be 4.
+     * 
+     * @param idleTimeoutInMinutes the idleTimeoutInMinutes value to set.
+     * @return the FrontendSetting object itself.
+     */
+    public FrontendSetting withIdleTimeoutInMinutes(Integer idleTimeoutInMinutes) {
+        this.idleTimeoutInMinutes = idleTimeoutInMinutes;
+        return this;
+    }
+
+    /**
+     * Get the tcpReset property: Send a TCP reset when an inactive inbound session is terminated, Default will be
+     * Disabled.
+     * 
+     * @return the tcpReset value.
+     */
+    public TcpReset tcpReset() {
+        return this.tcpReset;
+    }
+
+    /**
+     * Set the tcpReset property: Send a TCP reset when an inactive inbound session is terminated, Default will be
+     * Disabled.
+     * 
+     * @param tcpReset the tcpReset value to set.
+     * @return the FrontendSetting object itself.
+     */
+    public FrontendSetting withTcpReset(TcpReset tcpReset) {
+        this.tcpReset = tcpReset;
+        return this;
+    }
+
+    /**
+     * Get the loadDistribution property: Hash algorithm used to distribute inbound traffic, Default will be a
+     * five-tuple hash.
+     * 
+     * @return the loadDistribution value.
+     */
+    public LoadDistribution loadDistribution() {
+        return this.loadDistribution;
+    }
+
+    /**
+     * Set the loadDistribution property: Hash algorithm used to distribute inbound traffic, Default will be a
+     * five-tuple hash.
+     * 
+     * @param loadDistribution the loadDistribution value to set.
+     * @return the FrontendSetting object itself.
+     */
+    public FrontendSetting withLoadDistribution(LoadDistribution loadDistribution) {
+        this.loadDistribution = loadDistribution;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -132,6 +213,10 @@ public final class FrontendSetting implements JsonSerializable<FrontendSetting> 
         jsonWriter.writeStringField("protocol", this.protocol == null ? null : this.protocol.toString());
         jsonWriter.writeJsonField("frontendConfiguration", this.frontendConfiguration);
         jsonWriter.writeJsonField("backendConfiguration", this.backendConfiguration);
+        jsonWriter.writeNumberField("idleTimeoutInMinutes", this.idleTimeoutInMinutes);
+        jsonWriter.writeStringField("tcpReset", this.tcpReset == null ? null : this.tcpReset.toString());
+        jsonWriter.writeStringField("loadDistribution",
+            this.loadDistribution == null ? null : this.loadDistribution.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -159,6 +244,12 @@ public final class FrontendSetting implements JsonSerializable<FrontendSetting> 
                     deserializedFrontendSetting.frontendConfiguration = EndpointConfiguration.fromJson(reader);
                 } else if ("backendConfiguration".equals(fieldName)) {
                     deserializedFrontendSetting.backendConfiguration = EndpointConfiguration.fromJson(reader);
+                } else if ("idleTimeoutInMinutes".equals(fieldName)) {
+                    deserializedFrontendSetting.idleTimeoutInMinutes = reader.getNullable(JsonReader::getInt);
+                } else if ("tcpReset".equals(fieldName)) {
+                    deserializedFrontendSetting.tcpReset = TcpReset.fromString(reader.getString());
+                } else if ("loadDistribution".equals(fieldName)) {
+                    deserializedFrontendSetting.loadDistribution = LoadDistribution.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

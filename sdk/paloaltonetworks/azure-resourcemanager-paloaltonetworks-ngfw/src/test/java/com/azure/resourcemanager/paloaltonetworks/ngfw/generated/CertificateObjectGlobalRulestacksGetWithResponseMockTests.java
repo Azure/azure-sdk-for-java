@@ -22,7 +22,7 @@ public final class CertificateObjectGlobalRulestacksGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"certificateSignerResourceId\":\"urlpshh\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"edwqslsrh\",\"description\":\"qvwwsko\",\"etag\":\"cbrwi\",\"provisioningState\":\"Canceled\"},\"id\":\"ej\",\"name\":\"so\",\"type\":\"yrrleaesinuqt\"}";
+            = "{\"properties\":{\"certificateSignerResourceId\":\"ksgbuxan\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"gdhg\",\"description\":\"i\",\"etag\":\"rpiwrqofulo\",\"provisioningState\":\"NotSpecified\"},\"id\":\"lexwhcbjp\",\"name\":\"bke\",\"type\":\"hu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class CertificateObjectGlobalRulestacksGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CertificateObjectGlobalRulestackResource response = manager.certificateObjectGlobalRulestacks()
-            .getWithResponse("tomflrytswfpf", "dgycxnmskwhqjjy", com.azure.core.util.Context.NONE)
+            .getWithResponse("unssxlghieegjl", "vvpa", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("urlpshh", response.certificateSignerResourceId());
+        Assertions.assertEquals("ksgbuxan", response.certificateSignerResourceId());
         Assertions.assertEquals(BooleanEnum.FALSE, response.certificateSelfSigned());
-        Assertions.assertEquals("edwqslsrh", response.auditComment());
-        Assertions.assertEquals("qvwwsko", response.description());
-        Assertions.assertEquals("cbrwi", response.etag());
+        Assertions.assertEquals("gdhg", response.auditComment());
+        Assertions.assertEquals("i", response.description());
+        Assertions.assertEquals("rpiwrqofulo", response.etag());
     }
 }
