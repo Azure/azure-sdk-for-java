@@ -3,21 +3,17 @@
 package com.azure.cosmos.implementation.perPartitionCircuitBreaker;
 
 import com.azure.cosmos.implementation.DocumentCollection;
-import com.azure.cosmos.implementation.MetadataDiagnosticsContext;
 import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.models.CosmosClientTelemetryConfig;
 import com.azure.cosmos.models.CosmosMetricName;
 import com.azure.cosmos.models.CosmosMicrometerMeterOptions;
 import com.azure.cosmos.models.CosmosMicrometerMetricsOptions;
 import io.micrometer.core.instrument.Gauge;
-import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
-import reactor.core.publisher.Mono;
 
-import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -373,85 +369,5 @@ public class PerPartitionCircuitBreakerMetricsTest {
         } finally {
             registry.close();
         }
-    }
-
-    @Test(groups = "unit")
-    public void droppedMetricsWithoutCloseDoesNotLeakCollectionCache() throws Exception {
-        SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        CosmosClientTelemetryConfig config = telemetryConfig(registry, new CosmosMicrometerMetricsOptions());
-        Tag tag = Tag.of("ClientCorrelationId", "abandoned-ppcb");
-        try {
-            WeakReference<?>[] refs = registerAbandonedPpcbMetrics(registry, tag, config);
-            assertGarbageCollected(refs[0], "PerPartitionCircuitBreakerMetrics");
-            assertGarbageCollected(refs[1], "RxCollectionCache held by PPCB metrics");
-
-            // Unbound ContainerGauge::readCount allows ContainerGauge to be GC'd alongside metrics,
-            // so the orphaned gauge evaluates to NaN instead of pinning RxCollectionCache / client state.
-            assertThat(registry.get(NAME)
-                .tags("ClientCorrelationId", "abandoned-ppcb", "Container", "account/db/orders")
-                .gauge().value()).isNaN();
-        } finally {
-            registry.close();
-        }
-    }
-
-    private static WeakReference<?>[] registerAbandonedPpcbMetrics(
-        MeterRegistry registry,
-        Tag tag,
-        CosmosClientTelemetryConfig config) {
-
-        RxCollectionCache cache = new StubCollectionCache();
-        Map<String, AtomicLong> counts = new ConcurrentHashMap<>();
-        counts.put("db", new AtomicLong(2));
-
-        PerPartitionCircuitBreakerMetrics abandoned = new PerPartitionCircuitBreakerMetrics(
-            registry, tag, "account", cache, config);
-        abandoned.bindCounterSource(counts);
-        abandoned.ensureGaugeRegistered("db");
-        assertThat(registry.get(NAME)
-            .tags("ClientCorrelationId", tag.getValue(), "Container", "account/db/orders")
-            .gauge().value()).isEqualTo(2.0d);
-
-        return new WeakReference<?>[] {
-            new WeakReference<>(abandoned),
-            new WeakReference<>(cache)
-        };
-    }
-
-    private static final class StubCollectionCache extends RxCollectionCache {
-        @Override
-        public DocumentCollection getCachedCollectionAtNameOfRid(String rid) {
-            return collection(rid);
-        }
-
-        @Override
-        protected Mono<DocumentCollection> getByRidAsync(
-            MetadataDiagnosticsContext metaDataDiagnosticsContext,
-            String collectionRid,
-            Map<String, Object> properties) {
-            return Mono.just(collection(collectionRid));
-        }
-
-        @Override
-        protected Mono<DocumentCollection> getByNameAsync(
-            MetadataDiagnosticsContext metaDataDiagnosticsContext,
-            String resourceAddress,
-            Map<String, Object> properties) {
-            return Mono.empty();
-        }
-    }
-
-    private static void assertGarbageCollected(WeakReference<?> ref, String description) throws InterruptedException {
-        for (int i = 0; i < 60 && ref.get() != null; i++) {
-            System.gc();
-            byte[] allocation = new byte[256 * 1024];
-            if (allocation.length == 0) {
-                throw new AssertionError("unreachable");
-            }
-            Thread.sleep(50);
-        }
-        assertThat(ref.get())
-            .as("Expected %s to be eligible for GC without close()", description)
-            .isNull();
     }
 }

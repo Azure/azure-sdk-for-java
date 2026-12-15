@@ -25,7 +25,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 
 /** Tracks PPCB failed-over partition counts per container as sparse Micrometer gauges. */
 public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
@@ -40,7 +39,7 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
     private final CosmosClientTelemetryConfig telemetryConfig;
     private final ConcurrentHashMap<String, ContainerGauge> gaugesByContainer = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> ridToContainer = new ConcurrentHashMap<>();
-    private final AtomicReference<Map<String, AtomicLong>> failedOverCountByCollectionRid = new AtomicReference<>();
+    private volatile Map<String, AtomicLong> failedOverCountByCollectionRid;
     private volatile boolean breakerEnabled = true;
     private volatile boolean closed;
 
@@ -55,7 +54,7 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
     }
 
     void bindCounterSource(Map<String, AtomicLong> failedOverCountByCollectionRid) {
-        this.failedOverCountByCollectionRid.set(failedOverCountByCollectionRid);
+        this.failedOverCountByCollectionRid = failedOverCountByCollectionRid;
     }
 
     private static Tag claimClientTag(MeterRegistry registry, Tag clientTag) {
@@ -193,8 +192,17 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
         });
     }
 
+    private long readCount(String collectionRid) {
+        Map<String, AtomicLong> counts = this.failedOverCountByCollectionRid;
+        if (counts == null || collectionRid == null) {
+            return 0L;
+        }
+        AtomicLong counter = counts.get(collectionRid);
+        return counter == null ? 0L : Math.max(0L, counter.get());
+    }
+
     private boolean hasTrackedCounter(String collectionRid) {
-        Map<String, AtomicLong> counts = this.failedOverCountByCollectionRid.get();
+        Map<String, AtomicLong> counts = this.failedOverCountByCollectionRid;
         return counts != null && counts.containsKey(collectionRid);
     }
 
@@ -210,11 +218,11 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
             if (this.closed || !this.breakerEnabled || !this.isMetricEnabled() || !this.hasTrackedCounter(collectionRid)) {
                 return null;
             }
-            ContainerGauge created = new ContainerGauge(this.failedOverCountByCollectionRid, collectionRid);
+            ContainerGauge created = new ContainerGauge(collectionRid);
             created.gauge = Gauge.builder(
                     CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString(),
                     created,
-                    ContainerGauge::readCount)
+                    target -> this.readCount(target.rid))
                 .description("Number of partition ranges with at least one unavailable region in PPCB")
                 .baseUnit("count")
                 .tags(Tags.of(this.clientTag, Tag.of(TagName.Container.toString(), key)))
@@ -262,23 +270,11 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
     }
 
     private static final class ContainerGauge {
-        private final AtomicReference<Map<String, AtomicLong>> counterSourceRef;
         private volatile String rid;
         private volatile Gauge gauge;
 
-        private ContainerGauge(AtomicReference<Map<String, AtomicLong>> counterSourceRef, String rid) {
-            this.counterSourceRef = counterSourceRef;
+        private ContainerGauge(String rid) {
             this.rid = rid;
-        }
-
-        private double readCount() {
-            Map<String, AtomicLong> counts = this.counterSourceRef.get();
-            String currentRid = this.rid;
-            if (counts == null || currentRid == null) {
-                return 0.0d;
-            }
-            AtomicLong counter = counts.get(currentRid);
-            return counter == null ? 0.0d : (double) Math.max(0L, counter.get());
         }
     }
 }
