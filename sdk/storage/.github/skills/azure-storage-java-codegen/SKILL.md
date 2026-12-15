@@ -72,6 +72,13 @@ Do not merge dependencies to obtain a development checkpoint.
    leaves an obsolete internal type, inspect its references and remove only a
    confirmed duplicate introduced by this generation.
 
+   Run final formatting after the last generation pass. AutoRest can reintroduce
+   line-ending churn and trailing spaces on blank Javadoc lines that the shared
+   Eclipse formatter leaves untouched. Normalize only the affected formatting,
+   prove generated code and comment text are unchanged, and require both
+   formatter checks and `git diff --check` to pass. Record that normalization
+   with the generation evidence rather than treating it as semantic drift.
+
 7. Fix spec/configuration/customization inputs, never generator-owned output.
    Regenerate after each such fix. An internal generated signature change can
    also break existing handwritten callers. Include only the mechanical caller
