@@ -37,7 +37,10 @@ Read the [execution boundaries](../README.md#execution-boundaries).
    - Compiles with reactor dependencies for fresh SpotBugs bytecode, then
      explicitly checks SpotBugs and Checkstyle. It does not package or install.
    - Runs Javadoc generation and read-only snippet verification in separate
-     stages, each with its own log and duration in the report.
+     stages, each with its own log and duration in the report. The Javadoc
+     invocation also compiles with reactor dependencies: a prior Maven
+     invocation's fresh classes do not prevent standalone Javadoc from
+     resolving stale SDK artifacts in the local cache.
    - Uses two Maven reactor workers after formatting to overlap independent
      packages while preserving dependency ordering. Stages run sequentially;
      do not launch concurrent Maven builds writing into the same package.

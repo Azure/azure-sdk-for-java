@@ -53,7 +53,8 @@ function Get-StoragePrePushPlan {
             @{
                 Name = 'Javadoc'
                 Arguments = $common + @(
-                    '-T', '2', 'javadoc:jar', '-Dmaven.javadoc.skip=false', '-Dcodesnippet.skip=true'
+                    '-T', '2', '-am', 'test-compile', 'javadoc:jar',
+                    '-Dmaven.javadoc.skip=false', '-Dcodesnippet.skip=true'
                 )
             }
             @{

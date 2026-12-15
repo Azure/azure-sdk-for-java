@@ -144,6 +144,18 @@ Describe 'Storage whole-PR pre-push quality gate' -Tag 'UnitTest' {
         }
     }
 
+    It 'compiles Javadoc with reactor dependencies instead of cached SDK artifacts' {
+        $arguments = (Invoke-FixturePrePush -PlanOnly).Commands[2].Arguments
+        $arguments | Should -Contain '-am'
+        $arguments | Should -Contain 'test-compile'
+        $arguments | Should -Contain 'javadoc:jar'
+        [array]::IndexOf($arguments, 'test-compile') |
+            Should -BeLessThan ([array]::IndexOf($arguments, 'javadoc:jar'))
+        foreach ($excluded in @('install', 'package', 'test')) {
+            $arguments | Should -Not -Contain $excluded
+        }
+    }
+
     It 'stops at a documentation failure and never reports push readiness' -TestCases @(
         @{ Goal = 'javadoc:jar'; StageCount = 3 }
         @{ Goal = 'codesnippet:verify-codesnippet'; StageCount = 4 }
