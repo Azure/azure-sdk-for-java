@@ -14,6 +14,8 @@ trigger:
       - eng/pipelines/scripts/Get-Heap-Dump-Hprofs.ps1
       - eng/pipelines/scripts/Get-Test-Logs.ps1
       - eng/pipelines/scripts/Get-Troubleshooting-Artifacts.ps1
+      - eng/pipelines/scripts/Write-TestProxyLogs.ps1
+      - eng/pipelines/scripts/Clean-Up-CI-Pipeline.ps1
       - eng/pipelines/scripts/Invoke-Sparse-Checkout.ps1
       - eng/pipelines/templates/*
     exclude:
@@ -33,6 +35,8 @@ pr:
       - eng/pipelines/scripts/Get-Heap-Dump-Hprofs.ps1
       - eng/pipelines/scripts/Get-Test-Logs.ps1
       - eng/pipelines/scripts/Get-Troubleshooting-Artifacts.ps1
+      - eng/pipelines/scripts/Write-TestProxyLogs.ps1
+      - eng/pipelines/scripts/Clean-Up-CI-Pipeline.ps1
       - eng/pipelines/scripts/Invoke-Sparse-Checkout.ps1
       - eng/pipelines/templates/*
 
