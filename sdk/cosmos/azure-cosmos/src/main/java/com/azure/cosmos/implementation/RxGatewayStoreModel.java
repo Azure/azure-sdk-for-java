@@ -420,7 +420,11 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
     public Mono<RxDocumentServiceResponse> performRequestInternal(RxDocumentServiceRequest request, URI requestUri) {
         if (this.shouldScopeCompoundSessionToken(request)) {
             return this.prepareCompoundSessionToken(request)
-                .then(Mono.defer(() -> this.executePreparedRequest(request, requestUri)));
+                .flatMap(context -> this.executePreparedRequest(request, requestUri)
+                    .flatMap(response -> this.retryOnStaleCompoundSessionSplit(
+                        request, requestUri, context, response, null))
+                    .onErrorResume(CosmosException.class, dce -> this.retryOnStaleCompoundSessionSplit(
+                        request, requestUri, context, null, dce)));
         }
 
         return this.executePreparedRequest(request, requestUri);
@@ -467,7 +471,7 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
         return null;
     }
 
-    private Mono<Void> prepareCompoundSessionToken(RxDocumentServiceRequest request) {
+    private Mono<CompoundSessionTokenContext> prepareCompoundSessionToken(RxDocumentServiceRequest request) {
         String originalToken = request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN);
         ClientSideRequestStatistics statistics = request.requestContext.cosmosDiagnostics == null ? null
             : ImplementationBridgeHelpers.CosmosDiagnosticsHelper.getCosmosDiagnosticsAccessor()
@@ -492,12 +496,13 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                         ISessionToken token = SessionTokenHelper.scopeCompoundSessionToken(originalToken, target);
                         if (token != null) {
                             request.requestContext.sessionToken = token;
-                            return Mono.empty();
+                            return Mono.just(new CompoundSessionTokenContext(
+                                collectionRid, definition, cached.v, diagnostics));
                         }
 
                         return this.partitionKeyRangeCache.tryLookupAsync(
                             diagnostics, collectionRid, cached.v, true, request.properties)
-                            .doOnNext(refreshed -> {
+                            .map(refreshed -> {
                                 if (refreshed == null || refreshed.v == null) {
                                     throw new CollectionRoutingMapNotFoundException(
                                         "No collection routing map found for collection rid " + collectionRid);
@@ -511,9 +516,151 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
                                     SessionTokenHelper.recordUnmatchedSessionToken(
                                         request, originalToken, refreshedTarget != null ? refreshedTarget.getId() : "");
                                 }
-                            }).then();
+                                return new CompoundSessionTokenContext(
+                                    collectionRid, definition, refreshed.v, diagnostics);
+                            });
                     });
             });
+    }
+
+    private Mono<RxDocumentServiceResponse> retryOnStaleCompoundSessionSplit(
+        RxDocumentServiceRequest request,
+        URI requestUri,
+        CompoundSessionTokenContext context,
+        RxDocumentServiceResponse response,
+        CosmosException error) {
+
+        if (!this.isEligibleForStaleSplitRetry(request, response, error)) {
+            return response != null ? Mono.just(response) : Mono.error(error);
+        }
+
+        PartitionKeyRange sentRange = request.requestContext.resolvedPartitionKeyRange;
+        if (sentRange == null) {
+            return response != null ? Mono.just(response) : Mono.error(error);
+        }
+
+        Map<String, String> responseHeaders = response != null
+            ? response.getResponseHeaders()
+            : error.getResponseHeaders();
+        String responsePkRangeId = extractResponsePartitionKeyRangeId(responseHeaders);
+        if (StringUtils.isEmpty(responsePkRangeId) || responsePkRangeId.equals(sentRange.getId())) {
+            return response != null ? Mono.just(response) : Mono.error(error);
+        }
+
+        return this.partitionKeyRangeCache.tryLookupAsync(
+            context.diagnostics, context.collectionRid, context.routingMap, true, request.properties)
+            .flatMap(refreshed -> {
+                if (refreshed == null || refreshed.v == null) {
+                    return Mono.error(new CollectionRoutingMapNotFoundException(
+                        "No collection routing map found for collection rid " + context.collectionRid));
+                }
+
+                PartitionKeyRange refreshedTarget = refreshed.v.tryGetRangeByPartitionKeyRangeId(responsePkRangeId);
+                if (refreshedTarget == null) {
+                    refreshedTarget = this.resolveCompoundSessionTokenRange(request, context.definition, refreshed.v);
+                }
+                request.requestContext.resolvedPartitionKeyRange = refreshedTarget;
+
+                String originalToken = request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN);
+                ISessionToken requiredToken = SessionTokenHelper.scopeCompoundSessionToken(
+                    originalToken, refreshedTarget, true);
+                if (requiredToken == null) {
+                    return response != null ? Mono.just(response) : Mono.error(error);
+                }
+
+                String responseSessionToken = responseHeaders.get(HttpConstants.HttpHeaders.SESSION_TOKEN);
+                Utils.ValueHolder<ISessionToken> responseTokenHolder = Utils.ValueHolder.initialize(null);
+                ISessionToken responseToken = SessionTokenHelper.tryParse(responseSessionToken, responseTokenHolder)
+                    ? responseTokenHolder.v
+                    : null;
+                if (responseToken != null && isResponseTokenSatisfyingRequired(requiredToken, responseToken)) {
+                    return response != null ? Mono.just(response) : Mono.error(error);
+                }
+
+                request.requestContext.sessionToken = requiredToken;
+                return this.executePreparedRequest(request, requestUri);
+            });
+    }
+
+    private boolean isEligibleForStaleSplitRetry(
+        RxDocumentServiceRequest request,
+        RxDocumentServiceResponse response,
+        CosmosException error) {
+
+        if (response != null) {
+            return request.isReadOnlyRequest();
+        }
+
+        if (error == null) {
+            return false;
+        }
+
+        boolean isNonSessionNotFound = error.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND
+            && !Exceptions.isSubStatusCode(error, HttpConstants.SubStatusCodes.READ_SESSION_NOT_AVAILABLE);
+
+        if (request.isReadOnlyRequest()) {
+            return isNonSessionNotFound;
+        }
+
+        OperationType operationType = request.getOperationType();
+        return this.useMultipleWriteLocations
+            && (operationType == OperationType.Replace
+                || operationType == OperationType.Patch
+                || operationType == OperationType.Delete)
+            && (isNonSessionNotFound || error.getStatusCode() == HttpConstants.StatusCodes.PRECONDITION_FAILED);
+    }
+
+    private static String extractResponsePartitionKeyRangeId(Map<String, String> responseHeaders) {
+        if (responseHeaders == null) {
+            return null;
+        }
+        String pkRangeIdHeader = responseHeaders.get(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID);
+        if (StringUtils.isNotEmpty(pkRangeIdHeader)) {
+            int commaIndex = pkRangeIdHeader.lastIndexOf(',');
+            String pkRangeId = commaIndex >= 0 ? pkRangeIdHeader.substring(commaIndex + 1) : pkRangeIdHeader;
+            if (StringUtils.isNotEmpty(pkRangeId)) {
+                return pkRangeId;
+            }
+        }
+        String responseSessionToken = responseHeaders.get(HttpConstants.HttpHeaders.SESSION_TOKEN);
+        if (StringUtils.isNotEmpty(responseSessionToken)
+            && !SessionTokenHelper.isCompoundSessionToken(responseSessionToken)) {
+            int colonIndex = responseSessionToken.indexOf(':');
+            if (colonIndex > 0) {
+                return responseSessionToken.substring(0, colonIndex);
+            }
+        }
+        return null;
+    }
+
+    private static boolean isResponseTokenSatisfyingRequired(
+        ISessionToken requiredToken,
+        ISessionToken responseToken) {
+
+        try {
+            return requiredToken.isValid(responseToken);
+        } catch (InternalServerErrorException e) {
+            // Incompatible region sets for the same version: conservatively retry once with requiredToken.
+            return false;
+        }
+    }
+
+    private static final class CompoundSessionTokenContext {
+        private final String collectionRid;
+        private final PartitionKeyDefinition definition;
+        private final CollectionRoutingMap routingMap;
+        private final MetadataDiagnosticsContext diagnostics;
+
+        private CompoundSessionTokenContext(
+            String collectionRid,
+            PartitionKeyDefinition definition,
+            CollectionRoutingMap routingMap,
+            MetadataDiagnosticsContext diagnostics) {
+            this.collectionRid = collectionRid;
+            this.definition = definition;
+            this.routingMap = routingMap;
+            this.diagnostics = diagnostics;
+        }
     }
 
     private PartitionKeyRange resolveCompoundSessionTokenRange(

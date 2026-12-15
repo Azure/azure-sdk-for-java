@@ -50,6 +50,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static com.azure.cosmos.implementation.TestUtils.mockDiagnosticsClientContext;
@@ -2382,6 +2383,490 @@ public class RxGatewayStoreModelTest {
         assertThat(sentRequest.get().headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
             .isEqualTo(originalToken);
         assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
+    }
+
+    @Test(groups = "unit")
+    public void step5StaleParentSplitLagging200RetriesOnceWithChildToken() throws Exception {
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        ByteBuf staleBody = PooledByteBufAllocator.DEFAULT.buffer();
+        staleBody.writeCharSequence("{\"id\":\"stale\"}", StandardCharsets.UTF_8);
+        ByteBuf freshBody = PooledByteBufAllocator.DEFAULT.buffer();
+        freshBody.writeCharSequence("{\"id\":\"fresh\"}", StandardCharsets.UTF_8);
+
+        HttpHeaders staleHeaders = new HttpHeaders();
+        staleHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "ccZ1ANCszwk=,1");
+        staleHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
+        HttpHeaders freshHeaders = new HttpHeaders();
+        freshHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        freshHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#200#1=200");
+
+        HttpClient httpClient = mockSequenceHttpClient(
+            sentRequests,
+            Arrays.asList(
+                mockHttpResponse(200, staleHeaders, staleBody),
+                mockHttpResponse(200, freshHeaders, freshBody)));
+
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(storeModel, "0", "1", Collections.singletonList("0"), false);
+
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, OperationType.Read, originalToken);
+
+        RxDocumentServiceResponse response = storeModel
+            .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
+            .block();
+
+        assertThat(sentRequests).hasSize(2);
+        assertThat(sentRequests.get(0).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("0:1#100#1=100");
+        assertThat(sentRequests.get(1).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("1:1#200#1=200");
+        assertThat(response).isNotNull();
+        assertThat(response.getResponseBody().get("id").asText()).isEqualTo("fresh");
+        assertThat(response.getResponseHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("1:1#200#1=200");
+        assertThat(staleBody.refCnt()).isZero();
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
+        Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+            Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+    }
+
+    @Test(groups = "unit")
+    public void step5StaleParentSplitCaughtUp200SkipsRetry() throws Exception {
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        HttpHeaders caughtUpHeaders = new HttpHeaders();
+        caughtUpHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        caughtUpHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#250#1=250");
+
+        HttpClient httpClient = mockSequenceHttpClient(
+            sentRequests,
+            Collections.singletonList(mockHttpResponse(200, caughtUpHeaders, Unpooled.EMPTY_BUFFER)));
+
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(storeModel, "0", "1", Collections.singletonList("0"), false);
+
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, OperationType.Read, originalToken);
+
+        RxDocumentServiceResponse response = storeModel
+            .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
+            .block();
+
+        assertThat(sentRequests).hasSize(1);
+        assertThat(sentRequests.get(0).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("0:1#100#1=100");
+        assertThat(response).isNotNull();
+        assertThat(response.getResponseHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("1:1#250#1=250");
+        assertThat(request.requestContext.resolvedPartitionKeyRange.getId()).isEqualTo("1");
+        Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+            Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+    }
+
+    @Test(groups = "unit")
+    public void step5StaleParentSplitLagging404OnReadRetriesOnceAndDoesNotRetry404_1002() throws Exception {
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        HttpHeaders notFoundHeaders = new HttpHeaders();
+        notFoundHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        notFoundHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
+        HttpHeaders freshHeaders = new HttpHeaders();
+        freshHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        freshHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#200#1=200");
+
+        HttpClient httpClient = mockSequenceHttpClient(
+            sentRequests,
+            Arrays.asList(
+                mockHttpResponse(404, notFoundHeaders, Unpooled.wrappedBuffer("{\"code\":\"NotFound\"}".getBytes(StandardCharsets.UTF_8))),
+                mockHttpResponse(200, freshHeaders, Unpooled.EMPTY_BUFFER)));
+
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(storeModel, "0", "1", Collections.singletonList("0"), false);
+
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, OperationType.Read, originalToken);
+
+        RxDocumentServiceResponse response = storeModel
+            .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
+            .block();
+
+        assertThat(sentRequests).hasSize(2);
+        assertThat(sentRequests.get(0).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("0:1#100#1=100");
+        assertThat(sentRequests.get(1).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("1:1#200#1=200");
+        assertThat(response).isNotNull();
+        assertThat(response.getStatusCode()).isEqualTo(200);
+        Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+            Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+
+        // 404/1002 (READ_SESSION_NOT_AVAILABLE) must NOT be retried by Step 5.
+        List<HttpRequest> sent1002 = new ArrayList<>();
+        HttpHeaders headers1002 = new HttpHeaders();
+        headers1002.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        headers1002.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
+        headers1002.set(HttpConstants.HttpHeaders.SUB_STATUS, String.valueOf(HttpConstants.SubStatusCodes.READ_SESSION_NOT_AVAILABLE));
+
+        HttpClient httpClient1002 = mockSequenceHttpClient(
+            sent1002,
+            Collections.singletonList(mockHttpResponse(
+                404, headers1002, Unpooled.wrappedBuffer("{\"code\":\"NotFound\"}".getBytes(StandardCharsets.UTF_8)))));
+        RxGatewayStoreModel storeModel1002 = createGatewayModelWithHttpClient(
+            clientContext, httpClient1002, Mockito.mock(ISessionContainer.class));
+        RxPartitionKeyRangeCache rangeCache1002 = configureStaleParentSplitCaches(
+            storeModel1002, "0", "1", Collections.singletonList("0"), false);
+
+        RxDocumentServiceRequest request1002 = createPointRequest(clientContext, OperationType.Read, originalToken);
+        StepVerifier.create(storeModel1002.performRequestInternal(
+                request1002, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")))
+            .expectErrorSatisfies(t -> {
+                assertThat(t).isInstanceOf(CosmosException.class);
+                CosmosException ce = (CosmosException) t;
+                assertThat(ce.getStatusCode()).isEqualTo(404);
+                assertThat(ce.getSubStatusCode()).isEqualTo(HttpConstants.SubStatusCodes.READ_SESSION_NOT_AVAILABLE);
+            })
+            .verify(Duration.ofMillis(TIMEOUT));
+        assertThat(sent1002).hasSize(1);
+        Mockito.verify(rangeCache1002, Mockito.never()).tryLookupAsync(
+            Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+    }
+
+    @DataProvider(name = "step5MultiMasterWriteRetryCases")
+    public Object[][] step5MultiMasterWriteRetryCases() {
+        return new Object[][] {
+            {OperationType.Replace, 404, true, true},
+            {OperationType.Replace, 412, true, true},
+            {OperationType.Patch, 404, true, true},
+            {OperationType.Patch, 412, true, true},
+            {OperationType.Delete, 404, true, true},
+            {OperationType.Delete, 412, true, true},
+            {OperationType.Replace, 404, false, false},
+            {OperationType.Delete, 412, false, false}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "step5MultiMasterWriteRetryCases")
+    public void step5StaleParentSplitMultiMasterWriteErrorsRetryOnce(
+        OperationType operationType,
+        int firstStatusCode,
+        boolean useMultipleWriteLocations,
+        boolean expectRetry) throws Exception {
+
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        HttpHeaders errHeaders = new HttpHeaders();
+        errHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        errHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
+        HttpHeaders okHeaders = new HttpHeaders();
+        okHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        okHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#200#1=200");
+
+        List<HttpResponse> responses = expectRetry
+            ? Arrays.asList(
+                mockHttpResponse(firstStatusCode, errHeaders, Unpooled.wrappedBuffer("{\"code\":\"Err\"}".getBytes(StandardCharsets.UTF_8))),
+                mockHttpResponse(200, okHeaders, Unpooled.EMPTY_BUFFER))
+            : Collections.singletonList(
+                mockHttpResponse(firstStatusCode, errHeaders, Unpooled.wrappedBuffer("{\"code\":\"Err\"}".getBytes(StandardCharsets.UTF_8))));
+
+        HttpClient httpClient = mockSequenceHttpClient(sentRequests, responses);
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        storeModel.setUseMultipleWriteLocations(useMultipleWriteLocations);
+        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(
+            storeModel, "0", "1", Collections.singletonList("0"), false);
+
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, operationType, originalToken);
+
+        if (expectRetry) {
+            RxDocumentServiceResponse response = storeModel
+                .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
+                .block();
+            assertThat(response).isNotNull();
+            assertThat(response.getStatusCode()).isEqualTo(200);
+            assertThat(sentRequests).hasSize(2);
+            assertThat(sentRequests.get(0).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+                .isEqualTo("0:1#100#1=100");
+            assertThat(sentRequests.get(1).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+                .isEqualTo("1:1#200#1=200");
+            Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+                Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+        } else {
+            StepVerifier.create(storeModel.performRequestInternal(
+                    request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")))
+                .expectErrorSatisfies(t -> {
+                    assertThat(t).isInstanceOf(CosmosException.class);
+                    assertThat(((CosmosException) t).getStatusCode()).isEqualTo(firstStatusCode);
+                })
+                .verify(Duration.ofMillis(TIMEOUT));
+            assertThat(sentRequests).hasSize(1);
+            Mockito.verify(rangeCache, Mockito.never()).tryLookupAsync(
+                Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+        }
+    }
+
+    @DataProvider(name = "step5NonRetryableWriteCases")
+    public Object[][] step5NonRetryableWriteCases() {
+        return new Object[][] {
+            {OperationType.Replace, 200},
+            {OperationType.Create, 201},
+            {OperationType.Create, 409},
+            {OperationType.Create, 404},
+            {OperationType.Upsert, 404},
+            {OperationType.Batch, 404},
+            {OperationType.ExecuteJavaScript, 404}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "step5NonRetryableWriteCases")
+    public void step5NeverRetriesCommittedWritesOrNonIdempotentWriteErrors(
+        OperationType operationType,
+        int statusCode) throws Exception {
+
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        HttpHeaders splitHeaders = new HttpHeaders();
+        splitHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        splitHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
+
+        ByteBuf body = statusCode >= 400
+            ? Unpooled.wrappedBuffer("{\"code\":\"Err\"}".getBytes(StandardCharsets.UTF_8))
+            : Unpooled.EMPTY_BUFFER;
+        HttpClient httpClient = mockSequenceHttpClient(
+            sentRequests,
+            Collections.singletonList(mockHttpResponse(statusCode, splitHeaders, body)));
+
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        storeModel.setUseMultipleWriteLocations(true);
+        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(
+            storeModel, "0", "1", Collections.singletonList("0"), false);
+
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, operationType, originalToken);
+
+        if (statusCode < 400) {
+            RxDocumentServiceResponse response = storeModel
+                .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
+                .block();
+            assertThat(response).isNotNull();
+            assertThat(response.getStatusCode()).isEqualTo(statusCode);
+        } else {
+            StepVerifier.create(storeModel.performRequestInternal(
+                    request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")))
+                .expectErrorSatisfies(t -> {
+                    assertThat(t).isInstanceOf(CosmosException.class);
+                    assertThat(((CosmosException) t).getStatusCode()).isEqualTo(statusCode);
+                })
+                .verify(Duration.ofMillis(TIMEOUT));
+        }
+
+        assertThat(sentRequests).hasSize(1);
+        Mockito.verify(rangeCache, Mockito.never()).tryLookupAsync(
+            Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+    }
+
+    @Test(groups = "unit")
+    public void step5StalePreMergeMultiParentLagging200MergesParentsAndRetriesOnce() throws Exception {
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        HttpHeaders laggingHeaders = new HttpHeaders();
+        laggingHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "2");
+        laggingHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "2:1#120#1=120");
+        HttpHeaders freshHeaders = new HttpHeaders();
+        freshHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "2");
+        freshHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "2:1#150#1=150");
+
+        HttpClient httpClient = mockSequenceHttpClient(
+            sentRequests,
+            Arrays.asList(
+                mockHttpResponse(200, laggingHeaders, Unpooled.EMPTY_BUFFER),
+                mockHttpResponse(200, freshHeaders, Unpooled.EMPTY_BUFFER)));
+
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(
+            storeModel, "0", "2", Arrays.asList("0", "1"), false);
+
+        String originalToken = "0:1#100#1=100,1:1#150#1=150";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, OperationType.Read, originalToken);
+
+        RxDocumentServiceResponse response = storeModel
+            .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
+            .block();
+
+        assertThat(sentRequests).hasSize(2);
+        assertThat(sentRequests.get(0).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("0:1#100#1=100");
+        assertThat(sentRequests.get(1).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("2:1#150#1=150");
+        assertThat(response).isNotNull();
+        assertThat(response.getResponseHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("2:1#150#1=150");
+        Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+            Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+    }
+
+    @Test(groups = "unit")
+    public void step5SplitRefreshReturnsNullFailsFastWithCollectionRoutingMapNotFoundException() throws Exception {
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        ByteBuf staleBody = PooledByteBufAllocator.DEFAULT.buffer();
+        staleBody.writeCharSequence("{\"id\":\"stale\"}", StandardCharsets.UTF_8);
+        HttpHeaders laggingHeaders = new HttpHeaders();
+        laggingHeaders.set(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        laggingHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
+
+        HttpClient httpClient = mockSequenceHttpClient(
+            sentRequests,
+            Collections.singletonList(mockHttpResponse(200, laggingHeaders, staleBody)));
+
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        configureStaleParentSplitCaches(storeModel, "0", "1", Collections.singletonList("0"), true);
+
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, OperationType.Read, originalToken);
+
+        StepVerifier.create(storeModel.performRequestInternal(
+                request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1")))
+            .expectError(CollectionRoutingMapNotFoundException.class)
+            .verify(Duration.ofMillis(TIMEOUT));
+
+        assertThat(sentRequests).hasSize(1);
+        assertThat(staleBody.refCnt()).isZero();
+    }
+
+    @Test(groups = "unit")
+    public void step5FallsBackToResponseSessionTokenPrefixWhenPkRangeIdHeaderAbsent() throws Exception {
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        List<HttpRequest> sentRequests = new ArrayList<>();
+        HttpHeaders laggingHeaders = new HttpHeaders();
+        laggingHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#150#1=150");
+        HttpHeaders freshHeaders = new HttpHeaders();
+        freshHeaders.set(HttpConstants.HttpHeaders.SESSION_TOKEN, "1:1#200#1=200");
+
+        HttpClient httpClient = mockSequenceHttpClient(
+            sentRequests,
+            Arrays.asList(
+                mockHttpResponse(200, laggingHeaders, Unpooled.EMPTY_BUFFER),
+                mockHttpResponse(200, freshHeaders, Unpooled.EMPTY_BUFFER)));
+
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        RxPartitionKeyRangeCache rangeCache = configureStaleParentSplitCaches(
+            storeModel, "0", "1", Collections.singletonList("0"), false);
+
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        RxDocumentServiceRequest request = createPointRequest(clientContext, OperationType.Read, originalToken);
+
+        RxDocumentServiceResponse response = storeModel
+            .performRequestInternal(request, URI.create("https://localhost/dbs/db/colls/col/docs/doc1"))
+            .block();
+
+        assertThat(sentRequests).hasSize(2);
+        assertThat(sentRequests.get(0).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("0:1#100#1=100");
+        assertThat(sentRequests.get(1).headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("1:1#200#1=200");
+        assertThat(response).isNotNull();
+        assertThat(response.getResponseHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("1:1#200#1=200");
+        Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+            Mockito.any(), Mockito.eq("ccZ1ANCszwk="), Mockito.notNull(), Mockito.eq(true), Mockito.any());
+    }
+
+    private static RxDocumentServiceRequest createPointRequest(
+        DiagnosticsClientContext clientContext,
+        OperationType operationType,
+        String sessionToken) {
+
+        RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(
+            clientContext, operationType, "/dbs/db/colls/col/docs/doc1", ResourceType.Document);
+        request.setResponseTimeout(Duration.ofMillis(TIMEOUT));
+        request.setPartitionKeyInternal(PartitionKeyInternal.fromObjectArray(Collections.singletonList("pkVal"), true));
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, sessionToken);
+        return request;
+    }
+
+    private static RxPartitionKeyRangeCache configureStaleParentSplitCaches(
+        RxGatewayStoreModel storeModel,
+        String staleRangeId,
+        String refreshedRangeId,
+        List<String> refreshedParents,
+        boolean nullOnRefresh) {
+
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/pk"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setPartitionKey(definition);
+
+        PartitionKeyRange staleRange = new PartitionKeyRange(staleRangeId, "", "FF");
+        PartitionKeyRange refreshedRange = new PartitionKeyRange(refreshedRangeId, "", "FF", refreshedParents);
+
+        CollectionRoutingMap cachedMap = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(cachedMap.getRangeByEffectivePartitionKey(Mockito.anyString())).thenReturn(staleRange);
+        Mockito.when(cachedMap.tryGetRangeByPartitionKeyRangeId(staleRangeId)).thenReturn(staleRange);
+
+        CollectionRoutingMap refreshedMap = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(refreshedMap.getRangeByEffectivePartitionKey(Mockito.anyString())).thenReturn(refreshedRange);
+        Mockito.when(refreshedMap.tryGetRangeByPartitionKeyRangeId(refreshedRangeId)).thenReturn(refreshedRange);
+
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(collection)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(cachedMap)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cachedMap), Mockito.eq(true), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(nullOnRefresh ? null : refreshedMap)));
+
+        storeModel.setCollectionCache(collectionCache);
+        storeModel.setPartitionKeyRangeCache(rangeCache);
+        return rangeCache;
+    }
+
+    private static HttpResponse mockHttpResponse(int statusCode, HttpHeaders headers, ByteBuf body) {
+        return new HttpResponse() {
+            @Override public int statusCode() { return statusCode; }
+            @Override public String headerValue(String name) { return headers.value(name); }
+            @Override public HttpHeaders headers() { return headers; }
+            @Override public Mono<ByteBuf> body() {
+                // Mirror Reactor Netty ByteBufFlux auto-release after downstream retains the emitted buffer.
+                return Mono.just(body).doFinally(signal -> {
+                    if (body != Unpooled.EMPTY_BUFFER && body.refCnt() > 0) {
+                        body.release();
+                    }
+                });
+            }
+            @Override public Mono<String> bodyAsString() { return Mono.just(""); }
+            @Override public void close() {}
+        };
+    }
+
+    private static HttpClient mockSequenceHttpClient(
+        List<HttpRequest> sentRequests,
+        List<HttpResponse> responses) {
+
+        HttpClient httpClient = Mockito.mock(HttpClient.class);
+        AtomicInteger callIndex = new AtomicInteger();
+        Mockito.doAnswer(invocation -> {
+            HttpRequest req = invocation.getArgument(0);
+            sentRequests.add(req);
+            int idx = callIndex.getAndIncrement();
+            HttpResponse response = responses.get(idx);
+            response.withRequest(req);
+            return Mono.just(response);
+        }).when(httpClient).send(any(HttpRequest.class), any(Duration.class));
+        return httpClient;
     }
 
     private static HttpClient mockCapturingHttpClient(AtomicReference<HttpRequest> sentRequest) {

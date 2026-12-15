@@ -1,7 +1,7 @@
 # Compound Session Token Partition Scoping Specification
 
-- **Status:** Implemented (PR #51626, building on PR #51102)
-- **Date:** 2026-12-14
+- **Status:** Implemented (PR #51626, building on PR #51102), including Step 5 Post-Response Stale-Split Verification
+- **Date:** 2026-12-15 (created 2026-12-14)
 
 ## Table of Contents
 
@@ -48,7 +48,7 @@ Scoping executes in `RxGatewayStoreModel.performRequestInternal` (after existing
 2. **Compound token present**: `SessionTokenHelper.isCompoundSessionToken(token)` returns `true` (`token != null && (token.indexOf(',') >= 0 || token.indexOf(';') >= 0)`).
 3. **Metadata caches available**: `this.collectionCache != null && this.partitionKeyRangeCache != null`.
 
-### 2.2 Complete Case Matrix
+### 2.2 Request Eligibility Matrix
 
 | Request Scenario | `x-ms-session-token` Input | Requires Compound Scoping? | Action Taken |
 |---|---|---|---|
@@ -57,15 +57,37 @@ Scoping executes in `RxGatewayStoreModel.performRequestInternal` (after existing
 | **Explicit compound token on single-master non-Batch write** | `0:...,1:...` | **No** | `applySessionToken` removes `x-ms-session-token` before `performRequestInternal`. |
 | **Explicit compound token under non-Session consistency** (Eventual, ConsistentPrefix, BoundedStaleness, Strong) | `0:...,1:...` | **No** | `applySessionToken` removes `x-ms-session-token` before `performRequestInternal`. |
 | **Master / control-plane operation or `QueryPlan`** (Database, Collection, Offer, PartitionKeyRange, User, Permission, Trigger, UDF, StoredProcedure CRUD, `QueryPlan`) | Any (including compound) | **No** | `applySessionToken` strips `x-ms-session-token` before `performRequestInternal`. |
-| **Explicit single-segment token** (no `,` or `;`, e.g., `1:1#20#1=20`) | Single segment | **No** | Fast-path bypass (`indexOf(',') < 0 && indexOf(';') < 0`); forwarded as-is with zero extra metadata lookups. |
+| **Explicit single-segment token** (no `,` or `;`, e.g., `1:1#20#1=20` or gone parent `0:1#100`) | Single segment | **No** | Fast-path bypass (`indexOf(',') < 0 && indexOf(';') < 0`); forwarded verbatim with zero extra metadata lookups. |
 | **Ambient session (no explicit header)** on Session-consistent read / Batch / multi-master write | Absent / empty | **No (resolved directly as partition-local)** | `applySessionToken` resolves a single physical range (`PARTITION_KEY_RANGE_ID` -> single physical PK / `PartitionKeyInternal.Empty` -> single-range `START_EPK`/`END_EPK`) and writes a single-range token via `SessionTokenHelper.setPartitionLocalSessionToken`. If no single range or metadata is available, no ambient token is added (no `resolveGlobalSessionToken` fallback). |
 | **Standalone / bootstrap `RxGatewayStoreModel` without caches** (`collectionCache == null` or `partitionKeyRangeCache == null`) | Compound token | **No** | `shouldScopeCompoundSessionToken` returns `false`; header passes through unchanged without NPE. |
+
+### 2.3 Compound Session Token Types Matrix
+
+Once a request qualifies under Section 2.1, every compound token shape resolves deterministically based on token content and whether the client's cached `CollectionRoutingMap` is fresh or stale *(example assumes parent `0` split to child `1`, or parents `0` and `1` merged to `2`, or multi-level split `0 -> 1 -> 3`)*:
+
+| # | Compound Token Type | Example | Cached Map Fresh | Cached Map Stale (Pre-Split / Pre-Merge) |
+|---|---|---|---|---|
+| 1 | **Active target + siblings** (`,` or `;`, including mixed delimiters and `>100 KiB` tokens) | `1:1#200,2:1#50` or `1:1#200;2:1#50` | **Pass 1:** sends `1:1#200` (0 refreshes) | **Pass 1 miss -> Pass 2:** refreshes once, sends `1:1#200` |
+| 2 | **Duplicate target segments** | `1:1#100,1:1#200,2:1#50` | **Pass 1:** merges via `ISessionToken.merge` -> sends `1:1#200` (0 refreshes) | **Pass 1 miss -> Pass 2:** refreshes once, merges -> sends `1:1#200` |
+| 3 | **Target + parent(s)** | `0:1#100,1:1#200` | **Pass 1:** merges `0 + 1` -> sends `1:1#200` (0 refreshes) | **Pass 1** sends `0:1#100` -> **Step 5:** response returns from `1 != 0`; refreshes once; if response LSN `< 1#200`, performs **1 in-region retry** with `1:1#200` |
+| 4 | **Parent-only (post-split)** | `0:1#100,9:1#20` | **Pass 1 miss -> Pass 2:** re-keys parent `0` -> sends `1:1#100` | **Pass 1:** sends `0:1#100` (no newer child segment exists; response refreshes cache for next request) |
+| 5 | **Multi-parent (post-merge `0,1 -> 2`)** | `0:1#100,1:1#150` | **Pass 1 miss -> Pass 2:** merges `0 + 1`, re-keys -> sends `2:1#150` | **Pass 1** sends `0:1#100` -> **Step 5:** response returns from `2 != 0`; refreshes once, merges `0 + 1`; if response LSN `< 1#150`, performs **1 in-region retry** with `2:1#150` |
+| 6 | **Grandparent + grandchild (`0 -> 1 -> 3`)** | `0:1#100,3:1#300` | **Pass 1** (cache at `3`): sends `3:1#300` (0 refreshes) | **Cache at intermediate `1`:** Pass 1 misses -> Pass 2 refreshes to `3`, sends `3:1#300`. **Cache at `0`:** Pass 1 sends `0:1#100` -> **Step 5:** sees `3 != 0`, refreshes to `3`, retries once with `3:1#300` if lagging |
+| 7 | **Cross-version merge** (e.g., region add/remove bumped version `1 -> 2`) | `0:1#500#1=500,1:2#50#1=50` | **Pass 1:** `VectorSessionToken.merge` picks higher version (`2`), takes its region set and false-progress-protected `globalLsn` | Same after Pass 2 / Step 5 refresh |
+| 8 | **Target + unrelated / unknown ranges** | `1:1#200,999:1#10` | **Pass 1:** validates all segments, ignores `999`, sends `1:1#200` (0 refreshes) | **Pass 1 miss -> Pass 2:** refreshes once, sends `1:1#200` |
+| 9 | **Unrelated ranges only / empty delimiters / whitespace-mismatched IDs** | `98:1#10,99:1#20` or `,,,` or `"0:1#10, 1:1#20"` | **Pass 2 -> Fallback:** omits wire token (eventual) + bounded 512-char diagnostic + `WARN` | Same |
+| 10 | **Valid token + unresolved / multi-range target** | `0:1#10,1:1#20` (multi-range EPK or gone `pkRangeId`) | **Pass 2 -> Fallback:** omits wire token (gone `pkRangeId` gets `410/1002` -> split recovery retries children with preserved token) | Same |
+| 11 | **Incompatible same-version region sets when merging matching segments** | `0:5#100#1=100,0:5#200#1=200#2=50` | **Fail-fast:** `VectorSessionToken.merge` throws `InternalServerErrorException` (`INVALID_REGIONS_IN_SESSION_TOKEN`), matching Compute Gateway & Direct | Same |
+| 12 | **Malformed segment anywhere** (missing `:`, extra `:`, invalid vector, trailing space, legacy V1 `0:500`) | `1:1#200,bad` or `1:1#200,2:invalid` | **Fail-fast:** throws `BadRequestException` (`CosmosException`, HTTP 400), no wire request | Same |
+| 13 | **Valid token + missing metadata (`ValueHolder(null)`)** | Any valid token when cache returns `null` | **Fail-fast:** throws `IllegalStateException` / `CollectionRoutingMapNotFoundException`, no wire request | Same |
+
+*(Note on container delete + recreate with the same name: stale `collectionCache` receives `410 / 1000` (`InvalidPartitionException`), refreshes `collectionCache`, and retries with the preserved compound token; matching numeric range IDs with higher old LSNs surface `404 / 1002`, identical across Direct, Gateway V1, and Gateway V2 since Cosmos DB session tokens do not encode collection RID.)*
 
 ---
 
 ## 3. Actions Taken to Determine Scope
 
-Before sending each Gateway attempt (including retries and hedges), the SDK narrows a compound session token down to a single physical partition in four steps, using at most one forced routing-map refresh:
+Before sending each Gateway attempt (including retries and hedges), the SDK narrows a compound session token down to a single physical partition in four pre-send steps (using at most one forced routing-map refresh), followed by a post-response verification step for stale-cache point splits:
 
 ```mermaid
 flowchart TD
@@ -77,6 +99,7 @@ flowchart TD
     F --> G[Pass 2: Merge all matching target<br/>and parent partition segments]
     G -- Found --> E
     G -- Not found --> H[Cannot be scoped: omit wire session token<br/>record diagnostics + WARN log]
+    E --> I[5. If response pkRangeId != sentRangeId<br/>and eligible op lags refreshed child token,<br/>refresh once and retry once in-region]
 ```
 
 ### Step 1 — Load Container Metadata and Partition Map
@@ -102,6 +125,28 @@ While scanning the compound token (splitting on `,` and `;`), the SDK validates 
 
 ### Step 4 — Write Only to the Per-Attempt Wire Request
 The SDK **never** overwrites the caller's original compound token on the request or options. Instead, it writes `<targetPartitionId>:<scopedToken>` (or omits the token when it cannot be scoped) only onto the outgoing per-attempt HTTP headers (Gateway V1) or RNTBD frame (Gateway V2).
+
+### Step 5 — Post-Response Stale-Split Verification (Single In-Region Retry)
+
+Unlike Direct mode (where contacting a gone parent replica returns `410 / 1002`), point-key-routed Gateway operations (`readItem`, single-PK `queryItems`, `Batch`, `ExecuteJavaScript`, and multi-master point writes) send `PartitionKey` / point `EffectivePartitionKey` rather than `PartitionKeyRangeId`. Compute Gateway and Thin Proxy absorb splits internally for point keys and return `200` / `304` / `404-0` / `412` directly from the new child partition. If the client's cache was stale on parent `0` and the caller's compound token carried **both** `0` and newer child `1` (`0:1#100,1:1#200`), Pass 1 matched `0` without refreshing and could receive a response from a lagging replica of child `1` (e.g., at `1#150`).
+
+Step 5 closes this window in `RxGatewayStoreModel` (shared identically by Gateway V1 and Gateway V2 via inheritance) **without** speculative pre-send `/pkranges` calls or mutable cooldown state by relying strictly on the server's authoritative response headers (`PARTITION_KEY_RANGE_ID` — stripping any `<collectionRid>,` prefix — falling back to the `<pkRangeId>:` prefix of response `x-ms-session-token`) and strongly consistent `/pkranges` metadata:
+
+| # | Operation | Response / Error | `responsePkRangeId` vs `sentRange` | Refreshed `requiredToken` vs `responseToken` | Action |
+|---|---|---|---|---|---|
+| 1 | Any | Any | Equal or absent | — | **No refresh, no retry** (99.99% fast path — zero I/O, zero parsing). |
+| 2 | Read-only (`Read`, `Query`, `SqlQuery`, `ReadFeed`) | `2xx` / `304` / `404-0` | Different (`"1" != "0"`) | `requiredToken == null` | Refresh map once; **no retry** (no barrier for child `"1"`). |
+| 3 | Read-only | `2xx` / `304` / `404-0` | Different | `requiredToken.isValid(responseToken) == true` | Refresh map once; **no retry** (replica already caught up to `requiredToken`). |
+| 4 | Read-only | `2xx` / `304` | Different | `responseToken` absent, lags (`isValid == false`), or throws region mismatch | Refresh map once; **1 in-region retry** with `1:<requiredToken>`. |
+| 5 | Read-only | `404 / 0` (`NotFoundException`, substatus `!= 1002`) | Different | `responseToken` absent, lags, or throws region mismatch | Refresh map once; **1 in-region retry** with `1:<requiredToken>` (newly written item missing on lagging replica). |
+| 6 | Read-only | `404 / 1002`, `410 / 1002`, `429`, `503`, `400`, etc. | Any | — | **No Step-5 retry** — existing retry policies already retry with preserved original compound token. |
+| 7 | Multi-master `Replace`, `Patch`, `Delete` | `404 / 0` (substatus `!= 1002`) or `412` (`PreconditionFailed`) | Different | `responseToken` absent, lags, or throws region mismatch | Refresh map once; **1 in-region retry** with `1:<requiredToken>` (nothing committed on server; lagging replica had missing doc or stale ETag). |
+| 8 | Multi-master `Replace`, `Patch`, `Delete` | `404 / 0` or `412` | Different | `requiredToken == null` or `isValid == true` | Refresh map once; **no retry** (item genuinely absent or real ETag conflict). |
+| 9 | Any write (`Create`, `Upsert`, `Replace`, `Patch`, `Delete`, `Batch`, `ExecuteJavaScript`) | `2xx` | Different | — | **Never retry** (already committed); `captureSessionTokenAndHandlePartitionSplit` refreshes cache for subsequent requests. |
+| 10 | `Create`, `Upsert`, `Batch`, `ExecuteJavaScript` | Any error (`409`, `404/0`, `412`, etc.) | Different | — | **Never Step-5 retry** (non-idempotent / operations with side effects). |
+| 11 | Eligible row (2–5, 7–8) | Split detected; forced refresh returns `null` or throws | Different | Refresh failed | **Propagate failure** (`CollectionRoutingMapNotFoundException` or lookup error) — never silently return an unverified stale response. |
+
+**Resolution and buffer safety during Step 5:** Because `/pkranges` reads from master under Strong consistency, the forced refresh returns the active routing map containing `responsePkRangeId`. Step 5 looks up `refreshed.v.tryGetRangeByPartitionKeyRangeId(responsePkRangeId)` (falling back to `resolveCompoundSessionTokenRange` if needed) to obtain the real `PartitionKeyRange` and its `parents`, then re-scopes `originalToken` with `includeParents = true`. Calling `executePreparedRequest(request, requestUri)` directly structurally caps the retry to **at most one** in-region attempt against the same endpoint. Because `StoreResponse` already releases its underlying Netty `ByteBuf` in `StoreResponse.parseResponsePayload`'s `finally` block during construction, discarding a stale `RxDocumentServiceResponse` requires no manual buffer release and leaks nothing.
 
 ---
 
@@ -147,7 +192,7 @@ Eventual-consistency fallback applies **only** to syntactically valid tokens whe
 | **Malformed segment anywhere in the token** (missing `:`, extra `:`, invalid vector format — even in an unrelated segment or after a valid/duplicate match) | Fails fast client-side with `BadRequestException` (`CosmosException`, HTTP 400) via `SessionTokenHelper.tryParse(...)` | **No** — fails fast before HTTP dispatch. |
 | **Incompatible same-version region sets when merging matching segments** | `VectorSessionToken.merge(...)` throws `InternalServerErrorException` (`INVALID_REGIONS_IN_SESSION_TOKEN`), matching Compute Gateway and Direct mode | **No** |
 | **Collection cache returns `null` (`collection.v == null`) or errors** | Fails fast with `IllegalStateException("Collection cannot be null")` or the underlying lookup exception | **No** |
-| **Routing map cache returns `null` (`cached.v == null` or `refreshed.v == null`) or errors** | Fails fast with `CollectionRoutingMapNotFoundException` or the underlying lookup exception | **No** |
+| **Routing map cache returns `null` (`cached.v == null` or `refreshed.v == null`) or errors** (including during Step 5 refresh) | Fails fast with `CollectionRoutingMapNotFoundException` or the underlying lookup exception | **No** (or discards stale response in Step 5) |
 | **Unattainable LSN in a matched target or parent segment** (e.g., `lsn + 1_000_000`) | Scoped `<targetId>:<advancedToken>` is sent on the wire; backend enforces the barrier and returns `404 / 1002 (READ_SESSION_NOT_AVAILABLE)` | **Yes** — barrier enforced. |
 
 ### Why Malformed Tokens and Missing Metadata Fail Fast (and Parity Notes)
@@ -162,6 +207,7 @@ Eventual-consistency fallback applies **only** to syntactically valid tokens whe
 
 - **Original token preserved on the logical request**: `request.getHeaders().get(SESSION_TOKEN)` is never overwritten during scoping or serialization; only the fresh per-attempt wire copy (`HttpHeaders` on V1, `RntbdRequest` on V2) receives the narrowed token or omission.
 - **Retries (`GatewayRetryWithRetryPolicy`, `ClientRetryPolicy`, `PartitionKeyRangeGoneRetryPolicy`)**: Because preparation runs inside `performRequestInternal` on each attempt and the logical request retains the original compound token, every retry re-evaluates against the latest routing map (for example, re-scoping from parent `0` on attempt 1 to child `1` on attempt 2 after a split).
+- **Post-response split retry safety**: Step 5 invokes `executePreparedRequest(request, requestUri)` directly (structurally capped at one in-region retry, so it cannot loop), never retries committed writes, and safely discards any stale response without leaking Netty buffers (`StoreResponse` releases its `ByteBuf` on construction).
 - **Concurrent availability hedges**: `RxDocumentServiceRequest.clone()` deep-copies `headers` and clones `requestContext` (`resolvedPartitionKeyRange`, `sessionToken`), so primary and hedged attempts scope and serialize independently without racing on shared maps or fields.
 - **Unrelated unknown range IDs**: Unknown or repeated **non-matching** range IDs in the compound token do not veto a valid match for the target (or parent) range, provided every segment is syntactically valid.
 
@@ -174,6 +220,7 @@ Eventual-consistency fallback applies **only** to syntactically valid tokens whe
 | **Compound token preparation** | Shared `RxGatewayStoreModel.prepareCompoundSessionToken` | Inherited from `RxGatewayStoreModel` | `SessionTokenHelper.setPartitionLocalSessionToken` (`getLocalSessionToken`) |
 | **How original token is preserved** | Logical request untouched; scoped token written only to fresh per-attempt HTTP `HttpHeaders` | Logical request untouched; scoped token written only to per-attempt `RntbdRequest` | Overwrites `request.getHeaders()` in place, then restores original token on terminate (`setOriginalSessionToken`) |
 | **Parent-range inheritance** | Merged with target on Pass 1 (if exact target present) and Pass 2 (after 1 refresh) | Merged with target on Pass 1 (if exact target present) and Pass 2 (after 1 refresh) | Always merged across target + parents |
+| **Stale-cache parent+child split recovery** | Step 5 response-header verification + 1 in-region retry | Step 5 inherited from `RxGatewayStoreModel` | Backend replica returns `410 / 1002` -> refresh & retry |
 | **Duplicate target/parent entries** | Merged via `ISessionToken.merge(...)` | Merged via `ISessionToken.merge(...)` | Merged via `highestSessionToken.merge(...)` |
 | **Fallback when scoping fails** | Omit `x-ms-session-token` (eventual) + bounded diagnostic + `WARN` | Omit RNTBD `SessionToken` (eventual) + bounded diagnostic + `WARN` | Omit `x-ms-session-token` (eventual) + diagnostic + `WARN` |
 | **Ambient token when range unresolved** | Omitted (no `resolveGlobalSessionToken` fallback) | Omitted (no `resolveGlobalSessionToken` fallback) | N/A (address resolution always resolves a single range) |
@@ -195,3 +242,9 @@ All scenarios below are implemented and verified in PR #51626:
 | Null-cache safety (`collectionCache == null` or `partitionKeyRangeCache == null`) | No NPE; compound header passes through unchanged | `RxGatewayStoreModelTest` |
 | Retries and concurrent cross-region availability hedges | Original compound token preserved across attempts and hedge clones | `RxGatewayStoreModelTest`, `GatewayCompoundSessionTokenE2ETest` |
 | >32 KiB (68 KiB) compound tokens over live HTTP/2 Gateway V1 & Gateway V2 | Zero HTTP/2 `GOAWAY` / `503-10001`; single-partition wire tokens verified end-to-end | `GatewayCompoundSessionTokenE2ETest`, `GatewaySessionTokenSplitE2ETest` |
+| Step 5: stale parent cache (`0`) + compound token `0:1#100,1:1#200` + lagging `200` (`1:1#150`) | Refreshes routing map once, discards stale response (0 `ByteBuf` leaks), executes 1 in-region retry with `1:1#200`, returns retry response (tested on both V1 and V2, including `<collectionRid>,<pkRangeId>` header format and `SESSION_TOKEN` prefix fallback) | `RxGatewayStoreModelTest`, `ThinClientRangeHeadersTest` |
+| Step 5: stale parent cache (`0`) + compound token `0:1#100,1:1#200` + caught-up `200` (`1:1#250`) | Refreshes routing map once, skips retry (`1#200.isValid(1#250) == true`), returns initial `200` (1 wire request total) | `RxGatewayStoreModelTest` |
+| Step 5: stale parent cache (`0`) + lagging `404/0` on read or `404/0` / `412` on multi-master `Replace`/`Patch`/`Delete` (vs. `404/1002` or single-master) | Refreshes routing map once, executes 1 in-region retry with `1:1#200`; `404/1002` and single-master writes are not retried in Step 5 | `RxGatewayStoreModelTest` |
+| Step 5: stale parent cache (`0`) + `2xx` write or `Create`/`Upsert`/`Batch`/`ExecuteJavaScript` error | Never retries in Step 5 (1 wire request total, 0 forced refreshes) | `RxGatewayStoreModelTest` |
+| Step 5: stale pre-merge cache (`0`) + multi-parent token `0:1#100,1:1#150` + lagging `200` from merged child `2` (`2:1#120`) | Refreshes routing map once, merges `0 + 1`, executes 1 in-region retry with `2:1#150` | `RxGatewayStoreModelTest` |
+| Step 5: split detected + forced refresh returns `ValueHolder(null)` | Discards stale response (0 `ByteBuf` leaks) and fails fast with `CollectionRoutingMapNotFoundException` | `RxGatewayStoreModelTest` |

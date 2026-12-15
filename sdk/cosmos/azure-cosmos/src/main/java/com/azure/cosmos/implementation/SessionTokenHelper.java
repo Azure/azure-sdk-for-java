@@ -330,7 +330,8 @@ public class SessionTokenHelper {
         parsedSessionToken.v = null;
         if (!Strings.isNullOrEmpty(sessionToken)) {
             String[] sessionTokenSegments = StringUtils.split(sessionToken,":");
-            return VectorSessionToken.tryCreate(sessionTokenSegments[sessionTokenSegments.length - 1], parsedSessionToken);
+            return sessionTokenSegments.length > 0
+                && VectorSessionToken.tryCreate(sessionTokenSegments[sessionTokenSegments.length - 1], parsedSessionToken);
         } else {
             return false;
         }
