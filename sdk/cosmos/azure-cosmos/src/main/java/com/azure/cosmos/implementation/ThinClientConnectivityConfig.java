@@ -85,9 +85,19 @@ public final class ThinClientConnectivityConfig {
 
     /**
      * Per-request routing gate for the thin-client (Gateway V2) store model. Pure function of its
-     * inputs (unit-testable without a live client). Combines the client-level gate
-     * ({@link #isThinClientActiveForClient(boolean, boolean, Boolean, Boolean)}) with request-level
-     * eligibility (operation + resource type).
+     * inputs (unit-testable without a live client). Client-level signals supplied by the caller:
+     * <ul>
+     *   <li>{@code canThinClientBeUsed} — see {@link #canThinClientBeUsed()};</li>
+     *   <li>{@code hasThinClientReadLocations} — whether the service still advertises thin-client
+     *       regional endpoints;</li>
+     *   <li>{@code isThinClientEnabled} — tri-state {@code COSMOS.THINCLIENT_ENABLED}: non-{@code null}
+     *       is a hard contract bypassing the probe ({@code TRUE}→V2, {@code FALSE}→V1, already
+     *       excluded upstream); {@code null} defers to {@code proxyProbeDecision};</li>
+     *   <li>{@code proxyProbeDecision} — probe verdict ({@link GlobalEndpointManager#getProxyProbeDecision()}):
+     *       {@code TRUE}=proxy routable; {@code FALSE}/{@code null}=stay on Gateway V1. Consulted only
+     *       when {@code isThinClientEnabled} is {@code null}.</li>
+     * </ul>
+     * Remaining checks are request-level (operation + resource type).
      */
     public static boolean shouldUseThinClientStoreModel(
         boolean canThinClientBeUsed,
@@ -96,12 +106,20 @@ public final class ThinClientConnectivityConfig {
         Boolean proxyProbeDecision,
         RxDocumentServiceRequest request) {
 
-        return isThinClientActiveForClient(
-                canThinClientBeUsed,
-                hasThinClientReadLocations,
-                isThinClientEnabled,
-                proxyProbeDecision)
-            && isThinClientEligibleRequest(request);
+        if (!canThinClientBeUsed
+            || !hasThinClientReadLocations
+            || !isThinClientEligibleRequest(request)) {
+            return false;
+        }
+
+        // Explicit setting is a hard contract bypassing the probe (TRUE→V2, FALSE→V1, FALSE already
+        // filtered upstream).
+        if (isThinClientEnabled != null) {
+            return isThinClientEnabled;
+        }
+
+        // Unset: route to V2 only on an affirmative probe verdict; null/FALSE stay on Gateway V1.
+        return Boolean.TRUE.equals(proxyProbeDecision);
     }
 
     /**
