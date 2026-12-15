@@ -3,6 +3,7 @@
 
 package com.azure.storage.file.datalake.options;
 
+import com.azure.core.annotation.Fluent;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.file.datalake.models.FileExpirationOffset;
 
@@ -12,10 +13,12 @@ import java.time.OffsetDateTime;
 /**
  * Parameters for Schedule Deletion.
  */
+@Fluent
 public class FileScheduleDeletionOptions {
     private final Duration timeToExpire;
     private final FileExpirationOffset expiryRelativeTo;
     private final OffsetDateTime expiresOn;
+    private String leaseId;
 
     /**
      * Creates empty {@link FileScheduleDeletionOptions}.
@@ -80,5 +83,26 @@ public class FileScheduleDeletionOptions {
      */
     public OffsetDateTime getExpiresOn() {
         return expiresOn;
+    }
+
+    /**
+     * Gets the lease ID for the file.
+     *
+     * @return The lease ID, or {@code null} if none was specified.
+     */
+    public String getLeaseId() {
+        return leaseId;
+    }
+
+    /**
+     * Sets the lease ID. If specified, the operation only succeeds if the file has an active lease matching this ID.
+     * Required when the file has an active lease.
+     *
+     * @param leaseId The lease ID, or {@code null} to omit it.
+     * @return The updated {@link FileScheduleDeletionOptions} object.
+     */
+    public FileScheduleDeletionOptions setLeaseId(String leaseId) {
+        this.leaseId = leaseId;
+        return this;
     }
 }

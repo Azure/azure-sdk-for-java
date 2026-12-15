@@ -1855,6 +1855,9 @@ public class DataLakeFileAsyncClient extends DataLakePathAsyncClient {
     /**
      * Schedules the file for deletion.
      *
+     * <p>If the file has an active lease, specify its ID using
+     * {@link FileScheduleDeletionOptions#setLeaseId(String)}.</p>
+     *
      * <p><strong>Code Samples</strong></p>
      *
      * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileAsyncClient.scheduleDeletion#FileScheduleDeletionOptions -->
@@ -1877,6 +1880,9 @@ public class DataLakeFileAsyncClient extends DataLakePathAsyncClient {
     // TODO (kasobol-msft) add REST DOCS
     /**
      * Schedules the file for deletion.
+     *
+     * <p>If the file has an active lease, specify its ID using
+     * {@link FileScheduleDeletionOptions#setLeaseId(String)}.</p>
      *
      * <p><strong>Code Samples</strong></p>
      *
@@ -1918,8 +1924,11 @@ public class DataLakeFileAsyncClient extends DataLakePathAsyncClient {
         } else {
             pathExpiryOptions = PathExpiryOptions.NEVER_EXPIRE;
         }
+        LeaseAccessConditions leaseAccessConditions
+            = options == null ? null : new LeaseAccessConditions().setLeaseId(options.getLeaseId());
         return this.blobDataLakeStorage.getPaths()
-            .setExpiryNoCustomHeadersWithResponseAsync(pathExpiryOptions, null, null, expiresOn, context);
+            .setExpiryNoCustomHeadersWithResponseAsync(pathExpiryOptions, null, null, expiresOn, leaseAccessConditions,
+                context);
     }
 
 }

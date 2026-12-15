@@ -16,7 +16,7 @@ autorest
 ### Code generation settings
 ``` yaml
 use: '@autorest/java@4.1.63'
-input-file: https://raw.githubusercontent.com/Azure/azure-rest-api-specs/15d7f54a5389d5906ffb4e56bb2f38fe5525c0d3/specification/storage/data-plane/Azure.Storage.Files.DataLake/stable/2026-06-06/DataLakeStorage.json
+input-file: https://raw.githubusercontent.com/browndav-msft/azure-rest-api-specs/f3fd1a2e4db5e0bdce043647d197b24842c7d023/specification/storage/data-plane/DataLakeStorage/stable/2026-06-06/DataLakeStorage.json
 java: true
 output-folder: ../
 namespace: com.azure.storage.file.datalake
@@ -110,7 +110,5 @@ directive:
     delete $.properties.eTag;
     $.properties.etag["x-ms-client-name"] = "eTag";
 ```
-
-
 
 

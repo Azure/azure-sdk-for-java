@@ -33,6 +33,7 @@ import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.implementation.UploadUtils;
 import com.azure.storage.file.datalake.implementation.models.CpkInfo;
 import com.azure.storage.file.datalake.implementation.models.InternalDataLakeFileOpenInputStreamResult;
+import com.azure.storage.file.datalake.implementation.models.LeaseAccessConditions;
 import com.azure.storage.file.datalake.implementation.models.PathExpiryOptions;
 import com.azure.storage.file.datalake.implementation.models.PathResourceType;
 import com.azure.storage.file.datalake.implementation.models.PathsSetExpiryHeaders;
@@ -1674,6 +1675,9 @@ public class DataLakeFileClient extends DataLakePathClient {
     /**
      * Schedules the file for deletion.
      *
+     * <p>If the file has an active lease, specify its ID using
+     * {@link FileScheduleDeletionOptions#setLeaseId(String)}.</p>
+     *
      * <p><strong>Code Samples</strong></p>
      *
      * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileClient.scheduleDeletion#FileScheduleDeletionOptions -->
@@ -1694,6 +1698,9 @@ public class DataLakeFileClient extends DataLakePathClient {
     // TODO (kasobol-msft) add REST DOCS
     /**
      * Schedules the file for deletion.
+     *
+     * <p>If the file has an active lease, specify its ID using
+     * {@link FileScheduleDeletionOptions#setLeaseId(String)}.</p>
      *
      * <p><strong>Code Samples</strong></p>
      *
@@ -1733,8 +1740,10 @@ public class DataLakeFileClient extends DataLakePathClient {
             expiresOn = null;
         }
 
+        LeaseAccessConditions leaseAccessConditions
+            = options == null ? null : new LeaseAccessConditions().setLeaseId(options.getLeaseId());
         Callable<ResponseBase<PathsSetExpiryHeaders, Void>> operation = () -> this.blobDataLakeStorage.getPaths()
-            .setExpiryWithResponse(pathExpiryOptions, null, null, expiresOn, finalContext);
+            .setExpiryWithResponse(pathExpiryOptions, null, null, expiresOn, leaseAccessConditions, finalContext);
 
         ResponseBase<PathsSetExpiryHeaders, Void> response
             = StorageImplUtils.sendRequest(operation, timeout, DataLakeStorageException.class);
