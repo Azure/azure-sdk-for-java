@@ -5,12 +5,18 @@
 package com.azure.resourcemanager.azurestackhci.generated;
 
 import com.azure.resourcemanager.azurestackhci.models.AddServerJobServerDetails;
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmIntent;
 import com.azure.resourcemanager.azurestackhci.models.DeploymentMode;
 import com.azure.resourcemanager.azurestackhci.models.EceDeploymentSecrets;
 import com.azure.resourcemanager.azurestackhci.models.EceSecrets;
+import com.azure.resourcemanager.azurestackhci.models.GpuCreatePartitionJobProperties;
 import com.azure.resourcemanager.azurestackhci.models.HciAddServerJobProperties;
+import com.azure.resourcemanager.azurestackhci.models.HciConfigureCvmJobProperties;
+import com.azure.resourcemanager.azurestackhci.models.HciConfigureLocalAvailabilityZoneJobProperties;
 import com.azure.resourcemanager.azurestackhci.models.HciConfigureSdnIntegrationJobProperties;
 import com.azure.resourcemanager.azurestackhci.models.HciRepairServerJobProperties;
+import com.azure.resourcemanager.azurestackhci.models.LocalAvailabilityZoneConfiguration;
+import com.azure.resourcemanager.azurestackhci.models.LocalAvailabilityZoneEntry;
 import com.azure.resourcemanager.azurestackhci.models.RepairServerJobServerDetails;
 import com.azure.resourcemanager.azurestackhci.models.SdnIntegrationIntent;
 import java.util.Arrays;
@@ -20,7 +26,50 @@ import java.util.Arrays;
  */
 public final class ClusterJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_RepairServer.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_GpuCreatePartition.json
+     */
+    /**
+     * Sample code: ClusterJobs_CreateOrUpdate_GpuCreatePartitionJob.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void clusterJobsCreateOrUpdateGpuCreatePartitionJob(
+        com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .define("gpuCreatePartition")
+            .withExistingCluster("test-rg", "myCluster")
+            .withProperties(
+                new GpuCreatePartitionJobProperties().withDeploymentMode(DeploymentMode.DEPLOY).withPartitionCount(4))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureLocalAvailabilityZone.json
+     */
+    /**
+     * Sample code: ClusterJobs_CreateOrUpdate_ConfigureLocalAvailabilityZone.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void clusterJobsCreateOrUpdateConfigureLocalAvailabilityZone(
+        com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .define("ConfigureLocalAvailabilityZone")
+            .withExistingCluster("test-rg", "myCluster")
+            .withProperties(new HciConfigureLocalAvailabilityZoneJobProperties()
+                .withDeploymentMode(DeploymentMode.DEPLOY)
+                .withLocalAvailabilityZoneConfiguration(new LocalAvailabilityZoneConfiguration().withPrefix("Rack")
+                    .withZones(Arrays.asList(
+                        new LocalAvailabilityZoneEntry().withNodes(Arrays.asList("ASRR1N42R13U17", "ASRR1N42R13U18")),
+                        new LocalAvailabilityZoneEntry().withNodes(Arrays.asList("ASRR1N42R13U19", "ASRR1N42R13U20")),
+                        new LocalAvailabilityZoneEntry().withNodes(Arrays.asList("ASRR1N42R13U21", "ASRR1N42R13U22")),
+                        new LocalAvailabilityZoneEntry()
+                            .withNodes(Arrays.asList("ASRR1N42R13U23", "ASRR1N42R13U24"))))))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_RepairServer.json
      */
     /**
      * Sample code: ClusterJobs_CreateOrUpdate_RepairServerJob.
@@ -48,7 +97,7 @@ public final class ClusterJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.json
      */
     /**
      * Sample code: ClusterJobs_CreateOrUpdate_ConfigureSdnIntegration_Enable.
@@ -66,7 +115,7 @@ public final class ClusterJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_CreateOrUpdate_AddServer.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_AddServer.json
      */
     /**
      * Sample code: ClusterJobs_CreateOrUpdate_AddServerJob.
@@ -90,6 +139,24 @@ public final class ClusterJobsCreateOrUpdateSamples {
                     new EceDeploymentSecrets().withSecretName("fakeTokenPlaceholder")
                         .withEceSecretName(EceSecrets.AZURE_STACK_LCMUSER_CREDENTIAL)
                         .withSecretLocation("fakeTokenPlaceholder"))))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_CreateOrUpdate_ConfigureCVM.json
+     */
+    /**
+     * Sample code: ClusterJobs_CreateOrUpdate_ConfigureCVMJob.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        clusterJobsCreateOrUpdateConfigureCVMJob(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .define("ConfigureCVM")
+            .withExistingCluster("test-rg", "myCluster")
+            .withProperties(new HciConfigureCvmJobProperties().withDeploymentMode(DeploymentMode.DEPLOY)
+                .withConfidentialVmIntent(ConfidentialVmIntent.ENABLE))
             .create();
     }
 }

@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class SkusGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GetSku.json
+     * x-ms-original-file: 2027-01-01/GetSku.json
      */
     /**
      * Sample code: Get Sku.

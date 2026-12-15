@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class ClusterJobsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_List.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_List.json
      */
     /**
      * Sample code: ClusterJobs_List.
