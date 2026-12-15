@@ -376,7 +376,7 @@ com.azure.resourcemanager:azure-resourcemanager-hybridnetwork;1.1.0;1.2.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-purview;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-mysqlflexibleserver;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-baremetalinfrastructure;1.0.0;1.1.0-beta.1
-com.azure.resourcemanager:azure-resourcemanager-quota;2.0.0;2.1.0-beta.1
+com.azure.resourcemanager:azure-resourcemanager-quota;2.0.0;2.1.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-extendedlocation;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-storagepool;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-dataprotection;1.7.0;1.8.0-beta.1
