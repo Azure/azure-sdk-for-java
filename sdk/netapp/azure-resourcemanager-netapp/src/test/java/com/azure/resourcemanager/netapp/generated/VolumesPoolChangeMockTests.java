@@ -29,8 +29,8 @@ public final class VolumesPoolChangeMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .poolChange("ltqs", "ogtu", "kffdjktsys", "dfvclglxnfu",
-                new PoolChangeRequest().withNewPoolResourceId("jtkbusqogsfika"), com.azure.core.util.Context.NONE);
+            .poolChange("jceagb", "qvlsumywzas", "xgo", "oyjfqipu",
+                new PoolChangeRequest().withNewPoolResourceId("yznclkfkee"), com.azure.core.util.Context.NONE);
 
     }
 }
