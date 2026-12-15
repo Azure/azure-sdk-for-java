@@ -16,7 +16,7 @@ autorest
 ### Code generation settings
 ``` yaml
 use: '@autorest/java@4.1.63'
-input-file: https://raw.githubusercontent.com/browndav-msft/azure-rest-api-specs/e6a87dfe2699cf60bf7432588c44cb258c39269e/specification/storage/data-plane/BlobStorage/stable/2027-05-07/blob.json
+input-file: https://raw.githubusercontent.com/browndav-msft/azure-rest-api-specs/270fe70eccbf719e5751a30a84dde0c58fbdab97/specification/storage/data-plane/BlobStorage/stable/2027-05-07/blob.json
 java: true
 output-folder: ../
 namespace: com.azure.storage.blob
