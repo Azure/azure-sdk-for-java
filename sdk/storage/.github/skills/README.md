@@ -65,6 +65,8 @@ an unmerged spec pin and PRs awaiting the release window.
 | Port a .NET Storage feature to Java | [azure-storage-stg-parity](azure-storage-stg-parity/SKILL.md) |
 | Set up handwritten Swagger changes | [azure-storage-swagger-feature-branch](azure-storage-swagger-feature-branch/SKILL.md) |
 | Check a Swagger PR's readiness | [azure-storage-swagger-pr-checklist](azure-storage-swagger-pr-checklist/SKILL.md) |
+| Review a PR without making changes | [code-review](../../../../.github/skills/code-review/SKILL.md) |
+| Address existing PR feedback directly or publish approved responses | [azure-storage-pr-feedback](azure-storage-pr-feedback/SKILL.md) |
 | Consolidate merged STG changelogs | [azure-storage-stg-changelog](azure-storage-stg-changelog/SKILL.md) |
 | Prepare and complete an STG beta release | [azure-storage-stg-beta-release](azure-storage-stg-beta-release/SKILL.md) |
 

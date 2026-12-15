@@ -1,0 +1,201 @@
+name: Storage PR Feedback
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request_url:
+        description: Original Storage PR URL (its head branch must be in this repository)
+        required: true
+        type: string
+      request_copilot_review:
+        description: Request/wait for Copilot review and request another review after committing fixes
+        default: true
+        type: boolean
+      model:
+        description: Optional Copilot CLI model; leave blank to use its default
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/storage-pr-feedback*.yml
+      - sdk/storage/tools/pr-feedback/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/storage-pr-feedback*.yml
+      - sdk/storage/tools/pr-feedback/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storage-pr-feedback-${{ inputs.pull_request_url || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            sdk/storage/tools/pr-feedback
+      - name: Test feedback worker
+        run: python3 -m unittest discover -s sdk/storage/tools/pr-feedback/tests -p test_pr_feedback.py
+      - name: Validate manual-run configuration
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          AUTH_CONFIGURED: ${{ secrets.STORAGE_PR_FEEDBACK_GITHUB_TOKEN != '' }}
+          COPILOT_CONFIGURED: ${{ secrets.COPILOT_GITHUB_TOKEN != '' }}
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -ne "refs/heads/$env:DEFAULT_BRANCH") {
+            throw 'Run Storage PR Feedback from the default branch.'
+          }
+          if ($env:AUTH_CONFIGURED -ne 'true' -or $env:COPILOT_CONFIGURED -ne 'true') {
+            throw 'Configure STORAGE_PR_FEEDBACK_GITHUB_TOKEN and COPILOT_GITHUB_TOKEN first.'
+          }
+
+  collect:
+    needs: tests
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /AGENTS.md
+            /.github/copilot-instructions.md
+            /sdk/storage/AGENTS.md
+            /sdk/storage/*/AGENTS.md
+            /sdk/storage/tools/pr-feedback/
+      - name: Collect feedback at the original PR revision
+        env:
+          GH_TOKEN: ${{ secrets.STORAGE_PR_FEEDBACK_GITHUB_TOKEN }}
+          PR_URL: ${{ inputs.pull_request_url }}
+          REQUEST_REVIEW: ${{ inputs.request_copilot_review }}
+        shell: pwsh
+        run: |
+          if (-not $env:GH_TOKEN) { throw 'Configure STORAGE_PR_FEEDBACK_GITHUB_TOKEN before running this workflow.' }
+          $arguments = @(
+            'sdk/storage/tools/pr-feedback/pr_feedback.py', 'collect',
+            '--pr-url', $env:PR_URL,
+            '--repository', $env:GITHUB_REPOSITORY,
+            '--batch-id', $env:GITHUB_RUN_ID,
+            '--state-dir', (Join-Path $env:RUNNER_TEMP 'feedback')
+          )
+          if ($env:REQUEST_REVIEW -eq 'true') { $arguments += '--request-review' }
+          python3 @arguments
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storage-pr-feedback-context-${{ github.run_id }}
+          path: ${{ runner.temp }}/feedback/context.json
+          retention-days: 7
+          if-no-files-found: error
+
+  prepare:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: |
+            sdk/storage/tools/pr-feedback
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: storage-pr-feedback-context-${{ github.run_id }}
+          path: ${{ runner.temp }}/feedback
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Install pinned coding agent
+        run: npm install --global @github/copilot@1.0.122
+      - name: Prepare isolated fixes and draft responses
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          FEEDBACK_MODEL: ${{ inputs.model }}
+        shell: pwsh
+        run: |
+          if (-not $env:COPILOT_GITHUB_TOKEN) { throw 'Configure COPILOT_GITHUB_TOKEN before running this workflow.' }
+          $arguments = @(
+            'sdk/storage/tools/pr-feedback/pr_feedback.py', 'prepare',
+            '--state-dir', (Join-Path $env:RUNNER_TEMP 'feedback')
+          )
+          if ($env:FEEDBACK_MODEL) { $arguments += @('--model', $env:FEEDBACK_MODEL) }
+          python3 @arguments
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storage-pr-feedback-${{ github.run_id }}
+          path: ${{ runner.temp }}/feedback/bundle.json
+          retention-days: 90
+          if-no-files-found: error
+
+  commit:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: |
+            sdk/storage/tools/pr-feedback
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: storage-pr-feedback-${{ github.run_id }}
+          path: ${{ runner.temp }}/feedback
+      - name: Restore a receipt when retrying this run
+        id: restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          python3 sdk/storage/tools/pr-feedback/pr_feedback.py restore-publication `
+            --repository $env:GITHUB_REPOSITORY `
+            --run-id $env:GITHUB_RUN_ID `
+            --state-dir (Join-Path $env:RUNNER_TEMP 'feedback')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Commit fixes to the original PR branch without posting responses
+        id: commit
+        env:
+          GH_TOKEN: ${{ secrets.STORAGE_PR_FEEDBACK_GITHUB_TOKEN }}
+          REQUEST_REVIEW: ${{ inputs.request_copilot_review }}
+        shell: pwsh
+        run: |
+          $arguments = @(
+            'sdk/storage/tools/pr-feedback/pr_feedback.py', 'commit',
+            '--repository', $env:GITHUB_REPOSITORY,
+            '--state-dir', (Join-Path $env:RUNNER_TEMP 'feedback')
+          )
+          if ($env:REQUEST_REVIEW -eq 'true') { $arguments += '--request-review' }
+          python3 @arguments
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve the commit receipt even if its Copilot review request failed
+        if: >-
+          always() &&
+          steps.commit.outputs.receipt_written == 'true' &&
+          steps.restore.outputs.receipt_restored != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storage-pr-feedback-publication-${{ github.run_id }}
+          path: ${{ runner.temp }}/feedback/publication.json
+          retention-days: 90
+          if-no-files-found: error

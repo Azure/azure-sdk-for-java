@@ -58,6 +58,10 @@ profile tool.
    Review only the intended changes and verify sanitization. Do not copy raw
    recording output, credentials, or account-specific configuration into SDK
    source or task notes.
+   Sanitization may replace the entire hostname. Do not infer the original
+   endpoint from a redacted placeholder or remove sanitization to inspect it.
+   Use production endpoint bindings or pre-redaction request capture for routing
+   evidence, and assert only the wire details the sanitized fixture preserves.
 
 6. Run the **same recordable selectors** with `AZURE_TEST_MODE=PLAYBACK` and
    without requiring live account credentials. Reuse the Maven command above,

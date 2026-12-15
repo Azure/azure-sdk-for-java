@@ -73,7 +73,17 @@ Do not merge dependencies to obtain a development checkpoint.
    confirmed duplicate introduced by this generation.
 
 7. Fix spec/configuration/customization inputs, never generator-owned output.
-   Regenerate after each such fix. Compile the selected modules and dependencies
+   Regenerate after each such fix. An internal generated signature change can
+   also break existing handwritten callers. Include only the mechanical caller
+   adaptations needed to preserve their current behavior and compile this
+   checkpoint, such as passing the omitted/default value for a new optional
+   argument. Do not hand-edit generated overloads to hide the change.
+   Record these adaptations separately, and keep actual public-option forwarding
+   and its tests open for the implementation stage; compilation is not feature
+   completion. Resolve any adaptation that requires a semantic decision from
+   source evidence rather than guessing a default.
+
+   Compile the selected modules and dependencies
    using existing Maven tooling, for example from the Java repository root:
 
    ```powershell
@@ -90,7 +100,9 @@ Do not merge dependencies to obtain a development checkpoint.
 
 Return the branch/base, Java convention survey, exact generation command and
 input revision, changed generated surfaces, compile result, and second-run
-comparison. State which modules legitimately required no regeneration and why.
+comparison. Identify any mechanical handwritten caller adaptations separately
+from the still-pending feature behavior. State which modules legitimately
+required no regeneration and why.
 Unresolved spec ownership or regeneration drift blocks this step.
 For response headers, include the current readiness result and file hashes;
 zero drift alone does not establish that the specification contains the feature.
