@@ -507,11 +507,8 @@ public final class ImplBridge {
 
     // Use the models' wire contracts independently of the application's BinaryData serializer provider.
     private static BinaryData toBinaryData(JsonSerializable<?> model) {
-        try (ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            JsonWriter writer = JsonProviders.createWriter(stream)) {
-            writer.writeJson(model);
-            writer.flush();
-            return BinaryData.fromBytes(stream.toByteArray());
+        try {
+            return BinaryData.fromBytes(model.toJsonBytes());
         } catch (IOException e) {
             throw LOGGER.logExceptionAsError(new UncheckedIOException(e));
         }
