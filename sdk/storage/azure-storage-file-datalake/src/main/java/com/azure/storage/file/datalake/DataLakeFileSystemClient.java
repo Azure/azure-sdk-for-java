@@ -570,6 +570,11 @@ public class DataLakeFileSystemClient {
      *     properties.getDataLakePublicAccess&#40;&#41;,
      *     properties.hasLegalHold&#40;&#41;,
      *     properties.hasImmutabilityPolicy&#40;&#41;&#41;;
+     *
+     * &#47;&#47; Null when the service doesn't return the value, for example on accounts without hierarchical namespace.
+     * Boolean blobLevelImmutableStorage = properties.hasBlobLevelImmutableStorage&#40;&#41;;
+     * System.out.printf&#40;&quot;Blob level immutable storage enabled? %s%n&quot;,
+     *     blobLevelImmutableStorage == null ? &quot;unknown&quot; : blobLevelImmutableStorage&#41;;
      * </pre>
      * <!-- end com.azure.storage.file.datalake.DataLakeFileSystemClient.getProperties -->
      *
@@ -609,7 +614,7 @@ public class DataLakeFileSystemClient {
         return DataLakeImplUtils.returnOrConvertException(() -> {
             Response<BlobContainerProperties> response
                 = blobContainerClient.getPropertiesWithResponse(leaseId, timeout, context);
-            return new SimpleResponse<>(response, Transforms.toFileSystemProperties(response.getValue()));
+            return new SimpleResponse<>(response, Transforms.toFileSystemProperties(response));
         }, LOGGER);
     }
 

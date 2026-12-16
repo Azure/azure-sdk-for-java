@@ -118,6 +118,12 @@ public final class ContainersGetPropertiesHeaders {
     @Generated
     private Boolean xMsImmutableStorageWithVersioningEnabled;
 
+    /*
+     * The x-ms-blob-level-immutable-storage-enabled property.
+     */
+    @Generated
+    private Boolean xMsBlobLevelImmutableStorageEnabled;
+
     private static final HttpHeaderName X_MS_LEASE_DURATION = HttpHeaderName.fromString("x-ms-lease-duration");
 
     private static final HttpHeaderName X_MS_LEASE_STATE = HttpHeaderName.fromString("x-ms-lease-state");
@@ -141,6 +147,9 @@ public final class ContainersGetPropertiesHeaders {
 
     private static final HttpHeaderName X_MS_IMMUTABLE_STORAGE_WITH_VERSIONING_ENABLED
         = HttpHeaderName.fromString("x-ms-immutable-storage-with-versioning-enabled");
+
+    private static final HttpHeaderName X_MS_BLOB_LEVEL_IMMUTABLE_STORAGE_ENABLED
+        = HttpHeaderName.fromString("x-ms-blob-level-immutable-storage-enabled");
 
     // HttpHeaders containing the raw property values.
     /**
@@ -215,6 +224,12 @@ public final class ContainersGetPropertiesHeaders {
                 = Boolean.parseBoolean(xMsImmutableStorageWithVersioningEnabled);
         } else {
             this.xMsImmutableStorageWithVersioningEnabled = null;
+        }
+        String xMsBlobLevelImmutableStorageEnabled = rawHeaders.getValue(X_MS_BLOB_LEVEL_IMMUTABLE_STORAGE_ENABLED);
+        if (xMsBlobLevelImmutableStorageEnabled != null) {
+            this.xMsBlobLevelImmutableStorageEnabled = Boolean.parseBoolean(xMsBlobLevelImmutableStorageEnabled);
+        } else {
+            this.xMsBlobLevelImmutableStorageEnabled = null;
         }
         Map<String, String> xMsMetaHeaderCollection = new LinkedHashMap<>();
 
@@ -593,6 +608,29 @@ public final class ContainersGetPropertiesHeaders {
     public ContainersGetPropertiesHeaders
         setXMsImmutableStorageWithVersioningEnabled(Boolean xMsImmutableStorageWithVersioningEnabled) {
         this.xMsImmutableStorageWithVersioningEnabled = xMsImmutableStorageWithVersioningEnabled;
+        return this;
+    }
+
+    /**
+     * Get the xMsBlobLevelImmutableStorageEnabled property: The x-ms-blob-level-immutable-storage-enabled property.
+     * 
+     * @return the xMsBlobLevelImmutableStorageEnabled value.
+     */
+    @Generated
+    public Boolean isXMsBlobLevelImmutableStorageEnabled() {
+        return this.xMsBlobLevelImmutableStorageEnabled;
+    }
+
+    /**
+     * Set the xMsBlobLevelImmutableStorageEnabled property: The x-ms-blob-level-immutable-storage-enabled property.
+     * 
+     * @param xMsBlobLevelImmutableStorageEnabled the xMsBlobLevelImmutableStorageEnabled value to set.
+     * @return the ContainersGetPropertiesHeaders object itself.
+     */
+    @Generated
+    public ContainersGetPropertiesHeaders
+        setXMsBlobLevelImmutableStorageEnabled(Boolean xMsBlobLevelImmutableStorageEnabled) {
+        this.xMsBlobLevelImmutableStorageEnabled = xMsBlobLevelImmutableStorageEnabled;
         return this;
     }
 }

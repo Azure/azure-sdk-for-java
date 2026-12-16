@@ -378,6 +378,14 @@ public class FileSystemApiTests extends DataLakeTestBase {
     }
 
     @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-12-06")
+    public void getPropertiesBlobLevelImmutableStorage() {
+        FileSystemProperties properties = dataLakeFileSystemClient.getProperties();
+
+        assertEquals(Boolean.FALSE, properties.hasBlobLevelImmutableStorage());
+    }
+
+    @Test
     public void exists() {
         dataLakeFileSystemClient = primaryDataLakeServiceClient.getFileSystemClient(generateFileSystemName());
         dataLakeFileSystemClient.create();

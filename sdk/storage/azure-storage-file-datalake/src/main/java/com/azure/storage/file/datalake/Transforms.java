@@ -20,6 +20,7 @@ import com.azure.storage.blob.models.BlobDownloadHeaders;
 import com.azure.storage.blob.models.BlobDownloadResponse;
 import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.implementation.accesshelpers.BlobContainerItemPropertiesHelper;
 import com.azure.storage.blob.models.BlobMetrics;
 import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.models.BlobQueryArrowField;
@@ -136,6 +137,8 @@ class Transforms {
     static final HttpHeaderName X_MS_PERMISSIONS = HttpHeaderName.fromString("x-ms-permissions");
     static final HttpHeaderName X_MS_CONTINUATION = HttpHeaderName.fromString("x-ms-continuation");
     static final HttpHeaderName X_MS_ACL = HttpHeaderName.fromString("x-ms-acl");
+    static final HttpHeaderName X_MS_BLOB_LEVEL_IMMUTABLE_STORAGE_ENABLED
+        = HttpHeaderName.fromString("x-ms-blob-level-immutable-storage-enabled");
 
     static {
         // https://docs.oracle.com/javase/8/docs/api/java/util/Date.html#getTime--
@@ -214,7 +217,8 @@ class Transforms {
         return AccessTier.fromString(blobAccessTier.toString());
     }
 
-    static FileSystemProperties toFileSystemProperties(BlobContainerProperties blobContainerProperties) {
+    static FileSystemProperties toFileSystemProperties(Response<BlobContainerProperties> response) {
+        BlobContainerProperties blobContainerProperties = response.getValue();
         if (blobContainerProperties == null) {
             return null;
         }
@@ -225,9 +229,13 @@ class Transforms {
             Transforms.toDataLakeLeaseStatusType(blobContainerProperties.getLeaseStatus()),
             Transforms.toDataLakePublicAccessType(blobContainerProperties.getBlobPublicAccess()),
             blobContainerProperties.hasImmutabilityPolicy(), blobContainerProperties.hasLegalHold());
+
+        String headerValue = response.getHeaders().getValue(X_MS_BLOB_LEVEL_IMMUTABLE_STORAGE_ENABLED);
+        Boolean hasBlobLevelImmutableStorage = headerValue == null ? null : Boolean.parseBoolean(headerValue);
+
         return AccessorUtility.getFileSystemPropertiesAccessor()
             .setFileSystemProperties(fileSystemProperties, blobContainerProperties.getDefaultEncryptionScope(),
-                blobContainerProperties.isEncryptionScopeOverridePrevented());
+                blobContainerProperties.isEncryptionScopeOverridePrevented(), hasBlobLevelImmutableStorage);
     }
 
     private static BlobContainerListDetails toBlobContainerListDetails(FileSystemListDetails fileSystemListDetails) {
@@ -424,7 +432,9 @@ class Transforms {
             .setHasLegalHold(blobContainerItemProperties.isHasLegalHold())
             .setHasImmutabilityPolicy(blobContainerItemProperties.isHasImmutabilityPolicy())
             .setEncryptionScope(blobContainerItemProperties.getDefaultEncryptionScope())
-            .setEncryptionScopeOverridePrevented(blobContainerItemProperties.isEncryptionScopeOverridePrevented());
+            .setEncryptionScopeOverridePrevented(blobContainerItemProperties.isEncryptionScopeOverridePrevented())
+            .setHasBlobLevelImmutableStorage(
+                BlobContainerItemPropertiesHelper.isBlobLevelImmutableStorageEnabled(blobContainerItemProperties));
     }
 
     static PathItem toPathItem(Path path) {
