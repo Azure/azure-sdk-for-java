@@ -3,6 +3,9 @@
 
 package com.azure.data.appconfiguration.implementation;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -18,6 +21,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
+import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.data.appconfiguration.implementation.models.CreateSnapshotHeaders;
 import com.azure.data.appconfiguration.implementation.models.KeyValue;
@@ -29,6 +33,11 @@ import com.azure.data.appconfiguration.models.SettingFields;
 import com.azure.data.appconfiguration.models.SettingLabel;
 import com.azure.data.appconfiguration.models.SettingLabelFields;
 import com.azure.data.appconfiguration.models.SnapshotFields;
+import com.azure.json.JsonProviders;
+import com.azure.json.JsonReader;
+import com.azure.json.JsonSerializable;
+import com.azure.json.JsonWriter;
+import com.azure.json.ReadValueCallback;
 
 import reactor.core.publisher.Mono;
 
@@ -42,6 +51,7 @@ import reactor.core.publisher.Mono;
  */
 public final class ImplBridge {
 
+    private static final ClientLogger LOGGER = new ClientLogger(ImplBridge.class);
     private static final HttpHeaderName ACCEPT_DATETIME = HttpHeaderName.fromString("Accept-Datetime");
     private static final HttpHeaderName SYNC_TOKEN = HttpHeaderName.fromString("Sync-Token");
 
@@ -131,14 +141,14 @@ public final class ImplBridge {
     public static Response<KeyValue> putKeyValueWithResponse(ConfigurationClientImpl service, String key, String label,
         String ifMatch, String ifNoneMatch, KeyValue entity, Context context) {
         RequestOptions options = singleKvOptions(label, null, null, ifMatch, ifNoneMatch, null, null, context);
-        options.setBody(BinaryData.fromObject(entity));
+        options.setBody(toBinaryData(entity));
         return remap(() -> toKeyValueResponse(service.setConfigurationSettingWithResponse(key, options)));
     }
 
     public static Mono<Response<KeyValue>> putKeyValueWithResponseAsync(ConfigurationClientImpl service, String key,
         String label, String ifMatch, String ifNoneMatch, KeyValue entity, Context context) {
         RequestOptions options = singleKvOptions(label, null, null, ifMatch, ifNoneMatch, null, null, context);
-        options.setBody(BinaryData.fromObject(entity));
+        options.setBody(toBinaryData(entity));
         return service.setConfigurationSettingWithResponseAsync(key, options)
             .onErrorMap(HttpResponseException.class, ImplBridge::remap)
             .map(ImplBridge::toKeyValueResponse);
@@ -366,8 +376,7 @@ public final class ImplBridge {
         }
         return remap(() -> {
             Response<BinaryData> response = service.getSnapshotWithResponse(name, options);
-            return new SimpleResponse<>(response,
-                response.getValue() == null ? null : response.getValue().toObject(ConfigurationSnapshot.class));
+            return new SimpleResponse<>(response, fromJson(response.getValue(), ConfigurationSnapshot::fromJson));
         });
     }
 
@@ -389,7 +398,7 @@ public final class ImplBridge {
         return service.getSnapshotWithResponseAsync(name, options)
             .onErrorMap(HttpResponseException.class, ImplBridge::remap)
             .map(response -> new SimpleResponse<>(response,
-                response.getValue() == null ? null : response.getValue().toObject(ConfigurationSnapshot.class)));
+                fromJson(response.getValue(), ConfigurationSnapshot::fromJson)));
     }
 
     public static PagedResponse<ConfigurationSnapshot> getSnapshotsSinglePage(ConfigurationClientImpl service,
@@ -468,7 +477,7 @@ public final class ImplBridge {
     }
 
     private static PagedResponse<SettingLabel> toLabelPage(PagedResponse<BinaryData> page) {
-        return mapPage(page, bd -> bd.toObject(SettingLabel.class));
+        return mapPage(page, bd -> fromJson(bd, SettingLabel::fromJson));
     }
 
     private static RequestOptions labelListOptions(String nameFilter, String syncToken, String acceptDatetime,
@@ -496,6 +505,29 @@ public final class ImplBridge {
     // Response/page mappers
     // -----------------------------------------------------------------------------------------------------
 
+    // Use the models' wire contracts independently of the application's BinaryData serializer provider.
+    private static BinaryData toBinaryData(JsonSerializable<?> model) {
+        try (ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            JsonWriter writer = JsonProviders.createWriter(stream)) {
+            writer.writeJson(model);
+            writer.flush();
+            return BinaryData.fromBytes(stream.toByteArray());
+        } catch (IOException e) {
+            throw LOGGER.logExceptionAsError(new UncheckedIOException(e));
+        }
+    }
+
+    private static <T> T fromJson(BinaryData data, ReadValueCallback<JsonReader, T> deserializer) {
+        if (data == null) {
+            return null;
+        }
+        try (JsonReader reader = JsonProviders.createReader(data.toBytes())) {
+            return deserializer.read(reader);
+        } catch (IOException e) {
+            throw LOGGER.logExceptionAsError(new UncheckedIOException(e));
+        }
+    }
+
     // Treats absent/empty body and 304 Not Modified / 204 No Content responses as a null KeyValue.
     private static Response<KeyValue> toKeyValueResponse(Response<BinaryData> response) {
         int status = response.getStatusCode();
@@ -508,7 +540,7 @@ public final class ImplBridge {
             kv = null;
         } else {
             byte[] bytes = body.toBytes();
-            kv = (bytes == null || bytes.length == 0) ? null : body.toObject(KeyValue.class);
+            kv = (bytes == null || bytes.length == 0) ? null : fromJson(body, KeyValue::fromJson);
         }
         return new SimpleResponse<>(response, kv);
     }
@@ -518,11 +550,11 @@ public final class ImplBridge {
     }
 
     private static PagedResponse<KeyValue> toKeyValuePage(PagedResponse<BinaryData> page) {
-        return mapPage(page, bd -> bd.toObject(KeyValue.class));
+        return mapPage(page, bd -> fromJson(bd, KeyValue::fromJson));
     }
 
     private static PagedResponse<ConfigurationSnapshot> toSnapshotPage(PagedResponse<BinaryData> page) {
-        return mapPage(page, bd -> bd.toObject(ConfigurationSnapshot.class));
+        return mapPage(page, bd -> fromJson(bd, ConfigurationSnapshot::fromJson));
     }
 
     private static <T> PagedResponse<T> mapPage(PagedResponse<BinaryData> page,
@@ -568,12 +600,11 @@ public final class ImplBridge {
         if (ifMatch != null) {
             options.setHeader(HttpHeaderName.IF_MATCH, ifMatch);
         }
-        BinaryData entity = BinaryData.fromObject(new SnapshotUpdateParameters().setStatus(status));
+        BinaryData entity = toBinaryData(new SnapshotUpdateParameters().setStatus(status));
         return remap(() -> {
             Response<BinaryData> response
                 = service.updateSnapshotWithResponse("application/merge-patch+json", name, entity, options);
-            return new SimpleResponse<>(response,
-                response.getValue() == null ? null : response.getValue().toObject(ConfigurationSnapshot.class));
+            return new SimpleResponse<>(response, fromJson(response.getValue(), ConfigurationSnapshot::fromJson));
         });
     }
 
@@ -586,11 +617,11 @@ public final class ImplBridge {
         if (ifMatch != null) {
             options.setHeader(HttpHeaderName.IF_MATCH, ifMatch);
         }
-        BinaryData entity = BinaryData.fromObject(new SnapshotUpdateParameters().setStatus(status));
+        BinaryData entity = toBinaryData(new SnapshotUpdateParameters().setStatus(status));
         return service.updateSnapshotWithResponseAsync("application/merge-patch+json", name, entity, options)
             .onErrorMap(HttpResponseException.class, ImplBridge::remap)
             .map(response -> new SimpleResponse<>(response,
-                response.getValue() == null ? null : response.getValue().toObject(ConfigurationSnapshot.class)));
+                fromJson(response.getValue(), ConfigurationSnapshot::fromJson)));
     }
 
     // -----------------------------------------------------------------------------------------------------
@@ -603,7 +634,7 @@ public final class ImplBridge {
         if (context != null && context != Context.NONE) {
             options.setContext(context);
         }
-        BinaryData entity = BinaryData.fromObject(snapshot);
+        BinaryData entity = toBinaryData(snapshot);
         return remap(() -> toCreateSnapshotResponse(
             service.createSnapshotWithResponse("application/json", name, entity, options)));
     }
@@ -614,7 +645,7 @@ public final class ImplBridge {
         if (context != null && context != Context.NONE) {
             options.setContext(context);
         }
-        BinaryData entity = BinaryData.fromObject(snapshot);
+        BinaryData entity = toBinaryData(snapshot);
         return service.createSnapshotWithResponseAsync("application/json", name, entity, options)
             .onErrorMap(HttpResponseException.class, ImplBridge::remap)
             .map(ImplBridge::toCreateSnapshotResponse);
@@ -622,8 +653,7 @@ public final class ImplBridge {
 
     private static ResponseBase<CreateSnapshotHeaders, ConfigurationSnapshot>
         toCreateSnapshotResponse(Response<BinaryData> response) {
-        ConfigurationSnapshot snapshot
-            = response.getValue() == null ? null : response.getValue().toObject(ConfigurationSnapshot.class);
+        ConfigurationSnapshot snapshot = fromJson(response.getValue(), ConfigurationSnapshot::fromJson);
         return new ResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(), snapshot,
             new CreateSnapshotHeaders(response.getHeaders()));
     }
@@ -640,8 +670,7 @@ public final class ImplBridge {
         }
         return remap(() -> {
             Response<BinaryData> response = service.getOperationDetailsWithResponse(snapshot, options);
-            return new SimpleResponse<>(response,
-                response.getValue() == null ? null : response.getValue().toObject(OperationDetails.class));
+            return new SimpleResponse<>(response, fromJson(response.getValue(), OperationDetails::fromJson));
         });
     }
 
@@ -653,7 +682,6 @@ public final class ImplBridge {
         }
         return service.getOperationDetailsWithResponseAsync(snapshot, options)
             .onErrorMap(HttpResponseException.class, ImplBridge::remap)
-            .map(response -> new SimpleResponse<>(response,
-                response.getValue() == null ? null : response.getValue().toObject(OperationDetails.class)));
+            .map(response -> new SimpleResponse<>(response, fromJson(response.getValue(), OperationDetails::fromJson)));
     }
 }
