@@ -14,19 +14,19 @@ public final class ApplicationTypeResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationTypeResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"bavo\"},\"location\":\"zdmohctbqvu\",\"tags\":{\"ujjugwdkcglh\":\"dndnvow\"},\"etag\":\"azjdyggd\",\"id\":\"ixhbkuofqweykhm\",\"name\":\"n\",\"type\":\"vfyexfw\"}")
+            "{\"properties\":{\"provisioningState\":\"wtgrhpdjpj\"},\"location\":\"asxazjpqyegualhb\",\"tags\":{\"jzzvdud\":\"e\",\"pwlbjnpg\":\"wdslfhotwmcy\"},\"etag\":\"ftadehxnltyfs\",\"id\":\"pusuesn\",\"name\":\"wd\",\"type\":\"jbavorxzdm\"}")
             .toObject(ApplicationTypeResourceInner.class);
-        Assertions.assertEquals("zdmohctbqvu", model.location());
-        Assertions.assertEquals("dndnvow", model.tags().get("ujjugwdkcglh"));
+        Assertions.assertEquals("asxazjpqyegualhb", model.location());
+        Assertions.assertEquals("e", model.tags().get("jzzvdud"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ApplicationTypeResourceInner model
-            = new ApplicationTypeResourceInner().withLocation("zdmohctbqvu").withTags(mapOf("ujjugwdkcglh", "dndnvow"));
+        ApplicationTypeResourceInner model = new ApplicationTypeResourceInner().withLocation("asxazjpqyegualhb")
+            .withTags(mapOf("jzzvdud", "e", "pwlbjnpg", "wdslfhotwmcy"));
         model = BinaryData.fromObject(model).toObject(ApplicationTypeResourceInner.class);
-        Assertions.assertEquals("zdmohctbqvu", model.location());
-        Assertions.assertEquals("dndnvow", model.tags().get("ujjugwdkcglh"));
+        Assertions.assertEquals("asxazjpqyegualhb", model.location());
+        Assertions.assertEquals("e", model.tags().get("jzzvdud"));
     }
 
     // Use "Map.of" if available

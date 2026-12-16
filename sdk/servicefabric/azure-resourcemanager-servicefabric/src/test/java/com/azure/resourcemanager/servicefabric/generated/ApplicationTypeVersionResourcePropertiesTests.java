@@ -12,16 +12,16 @@ public final class ApplicationTypeVersionResourcePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationTypeVersionResourceProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"ngkpocipazy\",\"appPackageUrl\":\"o\",\"defaultParameterList\":{\"iucgygevqzn\":\"kgjn\",\"rbpizc\":\"yp\",\"j\":\"r\",\"yhxdeoejzicwi\":\"dpydn\"}}")
+            "{\"provisioningState\":\"exxbczwtr\",\"appPackageUrl\":\"wiqzbqjvsovmyo\",\"defaultParameterList\":{\"lb\":\"spkwlhzdobpxjm\",\"wzjuqk\":\"vnchrkcci\",\"iwkuofos\":\"rsa\",\"ugidyjrr\":\"ghsauuimjmvxied\"}}")
             .toObject(ApplicationTypeVersionResourceProperties.class);
-        Assertions.assertEquals("o", model.appPackageUrl());
+        Assertions.assertEquals("wiqzbqjvsovmyo", model.appPackageUrl());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationTypeVersionResourceProperties model
-            = new ApplicationTypeVersionResourceProperties().withAppPackageUrl("o");
+            = new ApplicationTypeVersionResourceProperties().withAppPackageUrl("wiqzbqjvsovmyo");
         model = BinaryData.fromObject(model).toObject(ApplicationTypeVersionResourceProperties.class);
-        Assertions.assertEquals("o", model.appPackageUrl());
+        Assertions.assertEquals("wiqzbqjvsovmyo", model.appPackageUrl());
     }
 }

@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 public final class ClustersListUpgradableVersionsWithResponseMockTests {
     @Test
     public void testListUpgradableVersionsWithResponse() throws Exception {
-        String responseStr = "{\"supportedPath\":[\"vvyhg\"]}";
+        String responseStr = "{\"supportedPath\":[\"fw\",\"yl\"]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,10 @@ public final class ClustersListUpgradableVersionsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         UpgradableVersionPathResult response = manager.clusters()
-            .listUpgradableVersionsWithResponse("jioolvrwxk", "tkkgllqwjy",
-                new UpgradableVersionsDescription().withTargetVersion("vjayvblmhvkzu"),
-                com.azure.core.util.Context.NONE)
+            .listUpgradableVersionsWithResponse("upev", "hfstotxhojujbyp",
+                new UpgradableVersionsDescription().withTargetVersion("lmcuvhixb"), com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("vvyhg", response.supportedPath().get(0));
+        Assertions.assertEquals("fw", response.supportedPath().get(0));
     }
 }

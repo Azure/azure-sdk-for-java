@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class ServiceTypeHealthPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ServiceTypeHealthPolicy model = BinaryData.fromString("{\"maxPercentUnhealthyServices\":537623059}")
+        ServiceTypeHealthPolicy model = BinaryData.fromString("{\"maxPercentUnhealthyServices\":1745806154}")
             .toObject(ServiceTypeHealthPolicy.class);
-        Assertions.assertEquals(537623059, model.maxPercentUnhealthyServices());
+        Assertions.assertEquals(1745806154, model.maxPercentUnhealthyServices());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServiceTypeHealthPolicy model = new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(537623059);
+        ServiceTypeHealthPolicy model = new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1745806154);
         model = BinaryData.fromObject(model).toObject(ServiceTypeHealthPolicy.class);
-        Assertions.assertEquals(537623059, model.maxPercentUnhealthyServices());
+        Assertions.assertEquals(1745806154, model.maxPercentUnhealthyServices());
     }
 }

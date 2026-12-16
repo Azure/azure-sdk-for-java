@@ -12,18 +12,18 @@ public final class SettingsParameterDescriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SettingsParameterDescription model
-            = BinaryData.fromString("{\"name\":\"lxofpdvhpfxxypin\",\"value\":\"nmayhuybb\"}")
+            = BinaryData.fromString("{\"name\":\"gexpaojakhmsbz\",\"value\":\"hcrzevd\"}")
                 .toObject(SettingsParameterDescription.class);
-        Assertions.assertEquals("lxofpdvhpfxxypin", model.name());
-        Assertions.assertEquals("nmayhuybb", model.value());
+        Assertions.assertEquals("gexpaojakhmsbz", model.name());
+        Assertions.assertEquals("hcrzevd", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SettingsParameterDescription model
-            = new SettingsParameterDescription().withName("lxofpdvhpfxxypin").withValue("nmayhuybb");
+            = new SettingsParameterDescription().withName("gexpaojakhmsbz").withValue("hcrzevd");
         model = BinaryData.fromObject(model).toObject(SettingsParameterDescription.class);
-        Assertions.assertEquals("lxofpdvhpfxxypin", model.name());
-        Assertions.assertEquals("nmayhuybb", model.value());
+        Assertions.assertEquals("gexpaojakhmsbz", model.name());
+        Assertions.assertEquals("hcrzevd", model.value());
     }
 }

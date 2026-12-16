@@ -15,61 +15,55 @@ public final class ArmApplicationHealthPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArmApplicationHealthPolicy model = BinaryData.fromString(
-            "{\"considerWarningAsError\":true,\"maxPercentUnhealthyDeployedApplications\":1553831435,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1616367631,\"maxPercentUnhealthyPartitionsPerService\":1933405011,\"maxPercentUnhealthyReplicasPerPartition\":1057432086},\"serviceTypeHealthPolicyMap\":{\"vwpm\":{\"maxPercentUnhealthyServices\":1948356330,\"maxPercentUnhealthyPartitionsPerService\":2126872967,\"maxPercentUnhealthyReplicasPerPartition\":1133541665},\"jmkcjhwqytj\":{\"maxPercentUnhealthyServices\":1787439694,\"maxPercentUnhealthyPartitionsPerService\":930552751,\"maxPercentUnhealthyReplicasPerPartition\":477944589},\"wgdrjervnaenqp\":{\"maxPercentUnhealthyServices\":778428037,\"maxPercentUnhealthyPartitionsPerService\":385457826,\"maxPercentUnhealthyReplicasPerPartition\":524895743},\"gmifthnzd\":{\"maxPercentUnhealthyServices\":1479768723,\"maxPercentUnhealthyPartitionsPerService\":681452902,\"maxPercentUnhealthyReplicasPerPartition\":895776000}}}")
+            "{\"considerWarningAsError\":false,\"maxPercentUnhealthyDeployedApplications\":2120108327,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1975568377,\"maxPercentUnhealthyPartitionsPerService\":1201064167,\"maxPercentUnhealthyReplicasPerPartition\":681203122},\"serviceTypeHealthPolicyMap\":{\"p\":{\"maxPercentUnhealthyServices\":1615716441,\"maxPercentUnhealthyPartitionsPerService\":2019040636,\"maxPercentUnhealthyReplicasPerPartition\":703973266},\"pnyiropuhp\":{\"maxPercentUnhealthyServices\":1784168921,\"maxPercentUnhealthyPartitionsPerService\":955485143,\"maxPercentUnhealthyReplicasPerPartition\":1198942422},\"gqgitxmedjvcsl\":{\"maxPercentUnhealthyServices\":1439573293,\"maxPercentUnhealthyPartitionsPerService\":2140009722,\"maxPercentUnhealthyReplicasPerPartition\":882329549}}}")
             .toObject(ArmApplicationHealthPolicy.class);
-        Assertions.assertTrue(model.considerWarningAsError());
-        Assertions.assertEquals(1553831435, model.maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(1616367631, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
-        Assertions.assertEquals(1933405011,
+        Assertions.assertFalse(model.considerWarningAsError());
+        Assertions.assertEquals(2120108327, model.maxPercentUnhealthyDeployedApplications());
+        Assertions.assertEquals(1975568377, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
+        Assertions.assertEquals(1201064167,
             model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(1057432086,
+        Assertions.assertEquals(681203122,
             model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(1948356330,
-            model.serviceTypeHealthPolicyMap().get("vwpm").maxPercentUnhealthyServices());
-        Assertions.assertEquals(2126872967,
-            model.serviceTypeHealthPolicyMap().get("vwpm").maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(1133541665,
-            model.serviceTypeHealthPolicyMap().get("vwpm").maxPercentUnhealthyReplicasPerPartition());
+        Assertions.assertEquals(1615716441, model.serviceTypeHealthPolicyMap().get("p").maxPercentUnhealthyServices());
+        Assertions.assertEquals(2019040636,
+            model.serviceTypeHealthPolicyMap().get("p").maxPercentUnhealthyPartitionsPerService());
+        Assertions.assertEquals(703973266,
+            model.serviceTypeHealthPolicyMap().get("p").maxPercentUnhealthyReplicasPerPartition());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ArmApplicationHealthPolicy model = new ArmApplicationHealthPolicy().withConsiderWarningAsError(true)
-            .withMaxPercentUnhealthyDeployedApplications(1553831435)
+        ArmApplicationHealthPolicy model = new ArmApplicationHealthPolicy().withConsiderWarningAsError(false)
+            .withMaxPercentUnhealthyDeployedApplications(2120108327)
             .withDefaultServiceTypeHealthPolicy(
-                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1616367631)
-                    .withMaxPercentUnhealthyPartitionsPerService(1933405011)
-                    .withMaxPercentUnhealthyReplicasPerPartition(1057432086))
-            .withServiceTypeHealthPolicyMap(mapOf("vwpm",
-                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1948356330)
-                    .withMaxPercentUnhealthyPartitionsPerService(2126872967)
-                    .withMaxPercentUnhealthyReplicasPerPartition(1133541665),
-                "jmkcjhwqytj",
-                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1787439694)
-                    .withMaxPercentUnhealthyPartitionsPerService(930552751)
-                    .withMaxPercentUnhealthyReplicasPerPartition(477944589),
-                "wgdrjervnaenqp",
-                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(778428037)
-                    .withMaxPercentUnhealthyPartitionsPerService(385457826)
-                    .withMaxPercentUnhealthyReplicasPerPartition(524895743),
-                "gmifthnzd",
-                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1479768723)
-                    .withMaxPercentUnhealthyPartitionsPerService(681452902)
-                    .withMaxPercentUnhealthyReplicasPerPartition(895776000)));
+                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1975568377)
+                    .withMaxPercentUnhealthyPartitionsPerService(1201064167)
+                    .withMaxPercentUnhealthyReplicasPerPartition(681203122))
+            .withServiceTypeHealthPolicyMap(mapOf("p",
+                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1615716441)
+                    .withMaxPercentUnhealthyPartitionsPerService(2019040636)
+                    .withMaxPercentUnhealthyReplicasPerPartition(703973266),
+                "pnyiropuhp",
+                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1784168921)
+                    .withMaxPercentUnhealthyPartitionsPerService(955485143)
+                    .withMaxPercentUnhealthyReplicasPerPartition(1198942422),
+                "gqgitxmedjvcsl",
+                new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1439573293)
+                    .withMaxPercentUnhealthyPartitionsPerService(2140009722)
+                    .withMaxPercentUnhealthyReplicasPerPartition(882329549)));
         model = BinaryData.fromObject(model).toObject(ArmApplicationHealthPolicy.class);
-        Assertions.assertTrue(model.considerWarningAsError());
-        Assertions.assertEquals(1553831435, model.maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(1616367631, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
-        Assertions.assertEquals(1933405011,
+        Assertions.assertFalse(model.considerWarningAsError());
+        Assertions.assertEquals(2120108327, model.maxPercentUnhealthyDeployedApplications());
+        Assertions.assertEquals(1975568377, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
+        Assertions.assertEquals(1201064167,
             model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(1057432086,
+        Assertions.assertEquals(681203122,
             model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(1948356330,
-            model.serviceTypeHealthPolicyMap().get("vwpm").maxPercentUnhealthyServices());
-        Assertions.assertEquals(2126872967,
-            model.serviceTypeHealthPolicyMap().get("vwpm").maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(1133541665,
-            model.serviceTypeHealthPolicyMap().get("vwpm").maxPercentUnhealthyReplicasPerPartition());
+        Assertions.assertEquals(1615716441, model.serviceTypeHealthPolicyMap().get("p").maxPercentUnhealthyServices());
+        Assertions.assertEquals(2019040636,
+            model.serviceTypeHealthPolicyMap().get("p").maxPercentUnhealthyPartitionsPerService());
+        Assertions.assertEquals(703973266,
+            model.serviceTypeHealthPolicyMap().get("p").maxPercentUnhealthyReplicasPerPartition());
     }
 
     // Use "Map.of" if available

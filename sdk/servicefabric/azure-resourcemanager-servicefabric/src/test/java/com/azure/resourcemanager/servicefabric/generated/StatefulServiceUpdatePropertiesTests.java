@@ -20,74 +20,67 @@ public final class StatefulServiceUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StatefulServiceUpdateProperties model = BinaryData.fromString(
-            "{\"serviceKind\":\"Stateful\",\"targetReplicaSetSize\":280296096,\"minReplicaSetSize\":1411362875,\"replicaRestartWaitDuration\":\"2021-07-15T12:55:36Z\",\"quorumLossWaitDuration\":\"2021-09-24T11:29:54Z\",\"standByReplicaKeepDuration\":\"2021-11-02T13:49:16Z\",\"placementConstraints\":\"hxicslfaoqz\",\"correlationScheme\":[{\"scheme\":\"AlignedAffinity\",\"serviceName\":\"lhalnswh\"},{\"scheme\":\"Affinity\",\"serviceName\":\"sp\"},{\"scheme\":\"Affinity\",\"serviceName\":\"aivwitqscywu\"},{\"scheme\":\"Invalid\",\"serviceName\":\"woluhczbwemhair\"}],\"serviceLoadMetrics\":[{\"name\":\"gzd\",\"weight\":\"Zero\",\"primaryDefaultLoad\":1592939681,\"secondaryDefaultLoad\":827255205,\"defaultLoad\":101691596},{\"name\":\"dxggicccnxqhuexm\",\"weight\":\"Medium\",\"primaryDefaultLoad\":1473747911,\"secondaryDefaultLoad\":713697907,\"defaultLoad\":1961670618},{\"name\":\"ywemhzrn\",\"weight\":\"Medium\",\"primaryDefaultLoad\":1411475506,\"secondaryDefaultLoad\":94882707,\"defaultLoad\":1329412149}],\"servicePlacementPolicies\":[{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"}],\"defaultMoveCost\":\"High\"}")
+            "{\"serviceKind\":\"Stateful\",\"targetReplicaSetSize\":1476888765,\"minReplicaSetSize\":651551575,\"replicaRestartWaitDuration\":\"2021-05-25T23:49:35Z\",\"quorumLossWaitDuration\":\"2021-10-26T06:52:54Z\",\"standByReplicaKeepDuration\":\"2021-06-18T14:41:07Z\",\"placementConstraints\":\"mwutwbdsre\",\"correlationScheme\":[{\"scheme\":\"AlignedAffinity\",\"serviceName\":\"hneuyowqkd\"},{\"scheme\":\"Affinity\",\"serviceName\":\"t\"},{\"scheme\":\"AlignedAffinity\",\"serviceName\":\"ib\"}],\"serviceLoadMetrics\":[{\"name\":\"gpikpzimejza\",\"weight\":\"Medium\",\"primaryDefaultLoad\":453149058,\"secondaryDefaultLoad\":386879497,\"defaultLoad\":1297052787},{\"name\":\"mbzonokix\",\"weight\":\"Zero\",\"primaryDefaultLoad\":1122267125,\"secondaryDefaultLoad\":1711524187,\"defaultLoad\":2101008571}],\"servicePlacementPolicies\":[{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"}],\"defaultMoveCost\":\"High\"}")
             .toObject(StatefulServiceUpdateProperties.class);
-        Assertions.assertEquals("hxicslfaoqz", model.placementConstraints());
+        Assertions.assertEquals("mwutwbdsre", model.placementConstraints());
         Assertions.assertEquals(ServiceCorrelationScheme.ALIGNED_AFFINITY, model.correlationScheme().get(0).scheme());
-        Assertions.assertEquals("lhalnswh", model.correlationScheme().get(0).serviceName());
-        Assertions.assertEquals("gzd", model.serviceLoadMetrics().get(0).name());
-        Assertions.assertEquals(ServiceLoadMetricWeight.ZERO, model.serviceLoadMetrics().get(0).weight());
-        Assertions.assertEquals(1592939681, model.serviceLoadMetrics().get(0).primaryDefaultLoad());
-        Assertions.assertEquals(827255205, model.serviceLoadMetrics().get(0).secondaryDefaultLoad());
-        Assertions.assertEquals(101691596, model.serviceLoadMetrics().get(0).defaultLoad());
+        Assertions.assertEquals("hneuyowqkd", model.correlationScheme().get(0).serviceName());
+        Assertions.assertEquals("gpikpzimejza", model.serviceLoadMetrics().get(0).name());
+        Assertions.assertEquals(ServiceLoadMetricWeight.MEDIUM, model.serviceLoadMetrics().get(0).weight());
+        Assertions.assertEquals(453149058, model.serviceLoadMetrics().get(0).primaryDefaultLoad());
+        Assertions.assertEquals(386879497, model.serviceLoadMetrics().get(0).secondaryDefaultLoad());
+        Assertions.assertEquals(1297052787, model.serviceLoadMetrics().get(0).defaultLoad());
         Assertions.assertEquals(MoveCost.HIGH, model.defaultMoveCost());
-        Assertions.assertEquals(280296096, model.targetReplicaSetSize());
-        Assertions.assertEquals(1411362875, model.minReplicaSetSize());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-15T12:55:36Z"), model.replicaRestartWaitDuration());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-24T11:29:54Z"), model.quorumLossWaitDuration());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-02T13:49:16Z"), model.standByReplicaKeepDuration());
+        Assertions.assertEquals(1476888765, model.targetReplicaSetSize());
+        Assertions.assertEquals(651551575, model.minReplicaSetSize());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-25T23:49:35Z"), model.replicaRestartWaitDuration());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-26T06:52:54Z"), model.quorumLossWaitDuration());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-18T14:41:07Z"), model.standByReplicaKeepDuration());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StatefulServiceUpdateProperties model = new StatefulServiceUpdateProperties()
-            .withPlacementConstraints("hxicslfaoqz")
+            .withPlacementConstraints("mwutwbdsre")
             .withCorrelationScheme(Arrays.asList(
                 new ServiceCorrelationDescription().withScheme(ServiceCorrelationScheme.ALIGNED_AFFINITY)
-                    .withServiceName("lhalnswh"),
-                new ServiceCorrelationDescription().withScheme(ServiceCorrelationScheme.AFFINITY).withServiceName("sp"),
-                new ServiceCorrelationDescription().withScheme(ServiceCorrelationScheme.AFFINITY)
-                    .withServiceName("aivwitqscywu"),
-                new ServiceCorrelationDescription().withScheme(ServiceCorrelationScheme.INVALID)
-                    .withServiceName("woluhczbwemhair")))
+                    .withServiceName("hneuyowqkd"),
+                new ServiceCorrelationDescription().withScheme(ServiceCorrelationScheme.AFFINITY).withServiceName("t"),
+                new ServiceCorrelationDescription().withScheme(ServiceCorrelationScheme.ALIGNED_AFFINITY)
+                    .withServiceName("ib")))
             .withServiceLoadMetrics(Arrays.asList(
-                new ServiceLoadMetricDescription().withName("gzd")
+                new ServiceLoadMetricDescription().withName("gpikpzimejza")
+                    .withWeight(ServiceLoadMetricWeight.MEDIUM)
+                    .withPrimaryDefaultLoad(453149058)
+                    .withSecondaryDefaultLoad(386879497)
+                    .withDefaultLoad(1297052787),
+                new ServiceLoadMetricDescription().withName("mbzonokix")
                     .withWeight(ServiceLoadMetricWeight.ZERO)
-                    .withPrimaryDefaultLoad(1592939681)
-                    .withSecondaryDefaultLoad(827255205)
-                    .withDefaultLoad(101691596),
-                new ServiceLoadMetricDescription().withName("dxggicccnxqhuexm")
-                    .withWeight(ServiceLoadMetricWeight.MEDIUM)
-                    .withPrimaryDefaultLoad(1473747911)
-                    .withSecondaryDefaultLoad(713697907)
-                    .withDefaultLoad(1961670618),
-                new ServiceLoadMetricDescription().withName("ywemhzrn")
-                    .withWeight(ServiceLoadMetricWeight.MEDIUM)
-                    .withPrimaryDefaultLoad(1411475506)
-                    .withSecondaryDefaultLoad(94882707)
-                    .withDefaultLoad(1329412149)))
+                    .withPrimaryDefaultLoad(1122267125)
+                    .withSecondaryDefaultLoad(1711524187)
+                    .withDefaultLoad(2101008571)))
             .withServicePlacementPolicies(Arrays.asList(new ServicePlacementPolicyDescription(),
                 new ServicePlacementPolicyDescription(), new ServicePlacementPolicyDescription()))
             .withDefaultMoveCost(MoveCost.HIGH)
-            .withTargetReplicaSetSize(280296096)
-            .withMinReplicaSetSize(1411362875)
-            .withReplicaRestartWaitDuration(OffsetDateTime.parse("2021-07-15T12:55:36Z"))
-            .withQuorumLossWaitDuration(OffsetDateTime.parse("2021-09-24T11:29:54Z"))
-            .withStandByReplicaKeepDuration(OffsetDateTime.parse("2021-11-02T13:49:16Z"));
+            .withTargetReplicaSetSize(1476888765)
+            .withMinReplicaSetSize(651551575)
+            .withReplicaRestartWaitDuration(OffsetDateTime.parse("2021-05-25T23:49:35Z"))
+            .withQuorumLossWaitDuration(OffsetDateTime.parse("2021-10-26T06:52:54Z"))
+            .withStandByReplicaKeepDuration(OffsetDateTime.parse("2021-06-18T14:41:07Z"));
         model = BinaryData.fromObject(model).toObject(StatefulServiceUpdateProperties.class);
-        Assertions.assertEquals("hxicslfaoqz", model.placementConstraints());
+        Assertions.assertEquals("mwutwbdsre", model.placementConstraints());
         Assertions.assertEquals(ServiceCorrelationScheme.ALIGNED_AFFINITY, model.correlationScheme().get(0).scheme());
-        Assertions.assertEquals("lhalnswh", model.correlationScheme().get(0).serviceName());
-        Assertions.assertEquals("gzd", model.serviceLoadMetrics().get(0).name());
-        Assertions.assertEquals(ServiceLoadMetricWeight.ZERO, model.serviceLoadMetrics().get(0).weight());
-        Assertions.assertEquals(1592939681, model.serviceLoadMetrics().get(0).primaryDefaultLoad());
-        Assertions.assertEquals(827255205, model.serviceLoadMetrics().get(0).secondaryDefaultLoad());
-        Assertions.assertEquals(101691596, model.serviceLoadMetrics().get(0).defaultLoad());
+        Assertions.assertEquals("hneuyowqkd", model.correlationScheme().get(0).serviceName());
+        Assertions.assertEquals("gpikpzimejza", model.serviceLoadMetrics().get(0).name());
+        Assertions.assertEquals(ServiceLoadMetricWeight.MEDIUM, model.serviceLoadMetrics().get(0).weight());
+        Assertions.assertEquals(453149058, model.serviceLoadMetrics().get(0).primaryDefaultLoad());
+        Assertions.assertEquals(386879497, model.serviceLoadMetrics().get(0).secondaryDefaultLoad());
+        Assertions.assertEquals(1297052787, model.serviceLoadMetrics().get(0).defaultLoad());
         Assertions.assertEquals(MoveCost.HIGH, model.defaultMoveCost());
-        Assertions.assertEquals(280296096, model.targetReplicaSetSize());
-        Assertions.assertEquals(1411362875, model.minReplicaSetSize());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-15T12:55:36Z"), model.replicaRestartWaitDuration());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-24T11:29:54Z"), model.quorumLossWaitDuration());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-02T13:49:16Z"), model.standByReplicaKeepDuration());
+        Assertions.assertEquals(1476888765, model.targetReplicaSetSize());
+        Assertions.assertEquals(651551575, model.minReplicaSetSize());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-25T23:49:35Z"), model.replicaRestartWaitDuration());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-26T06:52:54Z"), model.quorumLossWaitDuration());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-18T14:41:07Z"), model.standByReplicaKeepDuration());
     }
 }

@@ -11,7 +11,7 @@ public final class VMSizeResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VMSizeResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"size\":\"fwnfnb\"},\"id\":\"fionl\",\"name\":\"bxetqgtzxdpn\",\"type\":\"bqqwxrj\"}")
+            "{\"properties\":{\"size\":\"zgpphrcgyncocpe\"},\"id\":\"vmmcoofs\",\"name\":\"lzevgbmqjqab\",\"type\":\"y\"}")
             .toObject(VMSizeResourceInner.class);
     }
 }

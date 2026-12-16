@@ -12,21 +12,21 @@ public final class ArmServiceTypeHealthPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArmServiceTypeHealthPolicy model = BinaryData.fromString(
-            "{\"maxPercentUnhealthyServices\":294736838,\"maxPercentUnhealthyPartitionsPerService\":962281735,\"maxPercentUnhealthyReplicasPerPartition\":843221186}")
+            "{\"maxPercentUnhealthyServices\":1361907690,\"maxPercentUnhealthyPartitionsPerService\":1519896216,\"maxPercentUnhealthyReplicasPerPartition\":282783230}")
             .toObject(ArmServiceTypeHealthPolicy.class);
-        Assertions.assertEquals(294736838, model.maxPercentUnhealthyServices());
-        Assertions.assertEquals(962281735, model.maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(843221186, model.maxPercentUnhealthyReplicasPerPartition());
+        Assertions.assertEquals(1361907690, model.maxPercentUnhealthyServices());
+        Assertions.assertEquals(1519896216, model.maxPercentUnhealthyPartitionsPerService());
+        Assertions.assertEquals(282783230, model.maxPercentUnhealthyReplicasPerPartition());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ArmServiceTypeHealthPolicy model = new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(294736838)
-            .withMaxPercentUnhealthyPartitionsPerService(962281735)
-            .withMaxPercentUnhealthyReplicasPerPartition(843221186);
+        ArmServiceTypeHealthPolicy model = new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1361907690)
+            .withMaxPercentUnhealthyPartitionsPerService(1519896216)
+            .withMaxPercentUnhealthyReplicasPerPartition(282783230);
         model = BinaryData.fromObject(model).toObject(ArmServiceTypeHealthPolicy.class);
-        Assertions.assertEquals(294736838, model.maxPercentUnhealthyServices());
-        Assertions.assertEquals(962281735, model.maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(843221186, model.maxPercentUnhealthyReplicasPerPartition());
+        Assertions.assertEquals(1361907690, model.maxPercentUnhealthyServices());
+        Assertions.assertEquals(1519896216, model.maxPercentUnhealthyPartitionsPerService());
+        Assertions.assertEquals(282783230, model.maxPercentUnhealthyReplicasPerPartition());
     }
 }

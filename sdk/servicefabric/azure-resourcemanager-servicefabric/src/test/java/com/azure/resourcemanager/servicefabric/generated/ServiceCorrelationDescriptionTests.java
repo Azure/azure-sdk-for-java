@@ -13,19 +13,19 @@ public final class ServiceCorrelationDescriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceCorrelationDescription model
-            = BinaryData.fromString("{\"scheme\":\"NonAlignedAffinity\",\"serviceName\":\"or\"}")
+            = BinaryData.fromString("{\"scheme\":\"NonAlignedAffinity\",\"serviceName\":\"semdwzrmu\"}")
                 .toObject(ServiceCorrelationDescription.class);
         Assertions.assertEquals(ServiceCorrelationScheme.NON_ALIGNED_AFFINITY, model.scheme());
-        Assertions.assertEquals("or", model.serviceName());
+        Assertions.assertEquals("semdwzrmu", model.serviceName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ServiceCorrelationDescription model
             = new ServiceCorrelationDescription().withScheme(ServiceCorrelationScheme.NON_ALIGNED_AFFINITY)
-                .withServiceName("or");
+                .withServiceName("semdwzrmu");
         model = BinaryData.fromObject(model).toObject(ServiceCorrelationDescription.class);
         Assertions.assertEquals(ServiceCorrelationScheme.NON_ALIGNED_AFFINITY, model.scheme());
-        Assertions.assertEquals("or", model.serviceName());
+        Assertions.assertEquals("semdwzrmu", model.serviceName());
     }
 }

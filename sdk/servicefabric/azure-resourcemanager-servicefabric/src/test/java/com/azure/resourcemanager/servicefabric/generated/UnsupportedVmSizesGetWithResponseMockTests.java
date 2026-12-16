@@ -20,7 +20,7 @@ public final class UnsupportedVmSizesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"size\":\"eaxhcexdrrvqahqk\"},\"id\":\"tpwijnh\",\"name\":\"jsvfycxzbfvoowv\",\"type\":\"vmtgjqppy\"}";
+            = "{\"properties\":{\"size\":\"wct\"},\"id\":\"dzjlu\",\"name\":\"dfdlwggyts\",\"type\":\"wtovvtgsein\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class UnsupportedVmSizesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         VMSizeResource response = manager.unsupportedVmSizes()
-            .getWithResponse("ijejvegrhbpn", "ixexcc", com.azure.core.util.Context.NONE)
+            .getWithResponse("cbihwqk", "fdntwjchrdgoih", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

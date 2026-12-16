@@ -21,7 +21,7 @@ public final class ApplicationTypeVersionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"ufhyaomtbgh\",\"appPackageUrl\":\"avgrvkffovjz\",\"defaultParameterList\":{\"cluyovwxnbkf\":\"bibgjmfxumv\",\"zbomvzzbtdcqvpni\":\"zzxscyhwzdgiruj\"}},\"location\":\"jviylwdshfs\",\"tags\":{\"rymsgaojfmw\":\"bgye\",\"hirctymoxoftpipi\":\"cotmr\"},\"etag\":\"czuhxacpqjlihh\",\"id\":\"spskasdvlmfwdgz\",\"name\":\"ulucv\",\"type\":\"amrsreuzv\"}";
+            = "{\"properties\":{\"provisioningState\":\"duceamtmc\",\"appPackageUrl\":\"u\",\"defaultParameterList\":{\"w\":\"jw\",\"vpkjpr\":\"qioknssxmojm\",\"ql\":\"kwcf\"}},\"location\":\"x\",\"tags\":{\"maehvbbxurip\":\"zheydbsdshmk\",\"kpyklyhp\":\"tfnhtbaxkgxywr\"},\"etag\":\"odpvruudlgzib\",\"id\":\"ostgkts\",\"name\":\"vdxec\",\"type\":\"zedqbcvhzlhplo\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,11 @@ public final class ApplicationTypeVersionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApplicationTypeVersionResource response = manager.applicationTypeVersions()
-            .getWithResponse("x", "ejnt", "sewgioilqukr", "dxtqmieoxo", com.azure.core.util.Context.NONE)
+            .getWithResponse("vkhbejdznx", "vdsrhnjiv", "lvtno", "qfzgemjdftul", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("jviylwdshfs", response.location());
-        Assertions.assertEquals("bgye", response.tags().get("rymsgaojfmw"));
-        Assertions.assertEquals("avgrvkffovjz", response.appPackageUrl());
+        Assertions.assertEquals("x", response.location());
+        Assertions.assertEquals("zheydbsdshmk", response.tags().get("maehvbbxurip"));
+        Assertions.assertEquals("u", response.appPackageUrl());
     }
 }

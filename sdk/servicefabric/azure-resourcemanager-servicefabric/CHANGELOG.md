@@ -1,14 +1,20 @@
 # Release History
 
-## 1.1.0-beta.2 (Unreleased)
+## 1.1.0-beta.2 (2026-12-16)
+
+- Azure Resource Manager Service Fabric client library for Java. This package contains Microsoft Azure SDK for Service Fabric Management SDK. Azure Service Fabric Resource Provider API Client. Package api-version 2026-03-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.ServiceFabric to `2026-03-01-preview`.
 
-### Bugs Fixed
+#### `models.StatefulServiceProperties` was modified
 
-### Other Changes
+* `provisioningState()` was added
+
+#### `models.StatelessServiceProperties` was modified
+
+* `provisioningState()` was added
 
 ## 1.1.0-beta.1 (2026-05-06)
 

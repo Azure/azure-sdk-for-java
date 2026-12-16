@@ -26,7 +26,7 @@ public final class ServicesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"serviceKind\":\"ServiceResourceProperties\",\"provisioningState\":\"yawfvjlboxq\",\"serviceTypeName\":\"jlmxhomdynhd\",\"partitionDescription\":{\"partitionScheme\":\"PartitionSchemeDescription\"},\"servicePackageActivationMode\":\"ExclusiveProcess\",\"serviceDnsName\":\"mbnraauzzp\",\"placementConstraints\":\"a\",\"correlationScheme\":[{\"scheme\":\"Invalid\",\"serviceName\":\"zhezwwvaiq\"},{\"scheme\":\"Affinity\",\"serviceName\":\"vv\"}],\"serviceLoadMetrics\":[{\"name\":\"kphhq\",\"weight\":\"Medium\",\"primaryDefaultLoad\":151532826,\"secondaryDefaultLoad\":552980658,\"defaultLoad\":909531601}],\"servicePlacementPolicies\":[{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"}],\"defaultMoveCost\":\"Low\"},\"location\":\"mncsttijfybvp\",\"tags\":{\"gbdhuzqgnjdg\":\"rsg\",\"qhzvhxnkomt\":\"ynscl\"},\"etag\":\"bo\",\"id\":\"pnvdxz\",\"name\":\"hihfrbbcevqagtlt\",\"type\":\"hlfkqojpy\"}]}";
+            = "{\"value\":[{\"properties\":{\"serviceKind\":\"ServiceResourceProperties\",\"provisioningState\":\"fcjnaeoisrvhmgor\",\"serviceTypeName\":\"ukiscvwmzhw\",\"partitionDescription\":{\"partitionScheme\":\"PartitionSchemeDescription\"},\"servicePackageActivationMode\":\"SharedProcess\",\"serviceDnsName\":\"xvxilcbtg\",\"placementConstraints\":\"nzeyqxtjj\",\"correlationScheme\":[{\"scheme\":\"Invalid\",\"serviceName\":\"qhycavodggxdbees\"},{\"scheme\":\"Affinity\",\"serviceName\":\"eknlra\"},{\"scheme\":\"Invalid\",\"serviceName\":\"aawiuagydwqfb\"}],\"serviceLoadMetrics\":[{\"name\":\"rfgi\",\"weight\":\"Medium\",\"primaryDefaultLoad\":33515696,\"secondaryDefaultLoad\":1125599847,\"defaultLoad\":795059025}],\"servicePlacementPolicies\":[{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"}],\"defaultMoveCost\":\"Medium\"},\"location\":\"zjvusfzldmo\",\"tags\":{\"dp\":\"ylfsbtk\",\"wn\":\"s\"},\"etag\":\"gkbugrjqct\",\"id\":\"cmisofie\",\"name\":\"pe\",\"type\":\"ojyqdhcuplcplcw\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,28 +36,28 @@ public final class ServicesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ServiceResource> response
-            = manager.services().list("dgxobfircl", "pkc", "ayzri", com.azure.core.util.Context.NONE);
+            = manager.services().list("kbunzoz", "dhcxgkmoy", "cdyuibhmfdnbzyd", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("a", response.iterator().next().properties().placementConstraints());
+        Assertions.assertEquals("nzeyqxtjj", response.iterator().next().properties().placementConstraints());
         Assertions.assertEquals(ServiceCorrelationScheme.INVALID,
             response.iterator().next().properties().correlationScheme().get(0).scheme());
-        Assertions.assertEquals("zhezwwvaiq",
+        Assertions.assertEquals("qhycavodggxdbees",
             response.iterator().next().properties().correlationScheme().get(0).serviceName());
-        Assertions.assertEquals("kphhq", response.iterator().next().properties().serviceLoadMetrics().get(0).name());
+        Assertions.assertEquals("rfgi", response.iterator().next().properties().serviceLoadMetrics().get(0).name());
         Assertions.assertEquals(ServiceLoadMetricWeight.MEDIUM,
             response.iterator().next().properties().serviceLoadMetrics().get(0).weight());
-        Assertions.assertEquals(151532826,
+        Assertions.assertEquals(33515696,
             response.iterator().next().properties().serviceLoadMetrics().get(0).primaryDefaultLoad());
-        Assertions.assertEquals(552980658,
+        Assertions.assertEquals(1125599847,
             response.iterator().next().properties().serviceLoadMetrics().get(0).secondaryDefaultLoad());
-        Assertions.assertEquals(909531601,
+        Assertions.assertEquals(795059025,
             response.iterator().next().properties().serviceLoadMetrics().get(0).defaultLoad());
-        Assertions.assertEquals(MoveCost.LOW, response.iterator().next().properties().defaultMoveCost());
-        Assertions.assertEquals("jlmxhomdynhd", response.iterator().next().properties().serviceTypeName());
-        Assertions.assertEquals(ArmServicePackageActivationMode.EXCLUSIVE_PROCESS,
+        Assertions.assertEquals(MoveCost.MEDIUM, response.iterator().next().properties().defaultMoveCost());
+        Assertions.assertEquals("ukiscvwmzhw", response.iterator().next().properties().serviceTypeName());
+        Assertions.assertEquals(ArmServicePackageActivationMode.SHARED_PROCESS,
             response.iterator().next().properties().servicePackageActivationMode());
-        Assertions.assertEquals("mbnraauzzp", response.iterator().next().properties().serviceDnsName());
-        Assertions.assertEquals("mncsttijfybvp", response.iterator().next().location());
-        Assertions.assertEquals("rsg", response.iterator().next().tags().get("gbdhuzqgnjdg"));
+        Assertions.assertEquals("xvxilcbtg", response.iterator().next().properties().serviceDnsName());
+        Assertions.assertEquals("zjvusfzldmo", response.iterator().next().location());
+        Assertions.assertEquals("ylfsbtk", response.iterator().next().tags().get("dp"));
     }
 }

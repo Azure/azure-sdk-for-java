@@ -12,18 +12,20 @@ public final class ServerCertificateCommonNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServerCertificateCommonName model = BinaryData
-            .fromString("{\"certificateCommonName\":\"scmdvpjhulsuu\",\"certificateIssuerThumbprint\":\"mkjozkrwf\"}")
+            .fromString(
+                "{\"certificateCommonName\":\"jwyahuxinpmqnja\",\"certificateIssuerThumbprint\":\"wixjsprozvcp\"}")
             .toObject(ServerCertificateCommonName.class);
-        Assertions.assertEquals("scmdvpjhulsuu", model.certificateCommonName());
-        Assertions.assertEquals("mkjozkrwf", model.certificateIssuerThumbprint());
+        Assertions.assertEquals("jwyahuxinpmqnja", model.certificateCommonName());
+        Assertions.assertEquals("wixjsprozvcp", model.certificateIssuerThumbprint());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServerCertificateCommonName model = new ServerCertificateCommonName().withCertificateCommonName("scmdvpjhulsuu")
-            .withCertificateIssuerThumbprint("mkjozkrwf");
+        ServerCertificateCommonName model
+            = new ServerCertificateCommonName().withCertificateCommonName("jwyahuxinpmqnja")
+                .withCertificateIssuerThumbprint("wixjsprozvcp");
         model = BinaryData.fromObject(model).toObject(ServerCertificateCommonName.class);
-        Assertions.assertEquals("scmdvpjhulsuu", model.certificateCommonName());
-        Assertions.assertEquals("mkjozkrwf", model.certificateIssuerThumbprint());
+        Assertions.assertEquals("jwyahuxinpmqnja", model.certificateCommonName());
+        Assertions.assertEquals("wixjsprozvcp", model.certificateIssuerThumbprint());
     }
 }

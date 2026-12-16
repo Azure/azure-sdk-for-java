@@ -11,22 +11,22 @@ import org.junit.jupiter.api.Assertions;
 public final class AzureActiveDirectoryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AzureActiveDirectory model = BinaryData.fromString(
-            "{\"tenantId\":\"audccsnhs\",\"clusterApplication\":\"nyejhkryhtnap\",\"clientApplication\":\"wlokjyem\"}")
+        AzureActiveDirectory model = BinaryData
+            .fromString("{\"tenantId\":\"rtfw\",\"clusterApplication\":\"k\",\"clientApplication\":\"audccsnhs\"}")
             .toObject(AzureActiveDirectory.class);
-        Assertions.assertEquals("audccsnhs", model.tenantId());
-        Assertions.assertEquals("nyejhkryhtnap", model.clusterApplication());
-        Assertions.assertEquals("wlokjyem", model.clientApplication());
+        Assertions.assertEquals("rtfw", model.tenantId());
+        Assertions.assertEquals("k", model.clusterApplication());
+        Assertions.assertEquals("audccsnhs", model.clientApplication());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureActiveDirectory model = new AzureActiveDirectory().withTenantId("audccsnhs")
-            .withClusterApplication("nyejhkryhtnap")
-            .withClientApplication("wlokjyem");
+        AzureActiveDirectory model = new AzureActiveDirectory().withTenantId("rtfw")
+            .withClusterApplication("k")
+            .withClientApplication("audccsnhs");
         model = BinaryData.fromObject(model).toObject(AzureActiveDirectory.class);
-        Assertions.assertEquals("audccsnhs", model.tenantId());
-        Assertions.assertEquals("nyejhkryhtnap", model.clusterApplication());
-        Assertions.assertEquals("wlokjyem", model.clientApplication());
+        Assertions.assertEquals("rtfw", model.tenantId());
+        Assertions.assertEquals("k", model.clusterApplication());
+        Assertions.assertEquals("audccsnhs", model.clientApplication());
     }
 }

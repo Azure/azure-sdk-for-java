@@ -25,7 +25,7 @@ public final class ApplicationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"wfscjfn\",\"typeName\":\"szqujizdvoq\",\"typeVersion\":\"ibyowbblgyavutp\",\"parameters\":{\"qolj\":\"oxoismsksbpim\",\"qzdwlvwlyoup\":\"kcgxxlxsffgcvi\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"bkjubdyhgkfmins\",\"forceRestart\":false,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"sttktlahbqa\",\"healthCheckStableDuration\":\"xtgzukxitmmqtgqq\",\"healthCheckRetryTimeout\":\"hrnxrxc\",\"upgradeTimeout\":\"uisavokq\",\"upgradeDomainTimeout\":\"fvazivjlfrqttba\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":true,\"maxPercentUnhealthyDeployedApplications\":1743229683,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1169093946,\"maxPercentUnhealthyPartitionsPerService\":713204380,\"maxPercentUnhealthyReplicasPerPartition\":372897699},\"serviceTypeHealthPolicyMap\":{\"qqfkuv\":{},\"cxkdmligovi\":{}}},\"upgradeMode\":\"Invalid\",\"recreateApplication\":true},\"minimumNodes\":5344178861543099367,\"maximumNodes\":539445643734318038,\"removeApplicationCapacity\":false,\"metrics\":[{\"name\":\"goorbteo\",\"maximumCapacity\":2399230129113256962,\"reservationCapacity\":3116656687920633123,\"totalApplicationCapacity\":9201669791763406998},{\"name\":\"gslordilmyww\",\"maximumCapacity\":2257431826333496773,\"reservationCapacity\":2506224870318199526,\"totalApplicationCapacity\":3602711689175641143}],\"managedIdentities\":[{\"name\":\"yvudtjuewbci\",\"principalId\":\"xuuwhcj\"},{\"name\":\"xccybvpa\",\"principalId\":\"akkud\"},{\"name\":\"px\",\"principalId\":\"wjplma\"}]},\"location\":\"tcyohpfkyrk\",\"tags\":{\"aiy\":\"giogsjkmnwqjno\"},\"etag\":\"d\",\"identity\":{\"principalId\":\"cegfnmntfp\",\"tenantId\":\"memfnczdwvvbalxl\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"swsmys\":{\"principalId\":\"db\",\"clientId\":\"vwrdnhfukuvsj\"},\"pjbabwidfc\":{\"principalId\":\"luqypfcvlerch\",\"clientId\":\"bm\"},\"aaewdaomdjv\":{\"principalId\":\"spuunnoxyhkxgq\",\"clientId\":\"rihpfhoq\"}}},\"id\":\"jxxkzbrmsgei\",\"name\":\"siykzkdncjdxonbz\",\"type\":\"ggcula\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"akkud\",\"typeName\":\"xgwjplmagstcyoh\",\"typeVersion\":\"kyrk\",\"parameters\":{\"aiy\":\"giogsjkmnwqjno\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"viacegfnmntfpmv\",\"forceRestart\":false,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"dwvvba\",\"healthCheckStableDuration\":\"lllchpodb\",\"healthCheckRetryTimeout\":\"vwrdnhfukuvsj\",\"upgradeTimeout\":\"wsmystuluqypf\",\"upgradeDomainTimeout\":\"lerchpq\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":true,\"maxPercentUnhealthyDeployedApplications\":546695443,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":877892499,\"maxPercentUnhealthyPartitionsPerService\":605637724,\"maxPercentUnhealthyReplicasPerPartition\":1275946087},\"serviceTypeHealthPolicyMap\":{\"spuunnoxyhkxgq\":{},\"drihpfhoqcaaewda\":{},\"mdjvlpj\":{},\"xkzb\":{}}},\"upgradeMode\":\"UnmonitoredAuto\",\"recreateApplication\":true},\"minimumNodes\":7197559074112457674,\"maximumNodes\":2331986375342306205,\"removeApplicationCapacity\":false,\"metrics\":[{\"name\":\"jdxon\",\"maximumCapacity\":733022993212502641,\"reservationCapacity\":7561499091677686324,\"totalApplicationCapacity\":2300276379426514797}],\"managedIdentities\":[{\"name\":\"y\",\"principalId\":\"pgogtqxepny\"},{\"name\":\"b\",\"principalId\":\"uajlyj\"},{\"name\":\"lvofqzhvfcibyfmo\",\"principalId\":\"uxrkjp\"},{\"name\":\"dwxf\",\"principalId\":\"wiivwzjbhyzsx\"}]},\"location\":\"kambtrnegvmnvuqe\",\"tags\":{\"est\":\"dspastjbkkdmfl\"},\"etag\":\"lx\",\"identity\":{\"principalId\":\"lozapeewchpxlk\",\"tenantId\":\"kuziycsle\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"rqzz\":{\"principalId\":\"cktyh\",\"clientId\":\"qedcgzulwm\"},\"epr\":{\"principalId\":\"jvpglydzgk\",\"clientId\":\"qeevt\"}}},\"id\":\"t\",\"name\":\"wytpzdmovz\",\"type\":\"fvaawzqa\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,70 +35,71 @@ public final class ApplicationsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ApplicationResource> response
-            = manager.applications().list("b", "rrilbywdxsmic", com.azure.core.util.Context.NONE);
+            = manager.applications().list("vudtjuewbcihx", "uwhcjyxccybv", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("tcyohpfkyrk", response.iterator().next().location());
-        Assertions.assertEquals("giogsjkmnwqjno", response.iterator().next().tags().get("aiy"));
+        Assertions.assertEquals("kambtrnegvmnvuqe", response.iterator().next().location());
+        Assertions.assertEquals("dspastjbkkdmfl", response.iterator().next().tags().get("est"));
         Assertions.assertEquals(ManagedIdentityType.SYSTEM_ASSIGNED, response.iterator().next().identity().type());
-        Assertions.assertEquals("szqujizdvoq", response.iterator().next().typeName());
-        Assertions.assertEquals("ibyowbblgyavutp", response.iterator().next().typeVersion());
-        Assertions.assertEquals("oxoismsksbpim", response.iterator().next().parameters().get("qolj"));
-        Assertions.assertEquals("bkjubdyhgkfmins",
+        Assertions.assertEquals("xgwjplmagstcyoh", response.iterator().next().typeName());
+        Assertions.assertEquals("kyrk", response.iterator().next().typeVersion());
+        Assertions.assertEquals("giogsjkmnwqjno", response.iterator().next().parameters().get("aiy"));
+        Assertions.assertEquals("viacegfnmntfpmv",
             response.iterator().next().upgradePolicy().upgradeReplicaSetCheckTimeout());
         Assertions.assertFalse(response.iterator().next().upgradePolicy().forceRestart());
         Assertions.assertEquals(ArmUpgradeFailureAction.MANUAL,
             response.iterator().next().upgradePolicy().rollingUpgradeMonitoringPolicy().failureAction());
-        Assertions.assertEquals("sttktlahbqa",
+        Assertions.assertEquals("dwvvba",
             response.iterator().next().upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
-        Assertions.assertEquals("xtgzukxitmmqtgqq",
+        Assertions.assertEquals("lllchpodb",
             response.iterator().next().upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
-        Assertions.assertEquals("hrnxrxc",
+        Assertions.assertEquals("vwrdnhfukuvsj",
             response.iterator().next().upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
-        Assertions.assertEquals("uisavokq",
+        Assertions.assertEquals("wsmystuluqypf",
             response.iterator().next().upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeTimeout());
-        Assertions.assertEquals("fvazivjlfrqttba",
+        Assertions.assertEquals("lerchpq",
             response.iterator().next().upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
         Assertions
             .assertTrue(response.iterator().next().upgradePolicy().applicationHealthPolicy().considerWarningAsError());
-        Assertions.assertEquals(1743229683,
+        Assertions.assertEquals(546695443,
             response.iterator()
                 .next()
                 .upgradePolicy()
                 .applicationHealthPolicy()
                 .maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(1169093946,
+        Assertions.assertEquals(877892499,
             response.iterator()
                 .next()
                 .upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(713204380,
+        Assertions.assertEquals(605637724,
             response.iterator()
                 .next()
                 .upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(372897699,
+        Assertions.assertEquals(1275946087,
             response.iterator()
                 .next()
                 .upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(RollingUpgradeMode.INVALID, response.iterator().next().upgradePolicy().upgradeMode());
+        Assertions.assertEquals(RollingUpgradeMode.UNMONITORED_AUTO,
+            response.iterator().next().upgradePolicy().upgradeMode());
         Assertions.assertTrue(response.iterator().next().upgradePolicy().recreateApplication());
-        Assertions.assertEquals(5344178861543099367L, response.iterator().next().minimumNodes());
-        Assertions.assertEquals(539445643734318038L, response.iterator().next().maximumNodes());
+        Assertions.assertEquals(7197559074112457674L, response.iterator().next().minimumNodes());
+        Assertions.assertEquals(2331986375342306205L, response.iterator().next().maximumNodes());
         Assertions.assertFalse(response.iterator().next().removeApplicationCapacity());
-        Assertions.assertEquals("goorbteo", response.iterator().next().metrics().get(0).name());
-        Assertions.assertEquals(2399230129113256962L, response.iterator().next().metrics().get(0).maximumCapacity());
-        Assertions.assertEquals(3116656687920633123L,
+        Assertions.assertEquals("jdxon", response.iterator().next().metrics().get(0).name());
+        Assertions.assertEquals(733022993212502641L, response.iterator().next().metrics().get(0).maximumCapacity());
+        Assertions.assertEquals(7561499091677686324L,
             response.iterator().next().metrics().get(0).reservationCapacity());
-        Assertions.assertEquals(9201669791763406998L,
+        Assertions.assertEquals(2300276379426514797L,
             response.iterator().next().metrics().get(0).totalApplicationCapacity());
-        Assertions.assertEquals("yvudtjuewbci", response.iterator().next().managedIdentities().get(0).name());
-        Assertions.assertEquals("xuuwhcj", response.iterator().next().managedIdentities().get(0).principalId());
+        Assertions.assertEquals("y", response.iterator().next().managedIdentities().get(0).name());
+        Assertions.assertEquals("pgogtqxepny", response.iterator().next().managedIdentities().get(0).principalId());
     }
 }

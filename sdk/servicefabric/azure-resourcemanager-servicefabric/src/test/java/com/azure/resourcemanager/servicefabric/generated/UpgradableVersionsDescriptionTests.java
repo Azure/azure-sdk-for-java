@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class UpgradableVersionsDescriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UpgradableVersionsDescription model = BinaryData.fromString("{\"targetVersion\":\"sxlzevgbmqj\"}")
-            .toObject(UpgradableVersionsDescription.class);
-        Assertions.assertEquals("sxlzevgbmqj", model.targetVersion());
+        UpgradableVersionsDescription model
+            = BinaryData.fromString("{\"targetVersion\":\"y\"}").toObject(UpgradableVersionsDescription.class);
+        Assertions.assertEquals("y", model.targetVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UpgradableVersionsDescription model = new UpgradableVersionsDescription().withTargetVersion("sxlzevgbmqj");
+        UpgradableVersionsDescription model = new UpgradableVersionsDescription().withTargetVersion("y");
         model = BinaryData.fromObject(model).toObject(UpgradableVersionsDescription.class);
-        Assertions.assertEquals("sxlzevgbmqj", model.targetVersion());
+        Assertions.assertEquals("y", model.targetVersion());
     }
 }

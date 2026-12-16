@@ -15,43 +15,42 @@ public final class ApplicationResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"iyzvqtmnub\",\"typeName\":\"kpzksmondjmq\",\"typeVersion\":\"vypomgkopkwho\",\"parameters\":{\"mocmbqfqvmk\":\"ajqgxy\",\"helxprglya\":\"xozap\",\"kcbcue\":\"dd\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"xgc\",\"forceRestart\":true,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Rollback\",\"healthCheckWaitDuration\":\"sxsdqrhzoymibm\",\"healthCheckStableDuration\":\"yiba\",\"healthCheckRetryTimeout\":\"fluszdtm\",\"upgradeTimeout\":\"kwofyyvoq\",\"upgradeDomainTimeout\":\"piexpbtgiw\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":false,\"maxPercentUnhealthyDeployedApplications\":1119495390,\"defaultServiceTypeHealthPolicy\":{},\"serviceTypeHealthPolicyMap\":{\"rtdtkcnqxw\":{},\"p\":{}}},\"upgradeMode\":\"UnmonitoredAuto\",\"recreateApplication\":false},\"minimumNodes\":3270477911673723112,\"maximumNodes\":7611606847202013217,\"removeApplicationCapacity\":true,\"metrics\":[{\"name\":\"iobyu\",\"maximumCapacity\":5255537493272573987,\"reservationCapacity\":1160528699015239427,\"totalApplicationCapacity\":3089233038709008061},{\"name\":\"iuqgbdbutauv\",\"maximumCapacity\":5608022375308788622,\"reservationCapacity\":2013096903051656692,\"totalApplicationCapacity\":6118466794604247060},{\"name\":\"k\",\"maximumCapacity\":5084521144740681912,\"reservationCapacity\":5239157603654291571,\"totalApplicationCapacity\":8907066178205616506}],\"managedIdentities\":[{\"name\":\"chkoymkcdyh\",\"principalId\":\"pkkpw\"},{\"name\":\"reqnovvqfov\",\"principalId\":\"jxywsuws\"},{\"name\":\"rsndsytgadgvra\",\"principalId\":\"aeneqnzarrwl\"},{\"name\":\"uu\",\"principalId\":\"jfqka\"}]},\"location\":\"wiipfpub\",\"tags\":{\"sgplsakn\":\"wwiftohqkvpuv\",\"synljphuopxodl\":\"n\"},\"etag\":\"ynt\",\"identity\":{\"principalId\":\"ihleos\",\"tenantId\":\"w\",\"type\":\"None\",\"userAssignedIdentities\":{\"zynkedya\":{\"principalId\":\"zrpzb\",\"clientId\":\"ckqqzqioxiysui\"},\"pcdpumnz\":{\"principalId\":\"wyhqmibzyhwits\",\"clientId\":\"pyy\"},\"bldtlww\":{\"principalId\":\"wznm\",\"clientId\":\"iknsorgjh\"},\"cogjltdtbn\":{\"principalId\":\"kdmtncvokotll\",\"clientId\":\"yhgsy\"}}},\"id\":\"adoocrkvc\",\"name\":\"khnvpam\",\"type\":\"gxqquezik\"}],\"nextLink\":\"ggxkallatmelwuip\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"ksmond\",\"typeName\":\"quxvypomgkop\",\"typeVersion\":\"hojvpajqgxysmocm\",\"parameters\":{\"apvhelxprgly\":\"qvmkcxo\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"dckcbc\",\"forceRestart\":true,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Rollback\",\"healthCheckWaitDuration\":\"ciqibrhosx\",\"healthCheckStableDuration\":\"qrhzoymibmrqyib\",\"healthCheckRetryTimeout\":\"wfluszdt\",\"upgradeTimeout\":\"rkwofyyvoqa\",\"upgradeDomainTimeout\":\"iexpbtgiwbwo\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":false,\"maxPercentUnhealthyDeployedApplications\":1584108796,\"defaultServiceTypeHealthPolicy\":{},\"serviceTypeHealthPolicyMap\":{\"tkcnqxwb\":{},\"okulpiujwa\":{},\"sipqii\":{},\"byuqerpqlp\":{}}},\"upgradeMode\":\"Monitored\",\"recreateApplication\":true},\"minimumNodes\":8353822306247184184,\"maximumNodes\":7803349189504120710,\"removeApplicationCapacity\":false,\"metrics\":[{\"name\":\"fbtkuwhhmhyk\",\"maximumCapacity\":5084521144740681912,\"reservationCapacity\":5239157603654291571,\"totalApplicationCapacity\":8907066178205616506},{\"name\":\"ichkoymkcdyhb\",\"maximumCapacity\":2389461932333694761,\"reservationCapacity\":1830518534758850486,\"totalApplicationCapacity\":379328521097919644},{\"name\":\"vvqfovljxyws\",\"maximumCapacity\":8630612296658639985,\"reservationCapacity\":811516386251549164,\"totalApplicationCapacity\":4579993960866529408}],\"managedIdentities\":[{\"name\":\"adgvraeaene\",\"principalId\":\"nzar\"}]},\"location\":\"lquuijfqkacewii\",\"tags\":{\"f\":\"ubjibww\",\"kn\":\"ohqkvpuvksgpls\"},\"etag\":\"fsynljphuop\",\"identity\":{\"principalId\":\"lqiyntorzihl\",\"tenantId\":\"sjswsrms\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"rwyhqmibzyhwitsm\":{\"principalId\":\"bchckqqzqio\",\"clientId\":\"ysuiizynkedya\"},\"rgjhxb\":{\"principalId\":\"yynpcdpumnzgmwz\",\"clientId\":\"abikns\"}}},\"id\":\"tlwwrlk\",\"name\":\"m\",\"type\":\"ncvokotllxdyhg\"},{\"properties\":{\"provisioningState\":\"cogjltdtbn\",\"typeName\":\"adoocrkvc\",\"typeVersion\":\"hnvpamqgxq\",\"parameters\":{\"kallatmel\":\"zikywgg\",\"ivgvvcna\":\"uipiccjzk\",\"drd\":\"rhyrnxxmueed\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"kwqqtchealmf\",\"forceRestart\":false,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Rollback\",\"healthCheckWaitDuration\":\"dvwvgpio\",\"healthCheckStableDuration\":\"wxrt\",\"healthCheckRetryTimeout\":\"dxepxgyq\",\"upgradeTimeout\":\"vrvmnpkukghim\",\"upgradeDomainTimeout\":\"lxgwimfnjhf\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":false,\"maxPercentUnhealthyDeployedApplications\":279128548,\"defaultServiceTypeHealthPolicy\":{},\"serviceTypeHealthPolicyMap\":{\"oqreyfkzikfjawn\":{},\"a\":{},\"vxwc\":{}}},\"upgradeMode\":\"UnmonitoredManual\",\"recreateApplication\":false},\"minimumNodes\":1107964176928344291,\"maximumNodes\":3578444818865680080,\"removeApplicationCapacity\":false,\"metrics\":[{\"name\":\"abfatkl\",\"maximumCapacity\":8560242256765420222,\"reservationCapacity\":4404254248035230559,\"totalApplicationCapacity\":8071441523372242740},{\"name\":\"oz\",\"maximumCapacity\":5557952049589936013,\"reservationCapacity\":4648680677898628688,\"totalApplicationCapacity\":487400948243062118},{\"name\":\"rvxaglrvimjwosy\",\"maximumCapacity\":2401602492746642940,\"reservationCapacity\":3589572009865624969,\"totalApplicationCapacity\":5863811763021338884}],\"managedIdentities\":[{\"name\":\"umiekkezzi\",\"principalId\":\"hlyfjhdgqgg\"},{\"name\":\"bdunygaeqid\",\"principalId\":\"qfatpxllrxcyjm\"}]},\"location\":\"dsuvarmywdmjsjqb\",\"tags\":{\"kxkgymareqna\":\"yxxrwlycoduh\",\"ssofwqmzqa\":\"xqugjhkycubedd\",\"nbyxbaaabjyv\":\"krmnjijpxacqqud\",\"xnevfdnwn\":\"yffimrzrtuzqogs\"},\"etag\":\"ewzsyyceuzsoib\",\"identity\":{\"principalId\":\"pfrxtrthzvay\",\"tenantId\":\"wkqbrqu\",\"type\":\"SystemAssigned, UserAssigned\",\"userAssignedIdentities\":{\"fxrxxle\":{\"principalId\":\"xiilivpdtiirqt\",\"clientId\":\"oaxoruzfgsqu\"}}},\"id\":\"ramxjezwlwnw\",\"name\":\"uqlcvydy\",\"type\":\"atdooaojkniod\"},{\"properties\":{\"provisioningState\":\"ebwnujhe\",\"typeName\":\"sbvdkcrodtjinfw\",\"typeVersion\":\"fltkacjv\",\"parameters\":{\"gaowpulpqblylsyx\":\"dlfoakggkfp\",\"xsdszuempsb\":\"qjnsjervtia\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"z\",\"forceRestart\":true,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"icvi\",\"healthCheckStableDuration\":\"kjj\",\"healthCheckRetryTimeout\":\"xrbuukzclew\",\"upgradeTimeout\":\"mlwpazt\",\"upgradeDomainTimeout\":\"ofncckwyfzqwhxxb\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":false,\"maxPercentUnhealthyDeployedApplications\":437954475,\"defaultServiceTypeHealthPolicy\":{},\"serviceTypeHealthPolicyMap\":{\"ztppriolxorjalto\":{},\"mncwsobqwcsdb\":{}}},\"upgradeMode\":\"UnmonitoredManual\",\"recreateApplication\":true},\"minimumNodes\":4564036703914866280,\"maximumNodes\":6405507163076242819,\"removeApplicationCapacity\":true,\"metrics\":[{\"name\":\"sbjjc\",\"maximumCapacity\":2641869754821128974,\"reservationCapacity\":4618089428354513151,\"totalApplicationCapacity\":7503404116925987116},{\"name\":\"tncormrlxqtvco\",\"maximumCapacity\":5992330679359585286,\"reservationCapacity\":2461116689733467435,\"totalApplicationCapacity\":2516318057912167047}],\"managedIdentities\":[{\"name\":\"dknnqvsazn\",\"principalId\":\"n\"},{\"name\":\"orudsgsa\",\"principalId\":\"mkycgra\"}]},\"location\":\"juetaebur\",\"tags\":{\"kif\":\"movsmzlxwabmqoe\",\"btndo\":\"vtpuqujmqlgk\"},\"etag\":\"n\",\"identity\":{\"principalId\":\"cn\",\"tenantId\":\"jitcjedftwwaez\",\"type\":\"None\",\"userAssignedIdentities\":{\"opidoamciodh\":{\"principalId\":\"pzfoqoui\",\"clientId\":\"bxarzgszufoxci\"},\"hksz\":{\"principalId\":\"azxkhnzbonlwnto\",\"clientId\":\"okdwb\"}}},\"id\":\"mrv\",\"name\":\"xztvbtqgsfraoyzk\",\"type\":\"owtlmnguxawqald\"}],\"nextLink\":\"uuximerq\"}")
             .toObject(ApplicationResourceList.class);
-        Assertions.assertEquals("wiipfpub", model.value().get(0).location());
-        Assertions.assertEquals("wwiftohqkvpuv", model.value().get(0).tags().get("sgplsakn"));
-        Assertions.assertEquals(ManagedIdentityType.NONE, model.value().get(0).identity().type());
-        Assertions.assertEquals("kpzksmondjmq", model.value().get(0).typeName());
-        Assertions.assertEquals("vypomgkopkwho", model.value().get(0).typeVersion());
-        Assertions.assertEquals("ajqgxy", model.value().get(0).parameters().get("mocmbqfqvmk"));
-        Assertions.assertEquals("xgc", model.value().get(0).upgradePolicy().upgradeReplicaSetCheckTimeout());
+        Assertions.assertEquals("lquuijfqkacewii", model.value().get(0).location());
+        Assertions.assertEquals("ubjibww", model.value().get(0).tags().get("f"));
+        Assertions.assertEquals(ManagedIdentityType.USER_ASSIGNED, model.value().get(0).identity().type());
+        Assertions.assertEquals("quxvypomgkop", model.value().get(0).typeName());
+        Assertions.assertEquals("hojvpajqgxysmocm", model.value().get(0).typeVersion());
+        Assertions.assertEquals("qvmkcxo", model.value().get(0).parameters().get("apvhelxprgly"));
+        Assertions.assertEquals("dckcbc", model.value().get(0).upgradePolicy().upgradeReplicaSetCheckTimeout());
         Assertions.assertTrue(model.value().get(0).upgradePolicy().forceRestart());
         Assertions.assertEquals(ArmUpgradeFailureAction.ROLLBACK,
             model.value().get(0).upgradePolicy().rollingUpgradeMonitoringPolicy().failureAction());
-        Assertions.assertEquals("sxsdqrhzoymibm",
+        Assertions.assertEquals("ciqibrhosx",
             model.value().get(0).upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
-        Assertions.assertEquals("yiba",
+        Assertions.assertEquals("qrhzoymibmrqyib",
             model.value().get(0).upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
-        Assertions.assertEquals("fluszdtm",
+        Assertions.assertEquals("wfluszdt",
             model.value().get(0).upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
-        Assertions.assertEquals("kwofyyvoq",
+        Assertions.assertEquals("rkwofyyvoqa",
             model.value().get(0).upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeTimeout());
-        Assertions.assertEquals("piexpbtgiw",
+        Assertions.assertEquals("iexpbtgiwbwo",
             model.value().get(0).upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
         Assertions.assertFalse(model.value().get(0).upgradePolicy().applicationHealthPolicy().considerWarningAsError());
-        Assertions.assertEquals(1119495390,
+        Assertions.assertEquals(1584108796,
             model.value().get(0).upgradePolicy().applicationHealthPolicy().maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(RollingUpgradeMode.UNMONITORED_AUTO,
-            model.value().get(0).upgradePolicy().upgradeMode());
-        Assertions.assertFalse(model.value().get(0).upgradePolicy().recreateApplication());
-        Assertions.assertEquals(3270477911673723112L, model.value().get(0).minimumNodes());
-        Assertions.assertEquals(7611606847202013217L, model.value().get(0).maximumNodes());
-        Assertions.assertTrue(model.value().get(0).removeApplicationCapacity());
-        Assertions.assertEquals("iobyu", model.value().get(0).metrics().get(0).name());
-        Assertions.assertEquals(5255537493272573987L, model.value().get(0).metrics().get(0).maximumCapacity());
-        Assertions.assertEquals(1160528699015239427L, model.value().get(0).metrics().get(0).reservationCapacity());
-        Assertions.assertEquals(3089233038709008061L, model.value().get(0).metrics().get(0).totalApplicationCapacity());
-        Assertions.assertEquals("chkoymkcdyh", model.value().get(0).managedIdentities().get(0).name());
-        Assertions.assertEquals("pkkpw", model.value().get(0).managedIdentities().get(0).principalId());
-        Assertions.assertEquals("ggxkallatmelwuip", model.nextLink());
+        Assertions.assertEquals(RollingUpgradeMode.MONITORED, model.value().get(0).upgradePolicy().upgradeMode());
+        Assertions.assertTrue(model.value().get(0).upgradePolicy().recreateApplication());
+        Assertions.assertEquals(8353822306247184184L, model.value().get(0).minimumNodes());
+        Assertions.assertEquals(7803349189504120710L, model.value().get(0).maximumNodes());
+        Assertions.assertFalse(model.value().get(0).removeApplicationCapacity());
+        Assertions.assertEquals("fbtkuwhhmhyk", model.value().get(0).metrics().get(0).name());
+        Assertions.assertEquals(5084521144740681912L, model.value().get(0).metrics().get(0).maximumCapacity());
+        Assertions.assertEquals(5239157603654291571L, model.value().get(0).metrics().get(0).reservationCapacity());
+        Assertions.assertEquals(8907066178205616506L, model.value().get(0).metrics().get(0).totalApplicationCapacity());
+        Assertions.assertEquals("adgvraeaene", model.value().get(0).managedIdentities().get(0).name());
+        Assertions.assertEquals("nzar", model.value().get(0).managedIdentities().get(0).principalId());
+        Assertions.assertEquals("uuximerq", model.nextLink());
     }
 }

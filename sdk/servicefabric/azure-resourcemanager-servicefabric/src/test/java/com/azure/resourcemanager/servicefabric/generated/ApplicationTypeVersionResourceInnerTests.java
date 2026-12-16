@@ -14,22 +14,23 @@ public final class ApplicationTypeVersionResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationTypeVersionResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"xxbczwtr\",\"appPackageUrl\":\"wiqzbqjvsovmyo\",\"defaultParameterList\":{\"lb\":\"spkwlhzdobpxjm\",\"wzjuqk\":\"vnchrkcci\",\"iwkuofos\":\"rsa\",\"ugidyjrr\":\"ghsauuimjmvxied\"}},\"location\":\"y\",\"tags\":{\"xc\":\"v\",\"hocohslkev\":\"onpc\",\"hfmvfaxkffe\":\"eggzfb\",\"sbbzo\":\"ithlvmezyvshxm\"},\"etag\":\"igrxwburvjxxjn\",\"id\":\"ydptkoen\",\"name\":\"ou\",\"type\":\"nvudwtiukb\"}")
+            "{\"properties\":{\"provisioningState\":\"aos\",\"appPackageUrl\":\"e\",\"defaultParameterList\":{\"hocohslkev\":\"onpc\",\"hfmvfaxkffe\":\"eggzfb\",\"sbbzo\":\"ithlvmezyvshxm\"}},\"location\":\"igrxwburvjxxjn\",\"tags\":{\"vudwtiukbldng\":\"dptkoenkouk\",\"g\":\"pocipazyxoegu\"},\"etag\":\"piu\",\"id\":\"ygevqzntypmrbpiz\",\"name\":\"drqjsdpy\",\"type\":\"nfyhx\"}")
             .toObject(ApplicationTypeVersionResourceInner.class);
-        Assertions.assertEquals("y", model.location());
-        Assertions.assertEquals("v", model.tags().get("xc"));
-        Assertions.assertEquals("wiqzbqjvsovmyo", model.appPackageUrl());
+        Assertions.assertEquals("igrxwburvjxxjn", model.location());
+        Assertions.assertEquals("dptkoenkouk", model.tags().get("vudwtiukbldng"));
+        Assertions.assertEquals("e", model.appPackageUrl());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ApplicationTypeVersionResourceInner model = new ApplicationTypeVersionResourceInner().withLocation("y")
-            .withTags(mapOf("xc", "v", "hocohslkev", "onpc", "hfmvfaxkffe", "eggzfb", "sbbzo", "ithlvmezyvshxm"))
-            .withAppPackageUrl("wiqzbqjvsovmyo");
+        ApplicationTypeVersionResourceInner model
+            = new ApplicationTypeVersionResourceInner().withLocation("igrxwburvjxxjn")
+                .withTags(mapOf("vudwtiukbldng", "dptkoenkouk", "g", "pocipazyxoegu"))
+                .withAppPackageUrl("e");
         model = BinaryData.fromObject(model).toObject(ApplicationTypeVersionResourceInner.class);
-        Assertions.assertEquals("y", model.location());
-        Assertions.assertEquals("v", model.tags().get("xc"));
-        Assertions.assertEquals("wiqzbqjvsovmyo", model.appPackageUrl());
+        Assertions.assertEquals("igrxwburvjxxjn", model.location());
+        Assertions.assertEquals("dptkoenkouk", model.tags().get("vudwtiukbldng"));
+        Assertions.assertEquals("e", model.appPackageUrl());
     }
 
     // Use "Map.of" if available

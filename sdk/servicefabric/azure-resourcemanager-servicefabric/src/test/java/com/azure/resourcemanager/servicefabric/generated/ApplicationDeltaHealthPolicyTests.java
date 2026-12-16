@@ -15,26 +15,29 @@ public final class ApplicationDeltaHealthPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationDeltaHealthPolicy model = BinaryData.fromString(
-            "{\"defaultServiceTypeDeltaHealthPolicy\":{\"maxPercentDeltaUnhealthyServices\":491677014},\"serviceTypeDeltaHealthPolicies\":{\"xsqwpgrjbznorc\":{\"maxPercentDeltaUnhealthyServices\":748845194}}}")
+            "{\"defaultServiceTypeDeltaHealthPolicy\":{\"maxPercentDeltaUnhealthyServices\":778150976},\"serviceTypeDeltaHealthPolicies\":{\"dzuhtymwi\":{\"maxPercentDeltaUnhealthyServices\":1012878386},\"fthwxmnteiwa\":{\"maxPercentDeltaUnhealthyServices\":690376266},\"km\":{\"maxPercentDeltaUnhealthyServices\":1147717382},\"mmxdcu\":{\"maxPercentDeltaUnhealthyServices\":93191871}}}")
             .toObject(ApplicationDeltaHealthPolicy.class);
-        Assertions.assertEquals(491677014,
+        Assertions.assertEquals(778150976,
             model.defaultServiceTypeDeltaHealthPolicy().maxPercentDeltaUnhealthyServices());
-        Assertions.assertEquals(748845194,
-            model.serviceTypeDeltaHealthPolicies().get("xsqwpgrjbznorc").maxPercentDeltaUnhealthyServices());
+        Assertions.assertEquals(1012878386,
+            model.serviceTypeDeltaHealthPolicies().get("dzuhtymwi").maxPercentDeltaUnhealthyServices());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationDeltaHealthPolicy model = new ApplicationDeltaHealthPolicy()
             .withDefaultServiceTypeDeltaHealthPolicy(
-                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(491677014))
-            .withServiceTypeDeltaHealthPolicies(mapOf("xsqwpgrjbznorc",
-                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(748845194)));
+                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(778150976))
+            .withServiceTypeDeltaHealthPolicies(
+                mapOf("dzuhtymwi", new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1012878386),
+                    "fthwxmnteiwa", new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(690376266),
+                    "km", new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1147717382), "mmxdcu",
+                    new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(93191871)));
         model = BinaryData.fromObject(model).toObject(ApplicationDeltaHealthPolicy.class);
-        Assertions.assertEquals(491677014,
+        Assertions.assertEquals(778150976,
             model.defaultServiceTypeDeltaHealthPolicy().maxPercentDeltaUnhealthyServices());
-        Assertions.assertEquals(748845194,
-            model.serviceTypeDeltaHealthPolicies().get("xsqwpgrjbznorc").maxPercentDeltaUnhealthyServices());
+        Assertions.assertEquals(1012878386,
+            model.serviceTypeDeltaHealthPolicies().get("dzuhtymwi").maxPercentDeltaUnhealthyServices());
     }
 
     // Use "Map.of" if available

@@ -12,16 +12,16 @@ public final class ApplicationTypeVersionsCleanupPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationTypeVersionsCleanupPolicy model
-            = BinaryData.fromString("{\"maxUnusedVersionsToKeep\":3202297530026478124}")
+            = BinaryData.fromString("{\"maxUnusedVersionsToKeep\":3277839560513411449}")
                 .toObject(ApplicationTypeVersionsCleanupPolicy.class);
-        Assertions.assertEquals(3202297530026478124L, model.maxUnusedVersionsToKeep());
+        Assertions.assertEquals(3277839560513411449L, model.maxUnusedVersionsToKeep());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationTypeVersionsCleanupPolicy model
-            = new ApplicationTypeVersionsCleanupPolicy().withMaxUnusedVersionsToKeep(3202297530026478124L);
+            = new ApplicationTypeVersionsCleanupPolicy().withMaxUnusedVersionsToKeep(3277839560513411449L);
         model = BinaryData.fromObject(model).toObject(ApplicationTypeVersionsCleanupPolicy.class);
-        Assertions.assertEquals(3202297530026478124L, model.maxUnusedVersionsToKeep());
+        Assertions.assertEquals(3277839560513411449L, model.maxUnusedVersionsToKeep());
     }
 }

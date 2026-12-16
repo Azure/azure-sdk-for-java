@@ -13,19 +13,20 @@ import org.junit.jupiter.api.Assertions;
 public final class NotificationTargetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        NotificationTarget model = BinaryData.fromString(
-            "{\"notificationChannel\":\"EmailUser\",\"receivers\":[\"mkljavb\",\"idtqajzyu\",\"pku\",\"jkrlkhbzhfepg\"]}")
+        NotificationTarget model = BinaryData
+            .fromString("{\"notificationChannel\":\"EmailSubscription\",\"receivers\":[\"afbljjgpbtoqcjmk\"]}")
             .toObject(NotificationTarget.class);
-        Assertions.assertEquals(NotificationChannel.EMAIL_USER, model.notificationChannel());
-        Assertions.assertEquals("mkljavb", model.receivers().get(0));
+        Assertions.assertEquals(NotificationChannel.EMAIL_SUBSCRIPTION, model.notificationChannel());
+        Assertions.assertEquals("afbljjgpbtoqcjmk", model.receivers().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NotificationTarget model = new NotificationTarget().withNotificationChannel(NotificationChannel.EMAIL_USER)
-            .withReceivers(Arrays.asList("mkljavb", "idtqajzyu", "pku", "jkrlkhbzhfepg"));
+        NotificationTarget model
+            = new NotificationTarget().withNotificationChannel(NotificationChannel.EMAIL_SUBSCRIPTION)
+                .withReceivers(Arrays.asList("afbljjgpbtoqcjmk"));
         model = BinaryData.fromObject(model).toObject(NotificationTarget.class);
-        Assertions.assertEquals(NotificationChannel.EMAIL_USER, model.notificationChannel());
-        Assertions.assertEquals("mkljavb", model.receivers().get(0));
+        Assertions.assertEquals(NotificationChannel.EMAIL_SUBSCRIPTION, model.notificationChannel());
+        Assertions.assertEquals("afbljjgpbtoqcjmk", model.receivers().get(0));
     }
 }

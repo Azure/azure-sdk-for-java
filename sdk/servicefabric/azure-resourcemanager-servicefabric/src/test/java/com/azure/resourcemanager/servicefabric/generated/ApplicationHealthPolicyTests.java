@@ -15,25 +15,27 @@ public final class ApplicationHealthPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationHealthPolicy model = BinaryData.fromString(
-            "{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":101465987},\"serviceTypeHealthPolicies\":{\"uckyf\":{\"maxPercentUnhealthyServices\":1785230840},\"fidfvzw\":{\"maxPercentUnhealthyServices\":279638935}}}")
+            "{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1620894991},\"serviceTypeHealthPolicies\":{\"ysvlejuvf\":{\"maxPercentUnhealthyServices\":1127720817},\"rlyxwjkcprbnw\":{\"maxPercentUnhealthyServices\":984806813},\"jvtbvpyss\":{\"maxPercentUnhealthyServices\":1500151010},\"rujqg\":{\"maxPercentUnhealthyServices\":881911115}}}")
             .toObject(ApplicationHealthPolicy.class);
-        Assertions.assertEquals(101465987, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
-        Assertions.assertEquals(1785230840,
-            model.serviceTypeHealthPolicies().get("uckyf").maxPercentUnhealthyServices());
+        Assertions.assertEquals(1620894991, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
+        Assertions.assertEquals(1127720817,
+            model.serviceTypeHealthPolicies().get("ysvlejuvf").maxPercentUnhealthyServices());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationHealthPolicy model = new ApplicationHealthPolicy()
             .withDefaultServiceTypeHealthPolicy(
-                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(101465987))
+                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1620894991))
             .withServiceTypeHealthPolicies(
-                mapOf("uckyf", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1785230840), "fidfvzw",
-                    new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(279638935)));
+                mapOf("ysvlejuvf", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1127720817),
+                    "rlyxwjkcprbnw", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(984806813),
+                    "jvtbvpyss", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1500151010), "rujqg",
+                    new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(881911115)));
         model = BinaryData.fromObject(model).toObject(ApplicationHealthPolicy.class);
-        Assertions.assertEquals(101465987, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
-        Assertions.assertEquals(1785230840,
-            model.serviceTypeHealthPolicies().get("uckyf").maxPercentUnhealthyServices());
+        Assertions.assertEquals(1620894991, model.defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
+        Assertions.assertEquals(1127720817,
+            model.serviceTypeHealthPolicies().get("ysvlejuvf").maxPercentUnhealthyServices());
     }
 
     // Use "Map.of" if available

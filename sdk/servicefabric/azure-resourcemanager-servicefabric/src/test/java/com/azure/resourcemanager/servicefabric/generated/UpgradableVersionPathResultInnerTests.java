@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Assertions;
 public final class UpgradableVersionPathResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UpgradableVersionPathResultInner model = BinaryData.fromString("{\"supportedPath\":[\"c\",\"pmivkwlzu\"]}")
+        UpgradableVersionPathResultInner model = BinaryData.fromString("{\"supportedPath\":[\"ywgndrv\"]}")
             .toObject(UpgradableVersionPathResultInner.class);
-        Assertions.assertEquals("c", model.supportedPath().get(0));
+        Assertions.assertEquals("ywgndrv", model.supportedPath().get(0));
     }
 }

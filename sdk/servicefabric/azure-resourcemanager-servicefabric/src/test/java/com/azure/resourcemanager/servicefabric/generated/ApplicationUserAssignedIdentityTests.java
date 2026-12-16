@@ -12,18 +12,18 @@ public final class ApplicationUserAssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationUserAssignedIdentity model
-            = BinaryData.fromString("{\"name\":\"kthumaqolbgycdui\",\"principalId\":\"r\"}")
+            = BinaryData.fromString("{\"name\":\"ellwptfdy\",\"principalId\":\"pfqbuaceopzf\"}")
                 .toObject(ApplicationUserAssignedIdentity.class);
-        Assertions.assertEquals("kthumaqolbgycdui", model.name());
-        Assertions.assertEquals("r", model.principalId());
+        Assertions.assertEquals("ellwptfdy", model.name());
+        Assertions.assertEquals("pfqbuaceopzf", model.principalId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationUserAssignedIdentity model
-            = new ApplicationUserAssignedIdentity().withName("kthumaqolbgycdui").withPrincipalId("r");
+            = new ApplicationUserAssignedIdentity().withName("ellwptfdy").withPrincipalId("pfqbuaceopzf");
         model = BinaryData.fromObject(model).toObject(ApplicationUserAssignedIdentity.class);
-        Assertions.assertEquals("kthumaqolbgycdui", model.name());
-        Assertions.assertEquals("r", model.principalId());
+        Assertions.assertEquals("ellwptfdy", model.name());
+        Assertions.assertEquals("pfqbuaceopzf", model.principalId());
     }
 }

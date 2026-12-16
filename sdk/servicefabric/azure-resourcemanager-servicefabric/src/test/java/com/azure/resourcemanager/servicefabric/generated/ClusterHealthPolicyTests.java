@@ -16,52 +16,56 @@ public final class ClusterHealthPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterHealthPolicy model = BinaryData.fromString(
-            "{\"maxPercentUnhealthyNodes\":239046622,\"maxPercentUnhealthyApplications\":1167970761,\"applicationHealthPolicies\":{\"cpr\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":43446932},\"serviceTypeHealthPolicies\":{\"uvfqawrlyxwj\":{\"maxPercentUnhealthyServices\":969433721}}},\"uitnwuiz\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":181237829},\"serviceTypeHealthPolicies\":{\"tbvpysszdnru\":{\"maxPercentUnhealthyServices\":590807378},\"uhmuouqfprwzwbn\":{\"maxPercentUnhealthyServices\":718700797}}}}}")
+            "{\"maxPercentUnhealthyNodes\":1891413641,\"maxPercentUnhealthyApplications\":1490924581,\"applicationHealthPolicies\":{\"vqwhbmdgbbjfd\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1951665736},\"serviceTypeHealthPolicies\":{\"duqkt\":{\"maxPercentUnhealthyServices\":2110455897},\"pwgcuertu\":{\"maxPercentUnhealthyServices\":1911925190},\"o\":{\"maxPercentUnhealthyServices\":1838728472}}},\"jaoyfhrtx\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1359237516},\"serviceTypeHealthPolicies\":{\"ppbhtqqrolfp\":{\"maxPercentUnhealthyServices\":531991652},\"algbquxigjyjg\":{\"maxPercentUnhealthyServices\":68812306}}}}}")
             .toObject(ClusterHealthPolicy.class);
-        Assertions.assertEquals(239046622, model.maxPercentUnhealthyNodes());
-        Assertions.assertEquals(1167970761, model.maxPercentUnhealthyApplications());
-        Assertions.assertEquals(43446932,
+        Assertions.assertEquals(1891413641, model.maxPercentUnhealthyNodes());
+        Assertions.assertEquals(1490924581, model.maxPercentUnhealthyApplications());
+        Assertions.assertEquals(1951665736,
             model.applicationHealthPolicies()
-                .get("cpr")
+                .get("vqwhbmdgbbjfd")
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(969433721,
+        Assertions.assertEquals(2110455897,
             model.applicationHealthPolicies()
-                .get("cpr")
+                .get("vqwhbmdgbbjfd")
                 .serviceTypeHealthPolicies()
-                .get("uvfqawrlyxwj")
+                .get("duqkt")
                 .maxPercentUnhealthyServices());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClusterHealthPolicy model = new ClusterHealthPolicy().withMaxPercentUnhealthyNodes(239046622)
-            .withMaxPercentUnhealthyApplications(1167970761)
-            .withApplicationHealthPolicies(mapOf("cpr", new ApplicationHealthPolicy()
-                .withDefaultServiceTypeHealthPolicy(
-                    new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(43446932))
-                .withServiceTypeHealthPolicies(
-                    mapOf("uvfqawrlyxwj", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(969433721))),
-                "uitnwuiz",
-                new ApplicationHealthPolicy()
-                    .withDefaultServiceTypeHealthPolicy(
-                        new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(181237829))
-                    .withServiceTypeHealthPolicies(mapOf("tbvpysszdnru",
-                        new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(590807378), "uhmuouqfprwzwbn",
-                        new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(718700797)))));
+        ClusterHealthPolicy model
+            = new ClusterHealthPolicy().withMaxPercentUnhealthyNodes(1891413641)
+                .withMaxPercentUnhealthyApplications(1490924581)
+                .withApplicationHealthPolicies(mapOf("vqwhbmdgbbjfd",
+                    new ApplicationHealthPolicy()
+                        .withDefaultServiceTypeHealthPolicy(
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1951665736))
+                        .withServiceTypeHealthPolicies(mapOf("duqkt",
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(2110455897), "pwgcuertu",
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1911925190), "o",
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1838728472))),
+                    "jaoyfhrtx",
+                    new ApplicationHealthPolicy()
+                        .withDefaultServiceTypeHealthPolicy(
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1359237516))
+                        .withServiceTypeHealthPolicies(mapOf("ppbhtqqrolfp",
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(531991652), "algbquxigjyjg",
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(68812306)))));
         model = BinaryData.fromObject(model).toObject(ClusterHealthPolicy.class);
-        Assertions.assertEquals(239046622, model.maxPercentUnhealthyNodes());
-        Assertions.assertEquals(1167970761, model.maxPercentUnhealthyApplications());
-        Assertions.assertEquals(43446932,
+        Assertions.assertEquals(1891413641, model.maxPercentUnhealthyNodes());
+        Assertions.assertEquals(1490924581, model.maxPercentUnhealthyApplications());
+        Assertions.assertEquals(1951665736,
             model.applicationHealthPolicies()
-                .get("cpr")
+                .get("vqwhbmdgbbjfd")
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(969433721,
+        Assertions.assertEquals(2110455897,
             model.applicationHealthPolicies()
-                .get("cpr")
+                .get("vqwhbmdgbbjfd")
                 .serviceTypeHealthPolicies()
-                .get("uvfqawrlyxwj")
+                .get("duqkt")
                 .maxPercentUnhealthyServices());
     }
 

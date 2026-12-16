@@ -19,100 +19,100 @@ public final class ApplicationUpgradePolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationUpgradePolicy model = BinaryData.fromString(
-            "{\"upgradeReplicaSetCheckTimeout\":\"pvjymjhxxjyng\",\"forceRestart\":false,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Rollback\",\"healthCheckWaitDuration\":\"swbxqz\",\"healthCheckStableDuration\":\"zjf\",\"healthCheckRetryTimeout\":\"vjfdx\",\"upgradeTimeout\":\"vetvt\",\"upgradeDomainTimeout\":\"aqtdoqmcbx\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":false,\"maxPercentUnhealthyDeployedApplications\":855082485,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1770504404,\"maxPercentUnhealthyPartitionsPerService\":1481756082,\"maxPercentUnhealthyReplicasPerPartition\":263048903},\"serviceTypeHealthPolicyMap\":{\"mpew\":{\"maxPercentUnhealthyServices\":168100762,\"maxPercentUnhealthyPartitionsPerService\":97190015,\"maxPercentUnhealthyReplicasPerPartition\":627733683},\"rn\":{\"maxPercentUnhealthyServices\":520113589,\"maxPercentUnhealthyPartitionsPerService\":1577221415,\"maxPercentUnhealthyReplicasPerPartition\":1139203375}}},\"upgradeMode\":\"UnmonitoredManual\",\"recreateApplication\":false}")
+            "{\"upgradeReplicaSetCheckTimeout\":\"sgzvahapjyzhpv\",\"forceRestart\":true,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"xdjzlmwlxk\",\"healthCheckStableDuration\":\"gfhzovawjvzunlut\",\"healthCheckRetryTimeout\":\"n\",\"upgradeTimeout\":\"nxipeil\",\"upgradeDomainTimeout\":\"zuaejxd\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":false,\"maxPercentUnhealthyDeployedApplications\":1027905525,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":950263579,\"maxPercentUnhealthyPartitionsPerService\":538368150,\"maxPercentUnhealthyReplicasPerPartition\":369228588},\"serviceTypeHealthPolicyMap\":{\"zuhkfpbsjyof\":{\"maxPercentUnhealthyServices\":1487921664,\"maxPercentUnhealthyPartitionsPerService\":692695288,\"maxPercentUnhealthyReplicasPerPartition\":1817395780}}},\"upgradeMode\":\"Invalid\",\"recreateApplication\":false}")
             .toObject(ApplicationUpgradePolicy.class);
-        Assertions.assertEquals("pvjymjhxxjyng", model.upgradeReplicaSetCheckTimeout());
-        Assertions.assertFalse(model.forceRestart());
-        Assertions.assertEquals(ArmUpgradeFailureAction.ROLLBACK,
-            model.rollingUpgradeMonitoringPolicy().failureAction());
-        Assertions.assertEquals("swbxqz", model.rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
-        Assertions.assertEquals("zjf", model.rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
-        Assertions.assertEquals("vjfdx", model.rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
-        Assertions.assertEquals("vetvt", model.rollingUpgradeMonitoringPolicy().upgradeTimeout());
-        Assertions.assertEquals("aqtdoqmcbx", model.rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
+        Assertions.assertEquals("sgzvahapjyzhpv", model.upgradeReplicaSetCheckTimeout());
+        Assertions.assertTrue(model.forceRestart());
+        Assertions.assertEquals(ArmUpgradeFailureAction.MANUAL, model.rollingUpgradeMonitoringPolicy().failureAction());
+        Assertions.assertEquals("xdjzlmwlxk", model.rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
+        Assertions.assertEquals("gfhzovawjvzunlut", model.rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
+        Assertions.assertEquals("n", model.rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
+        Assertions.assertEquals("nxipeil", model.rollingUpgradeMonitoringPolicy().upgradeTimeout());
+        Assertions.assertEquals("zuaejxd", model.rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
         Assertions.assertFalse(model.applicationHealthPolicy().considerWarningAsError());
-        Assertions.assertEquals(855082485, model.applicationHealthPolicy().maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(1770504404,
+        Assertions.assertEquals(1027905525, model.applicationHealthPolicy().maxPercentUnhealthyDeployedApplications());
+        Assertions.assertEquals(950263579,
             model.applicationHealthPolicy().defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
-        Assertions.assertEquals(1481756082,
+        Assertions.assertEquals(538368150,
             model.applicationHealthPolicy().defaultServiceTypeHealthPolicy().maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(263048903,
+        Assertions.assertEquals(369228588,
             model.applicationHealthPolicy().defaultServiceTypeHealthPolicy().maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(168100762,
-            model.applicationHealthPolicy().serviceTypeHealthPolicyMap().get("mpew").maxPercentUnhealthyServices());
-        Assertions.assertEquals(97190015,
+        Assertions.assertEquals(1487921664,
             model.applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("mpew")
+                .get("zuhkfpbsjyof")
+                .maxPercentUnhealthyServices());
+        Assertions.assertEquals(692695288,
+            model.applicationHealthPolicy()
+                .serviceTypeHealthPolicyMap()
+                .get("zuhkfpbsjyof")
                 .maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(627733683,
+        Assertions.assertEquals(1817395780,
             model.applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("mpew")
+                .get("zuhkfpbsjyof")
                 .maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(RollingUpgradeMode.UNMONITORED_MANUAL, model.upgradeMode());
+        Assertions.assertEquals(RollingUpgradeMode.INVALID, model.upgradeMode());
         Assertions.assertFalse(model.recreateApplication());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationUpgradePolicy model
-            = new ApplicationUpgradePolicy().withUpgradeReplicaSetCheckTimeout("pvjymjhxxjyng")
-                .withForceRestart(false)
+            = new ApplicationUpgradePolicy().withUpgradeReplicaSetCheckTimeout("sgzvahapjyzhpv")
+                .withForceRestart(true)
                 .withRollingUpgradeMonitoringPolicy(
-                    new ArmRollingUpgradeMonitoringPolicy().withFailureAction(ArmUpgradeFailureAction.ROLLBACK)
-                        .withHealthCheckWaitDuration("swbxqz")
-                        .withHealthCheckStableDuration("zjf")
-                        .withHealthCheckRetryTimeout("vjfdx")
-                        .withUpgradeTimeout("vetvt")
-                        .withUpgradeDomainTimeout("aqtdoqmcbx"))
+                    new ArmRollingUpgradeMonitoringPolicy().withFailureAction(ArmUpgradeFailureAction.MANUAL)
+                        .withHealthCheckWaitDuration("xdjzlmwlxk")
+                        .withHealthCheckStableDuration("gfhzovawjvzunlut")
+                        .withHealthCheckRetryTimeout("n")
+                        .withUpgradeTimeout("nxipeil")
+                        .withUpgradeDomainTimeout("zuaejxd"))
                 .withApplicationHealthPolicy(new ArmApplicationHealthPolicy().withConsiderWarningAsError(false)
-                    .withMaxPercentUnhealthyDeployedApplications(855082485)
+                    .withMaxPercentUnhealthyDeployedApplications(1027905525)
                     .withDefaultServiceTypeHealthPolicy(
-                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1770504404)
-                            .withMaxPercentUnhealthyPartitionsPerService(1481756082)
-                            .withMaxPercentUnhealthyReplicasPerPartition(263048903))
-                    .withServiceTypeHealthPolicyMap(mapOf("mpew",
-                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(168100762)
-                            .withMaxPercentUnhealthyPartitionsPerService(97190015)
-                            .withMaxPercentUnhealthyReplicasPerPartition(627733683),
-                        "rn",
-                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(520113589)
-                            .withMaxPercentUnhealthyPartitionsPerService(1577221415)
-                            .withMaxPercentUnhealthyReplicasPerPartition(1139203375))))
-                .withUpgradeMode(RollingUpgradeMode.UNMONITORED_MANUAL)
+                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(950263579)
+                            .withMaxPercentUnhealthyPartitionsPerService(538368150)
+                            .withMaxPercentUnhealthyReplicasPerPartition(369228588))
+                    .withServiceTypeHealthPolicyMap(mapOf("zuhkfpbsjyof",
+                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1487921664)
+                            .withMaxPercentUnhealthyPartitionsPerService(692695288)
+                            .withMaxPercentUnhealthyReplicasPerPartition(1817395780))))
+                .withUpgradeMode(RollingUpgradeMode.INVALID)
                 .withRecreateApplication(false);
         model = BinaryData.fromObject(model).toObject(ApplicationUpgradePolicy.class);
-        Assertions.assertEquals("pvjymjhxxjyng", model.upgradeReplicaSetCheckTimeout());
-        Assertions.assertFalse(model.forceRestart());
-        Assertions.assertEquals(ArmUpgradeFailureAction.ROLLBACK,
-            model.rollingUpgradeMonitoringPolicy().failureAction());
-        Assertions.assertEquals("swbxqz", model.rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
-        Assertions.assertEquals("zjf", model.rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
-        Assertions.assertEquals("vjfdx", model.rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
-        Assertions.assertEquals("vetvt", model.rollingUpgradeMonitoringPolicy().upgradeTimeout());
-        Assertions.assertEquals("aqtdoqmcbx", model.rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
+        Assertions.assertEquals("sgzvahapjyzhpv", model.upgradeReplicaSetCheckTimeout());
+        Assertions.assertTrue(model.forceRestart());
+        Assertions.assertEquals(ArmUpgradeFailureAction.MANUAL, model.rollingUpgradeMonitoringPolicy().failureAction());
+        Assertions.assertEquals("xdjzlmwlxk", model.rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
+        Assertions.assertEquals("gfhzovawjvzunlut", model.rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
+        Assertions.assertEquals("n", model.rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
+        Assertions.assertEquals("nxipeil", model.rollingUpgradeMonitoringPolicy().upgradeTimeout());
+        Assertions.assertEquals("zuaejxd", model.rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
         Assertions.assertFalse(model.applicationHealthPolicy().considerWarningAsError());
-        Assertions.assertEquals(855082485, model.applicationHealthPolicy().maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(1770504404,
+        Assertions.assertEquals(1027905525, model.applicationHealthPolicy().maxPercentUnhealthyDeployedApplications());
+        Assertions.assertEquals(950263579,
             model.applicationHealthPolicy().defaultServiceTypeHealthPolicy().maxPercentUnhealthyServices());
-        Assertions.assertEquals(1481756082,
+        Assertions.assertEquals(538368150,
             model.applicationHealthPolicy().defaultServiceTypeHealthPolicy().maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(263048903,
+        Assertions.assertEquals(369228588,
             model.applicationHealthPolicy().defaultServiceTypeHealthPolicy().maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(168100762,
-            model.applicationHealthPolicy().serviceTypeHealthPolicyMap().get("mpew").maxPercentUnhealthyServices());
-        Assertions.assertEquals(97190015,
+        Assertions.assertEquals(1487921664,
             model.applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("mpew")
+                .get("zuhkfpbsjyof")
+                .maxPercentUnhealthyServices());
+        Assertions.assertEquals(692695288,
+            model.applicationHealthPolicy()
+                .serviceTypeHealthPolicyMap()
+                .get("zuhkfpbsjyof")
                 .maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(627733683,
+        Assertions.assertEquals(1817395780,
             model.applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("mpew")
+                .get("zuhkfpbsjyof")
                 .maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(RollingUpgradeMode.UNMONITORED_MANUAL, model.upgradeMode());
+        Assertions.assertEquals(RollingUpgradeMode.INVALID, model.upgradeMode());
         Assertions.assertFalse(model.recreateApplication());
     }
 

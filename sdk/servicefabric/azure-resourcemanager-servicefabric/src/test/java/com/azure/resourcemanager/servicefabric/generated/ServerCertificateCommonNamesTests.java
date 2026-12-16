@@ -15,24 +15,22 @@ public final class ServerCertificateCommonNamesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServerCertificateCommonNames model = BinaryData.fromString(
-            "{\"commonNames\":[{\"certificateCommonName\":\"deh\",\"certificateIssuerThumbprint\":\"jwyahuxinpmqnja\"},{\"certificateCommonName\":\"wixjsprozvcp\",\"certificateIssuerThumbprint\":\"tegjvwmf\"}],\"x509StoreName\":\"AddressBook\"}")
+            "{\"commonNames\":[{\"certificateCommonName\":\"ipjoxzjnchgejs\",\"certificateIssuerThumbprint\":\"odmailzyd\"}],\"x509StoreName\":\"AddressBook\"}")
             .toObject(ServerCertificateCommonNames.class);
-        Assertions.assertEquals("deh", model.commonNames().get(0).certificateCommonName());
-        Assertions.assertEquals("jwyahuxinpmqnja", model.commonNames().get(0).certificateIssuerThumbprint());
+        Assertions.assertEquals("ipjoxzjnchgejs", model.commonNames().get(0).certificateCommonName());
+        Assertions.assertEquals("odmailzyd", model.commonNames().get(0).certificateIssuerThumbprint());
         Assertions.assertEquals(StoreName.ADDRESS_BOOK, model.x509StoreName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServerCertificateCommonNames model = new ServerCertificateCommonNames().withCommonNames(Arrays.asList(
-            new ServerCertificateCommonName().withCertificateCommonName("deh")
-                .withCertificateIssuerThumbprint("jwyahuxinpmqnja"),
-            new ServerCertificateCommonName().withCertificateCommonName("wixjsprozvcp")
-                .withCertificateIssuerThumbprint("tegjvwmf")))
+        ServerCertificateCommonNames model = new ServerCertificateCommonNames()
+            .withCommonNames(Arrays.asList(new ServerCertificateCommonName().withCertificateCommonName("ipjoxzjnchgejs")
+                .withCertificateIssuerThumbprint("odmailzyd")))
             .withX509StoreName(StoreName.ADDRESS_BOOK);
         model = BinaryData.fromObject(model).toObject(ServerCertificateCommonNames.class);
-        Assertions.assertEquals("deh", model.commonNames().get(0).certificateCommonName());
-        Assertions.assertEquals("jwyahuxinpmqnja", model.commonNames().get(0).certificateIssuerThumbprint());
+        Assertions.assertEquals("ipjoxzjnchgejs", model.commonNames().get(0).certificateCommonName());
+        Assertions.assertEquals("odmailzyd", model.commonNames().get(0).certificateIssuerThumbprint());
         Assertions.assertEquals(StoreName.ADDRESS_BOOK, model.x509StoreName());
     }
 }

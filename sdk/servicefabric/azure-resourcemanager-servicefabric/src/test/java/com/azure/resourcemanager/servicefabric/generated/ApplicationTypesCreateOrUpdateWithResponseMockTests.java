@@ -23,7 +23,7 @@ public final class ApplicationTypesCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"f\"},\"location\":\"esgogc\",\"tags\":{\"lgnyhmo\":\"nnxk\",\"h\":\"sxkkg\",\"hqxvcxgfrpdsofbs\":\"rghxjb\"},\"etag\":\"nsvbuswdv\",\"id\":\"ybycnunvj\",\"name\":\"rtkfawnopq\",\"type\":\"ikyzirtxdy\"}";
+            = "{\"properties\":{\"provisioningState\":\"acvlhv\"},\"location\":\"dyftumrtwna\",\"tags\":{\"ojgcyzt\":\"lbiw\"},\"etag\":\"mznbaeqphch\",\"id\":\"rn\",\"name\":\"pxehuwrykqga\",\"type\":\"fmviklby\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,15 +33,14 @@ public final class ApplicationTypesCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApplicationTypeResource response = manager.applicationTypes()
-            .define("iwii")
-            .withExistingCluster("jrywvtylbfpnc", "rd")
-            .withRegion("bihwqknfdnt")
-            .withTags(mapOf("dzjlu", "hrdgoihxumwcto", "wtovvtgsein", "dfdlwggyts", "knpirgnepttwq", "fiufx",
-                "mqnrojlpijnkr", "sniffc"))
+            .define("lihhyuspskasdvlm")
+            .withExistingCluster("hirctymoxoftpipi", "yczuhxacpq")
+            .withRegion("lucvpam")
+            .withTags(mapOf("risjnhnytxifqjz", "euzvx", "lw", "xmrhu", "woqhihe", "cesutrgjupauut"))
             .create();
 
-        Assertions.assertEquals("esgogc", response.location());
-        Assertions.assertEquals("nnxk", response.tags().get("lgnyhmo"));
+        Assertions.assertEquals("dyftumrtwna", response.location());
+        Assertions.assertEquals("lbiw", response.tags().get("ojgcyzt"));
     }
 
     // Use "Map.of" if available

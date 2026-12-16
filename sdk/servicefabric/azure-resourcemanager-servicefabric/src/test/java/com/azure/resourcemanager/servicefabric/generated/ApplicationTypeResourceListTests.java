@@ -12,10 +12,10 @@ public final class ApplicationTypeResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationTypeResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"ectehf\"},\"location\":\"scjeypv\",\"tags\":{\"gm\":\"rkgqhcjrefo\",\"yyvxyqjpkcattpn\":\"qsl\",\"v\":\"jcrcczsqpjhvmda\",\"q\":\"ysou\"},\"etag\":\"a\",\"id\":\"ae\",\"name\":\"pfhyhl\",\"type\":\"rpmopjmc\"},{\"properties\":{\"provisioningState\":\"u\"},\"location\":\"thfuiuaodsfcpkvx\",\"tags\":{\"bezy\":\"uozmyzydagfua\",\"wqsmbsur\":\"uokktwhrdxwz\",\"ryocfsfksymdd\":\"xim\"},\"etag\":\"tki\",\"id\":\"xhqyudxorrqnb\",\"name\":\"oczvy\",\"type\":\"fqrvkdvjsllrmvvd\"}],\"nextLink\":\"atkpnp\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"bqvudwxdndn\"},\"location\":\"w\",\"tags\":{\"zj\":\"jugwdkcglhsl\",\"kuofqweykhme\":\"yggdtjixh\",\"yvdcsitynnaa\":\"evfyexfwhybcib\",\"eypvhezrkg\":\"dectehfiqsc\"},\"etag\":\"c\",\"id\":\"efovgmk\",\"name\":\"sle\",\"type\":\"yvxyqjp\"},{\"properties\":{\"provisioningState\":\"t\"},\"location\":\"ngj\",\"tags\":{\"ajvnysounqe\":\"czsqpjhvm\",\"oaeupfhyhltrpmo\":\"a\"},\"etag\":\"mcmatuokthfuiu\",\"id\":\"dsfcpkvxodpuoz\",\"name\":\"yzydagfuaxbezyi\",\"type\":\"okktwhrdxw\"},{\"properties\":{\"provisioningState\":\"q\"},\"location\":\"bsureximo\",\"tags\":{\"s\":\"cfsf\"},\"etag\":\"ddystkiiuxhqy\",\"id\":\"xorrqnb\",\"name\":\"oczvy\",\"type\":\"fqrvkdvjsllrmvvd\"}],\"nextLink\":\"atkpnp\"}")
             .toObject(ApplicationTypeResourceList.class);
-        Assertions.assertEquals("scjeypv", model.value().get(0).location());
-        Assertions.assertEquals("rkgqhcjrefo", model.value().get(0).tags().get("gm"));
+        Assertions.assertEquals("w", model.value().get(0).location());
+        Assertions.assertEquals("jugwdkcglhsl", model.value().get(0).tags().get("zj"));
         Assertions.assertEquals("atkpnp", model.nextLink());
     }
 }

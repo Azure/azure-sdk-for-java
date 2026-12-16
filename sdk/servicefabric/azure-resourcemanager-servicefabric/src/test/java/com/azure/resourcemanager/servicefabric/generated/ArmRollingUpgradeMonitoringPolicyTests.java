@@ -13,31 +13,31 @@ public final class ArmRollingUpgradeMonitoringPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArmRollingUpgradeMonitoringPolicy model = BinaryData.fromString(
-            "{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"xc\",\"healthCheckStableDuration\":\"bfovasrruvwbhsq\",\"healthCheckRetryTimeout\":\"ubcgjbirxb\",\"upgradeTimeout\":\"bsrfbj\",\"upgradeDomainTimeout\":\"twss\"}")
+            "{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"touwaboekqv\",\"healthCheckStableDuration\":\"lns\",\"healthCheckRetryTimeout\":\"bxwyjsflhhcaa\",\"upgradeTimeout\":\"jixisxyawjoyaqcs\",\"upgradeDomainTimeout\":\"jpkiidzyexznelix\"}")
             .toObject(ArmRollingUpgradeMonitoringPolicy.class);
         Assertions.assertEquals(ArmUpgradeFailureAction.MANUAL, model.failureAction());
-        Assertions.assertEquals("xc", model.healthCheckWaitDuration());
-        Assertions.assertEquals("bfovasrruvwbhsq", model.healthCheckStableDuration());
-        Assertions.assertEquals("ubcgjbirxb", model.healthCheckRetryTimeout());
-        Assertions.assertEquals("bsrfbj", model.upgradeTimeout());
-        Assertions.assertEquals("twss", model.upgradeDomainTimeout());
+        Assertions.assertEquals("touwaboekqv", model.healthCheckWaitDuration());
+        Assertions.assertEquals("lns", model.healthCheckStableDuration());
+        Assertions.assertEquals("bxwyjsflhhcaa", model.healthCheckRetryTimeout());
+        Assertions.assertEquals("jixisxyawjoyaqcs", model.upgradeTimeout());
+        Assertions.assertEquals("jpkiidzyexznelix", model.upgradeDomainTimeout());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ArmRollingUpgradeMonitoringPolicy model
             = new ArmRollingUpgradeMonitoringPolicy().withFailureAction(ArmUpgradeFailureAction.MANUAL)
-                .withHealthCheckWaitDuration("xc")
-                .withHealthCheckStableDuration("bfovasrruvwbhsq")
-                .withHealthCheckRetryTimeout("ubcgjbirxb")
-                .withUpgradeTimeout("bsrfbj")
-                .withUpgradeDomainTimeout("twss");
+                .withHealthCheckWaitDuration("touwaboekqv")
+                .withHealthCheckStableDuration("lns")
+                .withHealthCheckRetryTimeout("bxwyjsflhhcaa")
+                .withUpgradeTimeout("jixisxyawjoyaqcs")
+                .withUpgradeDomainTimeout("jpkiidzyexznelix");
         model = BinaryData.fromObject(model).toObject(ArmRollingUpgradeMonitoringPolicy.class);
         Assertions.assertEquals(ArmUpgradeFailureAction.MANUAL, model.failureAction());
-        Assertions.assertEquals("xc", model.healthCheckWaitDuration());
-        Assertions.assertEquals("bfovasrruvwbhsq", model.healthCheckStableDuration());
-        Assertions.assertEquals("ubcgjbirxb", model.healthCheckRetryTimeout());
-        Assertions.assertEquals("bsrfbj", model.upgradeTimeout());
-        Assertions.assertEquals("twss", model.upgradeDomainTimeout());
+        Assertions.assertEquals("touwaboekqv", model.healthCheckWaitDuration());
+        Assertions.assertEquals("lns", model.healthCheckStableDuration());
+        Assertions.assertEquals("bxwyjsflhhcaa", model.healthCheckRetryTimeout());
+        Assertions.assertEquals("jixisxyawjoyaqcs", model.upgradeTimeout());
+        Assertions.assertEquals("jpkiidzyexznelix", model.upgradeDomainTimeout());
     }
 }

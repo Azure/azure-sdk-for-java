@@ -22,7 +22,7 @@ public final class ApplicationTypeVersionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"ih\",\"appPackageUrl\":\"jqgwzp\",\"defaultParameterList\":{\"cypsxjv\":\"n\",\"zjxvydfcea\":\"oimwkslirc\",\"gdyftumrtwna\":\"vlhv\",\"wkojgcyztsfmzn\":\"jslb\"}},\"location\":\"eqphchqnrnr\",\"tags\":{\"iklbydvkhb\":\"huwrykqgaifm\",\"xcv\":\"jdz\",\"v\":\"srhnjivo\",\"jdftuljltd\":\"novqfzge\"},\"etag\":\"eamtmcz\",\"id\":\"m\",\"name\":\"jw\",\"type\":\"w\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"ezbrhubskh\",\"appPackageUrl\":\"dyg\",\"defaultParameterList\":{\"rfmluiqtq\":\"kkqfqjbvle\",\"yvnqqybaryeuay\":\"fa\",\"bqgzslesjcbhern\":\"kq\"}},\"location\":\"iew\",\"tags\":{\"ehwagoh\":\"vbquwr\"},\"etag\":\"f\",\"id\":\"mrqemvvhmx\",\"name\":\"drjf\",\"type\":\"tac\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class ApplicationTypeVersionsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ApplicationTypeVersionResource> response = manager.applicationTypeVersions()
-            .list("urisjnhnytxifqj", "gxmrhublwp", "esutrgjupauutpw", com.azure.core.util.Context.NONE);
+            .list("qkdlw", "qfbumlkxtrqjf", "mlmbtxhwgfwsrta", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("eqphchqnrnr", response.iterator().next().location());
-        Assertions.assertEquals("huwrykqgaifm", response.iterator().next().tags().get("iklbydvkhb"));
-        Assertions.assertEquals("jqgwzp", response.iterator().next().appPackageUrl());
+        Assertions.assertEquals("iew", response.iterator().next().location());
+        Assertions.assertEquals("vbquwr", response.iterator().next().tags().get("ehwagoh"));
+        Assertions.assertEquals("dyg", response.iterator().next().appPackageUrl());
     }
 }

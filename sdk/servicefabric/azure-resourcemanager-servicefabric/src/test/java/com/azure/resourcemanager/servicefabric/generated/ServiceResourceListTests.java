@@ -16,28 +16,28 @@ public final class ServiceResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"serviceKind\":\"ServiceResourceProperties\",\"provisioningState\":\"djrkvfgbvfvpd\",\"serviceTypeName\":\"daciz\",\"partitionDescription\":{\"partitionScheme\":\"PartitionSchemeDescription\"},\"servicePackageActivationMode\":\"ExclusiveProcess\",\"serviceDnsName\":\"krribdeibqi\",\"placementConstraints\":\"kghv\",\"correlationScheme\":[{\"scheme\":\"Invalid\",\"serviceName\":\"wm\"},{\"scheme\":\"NonAlignedAffinity\",\"serviceName\":\"efajpj\"},{\"scheme\":\"Invalid\",\"serviceName\":\"wkqnyhg\"}],\"serviceLoadMetrics\":[{\"name\":\"tjivfxzsjabib\",\"weight\":\"Medium\",\"primaryDefaultLoad\":1939074971,\"secondaryDefaultLoad\":153673800,\"defaultLoad\":1095825236}],\"servicePlacementPolicies\":[{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"}],\"defaultMoveCost\":\"Medium\"},\"location\":\"p\",\"tags\":{\"ncj\":\"bkzbzkd\",\"zhjjklffhmouwq\":\"budurgkakmo\",\"eeyebi\":\"gzrf\"},\"etag\":\"kayuhqlbjbs\",\"id\":\"bqwrvtldgm\",\"name\":\"pgvmpipaslthaqfx\",\"type\":\"smwutwbdsrezpd\"},{\"properties\":{\"serviceKind\":\"ServiceResourceProperties\",\"provisioningState\":\"euyowqkd\",\"serviceTypeName\":\"t\",\"partitionDescription\":{\"partitionScheme\":\"PartitionSchemeDescription\"},\"servicePackageActivationMode\":\"SharedProcess\",\"serviceDnsName\":\"rcgp\",\"placementConstraints\":\"pzimejzanlfzxi\",\"correlationScheme\":[{\"scheme\":\"AlignedAffinity\",\"serviceName\":\"bzonok\"},{\"scheme\":\"NonAlignedAffinity\",\"serviceName\":\"rjqc\"}],\"serviceLoadMetrics\":[{\"name\":\"zpfrla\",\"weight\":\"Zero\",\"primaryDefaultLoad\":1822187571,\"secondaryDefaultLoad\":585104541,\"defaultLoad\":409653705},{\"name\":\"ndfpwpj\",\"weight\":\"Medium\",\"primaryDefaultLoad\":1108840022,\"secondaryDefaultLoad\":85653434,\"defaultLoad\":775770123}],\"servicePlacementPolicies\":[{\"type\":\"ServicePlacementPolicyDescription\"}],\"defaultMoveCost\":\"Low\"},\"location\":\"szfjvfbgofelja\",\"tags\":{\"ojnal\":\"mqhldvrii\",\"qhhahhxvrhmzkwpj\":\"hfkvtvsexsowuel\",\"ughftqsx\":\"wws\"},\"etag\":\"xujxuknd\",\"id\":\"igrjguufzdm\",\"name\":\"yqtfihwh\",\"type\":\"otzi\"}],\"nextLink\":\"amvpphoszqzudph\"}")
+            "{\"value\":[{\"properties\":{\"serviceKind\":\"ServiceResourceProperties\",\"provisioningState\":\"kerqwkyh\",\"serviceTypeName\":\"bopgxedkowepbqp\",\"partitionDescription\":{\"partitionScheme\":\"PartitionSchemeDescription\"},\"servicePackageActivationMode\":\"SharedProcess\",\"serviceDnsName\":\"wccsnjvcdwxlpqek\",\"placementConstraints\":\"nkhtjsyingw\",\"correlationScheme\":[{\"scheme\":\"NonAlignedAffinity\",\"serviceName\":\"mtdh\"},{\"scheme\":\"Invalid\",\"serviceName\":\"dvypgikdgsz\"},{\"scheme\":\"Invalid\",\"serviceName\":\"kbir\"}],\"serviceLoadMetrics\":[{\"name\":\"zh\",\"weight\":\"Zero\",\"primaryDefaultLoad\":904307607,\"secondaryDefaultLoad\":1964093020,\"defaultLoad\":1271536570},{\"name\":\"qaatjinrv\",\"weight\":\"Medium\",\"primaryDefaultLoad\":167667662,\"secondaryDefaultLoad\":1624473251,\"defaultLoad\":781426249},{\"name\":\"fggjioolvr\",\"weight\":\"Low\",\"primaryDefaultLoad\":485662234,\"secondaryDefaultLoad\":46928565,\"defaultLoad\":1903952272}],\"servicePlacementPolicies\":[{\"type\":\"ServicePlacementPolicyDescription\"},{\"type\":\"ServicePlacementPolicyDescription\"}],\"defaultMoveCost\":\"Medium\"},\"location\":\"gvjayvblmh\",\"tags\":{\"gsopbyrqufegxu\":\"uhbxvvy\",\"bnhlmc\":\"wz\",\"dn\":\"l\",\"ijejvegrhbpn\":\"itvgbmhrixkwm\"},\"etag\":\"xexccbdreaxhcexd\",\"id\":\"vqahqkghtpwi\",\"name\":\"nhyjsv\",\"type\":\"ycxzbfvoo\"}],\"nextLink\":\"rvmtgjq\"}")
             .toObject(ServiceResourceList.class);
-        Assertions.assertEquals("kghv", model.value().get(0).properties().placementConstraints());
-        Assertions.assertEquals(ServiceCorrelationScheme.INVALID,
+        Assertions.assertEquals("nkhtjsyingw", model.value().get(0).properties().placementConstraints());
+        Assertions.assertEquals(ServiceCorrelationScheme.NON_ALIGNED_AFFINITY,
             model.value().get(0).properties().correlationScheme().get(0).scheme());
-        Assertions.assertEquals("wm", model.value().get(0).properties().correlationScheme().get(0).serviceName());
-        Assertions.assertEquals("tjivfxzsjabib", model.value().get(0).properties().serviceLoadMetrics().get(0).name());
-        Assertions.assertEquals(ServiceLoadMetricWeight.MEDIUM,
+        Assertions.assertEquals("mtdh", model.value().get(0).properties().correlationScheme().get(0).serviceName());
+        Assertions.assertEquals("zh", model.value().get(0).properties().serviceLoadMetrics().get(0).name());
+        Assertions.assertEquals(ServiceLoadMetricWeight.ZERO,
             model.value().get(0).properties().serviceLoadMetrics().get(0).weight());
-        Assertions.assertEquals(1939074971,
+        Assertions.assertEquals(904307607,
             model.value().get(0).properties().serviceLoadMetrics().get(0).primaryDefaultLoad());
-        Assertions.assertEquals(153673800,
+        Assertions.assertEquals(1964093020,
             model.value().get(0).properties().serviceLoadMetrics().get(0).secondaryDefaultLoad());
-        Assertions.assertEquals(1095825236,
+        Assertions.assertEquals(1271536570,
             model.value().get(0).properties().serviceLoadMetrics().get(0).defaultLoad());
         Assertions.assertEquals(MoveCost.MEDIUM, model.value().get(0).properties().defaultMoveCost());
-        Assertions.assertEquals("daciz", model.value().get(0).properties().serviceTypeName());
-        Assertions.assertEquals(ArmServicePackageActivationMode.EXCLUSIVE_PROCESS,
+        Assertions.assertEquals("bopgxedkowepbqp", model.value().get(0).properties().serviceTypeName());
+        Assertions.assertEquals(ArmServicePackageActivationMode.SHARED_PROCESS,
             model.value().get(0).properties().servicePackageActivationMode());
-        Assertions.assertEquals("krribdeibqi", model.value().get(0).properties().serviceDnsName());
-        Assertions.assertEquals("p", model.value().get(0).location());
-        Assertions.assertEquals("bkzbzkd", model.value().get(0).tags().get("ncj"));
-        Assertions.assertEquals("amvpphoszqzudph", model.nextLink());
+        Assertions.assertEquals("wccsnjvcdwxlpqek", model.value().get(0).properties().serviceDnsName());
+        Assertions.assertEquals("gvjayvblmh", model.value().get(0).location());
+        Assertions.assertEquals("uhbxvvy", model.value().get(0).tags().get("gsopbyrqufegxu"));
+        Assertions.assertEquals("rvmtgjq", model.nextLink());
     }
 }

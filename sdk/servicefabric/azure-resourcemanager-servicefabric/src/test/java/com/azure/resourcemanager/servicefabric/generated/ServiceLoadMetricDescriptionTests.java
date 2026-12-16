@@ -13,27 +13,27 @@ public final class ServiceLoadMetricDescriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceLoadMetricDescription model = BinaryData.fromString(
-            "{\"name\":\"altol\",\"weight\":\"Medium\",\"primaryDefaultLoad\":1283351152,\"secondaryDefaultLoad\":980549756,\"defaultLoad\":1476249173}")
+            "{\"name\":\"apfcqdpsq\",\"weight\":\"Medium\",\"primaryDefaultLoad\":902301118,\"secondaryDefaultLoad\":1569708886,\"defaultLoad\":1021951816}")
             .toObject(ServiceLoadMetricDescription.class);
-        Assertions.assertEquals("altol", model.name());
+        Assertions.assertEquals("apfcqdpsq", model.name());
         Assertions.assertEquals(ServiceLoadMetricWeight.MEDIUM, model.weight());
-        Assertions.assertEquals(1283351152, model.primaryDefaultLoad());
-        Assertions.assertEquals(980549756, model.secondaryDefaultLoad());
-        Assertions.assertEquals(1476249173, model.defaultLoad());
+        Assertions.assertEquals(902301118, model.primaryDefaultLoad());
+        Assertions.assertEquals(1569708886, model.secondaryDefaultLoad());
+        Assertions.assertEquals(1021951816, model.defaultLoad());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServiceLoadMetricDescription model = new ServiceLoadMetricDescription().withName("altol")
+        ServiceLoadMetricDescription model = new ServiceLoadMetricDescription().withName("apfcqdpsq")
             .withWeight(ServiceLoadMetricWeight.MEDIUM)
-            .withPrimaryDefaultLoad(1283351152)
-            .withSecondaryDefaultLoad(980549756)
-            .withDefaultLoad(1476249173);
+            .withPrimaryDefaultLoad(902301118)
+            .withSecondaryDefaultLoad(1569708886)
+            .withDefaultLoad(1021951816);
         model = BinaryData.fromObject(model).toObject(ServiceLoadMetricDescription.class);
-        Assertions.assertEquals("altol", model.name());
+        Assertions.assertEquals("apfcqdpsq", model.name());
         Assertions.assertEquals(ServiceLoadMetricWeight.MEDIUM, model.weight());
-        Assertions.assertEquals(1283351152, model.primaryDefaultLoad());
-        Assertions.assertEquals(980549756, model.secondaryDefaultLoad());
-        Assertions.assertEquals(1476249173, model.defaultLoad());
+        Assertions.assertEquals(902301118, model.primaryDefaultLoad());
+        Assertions.assertEquals(1569708886, model.secondaryDefaultLoad());
+        Assertions.assertEquals(1021951816, model.defaultLoad());
     }
 }

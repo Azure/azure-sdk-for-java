@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ServiceTypeDeltaHealthPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ServiceTypeDeltaHealthPolicy model = BinaryData.fromString("{\"maxPercentDeltaUnhealthyServices\":1016211190}")
+        ServiceTypeDeltaHealthPolicy model = BinaryData.fromString("{\"maxPercentDeltaUnhealthyServices\":1044179724}")
             .toObject(ServiceTypeDeltaHealthPolicy.class);
-        Assertions.assertEquals(1016211190, model.maxPercentDeltaUnhealthyServices());
+        Assertions.assertEquals(1044179724, model.maxPercentDeltaUnhealthyServices());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ServiceTypeDeltaHealthPolicy model
-            = new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1016211190);
+            = new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1044179724);
         model = BinaryData.fromObject(model).toObject(ServiceTypeDeltaHealthPolicy.class);
-        Assertions.assertEquals(1016211190, model.maxPercentDeltaUnhealthyServices());
+        Assertions.assertEquals(1044179724, model.maxPercentDeltaUnhealthyServices());
     }
 }

@@ -20,146 +20,140 @@ public final class ClusterUpgradePolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterUpgradePolicy model = BinaryData.fromString(
-            "{\"forceRestart\":true,\"upgradeReplicaSetCheckTimeout\":\"wnzlljfmppeeb\",\"healthCheckWaitDuration\":\"mgxsab\",\"healthCheckStableDuration\":\"yqduujit\",\"healthCheckRetryTimeout\":\"jczdzevndh\",\"upgradeTimeout\":\"rwpdappdsbdkvwrw\",\"upgradeDomainTimeout\":\"feusnhut\",\"healthPolicy\":{\"maxPercentUnhealthyNodes\":1743582993,\"maxPercentUnhealthyApplications\":1438650135,\"applicationHealthPolicies\":{\"phut\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":2022069390},\"serviceTypeHealthPolicies\":{\"datqxhocdgeabl\":{\"maxPercentUnhealthyServices\":700845418}}},\"k\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1686468499},\"serviceTypeHealthPolicies\":{\"zwyiftyhxhur\":{\"maxPercentUnhealthyServices\":1455747257}}},\"gfgibm\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1369496360},\"serviceTypeHealthPolicies\":{\"wpwcukjfkgiawxkl\":{\"maxPercentUnhealthyServices\":1868047247},\"lwckbasyypnddhs\":{\"maxPercentUnhealthyServices\":2108755788},\"acphejkoty\":{\"maxPercentUnhealthyServices\":248766473},\"oulzndlikwyq\":{\"maxPercentUnhealthyServices\":757698897}}},\"ta\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1288567604},\"serviceTypeHealthPolicies\":{\"rxybz\":{\"maxPercentUnhealthyServices\":186641812},\"dqytbciqfouflmm\":{\"maxPercentUnhealthyServices\":161045800},\"smodmgloug\":{\"maxPercentUnhealthyServices\":799119693},\"wtmutduq\":{\"maxPercentUnhealthyServices\":2107455615}}}}},\"deltaHealthPolicy\":{\"maxPercentDeltaUnhealthyNodes\":12180649,\"maxPercentUpgradeDomainDeltaUnhealthyNodes\":1035420183,\"maxPercentDeltaUnhealthyApplications\":807711520,\"applicationDeltaHealthPolicies\":{\"vqwhbmdgbbjfd\":{\"defaultServiceTypeDeltaHealthPolicy\":{\"maxPercentDeltaUnhealthyServices\":1218908818},\"serviceTypeDeltaHealthPolicies\":{\"o\":{\"maxPercentDeltaUnhealthyServices\":1838728472}}},\"jaoyfhrtx\":{\"defaultServiceTypeDeltaHealthPolicy\":{\"maxPercentDeltaUnhealthyServices\":1359237516},\"serviceTypeDeltaHealthPolicies\":{\"ppbhtqqrolfp\":{\"maxPercentDeltaUnhealthyServices\":531991652},\"algbquxigjyjg\":{\"maxPercentDeltaUnhealthyServices\":68812306}}}}}}")
+            "{\"forceRestart\":true,\"upgradeReplicaSetCheckTimeout\":\"fkufublj\",\"healthCheckWaitDuration\":\"fxqeof\",\"healthCheckStableDuration\":\"aeqjhqjbasvms\",\"healthCheckRetryTimeout\":\"jqul\",\"upgradeTimeout\":\"gsntnbybkzgcwr\",\"upgradeDomainTimeout\":\"clxxwrljdo\",\"healthPolicy\":{\"maxPercentUnhealthyNodes\":3133273,\"maxPercentUnhealthyApplications\":1214814852,\"applicationHealthPolicies\":{\"bkyqduu\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":955992549},\"serviceTypeHealthPolicies\":{\"wtnhxbnjbiksqr\":{\"maxPercentUnhealthyServices\":747491790},\"sainqpjwnzl\":{\"maxPercentUnhealthyServices\":1154463022},\"mppeebvmgxs\":{\"maxPercentUnhealthyServices\":1104675227}}},\"eusnhutj\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":110355322},\"serviceTypeHealthPolicies\":{\"zevndhkrwpdappds\":{\"maxPercentUnhealthyServices\":372276294},\"vwrwj\":{\"maxPercentUnhealthyServices\":253055122}}},\"cukjf\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1438650135},\"serviceTypeHealthPolicies\":{\"ugjzzdatqxhocdge\":{\"maxPercentUnhealthyServices\":1554551214},\"gphuticndvka\":{\"maxPercentUnhealthyServices\":1293628182},\"yiftyhxhuro\":{\"maxPercentUnhealthyServices\":563001635},\"yxolniwp\":{\"maxPercentUnhealthyServices\":559319579}}},\"hejkotynqgou\":{\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1549614368},\"serviceTypeHealthPolicies\":{\"ryplwckbasyypn\":{\"maxPercentUnhealthyServices\":1214753692},\"sgcbac\":{\"maxPercentUnhealthyServices\":1475325470}}}}},\"deltaHealthPolicy\":{\"maxPercentDeltaUnhealthyNodes\":1299087346,\"maxPercentUpgradeDomainDeltaUnhealthyNodes\":1726303074,\"maxPercentDeltaUnhealthyApplications\":1066822830,\"applicationDeltaHealthPolicies\":{\"mnkzsmod\":{\"defaultServiceTypeDeltaHealthPolicy\":{\"maxPercentDeltaUnhealthyServices\":265485},\"serviceTypeDeltaHealthPolicies\":{\"ibmadgakeqsrxy\":{\"maxPercentDeltaUnhealthyServices\":1308251370},\"qedqytbciqfoufl\":{\"maxPercentDeltaUnhealthyServices\":1518868702}}}}}}")
             .toObject(ClusterUpgradePolicy.class);
         Assertions.assertTrue(model.forceRestart());
-        Assertions.assertEquals("wnzlljfmppeeb", model.upgradeReplicaSetCheckTimeout());
-        Assertions.assertEquals("mgxsab", model.healthCheckWaitDuration());
-        Assertions.assertEquals("yqduujit", model.healthCheckStableDuration());
-        Assertions.assertEquals("jczdzevndh", model.healthCheckRetryTimeout());
-        Assertions.assertEquals("rwpdappdsbdkvwrw", model.upgradeTimeout());
-        Assertions.assertEquals("feusnhut", model.upgradeDomainTimeout());
-        Assertions.assertEquals(1743582993, model.healthPolicy().maxPercentUnhealthyNodes());
-        Assertions.assertEquals(1438650135, model.healthPolicy().maxPercentUnhealthyApplications());
-        Assertions.assertEquals(2022069390,
+        Assertions.assertEquals("fkufublj", model.upgradeReplicaSetCheckTimeout());
+        Assertions.assertEquals("fxqeof", model.healthCheckWaitDuration());
+        Assertions.assertEquals("aeqjhqjbasvms", model.healthCheckStableDuration());
+        Assertions.assertEquals("jqul", model.healthCheckRetryTimeout());
+        Assertions.assertEquals("gsntnbybkzgcwr", model.upgradeTimeout());
+        Assertions.assertEquals("clxxwrljdo", model.upgradeDomainTimeout());
+        Assertions.assertEquals(3133273, model.healthPolicy().maxPercentUnhealthyNodes());
+        Assertions.assertEquals(1214814852, model.healthPolicy().maxPercentUnhealthyApplications());
+        Assertions.assertEquals(955992549,
             model.healthPolicy()
                 .applicationHealthPolicies()
-                .get("phut")
+                .get("bkyqduu")
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(700845418,
+        Assertions.assertEquals(747491790,
             model.healthPolicy()
                 .applicationHealthPolicies()
-                .get("phut")
+                .get("bkyqduu")
                 .serviceTypeHealthPolicies()
-                .get("datqxhocdgeabl")
+                .get("wtnhxbnjbiksqr")
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(12180649, model.deltaHealthPolicy().maxPercentDeltaUnhealthyNodes());
-        Assertions.assertEquals(1035420183, model.deltaHealthPolicy().maxPercentUpgradeDomainDeltaUnhealthyNodes());
-        Assertions.assertEquals(807711520, model.deltaHealthPolicy().maxPercentDeltaUnhealthyApplications());
-        Assertions.assertEquals(1218908818,
+        Assertions.assertEquals(1299087346, model.deltaHealthPolicy().maxPercentDeltaUnhealthyNodes());
+        Assertions.assertEquals(1726303074, model.deltaHealthPolicy().maxPercentUpgradeDomainDeltaUnhealthyNodes());
+        Assertions.assertEquals(1066822830, model.deltaHealthPolicy().maxPercentDeltaUnhealthyApplications());
+        Assertions.assertEquals(265485,
             model.deltaHealthPolicy()
                 .applicationDeltaHealthPolicies()
-                .get("vqwhbmdgbbjfd")
+                .get("mnkzsmod")
                 .defaultServiceTypeDeltaHealthPolicy()
                 .maxPercentDeltaUnhealthyServices());
-        Assertions.assertEquals(1838728472,
+        Assertions.assertEquals(1308251370,
             model.deltaHealthPolicy()
                 .applicationDeltaHealthPolicies()
-                .get("vqwhbmdgbbjfd")
+                .get("mnkzsmod")
                 .serviceTypeDeltaHealthPolicies()
-                .get("o")
+                .get("ibmadgakeqsrxy")
                 .maxPercentDeltaUnhealthyServices());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClusterUpgradePolicy model = new ClusterUpgradePolicy().withForceRestart(true)
-            .withUpgradeReplicaSetCheckTimeout("wnzlljfmppeeb")
-            .withHealthCheckWaitDuration("mgxsab")
-            .withHealthCheckStableDuration("yqduujit")
-            .withHealthCheckRetryTimeout("jczdzevndh")
-            .withUpgradeTimeout("rwpdappdsbdkvwrw")
-            .withUpgradeDomainTimeout("feusnhut")
-            .withHealthPolicy(new ClusterHealthPolicy().withMaxPercentUnhealthyNodes(1743582993)
-                .withMaxPercentUnhealthyApplications(1438650135)
-                .withApplicationHealthPolicies(mapOf("phut",
-                    new ApplicationHealthPolicy()
+        ClusterUpgradePolicy model
+            = new ClusterUpgradePolicy().withForceRestart(true)
+                .withUpgradeReplicaSetCheckTimeout("fkufublj")
+                .withHealthCheckWaitDuration("fxqeof")
+                .withHealthCheckStableDuration("aeqjhqjbasvms")
+                .withHealthCheckRetryTimeout("jqul")
+                .withUpgradeTimeout("gsntnbybkzgcwr")
+                .withUpgradeDomainTimeout("clxxwrljdo")
+                .withHealthPolicy(new ClusterHealthPolicy().withMaxPercentUnhealthyNodes(3133273)
+                    .withMaxPercentUnhealthyApplications(1214814852)
+                    .withApplicationHealthPolicies(mapOf("bkyqduu", new ApplicationHealthPolicy()
                         .withDefaultServiceTypeHealthPolicy(
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(2022069390))
-                        .withServiceTypeHealthPolicies(mapOf("datqxhocdgeabl",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(700845418))),
-                    "k",
-                    new ApplicationHealthPolicy()
-                        .withDefaultServiceTypeHealthPolicy(
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1686468499))
+                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(955992549))
                         .withServiceTypeHealthPolicies(mapOf(
-                            "zwyiftyhxhur", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1455747257))),
-                    "gfgibm",
-                    new ApplicationHealthPolicy()
-                        .withDefaultServiceTypeHealthPolicy(
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1369496360))
-                        .withServiceTypeHealthPolicies(mapOf("wpwcukjfkgiawxkl",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1868047247),
-                            "lwckbasyypnddhs",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(2108755788), "acphejkoty",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(248766473), "oulzndlikwyq",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(757698897))),
-                    "ta",
-                    new ApplicationHealthPolicy()
-                        .withDefaultServiceTypeHealthPolicy(
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1288567604))
-                        .withServiceTypeHealthPolicies(mapOf("rxybz",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(186641812), "dqytbciqfouflmm",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(161045800), "smodmgloug",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(799119693), "wtmutduq",
-                            new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(2107455615))))))
-            .withDeltaHealthPolicy(
-                new ClusterUpgradeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyNodes(12180649)
-                    .withMaxPercentUpgradeDomainDeltaUnhealthyNodes(1035420183)
-                    .withMaxPercentDeltaUnhealthyApplications(807711520)
-                    .withApplicationDeltaHealthPolicies(mapOf("vqwhbmdgbbjfd",
-                        new ApplicationDeltaHealthPolicy()
-                            .withDefaultServiceTypeDeltaHealthPolicy(
-                                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1218908818))
-                            .withServiceTypeDeltaHealthPolicies(mapOf("o",
-                                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1838728472))),
-                        "jaoyfhrtx",
-                        new ApplicationDeltaHealthPolicy()
-                            .withDefaultServiceTypeDeltaHealthPolicy(
-                                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1359237516))
-                            .withServiceTypeDeltaHealthPolicies(mapOf("ppbhtqqrolfp",
-                                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(531991652),
-                                "algbquxigjyjg",
-                                new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(68812306))))));
+                            "wtnhxbnjbiksqr", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(747491790),
+                            "sainqpjwnzl", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1154463022),
+                            "mppeebvmgxs", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1104675227))),
+                        "eusnhutj",
+                        new ApplicationHealthPolicy()
+                            .withDefaultServiceTypeHealthPolicy(
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(110355322))
+                            .withServiceTypeHealthPolicies(mapOf("zevndhkrwpdappds",
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(372276294), "vwrwj",
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(253055122))),
+                        "cukjf",
+                        new ApplicationHealthPolicy()
+                            .withDefaultServiceTypeHealthPolicy(
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1438650135))
+                            .withServiceTypeHealthPolicies(mapOf("ugjzzdatqxhocdge",
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1554551214),
+                                "gphuticndvka",
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1293628182),
+                                "yiftyhxhuro", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(563001635),
+                                "yxolniwp", new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(559319579))),
+                        "hejkotynqgou",
+                        new ApplicationHealthPolicy()
+                            .withDefaultServiceTypeHealthPolicy(
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1549614368))
+                            .withServiceTypeHealthPolicies(mapOf("ryplwckbasyypn",
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1214753692), "sgcbac",
+                                new ServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1475325470))))))
+                .withDeltaHealthPolicy(new ClusterUpgradeDeltaHealthPolicy()
+                    .withMaxPercentDeltaUnhealthyNodes(1299087346)
+                    .withMaxPercentUpgradeDomainDeltaUnhealthyNodes(1726303074)
+                    .withMaxPercentDeltaUnhealthyApplications(1066822830)
+                    .withApplicationDeltaHealthPolicies(mapOf("mnkzsmod", new ApplicationDeltaHealthPolicy()
+                        .withDefaultServiceTypeDeltaHealthPolicy(
+                            new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(265485))
+                        .withServiceTypeDeltaHealthPolicies(mapOf("ibmadgakeqsrxy",
+                            new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1308251370),
+                            "qedqytbciqfoufl",
+                            new ServiceTypeDeltaHealthPolicy().withMaxPercentDeltaUnhealthyServices(1518868702))))));
         model = BinaryData.fromObject(model).toObject(ClusterUpgradePolicy.class);
         Assertions.assertTrue(model.forceRestart());
-        Assertions.assertEquals("wnzlljfmppeeb", model.upgradeReplicaSetCheckTimeout());
-        Assertions.assertEquals("mgxsab", model.healthCheckWaitDuration());
-        Assertions.assertEquals("yqduujit", model.healthCheckStableDuration());
-        Assertions.assertEquals("jczdzevndh", model.healthCheckRetryTimeout());
-        Assertions.assertEquals("rwpdappdsbdkvwrw", model.upgradeTimeout());
-        Assertions.assertEquals("feusnhut", model.upgradeDomainTimeout());
-        Assertions.assertEquals(1743582993, model.healthPolicy().maxPercentUnhealthyNodes());
-        Assertions.assertEquals(1438650135, model.healthPolicy().maxPercentUnhealthyApplications());
-        Assertions.assertEquals(2022069390,
+        Assertions.assertEquals("fkufublj", model.upgradeReplicaSetCheckTimeout());
+        Assertions.assertEquals("fxqeof", model.healthCheckWaitDuration());
+        Assertions.assertEquals("aeqjhqjbasvms", model.healthCheckStableDuration());
+        Assertions.assertEquals("jqul", model.healthCheckRetryTimeout());
+        Assertions.assertEquals("gsntnbybkzgcwr", model.upgradeTimeout());
+        Assertions.assertEquals("clxxwrljdo", model.upgradeDomainTimeout());
+        Assertions.assertEquals(3133273, model.healthPolicy().maxPercentUnhealthyNodes());
+        Assertions.assertEquals(1214814852, model.healthPolicy().maxPercentUnhealthyApplications());
+        Assertions.assertEquals(955992549,
             model.healthPolicy()
                 .applicationHealthPolicies()
-                .get("phut")
+                .get("bkyqduu")
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(700845418,
+        Assertions.assertEquals(747491790,
             model.healthPolicy()
                 .applicationHealthPolicies()
-                .get("phut")
+                .get("bkyqduu")
                 .serviceTypeHealthPolicies()
-                .get("datqxhocdgeabl")
+                .get("wtnhxbnjbiksqr")
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(12180649, model.deltaHealthPolicy().maxPercentDeltaUnhealthyNodes());
-        Assertions.assertEquals(1035420183, model.deltaHealthPolicy().maxPercentUpgradeDomainDeltaUnhealthyNodes());
-        Assertions.assertEquals(807711520, model.deltaHealthPolicy().maxPercentDeltaUnhealthyApplications());
-        Assertions.assertEquals(1218908818,
+        Assertions.assertEquals(1299087346, model.deltaHealthPolicy().maxPercentDeltaUnhealthyNodes());
+        Assertions.assertEquals(1726303074, model.deltaHealthPolicy().maxPercentUpgradeDomainDeltaUnhealthyNodes());
+        Assertions.assertEquals(1066822830, model.deltaHealthPolicy().maxPercentDeltaUnhealthyApplications());
+        Assertions.assertEquals(265485,
             model.deltaHealthPolicy()
                 .applicationDeltaHealthPolicies()
-                .get("vqwhbmdgbbjfd")
+                .get("mnkzsmod")
                 .defaultServiceTypeDeltaHealthPolicy()
                 .maxPercentDeltaUnhealthyServices());
-        Assertions.assertEquals(1838728472,
+        Assertions.assertEquals(1308251370,
             model.deltaHealthPolicy()
                 .applicationDeltaHealthPolicies()
-                .get("vqwhbmdgbbjfd")
+                .get("mnkzsmod")
                 .serviceTypeDeltaHealthPolicies()
-                .get("o")
+                .get("ibmadgakeqsrxy")
                 .maxPercentDeltaUnhealthyServices());
     }
 

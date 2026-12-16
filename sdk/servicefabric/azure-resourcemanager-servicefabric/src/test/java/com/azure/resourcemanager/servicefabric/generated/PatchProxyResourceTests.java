@@ -14,19 +14,20 @@ public final class PatchProxyResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PatchProxyResource model = BinaryData.fromString(
-            "{\"id\":\"mgxcxrslpm\",\"name\":\"wuoegrpk\",\"type\":\"wniyqsluicpd\",\"location\":\"kzzlvmbmpaxmodf\",\"tags\":{\"sbpfvmwyhr\":\"fy\"},\"etag\":\"uyfta\"}")
+            "{\"id\":\"gfbcvkcv\",\"name\":\"pkeqdcvdrhvoo\",\"type\":\"otbobzdopcj\",\"location\":\"nhdldwmgxcx\",\"tags\":{\"grpkhjwniyqs\":\"pmutwuo\",\"gk\":\"uicpd\",\"mbmpaxmodfvuefy\":\"zl\",\"ouyftaakc\":\"sbpfvmwyhr\"},\"etag\":\"iyzvqtmnub\"}")
             .toObject(PatchProxyResource.class);
-        Assertions.assertEquals("kzzlvmbmpaxmodf", model.location());
-        Assertions.assertEquals("fy", model.tags().get("sbpfvmwyhr"));
+        Assertions.assertEquals("nhdldwmgxcx", model.location());
+        Assertions.assertEquals("pmutwuo", model.tags().get("grpkhjwniyqs"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PatchProxyResource model
-            = new PatchProxyResource().withLocation("kzzlvmbmpaxmodf").withTags(mapOf("sbpfvmwyhr", "fy"));
+        PatchProxyResource model = new PatchProxyResource().withLocation("nhdldwmgxcx")
+            .withTags(
+                mapOf("grpkhjwniyqs", "pmutwuo", "gk", "uicpd", "mbmpaxmodfvuefy", "zl", "ouyftaakc", "sbpfvmwyhr"));
         model = BinaryData.fromObject(model).toObject(PatchProxyResource.class);
-        Assertions.assertEquals("kzzlvmbmpaxmodf", model.location());
-        Assertions.assertEquals("fy", model.tags().get("sbpfvmwyhr"));
+        Assertions.assertEquals("nhdldwmgxcx", model.location());
+        Assertions.assertEquals("pmutwuo", model.tags().get("grpkhjwniyqs"));
     }
 
     // Use "Map.of" if available

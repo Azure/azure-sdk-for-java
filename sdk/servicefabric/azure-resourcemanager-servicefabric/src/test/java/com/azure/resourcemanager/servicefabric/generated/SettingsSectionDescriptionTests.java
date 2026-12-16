@@ -14,24 +14,22 @@ public final class SettingsSectionDescriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SettingsSectionDescription model = BinaryData.fromString(
-            "{\"name\":\"fdosyg\",\"parameters\":[{\"name\":\"paojakhmsbzjh\",\"value\":\"rzevdphlxaol\"},{\"name\":\"hqtrgqjbpf\",\"value\":\"fsinzgvfcjrwzoxx\"},{\"name\":\"tfell\",\"value\":\"wfzitonpeqfpjk\"}]}")
+            "{\"name\":\"k\",\"parameters\":[{\"name\":\"f\",\"value\":\"dio\"},{\"name\":\"jpslwejd\",\"value\":\"vwryoqpso\"},{\"name\":\"cctazakljlahbc\",\"value\":\"yffdfdos\"}]}")
             .toObject(SettingsSectionDescription.class);
-        Assertions.assertEquals("fdosyg", model.name());
-        Assertions.assertEquals("paojakhmsbzjh", model.parameters().get(0).name());
-        Assertions.assertEquals("rzevdphlxaol", model.parameters().get(0).value());
+        Assertions.assertEquals("k", model.name());
+        Assertions.assertEquals("f", model.parameters().get(0).name());
+        Assertions.assertEquals("dio", model.parameters().get(0).value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SettingsSectionDescription model
-            = new SettingsSectionDescription().withName("fdosyg")
-                .withParameters(Arrays.asList(
-                    new SettingsParameterDescription().withName("paojakhmsbzjh").withValue("rzevdphlxaol"),
-                    new SettingsParameterDescription().withName("hqtrgqjbpf").withValue("fsinzgvfcjrwzoxx"),
-                    new SettingsParameterDescription().withName("tfell").withValue("wfzitonpeqfpjk")));
+        SettingsSectionDescription model = new SettingsSectionDescription().withName("k")
+            .withParameters(Arrays.asList(new SettingsParameterDescription().withName("f").withValue("dio"),
+                new SettingsParameterDescription().withName("jpslwejd").withValue("vwryoqpso"),
+                new SettingsParameterDescription().withName("cctazakljlahbc").withValue("yffdfdos")));
         model = BinaryData.fromObject(model).toObject(SettingsSectionDescription.class);
-        Assertions.assertEquals("fdosyg", model.name());
-        Assertions.assertEquals("paojakhmsbzjh", model.parameters().get(0).name());
-        Assertions.assertEquals("rzevdphlxaol", model.parameters().get(0).value());
+        Assertions.assertEquals("k", model.name());
+        Assertions.assertEquals("f", model.parameters().get(0).name());
+        Assertions.assertEquals("dio", model.parameters().get(0).value());
     }
 }

@@ -11,19 +11,18 @@ import org.junit.jupiter.api.Assertions;
 public final class ClientCertificateThumbprintTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ClientCertificateThumbprint model
-            = BinaryData.fromString("{\"isAdmin\":false,\"certificateThumbprint\":\"yoqpsoaccta\"}")
-                .toObject(ClientCertificateThumbprint.class);
+        ClientCertificateThumbprint model = BinaryData.fromString("{\"isAdmin\":false,\"certificateThumbprint\":\"t\"}")
+            .toObject(ClientCertificateThumbprint.class);
         Assertions.assertFalse(model.isAdmin());
-        Assertions.assertEquals("yoqpsoaccta", model.certificateThumbprint());
+        Assertions.assertEquals("t", model.certificateThumbprint());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ClientCertificateThumbprint model
-            = new ClientCertificateThumbprint().withIsAdmin(false).withCertificateThumbprint("yoqpsoaccta");
+            = new ClientCertificateThumbprint().withIsAdmin(false).withCertificateThumbprint("t");
         model = BinaryData.fromObject(model).toObject(ClientCertificateThumbprint.class);
         Assertions.assertFalse(model.isAdmin());
-        Assertions.assertEquals("yoqpsoaccta", model.certificateThumbprint());
+        Assertions.assertEquals("t", model.certificateThumbprint());
     }
 }

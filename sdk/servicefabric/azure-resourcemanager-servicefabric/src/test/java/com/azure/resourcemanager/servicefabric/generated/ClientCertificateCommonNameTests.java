@@ -12,22 +12,21 @@ public final class ClientCertificateCommonNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClientCertificateCommonName model = BinaryData
-            .fromString(
-                "{\"isAdmin\":false,\"certificateCommonName\":\"iodjp\",\"certificateIssuerThumbprint\":\"lwejdpv\"}")
+            .fromString("{\"isAdmin\":false,\"certificateCommonName\":\"eg\",\"certificateIssuerThumbprint\":\"vwmf\"}")
             .toObject(ClientCertificateCommonName.class);
         Assertions.assertFalse(model.isAdmin());
-        Assertions.assertEquals("iodjp", model.certificateCommonName());
-        Assertions.assertEquals("lwejdpv", model.certificateIssuerThumbprint());
+        Assertions.assertEquals("eg", model.certificateCommonName());
+        Assertions.assertEquals("vwmf", model.certificateIssuerThumbprint());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ClientCertificateCommonName model = new ClientCertificateCommonName().withIsAdmin(false)
-            .withCertificateCommonName("iodjp")
-            .withCertificateIssuerThumbprint("lwejdpv");
+            .withCertificateCommonName("eg")
+            .withCertificateIssuerThumbprint("vwmf");
         model = BinaryData.fromObject(model).toObject(ClientCertificateCommonName.class);
         Assertions.assertFalse(model.isAdmin());
-        Assertions.assertEquals("iodjp", model.certificateCommonName());
-        Assertions.assertEquals("lwejdpv", model.certificateIssuerThumbprint());
+        Assertions.assertEquals("eg", model.certificateCommonName());
+        Assertions.assertEquals("vwmf", model.certificateIssuerThumbprint());
     }
 }

@@ -17,32 +17,36 @@ public final class NotificationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Notification model = BinaryData.fromString(
-            "{\"isEnabled\":false,\"notificationCategory\":\"WaveProgress\",\"notificationLevel\":\"All\",\"notificationTargets\":[{\"notificationChannel\":\"EmailSubscription\",\"receivers\":[\"nmoc\"]},{\"notificationChannel\":\"EmailSubscription\",\"receivers\":[\"shurzafbljjgpbto\"]}]}")
+            "{\"isEnabled\":true,\"notificationCategory\":\"WaveProgress\",\"notificationLevel\":\"All\",\"notificationTargets\":[{\"notificationChannel\":\"EmailSubscription\",\"receivers\":[\"nsez\",\"xtbzsgfyccsne\",\"mdwzjeiachboo\"]},{\"notificationChannel\":\"EmailSubscription\",\"receivers\":[\"nrosfqpte\",\"hzzvypyq\"]},{\"notificationChannel\":\"EmailUser\",\"receivers\":[\"z\",\"npvswjdkirso\",\"dqxhcrmnohjtckwh\"]},{\"notificationChannel\":\"EmailSubscription\",\"receivers\":[\"ifiyipjxsqwpgrj\",\"znorcj\",\"vsnb\",\"xqabnmocpcysh\"]}]}")
             .toObject(Notification.class);
-        Assertions.assertFalse(model.isEnabled());
+        Assertions.assertTrue(model.isEnabled());
         Assertions.assertEquals(NotificationCategory.WAVE_PROGRESS, model.notificationCategory());
         Assertions.assertEquals(NotificationLevel.ALL, model.notificationLevel());
         Assertions.assertEquals(NotificationChannel.EMAIL_SUBSCRIPTION,
             model.notificationTargets().get(0).notificationChannel());
-        Assertions.assertEquals("nmoc", model.notificationTargets().get(0).receivers().get(0));
+        Assertions.assertEquals("nsez", model.notificationTargets().get(0).receivers().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Notification model = new Notification().withIsEnabled(false)
+        Notification model = new Notification().withIsEnabled(true)
             .withNotificationCategory(NotificationCategory.WAVE_PROGRESS)
             .withNotificationLevel(NotificationLevel.ALL)
             .withNotificationTargets(Arrays.asList(
                 new NotificationTarget().withNotificationChannel(NotificationChannel.EMAIL_SUBSCRIPTION)
-                    .withReceivers(Arrays.asList("nmoc")),
+                    .withReceivers(Arrays.asList("nsez", "xtbzsgfyccsne", "mdwzjeiachboo")),
                 new NotificationTarget().withNotificationChannel(NotificationChannel.EMAIL_SUBSCRIPTION)
-                    .withReceivers(Arrays.asList("shurzafbljjgpbto"))));
+                    .withReceivers(Arrays.asList("nrosfqpte", "hzzvypyq")),
+                new NotificationTarget().withNotificationChannel(NotificationChannel.EMAIL_USER)
+                    .withReceivers(Arrays.asList("z", "npvswjdkirso", "dqxhcrmnohjtckwh")),
+                new NotificationTarget().withNotificationChannel(NotificationChannel.EMAIL_SUBSCRIPTION)
+                    .withReceivers(Arrays.asList("ifiyipjxsqwpgrj", "znorcj", "vsnb", "xqabnmocpcysh"))));
         model = BinaryData.fromObject(model).toObject(Notification.class);
-        Assertions.assertFalse(model.isEnabled());
+        Assertions.assertTrue(model.isEnabled());
         Assertions.assertEquals(NotificationCategory.WAVE_PROGRESS, model.notificationCategory());
         Assertions.assertEquals(NotificationLevel.ALL, model.notificationLevel());
         Assertions.assertEquals(NotificationChannel.EMAIL_SUBSCRIPTION,
             model.notificationTargets().get(0).notificationChannel());
-        Assertions.assertEquals("nmoc", model.notificationTargets().get(0).receivers().get(0));
+        Assertions.assertEquals("nsez", model.notificationTargets().get(0).receivers().get(0));
     }
 }

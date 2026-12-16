@@ -11,18 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class EndpointRangeDescriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EndpointRangeDescription model = BinaryData.fromString("{\"startPort\":1437691312,\"endPort\":568858007}")
+        EndpointRangeDescription model = BinaryData.fromString("{\"startPort\":408868757,\"endPort\":761437116}")
             .toObject(EndpointRangeDescription.class);
-        Assertions.assertEquals(1437691312, model.startPort());
-        Assertions.assertEquals(568858007, model.endPort());
+        Assertions.assertEquals(408868757, model.startPort());
+        Assertions.assertEquals(761437116, model.endPort());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EndpointRangeDescription model
-            = new EndpointRangeDescription().withStartPort(1437691312).withEndPort(568858007);
+        EndpointRangeDescription model = new EndpointRangeDescription().withStartPort(408868757).withEndPort(761437116);
         model = BinaryData.fromObject(model).toObject(EndpointRangeDescription.class);
-        Assertions.assertEquals(1437691312, model.startPort());
-        Assertions.assertEquals(568858007, model.endPort());
+        Assertions.assertEquals(408868757, model.startPort());
+        Assertions.assertEquals(761437116, model.endPort());
     }
 }

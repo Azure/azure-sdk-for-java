@@ -12,22 +12,23 @@ import org.junit.jupiter.api.Assertions;
 public final class CertificateDescriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CertificateDescription model = BinaryData.fromString(
-            "{\"thumbprint\":\"kvnipjoxz\",\"thumbprintSecondary\":\"chgejspodm\",\"x509StoreName\":\"TrustedPeople\"}")
+        CertificateDescription model = BinaryData
+            .fromString(
+                "{\"thumbprint\":\"cnyejhkryhtnapcz\",\"thumbprintSecondary\":\"okjye\",\"x509StoreName\":\"My\"}")
             .toObject(CertificateDescription.class);
-        Assertions.assertEquals("kvnipjoxz", model.thumbprint());
-        Assertions.assertEquals("chgejspodm", model.thumbprintSecondary());
-        Assertions.assertEquals(StoreName.TRUSTED_PEOPLE, model.x509StoreName());
+        Assertions.assertEquals("cnyejhkryhtnapcz", model.thumbprint());
+        Assertions.assertEquals("okjye", model.thumbprintSecondary());
+        Assertions.assertEquals(StoreName.MY, model.x509StoreName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CertificateDescription model = new CertificateDescription().withThumbprint("kvnipjoxz")
-            .withThumbprintSecondary("chgejspodm")
-            .withX509StoreName(StoreName.TRUSTED_PEOPLE);
+        CertificateDescription model = new CertificateDescription().withThumbprint("cnyejhkryhtnapcz")
+            .withThumbprintSecondary("okjye")
+            .withX509StoreName(StoreName.MY);
         model = BinaryData.fromObject(model).toObject(CertificateDescription.class);
-        Assertions.assertEquals("kvnipjoxz", model.thumbprint());
-        Assertions.assertEquals("chgejspodm", model.thumbprintSecondary());
-        Assertions.assertEquals(StoreName.TRUSTED_PEOPLE, model.x509StoreName());
+        Assertions.assertEquals("cnyejhkryhtnapcz", model.thumbprint());
+        Assertions.assertEquals("okjye", model.thumbprintSecondary());
+        Assertions.assertEquals(StoreName.MY, model.x509StoreName());
     }
 }

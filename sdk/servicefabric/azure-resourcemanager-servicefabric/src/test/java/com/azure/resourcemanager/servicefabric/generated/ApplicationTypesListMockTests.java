@@ -22,7 +22,7 @@ public final class ApplicationTypesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"scw\"},\"location\":\"upev\",\"tags\":{\"jujbypelmcuvhixb\":\"stotxh\"},\"etag\":\"yfwnylr\",\"id\":\"o\",\"name\":\"sttp\",\"type\":\"iwkkbn\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"ghhavgrvkffo\"},\"location\":\"zh\",\"tags\":{\"yo\":\"ibgjmfxumvfcl\",\"fezzxscyhwzdg\":\"wxnb\",\"vp\":\"rujbzbomvzzbtdc\"},\"etag\":\"yujviylwdshfssn\",\"id\":\"gy\",\"name\":\"frymsgaojfmwnc\",\"type\":\"tmr\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,9 @@ public final class ApplicationTypesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ApplicationTypeResource> response
-            = manager.applicationTypes().list("wau", "qncygupkvi", com.azure.core.util.Context.NONE);
+            = manager.applicationTypes().list("rydxtqm", "eoxorggufhyao", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("upev", response.iterator().next().location());
-        Assertions.assertEquals("stotxh", response.iterator().next().tags().get("jujbypelmcuvhixb"));
+        Assertions.assertEquals("zh", response.iterator().next().location());
+        Assertions.assertEquals("ibgjmfxumvfcl", response.iterator().next().tags().get("yo"));
     }
 }

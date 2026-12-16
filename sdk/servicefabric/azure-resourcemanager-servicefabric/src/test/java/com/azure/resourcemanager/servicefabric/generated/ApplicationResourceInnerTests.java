@@ -26,212 +26,201 @@ public final class ApplicationResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"tsdbpgn\",\"typeName\":\"txhp\",\"typeVersion\":\"bzpfzab\",\"parameters\":{\"lwzbhvgyugu\":\"uhxwtctyqiklbbov\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"mkfssxqukkfplgm\",\"forceRestart\":true,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"kde\",\"healthCheckStableDuration\":\"pvlopwiyighxpkd\",\"healthCheckRetryTimeout\":\"baiuebbaumny\",\"upgradeTimeout\":\"ped\",\"upgradeDomainTimeout\":\"jn\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":true,\"maxPercentUnhealthyDeployedApplications\":52556598,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1104061727,\"maxPercentUnhealthyPartitionsPerService\":2144077110,\"maxPercentUnhealthyReplicasPerPartition\":726916833},\"serviceTypeHealthPolicyMap\":{\"apskrdqm\":{\"maxPercentUnhealthyServices\":1146165631,\"maxPercentUnhealthyPartitionsPerService\":1543115619,\"maxPercentUnhealthyReplicasPerPartition\":1435266777},\"dwkyzxuu\":{\"maxPercentUnhealthyServices\":1058725142,\"maxPercentUnhealthyPartitionsPerService\":1444957859,\"maxPercentUnhealthyReplicasPerPartition\":1056627326},\"wsvlxotogtwrupqs\":{\"maxPercentUnhealthyServices\":1210562441,\"maxPercentUnhealthyPartitionsPerService\":276161293,\"maxPercentUnhealthyReplicasPerPartition\":355088461},\"kvceoveilovnotyf\":{\"maxPercentUnhealthyServices\":823053391,\"maxPercentUnhealthyPartitionsPerService\":208644200,\"maxPercentUnhealthyReplicasPerPartition\":335871101}}},\"upgradeMode\":\"UnmonitoredManual\",\"recreateApplication\":true},\"minimumNodes\":850251594969235277,\"maximumNodes\":319665118186558655,\"removeApplicationCapacity\":false,\"metrics\":[{\"name\":\"phywpnvj\",\"maximumCapacity\":7014692184557191333,\"reservationCapacity\":4139812271767683575,\"totalApplicationCapacity\":4975149413219088486},{\"name\":\"lphox\",\"maximumCapacity\":4973738946403996356,\"reservationCapacity\":4392160629829565824,\"totalApplicationCapacity\":1781523879629973808},{\"name\":\"sbj\",\"maximumCapacity\":1292231161047660234,\"reservationCapacity\":8913573077828001292,\"totalApplicationCapacity\":8623440575477757964},{\"name\":\"ueefjzwfqkqu\",\"maximumCapacity\":3292485781669976103,\"reservationCapacity\":7570837536586623824,\"totalApplicationCapacity\":4310608753987324485}],\"managedIdentities\":[{\"name\":\"aocqxtccmgy\",\"principalId\":\"dxyt\"},{\"name\":\"moyrxvwfudwpz\",\"principalId\":\"txhdzh\"},{\"name\":\"rqjbhckfrl\",\"principalId\":\"rxsbkyvp\"}]},\"location\":\"anuzbpzkafkuw\",\"tags\":{\"seyvj\":\"nwbmeh\"},\"etag\":\"rts\",\"identity\":{\"principalId\":\"pkdeemaofmxagkvt\",\"tenantId\":\"lmqkrhahvlj\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"rcrgvx\":{\"principalId\":\"hcdhmdual\",\"clientId\":\"xqpvfadmw\"},\"e\":{\"principalId\":\"gomz\",\"clientId\":\"misgwbnb\"},\"uhashsfwx\":{\"principalId\":\"awkz\",\"clientId\":\"liourqhak\"}}},\"id\":\"owzxcu\",\"name\":\"i\",\"type\":\"jooxdjebw\"}")
+            "{\"properties\":{\"provisioningState\":\"psiebtfhvpes\",\"typeName\":\"skrdqmhjj\",\"typeVersion\":\"tldwkyzxuutk\",\"parameters\":{\"xotogtwrupqsxv\":\"scwsv\"},\"upgradePolicy\":{\"upgradeReplicaSetCheckTimeout\":\"cykvceo\",\"forceRestart\":false,\"rollingUpgradeMonitoringPolicy\":{\"failureAction\":\"Manual\",\"healthCheckWaitDuration\":\"oty\",\"healthCheckStableDuration\":\"fcnj\",\"healthCheckRetryTimeout\":\"cn\",\"upgradeTimeout\":\"hbttkphyw\",\"upgradeDomainTimeout\":\"vjtoqnermclfp\"},\"applicationHealthPolicy\":{\"considerWarningAsError\":true,\"maxPercentUnhealthyDeployedApplications\":1113646218,\"defaultServiceTypeHealthPolicy\":{\"maxPercentUnhealthyServices\":1106219716,\"maxPercentUnhealthyPartitionsPerService\":1022629586,\"maxPercentUnhealthyReplicasPerPartition\":2003410398},\"serviceTypeHealthPolicyMap\":{\"zq\":{\"maxPercentUnhealthyServices\":768622587,\"maxPercentUnhealthyPartitionsPerService\":593857578,\"maxPercentUnhealthyReplicasPerPartition\":1611531286},\"ueefjzwfqkqu\":{\"maxPercentUnhealthyServices\":2003590668,\"maxPercentUnhealthyPartitionsPerService\":2007801220,\"maxPercentUnhealthyReplicasPerPartition\":1245972135},\"nobglaocq\":{\"maxPercentUnhealthyServices\":766591584,\"maxPercentUnhealthyPartitionsPerService\":674100660,\"maxPercentUnhealthyReplicasPerPartition\":611347280}}},\"upgradeMode\":\"Invalid\",\"recreateApplication\":true},\"minimumNodes\":2268947559228407869,\"maximumNodes\":1870734551716664166,\"removeApplicationCapacity\":false,\"metrics\":[{\"name\":\"rxv\",\"maximumCapacity\":328428173774055677,\"reservationCapacity\":1705151259952930874,\"totalApplicationCapacity\":6647430761528361934},{\"name\":\"dzhlrq\",\"maximumCapacity\":873443387319795966,\"reservationCapacity\":4544642130176849463,\"totalApplicationCapacity\":6543879944519090498},{\"name\":\"sbkyvpycanuzbp\",\"maximumCapacity\":6075974132031509292,\"reservationCapacity\":3708510664132188472,\"totalApplicationCapacity\":8812234948991108432},{\"name\":\"wbme\",\"maximumCapacity\":5146449711958438241,\"reservationCapacity\":455506710783591694,\"totalApplicationCapacity\":5056571461891526745}],\"managedIdentities\":[{\"name\":\"lhspkdee\",\"principalId\":\"aofmxagkvtme\"}]},\"location\":\"qkrhahvljua\",\"tags\":{\"ualaexqpvfadmw\":\"uhcdhm\",\"vgomz\":\"rcrgvx\",\"bnbbeldawkz\":\"fmisg\"},\"etag\":\"liourqhak\",\"identity\":{\"principalId\":\"ashsfwxos\",\"tenantId\":\"z\",\"type\":\"None\",\"userAssignedIdentities\":{\"ecivyh\":{\"principalId\":\"jooxdjebw\",\"clientId\":\"cwwfvovbvme\"}}},\"id\":\"euojgjrwju\",\"name\":\"iotwmcdytdxwit\",\"type\":\"nrjawgqwg\"}")
             .toObject(ApplicationResourceInner.class);
-        Assertions.assertEquals("anuzbpzkafkuw", model.location());
-        Assertions.assertEquals("nwbmeh", model.tags().get("seyvj"));
-        Assertions.assertEquals(ManagedIdentityType.USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("txhp", model.typeName());
-        Assertions.assertEquals("bzpfzab", model.typeVersion());
-        Assertions.assertEquals("uhxwtctyqiklbbov", model.parameters().get("lwzbhvgyugu"));
-        Assertions.assertEquals("mkfssxqukkfplgm", model.upgradePolicy().upgradeReplicaSetCheckTimeout());
-        Assertions.assertTrue(model.upgradePolicy().forceRestart());
+        Assertions.assertEquals("qkrhahvljua", model.location());
+        Assertions.assertEquals("uhcdhm", model.tags().get("ualaexqpvfadmw"));
+        Assertions.assertEquals(ManagedIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("skrdqmhjj", model.typeName());
+        Assertions.assertEquals("tldwkyzxuutk", model.typeVersion());
+        Assertions.assertEquals("scwsv", model.parameters().get("xotogtwrupqsxv"));
+        Assertions.assertEquals("cykvceo", model.upgradePolicy().upgradeReplicaSetCheckTimeout());
+        Assertions.assertFalse(model.upgradePolicy().forceRestart());
         Assertions.assertEquals(ArmUpgradeFailureAction.MANUAL,
             model.upgradePolicy().rollingUpgradeMonitoringPolicy().failureAction());
-        Assertions.assertEquals("kde",
+        Assertions.assertEquals("oty",
             model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
-        Assertions.assertEquals("pvlopwiyighxpkd",
+        Assertions.assertEquals("fcnj",
             model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
-        Assertions.assertEquals("baiuebbaumny",
-            model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
-        Assertions.assertEquals("ped", model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeTimeout());
-        Assertions.assertEquals("jn", model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
+        Assertions.assertEquals("cn", model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
+        Assertions.assertEquals("hbttkphyw", model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeTimeout());
+        Assertions.assertEquals("vjtoqnermclfp",
+            model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
         Assertions.assertTrue(model.upgradePolicy().applicationHealthPolicy().considerWarningAsError());
-        Assertions.assertEquals(52556598,
+        Assertions.assertEquals(1113646218,
             model.upgradePolicy().applicationHealthPolicy().maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(1104061727,
+        Assertions.assertEquals(1106219716,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(2144077110,
+        Assertions.assertEquals(1022629586,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(726916833,
+        Assertions.assertEquals(2003410398,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(1146165631,
+        Assertions.assertEquals(768622587,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("apskrdqm")
+                .get("zq")
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(1543115619,
+        Assertions.assertEquals(593857578,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("apskrdqm")
+                .get("zq")
                 .maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(1435266777,
+        Assertions.assertEquals(1611531286,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("apskrdqm")
+                .get("zq")
                 .maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(RollingUpgradeMode.UNMONITORED_MANUAL, model.upgradePolicy().upgradeMode());
+        Assertions.assertEquals(RollingUpgradeMode.INVALID, model.upgradePolicy().upgradeMode());
         Assertions.assertTrue(model.upgradePolicy().recreateApplication());
-        Assertions.assertEquals(850251594969235277L, model.minimumNodes());
-        Assertions.assertEquals(319665118186558655L, model.maximumNodes());
+        Assertions.assertEquals(2268947559228407869L, model.minimumNodes());
+        Assertions.assertEquals(1870734551716664166L, model.maximumNodes());
         Assertions.assertFalse(model.removeApplicationCapacity());
-        Assertions.assertEquals("phywpnvj", model.metrics().get(0).name());
-        Assertions.assertEquals(7014692184557191333L, model.metrics().get(0).maximumCapacity());
-        Assertions.assertEquals(4139812271767683575L, model.metrics().get(0).reservationCapacity());
-        Assertions.assertEquals(4975149413219088486L, model.metrics().get(0).totalApplicationCapacity());
-        Assertions.assertEquals("aocqxtccmgy", model.managedIdentities().get(0).name());
-        Assertions.assertEquals("dxyt", model.managedIdentities().get(0).principalId());
+        Assertions.assertEquals("rxv", model.metrics().get(0).name());
+        Assertions.assertEquals(328428173774055677L, model.metrics().get(0).maximumCapacity());
+        Assertions.assertEquals(1705151259952930874L, model.metrics().get(0).reservationCapacity());
+        Assertions.assertEquals(6647430761528361934L, model.metrics().get(0).totalApplicationCapacity());
+        Assertions.assertEquals("lhspkdee", model.managedIdentities().get(0).name());
+        Assertions.assertEquals("aofmxagkvtme", model.managedIdentities().get(0).principalId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ApplicationResourceInner model
-            = new ApplicationResourceInner().withLocation("anuzbpzkafkuw")
-                .withTags(mapOf("seyvj", "nwbmeh"))
-                .withIdentity(new ManagedIdentity().withType(ManagedIdentityType.USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("rcrgvx", new UserAssignedIdentity(), "e",
-                        new UserAssignedIdentity(), "uhashsfwx", new UserAssignedIdentity())))
-                .withTypeName("txhp")
-                .withTypeVersion("bzpfzab")
-                .withParameters(mapOf("lwzbhvgyugu", "uhxwtctyqiklbbov"))
-                .withUpgradePolicy(
-                    new ApplicationUpgradePolicy().withUpgradeReplicaSetCheckTimeout("mkfssxqukkfplgm")
-                        .withForceRestart(true)
-                        .withRollingUpgradeMonitoringPolicy(
-                            new ArmRollingUpgradeMonitoringPolicy().withFailureAction(ArmUpgradeFailureAction.MANUAL)
-                                .withHealthCheckWaitDuration("kde")
-                                .withHealthCheckStableDuration("pvlopwiyighxpkd")
-                                .withHealthCheckRetryTimeout("baiuebbaumny")
-                                .withUpgradeTimeout("ped")
-                                .withUpgradeDomainTimeout("jn"))
-                        .withApplicationHealthPolicy(
-                            new ArmApplicationHealthPolicy().withConsiderWarningAsError(true)
-                                .withMaxPercentUnhealthyDeployedApplications(52556598)
-                                .withDefaultServiceTypeHealthPolicy(
-                                    new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1104061727)
-                                        .withMaxPercentUnhealthyPartitionsPerService(2144077110)
-                                        .withMaxPercentUnhealthyReplicasPerPartition(726916833))
-                                .withServiceTypeHealthPolicyMap(
-                                    mapOf("apskrdqm",
-                                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1146165631)
-                                            .withMaxPercentUnhealthyPartitionsPerService(1543115619)
-                                            .withMaxPercentUnhealthyReplicasPerPartition(1435266777),
-                                        "dwkyzxuu",
-                                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1058725142)
-                                            .withMaxPercentUnhealthyPartitionsPerService(1444957859)
-                                            .withMaxPercentUnhealthyReplicasPerPartition(1056627326),
-                                        "wsvlxotogtwrupqs",
-                                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1210562441)
-                                            .withMaxPercentUnhealthyPartitionsPerService(276161293)
-                                            .withMaxPercentUnhealthyReplicasPerPartition(355088461),
-                                        "kvceoveilovnotyf",
-                                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(823053391)
-                                            .withMaxPercentUnhealthyPartitionsPerService(208644200)
-                                            .withMaxPercentUnhealthyReplicasPerPartition(335871101))))
-                        .withUpgradeMode(RollingUpgradeMode.UNMONITORED_MANUAL)
-                        .withRecreateApplication(true))
-                .withMinimumNodes(850251594969235277L)
-                .withMaximumNodes(319665118186558655L)
-                .withRemoveApplicationCapacity(false)
-                .withMetrics(Arrays.asList(
-                    new ApplicationMetricDescription().withName("phywpnvj")
-                        .withMaximumCapacity(7014692184557191333L)
-                        .withReservationCapacity(4139812271767683575L)
-                        .withTotalApplicationCapacity(4975149413219088486L),
-                    new ApplicationMetricDescription().withName("lphox")
-                        .withMaximumCapacity(4973738946403996356L)
-                        .withReservationCapacity(4392160629829565824L)
-                        .withTotalApplicationCapacity(1781523879629973808L),
-                    new ApplicationMetricDescription().withName("sbj")
-                        .withMaximumCapacity(1292231161047660234L)
-                        .withReservationCapacity(8913573077828001292L)
-                        .withTotalApplicationCapacity(8623440575477757964L),
-                    new ApplicationMetricDescription().withName("ueefjzwfqkqu")
-                        .withMaximumCapacity(3292485781669976103L)
-                        .withReservationCapacity(7570837536586623824L)
-                        .withTotalApplicationCapacity(4310608753987324485L)))
-                .withManagedIdentities(
-                    Arrays.asList(new ApplicationUserAssignedIdentity().withName("aocqxtccmgy").withPrincipalId("dxyt"),
-                        new ApplicationUserAssignedIdentity().withName("moyrxvwfudwpz").withPrincipalId("txhdzh"),
-                        new ApplicationUserAssignedIdentity().withName("rqjbhckfrl").withPrincipalId("rxsbkyvp")));
+        ApplicationResourceInner model = new ApplicationResourceInner().withLocation("qkrhahvljua")
+            .withTags(mapOf("ualaexqpvfadmw", "uhcdhm", "vgomz", "rcrgvx", "bnbbeldawkz", "fmisg"))
+            .withIdentity(new ManagedIdentity().withType(ManagedIdentityType.NONE)
+                .withUserAssignedIdentities(mapOf("ecivyh", new UserAssignedIdentity())))
+            .withTypeName("skrdqmhjj")
+            .withTypeVersion("tldwkyzxuutk")
+            .withParameters(mapOf("xotogtwrupqsxv", "scwsv"))
+            .withUpgradePolicy(new ApplicationUpgradePolicy().withUpgradeReplicaSetCheckTimeout("cykvceo")
+                .withForceRestart(false)
+                .withRollingUpgradeMonitoringPolicy(
+                    new ArmRollingUpgradeMonitoringPolicy().withFailureAction(ArmUpgradeFailureAction.MANUAL)
+                        .withHealthCheckWaitDuration("oty")
+                        .withHealthCheckStableDuration("fcnj")
+                        .withHealthCheckRetryTimeout("cn")
+                        .withUpgradeTimeout("hbttkphyw")
+                        .withUpgradeDomainTimeout("vjtoqnermclfp"))
+                .withApplicationHealthPolicy(new ArmApplicationHealthPolicy().withConsiderWarningAsError(true)
+                    .withMaxPercentUnhealthyDeployedApplications(1113646218)
+                    .withDefaultServiceTypeHealthPolicy(
+                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(1106219716)
+                            .withMaxPercentUnhealthyPartitionsPerService(1022629586)
+                            .withMaxPercentUnhealthyReplicasPerPartition(2003410398))
+                    .withServiceTypeHealthPolicyMap(mapOf("zq",
+                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(768622587)
+                            .withMaxPercentUnhealthyPartitionsPerService(593857578)
+                            .withMaxPercentUnhealthyReplicasPerPartition(1611531286),
+                        "ueefjzwfqkqu",
+                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(2003590668)
+                            .withMaxPercentUnhealthyPartitionsPerService(2007801220)
+                            .withMaxPercentUnhealthyReplicasPerPartition(1245972135),
+                        "nobglaocq",
+                        new ArmServiceTypeHealthPolicy().withMaxPercentUnhealthyServices(766591584)
+                            .withMaxPercentUnhealthyPartitionsPerService(674100660)
+                            .withMaxPercentUnhealthyReplicasPerPartition(611347280))))
+                .withUpgradeMode(RollingUpgradeMode.INVALID)
+                .withRecreateApplication(true))
+            .withMinimumNodes(2268947559228407869L)
+            .withMaximumNodes(1870734551716664166L)
+            .withRemoveApplicationCapacity(false)
+            .withMetrics(Arrays.asList(
+                new ApplicationMetricDescription().withName("rxv")
+                    .withMaximumCapacity(328428173774055677L)
+                    .withReservationCapacity(1705151259952930874L)
+                    .withTotalApplicationCapacity(6647430761528361934L),
+                new ApplicationMetricDescription().withName("dzhlrq")
+                    .withMaximumCapacity(873443387319795966L)
+                    .withReservationCapacity(4544642130176849463L)
+                    .withTotalApplicationCapacity(6543879944519090498L),
+                new ApplicationMetricDescription().withName("sbkyvpycanuzbp")
+                    .withMaximumCapacity(6075974132031509292L)
+                    .withReservationCapacity(3708510664132188472L)
+                    .withTotalApplicationCapacity(8812234948991108432L),
+                new ApplicationMetricDescription().withName("wbme")
+                    .withMaximumCapacity(5146449711958438241L)
+                    .withReservationCapacity(455506710783591694L)
+                    .withTotalApplicationCapacity(5056571461891526745L)))
+            .withManagedIdentities(Arrays
+                .asList(new ApplicationUserAssignedIdentity().withName("lhspkdee").withPrincipalId("aofmxagkvtme")));
         model = BinaryData.fromObject(model).toObject(ApplicationResourceInner.class);
-        Assertions.assertEquals("anuzbpzkafkuw", model.location());
-        Assertions.assertEquals("nwbmeh", model.tags().get("seyvj"));
-        Assertions.assertEquals(ManagedIdentityType.USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("txhp", model.typeName());
-        Assertions.assertEquals("bzpfzab", model.typeVersion());
-        Assertions.assertEquals("uhxwtctyqiklbbov", model.parameters().get("lwzbhvgyugu"));
-        Assertions.assertEquals("mkfssxqukkfplgm", model.upgradePolicy().upgradeReplicaSetCheckTimeout());
-        Assertions.assertTrue(model.upgradePolicy().forceRestart());
+        Assertions.assertEquals("qkrhahvljua", model.location());
+        Assertions.assertEquals("uhcdhm", model.tags().get("ualaexqpvfadmw"));
+        Assertions.assertEquals(ManagedIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("skrdqmhjj", model.typeName());
+        Assertions.assertEquals("tldwkyzxuutk", model.typeVersion());
+        Assertions.assertEquals("scwsv", model.parameters().get("xotogtwrupqsxv"));
+        Assertions.assertEquals("cykvceo", model.upgradePolicy().upgradeReplicaSetCheckTimeout());
+        Assertions.assertFalse(model.upgradePolicy().forceRestart());
         Assertions.assertEquals(ArmUpgradeFailureAction.MANUAL,
             model.upgradePolicy().rollingUpgradeMonitoringPolicy().failureAction());
-        Assertions.assertEquals("kde",
+        Assertions.assertEquals("oty",
             model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckWaitDuration());
-        Assertions.assertEquals("pvlopwiyighxpkd",
+        Assertions.assertEquals("fcnj",
             model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckStableDuration());
-        Assertions.assertEquals("baiuebbaumny",
-            model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
-        Assertions.assertEquals("ped", model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeTimeout());
-        Assertions.assertEquals("jn", model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
+        Assertions.assertEquals("cn", model.upgradePolicy().rollingUpgradeMonitoringPolicy().healthCheckRetryTimeout());
+        Assertions.assertEquals("hbttkphyw", model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeTimeout());
+        Assertions.assertEquals("vjtoqnermclfp",
+            model.upgradePolicy().rollingUpgradeMonitoringPolicy().upgradeDomainTimeout());
         Assertions.assertTrue(model.upgradePolicy().applicationHealthPolicy().considerWarningAsError());
-        Assertions.assertEquals(52556598,
+        Assertions.assertEquals(1113646218,
             model.upgradePolicy().applicationHealthPolicy().maxPercentUnhealthyDeployedApplications());
-        Assertions.assertEquals(1104061727,
+        Assertions.assertEquals(1106219716,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(2144077110,
+        Assertions.assertEquals(1022629586,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(726916833,
+        Assertions.assertEquals(2003410398,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .defaultServiceTypeHealthPolicy()
                 .maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(1146165631,
+        Assertions.assertEquals(768622587,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("apskrdqm")
+                .get("zq")
                 .maxPercentUnhealthyServices());
-        Assertions.assertEquals(1543115619,
+        Assertions.assertEquals(593857578,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("apskrdqm")
+                .get("zq")
                 .maxPercentUnhealthyPartitionsPerService());
-        Assertions.assertEquals(1435266777,
+        Assertions.assertEquals(1611531286,
             model.upgradePolicy()
                 .applicationHealthPolicy()
                 .serviceTypeHealthPolicyMap()
-                .get("apskrdqm")
+                .get("zq")
                 .maxPercentUnhealthyReplicasPerPartition());
-        Assertions.assertEquals(RollingUpgradeMode.UNMONITORED_MANUAL, model.upgradePolicy().upgradeMode());
+        Assertions.assertEquals(RollingUpgradeMode.INVALID, model.upgradePolicy().upgradeMode());
         Assertions.assertTrue(model.upgradePolicy().recreateApplication());
-        Assertions.assertEquals(850251594969235277L, model.minimumNodes());
-        Assertions.assertEquals(319665118186558655L, model.maximumNodes());
+        Assertions.assertEquals(2268947559228407869L, model.minimumNodes());
+        Assertions.assertEquals(1870734551716664166L, model.maximumNodes());
         Assertions.assertFalse(model.removeApplicationCapacity());
-        Assertions.assertEquals("phywpnvj", model.metrics().get(0).name());
-        Assertions.assertEquals(7014692184557191333L, model.metrics().get(0).maximumCapacity());
-        Assertions.assertEquals(4139812271767683575L, model.metrics().get(0).reservationCapacity());
-        Assertions.assertEquals(4975149413219088486L, model.metrics().get(0).totalApplicationCapacity());
-        Assertions.assertEquals("aocqxtccmgy", model.managedIdentities().get(0).name());
-        Assertions.assertEquals("dxyt", model.managedIdentities().get(0).principalId());
+        Assertions.assertEquals("rxv", model.metrics().get(0).name());
+        Assertions.assertEquals(328428173774055677L, model.metrics().get(0).maximumCapacity());
+        Assertions.assertEquals(1705151259952930874L, model.metrics().get(0).reservationCapacity());
+        Assertions.assertEquals(6647430761528361934L, model.metrics().get(0).totalApplicationCapacity());
+        Assertions.assertEquals("lhspkdee", model.managedIdentities().get(0).name());
+        Assertions.assertEquals("aofmxagkvtme", model.managedIdentities().get(0).principalId());
     }
 
     // Use "Map.of" if available
