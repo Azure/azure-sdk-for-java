@@ -19,6 +19,9 @@ in the owning skill's `references/` directory. Link to it from other skills
 instead of copying it. Keep executable checks in `scripts/` and their tests
 in `scripts/tests/`. Keep individual feature findings in the session checkpoint.
 
+Parity and PR feedback agents track corrections during work and report
+proposals at handoff. This is an agent instruction, not a Maven or CI hook.
+
 ## Release-phase routing
 
 STG work normally targets the STG integration branch. Determine the release
@@ -76,6 +79,7 @@ an unmerged spec pin and PRs awaiting the release window.
 | Check a Swagger PR's readiness | [azure-storage-swagger-pr-checklist](azure-storage-swagger-pr-checklist/SKILL.md) |
 | Review a PR without making changes | [code-review](../../../../.github/skills/code-review/SKILL.md) |
 | Address existing PR feedback directly or publish approved responses | [azure-storage-pr-feedback](azure-storage-pr-feedback/SKILL.md) |
+| Evaluate corrections and propose shared guidance | [azure-storage-parity-knowledge](azure-storage-parity-knowledge/SKILL.md) |
 | Consolidate merged STG changelogs | [azure-storage-stg-changelog](azure-storage-stg-changelog/SKILL.md) |
 | Prepare and complete an STG beta release | [azure-storage-stg-beta-release](azure-storage-stg-beta-release/SKILL.md) |
 

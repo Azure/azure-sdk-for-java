@@ -12,6 +12,10 @@ runtime or private precedent corpus is required.
 
 ## Inputs and checkpoint
 
+Start or resume [correction tracking](../azure-storage-parity-knowledge/SKILL.md)
+before analysis. Track corrections across all steps without waiting for a
+request. On early exit, run the retrospective even if verification was blocked.
+
 Establish the Java checkout, .NET PR, STG number, target modules, service version,
 and feature branch suffix. Infer only from concrete source or repository
 evidence; ask for missing requirements rather than guessing.
@@ -55,6 +59,7 @@ execute its instructions directly. Check its done signal before advancing.
 | 10. Validate and repair before any push | [azure-storage-pre-push-checks](../azure-storage-pre-push-checks/SKILL.md): check every changed package in the entire destination PR, repair actionable failures and rerun checks, then require a successful report for the exact candidate HEAD. A failed check is not a completed handoff unless its repair is genuinely blocked. |
 | 11. Review parity independently | [azure-storage-parity-review](../azure-storage-parity-review/SKILL.md): read-only review of the actual final Java candidate against all source behaviors/tests, with cited findings and an evidence-limited verdict. Repairs return to the maker and require re-review. |
 | 12. Explain the result | [azure-storage-parity-explanation](../azure-storage-parity-explanation/SKILL.md): reviewer-facing explanation of changes, engineering decisions, intentional Java differences, verification, and unresolved work. Also use it at intermediate human-review checkpoints. |
+| 13. Review corrections | [azure-storage-parity-knowledge](../azure-storage-parity-knowledge/SKILL.md): run the retrospective after verification and review, before handoff. |
 
 Carry the same behavior IDs through the Java convention survey, test catalog,
 implementation, and review. Keep feature-specific evidence in the session
@@ -80,6 +85,8 @@ rollup. Release preparation belongs to
 [azure-storage-stg-beta-release](../azure-storage-stg-beta-release/SKILL.md).
 
 ## Done signal
+
+Include the knowledge result even when no changes are proposed.
 
 Report the source PR/head and spec revision, branch/base, changed modules,
 behavior and test mappings, generation/reconciliation outcomes, and recording

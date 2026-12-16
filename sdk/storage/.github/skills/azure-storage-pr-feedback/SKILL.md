@@ -16,6 +16,11 @@ For a new read-only review, use the repository's
 [code-review skill](../../../../../.github/skills/code-review/SKILL.md) instead;
 this skill applies feedback that reviewers have already provided.
 
+Start or resume [correction tracking](../azure-storage-parity-knowledge/SKILL.md)
+before triage. After validation and before stopping for review, run the
+retrospective without waiting for a request, including on failed, blocked
+or offline handoffs. Keep proposals out of reviewer replies.
+
 ## Authorization
 
 Addressing feedback authorizes the requested local edits, not commits, pushes,
@@ -141,6 +146,8 @@ explicitly approved, addressed threads after confirming the reply succeeded.
 Report actual publication results; preparation alone is not publication.
 
 ## Done signal
+
+Include the knowledge result in chat even when there are no proposals.
 
 Record the source/reviewed head, feedback dispositions, changed files, validation
 evidence, and proposed responses. State whether changes are local, committed,
