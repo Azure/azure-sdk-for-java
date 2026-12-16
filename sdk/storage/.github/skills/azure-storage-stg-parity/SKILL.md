@@ -1,7 +1,7 @@
 ---
 name: azure-storage-stg-parity
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Port an Azure Storage STG feature from a .NET PR to Java using explicit source analysis, generation, implementation, test mapping, recording, and reconciliation steps. Use when asked to implement Storage feature parity or translate a .NET Storage feature to Java.'
 ---
 
@@ -62,6 +62,11 @@ execute its instructions directly. Check its done signal before advancing.
 | 11. Review parity independently | [azure-storage-parity-review](../azure-storage-parity-review/SKILL.md): read-only review of the actual final Java candidate against all source behaviors/tests, with cited findings and an evidence-limited verdict. Repairs return to the maker and require re-review. |
 | 12. Explain the result | [azure-storage-parity-explanation](../azure-storage-parity-explanation/SKILL.md): reviewer-facing explanation of changes, engineering decisions, intentional Java differences, verification, and unresolved work. Also use it at intermediate human-review checkpoints. |
 | 13. Review corrections | [azure-storage-parity-knowledge](../azure-storage-parity-knowledge/SKILL.md): run the retrospective after verification and review, before handoff. |
+
+For performance-sensitive changes such as decoding or pagination, recommend
+an optional [Storage benchmark](../azure-storage-benchmark/SKILL.md) after
+functional verification. Preview the comparison and wait for explicit approval
+before running it. Benchmarks never replace parity tests.
 
 Carry the same behavior IDs through the Java convention survey, test catalog,
 implementation, and review. Keep feature-specific evidence in the session
