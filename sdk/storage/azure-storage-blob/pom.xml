@@ -271,21 +271,15 @@
               <shadedClassifierName>shade-apache-arrow-format</shadedClassifierName>
               <createDependencyReducedPom>false</createDependencyReducedPom>
 
-              <!-- The project's curated copies would otherwise shadow the relocated upstream sources. -->
-              <filters>
-                <filter>
-                  <artifact>com.azure:azure-storage-blob</artifact>
-                  <excludes>
-                    <exclude>**/*</exclude>
-                  </excludes>
-                </filter>
-              </filters>
-
               <artifactSet>
                 <includes>
                   <include>org.apache.arrow:arrow-format</include>
                   <include>com.google.flatbuffers:flatbuffers-java</include>
                 </includes>
+                <!-- The project's curated copies would otherwise shadow the relocated upstream sources. -->
+                <excludes>
+                  <exclude>com.azure:azure-storage-blob</exclude>
+                </excludes>
               </artifactSet>
 
               <relocations>
