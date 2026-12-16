@@ -4,6 +4,8 @@ package com.azure.storage.common.implementation;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -13,6 +15,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class SasImplUtilsTests {
 
@@ -23,6 +26,32 @@ public class SasImplUtilsTests {
     public void setup() {
         requestHeaders = new HashMap<>();
         requestQueryParams = new HashMap<>();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "\nvalue", "val\nue", "value\n", "value\r\n" })
+    public void rejectLineFeedInSasField(String field) {
+        assertThrows(IllegalArgumentException.class, () -> SasImplUtils.joinSasFields("first", field, "last"));
+    }
+
+    @Test
+    public void preserveEmptyFieldsAndLiteralPercentEncoding() {
+        assertEquals("first\n\n%0A\n", SasImplUtils.joinSasFields("first", "", "%0A", ""));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    public void rejectLineFeedInRequestNameOrValue(boolean inName) {
+        String name = inName ? "name\n" : "name";
+        String value = inName ? "value" : "value\n";
+        requestHeaders.put("first", "valid");
+        requestHeaders.put(name, value);
+        requestQueryParams.put("first", "valid");
+        requestQueryParams.put(name, value);
+
+        assertThrows(IllegalArgumentException.class, () -> SasImplUtils.formatRequestHeaders(requestHeaders, true));
+        assertThrows(IllegalArgumentException.class,
+            () -> SasImplUtils.formatRequestQueryParameters(requestQueryParams, true));
     }
 
     @Test

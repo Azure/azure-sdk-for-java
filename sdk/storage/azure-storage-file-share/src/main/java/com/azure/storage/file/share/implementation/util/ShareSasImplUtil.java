@@ -24,6 +24,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import static com.azure.storage.common.implementation.SasImplUtils.formatQueryParameterDate;
+import static com.azure.storage.common.implementation.SasImplUtils.joinSasFields;
 import static com.azure.storage.common.implementation.SasImplUtils.tryAppendQueryParameter;
 
 /**
@@ -276,7 +277,7 @@ public class ShareSasImplUtil {
     }
 
     private String stringToSign(String canonicalName) {
-        return String.join("\n", this.permissions == null ? "" : this.permissions,
+        return joinSasFields(this.permissions == null ? "" : this.permissions,
             this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
             this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
             this.identifier == null ? "" : this.identifier, this.sasIpRange == null ? "" : this.sasIpRange.toString(),
@@ -288,7 +289,7 @@ public class ShareSasImplUtil {
     }
 
     private String stringToSign(final UserDelegationKey key, String canonicalName) {
-        return String.join("\n", this.permissions == null ? "" : this.permissions,
+        return joinSasFields(this.permissions == null ? "" : this.permissions,
             this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
             this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
             key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),

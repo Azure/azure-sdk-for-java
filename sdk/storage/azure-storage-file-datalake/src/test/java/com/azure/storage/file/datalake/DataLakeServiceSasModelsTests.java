@@ -3,6 +3,7 @@
 package com.azure.storage.file.datalake;
 
 import com.azure.core.util.Context;
+import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.file.datalake.implementation.util.DataLakeSasImplUtil;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
 import com.azure.storage.file.datalake.sas.DataLakeServiceSasSignatureValues;
@@ -22,6 +23,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DataLakeServiceSasModelsTests {
+    @Test
+    public void rejectLineFeedInCacheControl() {
+        DataLakeServiceSasSignatureValues values
+            = new DataLakeServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
+                new PathSasPermission().setReadPermission(true)).setCacheControl("no-cache\n");
+        DataLakeSasImplUtil signer = new DataLakeSasImplUtil(values, "filesystem", "path", false);
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        UserDelegationKey key = new UserDelegationKey().setValue("dGVzdA==");
+
+        assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE));
+        assertThrows(IllegalArgumentException.class,
+            () -> signer.generateUserDelegationSas(key, "account", Context.NONE));
+    }
+
     @ParameterizedTest
     @MethodSource("sasPermissionsToStringSupplier")
     public void pathSasPermissionsToString(boolean read, boolean write, boolean delete, boolean create, boolean add,

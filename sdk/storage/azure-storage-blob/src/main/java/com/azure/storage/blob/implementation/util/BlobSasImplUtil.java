@@ -27,6 +27,7 @@ import java.util.function.Consumer;
 import static com.azure.storage.common.implementation.SasImplUtils.formatQueryParameterDate;
 import static com.azure.storage.common.implementation.SasImplUtils.formatRequestHeaders;
 import static com.azure.storage.common.implementation.SasImplUtils.formatRequestQueryParameters;
+import static com.azure.storage.common.implementation.SasImplUtils.joinSasFields;
 import static com.azure.storage.common.implementation.SasImplUtils.tryAppendQueryParameter;
 
 /**
@@ -368,7 +369,7 @@ public class BlobSasImplUtil {
     private String stringToSign(String canonicalName) {
         String versionSegment = this.snapshotId == null ? this.versionId : this.snapshotId;
         if (VERSION.compareTo(BlobServiceVersion.V2020_10_02.getVersion()) <= 0) {
-            return String.join("\n", this.permissions == null ? "" : permissions,
+            return joinSasFields(this.permissions == null ? "" : permissions,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
                 this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
                 canonicalName, this.identifier == null ? "" : this.identifier,
@@ -380,7 +381,7 @@ public class BlobSasImplUtil {
                 this.contentLanguage == null ? "" : this.contentLanguage,
                 this.contentType == null ? "" : this.contentType);
         } else {
-            return String.join("\n", this.permissions == null ? "" : permissions,
+            return joinSasFields(this.permissions == null ? "" : permissions,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
                 this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
                 canonicalName, this.identifier == null ? "" : this.identifier,
@@ -398,7 +399,7 @@ public class BlobSasImplUtil {
     private String stringToSign(final UserDelegationKey key, String canonicalName) {
         String versionSegment = this.snapshotId == null ? this.versionId : this.snapshotId;
         if (VERSION.compareTo(BlobServiceVersion.V2019_12_12.getVersion()) <= 0) {
-            return String.join("\n", this.permissions == null ? "" : this.permissions,
+            return joinSasFields(this.permissions == null ? "" : this.permissions,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
                 this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
                 canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
@@ -417,7 +418,7 @@ public class BlobSasImplUtil {
                 this.contentLanguage == null ? "" : this.contentLanguage,
                 this.contentType == null ? "" : this.contentType);
         } else if (VERSION.compareTo(BlobServiceVersion.V2020_10_02.getVersion()) <= 0) {
-            return String.join("\n", this.permissions == null ? "" : this.permissions,
+            return joinSasFields(this.permissions == null ? "" : this.permissions,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
                 this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
                 canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
@@ -439,7 +440,7 @@ public class BlobSasImplUtil {
                 this.contentLanguage == null ? "" : this.contentLanguage,
                 this.contentType == null ? "" : this.contentType);
         } else if (VERSION.compareTo(BlobServiceVersion.V2025_05_05.getVersion()) <= 0) {
-            return String.join("\n", this.permissions == null ? "" : this.permissions,
+            return joinSasFields(this.permissions == null ? "" : this.permissions,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
                 this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
                 canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
@@ -462,7 +463,7 @@ public class BlobSasImplUtil {
                 this.contentLanguage == null ? "" : this.contentLanguage,
                 this.contentType == null ? "" : this.contentType);
         } else if (VERSION.compareTo(BlobServiceVersion.V2026_02_06.getVersion()) <= 0) {
-            return String.join("\n", this.permissions == null ? "" : this.permissions,
+            return joinSasFields(this.permissions == null ? "" : this.permissions,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
                 this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
                 canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
@@ -487,7 +488,7 @@ public class BlobSasImplUtil {
                 this.contentLanguage == null ? "" : this.contentLanguage,
                 this.contentType == null ? "" : this.contentType);
         } else {
-            return String.join("\n", this.permissions == null ? "" : this.permissions,
+            String signedFields = joinSasFields(this.permissions == null ? "" : this.permissions,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
                 this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
                 canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
@@ -505,16 +506,19 @@ public class BlobSasImplUtil {
                 this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId,
                 this.sasIpRange == null ? "" : this.sasIpRange.toString(),
                 this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.encryptionScope == null ? "" : this.encryptionScope,
-                this.requestHeaders == null ? "" : formatRequestHeaders(this.requestHeaders, true),
-                this.requestQueryParameters == null
-                    ? ""
-                    : formatRequestQueryParameters(this.requestQueryParameters, true),
-                this.cacheControl == null ? "" : this.cacheControl,
+                versionSegment == null ? "" : versionSegment, this.encryptionScope == null ? "" : this.encryptionScope);
+            String responseHeaders = joinSasFields(this.cacheControl == null ? "" : this.cacheControl,
                 this.contentDisposition == null ? "" : this.contentDisposition,
                 this.contentEncoding == null ? "" : this.contentEncoding,
                 this.contentLanguage == null ? "" : this.contentLanguage,
                 this.contentType == null ? "" : this.contentType);
+            // Request fields are multiline by design. Their formatters validate each name and value.
+            return String.join("\n", signedFields,
+                this.requestHeaders == null ? "" : formatRequestHeaders(this.requestHeaders, true),
+                this.requestQueryParameters == null
+                    ? ""
+                    : formatRequestQueryParameters(this.requestQueryParameters, true),
+                responseHeaders);
         }
     }
 

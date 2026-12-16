@@ -3,12 +3,14 @@
 
 package com.azure.storage.blob;
 
+import com.azure.core.test.annotation.DoNotRecord;
 import com.azure.core.util.Context;
 import com.azure.storage.blob.implementation.util.BlobSasImplUtil;
 import com.azure.storage.blob.models.UserDelegationKey;
 import com.azure.storage.blob.sas.BlobContainerSasPermission;
 import com.azure.storage.blob.sas.BlobSasPermission;
 import com.azure.storage.blob.sas.BlobServiceSasSignatureValues;
+import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.sas.CommonSasQueryParameters;
@@ -24,6 +26,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -36,6 +39,58 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BlobServiceSasModelsTests extends BlobTestBase {
+
+    @Test
+    @DoNotRecord
+    public void rejectLineFeedInBlobName() {
+        BlobServiceSasSignatureValues values = new BlobServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new BlobSasPermission().setReadPermission(true));
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        UserDelegationKey key = new UserDelegationKey().setValue("dGVzdA==");
+        BlobSasImplUtil signer = new BlobSasImplUtil(values, "container", "blob\nname", null, null, null);
+
+        assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE));
+        assertThrows(IllegalArgumentException.class,
+            () -> signer.generateUserDelegationSas(key, "account", Context.NONE));
+        values.setContainerName("container").setBlobName("blob\nname");
+        assertThrows(IllegalArgumentException.class, () -> values.generateSasQueryParameters(credential));
+        assertThrows(IllegalArgumentException.class, () -> values.generateSasQueryParameters(key, "account"));
+    }
+
+    @Test
+    @DoNotRecord
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2020-12-06")
+    public void rejectLineFeedInEncryptionScope() {
+        BlobServiceSasSignatureValues values = new BlobServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new BlobSasPermission().setReadPermission(true));
+        BlobSasImplUtil signer = new BlobSasImplUtil(values, "container", "blob", null, null, "scope\n");
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        UserDelegationKey key = new UserDelegationKey().setValue("dGVzdA==");
+
+        assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE));
+        assertThrows(IllegalArgumentException.class,
+            () -> signer.generateUserDelegationSas(key, "account", Context.NONE));
+    }
+
+    @Test
+    @DoNotRecord
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2026-04-06")
+    public void rejectLineFeedInSignedRequestFields() {
+        BlobServiceSasSignatureValues values
+            = new BlobServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
+                new BlobContainerSasPermission().setReadPermission(true))
+                    .setRequestHeaders(Collections.singletonMap("header", "val\nue"));
+        BlobSasImplUtil headerSigner = new BlobSasImplUtil(values, "container");
+        UserDelegationKey key = new UserDelegationKey().setValue("dGVzdA==");
+
+        assertThrows(IllegalArgumentException.class,
+            () -> headerSigner.generateUserDelegationSas(key, "account", Context.NONE));
+
+        values.setRequestHeaders(null).setRequestQueryParameters(Collections.singletonMap("param\n", "value"));
+        BlobSasImplUtil querySigner = new BlobSasImplUtil(values, "container");
+        assertThrows(IllegalArgumentException.class,
+            () -> querySigner.generateUserDelegationSas(key, "account", Context.NONE));
+    }
 
     @ParameterizedTest
     @MethodSource("blobSASPermissionsToStringSupplier")

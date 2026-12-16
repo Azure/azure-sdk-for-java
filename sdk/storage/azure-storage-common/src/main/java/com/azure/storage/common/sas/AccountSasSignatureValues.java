@@ -6,6 +6,7 @@ package com.azure.storage.common.sas;
 import com.azure.core.util.Configuration;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.implementation.Constants;
+import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
 
 import java.time.OffsetDateTime;
@@ -329,7 +330,7 @@ public final class AccountSasSignatureValues {
     }
 
     private String stringToSign(final StorageSharedKeyCredential storageSharedKeyCredentials) {
-        return String.join("\n", storageSharedKeyCredentials.getAccountName(),
+        return SasImplUtils.joinSasFields(storageSharedKeyCredentials.getAccountName(),
             AccountSasPermission.parse(this.permissions).toString(), // guarantees ordering
             this.services, resourceTypes,
             this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),

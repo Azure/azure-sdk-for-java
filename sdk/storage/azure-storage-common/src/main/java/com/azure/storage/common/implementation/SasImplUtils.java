@@ -5,6 +5,7 @@ package com.azure.storage.common.implementation;
 
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.util.CoreUtils;
+import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.policy.StorageSharedKeyCredentialPolicy;
@@ -22,6 +23,29 @@ import java.util.TreeMap;
  * RESERVED FOR INTERNAL USE.
  */
 public class SasImplUtils {
+    private static final ClientLogger LOGGER = new ClientLogger(SasImplUtils.class);
+
+    /**
+     * Joins single-line SAS fields, reserving line feeds for field separators.
+     *
+     * @param fields The fields in signing order.
+     * @return The validated fields joined with line feeds.
+     * @throws IllegalArgumentException If a field contains a line feed.
+     */
+    public static String joinSasFields(String... fields) {
+        for (String field : fields) {
+            validateSasField(field);
+        }
+        return String.join("\n", fields);
+    }
+
+    private static void validateSasField(String field) {
+        if (field != null && field.indexOf('\n') >= 0) {
+            throw LOGGER
+                .logExceptionAsError(new IllegalArgumentException("SAS fields must not contain a line feed (\\n)."));
+        }
+    }
+
     /**
      * Extracts the {@link StorageSharedKeyCredential} from a {@link HttpPipeline}
      * @param pipeline {@link HttpPipeline}
@@ -144,6 +168,8 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestHeaders.get(key);
+                validateSasField(key);
+                validateSasField(value);
                 sb.append(key).append(':').append(value).append('\n');
             }
             return sb.toString();
@@ -177,6 +203,8 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestQueryParameters.get(key);
+                validateSasField(key);
+                validateSasField(value);
                 sb.append('\n').append(key).append(':').append(value);
             }
             return sb.toString();

@@ -15,6 +15,7 @@ import java.time.OffsetDateTime;
 import java.util.function.Consumer;
 
 import static com.azure.storage.common.implementation.SasImplUtils.formatQueryParameterDate;
+import static com.azure.storage.common.implementation.SasImplUtils.joinSasFields;
 import static com.azure.storage.common.implementation.SasImplUtils.tryAppendQueryParameter;
 
 /**
@@ -104,7 +105,7 @@ public class AccountSasImplUtil {
 
     private String stringToSign(final StorageSharedKeyCredential storageSharedKeyCredentials) {
         if (VERSION.compareTo("2020-10-02") <= 0) {
-            return String.join("\n", storageSharedKeyCredentials.getAccountName(),
+            return joinSasFields(storageSharedKeyCredentials.getAccountName(),
                 AccountSasPermission.parse(this.permissions).toString(), // guarantees ordering
                 this.services, resourceTypes,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
@@ -113,7 +114,7 @@ public class AccountSasImplUtil {
                 this.protocol == null ? "" : this.protocol.toString(), VERSION, "" // Account SAS requires an additional newline character
             );
         } else {
-            return String.join("\n", storageSharedKeyCredentials.getAccountName(),
+            return joinSasFields(storageSharedKeyCredentials.getAccountName(),
                 AccountSasPermission.parse(this.permissions).toString(), // guarantees ordering
                 this.services, resourceTypes,
                 this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
