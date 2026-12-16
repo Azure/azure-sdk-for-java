@@ -41,6 +41,7 @@ import com.azure.storage.file.datalake.models.PathSystemProperties;
 import com.azure.storage.file.datalake.specialized.DataLakeLeaseAsyncClient;
 import com.azure.storage.file.datalake.specialized.DataLakeLeaseClient;
 import com.azure.storage.file.datalake.specialized.DataLakeLeaseClientBuilder;
+import org.junit.jupiter.params.provider.Arguments;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
@@ -63,6 +64,7 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.azure.core.test.utils.TestUtils.assertArraysEqual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,6 +72,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -98,6 +101,8 @@ public class DataLakeTestBase extends TestProxyTestBase {
     protected static final HttpHeaderName X_MS_REQUEST_SERVER_ENCRYPTED
         = HttpHeaderName.fromString(Constants.HeaderConstants.REQUEST_SERVER_ENCRYPTED);
     protected static final HttpHeaderName X_MS_VERSION = HttpHeaderName.fromString("x-ms-version");
+    protected static final HttpHeaderName REQUEST_PRIORITY = HttpHeaderName.fromString("x-ms-request-priority");
+    private static final int DEFAULT_SERVICE_PRIORITY = 3;
     protected static final HttpHeaderName X_MS_BLOB_SEQUENCE_NUMBER
         = HttpHeaderName.fromString("x-ms-blob-sequence-number");
     protected static final HttpHeaderName X_MS_COPY_COMPLETION_TIME
@@ -969,5 +974,31 @@ public class DataLakeTestBase extends TestProxyTestBase {
 
             return next.process();
         };
+    }
+
+    protected static Stream<Arguments> requestPrioritySupplier() {
+        return Stream.of(Arguments.of((Integer) null), Arguments.of(-1), Arguments.of(0), Arguments.of(5),
+            Arguments.of(7), Arguments.of(8));
+    }
+
+    protected static void assertRequestPriorities(List<HttpRequest> requests, Integer requestPriority,
+        int minimumRequests) {
+        assertTrue(requests.size() >= minimumRequests,
+            "Expected at least " + minimumRequests + " requests but observed " + requests.size());
+        String expected = requestPriority == null ? null : requestPriority.toString();
+        for (HttpRequest request : requests) {
+            assertEquals(expected, request.getHeaders().getValue(REQUEST_PRIORITY),
+                "Unexpected " + REQUEST_PRIORITY + " on " + request.getHttpMethod() + " " + request.getUrl());
+        }
+    }
+
+    protected static void assertResponsePriority(Response<?> response, Integer requestPriority) {
+        String effectivePriority
+            = String.valueOf(requestPriority != null && requestPriority >= 0 && requestPriority <= 7
+                ? requestPriority
+                : DEFAULT_SERVICE_PRIORITY);
+        assertEquals(effectivePriority, response.getHeaders().getValue(REQUEST_PRIORITY),
+            "Unexpected effective priority on " + response.getRequest().getHttpMethod() + " "
+                + response.getRequest().getUrl());
     }
 }

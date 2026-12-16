@@ -3,14 +3,17 @@
 package com.azure.storage.file.datalake;
 
 import com.azure.core.http.HttpHeaders;
+import com.azure.core.http.HttpRequest;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.Response;
+import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobUrlParts;
 import com.azure.storage.common.ParallelTransferOptions;
+import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.sas.AccountSasPermission;
 import com.azure.storage.common.sas.AccountSasResourceType;
 import com.azure.storage.common.sas.AccountSasService;
@@ -18,6 +21,8 @@ import com.azure.storage.common.sas.AccountSasSignatureValues;
 import com.azure.storage.common.test.shared.extensions.LiveOnly;
 import com.azure.storage.common.test.shared.extensions.PlaybackOnly;
 import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
+import com.azure.storage.file.datalake.models.AccessControlChangeResult;
 import com.azure.storage.file.datalake.models.DataLakeAnalyticsLogging;
 import com.azure.storage.file.datalake.models.DataLakeAudience;
 import com.azure.storage.file.datalake.models.DataLakeCorsRule;
@@ -31,10 +36,22 @@ import com.azure.storage.file.datalake.models.FileSystemItemProperties;
 import com.azure.storage.file.datalake.models.FileSystemListDetails;
 import com.azure.storage.file.datalake.models.FileSystemProperties;
 import com.azure.storage.file.datalake.models.ListFileSystemsOptions;
+import com.azure.storage.file.datalake.models.ListPathsOptions;
+import com.azure.storage.file.datalake.models.PathAccessControl;
+import com.azure.storage.file.datalake.models.PathAccessControlEntry;
+import com.azure.storage.file.datalake.models.PathInfo;
 import com.azure.storage.file.datalake.models.PathItem;
+import com.azure.storage.file.datalake.models.PathProperties;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
+import com.azure.storage.file.datalake.options.DataLakeFileAppendOptions;
+import com.azure.storage.file.datalake.options.DataLakeFileFlushOptions;
+import com.azure.storage.file.datalake.options.DataLakePathCreateOptions;
+import com.azure.storage.file.datalake.options.FileParallelUploadOptions;
 import com.azure.storage.file.datalake.options.FileSystemEncryptionScopeOptions;
 import com.azure.storage.file.datalake.options.FileSystemUndeleteOptions;
+import com.azure.storage.file.datalake.options.PathSetAccessControlRecursiveOptions;
+import com.azure.storage.file.datalake.options.ReadToFileOptions;
+import com.azure.storage.file.datalake.specialized.DataLakeLeaseClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,6 +60,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -51,9 +72,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -63,6 +86,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ServiceApiTests extends DataLakeTestBase {
+    private List<HttpRequest> observedRequests;
+    static final List<PathAccessControlEntry> ACCESS_CONTROL_LIST
+        = PathAccessControlEntry.parseList("user::rwx,group::r-x,other::---");
 
     //This test is the same as setGetProperties, but without static website enabled to avoid live test pipeline failures.
     @ResourceLock("ServiceProperties")
@@ -893,4 +919,163 @@ public class ServiceApiTests extends DataLakeTestBase {
     //        assertThrows(DataLakeStorageException.class, () ->
     //                primaryDataLakeServiceClient.renameFileSystem(generateFileSystemName(), generateFileSystemName()));
     //    }
+
+    static byte[] concat(byte[] first, byte[] second) {
+        return ByteBuffer.allocate(first.length + second.length).put(first).put(second).array();
+    }
+
+    private DataLakeServiceClient getPriorityServiceClient(Integer requestPriority) {
+        observedRequests = new CopyOnWriteArrayList<>();
+        return getServiceClientBuilder(ENVIRONMENT.getDataLakeAccount()).defaultRequestPriority(requestPriority)
+            .httpClient(new WireTapHttpClient(getHttpClient(), observedRequests::add))
+            .buildClient();
+    }
+
+    private DataLakeFileSystemClient createFileSystem(DataLakeServiceClient service) {
+        DataLakeFileSystemClient fileSystem = service.getFileSystemClient(generateFileSystemName());
+        fileSystem.create();
+        return fileSystem;
+    }
+
+    @ParameterizedTest
+    @MethodSource("requestPrioritySupplier")
+    public void defaultRequestPrioritySingleRequestOperations(Integer requestPriority) {
+        DataLakeServiceClient service = getPriorityServiceClient(requestPriority);
+        DataLakeFileSystemClient fileSystem = createFileSystem(service);
+        DataLakeFileClient file = fileSystem.getFileClient(generatePathName());
+
+        // DFS endpoint.
+        Response<PathInfo> create = file.createWithResponse(new DataLakePathCreateOptions(), null, Context.NONE);
+        Response<PathAccessControl> accessControl = file.getAccessControlWithResponse(false, null, null, Context.NONE);
+
+        // Blob endpoint.
+        Response<PathProperties> properties = file.getPropertiesWithResponse(null, null, Context.NONE);
+        Response<FileSystemProperties> fileSystemProperties
+            = fileSystem.getPropertiesWithResponse(null, null, Context.NONE);
+        Response<DataLakeServiceProperties> serviceProperties = service.getPropertiesWithResponse(null, Context.NONE);
+
+        DataLakeLeaseClient lease = createLeaseClient(file, testResourceNamer.randomUuid());
+        Response<String> acquired = lease.acquireLeaseWithResponse(15, null, null, Context.NONE);
+        Response<Void> released = lease.releaseLeaseWithResponse(null, null, Context.NONE);
+
+        assertResponsePriority(create, requestPriority);
+        assertResponsePriority(accessControl, requestPriority);
+        assertResponsePriority(properties, requestPriority);
+        assertResponsePriority(fileSystemProperties, requestPriority);
+        assertResponsePriority(serviceProperties, requestPriority);
+        assertResponsePriority(acquired, requestPriority);
+        assertResponsePriority(released, requestPriority);
+        assertRequestPriorities(observedRequests, requestPriority, 8);
+    }
+
+    @ParameterizedTest
+    @MethodSource("requestPrioritySupplier")
+    public void defaultRequestPriorityMultiRequestOperations(Integer requestPriority) throws IOException {
+        DataLakeServiceClient service = getPriorityServiceClient(requestPriority);
+        DataLakeFileSystemClient fileSystem = createFileSystem(service);
+        DataLakeDirectoryClient directory = fileSystem.getDirectoryClient(generatePathName());
+        DataLakeFileClient file = directory.getFileClient(generatePathName());
+        int dataSize = 4 * Constants.KB;
+        byte[] data = getRandomByteArray(dataSize);
+        byte[] appendData = getRandomByteArray(Constants.KB);
+
+        directory.create();
+
+        // Partitioned upload: create, appends, and flush.
+        Response<PathInfo> upload = file.uploadWithResponse(new FileParallelUploadOptions(BinaryData.fromBytes(data))
+            .setParallelTransferOptions(new ParallelTransferOptions().setBlockSizeLong((long) Constants.KB)
+                .setMaxSingleUploadSizeLong((long) Constants.KB)
+                .setMaxConcurrency(1)),
+            null, Context.NONE);
+
+        // Explicit append and flush.
+        Response<Void> append = file.appendWithResponse(BinaryData.fromBytes(appendData), dataSize,
+            new DataLakeFileAppendOptions(), null, Context.NONE);
+        Response<PathInfo> flush
+            = file.flushWithResponse(dataSize + appendData.length, new DataLakeFileFlushOptions(), null, Context.NONE);
+
+        // Partitioned read with multiple ranged GETs.
+        Path readPath = Files.createTempFile(generatePathName(), ".tmp");
+        Files.delete(readPath);
+        try {
+            Response<PathProperties> read = file.readToFileWithResponse(
+                new ReadToFileOptions(readPath.toString()).setRangeGetContentMd5(false)
+                    .setParallelTransferOptions(
+                        new ParallelTransferOptions().setBlockSizeLong((long) Constants.KB).setMaxConcurrency(1)),
+                null, Context.NONE);
+
+            assertResponsePriority(read, requestPriority);
+            assertArrayEquals(concat(data, appendData), Files.readAllBytes(readPath));
+        } finally {
+            Files.deleteIfExists(readPath);
+        }
+
+        // Paging.
+        List<PathItem> paths = new ArrayList<>();
+        for (PagedResponse<PathItem> page : fileSystem
+            .listPaths(new ListPathsOptions().setRecursive(true).setMaxResults(1), null)
+            .iterableByPage()) {
+            paths.addAll(page.getValue());
+            assertResponsePriority(page, requestPriority);
+        }
+
+        // Recursive access control in batches, which sends one request per batch.
+        directory.createSubdirectory(generatePathName());
+        directory.createFile(generatePathName());
+        Response<AccessControlChangeResult> aclResult = directory.setAccessControlRecursiveWithResponse(
+            new PathSetAccessControlRecursiveOptions(ACCESS_CONTROL_LIST).setBatchSize(1), null, Context.NONE);
+
+        assertResponsePriority(upload, requestPriority);
+        assertResponsePriority(append, requestPriority);
+        assertResponsePriority(flush, requestPriority);
+        assertEquals(2, paths.size());
+        assertEquals(2, aclResult.getValue().getCounters().getChangedDirectoriesCount());
+        assertEquals(2, aclResult.getValue().getCounters().getChangedFilesCount());
+        assertEquals(0, aclResult.getValue().getCounters().getFailedChangesCount());
+        // Upload: create, 4 appends, and flush; append and flush; read: 5 ranged GETs; list: 2 pages; recursive ACL
+        // batches.
+        assertRequestPriorities(observedRequests, requestPriority, 18);
+    }
+
+    @ParameterizedTest
+    @MethodSource("requestPrioritySupplier")
+    public void defaultRequestPriorityInheritedByDerivedClients(Integer requestPriority) {
+        DataLakeServiceClient service = getPriorityServiceClient(requestPriority);
+        DataLakeFileSystemClient fileSystem = createFileSystem(service);
+
+        DataLakeDirectoryClient directory = fileSystem.getDirectoryClient(generatePathName());
+        DataLakeDirectoryClient subdirectory = directory.getSubdirectoryClient(generatePathName());
+        DataLakeFileClient file = subdirectory.getFileClient(generatePathName());
+        DataLakeFileClient rootFile = fileSystem.getFileClient(generatePathName());
+
+        Response<PathInfo> directoryCreate
+            = directory.createWithResponse(new DataLakePathCreateOptions(), null, Context.NONE);
+        Response<PathInfo> subdirectoryCreate
+            = subdirectory.createWithResponse(new DataLakePathCreateOptions(), null, Context.NONE);
+        Response<PathInfo> fileCreate = file.createWithResponse(new DataLakePathCreateOptions(), null, Context.NONE);
+        Response<PathInfo> rootFileCreate
+            = rootFile.createWithResponse(new DataLakePathCreateOptions(), null, Context.NONE);
+
+        Response<FileSystemProperties> derivedFileSystemProperties
+            = service.getFileSystemClient(fileSystem.getFileSystemName())
+                .getPropertiesWithResponse(null, null, Context.NONE);
+
+        DataLakeFileClient renamed
+            = file
+                .renameWithResponse(null, directory.getDirectoryPath() + "/" + generatePathName(), null, null, null,
+                    Context.NONE)
+                .getValue();
+        Response<PathProperties> renamedProperties = renamed.getPropertiesWithResponse(null, null, Context.NONE);
+        Response<PathAccessControl> renamedAccessControl
+            = renamed.getAccessControlWithResponse(false, null, null, Context.NONE);
+
+        assertResponsePriority(directoryCreate, requestPriority);
+        assertResponsePriority(subdirectoryCreate, requestPriority);
+        assertResponsePriority(fileCreate, requestPriority);
+        assertResponsePriority(rootFileCreate, requestPriority);
+        assertResponsePriority(derivedFileSystemProperties, requestPriority);
+        assertResponsePriority(renamedProperties, requestPriority);
+        assertResponsePriority(renamedAccessControl, requestPriority);
+        assertRequestPriorities(observedRequests, requestPriority, 9);
+    }
 }
