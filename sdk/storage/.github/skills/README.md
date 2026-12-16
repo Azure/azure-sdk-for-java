@@ -91,11 +91,16 @@ a behavioral run. Keep run outputs outside the repository.
 ## Skill versions
 
 Version each service skill independently in `SKILL.md` frontmatter using
-`metadata.version` (a quoted string). Start at `1.0.0`. References, scripts
-and tests share their owner's version. Propose one bump per changed skill
+`metadata.version` (a quoted string). Start at `1.0.0`. Phases, references,
+scripts, tests, evaluations and skill-local READMEs share their owner's
+version. This shared README uses Git history, not a separate version number.
+Record the Git revision when reproducing a run that depends on shared guidance.
+Propose one bump per changed skill
 using the largest applicable change: patch for corrections or clarifications,
 minor for new conventions or compatible checks, major for incompatible
 workflow or input/output changes. Reset lower components to zero.
+Moving instructions into phases or references without changing the entry
+point or behavior is a patch. Reorganizing only this index does not bump skills.
 
 Parity and PR feedback agents track corrections during work and report
 proposals at handoff. This is an agent instruction, not a Maven or CI hook.
