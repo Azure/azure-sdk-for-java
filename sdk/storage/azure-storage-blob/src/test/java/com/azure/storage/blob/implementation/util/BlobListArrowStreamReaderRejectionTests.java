@@ -9,6 +9,7 @@ import com.azure.storage.blob.implementation.util.apachearrow.Message;
 import com.azure.storage.blob.implementation.util.apachearrow.MessageHeader;
 import com.azure.storage.blob.implementation.util.apachearrow.RecordBatch;
 import com.azure.storage.blob.implementation.util.flatbuffers.Struct;
+import com.azure.storage.blob.implementation.util.flatbuffers.Table;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -171,7 +172,43 @@ public class BlobListArrowStreamReaderRejectionTests {
         assertTrue(ex.getMessage().contains("outside the message body"), "Unexpected message: " + ex.getMessage());
     }
 
+    @ParameterizedTest
+    @ValueSource(longs = { Long.MAX_VALUE - 1, Long.MAX_VALUE })
+    public void rejectsOverflowingMessageBodyLength(long bodyLength) throws Exception {
+        byte[] bytes;
+        try (InputStream stream = openFixture("representative.arrow.base64")) {
+            bytes = readAll(stream);
+        }
+        corruptFirstRecordBatchBodyLength(bytes, bodyLength);
+
+        assertBodyLengthRejected(() -> ArrowBlobListDeserializer.deserializeBytes(bytes));
+        assertBodyLengthRejected(() -> ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes), "8192"));
+    }
+
     // region helpers
+
+    private static void corruptFirstRecordBatchBodyLength(byte[] bytes, long newBodyLength) throws Exception {
+        ByteBuffer stream = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+        int pos = 0;
+        while (pos + 8 <= bytes.length) {
+            int metadataLength = stream.getInt(pos + 4);
+            pos += 8;
+            ByteBuffer messageBuffer
+                = ByteBuffer.wrap(bytes, pos, metadataLength).slice().order(ByteOrder.LITTLE_ENDIAN);
+            Message message = Message.getRootAsMessage(messageBuffer);
+            if (message.headerType() == MessageHeader.RECORD_BATCH) {
+                Field tablePosition = Table.class.getDeclaredField("bb_pos");
+                tablePosition.setAccessible(true);
+                int tablePos = tablePosition.getInt(message);
+                int vtablePos = tablePos - messageBuffer.getInt(tablePos);
+                int bodyLengthOffset = messageBuffer.getShort(vtablePos + 10);
+                stream.putLong(messageBuffer.arrayOffset() + tablePos + bodyLengthOffset, newBodyLength);
+                return;
+            }
+            pos += metadataLength + (int) message.bodyLength();
+        }
+        throw new IllegalStateException("fixture contains no record batch");
+    }
 
     /**
      * Overwrites the offset of the first buffer in the first record batch of a modern (continuation-marker) stream.
@@ -195,6 +232,11 @@ public class BlobListArrowStreamReaderRejectionTests {
             pos += metadataLength + (int) message.bodyLength();
         }
         throw new IllegalStateException("fixture contains no record batch");
+    }
+
+    private static void assertBodyLengthRejected(Runnable decode) {
+        BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class, decode::run);
+        assertEquals("ListBlobs Arrow parse failure: message body length is out of bounds.", ex.getMessage());
     }
 
     private static BlobListArrowStreamReader.StringColumn stringColumn(int[] offsets, byte[] data,

@@ -214,7 +214,7 @@ final class BlobListArrowStreamReader {
     }
 
     private static boolean isMessageOutOfBounds(long bodyLength, int pos, int length) {
-        return bodyLength < 0 || pos + bodyLength > length;
+        return bodyLength < 0 || pos < 0 || pos > length || bodyLength > (long) length - pos;
     }
 
     private static boolean isModernStream(int marker) {
