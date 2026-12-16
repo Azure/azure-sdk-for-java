@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 import yaml
 
 import generate_data
-from generate import has_preview_api_version, sdk_automation_typespec_project, update_revapi_skip
+from generate import sdk_automation_typespec_project, update_revapi_skip
 from generate_utils import check_revapi, should_remove_generated_source_code, update_changelog_api_versions
 from utils import is_first_release, update_ci_path_filters, update_service_files_for_new_lib
 
@@ -115,43 +115,30 @@ class TestRevapiCheck(unittest.TestCase):
 
 class TestValidationPackageOutput(unittest.TestCase):
 
-    def test_preview_uses_selected_versions_only(self):
-        with tempfile.TemporaryDirectory() as sdk_root:
-            metadata = Path(sdk_root, "advisor", "src", "main", "resources", "META-INF", "advisor_metadata.json")
-            metadata.parent.mkdir(parents=True)
-            for versions, expected in (
-                ({"Advisor": "2026-10-01"}, False),
-                ({"Advisor": "2026-10-01", "Other": "2026-08-01-PREVIEW"}, True),
-                ({"Advisor": None}, None),
-            ):
-                with self.subTest(versions=versions):
-                    metadata.write_text(json.dumps({"apiVersions": versions}), encoding="utf-8")
-                    self.assertIs(has_preview_api_version(sdk_root, "advisor", "advisor"), expected)
-
     def test_management_validation_prefers_revapi_and_falls_back_to_changelog(self):
         config = {
             "specFolder": ".",
             "headSha": "sha",
             "repoHttpsUrl": "https://github.com/Azure/azure-rest-api-specs",
-            "sdkReleaseType": "stable",
             "runMode": "spec-pull-request",
         }
         folder = os.path.join("sdk", "advisor", "azure-resourcemanager-advisor")
-        for preview, revapi_result, ga_version, called, expected in (
-            (False, (False, []), "1.0.0", True, (False, [])),
-            (False, (True, ["Revapi item"]), "1.0.0", True, (True, ["Revapi item"])),
-            (None, None, "1.0.0", True, (True, ["Changelog item"])),
-            (True, None, "1.0.0", False, (False, [])),
-            (False, None, None, False, (False, [])),
+        for version, revapi_result, ga_version, expected in (
+            ("1.1.0", (False, []), "1.0.0", (False, [])),
+            ("1.1.0", (True, ["Revapi item"]), "1.0.0", (True, ["Revapi item"])),
+            ("1.1.0-beta.1", (True, ["Revapi item"]), "1.0.0", (True, ["Revapi item"])),
+            ("1.1.0", None, "1.0.0", (True, ["Changelog item"])),
+            ("1.0.0-beta.1", None, None, (False, [])),
         ):
             revapi = Mock(return_value=revapi_result)
-            with self.subTest(preview=preview, revapi_result=revapi_result, ga_version=ga_version), patch.multiple(
+            with self.subTest(version=version, revapi_result=revapi_result, ga_version=ga_version), patch.multiple(
                 "generate",
                 generate_typespec_project=Mock(
                     return_value=(True, False, folder, "advisor", "azure-resourcemanager-advisor")
                 ),
-                has_preview_api_version=Mock(return_value=preview),
-                set_or_increase_version=Mock(return_value=("1.0.0", "1.1.0")),
+                is_first_release=Mock(return_value=ga_version is None),
+                infer_sdk_release_type=Mock(return_value="beta" if "-beta." in version else "stable"),
+                set_or_increase_version=Mock(return_value=("1.0.0", version)),
                 update_version=Mock(),
                 update_revapi_skip=Mock(),
                 compile_arm_package=Mock(return_value=True),
@@ -164,7 +151,7 @@ class TestValidationPackageOutput(unittest.TestCase):
                 update_changelog_api_versions=Mock(),
             ):
                 result = sdk_automation_typespec_project("advisor", config)
-                self.assertEqual(result["version"], "1.1.0")
+                self.assertEqual(result["version"], version)
                 self.assertEqual(result["result"], "succeeded")
                 self.assertEqual(
                     result["changelog"],
@@ -174,7 +161,7 @@ class TestValidationPackageOutput(unittest.TestCase):
                         "breakingChangeItems": expected[1],
                     },
                 )
-                self.assertEqual(revapi.called, called)
+                self.assertEqual(revapi.called, ga_version is not None)
 
     def test_data_plane_reports_sdk_version(self):
         folder = os.path.join("sdk", "service", "azure-service")
