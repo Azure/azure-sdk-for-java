@@ -11,7 +11,7 @@ public final class ClusterIdentityResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterIdentityResponseInner model = BinaryData.fromString(
-            "{\"properties\":{\"aadClientId\":\"clvit\",\"aadTenantId\":\"qzonosggbhcohf\",\"aadServicePrincipalObjectId\":\"sjnkal\",\"aadApplicationObjectId\":\"tiiswacffg\"}}")
+            "{\"properties\":{\"aadClientId\":\"ayqigynduhav\",\"aadTenantId\":\"lkthu\",\"aadServicePrincipalObjectId\":\"qolbgyc\",\"aadApplicationObjectId\":\"iertgccymvaolp\"}}")
             .toObject(ClusterIdentityResponseInner.class);
     }
 }

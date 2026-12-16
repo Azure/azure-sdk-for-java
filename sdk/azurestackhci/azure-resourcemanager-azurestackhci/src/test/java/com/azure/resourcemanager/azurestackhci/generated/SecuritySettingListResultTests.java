@@ -13,13 +13,14 @@ public final class SecuritySettingListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SecuritySettingListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"securedCoreComplianceAssignment\":\"Audit\",\"wdacComplianceAssignment\":\"ApplyAndAutoCorrect\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"ApplyAndAutoCorrect\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"Pending\",\"wdacCompliance\":\"Pending\",\"dataAtRestEncrypted\":\"Compliant\",\"dataInTransitProtected\":\"Compliant\",\"lastUpdated\":\"2021-08-04T14:13:44Z\"},\"provisioningState\":\"NotSpecified\"},\"id\":\"qaxsipietgbebjf\",\"name\":\"lbmoichd\",\"type\":\"pnfpubntnbat\"}],\"nextLink\":\"iqsowsaaelc\"}")
+            "{\"value\":[{\"properties\":{\"securedCoreComplianceAssignment\":\"ApplyAndAutoCorrect\",\"wdacComplianceAssignment\":\"ApplyAndAutoCorrect\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"Audit\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"Compliant\",\"dataAtRestEncrypted\":\"Pending\",\"dataInTransitProtected\":\"Pending\",\"lastUpdated\":\"2021-04-07T00:56:52Z\"},\"provisioningState\":\"PartiallyConnected\"},\"id\":\"ucftbyrp\",\"name\":\"rohkpigqfusu\",\"type\":\"kzmkwklsnoxaxmqe\"}],\"nextLink\":\"lhhjnh\"}")
             .toObject(SecuritySettingListResult.class);
-        Assertions.assertEquals(ComplianceAssignmentType.AUDIT, model.value().get(0).securedCoreComplianceAssignment());
+        Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
+            model.value().get(0).securedCoreComplianceAssignment());
         Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
             model.value().get(0).wdacComplianceAssignment());
-        Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
+        Assertions.assertEquals(ComplianceAssignmentType.AUDIT,
             model.value().get(0).smbEncryptionForIntraClusterTrafficComplianceAssignment());
-        Assertions.assertEquals("iqsowsaaelc", model.nextLink());
+        Assertions.assertEquals("lhhjnh", model.nextLink());
     }
 }

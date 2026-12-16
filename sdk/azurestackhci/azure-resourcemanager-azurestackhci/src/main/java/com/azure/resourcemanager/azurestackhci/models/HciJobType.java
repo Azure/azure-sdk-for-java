@@ -22,9 +22,24 @@ public final class HciJobType extends ExpandableStringEnum<HciJobType> {
     public static final HciJobType REPAIR_SERVER = fromString("RepairServer");
 
     /**
+     * Job to create GPU partitions for the cluster.
+     */
+    public static final HciJobType GPU_CREATE_PARTITION = fromString("GpuCreatePartition");
+
+    /**
+     * Job to CVM intent for the cluster.
+     */
+    public static final HciJobType CONFIGURE_CVM = fromString("ConfigureCVM");
+
+    /**
      * Job to configure SDN (Software Defined Networking) integration for the cluster.
      */
     public static final HciJobType CONFIGURE_SDN_INTEGRATION = fromString("ConfigureSdnIntegration");
+
+    /**
+     * Job to configure local availability zones for the cluster.
+     */
+    public static final HciJobType CONFIGURE_LOCAL_AVAILABILITY_ZONE = fromString("ConfigureLocalAvailabilityZone");
 
     /**
      * Creates a new instance of HciJobType value.

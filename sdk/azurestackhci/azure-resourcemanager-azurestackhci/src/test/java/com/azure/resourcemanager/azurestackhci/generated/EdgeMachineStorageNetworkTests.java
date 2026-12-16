@@ -11,7 +11,7 @@ public final class EdgeMachineStorageNetworkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineStorageNetwork model = BinaryData.fromString(
-            "{\"name\":\"fokyks\",\"networkAdapterName\":\"myc\",\"storageVlanId\":\"r\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"zznnuif\",\"ipv4Address\":\"sejegprkjgu\",\"subnetMask\":\"jmwvvbtuqkxxi\"},{\"physicalNode\":\"gxql\",\"ipv4Address\":\"k\",\"subnetMask\":\"jgxieqfkyfh\"},{\"physicalNode\":\"vjaqu\",\"ipv4Address\":\"yynvskpa\",\"subnetMask\":\"mgeu\"}]}")
+            "{\"name\":\"zzqjmu\",\"networkAdapterName\":\"ay\",\"storageVlanId\":\"ribqlotokh\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"azn\",\"ipv4Address\":\"qww\",\"subnetMask\":\"jyofgwhnk\"},{\"physicalNode\":\"lwljss\",\"ipv4Address\":\"tsnld\",\"subnetMask\":\"wolgisubxbt\"},{\"physicalNode\":\"gfgf\",\"ipv4Address\":\"jrykwlefksxqce\",\"subnetMask\":\"fpxgnmqvz\"}]}")
             .toObject(EdgeMachineStorageNetwork.class);
     }
 }

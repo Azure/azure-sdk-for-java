@@ -11,7 +11,7 @@ public final class DefaultExtensionDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DefaultExtensionDetails model
-            = BinaryData.fromString("{\"category\":\"bquxigjy\",\"consentTime\":\"2021-09-19T22:03:44Z\"}")
+            = BinaryData.fromString("{\"category\":\"mutduqktaps\",\"consentTime\":\"2021-02-04T06:09:20Z\"}")
                 .toObject(DefaultExtensionDetails.class);
     }
 }

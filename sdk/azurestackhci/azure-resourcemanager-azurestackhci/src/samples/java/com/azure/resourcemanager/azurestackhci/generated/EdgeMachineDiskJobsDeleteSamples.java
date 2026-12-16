@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineDiskJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDiskJobs_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDiskJobs_Delete.json
      */
     /**
      * Sample code: EdgeMachineDiskJobs_Delete.

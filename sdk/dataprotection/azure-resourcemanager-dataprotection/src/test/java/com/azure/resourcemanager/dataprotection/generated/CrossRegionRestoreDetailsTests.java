@@ -12,18 +12,18 @@ public final class CrossRegionRestoreDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CrossRegionRestoreDetails model
-            = BinaryData.fromString("{\"sourceRegion\":\"niyqslui\",\"sourceBackupInstanceId\":\"pdggkzzlvm\"}")
+            = BinaryData.fromString("{\"sourceRegion\":\"elpcirelsfeaenwa\",\"sourceBackupInstanceId\":\"fatkld\"}")
                 .toObject(CrossRegionRestoreDetails.class);
-        Assertions.assertEquals("niyqslui", model.sourceRegion());
-        Assertions.assertEquals("pdggkzzlvm", model.sourceBackupInstanceId());
+        Assertions.assertEquals("elpcirelsfeaenwa", model.sourceRegion());
+        Assertions.assertEquals("fatkld", model.sourceBackupInstanceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CrossRegionRestoreDetails model
-            = new CrossRegionRestoreDetails().withSourceRegion("niyqslui").withSourceBackupInstanceId("pdggkzzlvm");
+            = new CrossRegionRestoreDetails().withSourceRegion("elpcirelsfeaenwa").withSourceBackupInstanceId("fatkld");
         model = BinaryData.fromObject(model).toObject(CrossRegionRestoreDetails.class);
-        Assertions.assertEquals("niyqslui", model.sourceRegion());
-        Assertions.assertEquals("pdggkzzlvm", model.sourceBackupInstanceId());
+        Assertions.assertEquals("elpcirelsfeaenwa", model.sourceRegion());
+        Assertions.assertEquals("fatkld", model.sourceBackupInstanceId());
     }
 }

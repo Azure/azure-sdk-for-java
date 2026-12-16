@@ -12,8 +12,8 @@ public final class GetGroupIdListForLdapUserResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GetGroupIdListForLdapUserResponseInner model
-            = BinaryData.fromString("{\"groupIdsForLdapUser\":[\"ntorzihleosjswsr\"]}")
+            = BinaryData.fromString("{\"groupIdsForLdapUser\":[\"jfqka\",\"e\",\"iipfpubj\",\"bwwift\"]}")
                 .toObject(GetGroupIdListForLdapUserResponseInner.class);
-        Assertions.assertEquals("ntorzihleosjswsr", model.groupIdsForLdapUser().get(0));
+        Assertions.assertEquals("jfqka", model.groupIdsForLdapUser().get(0));
     }
 }

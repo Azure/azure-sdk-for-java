@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class ArcSettingsGeneratePasswordSamples {
     /*
-     * x-ms-original-file: 2026-10-01/GeneratePassword.json
+     * x-ms-original-file: 2027-01-01/GeneratePassword.json
      */
     /**
      * Sample code: Generate Password.

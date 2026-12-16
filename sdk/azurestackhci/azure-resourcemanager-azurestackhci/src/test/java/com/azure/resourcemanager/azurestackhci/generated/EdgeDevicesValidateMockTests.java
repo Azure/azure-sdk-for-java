@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 public final class EdgeDevicesValidateMockTests {
     @Test
     public void testValidate() throws Exception {
-        String responseStr = "{\"status\":\"yrqvelrmd\"}";
+        String responseStr = "{\"status\":\"jj\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,9 +31,9 @@ public final class EdgeDevicesValidateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ValidateResponse response = manager.edgeDevices()
-            .validate("ivxdifbwblijhp", "ukxgoyxontbwdq",
-                new ValidateRequest().withEdgeDeviceIds(Arrays.asList("rosuqrrldxfuae"))
-                    .withAdditionalInfo("wxatktwjrppi"),
+            .validate("bk", "cdzuiygtcyzc",
+                new ValidateRequest().withEdgeDeviceIds(Arrays.asList("fpubaldjc", "ldry", "lrlkbh", "irmxcaujbfomf"))
+                    .withAdditionalInfo("zpjyxefppqcwd"),
                 com.azure.core.util.Context.NONE);
 
     }

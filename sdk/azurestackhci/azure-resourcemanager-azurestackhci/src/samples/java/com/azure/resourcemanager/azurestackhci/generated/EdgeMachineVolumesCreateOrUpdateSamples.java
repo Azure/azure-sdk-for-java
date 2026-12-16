@@ -12,7 +12,7 @@ import com.azure.resourcemanager.azurestackhci.models.VolumeConfiguration;
  */
 public final class EdgeMachineVolumesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineVolumes_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineVolumes_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachineVolumes_CreateOrUpdate.

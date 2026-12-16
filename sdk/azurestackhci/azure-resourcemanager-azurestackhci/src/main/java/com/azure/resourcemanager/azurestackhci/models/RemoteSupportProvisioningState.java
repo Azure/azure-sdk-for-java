@@ -32,6 +32,11 @@ public final class RemoteSupportProvisioningState extends ExpandableStringEnum<R
     public static final RemoteSupportProvisioningState SUCCEEDED = fromString("Succeeded");
 
     /**
+     * The last operation succeeded on some nodes but failed on others.
+     */
+    public static final RemoteSupportProvisioningState PARTIALLY_SUCCEEDED = fromString("PartiallySucceeded");
+
+    /**
      * The last operation failed.
      */
     public static final RemoteSupportProvisioningState FAILED = fromString("Failed");

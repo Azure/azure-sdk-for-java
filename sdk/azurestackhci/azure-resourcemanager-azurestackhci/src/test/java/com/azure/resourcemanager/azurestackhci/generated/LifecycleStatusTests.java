@@ -11,7 +11,7 @@ public final class LifecycleStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LifecycleStatus model = BinaryData.fromString(
-            "{\"status\":\"AwaitingConnection\",\"stage\":\"glcjkayspthzod\",\"lastUpdatedUtc\":\"2021-09-15T01:29:54Z\",\"message\":\"lmjtg\",\"recommendedSteps\":[\"oskkfmk\",\"fdjxyxg\",\"kkqvjcteoedl\",\"slskkz\"]}")
+            "{\"status\":\"ReadyForOs\",\"stage\":\"kqevadrmmw\",\"lastUpdatedUtc\":\"2020-12-28T08:02:24Z\",\"message\":\"wvcmj\",\"recommendedSteps\":[\"iidisczskoswoqiq\"]}")
             .toObject(LifecycleStatus.class);
     }
 }

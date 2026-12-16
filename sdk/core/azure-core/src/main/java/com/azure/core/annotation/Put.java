@@ -10,13 +10,17 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
 /**
- * HTTP PUT method annotation describing the parameterized relative path to a REST endpoint for resource creation or
+ * HTTP PUT method annotation describing the parameterized request URL to a REST endpoint for resource creation or
  * update.
  *
  * <p>
- * The required value can be either a relative path or an absolute path. When it's an absolute path, it must start
- * with a protocol or a parameterized segment (Otherwise the parse cannot tell if it's absolute or relative).
+ * The required value can be a relative URL template or an absolute URL, and may include query parameters. An absolute
+ * URL must start with a protocol or a parameterized segment (otherwise the parse cannot tell if it's absolute or
+ * relative).
  * </p>
+ *
+ * <p>If the value starts with {@code ?}, its query parameters are added to the endpoint URL without adding a path
+ * segment.</p>
  *
  * <p>
  * <strong>Example 1: Relative path segments</strong>
@@ -50,8 +54,10 @@ import java.lang.annotation.Target;
 @Target(METHOD)
 public @interface Put {
     /**
-     * Get the relative path of the annotated method's PUT URL.
-     * @return The relative path of the annotated method's PUT URL.
+     * Gets the parameterized request URL of the annotated method. The value can be a relative URL template, an absolute
+     * URL, or a query string beginning with {@code ?}.
+     *
+     * @return The parameterized request URL of the annotated method.
      */
     String value();
 }
