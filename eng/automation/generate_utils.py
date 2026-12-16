@@ -126,10 +126,10 @@ def check_revapi(package_path: str, previous_version: str) -> Optional[Tuple[boo
         return False, []
 
     output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
-    _, marker, problems = output.partition("The following API problems caused the build to fail:")
+    marker = re.search("The following API problems caused the build to fail:", output, re.IGNORECASE)
     if marker:
         items = []
-        for line in problems.strip().splitlines():
+        for line in output[marker.end():].strip().splitlines():
             match = re.fullmatch(r"\[ERROR\] ([\w.-]+: \S.*?)(?: https?://\S+)?", line)
             if not match:
                 break

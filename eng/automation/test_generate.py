@@ -104,6 +104,7 @@ class TestRevapiCheck(unittest.TestCase):
                 f"[ERROR] {error} https://revapi.org/error\n[ERROR] -> [Help 1]",
                 (True, [error]),
             ),
+            (1, "[ERROR] the following api problems caused the build to fail:", (True, [])),
             (1, "[ERROR] Could not resolve artifacts", None),
             (0, "[INFO] Skipping execution", (False, [])),
         ):
