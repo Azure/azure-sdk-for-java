@@ -26,6 +26,7 @@ import com.azure.cosmos.implementation.feedranges.FeedRangeEpkImpl;
 import com.azure.cosmos.implementation.query.orderbyquery.ComparisonFilters;
 import com.azure.cosmos.implementation.query.orderbyquery.ComparisonWithDefinedFilters;
 import com.azure.cosmos.implementation.query.orderbyquery.ComparisonWithUndefinedFilters;
+import com.azure.cosmos.implementation.query.orderbyquery.OrderByResumeValueFormatter;
 import com.azure.cosmos.implementation.query.orderbyquery.OrderByRowResult;
 import com.azure.cosmos.implementation.query.orderbyquery.OrderbyRowComparer;
 import com.azure.cosmos.implementation.routing.Range;
@@ -49,7 +50,6 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 
 /**
  * While this class is public, but it is not part of our published public APIs.
@@ -67,7 +67,6 @@ public class OrderByDocumentQueryExecutionContext
 
     private final static String FormatPlaceHolder = "{documentdb-formattableorderbyquery-filter}";
     private final static String True = "true";
-    private static final Pattern QUOTE_PATTERN = Pattern.compile("\"");
     private final OrderbyRowComparer<Document> consumeComparer;
     private final RequestChargeTracker tracker;
     private final ConcurrentMap<String, QueryMetrics> queryMetricMap;
@@ -184,7 +183,7 @@ public class OrderByDocumentQueryExecutionContext
             }
 
             // At this point the token is valid.
-            FormattedFilterInfo formattedFilterInfo = this.getFormattedFilters(orderByExpressions,
+            FormattedFilterInfo formattedFilterInfo = getFormattedFilters(orderByExpressions,
                                                                                orderByContinuationToken
                                                                                    .getOrderByItems(),
                                                                                sortOrders,
@@ -232,7 +231,7 @@ public class OrderByDocumentQueryExecutionContext
         }
     }
 
-    private OrderByDocumentQueryExecutionContext.FormattedFilterInfo getFormattedFilters(
+    static OrderByDocumentQueryExecutionContext.FormattedFilterInfo getFormattedFilters(
             Collection<String> orderByExpressionCollection,
             QueryItem[] orderByItems,
             Collection<SortOrder> sortOrderCollection,
@@ -250,7 +249,7 @@ public class OrderByDocumentQueryExecutionContext
         }
 
         if (expressions.length != orderByItems.length) {
-            throw new IllegalArgumentException("expressions.size() != orderByItems.length");
+            throw new BadRequestException("INVALID orderByItems in the continuation token for OrderBy~Context.");
         }
 
         // When we run cross partition queries,
@@ -297,9 +296,7 @@ public class OrderByDocumentQueryExecutionContext
             QueryItem orderByItem = orderByItems[0];
             Object rawItem = orderByItem.getItem();
 
-            this.appendToBuilders(left, target, right, "(");
-
-            String orderByItemToString = this.getOrderByItemString(rawItem);
+            appendToBuilders(left, target, right, "(");
 
              // Handling undefined needs filter literals
              // What we really want is to support expression > undefined,
@@ -307,7 +304,9 @@ public class OrderByDocumentQueryExecutionContext
              // so we work around this by using the IS_DEFINED() system function
              // ComparisonWithUndefinedFilters is used to handle the logic mentioned above
             ComparisonFilters filters =
-                rawItem == Undefined.value() ? new ComparisonWithUndefinedFilters(expression) : new ComparisonWithDefinedFilters(expression, orderByItemToString);
+                rawItem == Undefined.value()
+                    ? new ComparisonWithUndefinedFilters(expression)
+                    : new ComparisonWithDefinedFilters(expression, OrderByResumeValueFormatter.toSqlLiteral(rawItem));
 
             left.append(sortOrder == SortOrder.Descending ? filters.lessThan() : filters.greaterThan());
             if (inclusive) {
@@ -332,7 +331,7 @@ public class OrderByDocumentQueryExecutionContext
             target.append(isDefinedFunctions);
             right.append(isDefinedFunctions);
 
-            this.appendToBuilders(left, target, right, ")");
+            appendToBuilders(left, target, right, ")");
 
         } else {
             // For a multi order by query
@@ -368,7 +367,7 @@ public class OrderByDocumentQueryExecutionContext
             for (int prefixLength = 1; prefixLength <= numOrderByItems; prefixLength++) {
                 boolean lastPrefix = prefixLength == numOrderByItems;
 
-                this.appendToBuilders(left, target, right, "(");
+                appendToBuilders(left, target, right, "(");
 
                 for (int index = 0; index < prefixLength; index++) {
                     String expression = expressions[index];
@@ -378,10 +377,11 @@ public class OrderByDocumentQueryExecutionContext
 
                     boolean lastItem = index == prefixLength - 1;
 
-                    this.appendToBuilders(left, target, right, "(");
-                    String orderByItemToString = getOrderByItemString(orderbyRawItem);
+                    appendToBuilders(left, target, right, "(");
                     ComparisonFilters filters =
-                        orderbyRawItem == Undefined.value() ? new ComparisonWithUndefinedFilters((expression)) : new ComparisonWithDefinedFilters(expression, orderByItemToString);
+                        orderbyRawItem == Undefined.value()
+                            ? new ComparisonWithUndefinedFilters(expression)
+                            : new ComparisonWithDefinedFilters(expression, OrderByResumeValueFormatter.toSqlLiteral(orderbyRawItem));
 
                     if (lastItem) {
                         if (lastPrefix) {
@@ -423,15 +423,15 @@ public class OrderByDocumentQueryExecutionContext
                         right.append(isDefinedFunctions);
                     }
 
-                    this.appendToBuilders(left, target, right, ")");
+                    appendToBuilders(left, target, right, ")");
                     if (!lastItem) {
-                        this.appendToBuilders(left, target, right, " AND ");
+                        appendToBuilders(left, target, right, " AND ");
                     }
                 }
 
-                this.appendToBuilders(left, target, right, ")");
+                appendToBuilders(left, target, right, ")");
                 if (!lastPrefix) {
-                    this.appendToBuilders(left, target, right, " OR ");
+                    appendToBuilders(left, target, right, " OR ");
                 }
             }
         }
@@ -441,26 +441,11 @@ public class OrderByDocumentQueryExecutionContext
                 right.toString());
     }
 
-    private String getOrderByItemString(Object orderbyRawItem) {
-        String orderByItemToString;
-        if (orderbyRawItem instanceof String) {
-            orderByItemToString = "\"" + QUOTE_PATTERN.matcher(orderbyRawItem.toString()).replaceAll("\\\"") + "\"";
-        } else {
-            if (orderbyRawItem != null) {
-                orderByItemToString = orderbyRawItem.toString();
-            } else {
-                orderByItemToString = "null";
-            }
-        }
-
-        return orderByItemToString;
+    private static void appendToBuilders(StringBuilder leftBuilder, StringBuilder targetBuilder, StringBuilder rightBuilder, String appendText) {
+        appendToBuilders(leftBuilder, targetBuilder, rightBuilder, appendText, appendText, appendText);
     }
 
-    private void appendToBuilders(StringBuilder leftBuilder, StringBuilder targetBuilder, StringBuilder rightBuilder, String appendText) {
-        this.appendToBuilders(leftBuilder, targetBuilder, rightBuilder, appendText, appendText, appendText);
-    }
-
-    private void appendToBuilders(
+    private static void appendToBuilders(
         StringBuilder leftBuilder,
         StringBuilder targetBuilder,
         StringBuilder rightBuilder,
@@ -789,7 +774,7 @@ public class OrderByDocumentQueryExecutionContext
                 inclusive).toJson();
     }
 
-    private static final class FormattedFilterInfo {
+    static final class FormattedFilterInfo {
         private final String filterForRangesLeftOfTheTargetRange;
         private final String filterForTargetRange;
         private final String filterForRangesRightOfTheTargetRange;
