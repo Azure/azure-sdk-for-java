@@ -226,7 +226,7 @@ public class BlobListArrowGoldenDecodeTests {
 
             String missingExpected = "Missing independent expected value for " + key
                 + ". Update expectedBlobItem, the allColumns fixture generator, and ArrowBlobListDeserializer."
-                + " See docs/contributor/storage-blob-arrow.md.";
+                + " See the Blob package's src/test/resources/arrow/README.md.";
             assertNotNull(expectedValue, missingExpected);
             assertFalse(Objects.deepEquals(expectedValue, method.invoke(defaults)), missingExpected);
             assertNotNull(value, "Property not populated from the Arrow fixture: " + key);

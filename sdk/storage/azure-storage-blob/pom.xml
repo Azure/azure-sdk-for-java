@@ -208,7 +208,7 @@
     <!-- To update the vendored sources, run Maven with '-Dshade-apache-arrow-format', extract the attached sources
          JAR, and review the relocated apachearrow and flatbuffers packages. Copy only the source files used by the
          internal reader, preserve their notices, and rerun the Arrow fixture and installed-consumer checks.
-         See docs/contributor/storage-blob-arrow.md for refresh criteria, drift guards, and exact commands. -->
+         See src/test/resources/arrow/README.md for refresh criteria, drift guards, and exact commands. -->
     <profile>
       <id>shade-apache-arrow-format</id>
       <activation>

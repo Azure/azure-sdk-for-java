@@ -6,7 +6,9 @@ package com.azure.storage.blob.implementation.models;
 import com.azure.core.http.HttpHeaders;
 import com.azure.core.util.ExpandableStringEnum;
 import com.azure.storage.blob.implementation.accesshelpers.BlobItemConstructorProxy;
+import com.azure.storage.blob.implementation.accesshelpers.BlobPropertiesConstructorProxy;
 import com.azure.storage.blob.implementation.util.ModelHelper;
+import com.azure.storage.blob.models.BlobProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -32,12 +34,15 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -48,8 +53,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * that is parsed but never surfaced by the public model wrapping it. Every constructor proxy in
  * {@code implementation.accesshelpers} whose {@code create} method takes a single generated model is discovered
  * automatically. For each generated property, the test sets only that property on an otherwise empty generated model,
- * wraps it exactly as the proxy does, and checks that at least one public getter's output changed. A property that
- * changes nothing must be listed in {@code INTENTIONALLY_UNEXPOSED} with a reason; stale entries also fail.
+ * wraps it exactly as the proxy does, and checks that at least one public getter returns a different value.
+ * A property that changes nothing must be listed in {@code INTENTIONALLY_UNEXPOSED} with a reason; stale entries also fail.
  */
 public class GeneratedModelExposureTests {
     private static final String GENERATED_PACKAGE = BlobItemInternal.class.getPackage().getName();
@@ -62,10 +67,9 @@ public class GeneratedModelExposureTests {
     private static final Map<String, Map<String, String>> INTENTIONALLY_UNEXPOSED = new HashMap<>();
 
     /*
-     * Raw String properties that the public layer parses into a closed enum, which yields null for an arbitrary value.
+     * Raw String properties that the public layer parses and that need a valid sample.
      */
-    private static final Map<String, String> STRING_SAMPLE_OVERRIDES
-        = Collections.singletonMap("getXMsImmutabilityPolicyMode", "unlocked");
+    private static final Map<String, String> STRING_SAMPLE_OVERRIDES = new HashMap<>();
 
     /*
      * Proxies whose create parameter can't be built generically (for example an interface) must say how to build it.
@@ -74,6 +78,9 @@ public class GeneratedModelExposureTests {
     private static final Map<Class<?>, List<Adapter<?, ?>>> ADAPTERS = new HashMap<>();
 
     static {
+        STRING_SAMPLE_OVERRIDES.put("getXMsImmutabilityPolicyMode", "unlocked");
+        STRING_SAMPLE_OVERRIDES.put("getContentRange", "bytes 0-9/35");
+
         Map<String, String> getProperties = new HashMap<>();
         getProperties.put("getAcceptRanges", "Transport-level header, not a blob property.");
         getProperties.put("getDate", "Response timestamp, not a blob property.");
@@ -101,10 +108,9 @@ public class GeneratedModelExposureTests {
             "Consumed internally by structured message content validation.");
         INTENTIONALLY_UNEXPOSED.put("BlobsDownloadHeaders -> BlobProperties", downloadProperties);
 
-        ADAPTERS.put(BlobPropertiesInternal.class, Arrays.asList(
-            new Adapter<>(BlobsGetPropertiesHeaders.class, BlobPropertiesInternalGetProperties::new),
-            new Adapter<>(BlobsDownloadHeaders.class,
-                headers -> new BlobPropertiesInternalDownload(ModelHelper.populateBlobDownloadHeaders(headers, null)))
+        ADAPTERS.put(BlobPropertiesInternal.class,
+            Arrays.asList(new Adapter<>(BlobsGetPropertiesHeaders.class, BlobPropertiesInternalGetProperties::new),
+                new Adapter<>(BlobsDownloadHeaders.class, GeneratedModelExposureTests::downloadProperties)
                     // Download-derived properties read some headers only for ranged responses.
                     .withStartingState(headers -> headers.setContentRange("bytes 0-9/35"))));
     }
@@ -146,7 +152,7 @@ public class GeneratedModelExposureTests {
                 G model = wrapperCase.newEmpty();
                 startingState.accept(model);
                 setter.invoke(model, sample);
-                if (!snapshot(wrapperCase, model).equals(snapshot(wrapperCase, baselineModel))) {
+                if (returnsChangedValue(snapshot(wrapperCase, baselineModel), snapshot(wrapperCase, model))) {
                     exposed = true;
                     break;
                 }
@@ -166,6 +172,24 @@ public class GeneratedModelExposureTests {
                 + "Expose them through the public model, or add them to INTENTIONALLY_UNEXPOSED with a reason.");
         }
         assertTrue(staleIgnores.isEmpty(), wrapperCase + ": stale INTENTIONALLY_UNEXPOSED entries " + staleIgnores);
+    }
+
+    @Test
+    public void downloadRangeMustReturnAValueToCountAsExposed() {
+        WrapperCase<BlobsDownloadHeaders, BlobProperties> wrapperCase
+            = new WrapperCase<>(BlobsDownloadHeaders.class, BlobProperties.class,
+                headers -> BlobPropertiesConstructorProxy.create(downloadProperties(headers)), Collections.emptyList());
+
+        BlobsDownloadHeaders headers = wrapperCase.newEmpty();
+        Map<String, Object> baseline = snapshot(wrapperCase, headers);
+        Map<String, Object> invalid = snapshot(wrapperCase, headers.setContentRange("invalid"));
+        assertFalse(returnsChangedValue(baseline, invalid), "Changing the exception is not exposure");
+
+        Map<String, Object> valid
+            = snapshot(wrapperCase, headers.setContentRange(STRING_SAMPLE_OVERRIDES.get("getContentRange")));
+        assertEquals(35L, valid.get("getBlobSize"));
+        assertTrue(returnsChangedValue(baseline, valid));
+        assertFalse(returnsChangedValue(valid, invalid), "Losing a readable value is not exposure");
     }
 
     @Test
@@ -232,17 +256,25 @@ public class GeneratedModelExposureTests {
         P wrapped = wrapperCase.wrap(model);
         Map<String, Object> values = new TreeMap<>();
         for (Method getter : propertyGetters(wrapperCase.publicType)) {
-            Object value;
             try {
-                value = canonicalize(getter.invoke(wrapped), 0);
+                values.put(getter.getName(), canonicalize(getter.invoke(wrapped), 0));
             } catch (InvocationTargetException e) {
-                value = "threw " + e.getCause().getClass().getName();
+                // An incomplete model may make a getter throw. Only record successful reads.
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException(e);
             }
-            values.put(getter.getName(), value);
         }
         return values;
+    }
+
+    private static boolean returnsChangedValue(Map<String, Object> baseline, Map<String, Object> sampled) {
+        return sampled.entrySet()
+            .stream()
+            .anyMatch(read -> !Objects.equals(baseline.get(read.getKey()), read.getValue()));
+    }
+
+    private static BlobPropertiesInternalDownload downloadProperties(BlobsDownloadHeaders headers) {
+        return new BlobPropertiesInternalDownload(ModelHelper.populateBlobDownloadHeaders(headers, null));
     }
 
     private static List<Method> propertyGetters(Class<?> type) {
@@ -319,7 +351,8 @@ public class GeneratedModelExposureTests {
      * Converts a getter's result into a value with stable equality. Public getters may return a fresh instance of a
      * type without equals (for example BlobImmutabilityPolicy), which is compared through its own getters instead.
      */
-    private static Object canonicalize(Object value, int depth) {
+    private static Object canonicalize(Object value, int depth)
+        throws InvocationTargetException, IllegalAccessException {
         if (value == null
             || value instanceof String
             || value instanceof Number
@@ -332,10 +365,16 @@ public class GeneratedModelExposureTests {
             return Arrays.toString((byte[]) value);
         } else if (value instanceof Map) {
             Map<String, Object> canonical = new TreeMap<>();
-            ((Map<?, ?>) value).forEach((k, v) -> canonical.put(String.valueOf(k), canonicalize(v, depth + 1)));
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+                canonical.put(String.valueOf(entry.getKey()), canonicalize(entry.getValue(), depth + 1));
+            }
             return canonical;
         } else if (value instanceof Collection) {
-            return ((Collection<?>) value).stream().map(v -> canonicalize(v, depth + 1)).collect(Collectors.toList());
+            List<Object> canonical = new ArrayList<>();
+            for (Object element : (Collection<?>) value) {
+                canonical.add(canonicalize(element, depth + 1));
+            }
+            return canonical;
         } else if (declaresEquals(value.getClass()) || depth > 3) {
             return value;
         }
@@ -343,11 +382,7 @@ public class GeneratedModelExposureTests {
         Map<String, Object> fields = new LinkedHashMap<>();
         fields.put("@type", value.getClass().getName());
         for (Method getter : propertyGetters(value.getClass())) {
-            try {
-                fields.put(getter.getName(), canonicalize(getter.invoke(value), depth + 1));
-            } catch (ReflectiveOperationException e) {
-                fields.put(getter.getName(), "threw " + e.getClass().getName());
-            }
+            fields.put(getter.getName(), canonicalize(getter.invoke(value), depth + 1));
         }
         return fields;
     }

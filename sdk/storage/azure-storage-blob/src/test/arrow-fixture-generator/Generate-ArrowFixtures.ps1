@@ -8,7 +8,7 @@ Regenerates the full-schema and rejection fixtures using the official Apache Arr
 .DESCRIPTION
 Requires Java 11+ and Maven on PATH. The default writer version comes from the Blob POM's
 shade-apache-arrow-format profile. Dependencies are resolved from published Arrow POMs and never added to the SDK.
-See docs/contributor/storage-blob-arrow.md for the drift guards and update procedure.
+See the Blob package's src/test/resources/arrow/README.md for the drift guards and update procedure.
 
 .PARAMETER ArrowVersion
 Overrides the writer version for explicit compatibility testing.
