@@ -13,19 +13,19 @@ public final class ReferencedExecutionIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ReferencedExecutionIdentity model = BinaryData.fromString(
-            "{\"provisioningMode\":\"Referenced\",\"userAssignedIdentityResourceId\":\"evcciqihnhun\",\"scope\":\"SandboxGroup\"}")
+            "{\"provisioningMode\":\"Referenced\",\"userAssignedIdentityResourceId\":\"utqxlngx\",\"scope\":\"SandboxGroup\"}")
             .toObject(ReferencedExecutionIdentity.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP, model.scope());
-        Assertions.assertEquals("evcciqihnhun", model.userAssignedIdentityResourceId());
+        Assertions.assertEquals("utqxlngx", model.userAssignedIdentityResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ReferencedExecutionIdentity model
             = new ReferencedExecutionIdentity().withScope(ExecutionIdentityScope.SANDBOX_GROUP)
-                .withUserAssignedIdentityResourceId("evcciqihnhun");
+                .withUserAssignedIdentityResourceId("utqxlngx");
         model = BinaryData.fromObject(model).toObject(ReferencedExecutionIdentity.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP, model.scope());
-        Assertions.assertEquals("evcciqihnhun", model.userAssignedIdentityResourceId());
+        Assertions.assertEquals("utqxlngx", model.userAssignedIdentityResourceId());
     }
 }

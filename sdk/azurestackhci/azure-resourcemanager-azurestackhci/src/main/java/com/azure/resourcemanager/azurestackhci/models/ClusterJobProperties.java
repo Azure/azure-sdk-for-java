@@ -251,10 +251,16 @@ public class ClusterJobProperties implements JsonSerializable<ClusterJobProperti
                 // Use the discriminator value to determine which subtype should be deserialized.
                 if ("ConfigureSdnIntegration".equals(discriminatorValue)) {
                     return HciConfigureSdnIntegrationJobProperties.fromJson(readerToUse.reset());
+                } else if ("ConfigureCVM".equals(discriminatorValue)) {
+                    return HciConfigureCvmJobProperties.fromJson(readerToUse.reset());
                 } else if ("AddServer".equals(discriminatorValue)) {
                     return HciAddServerJobProperties.fromJson(readerToUse.reset());
                 } else if ("RepairServer".equals(discriminatorValue)) {
                     return HciRepairServerJobProperties.fromJson(readerToUse.reset());
+                } else if ("GpuCreatePartition".equals(discriminatorValue)) {
+                    return GpuCreatePartitionJobProperties.fromJson(readerToUse.reset());
+                } else if ("ConfigureLocalAvailabilityZone".equals(discriminatorValue)) {
+                    return HciConfigureLocalAvailabilityZoneJobProperties.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

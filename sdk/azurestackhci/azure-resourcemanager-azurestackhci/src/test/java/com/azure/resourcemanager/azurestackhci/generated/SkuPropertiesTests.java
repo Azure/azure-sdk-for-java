@@ -12,14 +12,14 @@ public final class SkuPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"rkolawjm\",\"publisherId\":\"mwrokcdxfzzzwyja\",\"offerId\":\"tlhguynuchl\",\"content\":\"ltxdwhmozu\",\"contentVersion\":\"zvlnsnnjz\",\"skuMappings\":[{\"catalogPlanId\":\"olpy\",\"marketplaceSkuId\":\"amxqzragpgdphtv\",\"marketplaceSkuVersions\":[\"a\"]},{\"catalogPlanId\":\"lejchcsr\",\"marketplaceSkuId\":\"knmzlanrupdwvnp\",\"marketplaceSkuVersions\":[\"zqtpjhmq\",\"hvthlaiwdcxsm\",\"zzhz\",\"txetlgydl\"]},{\"catalogPlanId\":\"vlnnpx\",\"marketplaceSkuId\":\"afiqgeaarbgjekg\",\"marketplaceSkuVersions\":[\"byu\",\"idwcwvmzegjon\",\"hj\",\"rwgdnqzbrfks\"]},{\"catalogPlanId\":\"hzmtksjc\",\"marketplaceSkuId\":\"digsxcdgl\",\"marketplaceSkuVersions\":[\"keuachtomf\",\"rytswfpf\"]}]}")
+            "{\"provisioningState\":\"ydyynfsvkh\",\"publisherId\":\"vqtanarfdlpuk\",\"offerId\":\"yrneizjcpeo\",\"content\":\"hnmgbroux\",\"contentVersion\":\"bhfhpfpazjzoy\",\"skuMappings\":[{\"catalogPlanId\":\"pdulon\",\"marketplaceSkuId\":\"cnpqwteht\",\"marketplaceSkuVersions\":[\"rhrljyoogwxhn\"]},{\"catalogPlanId\":\"uug\",\"marketplaceSkuId\":\"sreurfqkfuare\",\"marketplaceSkuVersions\":[\"hhtklnvnafvvkyfe\",\"ev\",\"bo\"]},{\"catalogPlanId\":\"cqxypokkhminq\",\"marketplaceSkuId\":\"mczngn\",\"marketplaceSkuVersions\":[\"x\",\"wuninv\"]},{\"catalogPlanId\":\"bchaqd\",\"marketplaceSkuId\":\"qecrqctmxx\",\"marketplaceSkuVersions\":[\"dmflhuytx\"]}]}")
             .toObject(SkuProperties.class);
-        Assertions.assertEquals("mwrokcdxfzzzwyja", model.publisherId());
-        Assertions.assertEquals("tlhguynuchl", model.offerId());
-        Assertions.assertEquals("ltxdwhmozu", model.content());
-        Assertions.assertEquals("zvlnsnnjz", model.contentVersion());
-        Assertions.assertEquals("olpy", model.skuMappings().get(0).catalogPlanId());
-        Assertions.assertEquals("amxqzragpgdphtv", model.skuMappings().get(0).marketplaceSkuId());
-        Assertions.assertEquals("a", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
+        Assertions.assertEquals("vqtanarfdlpuk", model.publisherId());
+        Assertions.assertEquals("yrneizjcpeo", model.offerId());
+        Assertions.assertEquals("hnmgbroux", model.content());
+        Assertions.assertEquals("bhfhpfpazjzoy", model.contentVersion());
+        Assertions.assertEquals("pdulon", model.skuMappings().get(0).catalogPlanId());
+        Assertions.assertEquals("cnpqwteht", model.skuMappings().get(0).marketplaceSkuId());
+        Assertions.assertEquals("rhrljyoogwxhn", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
     }
 }

@@ -23,7 +23,7 @@ public final class OsImagesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"validatedSolutionRecipeVersion\":\"sjnpckpluj\",\"composedImageVersion\":\"uonbdawsaop\",\"composedImageIsoUrl\":\"vmnb\",\"composedImageIsoHash\":\"jarsbbdddwok\",\"architecture\":\"arm64\",\"solutionType\":\"AzureLinux\"},\"id\":\"qk\",\"name\":\"yqjvzvc\",\"type\":\"rdspzesfkqqxu\"}";
+            = "{\"properties\":{\"validatedSolutionRecipeVersion\":\"kkhbykrsm\",\"composedImageVersion\":\"cmelycpgokut\",\"composedImageIsoUrl\":\"vybnzbnvmshfuzz\",\"composedImageIsoHash\":\"pyixlv\",\"architecture\":\"arm64\",\"solutionType\":\"AzureLinux\"},\"id\":\"ebxiauqsuptessj\",\"name\":\"wjt\",\"type\":\"tpvb\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,14 @@ public final class OsImagesGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        OsImage response
-            = manager.osImages().getWithResponse("iqissene", "rusyzai", com.azure.core.util.Context.NONE).getValue();
+        OsImage response = manager.osImages()
+            .getWithResponse("lubpebrmjjnfpght", "ttpkims", com.azure.core.util.Context.NONE)
+            .getValue();
 
-        Assertions.assertEquals("sjnpckpluj", response.properties().validatedSolutionRecipeVersion());
-        Assertions.assertEquals("uonbdawsaop", response.properties().composedImageVersion());
-        Assertions.assertEquals("vmnb", response.properties().composedImageIsoUrl());
-        Assertions.assertEquals("jarsbbdddwok", response.properties().composedImageIsoHash());
+        Assertions.assertEquals("kkhbykrsm", response.properties().validatedSolutionRecipeVersion());
+        Assertions.assertEquals("cmelycpgokut", response.properties().composedImageVersion());
+        Assertions.assertEquals("vybnzbnvmshfuzz", response.properties().composedImageIsoUrl());
+        Assertions.assertEquals("pyixlv", response.properties().composedImageIsoHash());
         Assertions.assertEquals(Architecture.ARM64, response.properties().architecture());
         Assertions.assertEquals(SolutionType.AZURE_LINUX, response.properties().solutionType());
     }

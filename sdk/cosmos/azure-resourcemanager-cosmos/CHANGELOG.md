@@ -36,6 +36,14 @@
 * `throughputBuckets()` was added
 * `withThroughputBuckets(java.util.List)` was added
 
+## 2.56.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+
 ## 2.56.1 (2026-11-02)
 
 ### Other Changes

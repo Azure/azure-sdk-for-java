@@ -96,8 +96,8 @@ public class CosmosContainerChangeFeedTest extends TestSuiteBase {
     private CosmosAsyncDatabase createdAsyncDatabase;
     private CosmosContainer createdContainer;
     private CosmosDatabase createdDatabase;
+    private boolean createdOwnDatabase;
     private final Multimap<String, ObjectNode> partitionKeyToDocuments = ArrayListMultimap.create();
-    private final String preExistingDatabaseId = CosmosDatabaseForTest.generateId();
     private FeedRangeTestData scopedData;
     private boolean expectThinClient;
 
@@ -180,7 +180,11 @@ public class CosmosContainerChangeFeedTest extends TestSuiteBase {
             }
         } finally {
             try {
-                safeDeleteSyncDatabase(createdDatabase);
+                if (createdOwnDatabase) {
+                    safeDeleteSyncDatabase(createdDatabase);
+                } else if (createdContainer != null) {
+                    safeDeleteSyncCollection(createdContainer);
+                }
             } finally {
                 safeCloseSyncClient(client);
             }
@@ -190,13 +194,8 @@ public class CosmosContainerChangeFeedTest extends TestSuiteBase {
     @AfterMethod(groups = { "emulator", "fast" })
     public void afterTest() throws Exception {
         if (this.createdContainer != null) {
-            try {
-                this.createdContainer.delete();
-            } catch (CosmosException error) {
-                if (error.getStatusCode() != 404) {
-                    throw error;
-                }
-            }
+            safeDeleteSyncCollection(this.createdContainer);
+            this.createdContainer = null;
         }
     }
 
@@ -217,7 +216,13 @@ public class CosmosContainerChangeFeedTest extends TestSuiteBase {
         client = getClientBuilder()
             .throttlingRetryOptions(throttlingRetryOptions)
             .buildClient();
-        createdDatabase = createSyncDatabase(client, preExistingDatabaseId);
+        if (SHARED_DATABASE != null) {
+            createdDatabase = client.getDatabase(SHARED_DATABASE.getId());
+            createdOwnDatabase = false;
+        } else {
+            createdDatabase = createTestSyncDatabase(client, "changeFeed");
+            createdOwnDatabase = true;
+        }
         createdAsyncDatabase = client.asyncClient().getDatabase(createdDatabase.getId());
         expectThinClient = getConnectionPolicy().getConnectionMode() == ConnectionMode.GATEWAY
             && (Boolean.TRUE.equals(Configs.isThinClientEnabled())
@@ -1481,6 +1486,7 @@ public class CosmosContainerChangeFeedTest extends TestSuiteBase {
 
         CosmosContainerResponse containerResponse =
             createdDatabase.createContainer(containerProperties, throughput, null);
+        CosmosTestResourceRegistry.registerContainer(createdDatabase.getId(), collectionName);
         assertThat(containerResponse.getRequestCharge()).isGreaterThan(0);
         validateContainerResponse(containerProperties, containerResponse);
 

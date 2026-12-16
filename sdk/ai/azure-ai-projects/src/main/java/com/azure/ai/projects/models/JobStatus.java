@@ -74,7 +74,7 @@ public final class JobStatus extends ExpandableStringEnum<JobStatus> {
     }
 
     /**
-     * Job was skipped.
+     * Job was skipped. This is terminal, but does not indicate that the requested work was performed.
      */
     @Generated
     public static final JobStatus SKIPPED = fromString("skipped");

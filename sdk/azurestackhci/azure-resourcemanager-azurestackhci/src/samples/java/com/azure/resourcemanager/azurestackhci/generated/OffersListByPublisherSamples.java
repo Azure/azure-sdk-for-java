@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class OffersListByPublisherSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListOffersByPublisher.json
+     * x-ms-original-file: 2027-01-01/ListOffersByPublisher.json
      */
     /**
      * Sample code: List Offer resources by publisher for the HCI Cluster.

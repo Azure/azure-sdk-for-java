@@ -3,6 +3,7 @@
 ## 12.33.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for service version 2026-12-06.
 
 ### Breaking Changes
 
@@ -23,6 +24,16 @@
 #### Dependency Updates
 
 - Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
+
+## 12.32.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
 
 ## 12.32.2 (2026-11-03)
 

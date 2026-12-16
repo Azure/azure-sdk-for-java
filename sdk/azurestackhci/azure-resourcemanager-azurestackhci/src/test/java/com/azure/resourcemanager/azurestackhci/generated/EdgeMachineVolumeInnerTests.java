@@ -14,16 +14,16 @@ public final class EdgeMachineVolumeInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineVolumeInner model = BinaryData.fromString(
-            "{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"to\"},\"reportedProperties\":{\"partitionId\":\"httnzqs\",\"offsetInBytes\":915039604928425021,\"name\":\"gszplus\",\"path\":\"kpdzzmssgpgv\",\"parentDiskId\":\"yejidbdqzsqun\",\"isBoot\":true,\"sizeInBytes\":\"tlvvwsnmrkkyjt\",\"sizeRemainingInBytes\":\"pwpwfkcauxuva\",\"fileSystem\":\"pfpdof\"},\"provisioningState\":\"InProgress\"},\"id\":\"lbtxluevsolzw\",\"name\":\"lfngojfsqebuuxj\",\"type\":\"hfxfjwpdkktpmb\"}")
+            "{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"aix\"},\"reportedProperties\":{\"partitionId\":\"kixsps\",\"offsetInBytes\":6677389318448875625,\"name\":\"kmvyxzerejrk\",\"path\":\"jbyetjxryoptaei\",\"parentDiskId\":\"hlbecgih\",\"isBoot\":true,\"sizeInBytes\":\"mnrrabo\",\"sizeRemainingInBytes\":\"wwxywpjhspboxhi\",\"fileSystem\":\"pskpeswyhhmif\"},\"provisioningState\":\"Disconnected\"},\"id\":\"xwwvcmmpeg\",\"name\":\"y\",\"type\":\"qvcml\"}")
             .toObject(EdgeMachineVolumeInner.class);
-        Assertions.assertEquals("to", model.properties().volumeConfiguration().reserved());
+        Assertions.assertEquals("aix", model.properties().volumeConfiguration().reserved());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EdgeMachineVolumeInner model = new EdgeMachineVolumeInner().withProperties(
-            new EdgeMachineVolumeProperties().withVolumeConfiguration(new VolumeConfiguration().withReserved("to")));
+            new EdgeMachineVolumeProperties().withVolumeConfiguration(new VolumeConfiguration().withReserved("aix")));
         model = BinaryData.fromObject(model).toObject(EdgeMachineVolumeInner.class);
-        Assertions.assertEquals("to", model.properties().volumeConfiguration().reserved());
+        Assertions.assertEquals("aix", model.properties().volumeConfiguration().reserved());
     }
 }

@@ -28,7 +28,7 @@ public final class ArcSettingsInitializeDisableProcessMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.arcSettings()
-            .initializeDisableProcess("kgpogplbjuvlnh", "nrnjhinaeg", "sbxnep", com.azure.core.util.Context.NONE);
+            .initializeDisableProcess("nhptjlrkdcy", "himmydtdtftmi", "uzjd", com.azure.core.util.Context.NONE);
 
     }
 }

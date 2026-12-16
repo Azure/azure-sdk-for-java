@@ -77,6 +77,8 @@ class SpringCloudAzureAutoconfigureRuntimeHints implements RuntimeHintsRegistrar
                 typeHint -> typeHint.withMembers(MemberCategory.INVOKE_PUBLIC_METHODS).withField("extensionMap"));
             hints.reflection().registerTypeIfPresent(classLoader,
                 "org.apache.qpid.jms.policy.JmsDefaultPrefetchPolicy", MemberCategory.INVOKE_PUBLIC_METHODS);
+            hints.reflection().registerTypeIfPresent(classLoader,
+                "org.apache.qpid.jms.policy.JmsDefaultDeserializationPolicy", MemberCategory.INVOKE_PUBLIC_METHODS);
             // The Standard-tier customizer accesses the wrapped factory and its AMQP extensions.
             hints.reflection().registerTypeIfPresent(classLoader,
                 "com.azure.servicebus.jms.ServiceBusJmsConnectionFactory", typeHint -> typeHint.withField("factory"));

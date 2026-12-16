@@ -336,7 +336,7 @@ stages:
               fetchFilter: tree:0
               fetchDepth: 0
               fetchTags: false
-              sparseCheckoutPatterns: /* !/*/ /eng /.config ${{ parameters.ServiceDirectory }} **/*.xml **/*.md !sdk/**/test-recordings !sdk/**/session-records
+              sparseCheckoutPatterns: /* !/*/ /eng /.config ${{ parameters.ServiceDirectory }} **/*.xml **/*.md **/perf-tests*.yml **/perf-tests*.yaml !sdk/**/test-recordings !sdk/**/session-records
               env:
                 AGENT_SOURCE_CHECKOUT_QUIET: 'true'
 
@@ -358,8 +358,8 @@ stages:
 
             - script: |
                 python --version
-                python eng/versioning/update_versions.py --auto-version-increment --skip-readme
-              displayName: Update pom files for incremented versions
+                python eng/versioning/update_versions.py --auto-version-increment --skip-readme --include-perf-tests --perf-tests-ga-only
+              displayName: Update pom and perf test files for incremented versions
 
             - template: /eng/common/pipelines/templates/steps/create-pull-request.yml
               parameters:
@@ -461,14 +461,17 @@ stages:
       - job: PublishPackages
         condition: or(eq(variables['SetDevVersion'], 'true'), and(eq(variables['Build.Reason'],'Schedule'), eq(variables['System.TeamProject'], 'internal')))
         displayName: Publish package to daily feed
+        timeoutInMinutes: 120
 
         templateContext:
+          sdl:
+            sbom:
+              buildComponentPath: $(Pipeline.Workspace)/azure-sdk-for-java/sdk/${{ parameters.ServiceDirectory }}
           outputs:
-            - ${{ each artifact in parameters.Artifacts }}:
-              - ${{if ne(artifact.skipPublishDevFeed, 'true')}}:
-                - output: pipelineArtifact
-                  artifactName: integration-packages-${{artifact.name}}-javadevfeed
-                  targetPath: $(Pipeline.Workspace)/packages-signed
+            - output: pipelineArtifact
+              artifactName: integration-packages-javadevfeed
+              targetPath: $(Pipeline.Workspace)/packages-signed
+              condition: and(succeeded(), eq(variables['HasDevFeedArtifacts'], 'true'))
 
         pool:
           name: $(WINDOWSPOOL)
@@ -479,12 +482,24 @@ stages:
           path: azure-sdk-build-tools
         - checkout: self
           path: azure-sdk-for-java
-          fetchDepth: 1
+          fetchFilter: tree:0
+          fetchDepth: 0
+          fetchTags: false
+          sparseCheckoutPatterns: >-
+            /* !/*/ /eng /.config
+            sdk/${{ parameters.ServiceDirectory }}
+            sdk/parents
+          env:
+            AGENT_SOURCE_CHECKOUT_QUIET: 'true'
 
         - download: current
           displayName: 'Download Artifact: packages-signed'
           artifact: packages-signed
         - pwsh: |
+            $artifacts = @($env:ARTIFACTS_JSON | ConvertFrom-Json)
+            $hasDevFeedArtifacts = @($artifacts | Where-Object { $_.skipPublishDevFeed -ne 'true' }).Count -gt 0
+            Write-Host "##vso[task.setvariable variable=HasDevFeedArtifacts]$hasDevFeedArtifacts"
+
             # For safety default to publishing to the private feed.
             # Publish to https://pkgs.dev.azure.com/azure-sdk/internal/_packaging/azure-sdk-for-java-pr/maven/v1
 
@@ -498,19 +513,20 @@ stages:
             echo "##vso[task.setvariable variable=RepositoryUrl]$devFeedUrl"
 
           displayName: Setup TargetFeed
+          env:
+            ARTIFACTS_JSON: ${{ convertToJson(parameters.Artifacts) }}
 
         - template: /eng/pipelines/templates/steps/maven-authenticate.yml
           parameters:
             SourceDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
         - template: tools/gpg/gpg.yml@azure-sdk-build-tools
 
-        - ${{ each artifact in parameters.Artifacts }}:
-          - ${{if ne(artifact.skipPublishDevFeed, 'true')}}:
-            - template: /eng/pipelines/templates/steps/java-dev-feed-publishing.yml
-              parameters:
-                ArtifactID: ${{artifact.name}}
-                GroupID: ${{artifact.groupId}}
-                RepositoryUrl: $(RepositoryUrl)
+        - template: /eng/pipelines/templates/steps/java-dev-feed-publishing.yml
+          parameters:
+            ArtifactsJson: ${{ convertToJson(parameters.Artifacts) }}
+            RepositoryUrl: $(RepositoryUrl)
+            ThrottleLimit: 4
+            Condition: eq(variables['HasDevFeedArtifacts'], 'true')
 
       - job: PublishDocsToNightlyBranch
         dependsOn: PublishPackages

@@ -16,7 +16,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineNetworkAdapterJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapterJobs_CreateOrUpdate_ApplyConfiguration.

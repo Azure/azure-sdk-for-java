@@ -11,7 +11,7 @@ public final class NetworkAdapterProvisioningStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkAdapterProvisioningStatus model
-            = BinaryData.fromString("{\"operationId\":\"qtcmiwdwisv\",\"status\":\"Succeeded\"}")
+            = BinaryData.fromString("{\"operationId\":\"zjvxdzcigg\",\"status\":\"InProgress\"}")
                 .toObject(NetworkAdapterProvisioningStatus.class);
     }
 }

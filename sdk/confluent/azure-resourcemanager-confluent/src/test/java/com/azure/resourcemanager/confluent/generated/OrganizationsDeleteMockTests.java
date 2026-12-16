@@ -27,7 +27,7 @@ public final class OrganizationsDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.organizations().delete("izetpw", "ralllibphb", com.azure.core.util.Context.NONE);
+        manager.organizations().delete("vriibakclacjfr", "xousxauzl", com.azure.core.util.Context.NONE);
 
     }
 }

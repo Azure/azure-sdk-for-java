@@ -23,7 +23,7 @@ public final class EdgeMachineDisksListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"diskConfiguration\":{\"volumes\":[{\"sizeInBytes\":\"iflrvfeowctshw\",\"path\":\"rhhasabvauz\",\"fileSystem\":\"fat\"},{\"sizeInBytes\":\"umkbpgcilbwtp\",\"path\":\"bjlpfwuq\",\"fileSystem\":\"fat\"}]},\"reportedProperties\":{\"diskName\":\"iten\",\"model\":\"kslizmpnxghamr\",\"manufacturer\":\"anchqotmmxlm\",\"isSupported\":true,\"serialNumber\":\"yvjzbjwvt\",\"firmwareVersion\":\"kbbypqs\",\"sizeInBytes\":\"sbeqieiuxhj\",\"storageType\":\"SAN\",\"diskType\":\"NVMe\",\"busLocation\":\"njjhrgkj\",\"unallocatedSizeInBytes\":\"cpihlzyxvtajfj\",\"state\":\"Offline\",\"volumes\":[{\"sizeInBytes\":\"ekurdgcpzanaqve\",\"path\":\"n\",\"fileSystem\":\"elr\",\"partitionId\":\"nb\",\"partitionNumber\":380646011,\"offsetInBytes\":385995378588041393,\"name\":\"fbageg\",\"isBoot\":true,\"sizeRemainingInBytes\":\"tckiwxggf\",\"resourceName\":\"ijxmdboe\"},{\"sizeInBytes\":\"hxhahuq\",\"path\":\"nvzsodmokrqd\",\"fileSystem\":\"gkqyjkotypcj\",\"partitionId\":\"yzzl\",\"partitionNumber\":1728777912,\"offsetInBytes\":3279391448937178526,\"name\":\"dbrbmc\",\"isBoot\":false,\"sizeRemainingInBytes\":\"prsmivapesbfz\",\"resourceName\":\"ejrwwsfvt\"},{\"sizeInBytes\":\"qxtmbl\",\"path\":\"cleuovel\",\"fileSystem\":\"prbxjtezujtou\",\"partitionId\":\"de\",\"partitionNumber\":1341608157,\"offsetInBytes\":8530478887783156900,\"name\":\"jciexuwemtgtgeb\",\"isBoot\":false,\"sizeRemainingInBytes\":\"gsks\",\"resourceName\":\"sxehaxi\"}]},\"provisioningState\":\"Connected\"},\"id\":\"xolknshgwakptb\",\"name\":\"mbglmnlbnatln\",\"type\":\"hzzcdkxortdzzvhb\"}]}";
+            = "{\"value\":[{\"properties\":{\"diskConfiguration\":{\"volumes\":[{\"sizeInBytes\":\"sfgb\",\"path\":\"ytsazlycxlubr\",\"fileSystem\":\"xfs\"},{\"sizeInBytes\":\"qbuo\",\"path\":\"rbdkgqdmvvvj\",\"fileSystem\":\"ext4\"},{\"sizeInBytes\":\"jf\",\"path\":\"xuvsveamseauuuvh\",\"fileSystem\":\"NTFS\"}]},\"reportedProperties\":{\"diskName\":\"lmufzuuysz\",\"model\":\"eemtyosdpxtsdywf\",\"manufacturer\":\"fvwgwphwxiav\",\"isSupported\":true,\"serialNumber\":\"aqgfpuhh\",\"firmwareVersion\":\"rsjum\",\"sizeInBytes\":\"jsvkbtm\",\"storageType\":\"SAN\",\"diskType\":\"SATA\",\"busLocation\":\"hkgminhecjg\",\"unallocatedSizeInBytes\":\"djmsngm\",\"state\":\"Unknown\",\"volumes\":[{\"sizeInBytes\":\"pism\",\"path\":\"mrjpjthizsa\",\"fileSystem\":\"ylzzietumzen\",\"partitionId\":\"drue\",\"partitionNumber\":1400300247,\"offsetInBytes\":2897719489420205869,\"name\":\"oibdctjwfeb\",\"isBoot\":true,\"sizeRemainingInBytes\":\"et\",\"resourceName\":\"a\"},{\"sizeInBytes\":\"czfro\",\"path\":\"y\",\"fileSystem\":\"iaiidkewqwa\",\"partitionId\":\"tldddorzljhnx\",\"partitionNumber\":1219236768,\"offsetInBytes\":7271031546834109679,\"name\":\"pilloirm\",\"isBoot\":false,\"sizeRemainingInBytes\":\"ktuqnbcjknrqmznw\",\"resourceName\":\"ku\"}]},\"provisioningState\":\"Failed\"},\"id\":\"iei\",\"name\":\"liclmoyo\",\"type\":\"oxdwff\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,13 +33,13 @@ public final class EdgeMachineDisksListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EdgeMachineDisk> response
-            = manager.edgeMachineDisks().list("rcnxaeypyqoi", "fyasyddqbwscjw", com.azure.core.util.Context.NONE);
+            = manager.edgeMachineDisks().list("akybepsihz", "ieoymp", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("iflrvfeowctshw",
+        Assertions.assertEquals("sfgb",
             response.iterator().next().properties().diskConfiguration().volumes().get(0).sizeInBytes());
-        Assertions.assertEquals("rhhasabvauz",
+        Assertions.assertEquals("ytsazlycxlubr",
             response.iterator().next().properties().diskConfiguration().volumes().get(0).path());
-        Assertions.assertEquals(DiskFileSystemType.FAT,
+        Assertions.assertEquals(DiskFileSystemType.XFS,
             response.iterator().next().properties().diskConfiguration().volumes().get(0).fileSystem());
     }
 }

@@ -76,48 +76,6 @@ function Get-ChangelogEntry {
     }
 }
 
-function Resolve-PatchDependencyVersions {
-    param(
-        [Parameter(Mandatory = $true)][System.Collections.IDictionary]$BaselineVersions,
-        [Parameter(Mandatory = $true)][xml]$Pom,
-        [Parameter(Mandatory = $true)][object]$Entry
-    )
-
-    $normalizedEntry = ($Entry.Content -replace "`r`n", "`n").TrimEnd()
-    $dependencyPattern = '(?m)^- Upgraded `(?<dependency>[^`]+)` from `(?<from>[^`]+)` to version `(?<to>[^`]+)`\.$'
-    return [regex]::Replace($normalizedEntry, $dependencyPattern, {
-        param($match)
-
-        $dependency = $match.Groups['dependency'].Value
-        $coordinates = @($Pom.project.dependencies.dependency |
-            Where-Object { $_.artifactId -eq $dependency -and $_.scope -ne 'test' } |
-            ForEach-Object { "$($_.groupId):$($_.artifactId)" } |
-            Select-Object -Unique)
-        if ($coordinates.Count -ne 1) {
-            throw "Expected one non-test dependency coordinate for '$dependency', found $($coordinates.Count)."
-        }
-
-        $coordinate = $coordinates[0]
-        if (-not $BaselineVersions.Contains($coordinate)) {
-            if ($dependency -like 'azure-*') {
-                throw "Dependency '$coordinate' was not found in the pre-reversion version_client.txt."
-            }
-            return $match.Value
-        }
-
-        $previousVersion = $BaselineVersions[$coordinate].dependency
-        $parsedVersion = ConvertTo-ComparableVersion -Version $previousVersion
-        if ($parsedVersion.Label) {
-            throw "Dependency '$coordinate' has prerelease baseline '$previousVersion' in the pre-reversion version_client.txt."
-        }
-        if ($previousVersion -eq $match.Groups['from'].Value) {
-            return $match.Value
-        }
-
-        return "- Upgraded ``$($match.Groups['dependency'].Value)`` from ``$previousVersion`` to version ``$($match.Groups['to'].Value)``."
-    })
-}
-
 function New-PatchChangelogContent {
     param([Parameter(Mandatory = $true)][object[]]$Entries)
 
@@ -130,6 +88,11 @@ function New-PatchChangelogContent {
     $lines.Add('')
 
     foreach ($entry in $Entries | Sort-Object Path) {
+        $content = ($entry.Content -replace "`r`n", "`n").TrimEnd()
+        if ($content -match '(?m)^- Upgraded `(?<dependency>[^`]+)` from `(?<version>[^`]+)` to version `\k<version>`\.$') {
+            throw "Patch changelog for '$($entry.Artifact)' ($($entry.Version)) lists '$($Matches.dependency)' as upgraded from and to '$($Matches.version)'."
+        }
+
         $metadata = [ordered]@{
             artifact = $entry.Artifact
             path = $entry.Path.Replace('\', '/')
@@ -138,7 +101,7 @@ function New-PatchChangelogContent {
 
         $lines.Add($script:PatchChangelogStartMarker)
         $lines.Add($metadata)
-        $lines.Add($entry.Content.TrimEnd())
+        $lines.Add($content)
         $lines.Add($script:PatchChangelogEndMarker)
         $lines.Add('')
     }

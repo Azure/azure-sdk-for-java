@@ -15,6 +15,7 @@ import com.azure.resourcemanager.azurestackhci.models.ClusterDesiredProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterPattern;
 import com.azure.resourcemanager.azurestackhci.models.ClusterReportedProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterSdnProperties;
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmProperties;
 import com.azure.resourcemanager.azurestackhci.models.ConnectivityStatus;
 import com.azure.resourcemanager.azurestackhci.models.IdentityProvider;
 import com.azure.resourcemanager.azurestackhci.models.IsolatedVmAttestationConfiguration;
@@ -556,6 +557,16 @@ public final class ClusterInner extends Resource {
     }
 
     /**
+     * Get the confidentialVmProperties property: Represents the Confidential Virtual Machine (CVM) support intent and
+     * current status for the cluster resource.
+     * 
+     * @return the confidentialVmProperties value.
+     */
+    public ConfidentialVmProperties confidentialVmProperties() {
+        return this.innerProperties() == null ? null : this.innerProperties().confidentialVmProperties();
+    }
+
+    /**
      * Get the sdnProperties property: Software Defined Networking Properties of the cluster.
      * 
      * @return the sdnProperties value.
@@ -604,6 +615,16 @@ public final class ClusterInner extends Resource {
      */
     public StorageType storageType() {
         return this.innerProperties() == null ? null : this.innerProperties().storageType();
+    }
+
+    /**
+     * Get the useManagedIdentityForWitness property: Indicates this cluster uses a managed identity (MSI /
+     * passwordless) cloud witness rather than a storage account access key.
+     * 
+     * @return the useManagedIdentityForWitness value.
+     */
+    public Boolean useManagedIdentityForWitness() {
+        return this.innerProperties() == null ? null : this.innerProperties().useManagedIdentityForWitness();
     }
 
     /**

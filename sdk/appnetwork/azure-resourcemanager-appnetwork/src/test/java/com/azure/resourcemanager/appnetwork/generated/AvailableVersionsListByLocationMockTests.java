@@ -22,7 +22,7 @@ public final class AvailableVersionsListByLocationMockTests {
     @Test
     public void testListByLocation() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"kubernetesVersion\":\"qzeqqkdltfzxm\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"v\",\"version\":\"gureodkwobdag\"},{\"releaseChannel\":\"tibqdxbxwakb\",\"version\":\"gqxndlkzgxhuripl\"},{\"releaseChannel\":\"podxunkb\",\"version\":\"bxmubyynt\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"rbqtkoie\",\"upgrades\":[\"eotg\",\"rlltmuwlauwzizx\",\"mpgcjefuzmuvpbt\"]}]},\"provisioningState\":\"Accepted\"},\"id\":\"orppxebmnzbtb\",\"name\":\"jpglkfgohdne\",\"type\":\"el\"}]}";
+            = "{\"value\":[{\"properties\":{\"kubernetesVersion\":\"ltmuwlauwzizx\",\"fullyManagedVersions\":{\"releaseChannels\":[{\"releaseChannel\":\"pgcjefuzmuvp\",\"version\":\"ttdumorppxebmnzb\"},{\"releaseChannel\":\"bhjpglkfgohdne\",\"version\":\"el\"},{\"releaseChannel\":\"phsdyhto\",\"version\":\"fikdowwqu\"},{\"releaseChannel\":\"v\",\"version\":\"zx\"}]},\"selfManagedVersions\":{\"versions\":[{\"version\":\"vithh\",\"upgrades\":[\"o\",\"osggbhc\"]},{\"version\":\"hfwdsjnkaljutiis\",\"upgrades\":[\"cffgdkzzewk\",\"vhqcrail\",\"pnppfuf\",\"rwdmhdlxyjrxsa\"]},{\"version\":\"afcnih\",\"upgrades\":[\"qapnedgfbcv\",\"cvqvpkeqdcv\",\"rhvoods\",\"tbobz\"]},{\"version\":\"opcjwvnhd\",\"upgrades\":[\"wmgxcxrsl\"]}]},\"provisioningState\":\"Canceled\"},\"id\":\"wuoegrpk\",\"name\":\"jw\",\"type\":\"iyq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,16 @@ public final class AvailableVersionsListByLocationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<AvailableVersion> response
-            = manager.availableVersions().listByLocation("tppjflcx", "gaokonzmnsikv", com.azure.core.util.Context.NONE);
+            = manager.availableVersions().listByLocation("lrb", "tkoievseotgq", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("qzeqqkdltfzxm", response.iterator().next().properties().kubernetesVersion());
-        Assertions.assertEquals("v",
+        Assertions.assertEquals("ltmuwlauwzizx", response.iterator().next().properties().kubernetesVersion());
+        Assertions.assertEquals("pgcjefuzmuvp",
             response.iterator().next().properties().fullyManagedVersions().releaseChannels().get(0).releaseChannel());
-        Assertions.assertEquals("gureodkwobdag",
+        Assertions.assertEquals("ttdumorppxebmnzb",
             response.iterator().next().properties().fullyManagedVersions().releaseChannels().get(0).version());
-        Assertions.assertEquals("rbqtkoie",
+        Assertions.assertEquals("vithh",
             response.iterator().next().properties().selfManagedVersions().versions().get(0).version());
-        Assertions.assertEquals("eotg",
+        Assertions.assertEquals("o",
             response.iterator().next().properties().selfManagedVersions().versions().get(0).upgrades().get(0));
     }
 }

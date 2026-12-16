@@ -3,6 +3,7 @@
 ## 12.38.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for service version 2026-12-06.
 - Session-based authentication now also applies to Blob GET requests that use structured message content validation
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
 
@@ -24,6 +25,9 @@
 - Added `getMetadata()` and `setMetadata(Map<String, String>)` to `BlobUploadFromUrlOptions`, so that
     `uploadFromUrlWithResponse` on `BlockBlobClient` and `BlockBlobAsyncClient` can set the destination blob's metadata.
     (#51447)
+- Fixed `getContentMd5()` on the `BlobProperties` returned by `downloadToFile`, `openInputStream`, and
+  `openSeekableByteChannelRead`. These downloads use ranged requests, so it reported `null`, or the MD5 of the first
+  downloaded range when range MD5 was requested, instead of the blob's MD5. It now matches `getProperties()`.
 
 ### Other Changes
 
@@ -50,6 +54,17 @@
 
 - Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
 - Upgraded `azure-storage-internal-avro` from `12.22.2` to version `12.23.0-beta.1`.
+
+## 12.37.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
+- Upgraded `azure-storage-internal-avro` from `12.22.2` to version `12.22.3`.
 
 ## 12.37.2 (2026-11-03)
 

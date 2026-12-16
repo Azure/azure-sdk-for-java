@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class ArcSettingsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DeleteArcSetting.json
+     * x-ms-original-file: 2027-01-01/DeleteArcSetting.json
      */
     /**
      * Sample code: Delete ArcSetting.

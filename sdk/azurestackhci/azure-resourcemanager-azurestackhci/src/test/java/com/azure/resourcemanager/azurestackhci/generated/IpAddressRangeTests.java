@@ -12,16 +12,16 @@ public final class IpAddressRangeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpAddressRange model
-            = BinaryData.fromString("{\"startIp\":\"zaj\",\"endIp\":\"nsjhwjuyxxb\"}").toObject(IpAddressRange.class);
-        Assertions.assertEquals("zaj", model.startIp());
-        Assertions.assertEquals("nsjhwjuyxxb", model.endIp());
+            = BinaryData.fromString("{\"startIp\":\"fynn\",\"endIp\":\"muii\"}").toObject(IpAddressRange.class);
+        Assertions.assertEquals("fynn", model.startIp());
+        Assertions.assertEquals("muii", model.endIp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpAddressRange model = new IpAddressRange().withStartIp("zaj").withEndIp("nsjhwjuyxxb");
+        IpAddressRange model = new IpAddressRange().withStartIp("fynn").withEndIp("muii");
         model = BinaryData.fromObject(model).toObject(IpAddressRange.class);
-        Assertions.assertEquals("zaj", model.startIp());
-        Assertions.assertEquals("nsjhwjuyxxb", model.endIp());
+        Assertions.assertEquals("fynn", model.startIp());
+        Assertions.assertEquals("muii", model.endIp());
     }
 }

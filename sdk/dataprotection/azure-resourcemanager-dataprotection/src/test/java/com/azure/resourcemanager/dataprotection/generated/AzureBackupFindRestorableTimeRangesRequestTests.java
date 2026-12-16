@@ -14,22 +14,22 @@ public final class AzureBackupFindRestorableTimeRangesRequestTests {
     public void testDeserialize() throws Exception {
         AzureBackupFindRestorableTimeRangesRequest model = BinaryData
             .fromString(
-                "{\"sourceDataStoreType\":\"ArchiveStore\",\"startTime\":\"bizikayuhq\",\"endTime\":\"jbsybbqw\"}")
+                "{\"sourceDataStoreType\":\"VaultStore\",\"startTime\":\"rgguf\",\"endTime\":\"aomtbghhavgrvkff\"}")
             .toObject(AzureBackupFindRestorableTimeRangesRequest.class);
-        Assertions.assertEquals(RestoreSourceDataStoreType.ARCHIVE_STORE, model.sourceDataStoreType());
-        Assertions.assertEquals("bizikayuhq", model.startTime());
-        Assertions.assertEquals("jbsybbqw", model.endTime());
+        Assertions.assertEquals(RestoreSourceDataStoreType.VAULT_STORE, model.sourceDataStoreType());
+        Assertions.assertEquals("rgguf", model.startTime());
+        Assertions.assertEquals("aomtbghhavgrvkff", model.endTime());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AzureBackupFindRestorableTimeRangesRequest model = new AzureBackupFindRestorableTimeRangesRequest()
-            .withSourceDataStoreType(RestoreSourceDataStoreType.ARCHIVE_STORE)
-            .withStartTime("bizikayuhq")
-            .withEndTime("jbsybbqw");
+            .withSourceDataStoreType(RestoreSourceDataStoreType.VAULT_STORE)
+            .withStartTime("rgguf")
+            .withEndTime("aomtbghhavgrvkff");
         model = BinaryData.fromObject(model).toObject(AzureBackupFindRestorableTimeRangesRequest.class);
-        Assertions.assertEquals(RestoreSourceDataStoreType.ARCHIVE_STORE, model.sourceDataStoreType());
-        Assertions.assertEquals("bizikayuhq", model.startTime());
-        Assertions.assertEquals("jbsybbqw", model.endTime());
+        Assertions.assertEquals(RestoreSourceDataStoreType.VAULT_STORE, model.sourceDataStoreType());
+        Assertions.assertEquals("rgguf", model.startTime());
+        Assertions.assertEquals("aomtbghhavgrvkff", model.endTime());
     }
 }

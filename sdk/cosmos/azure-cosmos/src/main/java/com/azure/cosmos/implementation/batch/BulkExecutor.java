@@ -12,6 +12,8 @@ import com.azure.cosmos.CosmosException;
 import com.azure.cosmos.CosmosItemSerializer;
 import com.azure.cosmos.ThrottlingRetryOptions;
 import com.azure.cosmos.implementation.AsyncDocumentClient;
+import com.azure.cosmos.implementation.BadRequestException;
+import com.azure.cosmos.implementation.Configs;
 import com.azure.cosmos.implementation.CosmosBulkExecutionOptionsImpl;
 import com.azure.cosmos.implementation.CosmosSchedulers;
 import com.azure.cosmos.implementation.Constants;
@@ -52,6 +54,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
@@ -417,10 +420,7 @@ public final class BulkExecutor<TContext> implements Disposable {
                                                        return Pair.of(partitionScopeThresholds, operation);
                                                    });
                         })
-                    .groupBy(Pair::getKey, Pair::getValue)
-                    .flatMap(
-                        this::executePartitionedGroup,
-                        maxConcurrentCosmosPartitions)
+                    .transform(operations -> this.validateAndExecuteOperations(operations, maxConcurrentCosmosPartitions))
                     .subscribeOn(this.executionScheduler)
                     .doOnNext(requestAndResponse -> {
 
@@ -469,6 +469,52 @@ public final class BulkExecutor<TContext> implements Disposable {
                         }
                     });
             });
+    }
+
+    private Flux<CosmosBulkOperationResponse<TContext>> validateAndExecuteOperations(
+        Flux<Pair<PartitionScopeThresholds, CosmosItemOperation>> operations,
+        int maxConcurrentCosmosPartitions) {
+
+        if (!Configs.isIdValueValidationEnabled()) {
+            return this.executePartitionedOperations(operations, maxConcurrentCosmosPartitions);
+        }
+
+        // Validate before buffering so a rejected item cannot fail unrelated operations in its micro-batch.
+        return operations
+            .map(operation -> Pair.of(operation, this.validateOperation(operation.getValue())))
+            .publish(validatedOperations -> Flux.merge(
+                validatedOperations
+                    .filter(operation -> operation.getValue().isPresent())
+                    .map(operation -> operation.getValue().get()),
+                this.executePartitionedOperations(
+                    validatedOperations
+                        .filter(operation -> !operation.getValue().isPresent())
+                        .map(Pair::getKey),
+                    maxConcurrentCosmosPartitions)));
+    }
+
+    private Flux<CosmosBulkOperationResponse<TContext>> executePartitionedOperations(
+        Flux<Pair<PartitionScopeThresholds, CosmosItemOperation>> operations,
+        int maxConcurrentCosmosPartitions) {
+
+        return operations
+            .groupBy(Pair::getKey, Pair::getValue)
+            .flatMap(this::executePartitionedGroup, maxConcurrentCosmosPartitions);
+    }
+
+    private Optional<CosmosBulkOperationResponse<TContext>> validateOperation(CosmosItemOperation operation) {
+        try {
+            ((CosmosItemOperationBase) operation).getSerializedOperation(this.effectiveItemSerializer);
+            return Optional.empty();
+        } catch (BadRequestException exception) {
+            if (exception.getSubStatusCode() != HttpConstants.SubStatusCodes.INVALID_ID_VALUE) {
+                throw exception;
+            }
+            ((ItemBulkOperation<?, ?>) operation).getStatusTracker()
+                .recordStatusCode(exception.getStatusCode(), exception.getSubStatusCode());
+            return Optional.of(ModelBridgeInternal.createCosmosBulkOperationResponse(
+                operation, exception, this.getActualContext(operation)));
+        }
     }
 
     private Mono<String> resolvePartitionKeyRangeId(CosmosItemOperation operation) {

@@ -125,6 +125,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -533,6 +534,46 @@ public class BlobAsyncApiTests extends BlobTestBase {
                     assertNotNull(properties.getAccessTierChangeTime());
                 })
                 .verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
+    @Test
+    public void downloadToFilePropertiesContentMd5MatchesGetProperties() throws IOException {
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+
+        try {
+            StepVerifier
+                .create(Mono.zip(bc.getProperties(),
+                    bc.downloadToFileWithResponse(new BlobDownloadToFileOptions(testFile.getPath()))))
+                .assertNext(tuple -> {
+                    assertNotNull(tuple.getT1().getContentMd5());
+                    assertArrayEquals(tuple.getT1().getContentMd5(), tuple.getT2().getValue().getContentMd5());
+                })
+                .verifyComplete();
+        } finally {
+            Files.deleteIfExists(testFile.toPath());
+        }
+    }
+
+    @Test
+    public void downloadToFileChunkedWithRangeMd5PropertiesContentMd5MatchesGetProperties() throws IOException {
+        // The blob spans several chunks and range MD5 is requested, so the first response's Content-MD5 is the MD5 of
+        // the first chunk only, not of the blob.
+        File testFile = new File(generateResourceName(entityNo) + ".txt");
+        Files.deleteIfExists(testFile.toPath());
+        BlobDownloadToFileOptions options = new BlobDownloadToFileOptions(testFile.getPath())
+            .setParallelTransferOptions(new com.azure.storage.common.ParallelTransferOptions().setBlockSizeLong(256L))
+            .setRetrieveContentRangeMd5(true);
+
+        try {
+            StepVerifier.create(bc.upload(BinaryData.fromBytes(getRandomByteArray(Constants.KB)), true)
+                .then(Mono.zip(bc.getProperties(), bc.downloadToFileWithResponse(options)))).assertNext(tuple -> {
+                    assertNotNull(tuple.getT1().getContentMd5());
+                    assertArrayEquals(tuple.getT1().getContentMd5(), tuple.getT2().getValue().getContentMd5());
+                }).verifyComplete();
         } finally {
             Files.deleteIfExists(testFile.toPath());
         }

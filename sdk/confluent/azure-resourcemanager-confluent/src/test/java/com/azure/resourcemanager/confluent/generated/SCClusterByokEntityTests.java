@@ -12,20 +12,20 @@ public final class SCClusterByokEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SCClusterByokEntity model
-            = BinaryData.fromString("{\"id\":\"qapnedgfbcv\",\"related\":\"vq\",\"resourceName\":\"keqdcvdrhvoods\"}")
+            = BinaryData.fromString("{\"id\":\"qugjhkycube\",\"related\":\"gssofwq\",\"resourceName\":\"qal\"}")
                 .toObject(SCClusterByokEntity.class);
-        Assertions.assertEquals("qapnedgfbcv", model.id());
-        Assertions.assertEquals("vq", model.related());
-        Assertions.assertEquals("keqdcvdrhvoods", model.resourceName());
+        Assertions.assertEquals("qugjhkycube", model.id());
+        Assertions.assertEquals("gssofwq", model.related());
+        Assertions.assertEquals("qal", model.resourceName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SCClusterByokEntity model
-            = new SCClusterByokEntity().withId("qapnedgfbcv").withRelated("vq").withResourceName("keqdcvdrhvoods");
+            = new SCClusterByokEntity().withId("qugjhkycube").withRelated("gssofwq").withResourceName("qal");
         model = BinaryData.fromObject(model).toObject(SCClusterByokEntity.class);
-        Assertions.assertEquals("qapnedgfbcv", model.id());
-        Assertions.assertEquals("vq", model.related());
-        Assertions.assertEquals("keqdcvdrhvoods", model.resourceName());
+        Assertions.assertEquals("qugjhkycube", model.id());
+        Assertions.assertEquals("gssofwq", model.related());
+        Assertions.assertEquals("qal", model.resourceName());
     }
 }
