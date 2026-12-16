@@ -1,6 +1,6 @@
 # Release History
 
-## 2.57.0 (2026-11-06)
+## 2.57.0 (2026-12-16)
 
 - Package api-version 2026-07-15.
 
