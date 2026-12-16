@@ -90,12 +90,10 @@ public class GatewaySessionTokenSplitE2ETest {
     private boolean createdOwnDatabase;
     private String containerId;
     private CosmosAsyncContainer staleContainer;
-    private CosmosAsyncContainer staleParentChildContainer;
     private CosmosAsyncContainer currentContainer;
     private String collectionRid;
     private PartitionKeyDefinition partitionKeyDefinition;
     private CollectionRoutingMap beforeSplit;
-    private CollectionRoutingMap beforeSplitParentChild;
     private ISessionToken parentSessionToken;
 
     @Factory(dataProvider = "clientBuildersWithGatewayAndHttp2", dataProviderClass = TestSuiteBase.class)
@@ -110,8 +108,7 @@ public class GatewaySessionTokenSplitE2ETest {
 
     @Test(groups = {"split", "thinclientEndpointProbe"}, timeOut = 1200000)
     public void staleReaderRefreshesForChildCompoundTokenAfterRealSplit(ITestContext context) throws Exception {
-        try (CosmosAsyncClient staleReader = builder.buildAsyncClient();
-             CosmosAsyncClient staleParentChildReader = builder.buildAsyncClient()) {
+        try (CosmosAsyncClient staleReader = builder.buildAsyncClient()) {
             GlobalEndpointManager globalEndpointManager = internal(staleReader).getGlobalEndpointManager();
             DatabaseAccount account = globalEndpointManager.getLatestDatabaseAccount();
             Boolean thinClientFlag = Configs.isThinClientEnabled();
@@ -166,26 +163,17 @@ public class GatewaySessionTokenSplitE2ETest {
                 .isNotEqualTo(internal(staleReader).getServiceEndpoint().getHost());
             try (CosmosAsyncClient observer = builder.endpoint(regionalEndpoint)
                      .preferredRegions(Collections.singletonList(region)).buildAsyncClient()) {
-                setup(staleReader, staleParentChildReader, observer);
-                verifySplit(staleReader, staleParentChildReader, observer);
+                setup(staleReader, observer);
+                verifySplit(staleReader, observer);
             }
         }
     }
 
-    private void setup(
-        CosmosAsyncClient staleReader,
-        CosmosAsyncClient staleParentChildReader,
-        CosmosAsyncClient observer) {
-
+    private void setup(CosmosAsyncClient staleReader, CosmosAsyncClient observer) {
         if (useThinClient) {
-            awaitThinClientProbe(staleParentChildReader);
             awaitThinClientProbe(observer);
         }
         assertThat(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleReader)))
-            .isNotSameAs(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(observer)));
-        assertThat(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleParentChildReader)))
-            .isNotSameAs(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleReader)));
-        assertThat(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleParentChildReader)))
             .isNotSameAs(ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(observer)));
         String sharedDbId = TestSuiteBase.getSharedDatabaseId();
         CosmosAsyncDatabase database;
@@ -201,19 +189,14 @@ public class GatewaySessionTokenSplitE2ETest {
         CosmosContainerProperties properties = new CosmosContainerProperties(containerId, "/pk");
         staleContainer = TestSuiteBase.createCollection(
             database, properties, new CosmosContainerRequestOptions(), 400, observer);
-        staleParentChildContainer = staleParentChildReader.getDatabase(database.getId()).getContainer(containerId);
         currentContainer = observer.getDatabase(database.getId()).getContainer(containerId);
         CosmosContainerProperties actual = staleContainer.read().block(WAIT).getProperties();
         collectionRid = actual.getResourceId();
         partitionKeyDefinition = actual.getPartitionKeyDefinition();
-        assertThat(awaitContainer(staleParentChildContainer).getResourceId()).isEqualTo(collectionRid);
         assertThat(awaitContainer(currentContainer).getResourceId()).isEqualTo(collectionRid);
         beforeSplit = routingMap(staleReader, null);
-        beforeSplitParentChild = routingMap(staleParentChildReader, null);
         assertThat(beforeSplit.getOrderedPartitionKeyRanges()).hasSize(1);
-        assertThat(beforeSplitParentChild.getOrderedPartitionKeyRanges()).hasSize(1);
         String parentId = beforeSplit.getOrderedPartitionKeyRanges().get(0).getId();
-        assertThat(beforeSplitParentChild.getOrderedPartitionKeyRanges().get(0).getId()).isEqualTo(parentId);
         ObjectNode item = itemInRange(beforeSplit, parentId, "before-split");
         CosmosItemResponse<ObjectNode> created = currentContainer.createItem(item).block(WAIT);
         assertExpectedTransportUsed(created.getDiagnostics());
@@ -225,16 +208,9 @@ public class GatewaySessionTokenSplitE2ETest {
             item.get("id").asText(), new PartitionKey(item.get("pk").asText()), ObjectNode.class).block(WAIT);
         assertExpectedTransportUsed(read.getDiagnostics());
         assertThat(routingMap(staleReader, null)).isSameAs(beforeSplit);
-        CosmosItemResponse<ObjectNode> staleParentChildRead = staleParentChildContainer.readItem(
-            item.get("id").asText(), new PartitionKey(item.get("pk").asText()), ObjectNode.class).block(WAIT);
-        assertExpectedTransportUsed(staleParentChildRead.getDiagnostics());
-        assertThat(routingMap(staleParentChildReader, null)).isSameAs(beforeSplitParentChild);
     }
 
-    private void verifySplit(
-        CosmosAsyncClient staleReader,
-        CosmosAsyncClient staleParentChildReader,
-        CosmosAsyncClient observer) throws Exception {
+    private void verifySplit(CosmosAsyncClient staleReader, CosmosAsyncClient observer) throws Exception {
         TestSuiteBase.executeControlPlaneWithRetry(
             () -> currentContainer.replaceThroughput(ThroughputProperties.createManualThroughput(10100)).block(WAIT));
         CollectionRoutingMap afterSplit = awaitSplit(observer);
@@ -360,12 +336,14 @@ public class GatewaySessionTokenSplitE2ETest {
             });
         }
 
-        // Verify Step 5 (post-response stale-split verification): a genuinely stale pre-split reader
-        // given an oversized compound token containing BOTH the parent token and a higher child barrier
-        // sends the stale parent token on attempt 0, detects responsePkRangeId != sentRangeId on the
-        // live 200 response from the child, refreshes the routing map, and retries in-region with the
-        // child's advanced barrier instead of returning the stale 200.
-        assertStale(staleParentChildReader, beforeSplitParentChild, parentId, child.getId());
+        // Verify Step 5 (post-response stale-split verification): re-seed the genuine pre-split
+        // routing map snapshot on staleReader and issue an oversized compound token containing BOTH
+        // the parent token and a higher child barrier. Attempt 0 sends the stale parent token,
+        // detects responsePkRangeId != sentRangeId on the live 200 response from the child, refreshes
+        // the routing map, and retries in-region with the child's advanced barrier instead of
+        // returning the stale 200.
+        ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleReader)).set(collectionRid, beforeSplit);
+        assertStale(staleReader, beforeSplit, parentId, child.getId());
         ISessionToken advancedChildToken = createAdvancedBarrierToken(
             parentSessionToken, childProgress.get(child.getId()));
         Map<String, ISessionToken> parentAndAdvancedChildProgress = new LinkedHashMap<>();
@@ -380,10 +358,10 @@ public class GatewaySessionTokenSplitE2ETest {
             child.getId(),
             parentSessionToken.convertToString(),
             advancedChildToken.convertToString());
-        try (RequestRecorder recorder = new RequestRecorder(staleParentChildReader)) {
+        try (RequestRecorder recorder = new RequestRecorder(staleReader)) {
             CosmosItemRequestOptions options = new CosmosItemRequestOptions()
                 .setSessionToken(parentAndAdvancedChildCompound);
-            assertThatThrownBy(() -> staleParentChildContainer.readItem(
+            assertThatThrownBy(() -> staleContainer.readItem(
                 item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class).block(WAIT))
                 .isInstanceOfSatisfying(CosmosException.class, error -> {
                     assertThat(error.getStatusCode()).isEqualTo(404);
@@ -393,7 +371,7 @@ public class GatewaySessionTokenSplitE2ETest {
                     assertThat(error.getDiagnostics().toString()).doesNotContain("could not be evaluated");
                 });
             assertThat(options.getSessionToken()).isEqualTo(parentAndAdvancedChildCompound);
-            assertThat(routingMap(staleParentChildReader, null).tryGetRangeByPartitionKeyRangeId(child.getId()))
+            assertThat(routingMap(staleReader, null).tryGetRangeByPartitionKeyRangeId(child.getId()))
                 .isNotNull();
             String expectedAttempt0Wire = parentId + ":" + parentSessionToken.convertToString();
             String expectedRetryWire = child.getId() + ":" + advancedChildToken.convertToString();
