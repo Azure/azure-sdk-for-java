@@ -9,10 +9,16 @@ import com.azure.cosmos.implementation.Utils.ValueHolder;
 import com.azure.cosmos.implementation.query.orderbyquery.OrderByResumeValueFormatter;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.regex.Matcher;
@@ -84,16 +90,34 @@ public class OrderByResumeFilterTest {
     }
 
     @Test(groups = { "unit" })
-    public void multipleOrderByItemsAreEscaped() {
-        OrderByContinuationToken token = tokenWithItems("[{\"item\":\"a\\\"b\"},{\"item\":7}]");
+    public void singleOrderByDescendingExclusiveFiltersMatchExactly() {
+        OrderByDocumentQueryExecutionContext.FormattedFilterInfo info = OrderByDocumentQueryExecutionContext.getFormattedFilters(
+            Collections.singletonList(EXPRESSION),
+            tokenWithItems("[{\"item\":\"5\\\" tall OR wide\"}]").getOrderByItems(),
+            Collections.singletonList(SortOrder.Descending),
+            false);
 
-        String filter = OrderByDocumentQueryExecutionContext.getFormattedFilters(
+        String types = " OR NOT IS_DEFINED(c.title) OR IS_NULL(c.title) OR IS_BOOLEAN(c.title) OR IS_NUMBER(c.title))";
+        assertThat(info.getFilterForRangesLeftOfTheTargetRange()).isEqualTo("(c.title < \"5\\\" tall OR wide\"" + types);
+        assertThat(info.getFilterForTargetRange()).isEqualTo("(c.title < \"5\\\" tall OR wide\"" + types);
+        assertThat(info.getFilterForRangesRightOfTheTargetRange()).isEqualTo("(c.title <= \"5\\\" tall OR wide\"" + types);
+    }
+
+    @Test(groups = { "unit" })
+    public void multipleOrderByFiltersMatchExactly() {
+        OrderByDocumentQueryExecutionContext.FormattedFilterInfo info = OrderByDocumentQueryExecutionContext.getFormattedFilters(
             Arrays.asList("c.a", "c.b"),
-            token.getOrderByItems(),
+            tokenWithItems("[{\"item\":\"C:\\\\temp\\\\\"},{\"item\":\"5\\\" tall OR wide\"}]").getOrderByItems(),
             Arrays.asList(SortOrder.Ascending, SortOrder.Descending),
-            true).getFilterForTargetRange();
+            true);
 
-        assertThat(filter).contains("c.a = \"a\\\"b\"").contains("c.b <= 7");
+        String a = "\"C:\\\\temp\\\\\"";
+        String b = "\"5\\\" tall OR wide\"";
+        String firstColumn = "((c.a > " + a + " OR IS_ARRAY(c.a) OR IS_OBJECT(c.a))) OR ((c.a = " + a + ") AND (c.b ";
+        String bTypes = " OR NOT IS_DEFINED(c.b) OR IS_NULL(c.b) OR IS_BOOLEAN(c.b) OR IS_NUMBER(c.b)))";
+        assertThat(info.getFilterForRangesLeftOfTheTargetRange()).isEqualTo(firstColumn + "< " + b + bTypes);
+        assertThat(info.getFilterForTargetRange()).isEqualTo(firstColumn + "<= " + b + bTypes);
+        assertThat(info.getFilterForRangesRightOfTheTargetRange()).isEqualTo(firstColumn + "<= " + b + bTypes);
     }
 
     @Test(groups = { "unit" })
@@ -113,10 +137,84 @@ public class OrderByResumeFilterTest {
     }
 
     @Test(groups = { "unit" })
-    public void nonFiniteNumbersAreBadRequest() {
-        assertThatThrownBy(() -> OrderByResumeValueFormatter.toSqlLiteral(Double.NaN))
-            .isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> OrderByResumeValueFormatter.toSqlLiteral(Double.POSITIVE_INFINITY))
+    public void unsupportedLaterItemThrowsIllegalArgumentBeforeFormatting() {
+        QueryItem[] items = {
+            itemOf(JsonNodeFactory.instance.numberNode(Double.POSITIVE_INFINITY)),
+            itemOf(JsonNodeFactory.instance.numberNode(new BigInteger("123456789012345678901234567890")))
+        };
+
+        assertThatThrownBy(() -> OrderByDocumentQueryExecutionContext.getFormattedFilters(
+            Arrays.asList("c.a", "c.b"),
+            items,
+            Arrays.asList(SortOrder.Ascending, SortOrder.Ascending),
+            true)).isExactlyInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Unexpected type: class com.fasterxml.jackson.databind.node.BigIntegerNode");
+    }
+
+    @DataProvider(name = "overflowingTokenItems")
+    public Object[][] overflowingTokenItems() {
+        return new Object[][] {
+            { "1e400", "\"Infinity\"" },
+            { "-1e400", "\"-Infinity\"" },
+            { "[1e400]", "[\"Infinity\"]" },
+            { "{\"a\":1e400}", "{\"a\": \"Infinity\"}" },
+        };
+    }
+
+    @Test(groups = { "unit" }, dataProvider = "overflowingTokenItems")
+    public void overflowingTokenNumbersAreReadAsStrings(String itemJson, String expectedLiteral) {
+        // Token parsing re-serializes items, so an overflowing number arrives as the string "Infinity", as before.
+        assertThat(targetLiteral(tokenWithItems("[{\"item\":" + itemJson + "}]"))).isEqualTo(expectedLiteral);
+    }
+
+    @DataProvider(name = "nonFiniteItems")
+    public Object[][] nonFiniteItems() {
+        JsonNodeFactory f = JsonNodeFactory.instance;
+        return new Object[][] {
+            { f.numberNode(Double.POSITIVE_INFINITY) },
+            { f.numberNode(Double.NEGATIVE_INFINITY) },
+            { f.numberNode(Double.NaN) },
+            { f.arrayNode().add(Double.POSITIVE_INFINITY) },
+            { f.objectNode().put("a", Float.NaN) },
+        };
+    }
+
+    @Test(groups = { "unit" }, dataProvider = "nonFiniteItems")
+    public void nonFiniteNumbersAreBadRequest(JsonNode value) {
+        assertThatThrownBy(() -> OrderByDocumentQueryExecutionContext.getFormattedFilters(
+            Collections.singletonList(EXPRESSION),
+            new QueryItem[] { itemOf(value) },
+            Collections.singletonList(SortOrder.Ascending),
+            true)).isInstanceOfSatisfying(BadRequestException.class, e -> {
+                assertThat(e.getStatusCode()).isEqualTo(400);
+                assertThat(e.getMessage()).contains("INVALID orderByItems in the continuation token for OrderBy~Context.");
+            });
+    }
+
+    @Test(groups = { "unit" })
+    public void nonAsciiAndControlCharactersAreUnicodeEscaped() {
+        assertThat(OrderByResumeValueFormatter.toSqlLiteral("a\u0001\u007f\u00e9\ud83d\ude00/'"))
+            .isEqualTo("\"a\\u0001\\u007f\\u00e9\\ud83d\\ude00/'\"");
+    }
+
+    @Test(groups = { "unit" })
+    public void floatAndDecimalNodesKeepTheirPrecision() {
+        ArrayNode node = JsonNodeFactory.instance.arrayNode().add(0.1f).add(new BigDecimal("1.10")).add(7L);
+
+        assertThat(OrderByResumeValueFormatter.toSqlLiteral(node)).isEqualTo("[0.1, 1.10, 7]");
+    }
+
+    @Test(groups = { "unit" })
+    public void excessiveNestingIsBadRequest() {
+        ArrayNode root = JsonNodeFactory.instance.arrayNode();
+        ArrayNode current = root;
+        for (int i = 1; i < 1000; i++) {
+            current = current.addArray();
+        }
+        assertThat(OrderByResumeValueFormatter.toSqlLiteral(root)).startsWith("[[[");
+
+        current.addArray();
+        assertThatThrownBy(() -> OrderByResumeValueFormatter.toSqlLiteral(root))
             .isInstanceOf(BadRequestException.class);
     }
 
@@ -135,6 +233,12 @@ public class OrderByResumeFilterTest {
             token.getOrderByItems(),
             Collections.singletonList(SortOrder.Ascending),
             true);
+    }
+
+    private static QueryItem itemOf(JsonNode value) {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.set("item", value);
+        return new QueryItem(node);
     }
 
     private static OrderByContinuationToken tokenWithItems(String orderByItemsJson) {

@@ -252,6 +252,11 @@ public class OrderByDocumentQueryExecutionContext
             throw new IllegalArgumentException("expressions.size() != orderByItems.length");
         }
 
+        // Validate every item type before formatting, so unsupported types keep failing with IllegalArgumentException.
+        for (QueryItem orderByItem : orderByItems) {
+            ItemTypeHelper.getOrderByItemType(orderByItem.getItem());
+        }
+
         // When we run cross partition queries,
         // we only serialize the continuation token for the partition that we left off
         // on.

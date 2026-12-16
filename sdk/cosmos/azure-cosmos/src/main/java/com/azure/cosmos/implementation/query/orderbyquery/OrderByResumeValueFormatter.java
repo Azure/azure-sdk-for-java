@@ -4,7 +4,6 @@
 package com.azure.cosmos.implementation.query.orderbyquery;
 
 import com.azure.cosmos.implementation.BadRequestException;
-import com.fasterxml.jackson.core.io.JsonStringEncoder;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.Iterator;
@@ -15,6 +14,8 @@ import java.util.Map;
  * Only JSON value types are accepted, and every string is escaped so each value forms exactly one literal.
  */
 public final class OrderByResumeValueFormatter {
+    // Matches the default Jackson nesting limit; deeper values are rejected instead of recursing further.
+    private static final int MAX_DEPTH = 1000;
     private static final String INVALID_ITEM_MESSAGE = "INVALID orderByItems in the continuation token for OrderBy~Context.";
 
     private OrderByResumeValueFormatter() {
@@ -41,7 +42,7 @@ public final class OrderByResumeValueFormatter {
         } else if (item instanceof Double) {
             appendDouble(sb, (Double) item);
         } else if (item instanceof JsonNode && (((JsonNode) item).isArray() || ((JsonNode) item).isObject())) {
-            appendNode(sb, (JsonNode) item);
+            appendNode(sb, (JsonNode) item, 1);
         } else {
             // Same exception ItemTypeHelper.getOrderByItemType raised for these types before values were escaped.
             throw new IllegalArgumentException(String.format("Unexpected type: %s", item.getClass().toString()));
@@ -50,28 +51,35 @@ public final class OrderByResumeValueFormatter {
         return sb.toString();
     }
 
-    private static void appendNode(StringBuilder sb, JsonNode node) {
+    private static void appendNode(StringBuilder sb, JsonNode node, int depth) {
+        if (depth > MAX_DEPTH) {
+            throw invalidItem();
+        }
+
         if (node.isTextual()) {
             appendString(sb, node.textValue());
         } else if (node.isBoolean()) {
             sb.append(node.booleanValue() ? "true" : "false");
         } else if (node.isNull()) {
             sb.append("null");
-        } else if (node.isIntegralNumber()) {
-            sb.append(node.bigIntegerValue());
-        } else if (node.isFloatingPointNumber()) {
-            if (node.isBigDecimal()) {
-                sb.append(node.decimalValue().toString());
-            } else {
-                appendDouble(sb, node.doubleValue());
+        } else if (node.isDouble()) {
+            appendDouble(sb, node.doubleValue());
+        } else if (node.isFloat()) {
+            // Float.toString keeps 0.1f as 0.1 instead of widening it to a double.
+            float value = node.floatValue();
+            if (Float.isNaN(value) || Float.isInfinite(value)) {
+                throw invalidItem();
             }
+            sb.append(value);
+        } else if (node.isNumber()) {
+            sb.append(node.numberValue().toString());
         } else if (node.isArray()) {
             sb.append('[');
             for (int i = 0; i < node.size(); i++) {
                 if (i > 0) {
                     sb.append(", ");
                 }
-                appendNode(sb, node.get(i));
+                appendNode(sb, node.get(i), depth + 1);
             }
             sb.append(']');
         } else if (node.isObject()) {
@@ -86,7 +94,7 @@ public final class OrderByResumeValueFormatter {
                 first = false;
                 appendString(sb, field.getKey());
                 sb.append(": ");
-                appendNode(sb, field.getValue());
+                appendNode(sb, field.getValue(), depth + 1);
             }
             sb.append('}');
         } else {
@@ -94,9 +102,24 @@ public final class OrderByResumeValueFormatter {
         }
     }
 
+    // Escapes quote and backslash, and writes control, non-ASCII and surrogate characters as 4-digit unicode escapes.
     private static void appendString(StringBuilder sb, String value) {
         sb.append('"');
-        sb.append(JsonStringEncoder.getInstance().quoteAsString(value));
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '"' || c == '\\') {
+                sb.append('\\').append(c);
+            } else if (c < 0x20 || c >= 0x7F) {
+                sb.append("\\u");
+                String hex = Integer.toHexString(c);
+                for (int pad = hex.length(); pad < 4; pad++) {
+                    sb.append('0');
+                }
+                sb.append(hex);
+            } else {
+                sb.append(c);
+            }
+        }
         sb.append('"');
     }
 
