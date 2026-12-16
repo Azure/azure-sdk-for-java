@@ -71,6 +71,23 @@ in the owning skill's `references/` directory. Link to it from other skills
 instead of copying it. Keep executable checks in `scripts/` and their tests
 in `scripts/tests/`. Keep individual feature findings in the session checkpoint.
 
+## Evaluating skills
+
+Keep evaluations in the owning skill's `evals/` directory. Use synthetic
+inputs, mocked services and no remote writes. Start each case in a fresh
+session with the skill directory (`..`) available. Never copy user feedback,
+incident details or credentials into a fixture.
+
+| Question | Evidence |
+|---|---|
+| Does the right skill trigger? | Pair a required invocation with a plausible near miss that disallows it, as in [benchmark triggers](azure-storage-benchmark/evals/trigger.eval.yaml). |
+| Does it behave correctly? | Use a capability case with a concrete observable result and a forbidden action. Check the action trace as well as the answer; a matching phrase alone cannot prove compliance. |
+| Does a correction stick? | Reproduce the mistaken decision and a contrasting valid case. Record the expected disposition and verify both against the changed skill and its predecessor. Use script tests for deterministic code. |
+
+In the review, report the skill version, model, case names, expected versus
+observed actions and failures. Label unexecuted cases; parsing YAML is not
+a behavioral run. Keep run outputs outside the repository.
+
 ## Skill versions
 
 Version each service skill independently in `SKILL.md` frontmatter using
