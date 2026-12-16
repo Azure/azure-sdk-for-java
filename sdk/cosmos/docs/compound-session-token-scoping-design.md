@@ -52,7 +52,7 @@ Scoping executes in `RxGatewayStoreModel.performRequestInternal` (after existing
 
 | Request Scenario | `x-ms-session-token` Input | Requires Compound Scoping? | Action Taken |
 |---|---|---|---|
-| **Explicit compound token on data-plane read** (point read, single-partition query, cross-partition query fan-out, HPK-prefix query, change feed, `ReadFeed`) | `0:...,1:...` or `0:...;1:...` (contains `,` or `;`) | **Yes** | Runs `prepareCompoundSessionToken` per attempt; overrides wire header/RNTBD token without mutating `request.getHeaders()`. |
+| **Explicit compound token on data-plane read** (point read, single-partition query, cross-partition query fan-out, HPK-prefix query, change feed, `ReadFeed`) | `0:...,1:...` or `0:...;1:...` (contains `,` or `;`) | **Yes** | Runs `CompoundSessionTokenScoper` per attempt; overrides wire header/RNTBD token without mutating `request.getHeaders()`. |
 | **Explicit compound token on `Batch` or multi-master write** (Create, Upsert, Replace, Patch, Delete, ExecuteJavaScript) | `0:...,1:...` or `0:...;1:...` (contains `,` or `;`) | **Yes** | Same per-attempt scoping path. |
 | **Explicit compound token on single-master non-Batch write** | `0:...,1:...` | **No** | `applySessionToken` removes `x-ms-session-token` before `performRequestInternal`. |
 | **Explicit compound token under non-Session consistency** (Eventual, ConsistentPrefix, BoundedStaleness, Strong) | `0:...,1:...` | **No** | `applySessionToken` removes `x-ms-session-token` before `performRequestInternal`. |
@@ -130,7 +130,7 @@ The SDK **never** overwrites the caller's original compound token on the request
 
 Unlike Direct mode (where contacting a gone parent replica returns `410 / 1002`), point-key-routed Gateway read operations (`readItem`, single-PK `queryItems`, `ReadFeed`) send `PartitionKey` / point `EffectivePartitionKey` rather than `PartitionKeyRangeId`. Compute Gateway and Thin Proxy absorb splits internally for point keys and return `200` / `304` / `404-0` directly from the new child partition. If the client's cache was stale on parent `0` and the caller's compound token carried **both** `0` and newer child `1` (`0:1#100,1:1#200`), Pass 1 matched `0` without refreshing and could receive a response from a lagging replica of child `1` (e.g., at `1#150`).
 
-Step 5 closes this window in `RxGatewayStoreModel` (shared identically by Gateway V1 and Gateway V2 via inheritance) strictly for **read-only requests (`request.isReadOnlyRequest()`)** — **never** retrying any write operation under any status code (`2xx` or error) — without speculative pre-send `/pkranges` calls or mutable cooldown state, relying strictly on the server's authoritative response headers (`PARTITION_KEY_RANGE_ID` — stripping any `<collectionRid>,` prefix — falling back to the `<pkRangeId>:` prefix of response `x-ms-session-token`) and strongly consistent `/pkranges` metadata:
+Step 5 closes this window via `CompoundSessionTokenScoper` (invoked from `RxGatewayStoreModel` and shared identically by Gateway V1 and Gateway V2 via inheritance) strictly for **read-only requests (`request.isReadOnlyRequest()`)** — **never** retrying any write operation under any status code (`2xx` or error) — without speculative pre-send `/pkranges` calls or mutable cooldown state, relying strictly on the server's authoritative response headers (`PARTITION_KEY_RANGE_ID` — stripping any `<collectionRid>,` prefix — falling back to the `<pkRangeId>:` prefix of response `x-ms-session-token`) and strongly consistent `/pkranges` metadata:
 
 | # | Operation | Response / Error | `responsePkRangeId` vs `sentRange` | Refreshed `requiredToken` vs `responseToken` | Action |
 |---|---|---|---|---|---|
@@ -214,7 +214,7 @@ Eventual-consistency fallback applies **only** to syntactically valid tokens whe
 
 | Aspect | Gateway V1 (`RxGatewayStoreModel`) | Gateway V2 (`ThinClientStoreModel`) | Direct Mode (`StoreReader` / `ConsistencyWriter`) |
 |---|---|---|---|
-| **Compound token preparation** | Shared `RxGatewayStoreModel.prepareCompoundSessionToken` | Inherited from `RxGatewayStoreModel` | `SessionTokenHelper.setPartitionLocalSessionToken` (`getLocalSessionToken`) |
+| **Compound token preparation** | Shared `CompoundSessionTokenScoper` (invoked by `RxGatewayStoreModel`) | Inherited from `RxGatewayStoreModel` | `SessionTokenHelper.setPartitionLocalSessionToken` (`getLocalSessionToken`) |
 | **How original token is preserved** | Logical request untouched; scoped token written only to fresh per-attempt HTTP `HttpHeaders` | Logical request untouched; scoped token written only to per-attempt `RntbdRequest` | Overwrites `request.getHeaders()` in place, then restores original token on terminate (`setOriginalSessionToken`) |
 | **Parent-range inheritance** | Merged with target on Pass 1 (if exact target present) and Pass 2 (after 1 refresh) | Merged with target on Pass 1 (if exact target present) and Pass 2 (after 1 refresh) | Always merged across target + parents |
 | **Stale-cache parent+child split recovery** | Step 5 response-header verification + 1 in-region retry | Step 5 inherited from `RxGatewayStoreModel` | Backend replica returns `410 / 1002` -> refresh & retry |
