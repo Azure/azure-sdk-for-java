@@ -24,6 +24,7 @@ from generate_data import (
     sdk_automation_typespec_project as sdk_automation_typespec_project_data,
 )
 from generate_utils import (
+    check_revapi,
     compare_with_maven_package,
     compile_arm_package,
     generate_typespec_project,
@@ -181,6 +182,8 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
     api_version = config["apiVersion"] if "apiVersion" in config else None
     # Generate with beta by default; will be corrected after inference if needed
     release_beta_sdk: bool = not sdk_release_type or sdk_release_type == "beta"
+    is_spec_validation = config.get("runMode") in ("spec-pull-request", "batch")
+    current_version = None
     breaking: bool = False
     changelog = ""
     breaking_change_items = []
@@ -229,16 +232,22 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
         succeeded = compile_arm_package(sdk_root, module)
         if succeeded:
             # For output breaking changes, useful in sdk validation pipeline
+            previous_ga_version = get_latest_ga_version(GROUP_ID, module, stable_version)
             logging.info("[Changelog] Start breaking change detection for SDK automation.")
             breaking, changelog, breaking_change_items = compare_with_maven_package(
                 sdk_root,
                 GROUP_ID,
                 service,
-                get_latest_ga_version(GROUP_ID, module, stable_version),
+                previous_ga_version,
                 current_version,
                 module,
             )
             logging.info("[Changelog] Complete breaking change detection for SDK automation.")
+            if is_spec_validation and previous_ga_version and previous_ga_version != current_version:
+                revapi_result = check_revapi(os.path.join(sdk_root, output_folder), previous_ga_version)
+                if revapi_result is not None:
+                    breaking, breaking_change_items = revapi_result
+
             # For changelog content update
             logging.info("[Changelog] Start generating changelog.")
             compare_with_maven_package(
@@ -261,6 +270,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
 
         return {
             "packageName": module,
+            **({"version": current_version} if current_version else {}),
             "path": [
                 sdk_folder,
                 CI_FILE_FORMAT.format(service),

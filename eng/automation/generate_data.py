@@ -26,6 +26,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
     breaking: bool = False
     changelog: str = ""
     breaking_change_items = []
+    current_version = None
 
     # the fallback logic is only enabled when this automation is run for specs PR validation
     # we do not want to delete code from user for SDK generation
@@ -107,6 +108,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
 
         return {
             "packageName": module,
+            **({"version": current_version} if current_version else {}),
             "path": [
                 sdk_folder,
                 CI_FILE_FORMAT.format(service),
