@@ -7,7 +7,6 @@
 - Added support for Azure Batch service API version `2026-10-01`.
 - Added VM SKU profiles and allocation strategies for instance mix pools.
 - Added hardware profiles, VM size properties, placement, and resiliency policies to virtual machine configuration.
-- Added public IPv4 and IPv6 addresses to `BatchNode`.
 
 ### Breaking Changes
 
@@ -20,21 +19,17 @@
 - Renamed `BatchErrorMessage.getLang()` to `getLanguage()` and `FileProperties.getContentLength()` to
   `getContentLengthInBytes()`.
 - Standardized acronym casing in model and accessor names: `IPTag` -> `IpTag`, `IPFamily` -> `IpFamily`,
-  `PublicFQDN` -> `PublicFqdn`, and `EphemeralOSDiskSettings` -> `EphemeralOsDiskSettings`.
+  `OSType` -> `OsType`, `PublicFQDN` -> `PublicFqdn`, and `EphemeralOSDiskSettings` -> `EphemeralOsDiskSettings`.
 - Renamed `BatchFileProperties.getContentLength()` to `getContentLengthInBytes()` to make the unit explicit.
 - Renamed `CreateTasksErrorException.failureTaskList()` and `pendingTaskList()` to `getFailureTasks()` and
   `getPendingTasks()`.
 - Removed `listPoolUsageMetrics` from `BatchClient` and `BatchAsyncClient`, along with
   `BatchPoolUsageMetrics`, `BatchPoolUsageMetricsListOptions`, and `BatchPoolUsageStatistics`.
 - Removed `getUsageStatistics()` from `BatchPoolStatistics`.
-- Renamed `BatchOSType` to `OsType`.
-- Renamed `BatchNodeUserCreateParameters.setAdmin()` to `setIsAdmin()` and
-  `ContainerHostBatchBindMountEntry.setReadOnly()` to `setIsReadOnly()`.
 - Removed `RETAINED_DATA` from `BatchNodeDeallocateOption`, `BatchNodeDeallocationOption`,
   `BatchNodeRebootKind`, and `BatchNodeReimageOption`.
 
-- Name changes for timeout methods:
-  - `getTimeOutInSeconds()` -> `getTimeout()`
+- Renamed `getTimeOutInSeconds()` and `setTimeOutInSeconds()` on operation options to `getTimeout()` and `setTimeout()`.
 
 - Renamed `*Info` models and corresponding accessors to `*Details`, including pool and affinity accessors:
   - `BatchAffinityInfo` -> `BatchAffinityDetails`
@@ -47,7 +42,6 @@
 
 ### Bugs Fixed
 
-- Preserved deserialization of pool disk I/O counters returned as strings by earlier service API versions.
 - Fixed a race condition that could cause bulk task creation to return before retrying tasks with server errors.
 - Fixed pool deletion polling to handle pools that are already being deleted or absent, and to wait until the pool
   no longer exists before reporting completion.
@@ -58,7 +52,7 @@
 
 ### Other Changes
 
-This is the first generally available release of the `azure-compute-batch` library. It includes all features and breaking changes introduced in `1.0.0-beta.6`.
+This is the first generally available release of the `azure-compute-batch` library. The changes above are relative to the published `1.0.0-beta.6` release.
 
 ## 1.0.0-beta.6 (2026-02-25)
 
