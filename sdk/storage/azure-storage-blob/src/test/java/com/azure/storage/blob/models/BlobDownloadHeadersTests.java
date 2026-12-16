@@ -32,6 +32,8 @@ public class BlobDownloadHeadersTests {
     private static final HttpHeaderName X_MS_ACCESS_TIER_CHANGE_TIME
         = HttpHeaderName.fromString("x-ms-access-tier-change-time");
     private static final HttpHeaderName X_MS_SMART_ACCESS_TIER = HttpHeaderName.fromString("x-ms-smart-access-tier");
+    private static final HttpHeaderName X_MS_TURBO_STATUS = HttpHeaderName.fromString("x-ms-turbo-status");
+    private static final HttpHeaderName X_MS_TIER_MANAGED_BY = HttpHeaderName.fromString("x-ms-tier-managed-by");
 
     private static final String CHANGE_TIME_HEADER = "Fri, 22 May 2026 02:07:44 GMT";
     private static final OffsetDateTime CHANGE_TIME = OffsetDateTime.of(2026, 5, 22, 2, 7, 44, 0, ZoneOffset.UTC);
@@ -78,7 +80,7 @@ public class BlobDownloadHeadersTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "Hot", "Cool", "Cold", "Archive", "Smart", "P10" })
+    @ValueSource(strings = { "Hot", "Cool", "Cold", "Archive", "Smart", "Turbo", "P10" })
     public void parsesAccessTierValues(String tier) {
         BlobDownloadHeaders headers = fromRawHeaders(new HttpHeaders().set(X_MS_ACCESS_TIER, tier));
 
@@ -181,5 +183,56 @@ public class BlobDownloadHeadersTests {
         assertNull(headers.getSmartAccessTier());
         assertNull(headers.isAccessTierInferred());
         assertNull(headers.getAccessTierChangeTime());
+    }
+
+    @Test
+    public void parsesTurboHeaders() {
+        BlobDownloadHeaders headers = fromRawHeaders(new HttpHeaders().set(X_MS_ACCESS_TIER, "Turbo")
+            .set(X_MS_TURBO_STATUS, "pending")
+            .set(X_MS_TIER_MANAGED_BY, "user"));
+
+        assertEquals(AccessTier.TURBO, headers.getAccessTier());
+        assertEquals(TurboStatus.PENDING, headers.getTurboStatus());
+        assertEquals(TierManagedBy.USER, headers.getTierManagedBy());
+    }
+
+    @Test
+    public void absentTurboHeadersAreNull() {
+        BlobDownloadHeaders headers = fromRawHeaders(new HttpHeaders().set(X_MS_ACCESS_TIER, "Turbo"));
+
+        assertEquals(AccessTier.TURBO, headers.getAccessTier());
+        assertNull(headers.getTurboStatus());
+        assertNull(headers.getTierManagedBy());
+        assertNull(new BlobDownloadHeaders().getTurboStatus());
+        assertNull(new BlobDownloadHeaders().getTierManagedBy());
+    }
+
+    @Test
+    public void downloadDerivedBlobPropertiesExposeTurboHeaders() {
+        HttpHeaders rawHeaders = new HttpHeaders().set(X_MS_ACCESS_TIER, "Turbo")
+            .set(X_MS_TURBO_STATUS, "pending")
+            .set(X_MS_TIER_MANAGED_BY, "system");
+        BlobDownloadAsyncResponse response
+            = new BlobDownloadAsyncResponse(null, 200, rawHeaders, Flux.empty(), fromRawHeaders(rawHeaders));
+
+        BlobProperties properties = ModelHelper.buildBlobPropertiesResponse(response).getValue();
+
+        assertEquals(AccessTier.TURBO, properties.getAccessTier());
+        assertEquals(TurboStatus.PENDING, properties.getTurboStatus());
+        assertEquals(TierManagedBy.SYSTEM, properties.getTierManagedBy());
+    }
+
+    @Test
+    public void turboSettersRoundTrip() {
+        BlobDownloadHeaders headers = new BlobDownloadHeaders();
+
+        assertSame(headers, headers.setTurboStatus(TurboStatus.PENDING));
+        assertSame(headers, headers.setTierManagedBy(TierManagedBy.SYSTEM));
+        assertEquals(TurboStatus.PENDING, headers.getTurboStatus());
+        assertEquals(TierManagedBy.SYSTEM, headers.getTierManagedBy());
+
+        headers.setTurboStatus(null).setTierManagedBy(null);
+        assertNull(headers.getTurboStatus());
+        assertNull(headers.getTierManagedBy());
     }
 }

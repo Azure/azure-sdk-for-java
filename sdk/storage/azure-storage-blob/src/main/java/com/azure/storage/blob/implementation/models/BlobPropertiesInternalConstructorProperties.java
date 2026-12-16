@@ -15,6 +15,8 @@ import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
 import com.azure.storage.blob.models.ObjectReplicationPolicy;
 import com.azure.storage.blob.models.RehydratePriority;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 
 import java.time.OffsetDateTime;
 import java.util.Collections;
@@ -433,6 +435,16 @@ public final class BlobPropertiesInternalConstructorProperties implements BlobPr
     @Override
     public AccessTier getSmartAccessTier() {
         return smartAccessTier;
+    }
+
+    @Override
+    public TurboStatus getTurboStatus() {
+        return null;
+    }
+
+    @Override
+    public TierManagedBy getTierManagedBy() {
+        return null;
     }
 
     @Override

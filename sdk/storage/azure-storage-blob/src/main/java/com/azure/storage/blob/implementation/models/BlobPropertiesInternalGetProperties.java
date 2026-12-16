@@ -15,6 +15,8 @@ import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
 import com.azure.storage.blob.models.ObjectReplicationPolicy;
 import com.azure.storage.blob.models.RehydratePriority;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -168,6 +170,16 @@ public final class BlobPropertiesInternalGetProperties implements BlobProperties
     @Override
     public AccessTier getSmartAccessTier() {
         return AccessTier.fromString(headers.getXMsSmartAccessTier());
+    }
+
+    @Override
+    public TurboStatus getTurboStatus() {
+        return headers.getXMsTurboStatus();
+    }
+
+    @Override
+    public TierManagedBy getTierManagedBy() {
+        return headers.getXMsTierManagedBy();
     }
 
     @Override

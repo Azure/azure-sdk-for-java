@@ -115,6 +115,12 @@ public final class AccessTier extends ExpandableStringEnum<AccessTier> {
     public static final AccessTier SMART = fromString("Smart");
 
     /**
+     * Static value Turbo for AccessTier.
+     */
+    @Generated
+    public static final AccessTier TURBO = fromString("Turbo");
+
+    /**
      * Creates a new instance of AccessTier value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.

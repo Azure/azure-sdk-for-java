@@ -14,6 +14,8 @@ import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
 import com.azure.storage.blob.models.ObjectReplicationPolicy;
 import com.azure.storage.blob.models.RehydratePriority;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -176,6 +178,16 @@ public interface BlobPropertiesInternal {
      * blob storage or general purpose V2 account.
      */
     AccessTier getSmartAccessTier();
+
+    /**
+     * @return the Turbo migration status of the blob. This is only set while migration to Turbo storage is pending.
+     */
+    TurboStatus getTurboStatus();
+
+    /**
+     * @return whether the Turbo tier was assigned by the system on ingestion or explicitly selected by the user.
+     */
+    TierManagedBy getTierManagedBy();
 
     /**
      * @return the archive status of the blob. This is only for blobs on a blob storage and general purpose v2 account.

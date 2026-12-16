@@ -5,6 +5,8 @@ package com.azure.storage.blob.implementation.util;
 
 import com.azure.storage.blob.implementation.models.BlobItemInternal;
 import com.azure.storage.blob.implementation.models.BlobListArrowParseException;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -89,6 +91,8 @@ public class BlobListArrowGoldenDecodeTests {
         assertEquals(7L, (long) blob.getProperties().getContentLength());
         assertEquals(1000L, blob.getProperties().getCreationTime().toEpochSecond());
         assertEquals("mv", blob.getMetadata().get("mk"));
+        assertEquals(TurboStatus.PENDING, blob.getProperties().getTurboStatus());
+        assertEquals(TierManagedBy.USER, blob.getProperties().getTierManagedBy());
     }
 
     @Test

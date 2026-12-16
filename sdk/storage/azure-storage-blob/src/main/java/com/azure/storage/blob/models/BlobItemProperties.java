@@ -629,6 +629,50 @@ public final class BlobItemProperties {
     }
 
     /**
+     * Gets whether migration to Turbo storage is pending. Only returned if the blob is in the {@link AccessTier#TURBO}
+     * access tier and its migration to Turbo storage has not completed.
+     *
+     * @return {@link TurboStatus#PENDING} if migration to Turbo storage is pending, otherwise {@code null}.
+     */
+    public TurboStatus getTurboStatus() {
+        return internalProperties.getTurboStatus();
+    }
+
+    /**
+     * Sets whether migration to Turbo storage is pending.
+     *
+     * @param turboStatus whether migration to Turbo storage is pending.
+     * @return the BlobItemProperties object itself.
+     */
+    public BlobItemProperties setTurboStatus(TurboStatus turboStatus) {
+        internalProperties.setTurboStatus(turboStatus);
+        return this;
+    }
+
+    /**
+     * Gets whether the blob's tier was implicitly set to Turbo on ingestion ({@link TierManagedBy#SYSTEM}) or explicitly
+     * set to Turbo by the user ({@link TierManagedBy#USER}). Only returned if the blob is in the
+     * {@link AccessTier#TURBO} access tier.
+     *
+     * @return whether the blob's Turbo tier was set by the system or the user, or {@code null} if the blob is not in
+     * the {@link AccessTier#TURBO} access tier.
+     */
+    public TierManagedBy getTierManagedBy() {
+        return internalProperties.getTierManagedBy();
+    }
+
+    /**
+     * Sets whether the blob's tier was implicitly set to Turbo on ingestion or explicitly set to Turbo by the user.
+     *
+     * @param tierManagedBy whether the blob's Turbo tier was set by the system or the user.
+     * @return the BlobItemProperties object itself.
+     */
+    public BlobItemProperties setTierManagedBy(TierManagedBy tierManagedBy) {
+        internalProperties.setTierManagedBy(tierManagedBy);
+        return this;
+    }
+
+    /**
      * Get the archiveStatus property: Possible values include: 'rehydrate-pending-to-hot',
      * 'rehydrate-pending-to-cool'.
      *
