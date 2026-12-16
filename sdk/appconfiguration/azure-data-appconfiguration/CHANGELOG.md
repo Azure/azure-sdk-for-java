@@ -9,9 +9,10 @@
 ### Bugs Fixed
 
 - Fixed the native-image proxy registration to reference the App Configuration service interface used by the client.
-- Fixed configuration setting, snapshot, label, and operation conversions to use their streaming JSON contracts instead of reflection-based serialization in native images.
 
 ### Other Changes
+
+- Updated configuration setting, snapshot, label, and operation conversions to use their streaming JSON contracts instead of reflection-based serialization.
 
 ## 1.12.1 (2026-11-19)
 
