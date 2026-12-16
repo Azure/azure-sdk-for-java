@@ -1,7 +1,7 @@
 ---
 name: azure-storage-java-implementation
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Plan and implement handwritten Java Storage behavior for a source feature. Use after source analysis and generated-layer synchronization when adding clients, builders, options, transformations, or shared feature logic for Storage parity.'
 ---
 
@@ -36,11 +36,21 @@ language's raw-header implementation is not an exception to this prerequisite.
    methods, and sibling-module wrappers. A model property is not implemented
    until the real request/response path carries it.
 
+   For security fixes, include deprecated APIs that still ship. Distinguish
+   wrappers that delegate to the corrected implementation from older methods
+   that perform the work themselves. Fix independent paths; don't duplicate
+   checks in a wrapper merely because it has a different public name.
+   Apply validation to inputs the selected operation actually uses.
+
 3. Implement bounded pieces in dependency order. For each piece, confirm its
    exact behavior, changed paths, test cases, and verification before editing.
    Reuse existing helpers and patterns instead of porting language-specific
    .NET abstractions literally. Do not leave placeholder methods or silently
    substitute defaults for unsupported or failed behavior.
+
+   Prefer distinct helper names when responsibilities differ or overloads
+   make a null argument ambiguous. For example, `validateEntries` conveys
+   that both keys and values are checked, unlike a second `validateValue`.
 
 4. Preserve Java compatibility and public API contracts. Document public APIs,
    null/omitted values, version restrictions, and other user-visible semantics.
