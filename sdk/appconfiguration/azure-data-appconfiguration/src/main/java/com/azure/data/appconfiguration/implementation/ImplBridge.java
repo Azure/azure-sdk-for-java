@@ -3,7 +3,6 @@
 
 package com.azure.data.appconfiguration.implementation;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -36,7 +35,6 @@ import com.azure.data.appconfiguration.models.SnapshotFields;
 import com.azure.json.JsonProviders;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonWriter;
 import com.azure.json.ReadValueCallback;
 
 import reactor.core.publisher.Mono;
