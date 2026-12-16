@@ -89,6 +89,30 @@ function GetRemoteName($MainRemoteHttpsUrl, $MainRemoteSshUrl) {
   return $null
 }
 
+function RestoreServiceTestResources($RepoRoot, $ServiceDirectoryName, $ReleaseTag) {
+  $templatePaths = @(
+    "sdk/$ServiceDirectoryName/test-resources.json"
+    "sdk/$ServiceDirectoryName/test-resources.bicep"
+  )
+  $indexPaths = git -C $RepoRoot --literal-pathspecs ls-files --cached -- $templatePaths
+  if ($LASTEXITCODE -ne 0) {
+    throw "Could not list tracked test-resource templates for $ServiceDirectoryName."
+  }
+  $releasePaths = git -C $RepoRoot --literal-pathspecs ls-tree -r --name-only $ReleaseTag -- $templatePaths
+  if ($LASTEXITCODE -ne 0) {
+    throw "Could not list test-resource templates at $ReleaseTag."
+  }
+
+  # Include index-only paths so restore removes the newer template when the format changed.
+  $restorePaths = $templatePaths | Where-Object { $_ -cin $indexPaths -or $_ -cin $releasePaths }
+  if ($restorePaths) {
+    git -C $RepoRoot --literal-pathspecs restore --source $ReleaseTag -W -S -- $restorePaths
+    if ($LASTEXITCODE -ne 0) {
+      throw "Could not restore test-resource templates for $ServiceDirectoryName to $ReleaseTag."
+    }
+  }
+}
+
 function ResetSourcesToReleaseTag($ArtifactName, $ServiceDirectoryName, $ReleaseVersion, $RepoRoot, $RemoteName, $GroupId = "com.azure") {
   $ReleaseTag = "${GroupId}+${ArtifactName}_${ReleaseVersion}"
   Write-Information "Resetting the $ArtifactName sources to the release $ReleaseTag."
@@ -106,7 +130,6 @@ function ResetSourcesToReleaseTag($ArtifactName, $ServiceDirectoryName, $Release
      return;
   }
 
-  $TestResourcesFilePath = Join-Path $ServiceDirPath "test-resources.json"
   $LintingConfigs = Join-Path $RepoRoot "eng" "lintingconfigs"
   $CheckStyleSuppressionFilePath = Join-Path $LintingConfigs "checkstyle" "track2" "checkstyle-suppressions.xml"
   $CheckStyleFilePath = Join-Path $LintingConfigs "checkstyle" "track2" "checkstyle.xml"
@@ -134,9 +157,7 @@ function ResetSourcesToReleaseTag($ArtifactName, $ServiceDirectoryName, $Release
     exit 1
   }
 
-  if(Test-Path $TestResourcesFilePath) {
-    $cmdOutput = git restore --source $ReleaseTag -W -S $TestResourcesFilePath
-  }
+  RestoreServiceTestResources $RepoRoot $ServiceDirectoryName $ReleaseTag
 
 <# // Disabling the resetting of the sources for the common files as this may accidently remove other things.
     We may need this in future when we do patch releases from a single pipeline.
