@@ -9,28 +9,22 @@ var endpointValue = 'https://${baseName}${containerRegistryEndpointSuffix}'
 var anonRegistryName = '${baseName}anon'
 var anonEndpointValue = 'https://${anonRegistryName}${containerRegistryEndpointSuffix}'
 
-resource base 'Microsoft.ContainerRegistry/registries@2020-11-01-preview' = {
+resource base 'Microsoft.ContainerRegistry/registries@2026-11-01' = {
   name: baseName
   location: location
-  properties: {
-    endpoint: endpointValue
-  }
   sku: {
     name: 'Basic'
-    tier: 'Basic'
   }
 }
 
-resource anonRegistry 'Microsoft.ContainerRegistry/registries@2020-11-01-preview' = {
+resource anonRegistry 'Microsoft.ContainerRegistry/registries@2026-11-01' = {
   name: anonRegistryName
   location: location
   properties: {
-    endpoint: anonEndpointValue
     anonymousPullEnabled: true
   }
   sku: {
     name: 'Standard'
-    tier: 'Standard'
   }
 }
 

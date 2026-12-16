@@ -13,18 +13,15 @@ var roleDefinitionId = '/subscriptions/${subscription().subscriptionId}/provider
 var uniqueAzConfigName = '${baseName}-${configurationStores_azconfig_java_name}'
 var endpointValue = 'https://${baseName}-${configurationStores_azconfig_java_name}${azConfigEndpointSuffix}'
 
-resource uniqueAzConfig 'Microsoft.AppConfiguration/configurationStores@2019-10-01' = {
+resource uniqueAzConfig 'Microsoft.AppConfiguration/configurationStores@2024-06-01' = {
   name: uniqueAzConfigName
   location: resourceGroup().location
   sku: {
     name: sku
   }
-  properties: {
-    endpoint: endpointValue
-  }
 }
 
-resource id 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource id 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(resourceGroup().id)
   properties: {
     roleDefinitionId: roleDefinitionId

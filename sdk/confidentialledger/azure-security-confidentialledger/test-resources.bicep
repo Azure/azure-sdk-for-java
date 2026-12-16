@@ -19,7 +19,7 @@ param ConfidentialLedgerPrincipalPEM string
 @description('The certificate to configure as a certBasedSecurityPrincipal.')
 param ConfidentialLedgerPrincipalPEMPK string
 
-resource base 'Microsoft.ConfidentialLedger/ledgers@2020-12-01-preview' = {
+resource base 'Microsoft.ConfidentialLedger/ledgers@2026-02-23' = {
   name: baseName
   location: 'eastus'
   properties: {

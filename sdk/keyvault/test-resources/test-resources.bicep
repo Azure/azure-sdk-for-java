@@ -106,7 +106,6 @@ var attestationFarmName = '${baseName}farm'
 var attestationSiteName = '${baseName}site'
 var kvName = baseName
 var hsmName = '${baseName}hsm'
-var mgmtApiVersion = '2019-04-01'
 var blobContainerName = 'backup'
 var primaryAccountName = '${baseName}prim'
 var storageBlobDataContributorDefinitionId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
@@ -133,22 +132,21 @@ var networkAcls = {
 var bootstrapRoleAssignmentName = guid('${resourceGroup().id}contributor')
 var contributorRoleDefinitionId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c'
 
-resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2018-11-30' = {
+resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
   name: identityName
   location: location
 }
 
-resource bootstrapRoleAssignment 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource bootstrapRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: bootstrapRoleAssignmentName
   properties: {
     roleDefinitionId: contributorRoleDefinitionId
-    principalId: reference(identity.id, '2018-11-30').principalId
-    scope: resourceGroup().id
+    principalId: identity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
-resource kv 'Microsoft.KeyVault/vaults@2019-09-01' = {
+resource kv 'Microsoft.KeyVault/vaults@2026-05-15' = {
   name: kvName
   location: location
   properties: {
@@ -157,6 +155,7 @@ resource kv 'Microsoft.KeyVault/vaults@2019-09-01' = {
       name: keyVaultSku
     }
     tenantId: tenantId
+    enableRbacAuthorization: false
     accessPolicies: [
       {
         tenantId: tenantId
@@ -215,7 +214,7 @@ resource kv 'Microsoft.KeyVault/vaults@2019-09-01' = {
       }
       {
         tenantId: tenantId
-        objectId: reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', identityName), '2018-11-30').principalId
+        objectId: reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', identityName), '2024-11-30').principalId
         permissions: {
           keys: [
             'Get'
@@ -278,7 +277,7 @@ resource kv 'Microsoft.KeyVault/vaults@2019-09-01' = {
   }
 }
 
-resource hsm 'Microsoft.KeyVault/managedHSMs@2021-04-01-preview' = if (enableHsm) {
+resource hsm 'Microsoft.KeyVault/managedHSMs@2026-05-15' = if (enableHsm) {
   name: hsmName
   location: hsmLocation
   sku: {
@@ -296,12 +295,11 @@ resource hsm 'Microsoft.KeyVault/managedHSMs@2021-04-01-preview' = if (enableHsm
   }
 }
 
-resource primaryAccount 'Microsoft.Storage/storageAccounts@2019-04-01' = {
+resource primaryAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: primaryAccountName
   location: location
   sku: {
     name: 'Standard_RAGRS'
-    tier: 'Standard'
   }
   kind: 'StorageV2'
   properties: {
@@ -314,23 +312,18 @@ resource primaryAccount 'Microsoft.Storage/storageAccounts@2019-04-01' = {
   }
 }
 
-resource storageBlobDataContributorTestAppAssignment 'Microsoft.Authorization/roleAssignments@2020-04-01-preview' = {
+resource storageBlobDataContributorTestAppAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: primaryAccount
   name: storageBlobDataContributorTestAppAssignmentName
   properties: {
     roleDefinitionId: resourceId('Microsoft.Authorization/roleDefinitions', storageBlobDataContributorDefinitionId)
     principalId: testApplicationOid
-    scope: primaryAccount.id
   }
 }
 
-resource primaryAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2022-05-01' = {
+resource primaryAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: primaryAccount
   name: 'default'
-  sku: {
-    name: 'Standard_RAGRS'
-    tier: 'Standard'
-  }
   properties: {
     cors: {
       corsRules: []
@@ -341,7 +334,7 @@ resource primaryAccountName_default 'Microsoft.Storage/storageAccounts/blobServi
   }
 }
 
-resource primaryAccountName_default_blobContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2019-06-01' = {
+resource primaryAccountName_default_blobContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01' = {
   parent: primaryAccountName_default
   name: blobContainerName
   properties: {
@@ -352,7 +345,7 @@ resource primaryAccountName_default_blobContainer 'Microsoft.Storage/storageAcco
   ]
 }
 
-resource attestationFarm 'Microsoft.Web/serverfarms@2020-12-01' = if (enableAttestation) {
+resource attestationFarm 'Microsoft.Web/serverfarms@2025-03-01' = if (enableAttestation) {
   name: attestationFarmName
   location: location
   kind: 'linux'
@@ -364,14 +357,13 @@ resource attestationFarm 'Microsoft.Web/serverfarms@2020-12-01' = if (enableAtte
   }
 }
 
-resource attestationSite 'Microsoft.Web/sites@2020-12-01' = if (enableAttestation) {
+resource attestationSite 'Microsoft.Web/sites@2025-03-01' = if (enableAttestation) {
   name: attestationSiteName
   location: location
   properties: {
     httpsOnly: true
     serverFarmId: attestationFarm.id
     siteConfig: {
-      name: attestationSiteName
       alwaysOn: true
       linuxFxVersion: 'NODE|24-lts'
       appCommandLine: 'node -e "fetch(process.env.MOCK_ATTESTATION_SOURCE).then(r => r.text()).then(eval)"'
@@ -385,7 +377,7 @@ resource attestationSite 'Microsoft.Web/sites@2020-12-01' = if (enableAttestatio
   }
 }
 
-resource createAddCertificate 'Microsoft.Resources/deploymentScripts@2020-10-01' = {
+resource createAddCertificate 'Microsoft.Resources/deploymentScripts@2023-08-01' = {
   name: 'createAddCertificate'
   location: location
   identity: {
@@ -416,11 +408,11 @@ output AZURE_KEYVAULT_TENANT_ID string = tenantId
 output AZURE_KEYVAULT_CLIENT_ID string = testApplicationId
 output AZURE_KEYVAULT_CERTIFICATE_NAME string = certificateName
 output AZURE_KEYVAULT_URI string = kv.properties.vaultUri
-output KEYVAULT_SKU string = reference(baseName).sku.name
+output KEYVAULT_SKU string = kv.properties.sku.name
 output CLIENT_OBJECTID string = testApplicationOid
 output KEYVAULT_STORAGE_ENDPOINT_SUFFIX string = storageEndpointSuffix
 output BLOB_STORAGE_ACCOUNT_NAME string = primaryAccountName
-output BLOB_PRIMARY_STORAGE_ACCOUNT_KEY string = listKeys(primaryAccountName, mgmtApiVersion).keys[0].value
+output BLOB_PRIMARY_STORAGE_ACCOUNT_KEY string = primaryAccount.listKeys().keys[0].value
 output BLOB_CONTAINER_NAME string = blobContainerName
 output AZURE_KEYVAULT_ATTESTATION_URL string = enableAttestation
   ? 'https://${attestationSite!.properties.defaultHostName}/'

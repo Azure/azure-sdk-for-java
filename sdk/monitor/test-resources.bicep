@@ -23,7 +23,6 @@ var roleDefinitionId = '/subscriptions/${subscription().subscriptionId}/provider
 var uniqueAzConfigName = '${baseName}-${configurationStores_azconfig_java_name}'
 var uniqueAppInsightsName = '${baseName}-${appinsights_java_name}'
 var endpointValue = 'https://${baseName}-${configurationStores_azconfig_java_name}${endpointSuffix}'
-var eventHubsApiVersion = '2017-04-01'
 var eventHubsDataOwnerRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/f526a384-b230-433a-b45c-95f59c4a2dec'
 var eventHubsNamespaceKeyName = 'RootManageSharedAccessKey'
 var eventHubsNamespaceName = 'eventhub${baseName}'
@@ -34,18 +33,15 @@ var dataCollectionEndpointName = '${baseName}-azmonitordce'
 var workspaceName = '${baseName}-azmonitorlogsws'
 var additionalWorkspaceName = '${baseName}-azmonitorlogsws2'
 
-resource uniqueAzConfig 'Microsoft.AppConfiguration/configurationStores@2019-10-01' = {
+resource uniqueAzConfig 'Microsoft.AppConfiguration/configurationStores@2024-06-01' = {
   name: uniqueAzConfigName
   location: resourceGroup().location
   sku: {
     name: sku
   }
-  properties: {
-    endpoint: endpointValue
-  }
 }
 
-resource appConfigDataOwnerAssignment 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource appConfigDataOwnerAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(resourceGroup().id)
   properties: {
     roleDefinitionId: roleDefinitionId
@@ -53,15 +49,17 @@ resource appConfigDataOwnerAssignment 'Microsoft.Authorization/roleAssignments@2
   }
 }
 
-resource uniqueAppInsights 'microsoft.insights/components@2020-02-02-preview' = {
+resource uniqueAppInsights 'microsoft.insights/components@2020-02-02' = {
   name: uniqueAppInsightsName
   location: regionId
+  kind: 'web'
   properties: {
-    ApplicationId: 'testappinsights'
+    Application_Type: 'web'
+    WorkspaceResourceId: workspace.id
   }
 }
 
-resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2017-04-01' = {
+resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
   name: eventHubsNamespaceName
   location: location
   sku: {
@@ -77,10 +75,9 @@ resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2017-04-01' = {
   }
 }
 
-resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2017-04-01' = {
+resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2026-01-01' = {
   parent: eventHubsNamespace
-  name: '${eventHubName}'
-  location: location
+  name: eventHubName
   properties: {
     messageRetentionInDays: 1
     partitionCount: 5
@@ -88,10 +85,9 @@ resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2017-04-01' = {
   }
 }
 
-resource eventHubsAuthorizationRule 'Microsoft.EventHub/namespaces/AuthorizationRules@2017-04-01' = {
+resource eventHubsAuthorizationRule 'Microsoft.EventHub/namespaces/AuthorizationRules@2026-01-01' = {
   parent: eventHubsNamespace
-  name: '${eventHubsNamespaceKeyName}'
-  location: location
+  name: eventHubsNamespaceKeyName
   properties: {
     rights: [
       'Send'
@@ -101,7 +97,7 @@ resource eventHubsAuthorizationRule 'Microsoft.EventHub/namespaces/Authorization
   }
 }
 
-resource eventHubsDataOwnerAssignment 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource eventHubsDataOwnerAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('eventHubsDataOwnerRoleId${eventHubsNamespaceName}')
   properties: {
     roleDefinitionId: eventHubsDataOwnerRoleId
@@ -112,7 +108,7 @@ resource eventHubsDataOwnerAssignment 'Microsoft.Authorization/roleAssignments@2
   ]
 }
 
-resource dcrRoleAssignment 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource dcrRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('dcrRoleId${dcrRoleName}')
   properties: {
     roleDefinitionId: dcrRoleId
@@ -123,7 +119,7 @@ resource dcrRoleAssignment 'Microsoft.Authorization/roleAssignments@2018-09-01-p
   ]
 }
 
-resource dataCollectionEndpoint 'Microsoft.Insights/dataCollectionEndpoints@2021-04-01' = {
+resource dataCollectionEndpoint 'Microsoft.Insights/dataCollectionEndpoints@2024-03-11' = {
   name: dataCollectionEndpointName
   location: location
   properties: {
@@ -133,7 +129,7 @@ resource dataCollectionEndpoint 'Microsoft.Insights/dataCollectionEndpoints@2021
   }
 }
 
-resource dataCollectionRule 'Microsoft.Insights/dataCollectionRules@2021-09-01-preview' = {
+resource dataCollectionRule 'Microsoft.Insights/dataCollectionRules@2024-03-11' = {
   name: dataCollectionRuleName
   location: location
   properties: {
@@ -182,7 +178,7 @@ resource dataCollectionRule 'Microsoft.Insights/dataCollectionRules@2021-09-01-p
   ]
 }
 
-resource workspace 'microsoft.operationalinsights/workspaces@2021-12-01-preview' = {
+resource workspace 'microsoft.operationalinsights/workspaces@2026-03-01' = {
   name: workspaceName
   location: location
   properties: {
@@ -201,7 +197,7 @@ resource workspace 'microsoft.operationalinsights/workspaces@2021-12-01-preview'
   }
 }
 
-resource additionalWorkspace 'microsoft.operationalinsights/workspaces@2021-12-01-preview' = {
+resource additionalWorkspace 'microsoft.operationalinsights/workspaces@2026-03-01' = {
   name: additionalWorkspaceName
   location: location
   properties: {
@@ -220,7 +216,7 @@ resource additionalWorkspace 'microsoft.operationalinsights/workspaces@2021-12-0
   }
 }
 
-resource workspaceTable 'Microsoft.OperationalInsights/workspaces/tables@2021-12-01-preview' = {
+resource workspaceTable 'Microsoft.OperationalInsights/workspaces/tables@2026-03-01' = {
   parent: workspace
   name: 'MyTable_CL'
   properties: {
@@ -252,12 +248,12 @@ resource workspaceTable 'Microsoft.OperationalInsights/workspaces/tables@2021-12
 
 output roleDefinitionId string = roleDefinitionId
 output AZURE_APPCONFIG_ENDPOINT string = endpointValue
-output APPLICATIONINSIGHTS_CONNECTION_STRING string = reference(uniqueAppInsights.id, '2020-02-02-preview').ConnectionString
-output AZURE_EVENTHUBS_CONNECTION_STRING string = '${listKeys(eventHubsAuthorizationRule.id,eventHubsApiVersion).primaryConnectionString};EntityPath=${eventHubName}'
+output APPLICATIONINSIGHTS_CONNECTION_STRING string = uniqueAppInsights.properties.ConnectionString
+output AZURE_EVENTHUBS_CONNECTION_STRING string = '${eventHubsAuthorizationRule.listKeys().primaryConnectionString};EntityPath=${eventHubName}'
 output AZURE_EVENTHUBS_EVENT_HUB_NAME string = eventHubName
 output AZURE_EVENTHUBS_FULLY_QUALIFIED_DOMAIN_NAME string = concat(eventHubsNamespaceName, serviceBusEndpointSuffix)
-output AZURE_MONITOR_DCE string = reference(dataCollectionEndpoint.id, '2021-04-01').logsIngestion.endpoint
-output AZURE_MONITOR_DCR_ID string = reference(dataCollectionRule.id, '2021-04-01').immutableId
+output AZURE_MONITOR_DCE string = dataCollectionEndpoint.properties.logsIngestion.endpoint
+output AZURE_MONITOR_DCR_ID string = dataCollectionRule.properties.immutableId
 output AZURE_MONITOR_LOGS_WORKSPACE_ID string = workspace.properties.customerId
 output AZURE_MONITOR_LOGS_ADDITIONAL_WORKSPACE_ID string = additionalWorkspace.properties.customerId
 output AZURE_MONITOR_LOGS_RESOURCE_ID string = workspace.id
