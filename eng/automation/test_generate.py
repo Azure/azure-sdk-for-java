@@ -105,7 +105,7 @@ class TestRevapiCheck(unittest.TestCase):
                 (True, [error]),
             ),
             (1, "[ERROR] Could not resolve artifacts", None),
-            (0, "[INFO] Skipping execution", None),
+            (0, "[INFO] Skipping execution", (False, [])),
         ):
             with self.subTest(output=output):
                 run.return_value = CompletedProcess([], returncode, stdout=output)

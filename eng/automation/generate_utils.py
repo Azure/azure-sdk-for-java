@@ -122,12 +122,12 @@ def check_revapi(package_path: str, previous_version: str) -> Optional[Tuple[boo
         logging.warning("[Revapi] Could not start Maven (%s); using changelog-based breaking-change detection.", error)
         return None
 
-    output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
-    if result.returncode == 0 and "Comparing [" in output:
+    if result.returncode == 0:
         return False, []
 
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
     _, marker, problems = output.partition("The following API problems caused the build to fail:")
-    if result.returncode != 0 and marker:
+    if marker:
         items = []
         for line in problems.strip().splitlines():
             match = re.fullmatch(r"\[ERROR\] ([\w.-]+: \S.*?)(?: https?://\S+)?", line)
