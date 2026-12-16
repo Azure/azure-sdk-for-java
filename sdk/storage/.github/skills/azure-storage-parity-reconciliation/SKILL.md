@@ -1,7 +1,7 @@
 ---
 name: azure-storage-parity-reconciliation
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Reconcile an implemented Java Storage feature against the whole .NET source PR and verify generated-layer drift. Use before declaring feature parity complete or preparing the final review handoff.'
 ---
 
@@ -29,6 +29,14 @@ was followed.
    serialization, omitted values, defaults, older service versions, errors,
    and sibling-module consumers. Pay particular attention to production-wiring
    tests and live-only cases, not only recorded API tests.
+
+   Reconstruct the affected Java entry points independently of the changed
+   files. For each behavior ID, trace each package, mode and applicable
+   deprecated API to the implementation that performs the work. Cite the
+   shared call when two paths converge. For independent paths, require
+   separate evidence from the [test catalog](../azure-storage-java-test-catalog/SKILL.md#plan-mode).
+   Report any missing path or unexpected rejection of previously valid
+   input as a gap, even when all selected tests pass.
 
 3. Check every test-catalog row against actual Java methods and execution
    results. Compilation is not runtime verification. A method that was filtered
