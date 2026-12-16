@@ -205,6 +205,7 @@
     <!-- DO NOT run this profile with release. It is only a local source-refresh tool and must never rewrite the
          shipping azure-storage-blob JAR. -->
     <!-- -->
+    <!-- cspell:ignore cgmanifest -->
     <!-- From this module, run mvn package -DskipTests -Dshade-apache-arrow-format on JDK 17 or later.
          Compare the attached sources JAR with the curated apachearrow and flatbuffers packages. Retain only
          the reader's required subset, local Java 8 adaptations and notices. When refreshing sources, match
