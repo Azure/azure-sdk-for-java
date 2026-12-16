@@ -1874,7 +1874,7 @@ public class RxGatewayStoreModelTest {
     }
 
     @Test(groups = "unit", dataProvider = "unscopableCompoundCases")
-    public void compoundSessionTokenUnscopableOmitsWireHeaderAndRecordsEvaluation(
+    public void compoundSessionTokenUnmatchedOmitsWireHeaderAndRecordsEvaluation(
         String description,
         String originalToken,
         String targetId,
@@ -2383,6 +2383,85 @@ public class RxGatewayStoreModelTest {
         assertThat(sentRequest.get().headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
             .isEqualTo(originalToken);
         assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
+    }
+
+    @DataProvider(name = "processMessageCompoundSessionTokenGatingCases")
+    public Object[][] processMessageCompoundSessionTokenGatingCases() {
+        return new Object[][] {
+            {"Eventual read strips compound token", OperationType.Read, ConsistencyLevel.EVENTUAL, false, true},
+            {"Strong read strips compound token", OperationType.Read, ConsistencyLevel.STRONG, false, true},
+            {"Single-master Create strips compound token", OperationType.Create, ConsistencyLevel.SESSION, false, true},
+            {"Multi-master Create scopes compound token", OperationType.Create, ConsistencyLevel.SESSION, true, false},
+            {"Batch scopes compound token", OperationType.Batch, ConsistencyLevel.SESSION, false, false},
+            {"QueryPlan strips compound token", OperationType.QueryPlan, ConsistencyLevel.SESSION, true, true}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "processMessageCompoundSessionTokenGatingCases")
+    public void processMessageCompoundSessionTokenGatingByConsistencyAndOperation(
+        String description,
+        OperationType operationType,
+        ConsistencyLevel consistencyLevel,
+        boolean useMultipleWriteLocations,
+        boolean expectStripped) throws Exception {
+
+        DiagnosticsClientContext clientContext = mockDiagnosticsClientContext();
+        AtomicReference<HttpRequest> sentRequest = new AtomicReference<>();
+        HttpClient httpClient = mockCapturingHttpClient(sentRequest);
+        RxGatewayStoreModel storeModel = createGatewayModelWithHttpClient(
+            clientContext, httpClient, Mockito.mock(ISessionContainer.class));
+        storeModel.setUseMultipleWriteLocations(useMultipleWriteLocations);
+
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/pk"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setPartitionKey(definition);
+
+        PartitionKeyRange range0 = new PartitionKeyRange("0", "", "FF");
+        CollectionRoutingMap routingMap = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(routingMap.getRangeByEffectivePartitionKey(Mockito.anyString())).thenReturn(range0);
+        Mockito.when(routingMap.tryGetRangeByPartitionKeyRangeId("0")).thenReturn(range0);
+
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(collection)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(routingMap)));
+        storeModel.setCollectionCache(collectionCache);
+        storeModel.setPartitionKeyRangeCache(rangeCache);
+
+        String originalToken = "0:1#10#1=10,1:1#20#1=20";
+        RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(
+            clientContext, operationType, "/dbs/db/colls/col/docs/doc1", ResourceType.Document);
+        request.setResponseTimeout(Duration.ofMillis(TIMEOUT));
+        request.setPartitionKeyInternal(PartitionKeyInternal.fromObjectArray(Collections.singletonList("pkVal"), true));
+        request.getHeaders().put(HttpConstants.HttpHeaders.CONSISTENCY_LEVEL, consistencyLevel.toString());
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        storeModel.processMessage(request).block();
+
+        assertThat(sentRequest.get()).as(description).isNotNull();
+        if (expectStripped) {
+            assertThat(sentRequest.get().headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+                .as(description)
+                .isNull();
+            assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+                .as(description)
+                .isNull();
+            Mockito.verifyNoInteractions(rangeCache);
+        } else {
+            assertThat(sentRequest.get().headers().value(HttpConstants.HttpHeaders.SESSION_TOKEN))
+                .as(description)
+                .isEqualTo("0:1#10#1=10");
+            assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+                .as(description)
+                .isEqualTo(originalToken);
+            Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+                Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any());
+        }
     }
 
     @Test(groups = "unit")

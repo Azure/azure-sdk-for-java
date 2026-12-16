@@ -40,6 +40,9 @@ import com.azure.cosmos.implementation.http.HttpRequest;
 import com.azure.cosmos.implementation.routing.CollectionRoutingMap;
 import com.azure.cosmos.implementation.routing.HexConvert;
 import com.azure.cosmos.implementation.routing.RegionNameNormalizer;
+import com.azure.cosmos.models.CosmosBatch;
+import com.azure.cosmos.models.CosmosBatchRequestOptions;
+import com.azure.cosmos.models.CosmosBatchResponse;
 import com.azure.cosmos.models.CosmosContainerProperties;
 import com.azure.cosmos.models.CosmosContainerRequestOptions;
 import com.azure.cosmos.models.CosmosItemRequestOptions;
@@ -356,7 +359,8 @@ public class GatewayCompoundSessionTokenE2ETest {
             if (duplicateEntry.getLSN() > 1) {
                 duplicateEntry = ConsistencyTestsBase.createSessionToken(duplicateEntry, duplicateEntry.getLSN() - 1);
             }
-            originalToken = target.getKey() + ":" + duplicateEntry.convertToString() + "," + oversizedCompoundToken;
+            // Place the lower duplicate AFTER the higher segment to prove max-merge rather than last-wins.
+            originalToken = oversizedCompoundToken + "," + target.getKey() + ":" + duplicateEntry.convertToString();
             expectedProgress.put(target.getKey(), target.getValue().merge(duplicateEntry));
         }
         try (CosmosAsyncClient reader = buildReadyClient()) {
@@ -396,7 +400,7 @@ public class GatewayCompoundSessionTokenE2ETest {
     // Verify unmatched or duplicate compound progress is omitted on the wire with helper diagnostics
     // (eventual fallback) without switching transports.
     @Test(groups = {"fast", "thinclient", "thinclientEndpointProbe"}, dataProvider = "targetProgress", timeOut = 180000)
-    public void unrelatedOrUnscopableOversizedProgressFallsBackCleanly(
+    public void unrelatedOrUnmatchedOversizedProgressFallsBackCleanly(
         boolean includeTargetProgress, boolean unknownRange) throws Exception {
 
         try (CosmosAsyncClient reader = buildReadyClient()) {
@@ -447,12 +451,13 @@ public class GatewayCompoundSessionTokenE2ETest {
             ObjectNode item = target.getValue();
 
             // 1. Duplicate target range inside an oversized compound token merges to max progress on point read
+            // (place lower duplicate AFTER higher segment to prove max-merge rather than last-wins).
             ISessionToken existingTargetToken = tokens.get(target.getKey());
             ISessionToken lowerDuplicate = existingTargetToken.getLSN() > 1
                 ? ConsistencyTestsBase.createSessionToken(existingTargetToken, existingTargetToken.getLSN() - 1)
                 : existingTargetToken;
-            String duplicateTargetToken = target.getKey() + ":" + lowerDuplicate.convertToString()
-                + "," + oversizedCompoundToken;
+            String duplicateTargetToken = oversizedCompoundToken
+                + "," + target.getKey() + ":" + lowerDuplicate.convertToString();
             try (WireTokenRecorder recorder = new WireTokenRecorder(reader, useThinClient, OperationType.Read)) {
                 CosmosItemRequestOptions options = new CosmosItemRequestOptions()
                     .setSessionToken(duplicateTargetToken)
@@ -565,9 +570,87 @@ public class GatewayCompoundSessionTokenE2ETest {
         }
     }
 
+    // Verify semicolon-delimited oversized tokens scope identically and malformed segments fail fast with HTTP 400
+    // before any wire request is sent.
+    @Test(groups = {"fast", "thinclient", "thinclientEndpointProbe"}, timeOut = 180000)
+    public void semicolonDelimitedOversizedTokenScopesAndMalformedTokenFailsFastWith400() throws Exception {
+        try (CosmosAsyncClient reader = buildReadyClient()) {
+            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(itemsContainerId);
+            Map.Entry<String, ObjectNode> target = representatives.entrySet().iterator().next();
+            ObjectNode item = target.getValue();
+            String expectedWireToken = target.getKey() + ":" + tokens.get(target.getKey()).convertToString();
+
+            String semicolonToken = oversizedCompoundToken.replace(',', ';');
+            assertThat(semicolonToken.length()).isGreaterThan(32 * 1024);
+            assertThat(semicolonToken).doesNotContain(",");
+            try (WireTokenRecorder recorder = new WireTokenRecorder(reader, useThinClient, OperationType.Read)) {
+                CosmosItemRequestOptions options = new CosmosItemRequestOptions()
+                    .setSessionToken(semicolonToken)
+                    .setCosmosEndToEndOperationLatencyPolicyConfig(policy(false));
+                CosmosItemResponse<ObjectNode> response = container.readItem(
+                    item.get("id").asText(),
+                    new PartitionKey(item.get("pk").asText()),
+                    options,
+                    ObjectNode.class).block(WAIT);
+                assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
+                assertExpectedTransportUsed(response.getDiagnostics());
+                assertThat(response.getDiagnostics().toString()).doesNotContain("could not be evaluated");
+                assertThat(options.getSessionToken()).isEqualTo(semicolonToken);
+                assertThat(recorder.wireTokens).containsExactly(expectedWireToken);
+                assertThat(recorder.originalTokensSeen).allSatisfy(
+                    original -> assertThat(original).isEqualTo(semicolonToken));
+            }
+
+            String malformedToken = oversizedCompoundToken + ",999:not-a-vector";
+            try (WireTokenRecorder recorder = new WireTokenRecorder(reader, useThinClient, OperationType.Read)) {
+                CosmosItemRequestOptions options = new CosmosItemRequestOptions()
+                    .setSessionToken(malformedToken)
+                    .setCosmosEndToEndOperationLatencyPolicyConfig(policy(false));
+                assertThatThrownBy(() -> container.readItem(
+                    item.get("id").asText(),
+                    new PartitionKey(item.get("pk").asText()),
+                    options,
+                    ObjectNode.class).block(WAIT))
+                    .isInstanceOfSatisfying(CosmosException.class, error ->
+                        assertThat(error.getStatusCode()).isEqualTo(400));
+                assertThat(options.getSessionToken()).isEqualTo(malformedToken);
+                assertThat(recorder.wireTokens).isEmpty();
+            }
+        }
+    }
+
+    // Verify TransactionalBatch with an oversized compound token scopes the wire session token to one physical range.
+    @Test(groups = {"fast", "thinclient", "thinclientEndpointProbe"}, timeOut = 180000)
+    public void batchWithOversizedCompoundTokenScopesWireSessionToken() throws Exception {
+        try (CosmosAsyncClient reader = buildReadyClient()) {
+            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(itemsContainerId);
+            Map.Entry<String, ObjectNode> target = representatives.entrySet().iterator().next();
+            ObjectNode item = target.getValue();
+            String expectedWireToken = target.getKey() + ":" + tokens.get(target.getKey()).convertToString();
+
+            CosmosBatch batch = CosmosBatch.createCosmosBatch(new PartitionKey(item.get("pk").asText()));
+            batch.readItemOperation(item.get("id").asText());
+            CosmosBatchRequestOptions batchOptions = new CosmosBatchRequestOptions()
+                .setSessionToken(oversizedCompoundToken);
+
+            try (WireTokenRecorder recorder = new WireTokenRecorder(reader, useThinClient, OperationType.Batch)) {
+                CosmosBatchResponse batchResponse = container.executeCosmosBatch(batch, batchOptions).block(WAIT);
+                assertThat(batchResponse).isNotNull();
+                assertThat(batchResponse.isSuccessStatusCode()).isTrue();
+                assertExpectedTransportUsed(batchResponse.getDiagnostics());
+                assertThat(batchResponse.getDiagnostics().toString()).doesNotContain("could not be evaluated");
+                assertThat(batchResponse.getDiagnostics().toString()).doesNotContain(oversizedCompoundToken);
+                assertThat(batchOptions.getSessionToken()).isEqualTo(oversizedCompoundToken);
+                assertThat(recorder.wireTokens).containsExactly(expectedWireToken);
+                assertThat(recorder.originalTokensSeen).allSatisfy(
+                    original -> assertThat(original).isEqualTo(oversizedCompoundToken));
+            }
+        }
+    }
+
     // Verify delayed-primary point and query hedges preserve the caller's oversized compound token across regions.
     @Test(groups = {"fast", "thinclient", "thinclientEndpointProbe"}, timeOut = 180000)
-    public void forcedPointAndQueryHedgesRetainCompoundProgress() {
+    public void forcedPointAndQueryHedgesRetainCompoundProgress() throws Exception {
         if (regions.size() < 2) {
             throw new SkipException("Forced live hedging requires at least two readable regions");
         }
@@ -586,40 +669,53 @@ public class GatewayCompoundSessionTokenE2ETest {
                         .delay(Duration.ofSeconds(3))
                         .build())
                     .build();
+                OperationType trackedOperation = operation == FaultInjectionOperationType.READ_ITEM
+                    ? OperationType.Read
+                    : OperationType.Query;
                 try {
                     CosmosFaultInjectionHelper.configureFaultInjectionRules(container, Collections.singletonList(rule))
                         .block(WAIT);
-                    CosmosDiagnostics diagnostics;
-                    if (operation == FaultInjectionOperationType.READ_ITEM) {
-                        CosmosItemRequestOptions options = new CosmosItemRequestOptions()
-                            .setSessionToken(oversizedCompoundToken)
-                            .setCosmosEndToEndOperationLatencyPolicyConfig(policy(true));
-                        CosmosItemResponse<ObjectNode> response = container.readItem(
-                            item.get("id").asText(),
-                            new PartitionKey(item.get("pk").asText()),
-                            options,
-                            ObjectNode.class).block(WAIT);
-                        assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
-                        assertThat(options.getSessionToken()).isEqualTo(oversizedCompoundToken);
-                        diagnostics = response.getDiagnostics();
-                    } else {
-                        CosmosQueryRequestOptions options = new CosmosQueryRequestOptions()
-                            .setSessionToken(oversizedCompoundToken)
-                            .setPartitionKey(new PartitionKey(item.get("pk").asText()))
-                            .setCosmosEndToEndOperationLatencyPolicyConfig(policy(true));
-                        FeedResponse<ObjectNode> response = container.queryItems(
-                            "SELECT * FROM c", options, ObjectNode.class).byPage().next().block(WAIT);
-                        assertThat(response.getResults()).anySatisfy(actual ->
-                            assertThat(actual.get("version")).isEqualTo(item.get("version")));
-                        assertThat(options.getSessionToken()).isEqualTo(oversizedCompoundToken);
-                        diagnostics = response.getCosmosDiagnostics();
+                    try (WireTokenRecorder recorder = new WireTokenRecorder(reader, useThinClient, trackedOperation)) {
+                        CosmosDiagnostics diagnostics;
+                        if (operation == FaultInjectionOperationType.READ_ITEM) {
+                            CosmosItemRequestOptions options = new CosmosItemRequestOptions()
+                                .setSessionToken(oversizedCompoundToken)
+                                .setCosmosEndToEndOperationLatencyPolicyConfig(policy(true));
+                            CosmosItemResponse<ObjectNode> response = container.readItem(
+                                item.get("id").asText(),
+                                new PartitionKey(item.get("pk").asText()),
+                                options,
+                                ObjectNode.class).block(WAIT);
+                            assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
+                            assertThat(options.getSessionToken()).isEqualTo(oversizedCompoundToken);
+                            diagnostics = response.getDiagnostics();
+                        } else {
+                            CosmosQueryRequestOptions options = new CosmosQueryRequestOptions()
+                                .setSessionToken(oversizedCompoundToken)
+                                .setPartitionKey(new PartitionKey(item.get("pk").asText()))
+                                .setCosmosEndToEndOperationLatencyPolicyConfig(policy(true));
+                            FeedResponse<ObjectNode> response = container.queryItems(
+                                "SELECT * FROM c", options, ObjectNode.class).byPage().next().block(WAIT);
+                            assertThat(response.getResults()).anySatisfy(actual ->
+                                assertThat(actual.get("version")).isEqualTo(item.get("version")));
+                            assertThat(options.getSessionToken()).isEqualTo(oversizedCompoundToken);
+                            diagnostics = response.getCosmosDiagnostics();
+                        }
+                        assertThat(rule.getHitCount()).as("Primary-region request must hit the delay rule").isPositive();
+                        assertThat(diagnostics.getContactedRegionNames().stream()
+                            .map(RegionNameNormalizer::normalize)
+                            .collect(Collectors.toList()))
+                            .contains(RegionNameNormalizer.normalize(regions.get(1)));
+                        assertExpectedTransportUsed(diagnostics);
+                        assertThat(recorder.wireTokens.size()).isGreaterThanOrEqualTo(2);
+                        assertThat(recorder.wireTokens).allSatisfy(wireToken -> {
+                            assertThat(wireToken).isNotBlank();
+                            assertThat(wireToken).doesNotContain(",");
+                            assertThat(wireToken.length()).isLessThan(512);
+                        });
+                        assertThat(recorder.originalTokensSeen).allSatisfy(
+                            original -> assertThat(original).isEqualTo(oversizedCompoundToken));
                     }
-                    assertThat(rule.getHitCount()).as("Primary-region request must hit the delay rule").isPositive();
-                    assertThat(diagnostics.getContactedRegionNames().stream()
-                        .map(RegionNameNormalizer::normalize)
-                        .collect(Collectors.toList()))
-                        .contains(RegionNameNormalizer.normalize(regions.get(1)));
-                    assertExpectedTransportUsed(diagnostics);
                 } finally {
                     rule.disable();
                     CosmosFaultInjectionHelper.configureFaultInjectionRules(container, Collections.emptyList())

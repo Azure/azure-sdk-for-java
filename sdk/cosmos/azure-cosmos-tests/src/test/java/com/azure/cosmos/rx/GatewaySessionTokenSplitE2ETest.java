@@ -17,6 +17,7 @@ import com.azure.cosmos.CosmosRegionSwitchHint;
 import com.azure.cosmos.SessionRetryOptionsBuilder;
 import com.azure.cosmos.SplitTimeoutException;
 import com.azure.cosmos.implementation.Configs;
+import com.azure.cosmos.implementation.ConsistencyTestsBase;
 import com.azure.cosmos.implementation.DatabaseAccount;
 import com.azure.cosmos.implementation.DatabaseAccountLocation;
 import com.azure.cosmos.implementation.GlobalEndpointManager;
@@ -334,6 +335,79 @@ public class GatewaySessionTokenSplitE2ETest {
                     assertThat(attempt.getLeft().getPort()).isNotEqualTo(10250);
                 }
             });
+        }
+
+        // Verify fresh-cache parent+child max-merge (0:higher,1:lower): staleReader's cache is now fresh
+        // on child (with parents=[parentId]), so Pass 1 merges the higher parent and lower child segments
+        // without forcing a refresh and sends child:<higherToken> on the wire.
+        ISessionToken higherParentToken = childProgress.get(child.getId());
+        ISessionToken lowerChildToken = higherParentToken.getLSN() > 1
+            ? ConsistencyTestsBase.createSessionToken(higherParentToken, higherParentToken.getLSN() - 1)
+            : higherParentToken;
+        Map<String, ISessionToken> higherParentAndLowerChild = new LinkedHashMap<>();
+        higherParentAndLowerChild.put(parentId, higherParentToken);
+        higherParentAndLowerChild.put(child.getId(), lowerChildToken);
+        String higherParentAndLowerChildCompound = buildOversizedCompoundToken(
+            higherParentAndLowerChild, OVERSIZED_TOKEN_MIN_BYTES);
+        assertThat(higherParentAndLowerChildCompound.length()).isGreaterThan(32 * 1024);
+        try (RequestRecorder recorder = new RequestRecorder(staleReader)) {
+            CosmosItemRequestOptions options = new CosmosItemRequestOptions()
+                .setSessionToken(higherParentAndLowerChildCompound)
+                .setCosmosEndToEndOperationLatencyPolicyConfig(
+                    new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(20)).build());
+            CosmosItemResponse<ObjectNode> response = staleContainer.readItem(
+                item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class).block(WAIT);
+            assertThat(response.getItem().get("id")).isEqualTo(item.get("id"));
+            assertThat(response.getItem().get("pk")).isEqualTo(item.get("pk"));
+            assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
+            assertExpectedTransportUsed(response.getDiagnostics());
+            assertThat(response.getDiagnostics().toString()).doesNotContain("could not be evaluated");
+            assertThat(options.getSessionToken()).isEqualTo(higherParentAndLowerChildCompound);
+            assertThat(recorder.requestOrder).contains("lookup(false)").doesNotContain("lookup(true)");
+            String expectedMergedWire = child.getId() + ":" + higherParentToken.merge(lowerChildToken).convertToString();
+            assertThat(recorder.requests).isNotEmpty().allSatisfy(attempt -> {
+                assertThat(attempt.getRight()).isEqualTo(expectedMergedWire);
+                assertThat(attempt.getLeft().getScheme()).isEqualTo("https");
+                if (useThinClient) {
+                    assertThat(attempt.getLeft().getPort()).isEqualTo(10250);
+                } else {
+                    assertThat(attempt.getLeft().getPort()).isNotEqualTo(10250);
+                }
+            });
+        }
+
+        // Verify Step 5 caught-up 200 skips retry: re-seed the genuine pre-split routing map on staleReader
+        // and send an oversized compound token containing parent + attained child LSN. Attempt 0 sends the
+        // stale parent token, receives a caught-up 200 from child, refreshes the routing map, and skips retry.
+        ReflectionUtils.getRoutingMapAsyncCacheNonBlocking(cache(staleReader)).set(collectionRid, beforeSplit);
+        assertStale(staleReader, beforeSplit, parentId, child.getId());
+        Map<String, ISessionToken> parentAndCaughtUpChildProgress = new LinkedHashMap<>();
+        parentAndCaughtUpChildProgress.put(parentId, parentSessionToken);
+        parentAndCaughtUpChildProgress.put(child.getId(), childProgress.get(child.getId()));
+        String parentAndCaughtUpChildCompound = buildOversizedCompoundToken(
+            parentAndCaughtUpChildProgress, OVERSIZED_TOKEN_MIN_BYTES);
+        assertThat(parentAndCaughtUpChildCompound.length()).isGreaterThan(32 * 1024);
+        try (RequestRecorder recorder = new RequestRecorder(staleReader)) {
+            CosmosItemRequestOptions options = new CosmosItemRequestOptions()
+                .setSessionToken(parentAndCaughtUpChildCompound);
+            CosmosItemResponse<ObjectNode> response = staleContainer.readItem(
+                item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class).block(WAIT);
+            assertThat(response.getItem().get("id")).isEqualTo(item.get("id"));
+            assertThat(response.getItem().get("pk")).isEqualTo(item.get("pk"));
+            assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
+            assertExpectedTransportUsed(response.getDiagnostics());
+            assertThat(response.getDiagnostics().toString()).doesNotContain("could not be evaluated");
+            assertThat(options.getSessionToken()).isEqualTo(parentAndCaughtUpChildCompound);
+            assertThat(routingMap(staleReader, null).tryGetRangeByPartitionKeyRangeId(child.getId())).isNotNull();
+            assertThat(recorder.requests).hasSize(1);
+            assertThat(recorder.requests.get(0).getRight())
+                .isEqualTo(parentId + ":" + parentSessionToken.convertToString());
+            assertThat(recorder.requests.get(0).getLeft().getScheme()).isEqualTo("https");
+            if (useThinClient) {
+                assertThat(recorder.requests.get(0).getLeft().getPort()).isEqualTo(10250);
+            } else {
+                assertThat(recorder.requests.get(0).getLeft().getPort()).isNotEqualTo(10250);
+            }
         }
 
         // Verify Step 5 (post-response stale-split verification): re-seed the genuine pre-split
