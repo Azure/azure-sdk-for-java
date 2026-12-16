@@ -6,7 +6,7 @@ import json
 import glob
 import logging
 import argparse
-from typing import List
+from typing import List, Optional
 
 pwd = os.getcwd()
 os.chdir(os.path.abspath(os.path.dirname(sys.argv[0])))
@@ -24,6 +24,7 @@ from generate_data import (
     sdk_automation_typespec_project as sdk_automation_typespec_project_data,
 )
 from generate_utils import (
+    check_revapi,
     compare_with_maven_package,
     compile_arm_package,
     generate_typespec_project,
@@ -106,34 +107,25 @@ def sdk_automation_typespec(config: dict) -> List[dict]:
     return packages
 
 
-def infer_sdk_release_type(sdk_root: str, sdk_folder: str, module: str) -> str:
-    """Infer SDK release type from the generated metadata JSON.
-
-    Reads {sdk_root}/{sdk_folder}/src/main/resources/META-INF/{module}_metadata.json
-    and inspects the apiVersions values:
-    - All GA (no 'preview' substring) -> 'stable'
-    - Any preview or mixed -> 'beta'
-    - Fallback on error -> 'beta' (safe default)
-    """
+def has_preview_api_version(sdk_root: str, sdk_folder: str, module: str) -> Optional[bool]:
+    """Check selected Java API versions; return None if the metadata is unavailable or invalid."""
     metadata_path = os.path.join(sdk_root, sdk_folder, "src", "main", "resources", "META-INF", f"{module}_metadata.json")
     try:
-        with open(metadata_path, "r") as f:
+        with open(metadata_path, encoding="utf-8") as f:
             metadata = json.load(f)
-        api_versions = metadata.get("apiVersions", {})
-        if not api_versions:
-            logging.warning(f"[SelfServe] No apiVersions found in {metadata_path}, defaulting to beta.")
-            return "beta"
+    except (OSError, ValueError) as error:
+        logging.warning("[SelfServe] Cannot read API versions from %s: %s", metadata_path, error)
+        return None
 
-        has_preview = any("preview" in v.lower() for v in api_versions.values())
-        inferred = "beta" if has_preview else "stable"
-        logging.info(f"[SelfServe] Inferred sdkReleaseType={inferred} from apiVersions: {api_versions}")
-        return inferred
-    except FileNotFoundError:
-        logging.warning(f"[SelfServe] Metadata file not found: {metadata_path}, defaulting to beta.")
-        return "beta"
-    except Exception as e:
-        logging.warning(f"[SelfServe] Failed to read metadata file {metadata_path}: {e}, defaulting to beta.")
-        return "beta"
+    api_versions = metadata.get("apiVersions") if isinstance(metadata, dict) else None
+    if not isinstance(api_versions, dict) or not api_versions or not all(
+        isinstance(version, str) and version.strip() for version in api_versions.values()
+    ):
+        logging.warning("[SelfServe] No valid apiVersions found in %s", metadata_path)
+        return None
+
+    logging.info("[SelfServe] Selected Java API versions: %s", api_versions)
+    return any(version.strip().lower().endswith("-preview") for version in api_versions.values())
 
 
 def update_revapi_skip(pom_path: str, beta: bool):
@@ -181,6 +173,8 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
     api_version = config["apiVersion"] if "apiVersion" in config else None
     # Generate with beta by default; will be corrected after inference if needed
     release_beta_sdk: bool = not sdk_release_type or sdk_release_type == "beta"
+    is_spec_validation = config.get("runMode") in ("spec-pull-request", "batch")
+    current_version = None
     breaking: bool = False
     changelog = ""
     breaking_change_items = []
@@ -197,6 +191,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
     )
 
     if succeeded:
+        has_preview = has_preview_api_version(sdk_root, sdk_folder, module)
         # Infer sdk release type from generated metadata when not explicitly provided.
         # However, if the package has never been released, always force a beta first release
         # (1.0.0-beta.1) regardless of whether the API version is GA or preview.
@@ -208,8 +203,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
                 )
                 release_beta_sdk = True
             else:
-                inferred_type = infer_sdk_release_type(sdk_root, sdk_folder, module)
-                release_beta_sdk = inferred_type == "beta"
+                release_beta_sdk = has_preview is not False
 
         # TODO (weidxu): move to typespec-java
         if require_sdk_integration:
@@ -229,16 +223,26 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
         succeeded = compile_arm_package(sdk_root, module)
         if succeeded:
             # For output breaking changes, useful in sdk validation pipeline
+            previous_ga_version = get_latest_ga_version(GROUP_ID, module, stable_version)
             logging.info("[Changelog] Start breaking change detection for SDK automation.")
             breaking, changelog, breaking_change_items = compare_with_maven_package(
                 sdk_root,
                 GROUP_ID,
                 service,
-                get_latest_ga_version(GROUP_ID, module, stable_version),
+                previous_ga_version,
                 current_version,
                 module,
             )
             logging.info("[Changelog] Complete breaking change detection for SDK automation.")
+            if is_spec_validation:
+                if has_preview:
+                    logging.info("[Revapi] Skipping breaking-change reporting for preview API versions.")
+                    breaking, breaking_change_items = False, []
+                elif previous_ga_version and previous_ga_version != current_version:
+                    revapi_result = check_revapi(os.path.join(sdk_root, output_folder), previous_ga_version)
+                    if revapi_result is not None:
+                        breaking, breaking_change_items = revapi_result
+
             # For changelog content update
             logging.info("[Changelog] Start generating changelog.")
             compare_with_maven_package(
@@ -261,6 +265,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
 
         return {
             "packageName": module,
+            **({"version": current_version} if current_version else {}),
             "path": [
                 sdk_folder,
                 CI_FILE_FORMAT.format(service),

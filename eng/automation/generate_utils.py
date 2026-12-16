@@ -91,6 +91,61 @@ def compile_arm_package(sdk_root: str, module: str) -> bool:
     return True
 
 
+def check_revapi(package_path: str, previous_version: str) -> Optional[Tuple[bool, List[str]]]:
+    """Return the breaking-change result, or None if Revapi could not check compatibility."""
+    maven = shutil.which("mvn")
+    if not maven:
+        logging.warning("[Revapi] Maven not found; using changelog-based breaking-change detection.")
+        return None
+
+    try:
+        result = subprocess.run(
+            [
+                maven,
+                "--batch-mode",
+                "--no-transfer-progress",
+                "-Dstyle.color=never",
+                "-f",
+                os.path.join(package_path, "pom.xml"),
+                "revapi:check",
+                "-Drevapi.skip=false",
+                "-Drevapi.failBuildOnProblemsFound=true",
+                "-Drevapi.failOnUnresolvedArtifacts=true",
+                f"-Drevapi.oldVersion={previous_version}",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+        )
+    except OSError as error:
+        logging.warning("[Revapi] Could not start Maven (%s); using changelog-based breaking-change detection.", error)
+        return None
+
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+    if result.returncode == 0 and "Comparing [" in output:
+        return False, []
+
+    _, marker, problems = output.partition("The following API problems caused the build to fail:")
+    if result.returncode != 0 and marker:
+        items = []
+        for line in problems.strip().splitlines():
+            match = re.fullmatch(r"\[ERROR\] ([\w.-]+: \S.*?)(?: https?://\S+)?", line)
+            if not match:
+                break
+            items.append(match.group(1))
+        return True, items
+
+    error = re.search(r"^\[ERROR\] (.+)", output, re.MULTILINE)
+    reason = error.group(1) if error else "no compatibility result"
+    logging.warning(
+        "[Revapi] Maven exited with code %s (%s); using changelog-based breaking-change detection.",
+        result.returncode,
+        reason,
+    )
+    return None
+
+
 def generate_changelog_and_breaking_change(
     sdk_root,
     old_jar,
