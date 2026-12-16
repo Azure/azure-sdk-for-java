@@ -3,6 +3,7 @@
 ### 4.84.0-beta.1 (Unreleased)
 
 #### Features Added
+* Added a per-request end-to-end timeout policy for transactional batches through `CosmosBatchRequestOptions`. The timeout covers request execution and retries after item serialization and batch body assembly.
 * Added the `cosmos.client.ppcb.failed_over_partitions` client gauge, reporting the count of physical partition ranges with at least one region marked unavailable by the per-partition circuit breaker per client and container when PPCB and client metrics are enabled. - See [PR 51321](https://github.com/Azure/azure-sdk-for-java/pull/51321)
 * Added `CosmosContainerProperties.setChangeFeedPreviousImageRetentionMode` to configure previous image capture for replace, patch, updating upsert, and delete operations in the all versions and deletes change feed on supported accounts.
 * Added the opt-in `ServiceEndpoint` metric tag to Gateway request metrics, identifying the HTTPS destination hostname and port without resource paths or query strings. - See [PR 50888](https://github.com/Azure/azure-sdk-for-java/pull/50888), [PR 50991](https://github.com/Azure/azure-sdk-for-java/pull/50991)
