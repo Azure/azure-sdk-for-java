@@ -376,9 +376,8 @@ public class KeyClientTest extends KeyClientTestBase {
             keyClient.purgeDeletedKey(keyToBackupAndRestore.getName());
 
             pollOnKeyPurge(keyToBackupAndRestore.getName());
-            sleepIfRunningAgainstService(60000);
 
-            KeyVaultKey restoredKey = keyClient.restoreKeyBackup(backupBytes);
+            KeyVaultKey restoredKey = TestUtils.restoreAfterPurge(keyClient, backupBytes, getTestMode());
 
             assertEquals(keyToBackupAndRestore.getName(), restoredKey.getName());
             assertEquals(keyToBackupAndRestore.getExpiresOn(), restoredKey.getProperties().getExpiresOn());
