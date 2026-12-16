@@ -2,7 +2,7 @@
 # Licensed under the MIT License.
 
 BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'helpers' 'Storage-PrePush-Helpers.ps1')
+    . (Join-Path $PSScriptRoot '..' 'Storage-PrePush-Helpers.ps1')
 
     function Invoke-FixturePrePush {
         param([switch]$PlanOnly)
@@ -227,8 +227,12 @@ Describe 'Storage whole-PR pre-push quality gate' -Tag 'UnitTest' {
         { Invoke-FixturePrePush } | Should -Throw '*HEAD changed*'
     }
 
-    It 'reports skills-only changes as not applicable, never as passed' {
-        $script:Paths = @('sdk/storage/.github/skills/example/SKILL.md')
+    It 'reports skills-only or tooling-only changes as not applicable, never as passed' -TestCases @(
+        @{ Path = 'sdk/storage/.github/skills/example/SKILL.md' }
+        @{ Path = 'sdk/storage/tools/pr-feedback/pr_feedback.py' }
+    ) {
+        param($Path)
+        $script:Paths = @($Path)
         $result = Invoke-FixturePrePush
         $result.Status | Should -Be 'NotApplicable'
         $result.ReadyForPush | Should -BeFalse

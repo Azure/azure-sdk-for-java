@@ -2,7 +2,7 @@
 # Licensed under the MIT License.
 
 BeforeAll {
-    $root = Join-Path $PSScriptRoot '..' '..' '..'
+    $root = Join-Path $PSScriptRoot '..' '..' '..' '..' '..' '..' '..'
     $script:Checker = Join-Path $root 'sdk/storage/.github/skills/azure-storage-spec-readiness/scripts/Test-StorageHeaderReadiness.ps1'
 
     function Save-Specification {

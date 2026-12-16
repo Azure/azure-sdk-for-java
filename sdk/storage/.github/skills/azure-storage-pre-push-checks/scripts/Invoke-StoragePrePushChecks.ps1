@@ -16,13 +16,13 @@ Lists packages and commands without running checks. Never returns ReadyForPush=t
 param(
     [Parameter(Mandatory = $true)][string]$BaseRef,
     [Parameter(Mandatory = $true)][string]$OutputDirectory,
-    [string]$RepositoryRoot = (Join-Path $PSScriptRoot '..' '..'),
+    [string]$RepositoryRoot = (Join-Path $PSScriptRoot '..' '..' '..' '..' '..' '..'),
     [switch]$PlanOnly
 )
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-. (Join-Path $PSScriptRoot 'helpers' 'Storage-PrePush-Helpers.ps1')
+. (Join-Path $PSScriptRoot 'Storage-PrePush-Helpers.ps1')
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 try {
     $result = Invoke-StoragePrePushChecks -RepositoryRoot $RepositoryRoot -BaseRef $BaseRef `

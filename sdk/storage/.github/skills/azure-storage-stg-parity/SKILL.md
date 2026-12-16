@@ -43,7 +43,7 @@ execute its instructions directly. Check its done signal before advancing.
 
 | Step | Skill and required result |
 |---|---|
-| 1. Understand the source | [azure-storage-net-pr-analysis](../azure-storage-net-pr-analysis/SKILL.md): resolved STG number and evidence, complete changed-file classification, behavior inventory, test inventory, and spec revision. |
+| 1. Understand and compare the feature | [azure-storage-net-pr-analysis](../azure-storage-net-pr-analysis/SKILL.md): resolved STG number and evidence, complete changed-file classification, behavior and test inventories, spec revision, and [cross-language comparison](../azure-storage-net-pr-analysis/references/compare-sdk-behavior.md). |
 | 2. Verify release scaffolding | For normal STG integration, use the development checkpoint in [azure-storage-stg-version](../azure-storage-stg-version/SKILL.md), including declared unmerged version dependencies. For a confirmed post-beta/pre-GA follow-up, verify the existing code and versions on `main`; do not recreate scaffolding or merge PRs to unblock a feature. |
 | 3. Verify spec readiness | [azure-storage-spec-readiness](../azure-storage-spec-readiness/SKILL.md): trace every manual Swagger change to the actual TypeSpec PR delta, then verify the affected operation/header contract. Missing parity evidence or unsupported contracts block generation and implementation until resolved. |
 | 4. Synchronize generation | [azure-storage-java-codegen](../azure-storage-java-codegen/SKILL.md): use the verified branch/input, produce reproducible generated changes, then repeat the readiness gate. Handwritten header implementation requires a ready result, not merely a clean regeneration diff. |
@@ -55,6 +55,11 @@ execute its instructions directly. Check its done signal before advancing.
 | 10. Validate and repair before any push | [azure-storage-pre-push-checks](../azure-storage-pre-push-checks/SKILL.md): check every changed package in the entire destination PR, repair actionable failures and rerun checks, then require a successful report for the exact candidate HEAD. A failed check is not a completed handoff unless its repair is genuinely blocked. |
 | 11. Review parity independently | [azure-storage-parity-review](../azure-storage-parity-review/SKILL.md): read-only review of the actual final Java candidate against all source behaviors/tests, with cited findings and an evidence-limited verdict. Repairs return to the maker and require re-review. |
 | 12. Explain the result | [azure-storage-parity-explanation](../azure-storage-parity-explanation/SKILL.md): reviewer-facing explanation of changes, engineering decisions, intentional Java differences, verification, and unresolved work. Also use it at intermediate human-review checkpoints. |
+
+Carry the same behavior IDs through the Java convention survey, test catalog,
+implementation, and review. Keep feature-specific evidence in the session
+checkpoint, not in the shared skills. When proposing a reusable convention,
+cite the Java precedents and explain when the rule does and does not apply.
 
 If a prerequisite is blocked, record the missing evidence and next action.
 Independent local preparation may continue, but never mark the blocked step

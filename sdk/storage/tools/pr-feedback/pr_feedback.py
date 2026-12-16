@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parents[4]
 VERSION = 1
 STORAGE_PREFIX = "sdk/storage/"
 TOOL_PREFIX = "sdk/storage/tools/pr-feedback/"
-WORKFLOW = ".github/workflows/storage-pr-feedback.yml"
 INPUT_FILE = ".pr-feedback-context.json"
 OUTPUT_FILE = ".pr-feedback-responses.json"
 RESERVED_FILES = {INPUT_FILE, OUTPUT_FILE}
@@ -149,9 +148,6 @@ def write_json(path, value):
 
 def summary(text):
     print(text)
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
-            stream.write(text + "\n\n")
 
 
 def source_pr(api, url, expected_repository, require_storage=True):
@@ -161,13 +157,13 @@ def source_pr(api, url, expected_repository, require_storage=True):
     require(pr["head"].get("repo") is not None, "The original PR's head repository was deleted.")
     head_repo = pr["head"]["repo"]["full_name"]
     require(head_repo.lower() == repository(expected_repository).lower(),
-            "Run this workflow in the repository containing the original PR's head branch (your fork).")
+            "Use the repository containing the original PR's head branch (your fork).")
     require(re.fullmatch(r"[0-9a-f]{40}", pr["head"]["sha"]), "Invalid original PR head SHA.")
     if require_storage:
         changed = api.pages(f"repos/{repo}/pulls/{number}/files")
         require(any(value.get(key, "").startswith(STORAGE_PREFIX)
                     for value in changed for key in ("filename", "previous_filename")),
-                "This workflow only handles PRs changing sdk/storage/.")
+                "This tool only handles PRs changing sdk/storage/.")
     canonical_repo, canonical_number = parse_pr_url(pr["html_url"])
     require(canonical_repo.lower() == repo.lower() and canonical_number == number,
             "GitHub returned a different original PR.")
@@ -652,14 +648,7 @@ def show_response_plan(bundle, publication, head_sha):
 
 def store_publication(state_dir, bundle, publication, head_sha):
     write_json(state_dir / "publication.json", publication)
-    workflow_output("receipt_written", "true")
     show_response_plan(bundle, publication, head_sha)
-
-
-def workflow_output(name, value):
-    if os.environ.get("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
-            stream.write(f"{name}={value}\n")
 
 
 def commit_changes(api, bundle, expected_repository, state_dir, request_review=False):
@@ -831,51 +820,10 @@ def publish(api, bundle, publication, expected_repository, approved_head_sha, ap
     summary(f"Published accepted responses for {source['url']}.")
 
 
-def restore_publication(api, repo, run_id, state_dir):
-    require(str(run_id).isdigit() and int(run_id) > 0, "A positive workflow run ID is required.")
-    repo = repository(repo)
-    bundle = validate_bundle(read_json(state_dir / "bundle.json"), repo)
-    require(bundle["batch_id"] == str(run_id), "The artifact batch does not match the workflow run.")
-    name = f"storage-pr-feedback-publication-{run_id}"
-    artifacts = api.pages(f"repos/{repo}/actions/runs/{run_id}/artifacts", key="artifacts")
-    matches = [artifact for artifact in artifacts if artifact["name"] == name]
-    require(len(matches) <= 1, "Multiple publication receipts were found for this run.")
-    if not matches:
-        summary("No previous publication receipt exists for this run.")
-        workflow_output("receipt_restored", "false")
-        return
-    require(not matches[0]["expired"], "The publication receipt expired; do not reapply this batch.")
-    run(["gh", "run", "download", str(run_id), "--repo", f"github.com/{repo}",
-         "--name", name, "--dir", str(state_dir)])
-    validate_publication(bundle, read_json(state_dir / "publication.json"), repo)
-    workflow_output("receipt_restored", "true")
-
-
-def download_bundle(api, repo, run_id, state_dir):
-    require(str(run_id).isdigit() and int(run_id) > 0, "A positive preparation workflow run ID is required.")
-    repo = repository(repo)
-    run_info = api.api(f"repos/{repo}/actions/runs/{run_id}")
-    default_branch = api.api(f"repos/{repo}")["default_branch"]
-    require(run_info["path"] == WORKFLOW and run_info["event"] == "workflow_dispatch"
-            and run_info["head_branch"] == default_branch
-            and run_info["head_repository"]["full_name"].lower() == repo.lower()
-            and run_info["status"] == "completed" and run_info["conclusion"] in {"success", "failure"},
-            "The bundle must come from a completed, default-branch PR Feedback preparation run.")
-    require(not state_dir.exists(), "Use a new directory when downloading a feedback bundle.")
-    run(["gh", "run", "download", str(run_id), "--repo", f"github.com/{repo}",
-         "--name", f"storage-pr-feedback-{run_id}", "--dir", str(state_dir)])
-    bundle = validate_bundle(read_json(state_dir / "bundle.json"), repo)
-    require(bundle["batch_id"] == str(run_id), "Artifact batch ID does not match its workflow run.")
-    run(["gh", "run", "download", str(run_id), "--repo", f"github.com/{repo}",
-         "--name", f"storage-pr-feedback-publication-{run_id}", "--dir", str(state_dir)])
-    validate_publication(bundle, read_json(state_dir / "publication.json"), repo)
-    return bundle
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    for command in ("collect", "prepare", "commit", "restore-publication", "download", "publish"):
+    for command in ("collect", "prepare", "commit", "publish"):
         child = subparsers.add_parser(command)
         child.add_argument("--state-dir", required=True, type=Path)
         if command != "prepare":
@@ -888,8 +836,6 @@ def main(argv=None):
             child.add_argument("--model")
         if command == "commit":
             child.add_argument("--request-review", action="store_true")
-        if command in {"download", "restore-publication"}:
-            child.add_argument("--run-id", required=True)
         if command == "publish":
             child.add_argument("--approved-head-sha", required=True)
             child.add_argument("--approve", action="store_true")
@@ -903,10 +849,6 @@ def main(argv=None):
         prepare(read_json(state_dir / "context.json"), state_dir, args.model)
     elif args.command == "commit":
         commit_changes(api, read_json(state_dir / "bundle.json"), args.repository, state_dir, args.request_review)
-    elif args.command == "restore-publication":
-        restore_publication(api, args.repository, args.run_id, state_dir)
-    elif args.command == "download":
-        download_bundle(api, args.repository, args.run_id, state_dir)
     elif args.command == "publish":
         responses = read_json(args.responses_file) if args.responses_file else None
         publish(api, read_json(state_dir / "bundle.json"), read_json(state_dir / "publication.json"),

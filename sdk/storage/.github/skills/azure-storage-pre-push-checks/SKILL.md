@@ -19,7 +19,7 @@ Read the [execution boundaries](../README.md#execution-boundaries).
    repository-owned PowerShell gate from the repository root:
 
    ```powershell
-   pwsh -NoProfile -File eng\scripts\Invoke-StoragePrePushChecks.ps1 `
+   pwsh -NoProfile -File sdk\storage\.github\skills\azure-storage-pre-push-checks\scripts\Invoke-StoragePrePushChecks.ps1 `
      -BaseRef <verified-pr-base> -OutputDirectory <session-quality-artifacts>
    ```
 

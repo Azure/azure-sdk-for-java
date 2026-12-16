@@ -90,7 +90,7 @@ release scaffolding.
    Identify which tests exercise production behavior rather than helper-only
    behavior. Do not stop at the main recorded API test class.
 
-6. Produce a source-to-Java work list with cited .NET files/symbols and likely
+6. [Compare SDK behavior](references/compare-sdk-behavior.md), then produce a source-to-Java work list with cited .NET files/symbols and likely
    Java modules. Include sibling consumers such as Data Lake when the shared
    Blob path is involved. Keep explicit exclusions and their justification.
    Existing Java implementations are useful precedents; private corpus access
@@ -99,7 +99,7 @@ release scaffolding.
 ## Done signal
 
 Return the source PR/head and comparison boundary, classification method and
-uncertainties, complete behavior/API inventory, test inventory, spec pin, and
+uncertainties, complete behavior/API inventory with peer findings, test inventory, spec pin, and
 module scope. For STG work, include the resolved STG number and its evidence.
 Every source file has a classification; an inaccessible file or unresolved
 requirement is a reported blocker, not a silent omission.

@@ -234,9 +234,6 @@ class FeedbackTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.state = Path(self.temporary.name) / "state"
-        environment = patch.dict(os.environ, {"GITHUB_OUTPUT": "", "GITHUB_STEP_SUMMARY": ""})
-        environment.start()
-        self.addCleanup(environment.stop)
 
     def test_pr_url_is_scoped_to_github(self):
         self.assertEqual((SOURCE_REPOSITORY, 7), feedback.parse_pr_url(SOURCE_URL))
@@ -816,77 +813,10 @@ class FeedbackTests(unittest.TestCase):
             with self.assertRaisesRegex(feedback.FeedbackError, "GraphQL"):
                 api.graphql("query { viewer { login } }")
 
-    def test_download_rejects_artifacts_from_untrusted_workflow_or_branch(self):
-        api = FakeGitHub()
-        valid = {
-            "path": feedback.WORKFLOW, "event": "workflow_dispatch", "head_branch": "main",
-            "head_repository": {"full_name": REPOSITORY}, "status": "completed", "conclusion": "success",
-        }
-        for key, change in (("path", ".github/workflows/other.yml"), ("head_branch", "feature/untrusted"),
-                            ("event", "pull_request"), ("status", "in_progress")):
-            run_info = {**valid, key: change}
-            with self.subTest(key=key), tempfile.TemporaryDirectory() as temporary:
-                with patch.object(api, "api", side_effect=[run_info, {"default_branch": "main"}]):
-                    with patch.object(feedback, "run") as command:
-                        with self.assertRaisesRegex(feedback.FeedbackError, "default-branch"):
-                            feedback.download_bundle(api, REPOSITORY, "17", Path(temporary) / "download")
-                        command.assert_not_called()
-
     def test_artifact_pagination_reads_the_named_collection(self):
         api = feedback.GitHub()
         with patch.object(api, "api", side_effect=[{"artifacts": list(range(100))}, {"artifacts": [100]}]):
             self.assertEqual(list(range(101)), api.pages("repos/o/r/actions/runs/17/artifacts", key="artifacts"))
-
-    def test_receipt_restore_is_explicit_when_no_previous_commit_exists(self):
-        api = FakeGitHub()
-        feedback.write_json(self.state / "bundle.json", bundle())
-        with patch.object(feedback, "run") as process, patch.object(feedback, "workflow_output") as output:
-            feedback.restore_publication(api, REPOSITORY, "17", self.state)
-        process.assert_not_called()
-        output.assert_called_once_with("receipt_restored", "false")
-
-    def test_receipt_restore_recovers_a_previous_commit_for_the_same_run(self):
-        api = FakeGitHub()
-        name = "storage-pr-feedback-publication-17"
-        api.artifacts = [{"name": name, "expired": False}]
-        feedback.write_json(self.state / "bundle.json", bundle())
-
-        def download(command, **kwargs):
-            self.assertIn(name, command)
-            feedback.write_json(self.state / "publication.json", publication())
-
-        with patch.object(feedback, "run", side_effect=download), \
-                patch.object(feedback, "workflow_output") as output:
-            feedback.restore_publication(api, REPOSITORY, "17", self.state)
-        output.assert_called_once_with("receipt_restored", "true")
-
-    def test_expired_receipt_does_not_allow_a_batch_to_be_reapplied(self):
-        api = FakeGitHub()
-        api.artifacts = [{"name": "storage-pr-feedback-publication-17", "expired": True}]
-        feedback.write_json(self.state / "bundle.json", bundle())
-        with self.assertRaisesRegex(feedback.FeedbackError, "expired"):
-            feedback.restore_publication(api, REPOSITORY, "17", self.state)
-
-    def test_download_requires_both_the_plan_and_matching_commit_receipt(self):
-        api = FakeGitHub()
-        run_info = {
-            "path": feedback.WORKFLOW, "event": "workflow_dispatch", "head_branch": "main",
-            "head_repository": {"full_name": REPOSITORY}, "status": "completed", "conclusion": "success",
-        }
-        calls = []
-
-        def download(command, **kwargs):
-            calls.append(command)
-            if "storage-pr-feedback-17" in command:
-                feedback.write_json(self.state / "bundle.json", bundle())
-            else:
-                feedback.write_json(self.state / "publication.json", publication())
-
-        with patch.object(api, "api", side_effect=[run_info, {"default_branch": "main"}]), \
-                patch.object(feedback, "run", side_effect=download):
-            feedback.download_bundle(api, REPOSITORY, "17", self.state)
-        self.assertEqual(2, len(calls))
-        self.assertIn("storage-pr-feedback-publication-17", calls[1])
 
     def test_prepare_uses_isolated_files_and_produces_valid_bundle(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -965,7 +895,7 @@ class LocalEntryPointTests(unittest.TestCase):
             launcher.chmod(0o755)
         self.environment = dict(
             os.environ, PATH=str(binary_directory) + os.pathsep + os.environ["PATH"],
-            FEEDBACK_CAPTURE=str(self.capture), GITHUB_OUTPUT="", GITHUB_STEP_SUMMARY="",
+            FEEDBACK_CAPTURE=str(self.capture),
         )
         self.wrapper = Path(__file__).resolve().parents[1] / "Invoke-StoragePRFeedback.ps1"
 

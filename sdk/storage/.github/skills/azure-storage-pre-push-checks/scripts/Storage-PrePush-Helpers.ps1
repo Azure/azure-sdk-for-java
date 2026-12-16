@@ -1,14 +1,14 @@
 # Copyright (c) Microsoft Corporation. All rights reserved.
 # Licensed under the MIT License.
 
-. (Join-Path $PSScriptRoot 'PR-Validation-Helpers.ps1')
+. (Join-Path $PSScriptRoot '..' '..' '..' '..' '..' '..' 'eng' 'scripts' 'helpers' 'PR-Validation-Helpers.ps1')
 
 function Get-StoragePrePushPlan {
     param([string]$RepositoryRoot, $Snapshot)
 
     $modules = @(
         foreach ($path in ($Snapshot.ChangedFiles + $Snapshot.DeletedFiles)) {
-            if ($path -match '(^|/)\.github/skills/') {
+            if ($path -match '(^|/)\.github/skills/|^sdk/storage/tools/') {
                 continue
             }
             if ($path -match '^sdk/storage/([^/]+)/') {

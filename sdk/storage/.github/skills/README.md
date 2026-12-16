@@ -1,14 +1,23 @@
 # Storage development skills
 
 These skills apply to `sdk/storage`, not to every service in this repository.
-They are discovered by the repository's
-[`find-package-skill`](../../../../.github/skills/find-package-skill/SKILL.md)
-at the service level, alongside any package-specific skills.
+Agents find them through [`sdk/storage/AGENTS.md`](../../AGENTS.md) or by checking
+`sdk/storage/.github/skills/` at the service level, alongside any
+package-specific skills under `sdk/storage/<package>/.github/skills/`.
 
 Read skill frontmatter to select a workflow, then load only that skill and the
 references or sub-skills needed for the current step. Nested skills are not
 necessarily listed in a client's native skill picker: when invocation is not
 available, read the linked `SKILL.md` and follow it directly.
+
+## Where shared knowledge belongs
+
+Keep the procedure and completion criteria in `SKILL.md`. Put reusable
+guidance such as [SDK comparison](azure-storage-net-pr-analysis/references/compare-sdk-behavior.md)
+and [Java test placement](azure-storage-java-test-catalog/references/test-placement.md)
+in the owning skill's `references/` directory. Link to it from other skills
+instead of copying it. Keep executable checks in `scripts/` and their tests
+in `scripts/tests/`. Keep individual feature findings in the session checkpoint.
 
 ## Release-phase routing
 

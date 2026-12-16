@@ -35,6 +35,13 @@ Do not merge dependencies to obtain a development checkpoint.
 2. Read applicable service/package skills and inspect the real client, builder,
    options/model, generated, customization, and test files. Record sync/async/base
    relationships, generated ownership, and shared per-client test placement.
+   For each [behavior ID](../azure-storage-net-pr-analysis/references/compare-sdk-behavior.md),
+   look first at analogous operations on the same client, then related clients
+   in the module, then sibling Storage modules. Cite the Java base revision
+   and concrete symbols. Check a second example where available before
+   calling a pattern common. If examples disagree, explain the choice using
+   compatibility constraints and the [Java design principles](https://azure.github.io/azure-sdk/java_introduction.html#design-principles).
+   Label a new design as a proposal, not an established convention.
    Do not assume every file under `implementation` is generated or every
    public model is handwritten; inspect headers and generator configuration.
 
