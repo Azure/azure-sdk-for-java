@@ -25,7 +25,7 @@ var corsProperties = {
   }
 }
 
-resource storageAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource storageAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: storageAccountsName
   location: location
   sku: {
@@ -58,7 +58,7 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource storageQueueDataContributorRoleAssignment 'Microsoft.Authorization/roleAssignments@2020-10-01-preview' = {
+resource storageQueueDataContributorRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('${azureStorageQueueDataContributorRoleId}${storageAccountsName}')
   scope: storageAccount
   properties: {
@@ -67,7 +67,7 @@ resource storageQueueDataContributorRoleAssignment 'Microsoft.Authorization/role
   }
 }
 
-resource storageBlobDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2020-10-01-preview' = {
+resource storageBlobDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('${azureStorageBlobDataOwnerRoleId}${storageAccountsName}')
   scope: storageAccount
   properties: {
@@ -76,7 +76,7 @@ resource storageBlobDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignm
   }
 }
 
-resource blobServices 'Microsoft.Storage/storageAccounts/blobServices@2019-06-01' = {
+resource blobServices 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: storageAccount
   name: 'default'
   properties: {
@@ -89,25 +89,25 @@ resource blobServices 'Microsoft.Storage/storageAccounts/blobServices@2019-06-01
   }
 }
 
-resource fileServices 'Microsoft.Storage/storageAccounts/fileServices@2019-06-01' = {
+resource fileServices 'Microsoft.Storage/storageAccounts/fileServices@2026-09-01' = {
   parent: storageAccount
   name: 'default'
   properties: corsProperties
 }
 
-resource queueServices 'Microsoft.Storage/storageAccounts/queueServices@2019-06-01' = {
+resource queueServices 'Microsoft.Storage/storageAccounts/queueServices@2026-09-01' = {
   parent: storageAccount
   name: 'default'
   properties: corsProperties
 }
 
-resource tableServices 'Microsoft.Storage/storageAccounts/tableServices@2019-06-01' = {
+resource tableServices 'Microsoft.Storage/storageAccounts/tableServices@2026-09-01' = {
   parent: storageAccount
   name: 'default'
   properties: corsProperties
 }
 
-resource blobContainers 'Microsoft.Storage/storageAccounts/blobServices/containers@2019-06-01' = [
+resource blobContainers 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01' = [
   for name in blobContainerNames: {
     parent: blobServices
     name: name
@@ -117,7 +117,7 @@ resource blobContainers 'Microsoft.Storage/storageAccounts/blobServices/containe
   }
 ]
 
-resource fileShare 'Microsoft.Storage/storageAccounts/fileServices/shares@2021-09-01' = {
+resource fileShare 'Microsoft.Storage/storageAccounts/fileServices/shares@2026-09-01' = {
   parent: fileServices
   name: 'fileshare'
   properties: {
@@ -132,6 +132,6 @@ output AZURE_STORAGE_ACCOUNT_NAME string = storageAccountsName
 output AZURE_STORAGE_CONTAINER_NAME_FOR_EVENTHUB string = 'processorcontainer'
 output AZURE_STORAGE_CONTAINER_NAME_FOR_BLOB string = 'blobcontainer'
 output AZURE_STORAGE_CONTAINER_NAME_FOR_FILE string = 'fileshare'
-output AZURE_STORAGE_ACCOUNT_KEY string = storageAccount.listKeys('2019-06-01').keys[0].value
-output AZURE_STORAGE_BLOB_ENDPOINT string = reference(storageAccount.id, '2019-06-01').primaryEndpoints.blob
+output AZURE_STORAGE_ACCOUNT_KEY string = storageAccount.listKeys('2026-09-01').keys[0].value
+output AZURE_STORAGE_BLOB_ENDPOINT string = reference(storageAccount.id, '2026-09-01').primaryEndpoints.blob
 output AZURE_STORAGE_QUEUE_NAME string = 'test'

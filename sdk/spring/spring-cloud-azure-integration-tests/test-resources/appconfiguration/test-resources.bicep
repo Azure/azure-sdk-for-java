@@ -11,7 +11,7 @@ var azureAppConfigurationDataOwnerRoleId = '/subscriptions/[parameters(\'subscri
 var location = resourceGroup().location
 var endpointValue = 'https://${configurationStoresName}${azConfigEndpointSuffix}'
 
-resource configurationStore 'Microsoft.AppConfiguration/configurationStores@2022-05-01' = {
+resource configurationStore 'Microsoft.AppConfiguration/configurationStores@2024-06-01' = {
   name: configurationStoresName
   location: location
   sku: {
@@ -24,7 +24,7 @@ resource configurationStore 'Microsoft.AppConfiguration/configurationStores@2022
   }
 }
 
-resource appConfigurationDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2020-10-01-preview' = {
+resource appConfigurationDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('${azureAppConfigurationDataOwnerRoleId}${baseName}')
   properties: {
     roleDefinitionId: azureAppConfigurationDataOwnerRoleId

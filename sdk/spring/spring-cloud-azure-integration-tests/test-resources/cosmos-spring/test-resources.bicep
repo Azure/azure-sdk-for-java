@@ -44,7 +44,7 @@ var accountProperties = {
   ipRules: []
 }
 
-resource account 'Microsoft.DocumentDB/databaseAccounts@2022-08-15' = {
+resource account 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
   #disable-next-line BCP334
   name: accountName
   location: location
@@ -52,7 +52,7 @@ resource account 'Microsoft.DocumentDB/databaseAccounts@2022-08-15' = {
   properties: accountProperties
 }
 
-resource newAccount 'Microsoft.DocumentDB/databaseAccounts@2022-08-15' = {
+resource newAccount 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
   #disable-next-line BCP334
   name: newAccountName
   location: location

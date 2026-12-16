@@ -86,7 +86,7 @@ var sharedAccessKeyRights = [
   'Send'
 ]
 
-resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2022-01-01-preview' = {
+resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2026-01-01' = {
   name: azureServiceBusNamespaceName
   location: location
   sku: {
@@ -101,7 +101,7 @@ resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2022-01-01-preview
   }
 }
 
-resource rootManageSharedAccessKey 'Microsoft.ServiceBus/namespaces/authorizationRules@2022-01-01-preview' = {
+resource rootManageSharedAccessKey 'Microsoft.ServiceBus/namespaces/authorizationRules@2026-01-01' = {
   parent: serviceBusNamespace
   name: 'RootManageSharedAccessKey'
   properties: {
@@ -109,7 +109,7 @@ resource rootManageSharedAccessKey 'Microsoft.ServiceBus/namespaces/authorizatio
   }
 }
 
-resource queues 'Microsoft.ServiceBus/namespaces/queues@2022-01-01-preview' = [
+resource queues 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = [
   for name in queueNames: {
     parent: serviceBusNamespace
     name: name
@@ -117,7 +117,7 @@ resource queues 'Microsoft.ServiceBus/namespaces/queues@2022-01-01-preview' = [
   }
 ]
 
-resource serviceBusDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2020-10-01-preview' = {
+resource serviceBusDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('${azureServiceBusDataOwnerRoleId}${baseName}')
   properties: {
     roleDefinitionId: azureServiceBusDataOwnerRoleId
@@ -125,7 +125,7 @@ resource serviceBusDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignme
   }
 }
 
-resource binderNamespaces 'Microsoft.ServiceBus/namespaces@2018-01-01-preview' = [
+resource binderNamespaces 'Microsoft.ServiceBus/namespaces@2026-01-01' = [
   for name in binderNamespaceNames: {
     name: name
     location: location
@@ -139,7 +139,7 @@ resource binderNamespaces 'Microsoft.ServiceBus/namespaces@2018-01-01-preview' =
   }
 ]
 
-resource binderNamespaceRoleAssignments 'Microsoft.Authorization/roleAssignments@2020-10-01-preview' = [
+resource binderNamespaceRoleAssignments 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
   for (name, i) in binderNamespaceNames: {
     name: guid('${azureServiceBusDataOwnerRoleId}${name}')
     scope: binderNamespaces[i]
@@ -150,7 +150,7 @@ resource binderNamespaceRoleAssignments 'Microsoft.Authorization/roleAssignments
   }
 ]
 
-resource binderNamespaceRootManageSharedAccessKeys 'Microsoft.ServiceBus/namespaces/authorizationRules@2017-04-01' = [
+resource binderNamespaceRootManageSharedAccessKeys 'Microsoft.ServiceBus/namespaces/authorizationRules@2026-01-01' = [
   for (name, i) in binderNamespaceNames: {
     parent: binderNamespaces[i]
     name: 'RootManageSharedAccessKey'
@@ -160,7 +160,7 @@ resource binderNamespaceRootManageSharedAccessKeys 'Microsoft.ServiceBus/namespa
   }
 ]
 
-resource binderQueueResources 'Microsoft.ServiceBus/namespaces/queues@2017-04-01' = [
+resource binderQueueResources 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = [
   for queue in binderQueues: {
     parent: binderNamespaces[queue.namespaceIndex]
     name: queue.name
@@ -168,7 +168,7 @@ resource binderQueueResources 'Microsoft.ServiceBus/namespaces/queues@2017-04-01
   }
 ]
 
-resource binderTopicResources 'Microsoft.ServiceBus/namespaces/topics@2017-04-01' = [
+resource binderTopicResources 'Microsoft.ServiceBus/namespaces/topics@2026-01-01' = [
   for topic in binderTopics: {
     parent: binderNamespaces[topic.namespaceIndex]
     name: topic.name
@@ -187,7 +187,7 @@ resource binderTopicResources 'Microsoft.ServiceBus/namespaces/topics@2017-04-01
   }
 ]
 
-resource binderTopicSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2018-01-01-preview' = [
+resource binderTopicSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2026-01-01' = [
   for (topic, i) in binderTopics: {
     parent: binderTopicResources[i]
     name: 'topicSub'

@@ -10,7 +10,7 @@ var location = resourceGroup().location
 var azureKeyVaultSecretName = 'kv-test-key'
 var azureKeyVaultSecretValue = 'kv-test-val'
 
-resource keyVault 'Microsoft.KeyVault/vaults@2021-11-01-preview' = {
+resource keyVault 'Microsoft.KeyVault/vaults@2026-05-15' = {
   name: azureKeyVaultName
   location: location
   properties: {
@@ -44,7 +44,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2021-11-01-preview' = {
   }
 }
 
-resource secret 'Microsoft.KeyVault/vaults/secrets@2022-07-01' = {
+resource secret 'Microsoft.KeyVault/vaults/secrets@2026-05-15' = {
   parent: keyVault
   name: azureKeyVaultSecretName
   properties: {

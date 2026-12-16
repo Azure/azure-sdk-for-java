@@ -38,7 +38,7 @@ var checkpointContainerNames = [
   'test-eventhub-sync'
 ]
 
-resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2018-01-01-preview' = {
+resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
   name: eventHubsNamespaceName
   location: location
   sku: {
@@ -54,7 +54,7 @@ resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2018-01-01-preview' =
   }
 }
 
-resource eventHubsDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2020-10-01-preview' = {
+resource eventHubsDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('${azureEventHubsDataOwnerRoleId}${baseName}')
   properties: {
     roleDefinitionId: azureEventHubsDataOwnerRoleId
@@ -62,7 +62,7 @@ resource eventHubsDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignmen
   }
 }
 
-resource rootManageSharedAccessKey 'Microsoft.EventHub/namespaces/authorizationRules@2017-04-01' = {
+resource rootManageSharedAccessKey 'Microsoft.EventHub/namespaces/authorizationRules@2026-01-01' = {
   parent: eventHubsNamespace
   name: 'RootManageSharedAccessKey'
   properties: {
@@ -74,7 +74,7 @@ resource rootManageSharedAccessKey 'Microsoft.EventHub/namespaces/authorizationR
   }
 }
 
-resource eventHubs 'Microsoft.EventHub/namespaces/eventhubs@2022-01-01-preview' = [
+resource eventHubs 'Microsoft.EventHub/namespaces/eventhubs@2026-01-01' = [
   for name in eventHubNames: {
     parent: eventHubsNamespace
     name: name
@@ -82,7 +82,7 @@ resource eventHubs 'Microsoft.EventHub/namespaces/eventhubs@2022-01-01-preview' 
   }
 ]
 
-resource eventHubConsumerGroups 'Microsoft.EventHub/namespaces/eventhubs/consumergroups@2022-01-01-preview' = [
+resource eventHubConsumerGroups 'Microsoft.EventHub/namespaces/eventhubs/consumergroups@2026-01-01' = [
   for (name, i) in eventHubNames: {
     parent: eventHubs[i]
     name: '$Default'
@@ -90,7 +90,7 @@ resource eventHubConsumerGroups 'Microsoft.EventHub/namespaces/eventhubs/consume
   }
 ]
 
-resource binderEventHubs 'Microsoft.EventHub/namespaces/eventhubs@2017-04-01' = [
+resource binderEventHubs 'Microsoft.EventHub/namespaces/eventhubs@2026-01-01' = [
   for name in binderEventHubNames: {
     parent: eventHubsNamespace
     name: name
@@ -98,7 +98,7 @@ resource binderEventHubs 'Microsoft.EventHub/namespaces/eventhubs@2017-04-01' = 
   }
 ]
 
-resource binderEventHubConsumerGroups 'Microsoft.EventHub/namespaces/eventhubs/consumergroups@2017-04-01' = [
+resource binderEventHubConsumerGroups 'Microsoft.EventHub/namespaces/eventhubs/consumergroups@2026-01-01' = [
   for (name, i) in binderEventHubNames: {
     parent: binderEventHubs[i]
     name: '$Default'
@@ -106,7 +106,7 @@ resource binderEventHubConsumerGroups 'Microsoft.EventHub/namespaces/eventhubs/c
   }
 ]
 
-resource networkRuleSet 'Microsoft.EventHub/namespaces/networkRuleSets@2018-01-01-preview' = {
+resource networkRuleSet 'Microsoft.EventHub/namespaces/networkRuleSets@2026-01-01' = {
   parent: eventHubsNamespace
   name: 'default'
   properties: {
@@ -116,7 +116,7 @@ resource networkRuleSet 'Microsoft.EventHub/namespaces/networkRuleSets@2018-01-0
   }
 }
 
-resource storageAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource storageAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: storageAccountName
   location: location
   sku: {
@@ -149,7 +149,7 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource blobServices 'Microsoft.Storage/storageAccounts/blobServices@2019-06-01' = {
+resource blobServices 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: storageAccount
   name: 'default'
   properties: {
@@ -162,7 +162,7 @@ resource blobServices 'Microsoft.Storage/storageAccounts/blobServices@2019-06-01
   }
 }
 
-resource fileServices 'Microsoft.Storage/storageAccounts/fileServices@2019-06-01' = {
+resource fileServices 'Microsoft.Storage/storageAccounts/fileServices@2026-09-01' = {
   parent: storageAccount
   name: 'default'
   properties: {
@@ -172,7 +172,7 @@ resource fileServices 'Microsoft.Storage/storageAccounts/fileServices@2019-06-01
   }
 }
 
-resource storageBlobDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2020-10-01-preview' = {
+resource storageBlobDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('${azureStorageBlobDataOwnerRoleId}${storageAccountName}')
   scope: storageAccount
   properties: {
@@ -181,7 +181,7 @@ resource storageBlobDataOwnerRoleAssignment 'Microsoft.Authorization/roleAssignm
   }
 }
 
-resource checkpointContainers 'Microsoft.Storage/storageAccounts/blobServices/containers@2019-06-01' = [
+resource checkpointContainers 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01' = [
   for name in checkpointContainerNames: {
     parent: blobServices
     name: name

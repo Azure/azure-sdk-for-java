@@ -41,7 +41,7 @@ var usersContainerResource = {
   }
 }
 
-resource databaseAccount 'Microsoft.DocumentDB/databaseAccounts@2022-02-15-preview' = {
+resource databaseAccount 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
   name: azureDatabaseAccountsName
   location: location
   tags: {
@@ -92,13 +92,10 @@ resource databaseAccount 'Microsoft.DocumentDB/databaseAccounts@2022-02-15-previ
       }
     }
     networkAclBypassResourceIds: []
-    diagnosticLogSettings: {
-      enableFullTextQuery: 'None'
-    }
   }
 }
 
-resource testDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2022-02-15-preview' = {
+resource testDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
   parent: databaseAccount
   name: 'TestDB'
   properties: {
@@ -108,7 +105,7 @@ resource testDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2022-0
   }
 }
 
-resource springDataDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2022-02-15-preview' = {
+resource springDataDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
   parent: databaseAccount
   name: azureCosmosSpringDataDatabaseName
   properties: {
@@ -118,7 +115,7 @@ resource springDataDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@
   }
 }
 
-resource testDatabaseUsers 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2022-02-15-preview' = {
+resource testDatabaseUsers 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15' = {
   parent: testDatabase
   name: 'Users'
   properties: {
@@ -126,7 +123,7 @@ resource testDatabaseUsers 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/c
   }
 }
 
-resource springDataDatabaseUsers 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2022-02-15-preview' = {
+resource springDataDatabaseUsers 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15' = {
   parent: springDataDatabase
   name: 'Users'
   properties: {
@@ -134,7 +131,7 @@ resource springDataDatabaseUsers 'Microsoft.DocumentDB/databaseAccounts/sqlDatab
   }
 }
 
-resource sqlRoleAssignment 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2021-05-15' = {
+resource sqlRoleAssignment 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15' = {
   parent: databaseAccount
   name: guid(baseName)
   properties: {
