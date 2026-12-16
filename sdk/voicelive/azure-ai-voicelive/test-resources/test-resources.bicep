@@ -53,7 +53,7 @@ module deployVnet '../../../ai/test-resources-modules/virtual-network.bicep' = i
   }
 }
 
-resource aiServices 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' = {
+resource aiServices 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: aiServicesName
   location: location
   kind: 'AIServices'
@@ -92,7 +92,7 @@ resource aiServices 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' = 
   ]
 }
 
-resource aiServicesName_defaultProject 'Microsoft.CognitiveServices/accounts/projects@2025-04-01-preview' = {
+resource aiServicesName_defaultProject 'Microsoft.CognitiveServices/accounts/projects@2026-11-01' = {
   parent: aiServices
   name: '${defaultProjectName}'
   location: location
@@ -200,4 +200,4 @@ module privateendpointdnscopy '../../../ai/test-resources-modules/private-dns.bi
 
 output AI_SERVICES_NAME string = aiServicesName
 output AI_SERVICES_ENDPOINT string = aiServices.properties.endpoints['AI Foundry API']
-output AI_SERVICES_KEY string = listKeys(aiServices.id, '2025-04-01-preview').key1
+output AI_SERVICES_KEY string = aiServices.listKeys().key1

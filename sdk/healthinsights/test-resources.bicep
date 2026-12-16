@@ -13,7 +13,7 @@ var roleDefinitionId = '/subscriptions/${subscription().subscriptionId}/provider
 var uniqueSubDomainName = '${baseName}-${endpointPrefix}'
 var endpointValue = 'https://${baseName}-${endpointPrefix}${cognitiveServicesEndpointSuffix}'
 
-resource uniqueSubDomain 'Microsoft.CognitiveServices/accounts@2022-12-01' = {
+resource uniqueSubDomain 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: uniqueSubDomainName
   location: location
   sku: {
@@ -25,7 +25,7 @@ resource uniqueSubDomain 'Microsoft.CognitiveServices/accounts@2022-12-01' = {
   }
 }
 
-resource id 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource id 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(resourceGroup().id)
   properties: {
     roleDefinitionId: roleDefinitionId
@@ -33,5 +33,5 @@ resource id 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
   }
 }
 
-output AZURE_HEALTHINSIGHTS_API_KEY string = listKeys(uniqueSubDomain.id, '2017-04-18').key1
+output AZURE_HEALTHINSIGHTS_API_KEY string = uniqueSubDomain.listKeys().key1
 output AZURE_HEALTHINSIGHTS_ENDPOINT string = endpointValue

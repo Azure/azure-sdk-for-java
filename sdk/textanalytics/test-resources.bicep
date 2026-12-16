@@ -25,7 +25,7 @@ param cognitiveServicesEndpointSuffix string = '.cognitiveservices.azure.com'
 var accountName = 'textanalytics${baseName}'
 var cognitiveServiceUserRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/a97b65f3-24c7-4388-baec-2e87135dc908'
 
-resource account 'Microsoft.CognitiveServices/accounts@2017-04-18' = {
+resource account 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: accountName
   kind: 'TextAnalytics'
   location: resourceGroup().location
@@ -37,7 +37,7 @@ resource account 'Microsoft.CognitiveServices/accounts@2017-04-18' = {
   }
 }
 
-resource cognitiveServicesUser 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource cognitiveServicesUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('${cognitiveServiceUserRoleId}${accountName}')
   properties: {
     principalId: testApplicationOid

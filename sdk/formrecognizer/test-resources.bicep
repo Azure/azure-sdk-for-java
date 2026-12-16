@@ -80,7 +80,7 @@ param classifierTrainingSasProperties object = {
 @description('Endpoint suffix for the Cognitive Services resource. Defaults to \'.cognitiveservices.azure.com\'')
 param cognitiveServicesEndpointSuffix string = '.cognitiveservices.azure.com'
 
-resource base 'Microsoft.CognitiveServices/accounts@2023-10-01-preview' = {
+resource base 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: baseName
   sku: {
     name: 'S0'
@@ -93,14 +93,14 @@ resource base 'Microsoft.CognitiveServices/accounts@2023-10-01-preview' = {
 }
 
 output AZURE_FORM_RECOGNIZER_ENDPOINT string = 'https://${baseName}${cognitiveServicesEndpointSuffix}/'
-output FORM_RECOGNIZER_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${trainingDataContainer}?${listServiceSas(blobResourceId,'2019-06-01',trainingDataSasProperties).serviceSasToken}'
-output FORM_RECOGNIZER_ERROR_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${errorTrainingDataContainer}?${listServiceSas(blobResourceId,'2019-06-01',errorTrainingDataSasProperties).serviceSasToken}'
-output FORM_RECOGNIZER_TESTING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${testingDataContainer}?${listServiceSas(blobResourceId,'2019-06-01',testingDataSasProperties).serviceSasToken}'
-output FORM_RECOGNIZER_MULTIPAGE_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${multiPageTestingDataContainer}?${listServiceSas(blobResourceId,'2019-06-01',multiPageTestingDataSasProperties).serviceSasToken}'
-output FORM_RECOGNIZER_SELECTION_MARK_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${selectionMarkTrainingDataContainer}?${listServiceSas(blobResourceId,'2019-06-01',selectionMarkTrainingDataSasProperties).serviceSasToken}'
-output FORM_RECOGNIZER_CLASSIFIER_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${classifierTrainingDataContainer}?${listServiceSas(blobResourceId,'2019-06-01',classifierTrainingSasProperties).serviceSasToken}'
+output FORM_RECOGNIZER_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${trainingDataContainer}?${listServiceSas(blobResourceId,'2026-09-01',trainingDataSasProperties).serviceSasToken}'
+output FORM_RECOGNIZER_ERROR_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${errorTrainingDataContainer}?${listServiceSas(blobResourceId,'2026-09-01',errorTrainingDataSasProperties).serviceSasToken}'
+output FORM_RECOGNIZER_TESTING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${testingDataContainer}?${listServiceSas(blobResourceId,'2026-09-01',testingDataSasProperties).serviceSasToken}'
+output FORM_RECOGNIZER_MULTIPAGE_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${multiPageTestingDataContainer}?${listServiceSas(blobResourceId,'2026-09-01',multiPageTestingDataSasProperties).serviceSasToken}'
+output FORM_RECOGNIZER_SELECTION_MARK_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${selectionMarkTrainingDataContainer}?${listServiceSas(blobResourceId,'2026-09-01',selectionMarkTrainingDataSasProperties).serviceSasToken}'
+output FORM_RECOGNIZER_CLASSIFIER_TRAINING_BLOB_CONTAINER_SAS_URL string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${classifierTrainingDataContainer}?${listServiceSas(blobResourceId,'2026-09-01',classifierTrainingSasProperties).serviceSasToken}'
 output FORM_RECOGNIZER_TARGET_RESOURCE_REGION string = location
 output FORM_RECOGNIZER_TARGET_RESOURCE_ID string = base.id
-output FORM_RECOGNIZER_TRAINING_BLOB_CONTAINER_SAS_URL_V3 string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${trainingDataContainerV3}?${listServiceSas(blobResourceId,'2019-06-01',trainingDataSasPropertiesV3).serviceSasToken}'
-output FORM_RECOGNIZER_MULTIPAGE_TRAINING_BLOB_CONTAINER_SAS_URL_V3 string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${multiPageTestingDataContainerV3}?${listServiceSas(blobResourceId,'2019-06-01',multiPageTestingDataSasPropertiesV3).serviceSasToken}'
-output FORM_RECOGNIZER_SELECTION_MARK_BLOB_CONTAINER_SAS_URL_V3 string = '${reference(blobResourceId,'2019-06-01').primaryEndpoints.blob}${selectionMarkTrainingDataContainerV3}?${listServiceSas(blobResourceId,'2019-06-01',selectionMarkTrainingDataSasPropertiesV3).serviceSasToken}'
+output FORM_RECOGNIZER_TRAINING_BLOB_CONTAINER_SAS_URL_V3 string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${trainingDataContainerV3}?${listServiceSas(blobResourceId,'2026-09-01',trainingDataSasPropertiesV3).serviceSasToken}'
+output FORM_RECOGNIZER_MULTIPAGE_TRAINING_BLOB_CONTAINER_SAS_URL_V3 string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${multiPageTestingDataContainerV3}?${listServiceSas(blobResourceId,'2026-09-01',multiPageTestingDataSasPropertiesV3).serviceSasToken}'
+output FORM_RECOGNIZER_SELECTION_MARK_BLOB_CONTAINER_SAS_URL_V3 string = '${reference(blobResourceId,'2026-09-01').primaryEndpoints.blob}${selectionMarkTrainingDataContainerV3}?${listServiceSas(blobResourceId,'2026-09-01',selectionMarkTrainingDataSasPropertiesV3).serviceSasToken}'

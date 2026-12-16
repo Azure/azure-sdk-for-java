@@ -2,7 +2,7 @@ param location string
 param endpoint object
 param accountResourceId string
 
-resource privateEndpoint 'Microsoft.Network/privateEndpoints@2020-03-01' = {
+resource privateEndpoint 'Microsoft.Network/privateEndpoints@2026-05-01' = {
   name: endpoint.name
   location: location
   properties: {

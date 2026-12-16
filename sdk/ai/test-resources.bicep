@@ -19,7 +19,7 @@ module deployVnet 'test-resources-modules/virtual-network.bicep' = if (!empty(vn
   }
 }
 
-resource account 'Microsoft.CognitiveServices/accounts@2022-03-01' = {
+resource account 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: name
   location: location
   kind: 'OpenAI'

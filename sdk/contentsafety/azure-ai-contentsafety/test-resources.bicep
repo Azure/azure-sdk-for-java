@@ -19,7 +19,7 @@ module deployVnet '../../ai/test-resources-modules/virtual-network.bicep' = if (
   }
 }
 
-resource account 'Microsoft.CognitiveServices/accounts@2022-03-01' = {
+resource account 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: name
   location: location
   tags: (contains(tagValues, 'Microsoft.CognitiveServices/accounts')
@@ -73,4 +73,4 @@ module privateendpointdnscopy 'test-resources-modules/private-dns.bicep' = [for 
 }]
 
 output CONTENT_SAFETY_ENDPOINT string = account.properties.endpoint
-output CONTENT_SAFETY_KEY string = listKeys(account.id, '2017-04-18').key1
+output CONTENT_SAFETY_KEY string = account.listKeys().key1

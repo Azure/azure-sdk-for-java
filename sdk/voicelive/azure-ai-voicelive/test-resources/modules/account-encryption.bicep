@@ -7,7 +7,7 @@ param keyVersion string
 param keyVaultId string
 param enableRbac bool
 
-resource account 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' = {
+resource account 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: accountName
   location: location
   kind: 'AIServices'
@@ -33,7 +33,7 @@ resource account 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' = {
       keyVaultProperties: {
         keyName: keyName
         keyVersion: keyVersion
-        keyVaultUri: reference(keyVaultId, '2021-04-01-preview').vaultUri
+        keyVaultUri: reference(keyVaultId, '2026-05-15').vaultUri
         identityClientId: null
       }
     }

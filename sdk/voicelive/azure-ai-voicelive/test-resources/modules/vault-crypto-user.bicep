@@ -3,7 +3,7 @@ param roleAssignmentName string
 param roleDefinitionId string
 param principalId string
 
-resource vault 'Microsoft.KeyVault/vaults@2021-04-01-preview' existing = {
+resource vault 'Microsoft.KeyVault/vaults@2026-05-15' existing = {
   name: keyVaultName
 }
 

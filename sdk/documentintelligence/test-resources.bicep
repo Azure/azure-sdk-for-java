@@ -17,7 +17,7 @@ param classifierTrainingDataContainer string = 'training-data-classifier'
 @description('Endpoint suffix for the Cognitive Services resource. Defaults to \'.cognitiveservices.azure.com\'')
 param cognitiveServicesEndpointSuffix string = '.cognitiveservices.azure.com'
 
-resource base 'Microsoft.CognitiveServices/accounts@2023-10-01-preview' = {
+resource base 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: baseName
   sku: {
     name: 'S0'

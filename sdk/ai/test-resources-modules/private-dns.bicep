@@ -5,14 +5,14 @@ param privateDnsZone string
 param privateDnsZoneId string
 param uniqueId string
 
-resource zone 'Microsoft.Network/privateDnsZones@2018-09-01' = {
+resource zone 'Microsoft.Network/privateDnsZones@2024-06-01' = {
   name: privateDnsZone
   location: 'global'
   tags: {}
   properties: {}
 }
 
-resource virtualNetworkLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2018-09-01' = {
+resource virtualNetworkLink 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01' = {
   parent: zone
   name: replace(uniqueString(subnetId), '/subnets/default', '')
   location: 'global'
@@ -25,7 +25,7 @@ resource virtualNetworkLink 'Microsoft.Network/privateDnsZones/virtualNetworkLin
 }
 
 // Keep the linked ARM template used to populate DNS records from the endpoint NIC.
-resource endpointDnsRecords 'Microsoft.Resources/deployments@2017-05-10' = {
+resource endpointDnsRecords 'Microsoft.Resources/deployments@2026-06-01' = {
   name: 'EndpointDnsRecords-${endpointName}'
   properties: {
     mode: 'Incremental'
@@ -58,7 +58,7 @@ resource endpointDnsRecords 'Microsoft.Resources/deployments@2017-05-10' = {
   ]
 }
 
-resource zoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2020-03-01' = {
+resource zoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2026-05-01' = {
   name: '${endpointName}/default'
   location: location
   properties: {

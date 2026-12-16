@@ -20,7 +20,7 @@ var documentAccountName = '${baseName}-${endpointPrefix}'
 var cognitiveServicesUserRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/a97b65f3-24c7-4388-baec-2e87135dc908'
 var blobDataContributorRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 
-resource documentAccount 'Microsoft.CognitiveServices/accounts@2017-04-18' = {
+resource documentAccount 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: documentAccountName
   location: location
   kind: 'TextTranslation'
@@ -35,7 +35,7 @@ resource documentAccount 'Microsoft.CognitiveServices/accounts@2017-04-18' = {
   }
 }
 
-resource cognitiveServicesUser 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource cognitiveServicesUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(resourceGroup().id)
   properties: {
     roleDefinitionId: cognitiveServicesUserRoleId
@@ -43,7 +43,7 @@ resource cognitiveServicesUser 'Microsoft.Authorization/roleAssignments@2018-09-
   }
 }
 
-resource storageAccount 'Microsoft.Storage/storageAccounts@2019-04-01' = {
+resource storageAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: '${baseName}prim'
   location: location
   kind: 'StorageV2'
@@ -72,7 +72,7 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2019-04-01' = {
   }
 }
 
-resource blobDataContributor 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource blobDataContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: storageAccount
   name: guid('dataContributorRoleId${resourceGroup().id}')
   properties: {
@@ -82,7 +82,7 @@ resource blobDataContributor 'Microsoft.Authorization/roleAssignments@2018-09-01
   }
 }
 
-resource textAccount 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
+resource textAccount 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   name: baseName
   location: location
   kind: 'AIServices'
@@ -98,7 +98,7 @@ resource textAccount 'Microsoft.CognitiveServices/accounts@2023-05-01' = {
   }
 }
 
-resource model 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = {
+resource model 'Microsoft.CognitiveServices/accounts/deployments@2026-11-01' = {
   parent: textAccount
   name: 'gpt-4o-mini'
   sku: {
@@ -115,7 +115,7 @@ resource model 'Microsoft.CognitiveServices/accounts/deployments@2023-05-01' = {
   }
 }
 
-resource foundryUser 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource foundryUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('foundryUserRoleId${resourceGroup().id}')
   properties: {
     roleDefinitionId: cognitiveServicesUserRoleId

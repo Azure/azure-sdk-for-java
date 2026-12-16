@@ -1,7 +1,7 @@
 param location string
 param vnet object
 
-resource virtualNetwork 'Microsoft.Network/virtualNetworks@2020-04-01' = {
+resource virtualNetwork 'Microsoft.Network/virtualNetworks@2026-05-01' = {
   name: vnet.name
   location: location
   properties: {
