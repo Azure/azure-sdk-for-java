@@ -170,6 +170,11 @@ public enum DataLakeServiceVersion implements ServiceVersion {
     V2026_10_06("2026-10-06"),
 
     /**
+     * Service version {@code 2026-12-06}.
+     */
+    V2026_12_06("2026-12-06"),
+
+    /**
      * Service version {@code 2027-03-07}.
      */
     V2027_03_07("2027-03-07"),
