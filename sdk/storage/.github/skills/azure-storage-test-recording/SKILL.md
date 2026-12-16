@@ -1,5 +1,7 @@
 ---
 name: azure-storage-test-recording
+metadata:
+  version: "1.0.0"
 description: 'Run selected Java Storage tests, record new feature interactions, verify playback, and prepare recording assets. Use when validating Storage parity with test-proxy recordings; not for rerunning entire suites or masking a CI failure by recording again.'
 ---
 

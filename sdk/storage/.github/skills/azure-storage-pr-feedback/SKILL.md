@@ -1,5 +1,7 @@
 ---
 name: azure-storage-pr-feedback
+metadata:
+  version: "1.0.0"
 description: 'Address existing review feedback on Storage PRs directly in the current agent session: implement and validate focused fixes, explain the changes, assessment, and remaining investigation in chat, and propose replies. No separate Copilot CLI or Copilot token is required. Not for new read-only PR reviews.'
 ---
 

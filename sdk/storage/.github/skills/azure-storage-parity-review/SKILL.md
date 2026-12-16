@@ -1,5 +1,7 @@
 ---
 name: azure-storage-parity-review
+metadata:
+  version: "1.0.0"
 description: 'Perform a read-only review of the actual Java Storage change against the complete .NET source PR. Use at the end of a parity port or when asked whether a Java PR preserves .NET behavior, API intent, wire semantics, and test coverage.'
 ---
 

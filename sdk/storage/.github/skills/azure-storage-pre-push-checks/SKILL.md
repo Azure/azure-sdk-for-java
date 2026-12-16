@@ -1,5 +1,7 @@
 ---
 name: azure-storage-pre-push-checks
+metadata:
+  version: "1.0.0"
 description: 'Validate the complete Storage PR before pushing, repair actionable failures, and rerun checks. Use before any push, including when no-verify bypasses a local hook. Covers every changed Storage package, not only the latest feature module.'
 ---
 

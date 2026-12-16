@@ -19,6 +19,15 @@ in the owning skill's `references/` directory. Link to it from other skills
 instead of copying it. Keep executable checks in `scripts/` and their tests
 in `scripts/tests/`. Keep individual feature findings in the session checkpoint.
 
+## Skill versions
+
+Version each service skill independently in `SKILL.md` frontmatter using
+`metadata.version` (a quoted string). Start at `1.0.0`. References, scripts
+and tests share their owner's version. Propose one bump per changed skill
+using the largest applicable change: patch for corrections or clarifications,
+minor for new conventions or compatible checks, major for incompatible
+workflow or input/output changes. Reset lower components to zero.
+
 Parity and PR feedback agents track corrections during work and report
 proposals at handoff. This is an agent instruction, not a Maven or CI hook.
 

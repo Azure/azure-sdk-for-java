@@ -1,5 +1,7 @@
 ---
 name: azure-storage-stg-version
+metadata:
+  version: "1.0.0"
 description: Create Azure SDK for Java Storage STG version branches and increment Storage service-version files. Use when the user asks to create a storage STG feature branch, bump Azure Storage service versions, update stg<number>/versions, or follow the Azure Storage all-service-versions workflow.
 allowed-tools:
   - Bash(git *)

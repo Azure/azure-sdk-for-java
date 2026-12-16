@@ -1,5 +1,7 @@
 ---
 name: azure-storage-parity-explanation
+metadata:
+  version: "1.0.0"
 description: 'Explain a Storage feature-parity change and its engineering decisions for human review. Use at implementation checkpoints or final handoff to describe what changed, why, how it maps to .NET, intentional Java differences, and remaining verification gaps.'
 ---
 

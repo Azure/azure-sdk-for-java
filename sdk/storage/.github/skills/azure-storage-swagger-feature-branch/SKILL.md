@@ -1,5 +1,7 @@
 ---
 name: azure-storage-swagger-feature-branch
+metadata:
+  version: "1.0.0"
 description: 'Sets up azure-rest-api-specs branches for Storage packages that consume handwritten Swagger, using the STG integration base normally or main for confirmed post-beta/pre-GA follow-ups. Use when asked to start Swagger work for a Storage feature or STG.'
 ---
 

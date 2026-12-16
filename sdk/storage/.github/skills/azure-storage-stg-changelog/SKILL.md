@@ -1,5 +1,7 @@
 ---
 name: azure-storage-stg-changelog
+metadata:
+  version: "1.0.0"
 description: Consolidate Azure SDK for Java Storage CHANGELOG.md entries after every feature branch for an STG number has been merged into its base branch. Use when the user asks to update changelogs after merging branches into the feature base branch, roll up STG release notes, or list the features, bug fixes, breaking changes, other changes, and dependency updates that landed on an STG base branch.
 allowed-tools:
   - Bash(git *)

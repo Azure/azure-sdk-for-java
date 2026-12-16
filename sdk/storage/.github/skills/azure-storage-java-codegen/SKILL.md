@@ -1,5 +1,7 @@
 ---
 name: azure-storage-java-codegen
+metadata:
+  version: "1.0.0"
 description: 'Survey a Java Storage module and synchronize its generated layer with a feature specification. Use when pinning Storage Swagger or TypeSpec inputs, regenerating REST clients/models, or checking generation reproducibility during feature parity.'
 ---
 

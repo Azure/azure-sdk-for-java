@@ -1,5 +1,7 @@
 ---
 name: azure-storage-java-test-catalog
+metadata:
+  version: "1.0.0"
 description: 'Map .NET Storage tests to Java and implement missing coverage. Use when planning feature-parity coverage, preserving live-only cases, or porting API, unit, and production-wiring tests into the existing Java test layout.'
 ---
 

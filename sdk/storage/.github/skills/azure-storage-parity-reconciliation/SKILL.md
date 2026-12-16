@@ -1,5 +1,7 @@
 ---
 name: azure-storage-parity-reconciliation
+metadata:
+  version: "1.0.0"
 description: 'Reconcile an implemented Java Storage feature against the whole .NET source PR and verify generated-layer drift. Use before declaring feature parity complete or preparing the final review handoff.'
 ---
 

@@ -1,5 +1,7 @@
 ---
 name: azure-storage-spec-readiness
+metadata:
+  version: "1.0.0"
 description: 'Check the consumed Storage specification and generated response-header contract before handwritten SDK changes. Use before adding, renaming, or mapping a Storage response-header property; block implementation when the contract or generated header is missing.'
 ---
 

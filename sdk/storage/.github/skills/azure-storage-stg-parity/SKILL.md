@@ -1,5 +1,7 @@
 ---
 name: azure-storage-stg-parity
+metadata:
+  version: "1.0.0"
 description: 'Port an Azure Storage STG feature from a .NET PR to Java using explicit source analysis, generation, implementation, test mapping, recording, and reconciliation steps. Use when asked to implement Storage feature parity or translate a .NET Storage feature to Java.'
 ---
 

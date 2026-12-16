@@ -1,5 +1,7 @@
 ---
 name: azure-storage-stg-beta-release
+metadata:
+  version: "1.0.0"
 description: Prepare and complete an Azure SDK for Java Storage STG beta/public-preview release after every feature branch has been merged into feature/storage/stg<number>base. Use when the user asks to cut, publish, or run the beta release for an STG number; merge an STG base branch into main; prepare Storage beta package versions; run the Storage release pipeline; or finish post-release verification and dependency-update cleanup.
 allowed-tools:
   - Bash(git *)

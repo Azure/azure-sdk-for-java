@@ -1,5 +1,7 @@
 ---
 name: azure-storage-swagger-pr-checklist
+metadata:
+  version: "1.0.0"
 description: 'Readiness checklist for Azure Storage handwritten Swagger PRs in Azure/azure-rest-api-specs (file layout, readme/Avocado, cspell, Protected Files, TypeSpec requirements, and approval). Use when asked to validate or prepare a Storage Swagger PR for review or merge.'
 ---
 

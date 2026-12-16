@@ -1,5 +1,7 @@
 ---
 name: azure-storage-java-implementation
+metadata:
+  version: "1.0.0"
 description: 'Plan and implement handwritten Java Storage behavior for a source feature. Use after source analysis and generated-layer synchronization when adding clients, builders, options, transformations, or shared feature logic for Storage parity.'
 ---
 
