@@ -1,6 +1,6 @@
 # ListBlobs Arrow golden fixtures
 
-These `*.arrow.base64` files are committed golden fixtures for the vendored ListBlobs Arrow
+These `*.arrow.base64` files are committed golden fixtures for the internal ListBlobs Arrow
 deserializer tests (`BlobListArrowGoldenDecodeTests`, `BlobListArrowStreamReaderRejectionTests`).
 Each one is an Apache Arrow IPC stream that has been **Base64-encoded** before being written to disk.
 
@@ -11,3 +11,23 @@ encoding is transparent to the deserializer under test.
 
 `<name>.arrow.base64` — `.arrow` denotes the Apache Arrow IPC stream; `.base64` denotes the
 Base64 text wrapper.
+
+## Maintenance
+
+See [Maintaining Blob ListBlobs Arrow decoding](../../../../../../../docs/contributor/storage-blob-arrow.md)
+for the drift guards, adding service columns, and deciding whether vendored sources need refreshing.
+
+From the repository root, with Java 11+ and Maven on `PATH`:
+
+```powershell
+pwsh -NoProfile -File sdk\storage\azure-storage-blob\src\test\arrow-fixture-generator\Generate-ArrowFixtures.ps1
+```
+
+The [generator](../../arrow-fixture-generator/ArrowFixtureGenerator.java) uses the official Apache
+Arrow writer, not the SDK reader, and remains outside the regular SDK build.
+
+- `allcolumns` is a two-row page with every supported column populated on a blob and a virtual
+  directory whose other columns are null. It drives the generated-model completeness and exact-value
+  guard. Keep the independent expected values in `BlobListArrowGoldenDecodeTests.expectedBlobItem`
+  aligned with the generator when adding a column.
+- `reject-*` cover unknown columns, unsupported types, and dictionary encoding.
