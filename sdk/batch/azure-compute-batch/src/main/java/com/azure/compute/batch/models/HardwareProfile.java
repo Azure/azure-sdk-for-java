@@ -20,7 +20,7 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
      * Specifies the properties for customizing the size of the virtual machine.
      */
     @Generated
-    private VMSizeProperties vmSizeProperties;
+    private VmSizeProperties vmSizeProperties;
 
     /**
      * Creates an instance of HardwareProfile class.
@@ -35,7 +35,7 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
      * @return the vmSizeProperties value.
      */
     @Generated
-    public VMSizeProperties getVmSizeProperties() {
+    public VmSizeProperties getVmSizeProperties() {
         return this.vmSizeProperties;
     }
 
@@ -46,7 +46,7 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
      * @return the HardwareProfile object itself.
      */
     @Generated
-    public HardwareProfile setVmSizeProperties(VMSizeProperties vmSizeProperties) {
+    public HardwareProfile setVmSizeProperties(VmSizeProperties vmSizeProperties) {
         this.vmSizeProperties = vmSizeProperties;
         return this;
     }
@@ -75,7 +75,7 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
         return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, HardwareProfile::new,
             (deserializedHardwareProfile, fieldName, reader) -> {
                 if ("vmSizeProperties".equals(fieldName)) {
-                    deserializedHardwareProfile.vmSizeProperties = VMSizeProperties.fromJson(reader);
+                    deserializedHardwareProfile.vmSizeProperties = VmSizeProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

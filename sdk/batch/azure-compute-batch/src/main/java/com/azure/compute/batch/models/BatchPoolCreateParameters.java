@@ -644,7 +644,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * @return the mountConfiguration value.
      */
     @Generated
-    public List<MountConfiguration> getMountConfiguration() {
+    public List<MountConfiguration> getMountConfigurations() {
         return this.mountConfiguration;
     }
 
@@ -656,7 +656,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * @return the BatchPoolCreateParameters object itself.
      */
     @Generated
-    public BatchPoolCreateParameters setMountConfiguration(List<MountConfiguration> mountConfiguration) {
+    public BatchPoolCreateParameters setMountConfigurations(List<MountConfiguration> mountConfiguration) {
         this.mountConfiguration = mountConfiguration;
         return this;
     }

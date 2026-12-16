@@ -92,7 +92,7 @@ public final class BatchJobPreparationAndReleaseTaskStatus
      * @return the jobPreparationTaskExecutionInfo value.
      */
     @Generated
-    public BatchJobPreparationTaskExecutionDetails getJobPreparationTaskExecutionInfo() {
+    public BatchJobPreparationTaskExecutionDetails getJobPreparationTaskExecutionDetails() {
         return this.jobPreparationTaskExecutionInfo;
     }
 
@@ -103,7 +103,7 @@ public final class BatchJobPreparationAndReleaseTaskStatus
      * @return the jobReleaseTaskExecutionInfo value.
      */
     @Generated
-    public BatchJobReleaseTaskExecutionDetails getJobReleaseTaskExecutionInfo() {
+    public BatchJobReleaseTaskExecutionDetails getJobReleaseTaskExecutionDetails() {
         return this.jobReleaseTaskExecutionInfo;
     }
 

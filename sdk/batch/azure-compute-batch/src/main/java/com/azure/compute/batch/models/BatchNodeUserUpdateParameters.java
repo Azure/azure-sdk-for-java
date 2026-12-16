@@ -84,7 +84,7 @@ public final class BatchNodeUserUpdateParameters implements JsonSerializable<Bat
      * @return the expiryTime value.
      */
     @Generated
-    public OffsetDateTime getExpiryTime() {
+    public OffsetDateTime getExpiresAt() {
         return this.expiryTime;
     }
 
@@ -96,7 +96,7 @@ public final class BatchNodeUserUpdateParameters implements JsonSerializable<Bat
      * @return the BatchNodeUserUpdateParameters object itself.
      */
     @Generated
-    public BatchNodeUserUpdateParameters setExpiryTime(OffsetDateTime expiryTime) {
+    public BatchNodeUserUpdateParameters setExpiresAt(OffsetDateTime expiryTime) {
         this.expiryTime = expiryTime;
         return this;
     }

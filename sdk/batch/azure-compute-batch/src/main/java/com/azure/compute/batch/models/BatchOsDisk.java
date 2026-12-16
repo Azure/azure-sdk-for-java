@@ -61,7 +61,7 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
      * @return the ephemeralOSDiskSettings value.
      */
     @Generated
-    public BatchDiffDiskSettings getEphemeralOSDiskSettings() {
+    public BatchDiffDiskSettings getEphemeralOsDiskSettings() {
         return this.ephemeralOSDiskSettings;
     }
 
@@ -73,7 +73,7 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
      * @return the BatchOsDisk object itself.
      */
     @Generated
-    public BatchOsDisk setEphemeralOSDiskSettings(BatchDiffDiskSettings ephemeralOSDiskSettings) {
+    public BatchOsDisk setEphemeralOsDiskSettings(BatchDiffDiskSettings ephemeralOSDiskSettings) {
         this.ephemeralOSDiskSettings = ephemeralOSDiskSettings;
         return this;
     }

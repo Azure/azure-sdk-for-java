@@ -119,7 +119,7 @@ public final class BatchTaskDetails implements JsonSerializable<BatchTaskDetails
      * @return the executionInfo value.
      */
     @Generated
-    public BatchTaskExecutionDetails getExecutionInfo() {
+    public BatchTaskExecutionDetails getExecutionDetails() {
         return this.executionInfo;
     }
 

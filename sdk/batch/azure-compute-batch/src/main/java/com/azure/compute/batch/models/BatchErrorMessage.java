@@ -41,7 +41,7 @@ public final class BatchErrorMessage implements JsonSerializable<BatchErrorMessa
      * @return the lang value.
      */
     @Generated
-    public String getLang() {
+    public String getLanguage() {
         return this.lang;
     }
 

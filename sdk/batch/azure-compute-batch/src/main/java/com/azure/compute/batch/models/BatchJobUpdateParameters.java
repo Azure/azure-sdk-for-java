@@ -207,7 +207,7 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
      * @return the poolInfo value.
      */
     @Generated
-    public BatchPoolDetails getPoolInfo() {
+    public BatchPoolDetails getPoolDetails() {
         return this.poolInfo;
     }
 
@@ -357,7 +357,7 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
      * @return the BatchJobUpdateParameters object itself.
      */
     @Generated
-    public BatchJobUpdateParameters setPoolInfo(BatchPoolDetails poolInfo) {
+    public BatchJobUpdateParameters setPoolDetails(BatchPoolDetails poolInfo) {
         this.poolInfo = poolInfo;
         return this;
     }

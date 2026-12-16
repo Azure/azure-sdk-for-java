@@ -121,7 +121,7 @@ public final class BatchTaskExecutionDetails implements JsonSerializable<BatchTa
      * @return the startTime value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
+    public OffsetDateTime getStartedAt() {
         return this.startTime;
     }
 
@@ -132,7 +132,7 @@ public final class BatchTaskExecutionDetails implements JsonSerializable<BatchTa
      * @return the endTime value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
+    public OffsetDateTime getEndedAt() {
         return this.endTime;
     }
 
@@ -158,7 +158,7 @@ public final class BatchTaskExecutionDetails implements JsonSerializable<BatchTa
      * @return the containerInfo value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
+    public BatchTaskContainerExecutionDetails getContainerDetails() {
         return this.containerInfo;
     }
 
@@ -169,7 +169,7 @@ public final class BatchTaskExecutionDetails implements JsonSerializable<BatchTa
      * @return the failureInfo value.
      */
     @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
+    public BatchTaskFailureDetails getFailureDetails() {
         return this.failureInfo;
     }
 
@@ -194,7 +194,7 @@ public final class BatchTaskExecutionDetails implements JsonSerializable<BatchTa
      * @return the lastRetryTime value.
      */
     @Generated
-    public OffsetDateTime getLastRetryTime() {
+    public OffsetDateTime getLastRetriedAt() {
         return this.lastRetryTime;
     }
 
@@ -218,7 +218,7 @@ public final class BatchTaskExecutionDetails implements JsonSerializable<BatchTa
      * @return the lastRequeueTime value.
      */
     @Generated
-    public OffsetDateTime getLastRequeueTime() {
+    public OffsetDateTime getLastRequeuedAt() {
         return this.lastRequeueTime;
     }
 

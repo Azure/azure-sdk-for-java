@@ -56,7 +56,7 @@ public final class BatchJobScheduleExecutionDetails implements JsonSerializable<
      * @return the nextRunTime value.
      */
     @Generated
-    public OffsetDateTime getNextRunTime() {
+    public OffsetDateTime getNextRunAt() {
         return this.nextRunTime;
     }
 
@@ -78,7 +78,7 @@ public final class BatchJobScheduleExecutionDetails implements JsonSerializable<
      * @return the endTime value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
+    public OffsetDateTime getEndedAt() {
         return this.endTime;
     }
 

@@ -108,7 +108,7 @@ public final class BatchTaskCreateResult implements JsonSerializable<BatchTaskCr
      * @return the lastModified value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
+    public OffsetDateTime getLastModifiedAt() {
         return this.lastModified;
     }
 

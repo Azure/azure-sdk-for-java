@@ -67,7 +67,7 @@ public final class BatchNodeAgentDetails implements JsonSerializable<BatchNodeAg
      * @return the lastUpdateTime value.
      */
     @Generated
-    public OffsetDateTime getLastUpdateTime() {
+    public OffsetDateTime getLastUpdatedAt() {
         return this.lastUpdateTime;
     }
 

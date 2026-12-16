@@ -306,9 +306,9 @@ public class TaskTests extends BatchClientTestBase {
             UploadBatchServiceLogsParameters logsParameters
                 = new UploadBatchServiceLogsParameters(outputSas, OffsetDateTime.now().minusMinutes(10));
             UploadBatchServiceLogsResult uploadBatchServiceLogsResult = SyncAsyncExtension.execute(
-                () -> batchClient.uploadNodeLogs(liveIaasPoolId, taskAfterUpdate2.getNodeInfo().getNodeId(),
+                () -> batchClient.uploadNodeLogs(liveIaasPoolId, taskAfterUpdate2.getNodeDetails().getNodeId(),
                     logsParameters),
-                () -> batchAsyncClient.uploadNodeLogs(liveIaasPoolId, taskAfterUpdate2.getNodeInfo().getNodeId(),
+                () -> batchAsyncClient.uploadNodeLogs(liveIaasPoolId, taskAfterUpdate2.getNodeDetails().getNodeId(),
                     logsParameters));
 
             Assertions.assertNotNull(uploadBatchServiceLogsResult);
@@ -774,8 +774,8 @@ public class TaskTests extends BatchClientTestBase {
             BatchTask task = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
                 () -> batchAsyncClient.getTask(jobId, taskId));
             Assertions.assertNotNull(task);
-            Assertions.assertEquals(BatchTaskExecutionResult.SUCCESS, task.getExecutionInfo().getResult());
-            Assertions.assertNull(task.getExecutionInfo().getFailureInfo());
+            Assertions.assertEquals(BatchTaskExecutionResult.SUCCESS, task.getExecutionDetails().getResult());
+            Assertions.assertNull(task.getExecutionDetails().getFailureDetails());
 
             if (getTestMode() != TestMode.PLAYBACK) {
                 // Get the task command output file
@@ -793,11 +793,11 @@ public class TaskTests extends BatchClientTestBase {
             task = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, badTaskId),
                 () -> batchAsyncClient.getTask(jobId, badTaskId));
             Assertions.assertNotNull(task);
-            Assertions.assertEquals(BatchTaskExecutionResult.FAILURE, task.getExecutionInfo().getResult());
-            Assertions.assertNotNull(task.getExecutionInfo().getFailureInfo());
+            Assertions.assertEquals(BatchTaskExecutionResult.FAILURE, task.getExecutionDetails().getResult());
+            Assertions.assertNotNull(task.getExecutionDetails().getFailureDetails());
             Assertions.assertEquals(BatchErrorSourceCategory.USER_ERROR.toString().toLowerCase(),
-                task.getExecutionInfo().getFailureInfo().getCategory().toString().toLowerCase());
-            Assertions.assertEquals("FailureExitCode", task.getExecutionInfo().getFailureInfo().getCode());
+                task.getExecutionDetails().getFailureDetails().getCategory().toString().toLowerCase());
+            Assertions.assertEquals("FailureExitCode", task.getExecutionDetails().getFailureDetails().getCode());
 
             if (getTestMode() != TestMode.PLAYBACK) {
                 // Get the task command output file
@@ -881,8 +881,8 @@ public class TaskTests extends BatchClientTestBase {
             // Assertions
             Assertions.assertNotNull(stats);
             Assertions.assertEquals("http://example.com/statistics", stats.getUrl());
-            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T00:00:00Z"), stats.getStartTime());
-            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), stats.getLastUpdateTime());
+            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T00:00:00Z"), stats.getStartedAt());
+            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), stats.getLastUpdatedAt());
             Assertions.assertEquals(Duration.parse("PT1H"), stats.getUserCpuTime());
             Assertions.assertEquals(Duration.parse("PT2H"), stats.getKernelCpuTime());
             Assertions.assertEquals(Duration.parse("PT3H"), stats.getWallClockTime());

@@ -14,7 +14,7 @@ import java.io.IOException;
  * Specifies the properties for customizing the size of the virtual machine.
  */
 @Fluent
-public final class VMSizeProperties implements JsonSerializable<VMSizeProperties> {
+public final class VmSizeProperties implements JsonSerializable<VmSizeProperties> {
 
     /*
      * Specifies the number of vCPUs available for the VM. When this property is not specified in the request body the
@@ -32,10 +32,10 @@ public final class VMSizeProperties implements JsonSerializable<VMSizeProperties
     private Integer vCPUsPerCore;
 
     /**
-     * Creates an instance of VMSizeProperties class.
+     * Creates an instance of VmSizeProperties class.
      */
     @Generated
-    public VMSizeProperties() {
+    public VmSizeProperties() {
     }
 
     /**
@@ -45,7 +45,7 @@ public final class VMSizeProperties implements JsonSerializable<VMSizeProperties
      * @return the vCPUsAvailable value.
      */
     @Generated
-    public Integer getVCPUsAvailable() {
+    public Integer getVCpusAvailable() {
         return this.vCPUsAvailable;
     }
 
@@ -54,10 +54,10 @@ public final class VMSizeProperties implements JsonSerializable<VMSizeProperties
      * specified in the request body the default behavior is to set it to the value of vCPUs available for that VM size.
      *
      * @param vCPUsAvailable the vCPUsAvailable value to set.
-     * @return the VMSizeProperties object itself.
+     * @return the VmSizeProperties object itself.
      */
     @Generated
-    public VMSizeProperties setVCPUsAvailable(Integer vCPUsAvailable) {
+    public VmSizeProperties setVCpusAvailable(Integer vCPUsAvailable) {
         this.vCPUsAvailable = vCPUsAvailable;
         return this;
     }
@@ -70,7 +70,7 @@ public final class VMSizeProperties implements JsonSerializable<VMSizeProperties
      * @return the vCPUsPerCore value.
      */
     @Generated
-    public Integer getVCPUsPerCore() {
+    public Integer getVCpusPerCore() {
         return this.vCPUsPerCore;
     }
 
@@ -80,10 +80,10 @@ public final class VMSizeProperties implements JsonSerializable<VMSizeProperties
      * to 1 also means that hyper-threading is disabled.
      *
      * @param vCPUsPerCore the vCPUsPerCore value to set.
-     * @return the VMSizeProperties object itself.
+     * @return the VmSizeProperties object itself.
      */
     @Generated
-    public VMSizeProperties setVCPUsPerCore(Integer vCPUsPerCore) {
+    public VmSizeProperties setVCpusPerCore(Integer vCPUsPerCore) {
         this.vCPUsPerCore = vCPUsPerCore;
         return this;
     }
@@ -101,21 +101,21 @@ public final class VMSizeProperties implements JsonSerializable<VMSizeProperties
     }
 
     /**
-     * Reads an instance of VMSizeProperties from the JsonReader.
+     * Reads an instance of VmSizeProperties from the JsonReader.
      *
      * @param jsonReader The JsonReader being read.
-     * @return An instance of VMSizeProperties if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of VmSizeProperties if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
-     * @throws IOException If an error occurs while reading the VMSizeProperties.
+     * @throws IOException If an error occurs while reading the VmSizeProperties.
      */
     @Generated
-    public static VMSizeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, VMSizeProperties::new,
-            (deserializedVMSizeProperties, fieldName, reader) -> {
+    public static VmSizeProperties fromJson(JsonReader jsonReader) throws IOException {
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, VmSizeProperties::new,
+            (deserializedVmSizeProperties, fieldName, reader) -> {
                 if ("vCPUsAvailable".equals(fieldName)) {
-                    deserializedVMSizeProperties.vCPUsAvailable = reader.getNullable(JsonReader::getInt);
+                    deserializedVmSizeProperties.vCPUsAvailable = reader.getNullable(JsonReader::getInt);
                 } else if ("vCPUsPerCore".equals(fieldName)) {
-                    deserializedVMSizeProperties.vCPUsPerCore = reader.getNullable(JsonReader::getInt);
+                    deserializedVmSizeProperties.vCPUsPerCore = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }

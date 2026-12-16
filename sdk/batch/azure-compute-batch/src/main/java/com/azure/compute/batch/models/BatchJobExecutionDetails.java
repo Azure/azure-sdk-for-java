@@ -78,7 +78,7 @@ public final class BatchJobExecutionDetails implements JsonSerializable<BatchJob
      * @return the startTime value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
+    public OffsetDateTime getStartedAt() {
         return this.startTime;
     }
 
@@ -89,7 +89,7 @@ public final class BatchJobExecutionDetails implements JsonSerializable<BatchJob
      * @return the endTime value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
+    public OffsetDateTime getEndedAt() {
         return this.endTime;
     }
 

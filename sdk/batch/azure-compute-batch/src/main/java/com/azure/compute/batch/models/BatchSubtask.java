@@ -124,7 +124,7 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      * @return the nodeInfo value.
      */
     @Generated
-    public BatchNodeDetails getNodeInfo() {
+    public BatchNodeDetails getNodeDetails() {
         return this.nodeInfo;
     }
 
@@ -135,7 +135,7 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      * @return the startTime value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
+    public OffsetDateTime getStartedAt() {
         return this.startTime;
     }
 
@@ -146,7 +146,7 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      * @return the endTime value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
+    public OffsetDateTime getEndedAt() {
         return this.endTime;
     }
 
@@ -172,7 +172,7 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      * @return the containerInfo value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
+    public BatchTaskContainerExecutionDetails getContainerDetails() {
         return this.containerInfo;
     }
 
@@ -183,7 +183,7 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      * @return the failureInfo value.
      */
     @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
+    public BatchTaskFailureDetails getFailureDetails() {
         return this.failureInfo;
     }
 
@@ -203,7 +203,7 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      * @return the stateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
+    public OffsetDateTime getStateTransitionedAt() {
         return this.stateTransitionTime;
     }
 
@@ -225,7 +225,7 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      * @return the previousStateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getPreviousStateTransitionTime() {
+    public OffsetDateTime getPreviousStateTransitionedAt() {
         return this.previousStateTransitionTime;
     }
 

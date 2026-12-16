@@ -51,16 +51,6 @@ public final class AutoScaleRun implements JsonSerializable<AutoScaleRun> {
     }
 
     /**
-     * Get the timestamp property: The time at which the autoscale formula was last evaluated.
-     *
-     * @return the timestamp value.
-     */
-    @Generated
-    public OffsetDateTime getTimestamp() {
-        return this.timestamp;
-    }
-
-    /**
      * Get the results property: The final values of all variables used in the evaluation of the autoscale formula. Each
      * variable value is returned in the form $variable=value, and variables are separated by semicolons.
      *
@@ -130,5 +120,15 @@ public final class AutoScaleRun implements JsonSerializable<AutoScaleRun> {
             deserializedAutoScaleRun.error = error;
             return deserializedAutoScaleRun;
         });
+    }
+
+    /**
+     * Get the timestamp property: The time at which the autoscale formula was last evaluated.
+     *
+     * @return the timestamp value.
+     */
+    @Generated
+    public OffsetDateTime getLastEvaluatedAt() {
+        return this.timestamp;
     }
 }

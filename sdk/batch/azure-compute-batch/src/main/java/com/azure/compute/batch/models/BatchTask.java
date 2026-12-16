@@ -269,7 +269,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the lastModified value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
+    public OffsetDateTime getLastModifiedAt() {
         return this.lastModified;
     }
 
@@ -279,7 +279,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the creationTime value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
+    public OffsetDateTime getCreatedAt() {
         return this.creationTime;
     }
 
@@ -309,7 +309,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the stateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
+    public OffsetDateTime getStateTransitionedAt() {
         return this.stateTransitionTime;
     }
 
@@ -331,7 +331,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the previousStateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getPreviousStateTransitionTime() {
+    public OffsetDateTime getPreviousStateTransitionedAt() {
         return this.previousStateTransitionTime;
     }
 
@@ -412,7 +412,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the affinityInfo value.
      */
     @Generated
-    public BatchAffinityDetails getAffinityInfo() {
+    public BatchAffinityDetails getAffinityDetails() {
         return this.affinityInfo;
     }
 
@@ -467,7 +467,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the executionInfo value.
      */
     @Generated
-    public BatchTaskExecutionDetails getExecutionInfo() {
+    public BatchTaskExecutionDetails getExecutionDetails() {
         return this.executionInfo;
     }
 
@@ -477,7 +477,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the nodeInfo value.
      */
     @Generated
-    public BatchNodeDetails getNodeInfo() {
+    public BatchNodeDetails getNodeDetails() {
         return this.nodeInfo;
     }
 

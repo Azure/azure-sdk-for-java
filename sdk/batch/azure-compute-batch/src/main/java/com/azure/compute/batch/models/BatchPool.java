@@ -309,7 +309,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
      * @return the lastModified value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
+    public OffsetDateTime getLastModifiedAt() {
         return this.lastModified;
     }
 
@@ -319,7 +319,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
      * @return the creationTime value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
+    public OffsetDateTime getCreatedAt() {
         return this.creationTime;
     }
 
@@ -339,7 +339,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
      * @return the stateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
+    public OffsetDateTime getStateTransitionedAt() {
         return this.stateTransitionTime;
     }
 
@@ -359,7 +359,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
      * @return the allocationStateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getAllocationStateTransitionTime() {
+    public OffsetDateTime getAllocationStateTransitionedAt() {
         return this.allocationStateTransitionTime;
     }
 
@@ -593,7 +593,7 @@ public final class BatchPool implements JsonSerializable<BatchPool> {
      * @return the mountConfiguration value.
      */
     @Generated
-    public List<MountConfiguration> getMountConfiguration() {
+    public List<MountConfiguration> getMountConfigurations() {
         return this.mountConfiguration;
     }
 

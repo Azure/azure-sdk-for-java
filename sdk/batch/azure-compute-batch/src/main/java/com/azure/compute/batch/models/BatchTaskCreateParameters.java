@@ -350,7 +350,7 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
      * @return the affinityInfo value.
      */
     @Generated
-    public BatchAffinityDetails getAffinityInfo() {
+    public BatchAffinityDetails getAffinityDetails() {
         return this.affinityInfo;
     }
 
@@ -632,7 +632,7 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
      * @return the BatchTaskCreateParameters object itself.
      */
     @Generated
-    public BatchTaskCreateParameters setAffinityInfo(BatchAffinityDetails affinityInfo) {
+    public BatchTaskCreateParameters setAffinityDetails(BatchAffinityDetails affinityInfo) {
         this.affinityInfo = affinityInfo;
         return this;
     }

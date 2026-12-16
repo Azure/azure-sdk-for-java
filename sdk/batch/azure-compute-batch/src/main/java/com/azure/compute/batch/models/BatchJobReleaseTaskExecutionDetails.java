@@ -105,7 +105,7 @@ public final class BatchJobReleaseTaskExecutionDetails
      * @return the startTime value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
+    public OffsetDateTime getStartedAt() {
         return this.startTime;
     }
 
@@ -116,7 +116,7 @@ public final class BatchJobReleaseTaskExecutionDetails
      * @return the endTime value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
+    public OffsetDateTime getEndedAt() {
         return this.endTime;
     }
 
@@ -172,7 +172,7 @@ public final class BatchJobReleaseTaskExecutionDetails
      * @return the containerInfo value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
+    public BatchTaskContainerExecutionDetails getContainerDetails() {
         return this.containerInfo;
     }
 
@@ -183,7 +183,7 @@ public final class BatchJobReleaseTaskExecutionDetails
      * @return the failureInfo value.
      */
     @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
+    public BatchTaskFailureDetails getFailureDetails() {
         return this.failureInfo;
     }
 

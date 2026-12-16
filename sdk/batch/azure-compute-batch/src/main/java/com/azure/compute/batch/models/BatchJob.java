@@ -232,7 +232,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
      * @return the lastModified value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
+    public OffsetDateTime getLastModifiedAt() {
         return this.lastModified;
     }
 
@@ -242,7 +242,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
      * @return the creationTime value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
+    public OffsetDateTime getCreatedAt() {
         return this.creationTime;
     }
 
@@ -262,7 +262,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
      * @return the stateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
+    public OffsetDateTime getStateTransitionedAt() {
         return this.stateTransitionTime;
     }
 
@@ -284,7 +284,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
      * @return the previousStateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getPreviousStateTransitionTime() {
+    public OffsetDateTime getPreviousStateTransitionedAt() {
         return this.previousStateTransitionTime;
     }
 
@@ -478,7 +478,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
      * @return the executionInfo value.
      */
     @Generated
-    public BatchJobExecutionDetails getExecutionInfo() {
+    public BatchJobExecutionDetails getExecutionDetails() {
         return this.executionInfo;
     }
 

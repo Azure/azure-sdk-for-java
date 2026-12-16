@@ -120,7 +120,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
      * @return the startTime value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
+    public OffsetDateTime getStartedAt() {
         return this.startTime;
     }
 
@@ -131,7 +131,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
      * @return the lastUpdateTime value.
      */
     @Generated
-    public OffsetDateTime getLastUpdateTime() {
+    public OffsetDateTime getLastUpdatedAt() {
         return this.lastUpdateTime;
     }
 

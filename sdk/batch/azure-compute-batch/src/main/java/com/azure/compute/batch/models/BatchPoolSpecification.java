@@ -612,7 +612,7 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
      * @return the mountConfiguration value.
      */
     @Generated
-    public List<MountConfiguration> getMountConfiguration() {
+    public List<MountConfiguration> getMountConfigurations() {
         return this.mountConfiguration;
     }
 
@@ -624,7 +624,7 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
      * @return the BatchPoolSpecification object itself.
      */
     @Generated
-    public BatchPoolSpecification setMountConfiguration(List<MountConfiguration> mountConfiguration) {
+    public BatchPoolSpecification setMountConfigurations(List<MountConfiguration> mountConfiguration) {
         this.mountConfiguration = mountConfiguration;
         return this;
     }

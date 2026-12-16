@@ -1,6 +1,6 @@
 # Release History
 
-## 1.0.0 (2026-08-17)
+## 1.0.0 (2026-12-16)
 
 ### Features Added
 
@@ -11,6 +11,19 @@
 
 ### Breaking Changes
 
+- Standardized event timestamp accessors with `At` suffixes, including `getCreatedAt()`, `getStartedAt()`,
+  `getEndedAt()`, `getLastModifiedAt()`, `getLastUpdatedAt()`, and `getStateTransitionedAt()`.
+  This also includes user expiry accessors (`getExpiresAt()` and `setExpiresAt()`),
+  `AutoScaleRun.getTimestamp()` -> `getLastEvaluatedAt()`, and
+  `BatchFileProperties.getOcpCreationTime()` -> `getOcpCreatedAt()`.
+- Renamed mount collection getters and setters to `getMountConfigurations()` and `setMountConfigurations()`.
+- Renamed `BatchErrorMessage.getLang()` to `getLanguage()` and `FileProperties.getContentLength()` to
+  `getContentLengthInBytes()`.
+- Standardized acronym casing in model and accessor names: `IPTag` -> `IpTag`, `IPFamily` -> `IpFamily`,
+  `PublicFQDN` -> `PublicFqdn`, and `EphemeralOSDiskSettings` -> `EphemeralOsDiskSettings`.
+- Renamed `BatchFileProperties.getContentLength()` to `getContentLengthInBytes()` to make the unit explicit.
+- Renamed `CreateTasksErrorException.failureTaskList()` and `pendingTaskList()` to `getFailureTasks()` and
+  `getPendingTasks()`.
 - Removed `listPoolUsageMetrics` from `BatchClient` and `BatchAsyncClient`, along with
   `BatchPoolUsageMetrics`, `BatchPoolUsageMetricsListOptions`, and `BatchPoolUsageStatistics`.
 - Removed `getUsageStatistics()` from `BatchPoolStatistics`.
@@ -23,7 +36,7 @@
 - Name changes for timeout methods:
   - `getTimeOutInSeconds()` -> `getTimeout()`
 
-- Model suffix name change:
+- Renamed `*Info` models and corresponding accessors to `*Details`, including pool and affinity accessors:
   - `BatchAffinityInfo` -> `BatchAffinityDetails`
   - `BatchJobExecutionInfo` -> `BatchJobExecutionDetails`
   - All models following the `Batch[Object]Info` pattern -> `Batch[Object]Details`

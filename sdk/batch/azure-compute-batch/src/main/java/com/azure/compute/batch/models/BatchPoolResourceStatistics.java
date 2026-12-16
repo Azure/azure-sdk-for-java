@@ -130,7 +130,7 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
      * @return the startTime value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
+    public OffsetDateTime getStartedAt() {
         return this.startTime;
     }
 
@@ -141,7 +141,7 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
      * @return the lastUpdateTime value.
      */
     @Generated
-    public OffsetDateTime getLastUpdateTime() {
+    public OffsetDateTime getLastUpdatedAt() {
         return this.lastUpdateTime;
     }
 

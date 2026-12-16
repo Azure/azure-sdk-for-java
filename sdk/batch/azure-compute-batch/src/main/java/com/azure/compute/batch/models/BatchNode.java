@@ -218,7 +218,7 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
      * @return the stateTransitionTime value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
+    public OffsetDateTime getStateTransitionedAt() {
         return this.stateTransitionTime;
     }
 
@@ -229,7 +229,7 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
      * @return the lastBootTime value.
      */
     @Generated
-    public OffsetDateTime getLastBootTime() {
+    public OffsetDateTime getLastBootedAt() {
         return this.lastBootTime;
     }
 
@@ -241,7 +241,7 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
      * @return the allocationTime value.
      */
     @Generated
-    public OffsetDateTime getAllocationTime() {
+    public OffsetDateTime getAllocatedAt() {
         return this.allocationTime;
     }
 
@@ -355,7 +355,7 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
      * @return the startTaskInfo value.
      */
     @Generated
-    public BatchStartTaskDetails getStartTaskInfo() {
+    public BatchStartTaskDetails getStartTaskDetails() {
         return this.startTaskInfo;
     }
 
@@ -397,7 +397,7 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
      * @return the nodeAgentInfo value.
      */
     @Generated
-    public BatchNodeAgentDetails getNodeAgentInfo() {
+    public BatchNodeAgentDetails getNodeAgentDetails() {
         return this.nodeAgentInfo;
     }
 

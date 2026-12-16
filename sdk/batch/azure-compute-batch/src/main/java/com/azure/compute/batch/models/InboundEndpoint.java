@@ -110,7 +110,7 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
      * @return the publicFQDN value.
      */
     @Generated
-    public String getPublicFQDN() {
+    public String getPublicFqdn() {
         return this.publicFQDN;
     }
 

@@ -34,7 +34,7 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
     private final OffsetDateTime lastModified;
 
     /*
-     * The length of the file.
+     * The length of the file in bytes.
      */
     @Generated
     private final long contentLength;
@@ -70,7 +70,7 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
      * @return the creationTime value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
+    public OffsetDateTime getCreatedAt() {
         return this.creationTime;
     }
 
@@ -80,17 +80,17 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
      * @return the lastModified value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
+    public OffsetDateTime getLastModifiedAt() {
         return this.lastModified;
     }
 
     /**
-     * Get the contentLength property: The length of the file.
+     * Get the contentLength property: The length of the file in bytes.
      *
      * @return the contentLength value.
      */
     @Generated
-    public long getContentLength() {
+    public long getContentLengthInBytes() {
         return this.contentLength;
     }
 

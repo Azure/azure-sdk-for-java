@@ -127,7 +127,7 @@ public final class BatchJobPreparationTaskExecutionDetails
      * @return the startTime value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
+    public OffsetDateTime getStartedAt() {
         return this.startTime;
     }
 
@@ -138,7 +138,7 @@ public final class BatchJobPreparationTaskExecutionDetails
      * @return the endTime value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
+    public OffsetDateTime getEndedAt() {
         return this.endTime;
     }
 
@@ -195,7 +195,7 @@ public final class BatchJobPreparationTaskExecutionDetails
      * @return the containerInfo value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
+    public BatchTaskContainerExecutionDetails getContainerDetails() {
         return this.containerInfo;
     }
 
@@ -206,7 +206,7 @@ public final class BatchJobPreparationTaskExecutionDetails
      * @return the failureInfo value.
      */
     @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
+    public BatchTaskFailureDetails getFailureDetails() {
         return this.failureInfo;
     }
 
@@ -235,7 +235,7 @@ public final class BatchJobPreparationTaskExecutionDetails
      * @return the lastRetryTime value.
      */
     @Generated
-    public OffsetDateTime getLastRetryTime() {
+    public OffsetDateTime getLastRetriedAt() {
         return this.lastRetryTime;
     }
 
