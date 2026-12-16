@@ -25,6 +25,14 @@ import java.util.TreeMap;
 public class SasImplUtils {
     private static final ClientLogger LOGGER = new ClientLogger(SasImplUtils.class);
 
+    // The messages name the kind of field but never its value, which may be sensitive.
+    private static final String SIGNED_FIELD_LINE_FEED_MESSAGE = "Values signed into a SAS, such as resource names, "
+        + "identifiers, encryption scopes, and response header overrides, must not contain a line feed (\\n).";
+    private static final String REQUEST_HEADER_LINE_FEED_MESSAGE
+        = "Signed request header names and values must not contain a line feed (\\n).";
+    private static final String REQUEST_QUERY_PARAMETER_LINE_FEED_MESSAGE
+        = "Signed request query parameter names and values must not contain a line feed (\\n).";
+
     /**
      * Joins single-line SAS fields, reserving line feeds for field separators.
      *
@@ -34,15 +42,14 @@ public class SasImplUtils {
      */
     public static String joinSasFields(String... fields) {
         for (String field : fields) {
-            validateSasField(field);
+            validateSasField(field, SIGNED_FIELD_LINE_FEED_MESSAGE);
         }
         return String.join("\n", fields);
     }
 
-    private static void validateSasField(String field) {
+    private static void validateSasField(String field, String message) {
         if (field != null && field.indexOf('\n') >= 0) {
-            throw LOGGER
-                .logExceptionAsError(new IllegalArgumentException("SAS fields must not contain a line feed (\\n)."));
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(message));
         }
     }
 
@@ -168,8 +175,8 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestHeaders.get(key);
-                validateSasField(key);
-                validateSasField(value);
+                validateSasField(key, REQUEST_HEADER_LINE_FEED_MESSAGE);
+                validateSasField(value, REQUEST_HEADER_LINE_FEED_MESSAGE);
                 sb.append(key).append(':').append(value).append('\n');
             }
             return sb.toString();
@@ -203,8 +210,8 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestQueryParameters.get(key);
-                validateSasField(key);
-                validateSasField(value);
+                validateSasField(key, REQUEST_QUERY_PARAMETER_LINE_FEED_MESSAGE);
+                validateSasField(value, REQUEST_QUERY_PARAMETER_LINE_FEED_MESSAGE);
                 sb.append('\n').append(key).append(':').append(value);
             }
             return sb.toString();

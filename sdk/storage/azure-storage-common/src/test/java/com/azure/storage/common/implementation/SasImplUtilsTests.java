@@ -13,9 +13,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SasImplUtilsTests {
 
@@ -31,7 +33,11 @@ public class SasImplUtilsTests {
     @ParameterizedTest
     @ValueSource(strings = { "\nvalue", "val\nue", "value\n", "value\r\n" })
     public void rejectLineFeedInSasField(String field) {
-        assertThrows(IllegalArgumentException.class, () -> SasImplUtils.joinSasFields("first", field, "last"));
+        IllegalArgumentException e
+            = assertThrows(IllegalArgumentException.class, () -> SasImplUtils.joinSasFields("first", field, "last"));
+
+        assertTrue(e.getMessage().startsWith("Values signed into a SAS"), e.getMessage());
+        assertFalse(e.getMessage().contains(field), e.getMessage());
     }
 
     @Test
@@ -49,9 +55,16 @@ public class SasImplUtilsTests {
         requestQueryParams.put("first", "valid");
         requestQueryParams.put(name, value);
 
-        assertThrows(IllegalArgumentException.class, () -> SasImplUtils.formatRequestHeaders(requestHeaders, true));
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException headerError = assertThrows(IllegalArgumentException.class,
+            () -> SasImplUtils.formatRequestHeaders(requestHeaders, true));
+        IllegalArgumentException queryError = assertThrows(IllegalArgumentException.class,
             () -> SasImplUtils.formatRequestQueryParameters(requestQueryParams, true));
+
+        assertTrue(headerError.getMessage().startsWith("Signed request header"), headerError.getMessage());
+        assertTrue(queryError.getMessage().startsWith("Signed request query parameter"), queryError.getMessage());
+        for (IllegalArgumentException e : Arrays.asList(headerError, queryError)) {
+            assertFalse(e.getMessage().contains(inName ? name : value), e.getMessage());
+        }
     }
 
     @Test
