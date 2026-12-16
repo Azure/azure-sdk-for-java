@@ -1,5 +1,57 @@
 # Storage development skills
 
+## Entry points
+
+| What do you want to do? | Start here |
+|---|---|
+| Port a .NET Storage feature to Java | [Feature parity](azure-storage-stg-parity/SKILL.md) |
+| Compare performance across revisions | [Storage benchmark](azure-storage-benchmark/SKILL.md) |
+| Review a PR without editing it | [Repository code review](../../../../.github/skills/code-review/SKILL.md) |
+| Respond to existing review comments | [PR feedback](azure-storage-pr-feedback/SKILL.md) |
+| Start a new STG or prepare a beta | [Service versions](azure-storage-stg-version/SKILL.md) or [beta release](azure-storage-stg-beta-release/SKILL.md) |
+
+## Skills by category
+
+Use individual steps independently when their inputs are available. Check
+[execution boundaries](#execution-boundaries) and [release routing](#release-phase-routing) first.
+
+| Category | Tasks |
+|---|---|
+| Feature development | [Plan the port](azure-storage-stg-parity/SKILL.md), [analyze the .NET PR](azure-storage-net-pr-analysis/SKILL.md), [implement Java behavior](azure-storage-java-implementation/SKILL.md) |
+| Specification and generation | [Prepare Swagger changes](azure-storage-swagger-feature-branch/SKILL.md), [check the Swagger PR](azure-storage-swagger-pr-checklist/SKILL.md), [verify the contract](azure-storage-spec-readiness/SKILL.md), [regenerate Java](azure-storage-java-codegen/SKILL.md) |
+| Testing and performance | [Map and implement tests](azure-storage-java-test-catalog/SKILL.md), [record and verify playback](azure-storage-test-recording/SKILL.md), [benchmark](azure-storage-benchmark/SKILL.md), [validate before pushing](azure-storage-pre-push-checks/SKILL.md) |
+| Review and reconciliation | [Reconcile changes](azure-storage-parity-reconciliation/SKILL.md), [review parity independently](azure-storage-parity-review/SKILL.md), [explain decisions](azure-storage-parity-explanation/SKILL.md), [address feedback](azure-storage-pr-feedback/SKILL.md) |
+| Release management | [Prepare versions and branches](azure-storage-stg-version/SKILL.md), [consolidate changelogs](azure-storage-stg-changelog/SKILL.md), [coordinate the beta release](azure-storage-stg-beta-release/SKILL.md) |
+| Knowledge management | [Review corrections and propose shared guidance](azure-storage-parity-knowledge/SKILL.md) |
+
+## Focused parity steps
+
+```mermaid
+flowchart TD
+    A[Analyze .NET and compare SDKs] --> B[Check release phase and spec readiness]
+    B --> C[Generate Java and recheck the contract]
+    C --> D[Plan tests, implement and verify behavior]
+    D -. Optional with approval .-> E[Benchmark]
+    D --> F[Reconcile and run pre-push checks]
+    F --> G[Review parity and explain decisions]
+    G --> H[Review corrections]
+    I[Address PR feedback] --> H
+```
+
+## STG beta release
+
+```mermaid
+flowchart TD
+    A[Prepare versions and branches] --> B[Develop features and verify dependencies]
+    B --> C[Wait for coordinated release authorization]
+    C --> D[Integrate changes and consolidate changelogs]
+    D --> E[Review the base PR, APIs and live tests]
+    E --> F[Prepare and validate the release PR]
+    F --> G[Publish with approval and verify packages]
+```
+
+## Finding and maintaining skills
+
 These skills apply to `sdk/storage`, not to every service in this repository.
 Agents find them through [`sdk/storage/AGENTS.md`](../../AGENTS.md) or by checking
 `sdk/storage/.github/skills/` at the service level, alongside any
@@ -77,37 +129,6 @@ Canonical-`main` input cleanup happens **during release integration**, after
 the coordinated Swagger merges. Then update SDK inputs to the merged spec and
 verify regeneration before shipping. Development may legitimately finish with
 an unmerged spec pin and PRs awaiting the release window.
-
-## Entry points
-
-| Task | Skill |
-|---|---|
-| Prepare STG service versions and branches | [azure-storage-stg-version](azure-storage-stg-version/SKILL.md) |
-| Port a .NET Storage feature to Java | [azure-storage-stg-parity](azure-storage-stg-parity/SKILL.md) |
-| Set up handwritten Swagger changes | [azure-storage-swagger-feature-branch](azure-storage-swagger-feature-branch/SKILL.md) |
-| Check a Swagger PR's readiness | [azure-storage-swagger-pr-checklist](azure-storage-swagger-pr-checklist/SKILL.md) |
-| Review a PR without making changes | [code-review](../../../../.github/skills/code-review/SKILL.md) |
-| Address existing PR feedback directly or publish approved responses | [azure-storage-pr-feedback](azure-storage-pr-feedback/SKILL.md) |
-| Evaluate corrections and propose shared guidance | [azure-storage-parity-knowledge](azure-storage-parity-knowledge/SKILL.md) |
-| Consolidate merged STG changelogs | [azure-storage-stg-changelog](azure-storage-stg-changelog/SKILL.md) |
-| Prepare and complete an STG beta release | [azure-storage-stg-beta-release](azure-storage-stg-beta-release/SKILL.md) |
-
-## Focused parity steps
-
-These can also be used independently when their inputs are available.
-
-| Step | Skill |
-|---|---|
-| Classify the source PR and capture requirements | [azure-storage-net-pr-analysis](azure-storage-net-pr-analysis/SKILL.md) |
-| Gate response-header work on the consumed contract and generated accessor | [azure-storage-spec-readiness](azure-storage-spec-readiness/SKILL.md) |
-| Survey Java conventions and synchronize generation inputs/output | [azure-storage-java-codegen](azure-storage-java-codegen/SKILL.md) |
-| Plan and implement handwritten Java behavior | [azure-storage-java-implementation](azure-storage-java-implementation/SKILL.md) |
-| Map .NET tests and implement Java coverage | [azure-storage-java-test-catalog](azure-storage-java-test-catalog/SKILL.md) |
-| Record selected tests and verify playback | [azure-storage-test-recording](azure-storage-test-recording/SKILL.md) |
-| Reconcile the whole feature and verify regeneration | [azure-storage-parity-reconciliation](azure-storage-parity-reconciliation/SKILL.md) |
-| Validate every package in the full PR before pushing | [azure-storage-pre-push-checks](azure-storage-pre-push-checks/SKILL.md) |
-| Independently review Java behavior and tests against the complete .NET PR | [azure-storage-parity-review](azure-storage-parity-review/SKILL.md) |
-| Explain the change, engineering decisions, and remaining gaps for human review | [azure-storage-parity-explanation](azure-storage-parity-explanation/SKILL.md) |
 
 ## Execution boundaries
 
