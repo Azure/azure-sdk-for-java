@@ -2,7 +2,7 @@
 name: azure-storage-parity-knowledge
 description: 'Track corrections during Storage parity and PR feedback; evaluate reusable lessons after verification; propose versioned skill changes for team review.'
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Storage correction retrospective
@@ -31,6 +31,19 @@ rule. Check current skills, references and scripts before proposing changes.
 - For missing or incorrect guidance, cite supporting Java code, tests or
   contract evidence and state applicability and exceptions. Defer uncertain
   lessons. Propose a new skill only for a distinct, repeatable workflow.
+
+## Shape each proposal
+
+Keep routing, prerequisites and approval gates in the owning `SKILL.md`.
+Put resumable steps in `phases/`, reusable examples in `references/` and
+mechanical checks in `scripts/` with tests. Link new material from its owner.
+For a new skill, add a sibling directory and a task link in the Storage index.
+
+For each actionable correction, propose a [regression case](../README.md#evaluating-skills)
+in the owner's `evals/`: give a synthetic prompt, expected decision, forbidden
+action and contrasting case. For misrouting, pair required and disallowed
+invocations. Reuse existing cases where possible. Distinguish proposed
+checks from executed results.
 
 ## Done signal
 
