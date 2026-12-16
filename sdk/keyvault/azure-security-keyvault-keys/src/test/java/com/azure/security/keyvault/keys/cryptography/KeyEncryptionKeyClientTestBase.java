@@ -14,6 +14,7 @@ import com.azure.core.test.models.CustomMatcher;
 import com.azure.core.test.models.TestProxyRequestMatcher;
 import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
+import com.azure.security.keyvault.keys.TestUtils;
 import com.azure.identity.AzurePowerShellCredentialBuilder;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.security.keyvault.keys.KeyClientBuilder;
@@ -130,8 +131,7 @@ public abstract class KeyEncryptionKeyClientTestBase extends TestProxyTestBase {
 
     public String getEndpoint() {
         final String endpoint = runManagedHsmTest
-            ? Configuration.getGlobalConfiguration()
-                .get("AZURE_MANAGEDHSM_ENDPOINT", "https://hsmname.managedhsm.azure.net")
+            ? TestUtils.getOptionalFixtureEndpoint("AZURE_MANAGEDHSM_ENDPOINT", "https://hsmname.managedhsm.azure.net")
             : Configuration.getGlobalConfiguration()
                 .get("AZURE_KEYVAULT_ENDPOINT", "https://vaultname.vault.azure.net");
         Objects.requireNonNull(endpoint);
