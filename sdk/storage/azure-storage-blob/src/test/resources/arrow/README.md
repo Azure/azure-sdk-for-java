@@ -14,7 +14,7 @@ Base64 text wrapper.
 
 ## Maintenance
 
-See [Maintaining Blob ListBlobs Arrow decoding](../../../../../../../docs/contributor/storage-blob-arrow.md)
+See [Maintaining Blob ListBlobs Arrow decoding](https://github.com/Azure/azure-sdk-for-java/blob/main/docs/contributor/storage-blob-arrow.md)
 for the drift guards, adding service columns, and deciding whether vendored sources need refreshing.
 
 From the repository root, with Java 11+ and Maven on `PATH`:
@@ -23,7 +23,7 @@ From the repository root, with Java 11+ and Maven on `PATH`:
 pwsh -NoProfile -File sdk\storage\azure-storage-blob\src\test\arrow-fixture-generator\Generate-ArrowFixtures.ps1
 ```
 
-The [generator](../../arrow-fixture-generator/ArrowFixtureGenerator.java) uses the official Apache
+The [generator](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/storage/azure-storage-blob/src/test/arrow-fixture-generator/ArrowFixtureGenerator.java) uses the official Apache
 Arrow writer, not the SDK reader, and remains outside the regular SDK build.
 
 - `allcolumns` is a two-row page with every supported column populated on a blob and a virtual

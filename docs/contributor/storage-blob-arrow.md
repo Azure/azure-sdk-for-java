@@ -42,7 +42,7 @@ and assert the returned value rather than only checking for non-null. Use the ap
 coverage belongs there, not in another frozen-schema monitor. Merely having that pipeline does
 not prove that a new feature or include-option combination has been exercised.
 
-The [generated-model-to-public-wrapper exposure guard](../../sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/implementation/models/GeneratedModelExposureTests.java)
+The [generated-model-to-public-wrapper exposure guard](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/implementation/models/GeneratedModelExposureTests.java)
 protects the next boundary after Arrow decoding, and also covers other generated models wrapped
 through constructor proxies. It does not replace the Arrow-to-generated-model guard.
 
@@ -71,7 +71,7 @@ mvn -f sdk\storage\azure-storage-blob\pom.xml test "-Dtest=BlobListArrowGoldenDe
 The generator uses the official Arrow writer, independently of the SDK reader. Its default
 version is read from the vendoring profile; `-ArrowVersion` explicitly selects a different writer
 for compatibility testing. It is outside Maven's regular source sets, so it adds no Arrow runtime
-dependency to the Java 8 SDK. See the [fixture inventory](../../sdk/storage/azure-storage-blob/src/test/resources/arrow/README.md).
+dependency to the Java 8 SDK. See the [fixture inventory](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/storage/azure-storage-blob/src/test/resources/arrow/README.md).
 
 ## When to refresh vendored sources
 
@@ -85,7 +85,7 @@ accessors the curated subset lacks. A new unsupported wire type also requires an
 design decision; copying upstream sources alone does not add body-decoding support.
 
 Keep the `shade-apache-arrow-format` profile in the Blob POM, the corresponding entries in
-`eng\versioning\external_dependencies.txt`, and the Blob `cgmanifest.json` versions aligned.
+`eng\versioning\external_dependencies.txt`, and the Blob component governance manifest versions aligned.
 FlatBuffers must match Arrow's `dep.fbs.version`.
 
 The profile is a **local source-refresh tool**, not a release profile. From the repository root:
