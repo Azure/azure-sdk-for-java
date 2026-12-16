@@ -5,6 +5,7 @@
 | What do you want to do? | Start here |
 |---|---|
 | Port a .NET Storage feature to Java | [Feature parity](azure-storage-stg-parity/SKILL.md) |
+| Compare agent implementations before and after a skill change | [Blind harness evaluation](azure-storage-harness-evaluation/SKILL.md) |
 | Compare performance across revisions | [Storage benchmark](azure-storage-benchmark/SKILL.md) |
 | Review a PR without editing it | [Repository code review](../../../../.github/skills/code-review/SKILL.md) |
 | Respond to existing review comments | [PR feedback](azure-storage-pr-feedback/SKILL.md) |
@@ -22,7 +23,7 @@ Use individual steps independently when their inputs are available. Check
 | Testing and performance | [Map and implement tests](azure-storage-java-test-catalog/SKILL.md), [record and verify playback](azure-storage-test-recording/SKILL.md), [benchmark](azure-storage-benchmark/SKILL.md), [validate before pushing](azure-storage-pre-push-checks/SKILL.md) |
 | Review and reconciliation | [Reconcile changes](azure-storage-parity-reconciliation/SKILL.md), [review parity independently](azure-storage-parity-review/SKILL.md), [explain decisions](azure-storage-parity-explanation/SKILL.md), [address feedback](azure-storage-pr-feedback/SKILL.md) |
 | Release management | [Prepare versions and branches](azure-storage-stg-version/SKILL.md), [consolidate changelogs](azure-storage-stg-changelog/SKILL.md), [coordinate the beta release](azure-storage-stg-beta-release/SKILL.md) |
-| Knowledge management | [Review corrections and propose shared guidance](azure-storage-parity-knowledge/SKILL.md) |
+| Knowledge management | [Review corrections](azure-storage-parity-knowledge/SKILL.md), [evaluate skill improvements](azure-storage-harness-evaluation/SKILL.md) |
 
 ## Focused parity steps
 
@@ -35,6 +36,7 @@ flowchart TD
     D --> F[Reconcile and run pre-push checks]
     F --> G[Review parity and explain decisions]
     G --> H[Review corrections]
+    H -. At feature close .-> J[Check eligibility for a blind trial on an unbuilt feature]
     I[Address PR feedback] --> H
 ```
 
@@ -72,6 +74,11 @@ instead of copying it. Keep executable checks in `scripts/` and their tests
 in `scripts/tests/`. Keep individual feature findings in the session checkpoint.
 
 ## Evaluating skills
+
+For a [blind comparison](azure-storage-harness-evaluation/SKILL.md), parity
+captures the starting skills automatically and checks for a changed snapshot
+at feature close. The separate experiment needs approval before launch and
+an independent engineer verdict before revealing which snapshot produced each draft.
 
 Keep evaluations in the owning skill's `evals/` directory. Use synthetic
 inputs, mocked services and no remote writes. Start each case in a fresh

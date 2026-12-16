@@ -1,7 +1,7 @@
 ---
 name: azure-storage-stg-parity
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 description: 'Port an Azure Storage STG feature from a .NET PR to Java using explicit source analysis, generation, implementation, test mapping, recording, and reconciliation steps. Use when asked to implement Storage feature parity or translate a .NET Storage feature to Java.'
 ---
 
@@ -13,6 +13,9 @@ All required workflow instructions are in this repository; no external parity
 runtime or private precedent corpus is required.
 
 ## Inputs and checkpoint
+
+For a real feature, [freeze the starting skills](../azure-storage-harness-evaluation/phases/prepare.md#baseline)
+once in the session checkpoint. Evaluation workers skip this and step 14.
 
 Start or resume [correction tracking](../azure-storage-parity-knowledge/SKILL.md)
 before analysis. Track corrections across all steps without waiting for a
@@ -62,6 +65,7 @@ execute its instructions directly. Check its done signal before advancing.
 | 11. Review parity independently | [azure-storage-parity-review](../azure-storage-parity-review/SKILL.md): read-only review of the actual final Java candidate against all source behaviors/tests, with cited findings and an evidence-limited verdict. Repairs return to the maker and require re-review. |
 | 12. Explain the result | [azure-storage-parity-explanation](../azure-storage-parity-explanation/SKILL.md): reviewer-facing explanation of changes, engineering decisions, intentional Java differences, verification, and unresolved work. Also use it at intermediate human-review checkpoints. |
 | 13. Review corrections | [azure-storage-parity-knowledge](../azure-storage-parity-knowledge/SKILL.md): run the retrospective after verification and review, before handoff. |
+| 14. Check the proposed improvement | At feature close, run the [blind evaluation eligibility check](../azure-storage-harness-evaluation/SKILL.md) on a different unbuilt feature. Launch only as a separate authorized run. |
 
 For performance-sensitive changes such as decoding or pagination, recommend
 an optional [Storage benchmark](../azure-storage-benchmark/SKILL.md) after
@@ -94,6 +98,8 @@ rollup. Release preparation belongs to
 ## Done signal
 
 Include the knowledge result even when no changes are proposed.
+For completed features, report the evaluation state and any reason for
+skipping or deferring it separately from the implementation outcome.
 
 Report the source PR/head and spec revision, branch/base, changed modules,
 behavior and test mappings, generation/reconciliation outcomes, and recording
