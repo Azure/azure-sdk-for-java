@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.50.24.23643",
-      "templateHash": "11896189267541112218"
+      "templateHash": "9000218357443939633"
     }
   },
   "parameters": {
@@ -61,14 +61,14 @@
   "resources": [
     {
       "type": "Microsoft.Network/applicationSecurityGroups",
-      "apiVersion": "2021-02-01",
+      "apiVersion": "2026-05-01",
       "name": "[parameters('applicationSecurityGroupName')]",
       "location": "[parameters('location')]",
       "properties": {}
     },
     {
       "type": "Microsoft.Network/networkSecurityGroups",
-      "apiVersion": "2021-02-01",
+      "apiVersion": "2026-05-01",
       "name": "[parameters('networkSecurityGroupName')]",
       "location": "[parameters('location')]",
       "properties": {
@@ -106,7 +106,7 @@
     },
     {
       "type": "Microsoft.Network/virtualNetworks",
-      "apiVersion": "2021-02-01",
+      "apiVersion": "2026-05-01",
       "name": "[parameters('virtualNetworkName')]",
       "location": "[parameters('location')]",
       "properties": {
@@ -133,7 +133,7 @@
     },
     {
       "type": "Microsoft.Network/networkInterfaces",
-      "apiVersion": "2021-02-01",
+      "apiVersion": "2026-05-01",
       "name": "[parameters('networkInterfaceName')]",
       "location": "[parameters('location')]",
       "properties": {

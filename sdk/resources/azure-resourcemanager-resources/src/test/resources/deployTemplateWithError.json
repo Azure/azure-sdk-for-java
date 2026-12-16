@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.50.24.23643",
-      "templateHash": "2730600721111452792"
+      "templateHash": "2311912217068192773"
     }
   },
   "parameters": {
@@ -62,7 +62,7 @@
   "resources": [
     {
       "type": "Microsoft.Network/virtualNetworks",
-      "apiVersion": "2020-05-01",
+      "apiVersion": "2026-05-01",
       "name": "[parameters('vnetName')]",
       "location": "[parameters('location')]",
       "properties": {
@@ -75,7 +75,7 @@
     },
     {
       "type": "Microsoft.Network/virtualNetworks/subnets",
-      "apiVersion": "2020-05-01",
+      "apiVersion": "2026-05-01",
       "name": "[format('{0}/{1}', parameters('vnetName'), parameters('subnet1Name'))]",
       "location": "[parameters('location')]",
       "properties": {
@@ -87,7 +87,7 @@
     },
     {
       "type": "Microsoft.Network/virtualNetworks/subnets",
-      "apiVersion": "2020-05-01",
+      "apiVersion": "2026-05-01",
       "name": "[format('{0}/{1}', parameters('vnetName'), parameters('subnet2Name'))]",
       "location": "[parameters('location')]",
       "properties": {

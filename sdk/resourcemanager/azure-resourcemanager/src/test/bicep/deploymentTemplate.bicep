@@ -21,13 +21,13 @@ param subnetAddressPrefix string = '10.0.1.0/24'
 
 var subnetName = 'default'
 
-resource applicationSecurityGroup 'Microsoft.Network/applicationSecurityGroups@2021-02-01' = {
+resource applicationSecurityGroup 'Microsoft.Network/applicationSecurityGroups@2026-05-01' = {
   name: applicationSecurityGroupName
   location: location
   properties: {}
 }
 
-resource networkSecurityGroup 'Microsoft.Network/networkSecurityGroups@2021-02-01' = {
+resource networkSecurityGroup 'Microsoft.Network/networkSecurityGroups@2026-05-01' = {
   name: networkSecurityGroupName
   location: location
   properties: {
@@ -64,7 +64,7 @@ resource networkSecurityGroup 'Microsoft.Network/networkSecurityGroups@2021-02-0
   }
 }
 
-resource virtualNetwork 'Microsoft.Network/virtualNetworks@2021-02-01' = {
+resource virtualNetwork 'Microsoft.Network/virtualNetworks@2026-05-01' = {
   name: virtualNetworkName
   location: location
   properties: {
@@ -87,7 +87,7 @@ resource virtualNetwork 'Microsoft.Network/virtualNetworks@2021-02-01' = {
   }
 }
 
-resource networkInterface 'Microsoft.Network/networkInterfaces@2021-02-01' = {
+resource networkInterface 'Microsoft.Network/networkInterfaces@2026-05-01' = {
   name: networkInterfaceName
   location: location
   properties: {

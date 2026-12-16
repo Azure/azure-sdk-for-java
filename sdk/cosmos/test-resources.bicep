@@ -12,7 +12,7 @@ param enableMultipleRegions bool = false
 @description('Enable partition merge, default value is false')
 param enablePartitionMerge bool = false
 
-var apiVersion = '2022-08-15'
+var apiVersion = '2026-03-15'
 var accountName = toLower(baseName)
 var newAccountName = toLower('${baseName}2')
 var resourceId = account.id
@@ -41,7 +41,7 @@ var multiRegionConfiguration = [
 ]
 var locationsConfiguration = (enableMultipleRegions ? multiRegionConfiguration : singleRegionConfiguration)
 
-resource account 'Microsoft.DocumentDB/databaseAccounts@2022-08-15' = {
+resource account 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
   name: accountName
   location: resourceGroup().location
   kind: 'GlobalDocumentDB'
@@ -71,7 +71,7 @@ resource account 'Microsoft.DocumentDB/databaseAccounts@2022-08-15' = {
   }
 }
 
-resource newAccount 'Microsoft.DocumentDB/databaseAccounts@2022-08-15' = {
+resource newAccount 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
   name: newAccountName
   location: resourceGroup().location
   kind: 'GlobalDocumentDB'

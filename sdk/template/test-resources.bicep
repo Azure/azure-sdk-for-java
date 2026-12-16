@@ -12,7 +12,7 @@ var roleDefinitionId = '/subscriptions/${subscription().subscriptionId}/provider
 var uniqueAzConfigName = '${baseName}-${configurationStores_azconfig_java_name}'
 var endpointValue = 'https://${baseName}-${configurationStores_azconfig_java_name}${endpointSuffix}'
 
-resource uniqueAzConfig 'Microsoft.AppConfiguration/configurationStores@2019-10-01' = {
+resource uniqueAzConfig 'Microsoft.AppConfiguration/configurationStores@2024-06-01' = {
   name: uniqueAzConfigName
   location: resourceGroup().location
   sku: {
@@ -23,7 +23,7 @@ resource uniqueAzConfig 'Microsoft.AppConfiguration/configurationStores@2019-10-
   }
 }
 
-resource testApplicationRole 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource testApplicationRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(resourceGroup().id)
   properties: {
     roleDefinitionId: roleDefinitionId
@@ -31,5 +31,5 @@ resource testApplicationRole 'Microsoft.Authorization/roleAssignments@2018-09-01
   }
 }
 
-output AZURE_APPCONFIG_CONNECTION_STRING string = listKeys(uniqueAzConfig.id, '2019-02-01-preview').value[0].connectionString
+output AZURE_APPCONFIG_CONNECTION_STRING string = uniqueAzConfig.listKeys().value[0].connectionString
 output roleDefinitionId string = roleDefinitionId
