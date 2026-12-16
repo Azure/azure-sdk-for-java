@@ -23,14 +23,20 @@ public final class FileSystemProperties {
     private final boolean hasLegalHold;
     private String encryptionScope;
     private Boolean encryptionScopeOverridePrevented;
+    private Boolean isBlobAccessPointContainer;
+    private String blobAccessPointConfigurationName;
+    private String blobAccessPointConfigurationUniqueId;
 
     static {
-        AccessorUtility
-            .setFileSystemPropertiesAccessor((properties, encryptionScope, encryptionScopeOverridePrevented) -> {
-                properties.encryptionScope = encryptionScope;
-                properties.encryptionScopeOverridePrevented = encryptionScopeOverridePrevented;
-                return properties;
-            });
+        AccessorUtility.setFileSystemPropertiesAccessor((properties, encryptionScope, encryptionScopeOverridePrevented,
+            isBlobAccessPointContainer, blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId) -> {
+            properties.encryptionScope = encryptionScope;
+            properties.encryptionScopeOverridePrevented = encryptionScopeOverridePrevented;
+            properties.isBlobAccessPointContainer = isBlobAccessPointContainer;
+            properties.blobAccessPointConfigurationName = blobAccessPointConfigurationName;
+            properties.blobAccessPointConfigurationUniqueId = blobAccessPointConfigurationUniqueId;
+            return properties;
+        });
     }
 
     /**
@@ -158,5 +164,34 @@ public final class FileSystemProperties {
      */
     public Boolean isEncryptionScopeOverridePrevented() {
         return encryptionScopeOverridePrevented;
+    }
+
+    /**
+     * Gets whether the file system is a Blob Access Point container.
+     *
+     * @return Whether the file system is a Blob Access Point container, or {@code null} for ordinary file systems.
+     */
+    public Boolean isBlobAccessPointContainer() {
+        return isBlobAccessPointContainer;
+    }
+
+    /**
+     * Gets the name of the Blob Access Point configuration bound to the file system.
+     *
+     * @return The name of the Blob Access Point configuration bound to the file system, or {@code null} for ordinary
+     * file systems.
+     */
+    public String getBlobAccessPointConfigurationName() {
+        return blobAccessPointConfigurationName;
+    }
+
+    /**
+     * Gets the unique ID of the Blob Access Point configuration bound to the file system.
+     *
+     * @return The unique ID of the Blob Access Point configuration bound to the file system, or {@code null} for
+     * ordinary file systems.
+     */
+    public String getBlobAccessPointConfigurationUniqueId() {
+        return blobAccessPointConfigurationUniqueId;
     }
 }

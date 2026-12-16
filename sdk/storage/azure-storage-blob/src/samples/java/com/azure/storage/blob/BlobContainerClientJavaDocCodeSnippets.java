@@ -104,6 +104,22 @@ public class BlobContainerClientJavaDocCodeSnippets {
     }
 
     /**
+     * Code snippet for {@link BlobContainerClient#createWithResponse(BlobContainerCreateOptions, Duration, Context)}
+     */
+    public void createWithResponseOptions() {
+        // BEGIN: com.azure.storage.blob.BlobContainerClient.createWithResponse#BlobContainerCreateOptions-Duration-Context
+        BlobContainerCreateOptions options = new BlobContainerCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
+        Context context = new Context("Key", "Value");
+
+        System.out.printf("Create completed with status %d%n",
+            client.createWithResponse(options, timeout, context).getStatusCode());
+        // END: com.azure.storage.blob.BlobContainerClient.createWithResponse#BlobContainerCreateOptions-Duration-Context
+    }
+
+    /**
      * Code snippet for {@link BlobContainerClient#delete()}
      */
     public void setDelete() {

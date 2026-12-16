@@ -113,6 +113,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
+            @HeaderParam("x-ms-blob-access-point-configuration-name") String blobAccessPointConfigurationName,
+            @HeaderParam("x-ms-blob-access-point-configuration-unique-id") String blobAccessPointConfigurationUniqueId,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}")
@@ -125,6 +127,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
+            @HeaderParam("x-ms-blob-access-point-configuration-name") String blobAccessPointConfigurationName,
+            @HeaderParam("x-ms-blob-access-point-configuration-unique-id") String blobAccessPointConfigurationUniqueId,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}")
@@ -137,6 +141,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
+            @HeaderParam("x-ms-blob-access-point-configuration-name") String blobAccessPointConfigurationName,
+            @HeaderParam("x-ms-blob-access-point-configuration-unique-id") String blobAccessPointConfigurationUniqueId,
             @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{containerName}")
@@ -149,6 +155,8 @@ public final class ContainersImpl {
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-default-encryption-scope") String defaultEncryptionScope,
             @HeaderParam("x-ms-deny-encryption-scope-override") Boolean encryptionScopeOverridePrevented,
+            @HeaderParam("x-ms-blob-access-point-configuration-name") String blobAccessPointConfigurationName,
+            @HeaderParam("x-ms-blob-access-point-configuration-unique-id") String blobAccessPointConfigurationUniqueId,
             @HeaderParam("Accept") String accept, Context context);
 
         @Get("/{containerName}")
@@ -1083,6 +1091,12 @@ public final class ContainersImpl {
      * @param access Specifies whether data in the container may be accessed publicly and the level of access.
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
      * @param blobContainerEncryptionScope Parameter group.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
@@ -1092,9 +1106,186 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ResponseBase<ContainersCreateHeaders, Void>> createWithResponseAsync(String containerName,
         Integer timeout, Map<String, String> metadata, PublicAccessType access, String requestId,
+        String blobAccessPointConfigurationName, String blobAccessPointConfigurationUniqueId,
+        BlobContainerEncryptionScope blobContainerEncryptionScope) {
+        return FluxUtil.withContext(context -> createWithResponseAsync(containerName, timeout, metadata, access,
+            requestId, blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId,
+            blobContainerEncryptionScope, context))
+            .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
+    }
+
+    /**
+     * creates a new container under the specified account. If the container with the same name already exists, the
+     * operation fails.
+     *
+     * @param containerName The container name.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
+     * Timeouts for Blob Service Operations.&lt;/a&gt;.
+     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
+     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
+     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
+     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
+     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
+     * for more information.
+     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
+     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
+     * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
+     * @param blobContainerEncryptionScope Parameter group.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link ResponseBase} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<ResponseBase<ContainersCreateHeaders, Void>> createWithResponseAsync(String containerName,
+        Integer timeout, Map<String, String> metadata, PublicAccessType access, String requestId,
+        String blobAccessPointConfigurationName, String blobAccessPointConfigurationUniqueId,
+        BlobContainerEncryptionScope blobContainerEncryptionScope, Context context) {
+        final String restype = "container";
+        final String accept = "application/xml";
+        String defaultEncryptionScopeInternal = null;
+        if (blobContainerEncryptionScope != null) {
+            defaultEncryptionScopeInternal = blobContainerEncryptionScope.getDefaultEncryptionScope();
+        }
+        String defaultEncryptionScope = defaultEncryptionScopeInternal;
+        Boolean encryptionScopeOverridePreventedInternal = null;
+        if (blobContainerEncryptionScope != null) {
+            encryptionScopeOverridePreventedInternal
+                = blobContainerEncryptionScope.isEncryptionScopeOverridePrevented();
+        }
+        Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
+        return service
+            .create(this.client.getUrl(), containerName, restype, timeout, metadata, access, this.client.getVersion(),
+                requestId, defaultEncryptionScope, encryptionScopeOverridePrevented, blobAccessPointConfigurationName,
+                blobAccessPointConfigurationUniqueId, accept, context)
+            .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
+    }
+
+    /**
+     * creates a new container under the specified account. If the container with the same name already exists, the
+     * operation fails.
+     *
+     * @param containerName The container name.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
+     * Timeouts for Blob Service Operations.&lt;/a&gt;.
+     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
+     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
+     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
+     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
+     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
+     * for more information.
+     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
+     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
+     * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
+     * @param blobContainerEncryptionScope Parameter group.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> createAsync(String containerName, Integer timeout, Map<String, String> metadata,
+        PublicAccessType access, String requestId, String blobAccessPointConfigurationName,
+        String blobAccessPointConfigurationUniqueId, BlobContainerEncryptionScope blobContainerEncryptionScope) {
+        return createWithResponseAsync(containerName, timeout, metadata, access, requestId,
+            blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId, blobContainerEncryptionScope)
+                .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException)
+                .flatMap(ignored -> Mono.empty());
+    }
+
+    /**
+     * creates a new container under the specified account. If the container with the same name already exists, the
+     * operation fails.
+     *
+     * @param containerName The container name.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
+     * Timeouts for Blob Service Operations.&lt;/a&gt;.
+     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
+     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
+     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
+     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
+     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
+     * for more information.
+     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
+     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
+     * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
+     * @param blobContainerEncryptionScope Parameter group.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> createAsync(String containerName, Integer timeout, Map<String, String> metadata,
+        PublicAccessType access, String requestId, String blobAccessPointConfigurationName,
+        String blobAccessPointConfigurationUniqueId, BlobContainerEncryptionScope blobContainerEncryptionScope,
+        Context context) {
+        return createWithResponseAsync(containerName, timeout, metadata, access, requestId,
+            blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId, blobContainerEncryptionScope,
+            context).onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException)
+                .flatMap(ignored -> Mono.empty());
+    }
+
+    /**
+     * creates a new container under the specified account. If the container with the same name already exists, the
+     * operation fails.
+     *
+     * @param containerName The container name.
+     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
+     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
+     * Timeouts for Blob Service Operations.&lt;/a&gt;.
+     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
+     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
+     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
+     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
+     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
+     * for more information.
+     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
+     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
+     * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
+     * @param blobContainerEncryptionScope Parameter group.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> createNoCustomHeadersWithResponseAsync(String containerName, Integer timeout,
+        Map<String, String> metadata, PublicAccessType access, String requestId,
+        String blobAccessPointConfigurationName, String blobAccessPointConfigurationUniqueId,
         BlobContainerEncryptionScope blobContainerEncryptionScope) {
         return FluxUtil
-            .withContext(context -> createWithResponseAsync(containerName, timeout, metadata, access, requestId,
+            .withContext(context -> createNoCustomHeadersWithResponseAsync(containerName, timeout, metadata, access,
+                requestId, blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId,
                 blobContainerEncryptionScope, context))
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
@@ -1116,152 +1307,12 @@ public final class ContainersImpl {
      * @param access Specifies whether data in the container may be accessed publicly and the level of access.
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
-     * @param blobContainerEncryptionScope Parameter group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link ResponseBase} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ResponseBase<ContainersCreateHeaders, Void>> createWithResponseAsync(String containerName,
-        Integer timeout, Map<String, String> metadata, PublicAccessType access, String requestId,
-        BlobContainerEncryptionScope blobContainerEncryptionScope, Context context) {
-        final String restype = "container";
-        final String accept = "application/xml";
-        String defaultEncryptionScopeInternal = null;
-        if (blobContainerEncryptionScope != null) {
-            defaultEncryptionScopeInternal = blobContainerEncryptionScope.getDefaultEncryptionScope();
-        }
-        String defaultEncryptionScope = defaultEncryptionScopeInternal;
-        Boolean encryptionScopeOverridePreventedInternal = null;
-        if (blobContainerEncryptionScope != null) {
-            encryptionScopeOverridePreventedInternal
-                = blobContainerEncryptionScope.isEncryptionScopeOverridePrevented();
-        }
-        Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
-        return service
-            .create(this.client.getUrl(), containerName, restype, timeout, metadata, access, this.client.getVersion(),
-                requestId, defaultEncryptionScope, encryptionScopeOverridePrevented, accept, context)
-            .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
-    }
-
-    /**
-     * creates a new container under the specified account. If the container with the same name already exists, the
-     * operation fails.
-     *
-     * @param containerName The container name.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
-     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
-     * Timeouts for Blob Service Operations.&lt;/a&gt;.
-     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
-     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
-     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
-     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
-     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
-     * for more information.
-     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
-     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
-     * analytics logs when storage analytics logging is enabled.
-     * @param blobContainerEncryptionScope Parameter group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> createAsync(String containerName, Integer timeout, Map<String, String> metadata,
-        PublicAccessType access, String requestId, BlobContainerEncryptionScope blobContainerEncryptionScope) {
-        return createWithResponseAsync(containerName, timeout, metadata, access, requestId,
-            blobContainerEncryptionScope)
-                .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException)
-                .flatMap(ignored -> Mono.empty());
-    }
-
-    /**
-     * creates a new container under the specified account. If the container with the same name already exists, the
-     * operation fails.
-     *
-     * @param containerName The container name.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
-     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
-     * Timeouts for Blob Service Operations.&lt;/a&gt;.
-     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
-     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
-     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
-     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
-     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
-     * for more information.
-     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
-     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
-     * analytics logs when storage analytics logging is enabled.
-     * @param blobContainerEncryptionScope Parameter group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> createAsync(String containerName, Integer timeout, Map<String, String> metadata,
-        PublicAccessType access, String requestId, BlobContainerEncryptionScope blobContainerEncryptionScope,
-        Context context) {
-        return createWithResponseAsync(containerName, timeout, metadata, access, requestId,
-            blobContainerEncryptionScope, context)
-                .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException)
-                .flatMap(ignored -> Mono.empty());
-    }
-
-    /**
-     * creates a new container under the specified account. If the container with the same name already exists, the
-     * operation fails.
-     *
-     * @param containerName The container name.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
-     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
-     * Timeouts for Blob Service Operations.&lt;/a&gt;.
-     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
-     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
-     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
-     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
-     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
-     * for more information.
-     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
-     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
-     * analytics logs when storage analytics logging is enabled.
-     * @param blobContainerEncryptionScope Parameter group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> createNoCustomHeadersWithResponseAsync(String containerName, Integer timeout,
-        Map<String, String> metadata, PublicAccessType access, String requestId,
-        BlobContainerEncryptionScope blobContainerEncryptionScope) {
-        return FluxUtil
-            .withContext(context -> createNoCustomHeadersWithResponseAsync(containerName, timeout, metadata, access,
-                requestId, blobContainerEncryptionScope, context))
-            .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
-    }
-
-    /**
-     * creates a new container under the specified account. If the container with the same name already exists, the
-     * operation fails.
-     *
-     * @param containerName The container name.
-     * @param timeout The timeout parameter is expressed in seconds. For more information, see &lt;a
-     * href="https://learn.microsoft.com/rest/api/storageservices/setting-timeouts-for-blob-service-operations"&gt;Setting
-     * Timeouts for Blob Service Operations.&lt;/a&gt;.
-     * @param metadata Optional. Specifies a user-defined name-value pair associated with the blob. If no name-value
-     * pairs are specified, the operation will copy the metadata from the source blob or file to the destination blob.
-     * If one or more name-value pairs are specified, the destination blob is created with the specified metadata, and
-     * metadata is not copied from the source blob or file. Note that beginning with version 2009-09-19, metadata names
-     * must adhere to the naming rules for C# identifiers. See Naming and Referencing Containers, Blobs, and Metadata
-     * for more information.
-     * @param access Specifies whether data in the container may be accessed publicly and the level of access.
-     * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
-     * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
      * @param blobContainerEncryptionScope Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -1272,6 +1323,7 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> createNoCustomHeadersWithResponseAsync(String containerName, Integer timeout,
         Map<String, String> metadata, PublicAccessType access, String requestId,
+        String blobAccessPointConfigurationName, String blobAccessPointConfigurationUniqueId,
         BlobContainerEncryptionScope blobContainerEncryptionScope, Context context) {
         final String restype = "container";
         final String accept = "application/xml";
@@ -1288,8 +1340,8 @@ public final class ContainersImpl {
         Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
         return service
             .createNoCustomHeaders(this.client.getUrl(), containerName, restype, timeout, metadata, access,
-                this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented, accept,
-                context)
+                this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented,
+                blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId, accept, context)
             .onErrorMap(BlobStorageExceptionInternal.class, ModelHelper::mapToBlobStorageException);
     }
 
@@ -1310,6 +1362,12 @@ public final class ContainersImpl {
      * @param access Specifies whether data in the container may be accessed publicly and the level of access.
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
      * @param blobContainerEncryptionScope Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -1320,6 +1378,7 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResponseBase<ContainersCreateHeaders, Void> createWithResponse(String containerName, Integer timeout,
         Map<String, String> metadata, PublicAccessType access, String requestId,
+        String blobAccessPointConfigurationName, String blobAccessPointConfigurationUniqueId,
         BlobContainerEncryptionScope blobContainerEncryptionScope, Context context) {
         try {
             final String restype = "container";
@@ -1336,8 +1395,8 @@ public final class ContainersImpl {
             }
             Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
             return service.createSync(this.client.getUrl(), containerName, restype, timeout, metadata, access,
-                this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented, accept,
-                context);
+                this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented,
+                blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }
@@ -1360,6 +1419,12 @@ public final class ContainersImpl {
      * @param access Specifies whether data in the container may be accessed publicly and the level of access.
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
      * @param blobContainerEncryptionScope Parameter group.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws BlobStorageExceptionInternal thrown if the request is rejected by server.
@@ -1367,9 +1432,10 @@ public final class ContainersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void create(String containerName, Integer timeout, Map<String, String> metadata, PublicAccessType access,
-        String requestId, BlobContainerEncryptionScope blobContainerEncryptionScope) {
-        createWithResponse(containerName, timeout, metadata, access, requestId, blobContainerEncryptionScope,
-            Context.NONE);
+        String requestId, String blobAccessPointConfigurationName, String blobAccessPointConfigurationUniqueId,
+        BlobContainerEncryptionScope blobContainerEncryptionScope) {
+        createWithResponse(containerName, timeout, metadata, access, requestId, blobAccessPointConfigurationName,
+            blobAccessPointConfigurationUniqueId, blobContainerEncryptionScope, Context.NONE);
     }
 
     /**
@@ -1389,6 +1455,12 @@ public final class ContainersImpl {
      * @param access Specifies whether data in the container may be accessed publicly and the level of access.
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
+     * @param blobAccessPointConfigurationName Optional. The name of the Blob Access Point configuration to bind to the
+     * container at creation. If the unique ID is omitted, the service resolves and stores it. The binding cannot be
+     * changed after creation.
+     * @param blobAccessPointConfigurationUniqueId Optional. The unique ID of the Blob Access Point configuration to
+     * bind to the container at creation. When supplied with the configuration name, the service validates that both
+     * identify the same configuration.
      * @param blobContainerEncryptionScope Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -1399,6 +1471,7 @@ public final class ContainersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createNoCustomHeadersWithResponse(String containerName, Integer timeout,
         Map<String, String> metadata, PublicAccessType access, String requestId,
+        String blobAccessPointConfigurationName, String blobAccessPointConfigurationUniqueId,
         BlobContainerEncryptionScope blobContainerEncryptionScope, Context context) {
         try {
             final String restype = "container";
@@ -1416,7 +1489,7 @@ public final class ContainersImpl {
             Boolean encryptionScopeOverridePrevented = encryptionScopeOverridePreventedInternal;
             return service.createNoCustomHeadersSync(this.client.getUrl(), containerName, restype, timeout, metadata,
                 access, this.client.getVersion(), requestId, defaultEncryptionScope, encryptionScopeOverridePrevented,
-                accept, context);
+                blobAccessPointConfigurationName, blobAccessPointConfigurationUniqueId, accept, context);
         } catch (BlobStorageExceptionInternal internalException) {
             throw ModelHelper.mapToBlobStorageException(internalException);
         }

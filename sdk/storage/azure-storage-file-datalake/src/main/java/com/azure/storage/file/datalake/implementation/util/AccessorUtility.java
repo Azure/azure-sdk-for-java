@@ -59,7 +59,8 @@ public final class AccessorUtility {
      */
     public interface FileSystemPropertiesAccessor {
         FileSystemProperties setFileSystemProperties(FileSystemProperties properties, String encryptionScope,
-            Boolean isOverride);
+            Boolean isOverride, Boolean isBlobAccessPointContainer, String blobAccessPointConfigurationName,
+            String blobAccessPointConfigurationUniqueId);
     }
 
     /**

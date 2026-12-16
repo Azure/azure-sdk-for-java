@@ -13,6 +13,7 @@ import com.azure.storage.file.datalake.models.ListPathsOptions;
 import com.azure.storage.file.datalake.models.PathHttpHeaders;
 import com.azure.storage.file.datalake.models.PublicAccessType;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathDeleteOptions;
 import com.azure.storage.file.datalake.sas.DataLakeServiceSasSignatureValues;
@@ -98,6 +99,21 @@ public class FileSystemAsyncClientJavaDocCodeSamples {
         client.createWithResponse(metadata, PublicAccessType.CONTAINER).subscribe(response ->
             System.out.printf("Create completed with status %d%n", response.getStatusCode()));
         // END: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createWithResponse#Map-PublicAccessType
+    }
+
+    /**
+     * Code snippet for {@link DataLakeFileSystemAsyncClient#createWithResponse(DataLakeFileSystemCreateOptions)}
+     */
+    public void createWithOptions() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createWithResponse#DataLakeFileSystemCreateOptions
+        DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
+
+        client.createWithResponse(options).subscribe(response ->
+            System.out.printf("Create completed with status %d%n", response.getStatusCode()));
+        // END: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createWithResponse#DataLakeFileSystemCreateOptions
     }
 
     /**
@@ -565,6 +581,26 @@ public class FileSystemAsyncClientJavaDocCodeSamples {
             }
         });
         // END: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createIfNotExistsWithResponse#Map-PublicAccessType
+    }
+
+    /**
+     * Code snippet for {@link DataLakeFileSystemAsyncClient#createIfNotExistsWithResponse(DataLakeFileSystemCreateOptions)}
+     */
+    public void createIfNotExistsWithOptions() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions
+        DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName")
+            .setBlobAccessPointConfigurationUniqueId("accessPointConfigurationUniqueId");
+
+        client.createIfNotExistsWithResponse(options).subscribe(response -> {
+            if (response.getStatusCode() == 409) {
+                System.out.println("Already exists.");
+            } else {
+                System.out.println("successfully created.");
+            }
+        });
+        // END: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions
     }
 
     /**

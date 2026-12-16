@@ -85,6 +85,9 @@ public class BlobStorageCustomization extends Customization {
                 clazz.getMethodsByName("setIsImmutableStorageWithVersioningEnabled")
                     .forEach(method -> method.setName("setImmutableStorageWithVersioningEnabled"));
 
+                clazz.getMethodsByName("setIsBlobAccessPointContainer")
+                    .forEach(method -> method.setName("setBlobAccessPointContainer"));
+
                 clazz.getMethodsByName("setEncryptionScopeOverridePrevented")
                     .forEach(method -> method.getParameter(0).setType("boolean"));
             }));

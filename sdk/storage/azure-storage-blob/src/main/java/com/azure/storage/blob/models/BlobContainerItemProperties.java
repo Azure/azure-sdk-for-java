@@ -99,6 +99,24 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
     @Generated
     private Boolean isImmutableStorageWithVersioningEnabled;
 
+    /*
+     * Indicates whether this is a Blob Access Point container. Omitted for ordinary containers.
+     */
+    @Generated
+    private Boolean isBlobAccessPointContainer;
+
+    /*
+     * The name of the Blob Access Point configuration bound to the container. Omitted for ordinary containers.
+     */
+    @Generated
+    private String blobAccessPointConfigurationName;
+
+    /*
+     * The unique ID of the Blob Access Point configuration bound to the container. Omitted for ordinary containers.
+     */
+    @Generated
+    private String blobAccessPointConfigurationUniqueId;
+
     /**
      * Creates an instance of BlobContainerItemProperties class.
      */
@@ -409,6 +427,79 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
         return this;
     }
 
+    /**
+     * Get the isBlobAccessPointContainer property: Indicates whether this is a Blob Access Point container. Omitted for
+     * ordinary containers.
+     *
+     * @return the isBlobAccessPointContainer value.
+     */
+    @Generated
+    public Boolean isBlobAccessPointContainer() {
+        return this.isBlobAccessPointContainer;
+    }
+
+    /**
+     * Set the isBlobAccessPointContainer property: Indicates whether this is a Blob Access Point container. Omitted for
+     * ordinary containers.
+     *
+     * @param isBlobAccessPointContainer the isBlobAccessPointContainer value to set.
+     * @return the BlobContainerItemProperties object itself.
+     */
+    @Generated
+    public BlobContainerItemProperties setBlobAccessPointContainer(Boolean isBlobAccessPointContainer) {
+        this.isBlobAccessPointContainer = isBlobAccessPointContainer;
+        return this;
+    }
+
+    /**
+     * Get the blobAccessPointConfigurationName property: The name of the Blob Access Point configuration bound to the
+     * container. Omitted for ordinary containers.
+     *
+     * @return the blobAccessPointConfigurationName value.
+     */
+    @Generated
+    public String getBlobAccessPointConfigurationName() {
+        return this.blobAccessPointConfigurationName;
+    }
+
+    /**
+     * Set the blobAccessPointConfigurationName property: The name of the Blob Access Point configuration bound to the
+     * container. Omitted for ordinary containers.
+     *
+     * @param blobAccessPointConfigurationName the blobAccessPointConfigurationName value to set.
+     * @return the BlobContainerItemProperties object itself.
+     */
+    @Generated
+    public BlobContainerItemProperties setBlobAccessPointConfigurationName(String blobAccessPointConfigurationName) {
+        this.blobAccessPointConfigurationName = blobAccessPointConfigurationName;
+        return this;
+    }
+
+    /**
+     * Get the blobAccessPointConfigurationUniqueId property: The unique ID of the Blob Access Point configuration bound
+     * to the container. Omitted for ordinary containers.
+     *
+     * @return the blobAccessPointConfigurationUniqueId value.
+     */
+    @Generated
+    public String getBlobAccessPointConfigurationUniqueId() {
+        return this.blobAccessPointConfigurationUniqueId;
+    }
+
+    /**
+     * Set the blobAccessPointConfigurationUniqueId property: The unique ID of the Blob Access Point configuration bound
+     * to the container. Omitted for ordinary containers.
+     *
+     * @param blobAccessPointConfigurationUniqueId the blobAccessPointConfigurationUniqueId value to set.
+     * @return the BlobContainerItemProperties object itself.
+     */
+    @Generated
+    public BlobContainerItemProperties
+        setBlobAccessPointConfigurationUniqueId(String blobAccessPointConfigurationUniqueId) {
+        this.blobAccessPointConfigurationUniqueId = blobAccessPointConfigurationUniqueId;
+        return this;
+    }
+
     @Generated
     @Override
     public XmlWriter toXml(XmlWriter xmlWriter) throws XMLStreamException {
@@ -436,6 +527,9 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
         xmlWriter.writeNumberElement("RemainingRetentionDays", this.remainingRetentionDays);
         xmlWriter.writeBooleanElement("ImmutableStorageWithVersioningEnabled",
             this.isImmutableStorageWithVersioningEnabled);
+        xmlWriter.writeBooleanElement("IsBlobAccessPointContainer", this.isBlobAccessPointContainer);
+        xmlWriter.writeStringElement("BlobAccessPointConfigurationName", this.blobAccessPointConfigurationName);
+        xmlWriter.writeStringElement("BlobAccessPointConfigurationUniqueId", this.blobAccessPointConfigurationUniqueId);
         return xmlWriter.writeEndElement();
     }
 
@@ -508,6 +602,15 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
                 } else if ("ImmutableStorageWithVersioningEnabled".equals(elementName.getLocalPart())) {
                     deserializedBlobContainerItemProperties.isImmutableStorageWithVersioningEnabled
                         = reader.getNullableElement(Boolean::parseBoolean);
+                } else if ("IsBlobAccessPointContainer".equals(elementName.getLocalPart())) {
+                    deserializedBlobContainerItemProperties.isBlobAccessPointContainer
+                        = reader.getNullableElement(Boolean::parseBoolean);
+                } else if ("BlobAccessPointConfigurationName".equals(elementName.getLocalPart())) {
+                    deserializedBlobContainerItemProperties.blobAccessPointConfigurationName
+                        = reader.getStringElement();
+                } else if ("BlobAccessPointConfigurationUniqueId".equals(elementName.getLocalPart())) {
+                    deserializedBlobContainerItemProperties.blobAccessPointConfigurationUniqueId
+                        = reader.getStringElement();
                 } else {
                     reader.skipElement();
                 }

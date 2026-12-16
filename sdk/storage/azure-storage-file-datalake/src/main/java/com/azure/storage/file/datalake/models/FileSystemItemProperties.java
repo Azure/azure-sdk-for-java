@@ -21,6 +21,9 @@ public final class FileSystemItemProperties {
     private Boolean hasLegalHold;
     private String encryptionScope;
     private Boolean encryptionScopeOverridePrevented;
+    private Boolean isBlobAccessPointContainer;
+    private String blobAccessPointConfigurationName;
+    private String blobAccessPointConfigurationUniqueId;
 
     /**
      * Creates a new instance of {@link FileSystemItemProperties}.
@@ -232,6 +235,73 @@ public final class FileSystemItemProperties {
      */
     public FileSystemItemProperties setEncryptionScopeOverridePrevented(Boolean encryptionScopeOverridePrevented) {
         this.encryptionScopeOverridePrevented = encryptionScopeOverridePrevented;
+        return this;
+    }
+
+    /**
+     * Get the isBlobAccessPointContainer property: Indicates whether the file system is a Blob Access Point container.
+     * Omitted for ordinary file systems.
+     *
+     * @return the isBlobAccessPointContainer value.
+     */
+    public Boolean isBlobAccessPointContainer() {
+        return isBlobAccessPointContainer;
+    }
+
+    /**
+     * Set the isBlobAccessPointContainer property: Indicates whether the file system is a Blob Access Point container.
+     * Omitted for ordinary file systems.
+     *
+     * @param isBlobAccessPointContainer the isBlobAccessPointContainer value to set.
+     * @return the FileSystemItemProperties object itself.
+     */
+    public FileSystemItemProperties setBlobAccessPointContainer(Boolean isBlobAccessPointContainer) {
+        this.isBlobAccessPointContainer = isBlobAccessPointContainer;
+        return this;
+    }
+
+    /**
+     * Get the blobAccessPointConfigurationName property: The name of the Blob Access Point configuration bound to the
+     * file system. Omitted for ordinary file systems.
+     *
+     * @return the blobAccessPointConfigurationName value.
+     */
+    public String getBlobAccessPointConfigurationName() {
+        return blobAccessPointConfigurationName;
+    }
+
+    /**
+     * Set the blobAccessPointConfigurationName property: The name of the Blob Access Point configuration bound to the
+     * file system. Omitted for ordinary file systems.
+     *
+     * @param blobAccessPointConfigurationName the blobAccessPointConfigurationName value to set.
+     * @return the FileSystemItemProperties object itself.
+     */
+    public FileSystemItemProperties setBlobAccessPointConfigurationName(String blobAccessPointConfigurationName) {
+        this.blobAccessPointConfigurationName = blobAccessPointConfigurationName;
+        return this;
+    }
+
+    /**
+     * Get the blobAccessPointConfigurationUniqueId property: The unique ID of the Blob Access Point configuration bound
+     * to the file system. Omitted for ordinary file systems.
+     *
+     * @return the blobAccessPointConfigurationUniqueId value.
+     */
+    public String getBlobAccessPointConfigurationUniqueId() {
+        return blobAccessPointConfigurationUniqueId;
+    }
+
+    /**
+     * Set the blobAccessPointConfigurationUniqueId property: The unique ID of the Blob Access Point configuration bound
+     * to the file system. Omitted for ordinary file systems.
+     *
+     * @param blobAccessPointConfigurationUniqueId the blobAccessPointConfigurationUniqueId value to set.
+     * @return the FileSystemItemProperties object itself.
+     */
+    public FileSystemItemProperties
+        setBlobAccessPointConfigurationUniqueId(String blobAccessPointConfigurationUniqueId) {
+        this.blobAccessPointConfigurationUniqueId = blobAccessPointConfigurationUniqueId;
         return this;
     }
 }
