@@ -1,7 +1,7 @@
 ---
 name: azure-storage-net-pr-analysis
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Analyze a .NET Azure Storage PR as the source for Java feature parity. Use when classifying generated versus handwritten changes, identifying wire behavior, or inventorying source APIs and tests before a port.'
 ---
 
@@ -62,6 +62,13 @@ release scaffolding.
    squash-commit parent. If GitHub truncates the diff, retrieve the paginated
    PR file list and compare the local base/head diff against that list before
    relying on it. Do not keep retrying a failing large-diff API request.
+
+   Before handing off to implementation, confirm the implementing session
+   can read the pinned diff and relevant tests. A PR number, SHA or summary
+   alone is insufficient. For an offline run, provide an approved local
+   snapshot with the comparison boundary and complete file inventory. If
+   unavailable, report the missing evidence and pause the port. Do not
+   rely on a later reviewer having access that the implementer lacks.
 
 3. Classify **every changed file**:
 

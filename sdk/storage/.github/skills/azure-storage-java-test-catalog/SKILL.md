@@ -1,7 +1,7 @@
 ---
 name: azure-storage-java-test-catalog
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Map .NET Storage tests to Java and implement missing coverage. Use when planning feature-parity coverage, preserving live-only cases, or porting API, unit, and production-wiring tests into the existing Java test layout.'
 ---
 
@@ -30,12 +30,18 @@ explicitly rather than dropping a case.
    For example, if omission sends no header but explicit `false` sends
    `false`, assert both outgoing requests, not just the options getter.
 
-   | Behavior ID and source test/cases | Java class and method | Placement evidence | Mode | Production behavior asserted | Status or exclusion reason |
+   | Behavior ID and source test/cases | Java class and method | Placement evidence | Mode | Production path and assertion | Status or exclusion reason |
    |---|---|---|---|---|---|
    | Actual source symbols | Existing or planned symbols | Existing owning tests inspected; justification if a new file is necessary | Unit / recorded / live-only | Concrete request, result, or failure | Existing / planned / excluded |
 
    One Java parameterized test may cover several .NET cases, but identify the
    actual cases. An exclusion needs evidence, not merely a missing fixture.
+
+   Map each independent implementation, including applicable deprecated
+   paths, to a public entry point and a specific assertion. For validation
+   changes, pair rejection cases with valid controls and inputs ignored by
+   the selected mode or version. Check that valid output stays unchanged.
+   A passing test count cannot establish which paths ran.
 
 3. Follow [test placement](references/test-placement.md). Name the existing destination files
    in the mapping before creating any test file.
