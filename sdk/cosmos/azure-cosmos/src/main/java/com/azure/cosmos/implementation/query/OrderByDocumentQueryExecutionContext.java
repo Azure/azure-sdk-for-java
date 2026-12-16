@@ -249,7 +249,7 @@ public class OrderByDocumentQueryExecutionContext
         }
 
         if (expressions.length != orderByItems.length) {
-            throw new BadRequestException("INVALID orderByItems in the continuation token for OrderBy~Context.");
+            throw new IllegalArgumentException("expressions.size() != orderByItems.length");
         }
 
         // When we run cross partition queries,

@@ -97,28 +97,26 @@ public class OrderByResumeFilterTest {
     }
 
     @Test(groups = { "unit" })
-    public void mismatchedOrderByItemCountIsBadRequest() {
+    public void mismatchedOrderByItemCountThrowsIllegalArgument() {
         OrderByContinuationToken token = tokenWithItems("[{\"item\":1},{\"item\":2}]");
 
-        assertThatThrownBy(() -> filters(token)).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> filters(token)).isExactlyInstanceOf(IllegalArgumentException.class)
+            .hasMessage("expressions.size() != orderByItems.length");
     }
 
     @Test(groups = { "unit" })
-    public void unsupportedTopLevelItemIsBadRequest() {
+    public void unsupportedTopLevelItemThrowsIllegalArgument() {
         OrderByContinuationToken token = tokenWithItems("[{\"item\":123456789012345678901234567890}]");
 
-        assertThatThrownBy(() -> filters(token)).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> filters(token)).isExactlyInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Unexpected type: class com.fasterxml.jackson.databind.node.BigIntegerNode");
     }
 
     @Test(groups = { "unit" })
-    public void unsupportedValuesAreBadRequest() {
+    public void nonFiniteNumbersAreBadRequest() {
         assertThatThrownBy(() -> OrderByResumeValueFormatter.toSqlLiteral(Double.NaN))
             .isInstanceOf(BadRequestException.class);
         assertThatThrownBy(() -> OrderByResumeValueFormatter.toSqlLiteral(Double.POSITIVE_INFINITY))
-            .isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> OrderByResumeValueFormatter.toSqlLiteral(new Object()))
-            .isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> OrderByResumeValueFormatter.toSqlLiteral(MAPPER.getNodeFactory().binaryNode(new byte[] { 1 })))
             .isInstanceOf(BadRequestException.class);
     }
 

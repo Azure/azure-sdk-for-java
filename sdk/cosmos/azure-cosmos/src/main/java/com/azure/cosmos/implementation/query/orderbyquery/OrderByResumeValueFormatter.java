@@ -25,7 +25,8 @@ public final class OrderByResumeValueFormatter {
      *
      * @param item the deserialized item (null, Boolean, Integer, Long, Double, String or a Jackson array/object node).
      * @return the SQL literal.
-     * @throws BadRequestException if the item is not a supported resume value.
+     * @throws IllegalArgumentException if the item type is not a supported ORDER BY item type.
+     * @throws BadRequestException if a number is not finite or a nested value is not a JSON value.
      */
     public static String toSqlLiteral(Object item) {
         StringBuilder sb = new StringBuilder();
@@ -42,7 +43,8 @@ public final class OrderByResumeValueFormatter {
         } else if (item instanceof JsonNode && (((JsonNode) item).isArray() || ((JsonNode) item).isObject())) {
             appendNode(sb, (JsonNode) item);
         } else {
-            throw invalidItem();
+            // Same exception ItemTypeHelper.getOrderByItemType raised for these types before values were escaped.
+            throw new IllegalArgumentException(String.format("Unexpected type: %s", item.getClass().toString()));
         }
 
         return sb.toString();

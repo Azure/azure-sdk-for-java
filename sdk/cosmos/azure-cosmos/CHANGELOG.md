@@ -10,7 +10,7 @@
 #### Breaking Changes
 
 #### Bugs Fixed
-* Fixed ORDER BY query continuation token values not being escaped correctly when resuming a query. Continuation tokens with unsupported ORDER BY values now fail with a `400 Bad Request` error.
+* Fixed ORDER BY query continuation token values not being escaped correctly when resuming a query.
 * Fixed missing partition key range IDs in request diagnostics and client metrics for gateway failures, including fault-injected errors. - See [PR 51321](https://github.com/Azure/azure-sdk-for-java/pull/51321)
 * Fixed bulk and transactional batch create and upsert operations bypassing the existing opt-in invalid item ID validation. Invalid bulk items now fail individually without preventing valid items from being processed.
 * Fixed compound session token handling for requests routed to GatewayV2. - See [PR 51102](https://github.com/Azure/azure-sdk-for-java/pull/51102)
