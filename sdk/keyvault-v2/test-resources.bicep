@@ -208,7 +208,7 @@ resource kv 'Microsoft.KeyVault/vaults@2019-09-01' = {
       }
       {
         tenantId: tenantId
-        objectId: reference(identity.id, '2018-11-30').principalId
+        objectId: reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', identityName), '2018-11-30').principalId
         permissions: {
           keys: [
             'Get'
@@ -374,7 +374,7 @@ resource createAddCertificate 'Microsoft.Resources/deploymentScripts@2020-10-01'
   identity: {
     type: 'UserAssigned'
     userAssignedIdentities: {
-      '${identity.id}': {}
+      '${resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', identityName)}': {}
     }
   }
   kind: 'AzurePowerShell'
