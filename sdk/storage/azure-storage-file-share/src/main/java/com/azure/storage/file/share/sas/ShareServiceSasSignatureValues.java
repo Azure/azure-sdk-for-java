@@ -529,21 +529,19 @@ public final class ShareServiceSasSignatureValues {
     }
 
     private String stringToSign(String canonicalName) {
-        return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
-            .add("startTime",
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-            .add("expiryTime",
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+        return new SasStringToSignBuilder().add("permissions", this.permissions)
+            .add("startTime", this.startTime)
+            .add("expiryTime", this.expiryTime)
             .add("resourceName", canonicalName)
-            .add("identifier", this.identifier == null ? "" : this.identifier)
-            .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-            .add("protocol", this.protocol == null ? "" : protocol.toString())
-            .add("version", VERSION == null ? "" : VERSION)
-            .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-            .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-            .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-            .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-            .add("contentType", this.contentType == null ? "" : this.contentType)
+            .add("identifier", this.identifier)
+            .add("sasIpRange", this.sasIpRange)
+            .add("protocol", this.protocol)
+            .add("version", VERSION)
+            .add("cacheControl", this.cacheControl)
+            .add("contentDisposition", this.contentDisposition)
+            .add("contentEncoding", this.contentEncoding)
+            .add("contentLanguage", this.contentLanguage)
+            .add("contentType", this.contentType)
             .build();
     }
 }

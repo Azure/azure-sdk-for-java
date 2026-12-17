@@ -3,6 +3,10 @@
 
 package com.azure.storage.common.implementation;
 
+import com.azure.storage.common.sas.SasIpRange;
+import com.azure.storage.common.sas.SasProtocol;
+
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -28,6 +32,40 @@ public final class SasStringToSignBuilder {
         SasImplUtils.validateSasField(fieldName, value);
         fields.add(value == null ? "" : value);
         return this;
+    }
+
+    /**
+     * Adds a time field, formatted as an ISO 8601 UTC timestamp.
+     *
+     * @param fieldName The name of the field.
+     * @param value The value of the field. {@code null} is signed as an empty field.
+     * @return The updated builder.
+     */
+    public SasStringToSignBuilder add(String fieldName, OffsetDateTime value) {
+        return add(fieldName, value == null ? null : Constants.ISO_8601_UTC_DATE_FORMATTER.format(value));
+    }
+
+    /**
+     * Adds an IP range field.
+     *
+     * @param fieldName The name of the field.
+     * @param value The value of the field. {@code null} is signed as an empty field.
+     * @return The updated builder.
+     * @throws IllegalArgumentException If the value contains a line feed.
+     */
+    public SasStringToSignBuilder add(String fieldName, SasIpRange value) {
+        return add(fieldName, value == null ? null : value.toString());
+    }
+
+    /**
+     * Adds a protocol field.
+     *
+     * @param fieldName The name of the field.
+     * @param value The value of the field. {@code null} is signed as an empty field.
+     * @return The updated builder.
+     */
+    public SasStringToSignBuilder add(String fieldName, SasProtocol value) {
+        return add(fieldName, value == null ? null : value.toString());
     }
 
     /**

@@ -4,6 +4,7 @@ package com.azure.storage.file.datalake;
 
 import com.azure.core.util.Context;
 import com.azure.storage.common.StorageSharedKeyCredential;
+import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
 import com.azure.storage.file.datalake.implementation.util.DataLakeSasImplUtil;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
 import com.azure.storage.file.datalake.sas.DataLakeServiceSasSignatureValues;
@@ -16,6 +17,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collections;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,6 +37,27 @@ public class DataLakeServiceSasModelsTests {
         assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE));
         assertThrows(IllegalArgumentException.class,
             () -> signer.generateUserDelegationSas(key, "account", Context.NONE));
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-04-06")
+    public void rejectLineFeedInSignedRequestFields() {
+        DataLakeServiceSasSignatureValues values
+            = new DataLakeServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
+                new FileSystemSasPermission().setReadPermission(true))
+                    .setRequestHeaders(Collections.singletonMap("header", "val\nue"));
+        DataLakeSasImplUtil headerSigner = new DataLakeSasImplUtil(values, "filesystem");
+        UserDelegationKey key = new UserDelegationKey().setValue("dGVzdA==");
+
+        IllegalArgumentException headerError = assertThrows(IllegalArgumentException.class,
+            () -> headerSigner.generateUserDelegationSas(key, "account", Context.NONE));
+        assertTrue(headerError.getMessage().contains("'requestHeaders'"), headerError.getMessage());
+
+        values.setRequestHeaders(null).setRequestQueryParameters(Collections.singletonMap("param\n", "value"));
+        DataLakeSasImplUtil querySigner = new DataLakeSasImplUtil(values, "filesystem");
+        IllegalArgumentException queryError = assertThrows(IllegalArgumentException.class,
+            () -> querySigner.generateUserDelegationSas(key, "account", Context.NONE));
+        assertTrue(queryError.getMessage().contains("'requestQueryParameters'"), queryError.getMessage());
     }
 
     @ParameterizedTest

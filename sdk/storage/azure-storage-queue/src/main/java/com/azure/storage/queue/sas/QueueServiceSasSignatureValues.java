@@ -339,16 +339,14 @@ public final class QueueServiceSasSignatureValues {
     }
 
     private String stringToSign(String canonicalName) {
-        return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
-            .add("startTime",
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-            .add("expiryTime",
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+        return new SasStringToSignBuilder().add("permissions", this.permissions)
+            .add("startTime", this.startTime)
+            .add("expiryTime", this.expiryTime)
             .add("resourceName", canonicalName)
-            .add("identifier", this.identifier == null ? "" : this.identifier)
-            .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-            .add("protocol", this.protocol == null ? "" : protocol.toString())
-            .add("version", VERSION == null ? "" : VERSION)
+            .add("identifier", this.identifier)
+            .add("sasIpRange", this.sasIpRange)
+            .add("protocol", this.protocol)
+            .add("version", VERSION)
             .build();
     }
 }

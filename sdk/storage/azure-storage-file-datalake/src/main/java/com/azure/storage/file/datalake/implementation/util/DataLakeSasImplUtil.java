@@ -346,227 +346,181 @@ public class DataLakeSasImplUtil {
 
     public String stringToSign(String canonicalName) {
         if (VERSION.compareTo(DataLakeServiceVersion.V2020_10_02.getVersion()) <= 0) {
-            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : permissions)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-                .add("expiryTime",
-                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            return new SasStringToSignBuilder().add("permissions", this.permissions)
+                .add("startTime", this.startTime)
+                .add("expiryTime", this.expiryTime)
                 .add("resourceName", canonicalName)
-                .add("identifier", this.identifier == null ? "" : this.identifier)
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("identifier", this.identifier)
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 .add("resource", resource)
                 // Version segment.
                 .addEmpty()
-                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .add("cacheControl", this.cacheControl)
+                .add("contentDisposition", this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage)
+                .add("contentType", this.contentType)
                 .build();
         } else {
-            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : permissions)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-                .add("expiryTime",
-                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            return new SasStringToSignBuilder().add("permissions", this.permissions)
+                .add("startTime", this.startTime)
+                .add("expiryTime", this.expiryTime)
                 .add("resourceName", canonicalName)
-                .add("identifier", this.identifier == null ? "" : this.identifier)
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("identifier", this.identifier)
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 .add("resource", resource)
                 // Version segment.
                 .addEmpty()
-                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
-                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .add("encryptionScope", this.encryptionScope)
+                .add("cacheControl", this.cacheControl)
+                .add("contentDisposition", this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage)
+                .add("contentType", this.contentType)
                 .build();
         }
     }
 
     public String stringToSign(final UserDelegationKey key, String canonicalName) {
         if (VERSION.compareTo(DataLakeServiceVersion.V2019_12_12.getVersion()) <= 0) {
-            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-                .add("expiryTime",
-                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            return new SasStringToSignBuilder().add("permissions", this.permissions)
+                .add("startTime", this.startTime)
+                .add("expiryTime", this.expiryTime)
                 .add("resourceName", canonicalName)
-                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
-                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
-                .add("signedStart",
-                    key.getSignedStart() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
-                .add("signedExpiry",
-                    key.getSignedExpiry() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
-                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
-                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("signedObjectId", key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId())
+                .add("signedStart", key.getSignedStart())
+                .add("signedExpiry", key.getSignedExpiry())
+                .add("signedService", key.getSignedService())
+                .add("signedVersion", key.getSignedVersion())
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 .add("resource", resource)
                 // Version segment.
                 .addEmpty()
-                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .add("cacheControl", this.cacheControl)
+                .add("contentDisposition", this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage)
+                .add("contentType", this.contentType)
                 .build();
         } else if (VERSION.compareTo(DataLakeServiceVersion.V2020_10_02.getVersion()) <= 0) {
-            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-                .add("expiryTime",
-                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            return new SasStringToSignBuilder().add("permissions", this.permissions)
+                .add("startTime", this.startTime)
+                .add("expiryTime", this.expiryTime)
                 .add("resourceName", canonicalName)
-                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
-                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
-                .add("signedStart",
-                    key.getSignedStart() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
-                .add("signedExpiry",
-                    key.getSignedExpiry() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
-                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
-                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
-                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
-                .add("agentObjectId", this.unauthorizedAadObjectId == null ? "" : this.unauthorizedAadObjectId)
-                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("signedObjectId", key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId())
+                .add("signedStart", key.getSignedStart())
+                .add("signedExpiry", key.getSignedExpiry())
+                .add("signedService", key.getSignedService())
+                .add("signedVersion", key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId)
+                .add("agentObjectId", this.unauthorizedAadObjectId)
+                .add("correlationId", this.correlationId)
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 .add("resource", resource)
                 // Version segment.
                 .addEmpty()
-                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .add("cacheControl", this.cacheControl)
+                .add("contentDisposition", this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage)
+                .add("contentType", this.contentType)
                 .build();
         } else if (VERSION.compareTo(DataLakeServiceVersion.V2025_05_05.getVersion()) <= 0) {
-            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-                .add("expiryTime",
-                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            return new SasStringToSignBuilder().add("permissions", this.permissions)
+                .add("startTime", this.startTime)
+                .add("expiryTime", this.expiryTime)
                 .add("resourceName", canonicalName)
-                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
-                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
-                .add("signedStart",
-                    key.getSignedStart() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
-                .add("signedExpiry",
-                    key.getSignedExpiry() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
-                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
-                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
-                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
-                .add("agentObjectId", this.unauthorizedAadObjectId == null ? "" : this.unauthorizedAadObjectId)
-                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("signedObjectId", key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId())
+                .add("signedStart", key.getSignedStart())
+                .add("signedExpiry", key.getSignedExpiry())
+                .add("signedService", key.getSignedService())
+                .add("signedVersion", key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId)
+                .add("agentObjectId", this.unauthorizedAadObjectId)
+                .add("correlationId", this.correlationId)
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 .add("resource", resource)
                 // Version segment.
                 .addEmpty()
-                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
-                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .add("encryptionScope", this.encryptionScope)
+                .add("cacheControl", this.cacheControl)
+                .add("contentDisposition", this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage)
+                .add("contentType", this.contentType)
                 .build();
         } else if (VERSION.compareTo(DataLakeServiceVersion.V2026_02_06.getVersion()) <= 0) {
-            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-                .add("expiryTime",
-                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            return new SasStringToSignBuilder().add("permissions", this.permissions)
+                .add("startTime", this.startTime)
+                .add("expiryTime", this.expiryTime)
                 .add("resourceName", canonicalName)
-                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
-                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
-                .add("signedStart",
-                    key.getSignedStart() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
-                .add("signedExpiry",
-                    key.getSignedExpiry() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
-                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
-                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
-                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
-                .add("agentObjectId", this.unauthorizedAadObjectId == null ? "" : this.unauthorizedAadObjectId)
-                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
-                .add("signedDelegatedUserTenantId",
-                    key.getSignedDelegatedUserTenantId() == null ? "" : key.getSignedDelegatedUserTenantId())
-                .add("delegatedUserObjectId", this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId)
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("signedObjectId", key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId())
+                .add("signedStart", key.getSignedStart())
+                .add("signedExpiry", key.getSignedExpiry())
+                .add("signedService", key.getSignedService())
+                .add("signedVersion", key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId)
+                .add("agentObjectId", this.unauthorizedAadObjectId)
+                .add("correlationId", this.correlationId)
+                .add("signedDelegatedUserTenantId", key.getSignedDelegatedUserTenantId())
+                .add("delegatedUserObjectId", this.delegatedUserObjectId)
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 .add("resource", resource)
                 // Version segment.
                 .addEmpty()
-                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
-                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .add("encryptionScope", this.encryptionScope)
+                .add("cacheControl", this.cacheControl)
+                .add("contentDisposition", this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage)
+                .add("contentType", this.contentType)
                 .build();
         } else {
-            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
-                .add("expiryTime",
-                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            return new SasStringToSignBuilder().add("permissions", this.permissions)
+                .add("startTime", this.startTime)
+                .add("expiryTime", this.expiryTime)
                 .add("resourceName", canonicalName)
-                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
-                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
-                .add("signedStart",
-                    key.getSignedStart() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
-                .add("signedExpiry",
-                    key.getSignedExpiry() == null
-                        ? ""
-                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
-                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
-                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
-                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
-                .add("agentObjectId", this.unauthorizedAadObjectId == null ? "" : this.unauthorizedAadObjectId)
-                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
-                .add("signedDelegatedUserTenantId",
-                    key.getSignedDelegatedUserTenantId() == null ? "" : key.getSignedDelegatedUserTenantId())
-                .add("delegatedUserObjectId", this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId)
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("signedObjectId", key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId())
+                .add("signedStart", key.getSignedStart())
+                .add("signedExpiry", key.getSignedExpiry())
+                .add("signedService", key.getSignedService())
+                .add("signedVersion", key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId)
+                .add("agentObjectId", this.unauthorizedAadObjectId)
+                .add("correlationId", this.correlationId)
+                .add("signedDelegatedUserTenantId", key.getSignedDelegatedUserTenantId())
+                .add("delegatedUserObjectId", this.delegatedUserObjectId)
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 .add("resource", resource)
                 // Version segment.
                 .addEmpty()
-                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
+                .add("encryptionScope", this.encryptionScope)
                 .addRequestHeaders(this.requestHeaders)
                 .addRequestQueryParameters(this.requestQueryParameters)
-                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
-                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
-                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
-                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
-                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .add("cacheControl", this.cacheControl)
+                .add("contentDisposition", this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage)
+                .add("contentType", this.contentType)
                 .build();
         }
     }

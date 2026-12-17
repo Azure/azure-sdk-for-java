@@ -46,7 +46,7 @@ public class SasImplUtilsTests {
         String stringToSign = new SasStringToSignBuilder().add("permissions", "first")
             .addEmpty()
             .add("cacheControl", "%0A")
-            .add("contentType", null)
+            .add("contentType", (String) null)
             .build();
 
         assertEquals("first\n\n%0A\n", stringToSign);

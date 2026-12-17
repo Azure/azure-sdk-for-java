@@ -109,11 +109,10 @@ public class AccountSasImplUtil {
                 .add("permissions", AccountSasPermission.parse(this.permissions).toString())
                 .add("services", this.services)
                 .add("resourceTypes", resourceTypes)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("startTime", this.startTime)
                 .add("expiryTime", Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
                 // Account SAS requires an additional newline character
                 .addEmpty()
@@ -124,13 +123,12 @@ public class AccountSasImplUtil {
                 .add("permissions", AccountSasPermission.parse(this.permissions).toString())
                 .add("services", this.services)
                 .add("resourceTypes", resourceTypes)
-                .add("startTime",
-                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("startTime", this.startTime)
                 .add("expiryTime", Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
-                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
-                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("sasIpRange", this.sasIpRange)
+                .add("protocol", this.protocol)
                 .add("version", VERSION)
-                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
+                .add("encryptionScope", this.encryptionScope)
                 // Account SAS requires an additional newline character
                 .addEmpty()
                 .build();
