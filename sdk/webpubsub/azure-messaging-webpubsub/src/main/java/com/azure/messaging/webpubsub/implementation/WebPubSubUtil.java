@@ -8,8 +8,12 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.json.JsonProviders;
 import com.azure.json.JsonReader;
 import com.azure.messaging.webpubsub.models.WebPubSubClientAccessToken;
+import com.azure.messaging.webpubsub.models.WebPubSubClientProtocol;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Utility class for centralizing token extraction code.
@@ -45,19 +49,46 @@ public final class WebPubSubUtil {
     }
 
     /**
+     * Builds the audience used for signing and for the client connection URL.
+     *
+     * @param endpoint The Web PubSub endpoint.
+     * @param hub The name of the hub.
+     * @param protocol The client protocol.
+     * @return The HTTP or HTTPS audience URL.
+     */
+    public static String getClientAudience(String endpoint, String hub, WebPubSubClientProtocol protocol) {
+        final String path;
+        switch (protocol.toString()) {
+            case "mqtt":
+                path = "clients/mqtt/hubs/";
+                break;
+
+            case "socketio":
+                path = "clients/socketio/hubs/";
+                break;
+
+            default:
+                path = "client/hubs/";
+                break;
+        }
+        try {
+            // A path segment encodes spaces as %20, not the form-encoded '+'.
+            String hubSegment = URLEncoder.encode(hub, StandardCharsets.UTF_8.name()).replace("+", "%20");
+            return endpoint + (endpoint.endsWith("/") ? "" : "/") + path + hubSegment;
+        } catch (UnsupportedEncodingException e) {
+            throw LOGGER.logExceptionAsError(new IllegalStateException(e));
+        }
+    }
+
+    /**
      * Creates a new instance of {@link WebPubSubClientAccessToken}.
      *
      * @param token The JWT token.
-     * @param endpoint The Web PubSub endpoint.
-     * @param hub The name of the hub.
-     * @param path The path of the hub.
+     * @param audience The HTTP or HTTPS audience URL.
      * @return A new instance of {@link WebPubSubClientAccessToken}.
      */
-    public static WebPubSubClientAccessToken createToken(String token, String endpoint, String hub, String path) {
-        endpoint = endpoint.endsWith("/") ? endpoint : endpoint + "/";
-        // The endpoint should always be http or https and client endpoint should be ws or wss respectively.
-        final String clientEndpoint = endpoint.replaceFirst("http", "ws");
-        final String clientUrl = clientEndpoint + path + hub;
+    public static WebPubSubClientAccessToken createToken(String token, String audience) {
+        final String clientUrl = audience.replaceFirst("^http", "ws");
         final String url = clientUrl + "?access_token=" + token;
         return new WebPubSubClientAccessToken(token, url);
     }

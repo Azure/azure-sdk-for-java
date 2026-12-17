@@ -22,7 +22,6 @@ import com.azure.core.util.BinaryData;
 import com.azure.messaging.webpubsub.implementation.WebPubSubUtil;
 import com.azure.messaging.webpubsub.implementation.WebPubSubsImpl;
 import com.azure.messaging.webpubsub.implementation.models.AddToGroupsRequest;
-import com.azure.messaging.webpubsub.models.WebPubSubClientProtocol;
 import com.azure.messaging.webpubsub.models.GetClientAccessTokenOptions;
 import com.azure.messaging.webpubsub.models.WebPubSubClientAccessToken;
 import com.azure.messaging.webpubsub.models.WebPubSubContentType;
@@ -64,29 +63,14 @@ public final class WebPubSubServiceClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WebPubSubClientAccessToken getClientAccessToken(GetClientAccessTokenOptions options) {
-        final WebPubSubClientProtocol webPubSubClientProtocol = options.getWebPubSubClientProtocol();
-        final String path;
-        switch (webPubSubClientProtocol.toString()) {
-            case "mqtt":
-                path = "clients/mqtt/hubs/";
-                break;
-
-            case "socketio":
-                path = "clients/socketio/hubs/";
-                break;
-
-            default:
-                path = "client/hubs/";
-                break;
-        }
+        final String audience = WebPubSubUtil.getClientAudience(endpoint, hub, options.getWebPubSubClientProtocol());
         if (this.keyCredential == null) {
             Response<BinaryData> response
                 = serviceClient.generateClientTokenWithResponse(hub, configureClientAccessTokenRequestOptions(options));
-            return WebPubSubUtil.createToken(WebPubSubUtil.getToken(response.getValue()), endpoint, hub, path);
+            return WebPubSubUtil.createToken(WebPubSubUtil.getToken(response.getValue()), audience);
         }
-        final String audience = endpoint + (endpoint.endsWith("/") ? "" : "/") + path + hub;
         final String token = WebPubSubAuthenticationPolicy.getAuthenticationToken(audience, options, keyCredential);
-        return WebPubSubUtil.createToken(token, endpoint, hub, path);
+        return WebPubSubUtil.createToken(token, audience);
     }
 
     /**

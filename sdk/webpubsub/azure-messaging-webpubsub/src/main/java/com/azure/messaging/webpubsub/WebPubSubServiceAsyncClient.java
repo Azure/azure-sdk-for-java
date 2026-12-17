@@ -26,7 +26,6 @@ import com.azure.core.util.FluxUtil;
 import com.azure.messaging.webpubsub.implementation.WebPubSubUtil;
 import com.azure.messaging.webpubsub.implementation.WebPubSubsImpl;
 import com.azure.messaging.webpubsub.implementation.models.AddToGroupsRequest;
-import com.azure.messaging.webpubsub.models.WebPubSubClientProtocol;
 import com.azure.messaging.webpubsub.models.GetClientAccessTokenOptions;
 import com.azure.messaging.webpubsub.models.WebPubSubClientAccessToken;
 import com.azure.messaging.webpubsub.models.WebPubSubContentType;
@@ -67,33 +66,18 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<WebPubSubClientAccessToken> getClientAccessToken(GetClientAccessTokenOptions options) {
-        final WebPubSubClientProtocol webPubSubClientProtocol = options.getWebPubSubClientProtocol();
-        final String path;
-        switch (webPubSubClientProtocol.toString()) {
-            case "mqtt":
-                path = "clients/mqtt/hubs/";
-                break;
-
-            case "socketio":
-                path = "clients/socketio/hubs/";
-                break;
-
-            default:
-                path = "client/hubs/";
-                break;
-        }
+        final String audience = WebPubSubUtil.getClientAudience(endpoint, hub, options.getWebPubSubClientProtocol());
         if (this.keyCredential == null) {
             return this.serviceClient
                 .generateClientTokenWithResponseAsync(hub, configureClientAccessTokenRequestOptions(options))
                 .map(response -> {
                     String token = WebPubSubUtil.getToken(response.getValue());
-                    return WebPubSubUtil.createToken(token, endpoint, hub, path);
+                    return WebPubSubUtil.createToken(token, audience);
                 });
         }
         return Mono.fromCallable(() -> {
-            final String audience = endpoint + (endpoint.endsWith("/") ? "" : "/") + path + hub;
             final String token = WebPubSubAuthenticationPolicy.getAuthenticationToken(audience, options, keyCredential);
-            return WebPubSubUtil.createToken(token, endpoint, hub, path);
+            return WebPubSubUtil.createToken(token, audience);
         });
     }
 
