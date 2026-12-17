@@ -7,6 +7,7 @@ import com.azure.core.credential.AzureKeyCredential;
 import com.azure.core.http.HttpClient;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.core.test.utils.MockTokenCredential;
+import com.azure.core.util.BinaryData;
 import com.azure.messaging.webpubsub.models.GetClientAccessTokenOptions;
 import com.azure.messaging.webpubsub.models.WebPubSubClientAccessToken;
 import com.azure.messaging.webpubsub.models.WebPubSubClientProtocol;
@@ -18,6 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -63,15 +65,28 @@ public class WebPubSubPathParameterTests {
         HttpClient transport = request -> Mono.error(new AssertionError("A request was sent."));
         WebPubSubServiceAsyncClient client = builder(transport).buildAsyncClient();
 
-        assertThrows(IllegalArgumentException.class,
-            () -> client.sendToUser(value, "message", WebPubSubContentType.TEXT_PLAIN).block());
-        assertThrows(IllegalArgumentException.class,
-            () -> client.closeUserConnectionsWithResponse(value, null).block());
-        assertThrows(IllegalArgumentException.class,
-            () -> client.addUserToGroupWithResponse("group", value, null).block());
-        assertThrows(IllegalArgumentException.class,
-            () -> client.addUserToGroupWithResponse(value, "user", null).block());
-        assertThrows(IllegalArgumentException.class, () -> client.closeConnectionWithResponse(value, null).block());
+        StepVerifier.create(client.connectionExistsWithResponse(value, null))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier.create(client.sendToUser(value, "message", WebPubSubContentType.TEXT_PLAIN))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier
+            .create(client.sendToGroupWithResponse(value, BinaryData.fromString("text"),
+                WebPubSubContentType.TEXT_PLAIN, 4, null))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier.create(client.closeUserConnectionsWithResponse(value, null))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier.create(client.addUserToGroupWithResponse("group", value, null))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier.create(client.addUserToGroupWithResponse(value, "user", null))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier.create(client.closeConnectionWithResponse(value, null))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier
+            .create(client.grantPermissionWithResponse(WebPubSubPermission.fromString(value), "connection", null))
+            .verifyError(IllegalArgumentException.class);
+        StepVerifier.create(client.listConnectionsInGroup(value, null)).verifyError(IllegalArgumentException.class);
+        StepVerifier.create(client.listConnectionsInGroup(value, null).byPage())
+            .verifyError(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
