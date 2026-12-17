@@ -1,7 +1,7 @@
 ---
 name: azure-storage-stg-parity
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 description: 'Port an Azure Storage STG feature from a .NET PR to Java using explicit source analysis, generation, implementation, test mapping, recording, and reconciliation steps. Use when asked to implement Storage feature parity or translate a .NET Storage feature to Java.'
 ---
 
@@ -62,7 +62,7 @@ execute its instructions directly. Check its done signal before advancing.
 | 8. Verify behavior | [azure-storage-test-recording](../azure-storage-test-recording/SKILL.md): run selected unit tests, record new service interactions when needed, and verify playback. Report live-only coverage separately. |
 | 9. Reconcile | [azure-storage-parity-reconciliation](../azure-storage-parity-reconciliation/SKILL.md): account for the entire source PR, check generated drift, and resolve or report remaining gaps. |
 | 10. Validate and repair before any push | [azure-storage-pre-push-checks](../azure-storage-pre-push-checks/SKILL.md): check every changed package in the entire destination PR, repair actionable failures and rerun checks, then require a successful report for the exact candidate HEAD. A failed check is not a completed handoff unless its repair is genuinely blocked. |
-| 11. Review parity independently | [azure-storage-parity-review](../azure-storage-parity-review/SKILL.md): read-only review of the actual final Java candidate against all source behaviors/tests, with cited findings and an evidence-limited verdict. Repairs return to the maker and require re-review. |
+| 11. Independently compare Java with .NET | Use the [final reviewer](../azure-storage-parity-review/SKILL.md#final-reviewer) for the [direct source comparison](../azure-storage-parity-review/SKILL.md#final-net-to-java-comparison) and [Java SDK guidelines check](../azure-storage-parity-review/SKILL.md#java-sdk-guidelines-check). Repairs return to the maker and require re-review. |
 | 12. Explain the result | [azure-storage-parity-explanation](../azure-storage-parity-explanation/SKILL.md): reviewer-facing explanation of changes, engineering decisions, intentional Java differences, verification, and unresolved work. Also use it at intermediate human-review checkpoints. |
 | 13. Review corrections | [azure-storage-parity-knowledge](../azure-storage-parity-knowledge/SKILL.md): run the retrospective after verification and review, before handoff. |
 | 14. Check the proposed improvement | At feature close, run the [blind evaluation eligibility check](../azure-storage-harness-evaluation/SKILL.md) on a different unbuilt feature. Launch only as a separate authorized run. |
@@ -80,7 +80,8 @@ cite the Java precedents and explain when the rule does and does not apply.
 If a prerequisite is blocked, record the missing evidence and next action.
 Independent local preparation may continue, but never mark the blocked step
 complete. Keep one active implementation step; do not launch background workers
-or select a different model as an implicit part of this workflow.
+or change the implementation model implicitly. Step 11 is a separate read-only
+review, subject to host permissions and user authorization.
 
 ## Review boundaries
 
@@ -96,6 +97,10 @@ rollup. Release preparation belongs to
 [azure-storage-stg-beta-release](../azure-storage-stg-beta-release/SKILL.md).
 
 ## Done signal
+
+Report the actual reviewer model/mode, .NET parity, Java SDK guidelines and
+release target with supporting citations. Missing independent review or
+required evidence means verification is incomplete.
 
 Include the knowledge result even when no changes are proposed.
 For completed features, report the evaluation state and any reason for

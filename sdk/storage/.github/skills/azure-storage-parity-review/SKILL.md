@@ -1,7 +1,7 @@
 ---
 name: azure-storage-parity-review
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Perform a read-only review of the actual Java Storage change against the complete .NET source PR. Use at the end of a parity port or when asked whether a Java PR preserves .NET behavior, API intent, wire semantics, and test coverage.'
 ---
 
@@ -11,7 +11,16 @@ Read the [execution boundaries](../README.md#execution-boundaries).
 This is a read-only review, separate from implementation and repair.
 Reconstruct the expected behavior from source evidence instead of accepting
 the maker's plan, explanation, or passing tests as proof of completeness.
-A separate reviewer session is optional, not an implicit agent/model dependency.
+
+## Final reviewer
+
+For the final pass, use a fresh read-only reviewer with the strongest
+reasoning model permitted by the host and the user's model and cost settings.
+Record the actual model and review mode, or mark them unknown. A skill cannot
+switch its own model. If independent review is unavailable, report a provisional
+self-check and leave independent verification pending. Never silently substitute
+the maker's verdict. In blind trials the designated judge performs this pass
+for each candidate; workers do not launch additional sessions.
 
 ## Inputs and comparison boundaries
 
@@ -77,8 +86,49 @@ substitutes for the source and destination.
    limits the verdict; it is not proof that the implementation is defective
    or that parity passed.
 
+## Final .NET-to-Java comparison
+
+Compare the pinned .NET implementation and tests directly with the final
+Java candidate, not just the brief or the maker's inventory. Use the coverage
+table below, not a second checklist. For each behavior show:
+
+| .NET symbol and scenario | Java entry point and implementation | Expected vs actual outcome | Test and execution evidence | Disposition |
+|---|---|---|---|---|
+
+Check both directions: what .NET rejects or changes, and what it continues
+to accept or ignore. Compare validation timing, error semantics and defaults,
+including absent, empty and populated inputs where relevant. Cover distinct
+client modes and legacy paths. Explain design differences rather than requiring
+identical classes. Missing source or tests cannot be replaced by a PR summary.
+
+Verify the destination branch includes the intended release and that the
+draft, JavaDoc and release notes accurately describe the reviewed behavior
+and actual checks. Flag inaccurate claims separately from code defects.
+
+## Java SDK guidelines check
+
+Before the verdict, check the actual final diff against the applicable
+[Java design principles](https://azure.github.io/azure-sdk/java_introduction.html#design-principles)
+and [Java API implementation guidelines](https://azure.github.io/azure-sdk/java_implementation.html).
+Read the relevant sections online, not just the maker's summary. Use the
+[repository data sources](../../../../../.github/copilot-instructions.md#data-sources)
+for general guidance where Java is silent. For a frozen evaluation, cite the
+provided official snapshot and retrieval date rather than claiming live access.
+
+For each material decision (such as validation timing, exception type or
+sync/async behavior), link the specific section to the changed Java symbol
+and explain the match or deviation. Distinguish local precedent from a
+published rule. Do not invent a requirement when the guidelines are silent.
+
+Report **Java SDK guidelines: checked / deviations / unverified** with
+citations and reasons. Identify unavailable sources and unresolved questions.
+Missing evidence prevents a verified verdict; an unjustified violation is a
+gap. Repeat this check on affected code after fixes.
+
 ## Report and done signal
 
+Lead with reviewer model/mode, **.NET parity**, **Java SDK guidelines** and
+**release target**. Identify any missing evidence next to the affected result.
 Return the reviewed source/spec/destination revisions and a compact coverage
 table with a disposition for every source behavior and test:
 implemented, already covered, justified exclusion, missing, or unverified.

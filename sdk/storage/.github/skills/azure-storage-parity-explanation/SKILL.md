@@ -1,7 +1,7 @@
 ---
 name: azure-storage-parity-explanation
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Explain a Storage feature-parity change and its engineering decisions for human review. Use at implementation checkpoints or final handoff to describe what changed, why, how it maps to .NET, intentional Java differences, and remaining verification gaps.'
 ---
 
@@ -47,6 +47,9 @@ Use this before human review of a stage and refresh it for the final candidate.
    - Outcome and scope, with source and Java candidate references.
    - A short behavior-to-Java mapping, using symbols/paths rather than every file.
    - Material decisions and intentional differences.
+   - In the final handoff, show the [review results](../azure-storage-parity-review/SKILL.md#report-and-done-signal)
+     next to the verdict: reviewer model/mode, direct .NET comparison, Java
+     guideline citations, release target and unresolved differences.
    - Verification evidence and unresolved work.
 
    Link existing catalogs or reports rather than duplicating them. Keep this in
