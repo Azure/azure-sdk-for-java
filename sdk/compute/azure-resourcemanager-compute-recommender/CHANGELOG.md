@@ -1,14 +1,70 @@
 # Release History
 
-## 1.0.0-beta.5 (Unreleased)
+## 1.0.0 (2026-12-17)
 
-### Features Added
+- Azure Resource Manager Compute Recommender client library for Java. This package contains Microsoft Azure SDK for Compute Recommender Management SDK. The Compute Recommender Resource Provider Client. Package api-version 2026-12-05. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Breaking Changes
 
-### Bugs Fixed
+#### `models.SkuMixPlacementBase` was removed
 
-### Other Changes
+#### `models.SkuMixPlacementItem` was removed
+
+#### `models.SkuMixPlacementCapacityLimit` was removed
+
+#### `models.SkuMixPlacementResponse` was removed
+
+#### `models.SkuMixPlacementProperties` was removed
+
+#### `models.SkuMixPlacementPartialFulfillmentReason` was removed
+
+#### `models.SkuMixPlacementCapacityProfile` was removed
+
+#### `models.SkuMixPlacementPriority` was removed
+
+#### `models.SkuMixPlacementCapacityLimitReason` was removed
+
+#### `models.SkuMixPlacementRequest` was removed
+
+#### `models.SkuMixPlacementInstanceDescription` was removed
+
+#### `models.SkuMixPlacementSpotPriorityProfile` was removed
+
+#### `models.SkuMixPlacementCapacityType` was removed
+
+#### `models.SkuMixPlacementZoneAllocationPolicy` was removed
+
+#### `models.SkuMixPlacementAllocationStrategy` was removed
+
+#### `models.SkuMixPlacementScores` was removed
+
+#### `models.SkuMixPlacementDeploymentChoice` was removed
+
+#### `models.SkuMixPlacementVMSize` was removed
+
+#### `models.SkuMixPlacementZonePreference` was removed
+
+#### `models.SkuMixPlacementOSType` was removed
+
+#### `models.SkuMixPlacementZonalDistributionStrategy` was removed
+
+#### `ComputeRecommenderManager` was modified
+
+* `skuMixPlacementScores()` was removed
+
+### Features Added
+
+- Package API version: Microsoft.Compute to `2026-12-05`.
+* `models.SpotPlacementPriority` was added
+
+#### `models.SpotPlacementScoresInput` was modified
+
+* `withPriority(models.SpotPlacementPriority)` was added
+* `priority()` was added
+
+#### `models.SpotPlacementScoresResponse` was modified
+
+* `priority()` was added
 
 ## 1.0.0-beta.4 (2026-11-05)
 

@@ -7,22 +7,24 @@ package com.azure.resourcemanager.compute.recommender.generated;
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.compute.recommender.fluent.models.SpotPlacementScoresResponseInner;
 import com.azure.resourcemanager.compute.recommender.models.PlacementScoreValue;
+import com.azure.resourcemanager.compute.recommender.models.SpotPlacementPriority;
 import org.junit.jupiter.api.Assertions;
 
 public final class SpotPlacementScoresResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SpotPlacementScoresResponseInner model = BinaryData.fromString(
-            "{\"desiredLocations\":[\"vcputegj\",\"wmfdatscmdvpjhul\",\"uuvmkjozkrwfnd\",\"odjpslwejd\"],\"desiredSizes\":[{\"sku\":\"yoqpsoaccta\"},{\"sku\":\"kljla\"},{\"sku\":\"cr\"}],\"desiredCount\":1060950423,\"availabilityZones\":false,\"placementScores\":[{\"sku\":\"ygexpaojakhmsb\",\"region\":\"hcrzevd\",\"availabilityZone\":\"lxaolthqtrgqjbp\",\"score\":\"DataNotFoundOrStale\",\"placementPreference\":1977769752},{\"sku\":\"zgvfcjrwz\",\"region\":\"xjtfelluwfzit\",\"availabilityZone\":\"peqfpjkjl\",\"score\":\"High\",\"placementPreference\":1536107931}]}")
+            "{\"desiredLocations\":[\"putegjvwmfd\",\"t\",\"cmdv\",\"jhulsuuvmkjo\"],\"desiredSizes\":[{\"sku\":\"f\"},{\"sku\":\"iodjp\"}],\"desiredCount\":127605943,\"availabilityZones\":false,\"placementScores\":[{\"sku\":\"wryoqpsoacc\",\"region\":\"zakljlahbc\",\"availabilityZone\":\"ffdfdosygexpa\",\"score\":\"DataNotFoundOrStale\",\"placementPreference\":1602539584},{\"sku\":\"sbzjhcr\",\"region\":\"vdphlxaolthqtr\",\"availabilityZone\":\"jbp\",\"score\":\"DataNotFoundOrStale\",\"placementPreference\":1977769752},{\"sku\":\"zgvfcjrwz\",\"region\":\"xjtfelluwfzit\",\"availabilityZone\":\"peqfpjkjl\",\"score\":\"High\",\"placementPreference\":1536107931},{\"sku\":\"hpf\",\"region\":\"ypininm\",\"availabilityZone\":\"huyb\",\"score\":\"High\",\"placementPreference\":1573511448}],\"priority\":\"Spot\"}")
             .toObject(SpotPlacementScoresResponseInner.class);
-        Assertions.assertEquals("vcputegj", model.desiredLocations().get(0));
-        Assertions.assertEquals("yoqpsoaccta", model.desiredSizes().get(0).sku());
-        Assertions.assertEquals(1060950423, model.desiredCount());
+        Assertions.assertEquals("putegjvwmfd", model.desiredLocations().get(0));
+        Assertions.assertEquals("f", model.desiredSizes().get(0).sku());
+        Assertions.assertEquals(127605943, model.desiredCount());
         Assertions.assertFalse(model.availabilityZones());
-        Assertions.assertEquals("ygexpaojakhmsb", model.placementScores().get(0).sku());
-        Assertions.assertEquals("hcrzevd", model.placementScores().get(0).region());
-        Assertions.assertEquals("lxaolthqtrgqjbp", model.placementScores().get(0).availabilityZone());
+        Assertions.assertEquals("wryoqpsoacc", model.placementScores().get(0).sku());
+        Assertions.assertEquals("zakljlahbc", model.placementScores().get(0).region());
+        Assertions.assertEquals("ffdfdosygexpa", model.placementScores().get(0).availabilityZone());
         Assertions.assertEquals(PlacementScoreValue.DATA_NOT_FOUND_OR_STALE, model.placementScores().get(0).score());
-        Assertions.assertEquals(1977769752, model.placementScores().get(0).placementPreference());
+        Assertions.assertEquals(1602539584, model.placementScores().get(0).placementPreference());
+        Assertions.assertEquals(SpotPlacementPriority.SPOT, model.priority());
     }
 }
