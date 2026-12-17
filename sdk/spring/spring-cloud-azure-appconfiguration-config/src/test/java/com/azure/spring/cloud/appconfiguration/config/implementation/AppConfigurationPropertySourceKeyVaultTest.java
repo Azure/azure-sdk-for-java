@@ -23,6 +23,8 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -114,7 +116,7 @@ public class AppConfigurationPropertySourceKeyVaultTest {
             .thenReturn(keyVaultSecretListMock);
 
         KeyVaultSecret secret = new KeyVaultSecret("mySecret", "mySecretValue");
-        when(keyVaultClientFactoryMock.getClient(Mockito.eq("https://test.key.vault.com")))
+        when(keyVaultClientFactoryMock.getClient(Mockito.eq("https://test.vault.azure.net")))
             .thenReturn(clientManagerMock);
         when(clientManagerMock.getSecret(Mockito.any(URI.class))).thenReturn(secret);
 
@@ -130,6 +132,62 @@ public class AppConfigurationPropertySourceKeyVaultTest {
 
         assertThat(keyNames).containsExactlyInAnyOrder(expectedKeyNames);
         assertThat(propertySource.getProperty(TEST_KEY_VAULT_1)).isEqualTo("mySecretValue");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "https://test.vault.azure.net/secrets/name",
+        "https://test.vault.azure.cn/secrets/name",
+        "https://test.vault.usgovcloudapi.net/secrets/name",
+        "https://test.managedhsm.azure.net/secrets/name"
+    })
+    public void acceptsSupportedKeyVaultDnsSuffixes(String secretId) {
+        SecretReferenceConfigurationSetting reference = createSecretReference(KEY_FILTER, TEST_KEY_VAULT_1,
+            secretId, TEST_LABEL_VAULT_1, KEY_VAULT_CONTENT_TYPE);
+        List<ConfigurationSetting> settings = List.of(reference);
+        when(keyVaultSecretListMock.iterator()).thenReturn(settings.iterator())
+            .thenReturn(Collections.emptyIterator());
+        when(replicaClientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(keyVaultSecretListMock)
+            .thenReturn(keyVaultSecretListMock);
+        String host = URI.create(secretId).getHost();
+        when(keyVaultClientFactoryMock.getClient("https://" + host)).thenReturn(clientManagerMock);
+        when(clientManagerMock.getSecret(Mockito.any(URI.class)))
+            .thenReturn(new KeyVaultSecret("secret", "secret-value"));
+
+        propertySource.initProperties(null, contextMock);
+
+        Mockito.verify(keyVaultClientFactoryMock).getClient("https://" + host);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "http://test.vault.azure.net/secrets/name",
+        "https://unlisted.example/secrets/name",
+        "https://test.vault.azure.net.example/secrets/name",
+        "https://test.vault.azure.net:8443/secrets/name",
+        "https://user@test.vault.azure.net/secrets/name",
+        "https://vault.azure.net/secrets/name"
+    })
+    public void rejectsUnsupportedKeyVaultReferenceUris(String secretId) {
+        SecretReferenceConfigurationSetting reference = createSecretReference(KEY_FILTER, TEST_KEY_VAULT_1,
+            secretId, TEST_LABEL_VAULT_1, KEY_VAULT_CONTENT_TYPE);
+        List<ConfigurationSetting> settings = List.of(reference);
+        when(keyVaultSecretListMock.iterator()).thenReturn(settings.iterator())
+            .thenReturn(Collections.emptyIterator());
+        when(replicaClientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(keyVaultSecretListMock)
+            .thenReturn(keyVaultSecretListMock);
+        Mockito.lenient().when(keyVaultClientFactoryMock.getClient(Mockito.anyString())).thenReturn(clientManagerMock);
+        Mockito.lenient().when(clientManagerMock.getSecret(Mockito.any(URI.class)))
+            .thenReturn(new KeyVaultSecret("secret", "secret-value"));
+
+        InvalidConfigurationPropertyValueException exception = assertThrows(
+            InvalidConfigurationPropertyValueException.class,
+            () -> propertySource.initProperties(null, contextMock));
+
+        assertEquals("<Redacted>", exception.getValue());
+        assertEquals("Key Vault reference URI must use HTTPS and a supported Azure Key Vault DNS suffix.",
+            exception.getReason());
+        Mockito.verifyNoInteractions(keyVaultClientFactoryMock);
     }
 
     @Test
@@ -154,7 +212,7 @@ public class AppConfigurationPropertySourceKeyVaultTest {
             .thenReturn(Collections.emptyIterator());
         when(replicaClientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(keyVaultSecretListMock)
             .thenReturn(keyVaultSecretListMock);
-        when(keyVaultClientFactoryMock.getClient(Mockito.eq("https://test.key.vault.com")))
+        when(keyVaultClientFactoryMock.getClient(Mockito.eq("https://test.vault.azure.net")))
             .thenReturn(clientManagerMock);
         when(clientManagerMock.getSecret(Mockito.any())).thenThrow(new RuntimeException("Parse Failed"));
 

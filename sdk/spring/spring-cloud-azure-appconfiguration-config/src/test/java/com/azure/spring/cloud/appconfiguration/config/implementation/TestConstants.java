@@ -72,7 +72,7 @@ public final class TestConstants {
 
     public static final String TEST_KEY_VAULT_1 = "test_key_vault_1";
 
-    public static final String TEST_URI_VAULT_1 = "https://test.key.vault.com/my_secret_url";
+    public static final String TEST_URI_VAULT_1 = "https://test.vault.azure.net/my_secret_url";
     
     public static final String TEST_URI_VAULT_2 = "not a valid uri";
 

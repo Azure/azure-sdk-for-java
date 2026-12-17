@@ -6,6 +6,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -50,6 +51,10 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
     private static final String SNAPSHOT_REF_CONTENT_TYPE = "application/json; profile=\"https://azconfig.io/mime-profiles/snapshot-ref\"; charset=utf-8";
 
     private static final String SNAPSHOT_NAME_PROPERTY = "snapshot_name";
+
+    private static final String[] KEY_VAULT_DNS_SUFFIXES = {
+        ".vault.azure.net", ".vault.azure.cn", ".vault.usgovcloudapi.net", ".managedhsm.azure.net"
+    };
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -215,6 +220,10 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
         // Parsing Key Vault Reference for URI
         try {
             URI uri = new URI(secretReference.getSecretId());
+            if (!isSupportedKeyVaultUri(uri)) {
+                throw new InvalidConfigurationPropertyValueException(key, "<Redacted>",
+                    "Key Vault reference URI must use HTTPS and a supported Azure Key Vault DNS suffix.");
+            }
             KeyVaultSecret secret = keyVaultClientFactory.getClient("https://" + uri.getHost()).getSecret(uri);
             properties.put(key, secret.getValue());
         } catch (URISyntaxException e) {
@@ -225,6 +234,22 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
             LOGGER.error("Error Retrieving Key Vault Entry for key {}.", key);
             throw e;
         }
+    }
+
+    private static boolean isSupportedKeyVaultUri(URI uri) {
+        String host = uri.getHost();
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null
+            || !host.equalsIgnoreCase(uri.getRawAuthority())) {
+            return false;
+        }
+
+        String normalizedHost = host.toLowerCase(Locale.ROOT);
+        for (String suffix : KEY_VAULT_DNS_SUFFIXES) {
+            if (normalizedHost.endsWith(suffix) && normalizedHost.length() > suffix.length()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     void handleFeatureFlag(String key, FeatureFlagConfigurationSetting setting, List<String> trimStrings)

@@ -5,6 +5,10 @@ Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies 
 
 ### Spring Cloud Azure App Configuration Config
 
+#### Breaking Changes
+
+- Key Vault references now require HTTPS and a supported Azure Key Vault DNS suffix. Custom hosts and ports are rejected.
+
 #### Bugs Fixed
 
 - Fixed configuration loading for feature flags with variant definitions and telemetry enabled. Allocation IDs now include all non-null variant values using deterministic JSON, so value changes update the ID while equivalent object key orders do not. After upgrading, affected flags can have different telemetry allocation IDs, causing telemetry collected before and after the upgrade to be grouped separately. Configuration values and variant assignments are unchanged. ([#51469](https://github.com/Azure/azure-sdk-for-java/pull/51469))
