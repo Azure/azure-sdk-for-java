@@ -2,7 +2,7 @@
 name: azure-storage-benchmark
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Compare Azure Storage Java performance across revisions. Use for Storage JMH benchmarks, allocation profiling, Blob Arrow listings or saved Storage benchmark reports. Not for other services, ordinary unit tests or CI troubleshooting.'
 ---
 
@@ -33,11 +33,12 @@ description: 'Compare Azure Storage Java performance across revisions. Use for S
 | Scope | One focused operation, one worker, one outstanding operation per worker |
 | JMH comparison | 3 forks, 5 warmups and 10 measurements of 1 second each per case |
 | Smoke | 1 fork, 1 warmup and 1 measurement of 1 second; not performance evidence |
-| Profiling | Off; separate GC or Java Flight Recorder (JFR) run on request |
+| Profiling | Blob Arrow Compare: unprofiled timing, then separate GC pass unless `-TimingOnly`. Smoke: timing only. JFR on request only. |
 | Output | New session directory outside the repository; JSON, Markdown and agent-generated Excel |
 
 Estimate timed seconds as revisions x parameter combinations x methods x forks x seconds per fork,
-including warmups. List build, startup, profiling and queue overhead separately. Report mode requires saved
+including warmups, multiplied by repetitions and passes. Show the cost of each pass. List build, startup,
+profiling overhead and queue time separately. Report mode requires saved
 inputs, not a build or new run. For live mode show the pipeline settings instead of JMH settings.
 
 ## Execute only the approved comparison

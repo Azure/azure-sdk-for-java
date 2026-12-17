@@ -29,6 +29,11 @@ $runner = 'sdk\storage\.github\skills\azure-storage-benchmark\assets\Invoke-Blob
     -OutputDirectory $externalPath -Preview
 ```
 
+`Compare` runs unprofiled timing and then a separate `-prof gc` pass against the same builds. Use `-TimingOnly`
+to opt out. For a small demo add `-SmallDecoder`: only `ArrowDecode.decode` with five rows is timed
+(90 seconds per pass for two revisions). Untimed correctness checks still cover both sizes and both clients.
+`manifest.json` lists the passes (`off` means unprofiled) and each run's JSON path.
+
 `Verify` compiles and validates without measuring. `Smoke` times one fork briefly for a wiring check, not performance
 evidence. Run A/A with `Compare`, the same SHA in both slots, and several repetitions; even repetitions reverse
 the execution order. Then run A/B in a new directory. Verify meaningful changes on JDK 8, 17 and 21 if the selected

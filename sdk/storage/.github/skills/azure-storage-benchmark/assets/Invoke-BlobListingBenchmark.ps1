@@ -19,6 +19,8 @@ param(
     [int]$Repetitions = 1,
     [ValidateSet('gc', 'jfr')]
     [string]$Profiler = 'gc',
+    [switch]$TimingOnly,
+    [switch]$SmallDecoder,
     [Parameter(Mandatory)]
     [string]$OutputDirectory,
     [switch]$Preview
@@ -56,8 +58,10 @@ function Write-Report {
         '| Repetition | Revision | Benchmark | Rows/page | Pages | Score | JMH error | Unit |',
         '| --- | --- | --- | --- | --- | --- | --- | --- |')
     $scores = @{}
+    $gcRows = @()
     $deltas = @()
     foreach ($entry in $Run.runs) {
+        $pass = if ($entry.Contains('pass')) { $entry.pass } else { $Run.profiler }
         if ($entry.status -ne 'complete' -or !$entry.file) {
             $text += "| $($entry.repetition) | $($entry.side) | $($entry.status) | – | – | – | – | – |"
             continue
@@ -68,10 +72,22 @@ function Write-Report {
             continue
         }
         foreach ($row in (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable)) {
-            $metric = $row.primaryMetric
             $pages = if ($row.params.Contains('pages')) { $row.params.pages } else { '1' }
+            if ($pass -eq 'gc') {
+                $values = foreach ($name in 'gc.alloc.rate.norm', 'gc.alloc.rate', 'gc.count', 'gc.time') {
+                    $value = $row.secondaryMetrics[$name]
+                    if ($value -and $value.score -is [ValueType] -and [double]::IsFinite($value.score)) {
+                        "$($value.score) $($value.scoreUnit)"
+                    } else { 'Unavailable' }
+                }
+                $gcRows += "| $($entry.repetition) | $($entry.side) | $($row.benchmark) | $($row.params.rows) | $pages | $($values -join ' | ') |"
+                $metric = $row.secondaryMetrics['gc.alloc.rate.norm']
+                if (!$metric -or $values[0] -eq 'Unavailable') { continue }
+            } else {
+                $metric = $row.primaryMetric
+                $text += "| $($entry.repetition) | $($entry.side) | $($row.benchmark) | $($row.params.rows) | $pages | $($metric.score) | $($metric.scoreError) | $($metric.scoreUnit) |"
+            }
             $key = "$($entry.repetition)|$($row.benchmark)|$($row.params.rows)|$pages|$($metric.scoreUnit)"
-            $text += "| $($entry.repetition) | $($entry.side) | $($row.benchmark) | $($row.params.rows) | $pages | $($metric.score) | $($metric.scoreError) | $($metric.scoreUnit) |"
             $scores["$($entry.side)|$key"] = $metric.score
         }
     }
@@ -83,8 +99,13 @@ function Write-Report {
             $deltas += "| $case | $percent% |"
         }
     }
+    if ($gcRows.Count) {
+        $text += @('', '### Separate GC pass (profiled timings excluded)', '',
+            '| Repetition | Revision | Benchmark | Rows/page | Pages | Allocation/op | Allocation rate | Collections | GC time |',
+            '| --- | --- | --- | --- | --- | --- | --- | --- | --- |') + $gcRows
+    }
     if ($deltas.Count -gt 0 -and $Run.mode -ne 'Smoke') {
-        $text += @('', '### Matched changes in elapsed time (positive = slower)', '',
+        $text += @('', '### Matched changes (negative = less time or fewer bytes per operation)', '',
             '| Repetition | Benchmark | Rows/page | Pages | Unit | Change |',
             '| --- | --- | --- | --- | --- | --- |') + $deltas
     }
@@ -129,7 +150,13 @@ $forks, $warmup, $iterations = switch ($Mode) {
     'Smoke' { 1, 1, 1 }
     default { 3, 5, 10 }
 }
-$timed = if ($Mode -eq 'Verify') { 0 } else { $sides.Count * $Repetitions * 10 * $forks * ($warmup + $iterations) }
+if ($TimingOnly -and $Mode -ne 'Compare') { throw '-TimingOnly requires Compare mode.' }
+$passes = @('off')
+if ($Mode -eq 'Compare' -and !$TimingOnly) { $passes += 'gc' }
+if ($Mode -eq 'Profile') { $passes = @($Profiler) }
+if ($Mode -eq 'Verify') { $passes = @() }
+$caseCount = if ($SmallDecoder) { 1 } else { 10 }
+$timed = $sides.Count * $Repetitions * $caseCount * $passes.Count * $forks * ($warmup + $iterations)
 $ready = $false
 $versionLine = 'JDK not found'
 if ($JdkHome) {
@@ -148,7 +175,9 @@ $manifest = [ordered]@{
     jdkHome = $JdkHome; jdkVersion = $JdkVersion; java = $versionLine; jdkReady = $ready
     platform = [Runtime.InteropServices.RuntimeInformation]::OSDescription
     cpu = $env:PROCESSOR_IDENTIFIER; logicalProcessors = [Environment]::ProcessorCount
-    javaOptions = $env:JAVA_TOOL_OPTIONS; casesPerRevision = 10; rowsPerPage = @(5, 5000); clientPages = @(1, 2)
+    javaOptions = $env:JAVA_TOOL_OPTIONS; casesPerRevision = $caseCount; passes = $passes
+    rowsPerPage = @(if ($SmallDecoder) { 5 } else { 5, 5000 })
+    clientPages = @(if (!$SmallDecoder) { 1, 2 })
     workers = $Workers; forks = $forks; warmups = $warmup; iterations = $iterations
     secondsPerIteration = 1; repetitions = $Repetitions; timedSeconds = $timed
     profiler = if ($Mode -eq 'Profile') { $Profiler } else { 'off' }
@@ -214,16 +243,19 @@ try {
     if ($Candidate -and (Compare-Object $runtimeHashes[$Baseline] $runtimeHashes[$Candidate] -SyncWindow 0)) {
         throw 'Runtime dependencies or classpath order differ; comparison stopped.'
     }
-    if ($Mode -ne 'Verify') {
-        $selector = '^bench\.(ArrowDecode\.decode|ArrowClientListing\.list(Sync|Async))$'
+    $selector = if ($SmallDecoder) { '^bench\.ArrowDecode\.decode$' } else {
+        '^bench\.(ArrowDecode\.decode|ArrowClientListing\.list(Sync|Async))$'
+    }
+    foreach ($pass in $passes) {
         for ($round = 1; $round -le $Repetitions; $round++) {
             $order = @($sides.Keys)
             if ($round % 2 -eq 0) { [array]::Reverse($order) }
             foreach ($side in $order) {
                 $label = "$round-$side"
+                if ($pass -ne 'off') { $label += "-$pass" }
                 $caseDirectory = Join-Path $out $label
                 $null = New-Item -ItemType Directory -Path $caseDirectory
-                $entry = [ordered]@{ repetition = $round; side = $side; sha = $sides[$side]; status = 'running'; file = "$label\jmh.json" }
+                $entry = [ordered]@{ repetition = $round; side = $side; sha = $sides[$side]; pass = $pass; status = 'running'; file = "$label\jmh.json" }
                 $manifest.runs += $entry
                 Save-Manifest
                 Push-Location -LiteralPath $caseDirectory
@@ -231,12 +263,23 @@ try {
                     $arguments = @($fixtureProperty, '-cp', $classpaths[$entry.sha], 'org.openjdk.jmh.Main',
                         $selector, '-foe', 'true', '-f', "$forks", '-wi', "$warmup", '-w', '1s', '-i', "$iterations",
                         '-r', '1s', '-t', "$Workers", '-rf', 'json', '-rff', 'jmh.json')
-                    if ($Mode -eq 'Profile') { $arguments += @('-prof', $Profiler) }
+                    if ($SmallDecoder) { $arguments += @('-p', 'rows=5') }
+                    if ($pass -ne 'off') { $arguments += @('-prof', $pass) }
                     Invoke-Checked $java $arguments (Join-Path $caseDirectory 'jmh.log')
                     $results = @(Get-Content -LiteralPath 'jmh.json' -Raw | ConvertFrom-Json -AsHashtable)
                     $keys = @($results | ForEach-Object { "$($_.benchmark)|$($_.params.rows)|$($_.params['pages'])" })
-                    if ($results.Count -ne 10 -or @($keys | Select-Object -Unique).Count -ne 10) {
-                        throw 'JMH did not return all 10 distinct cases.'
+                    if ($results.Count -ne $caseCount -or @($keys | Select-Object -Unique).Count -ne $caseCount `
+                        -or ($SmallDecoder -and $keys[0] -ne 'bench.ArrowDecode.decode|5|')) {
+                        throw "JMH did not return the expected $caseCount distinct cases."
+                    }
+                    if ($pass -eq 'gc') {
+                        foreach ($row in $results) {
+                            $allocation = $row.secondaryMetrics['gc.alloc.rate.norm']
+                            if (!$allocation -or $allocation.scoreUnit -cne 'B/op' -or $allocation.score -isnot [ValueType] `
+                                -or ![double]::IsFinite($allocation.score)) {
+                                throw "Missing allocation evidence for $($row.benchmark). See jmh.json."
+                            }
+                        }
                     }
                     $entry.status = 'complete'
                 } catch {

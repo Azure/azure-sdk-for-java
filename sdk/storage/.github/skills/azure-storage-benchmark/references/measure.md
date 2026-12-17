@@ -43,6 +43,12 @@ the user checkout. JDK Mission Control is optional. Do not time fixture generati
 
 ## Report
 
+- For paired runs take time only from the unprofiled pass and allocation only from `gc.alloc.rate.norm`
+  (B/op) in the GC pass. Match by revision, repetition, benchmark and parameters, not array position.
+  Show separate editable Excel charts for time and bytes per operation. Include `gc.alloc.rate` (MB/sec),
+  `gc.count` and `gc.time` (ms) as context with their reported units; missing is not zero. GC totals
+  depend on measurement duration; allocation rate also depends on throughput. Neither measures peak memory.
+
 - Save the confirmed inputs, skill version, actual SHAs, fixture and harness hashes, JVM, flags, host,
   profiler, timestamps, commands, raw results and run links. Keep all output outside the repository.
   For report-only mode load existing results without running Git builds, benchmarks or pipelines.
