@@ -18,22 +18,27 @@ public final class VerifyArrowBenchmark {
                 throw new IllegalStateException(type.getName() + " loaded from " + actual + ", expected " + expected);
             }
         }
-        for (int rows : new int[] { 5, 5000 }) {
-            ArrowDecode decoder = new ArrowDecode();
-            decoder.rows = rows;
-            decoder.setup();
-            for (int pages : new int[] { 1, 2 }) {
-                ArrowClientListing clients = new ArrowClientListing();
-                clients.rows = rows;
-                clients.pages = pages;
-                clients.setup();
-                clients.validateSync();
-                clients.validateAsync();
-                clients.listSync();
-                clients.listAsync();
+        for (String layout : args[1].split(",")) {
+            if (layout.equals("-")) {
+                continue;
             }
+            ArrowDecode decoder = new ArrowDecode();
+            decoder.decoderLayout = layout;
+            decoder.setup();
         }
-        System.out.println("Verified decoder and sync/async paging at both sizes from " + expected);
+        for (String listing : args[2].split(",")) {
+            if (listing.equals("-")) {
+                continue;
+            }
+            ArrowClientListing clients = new ArrowClientListing();
+            clients.listing = listing;
+            clients.setup();
+            clients.validateSync();
+            clients.validateAsync();
+            clients.listSync();
+            clients.listAsync();
+        }
+        System.out.println("Verified decoder layouts " + args[1] + " and client listings " + args[2] + " from " + expected);
     }
 
     private VerifyArrowBenchmark() {

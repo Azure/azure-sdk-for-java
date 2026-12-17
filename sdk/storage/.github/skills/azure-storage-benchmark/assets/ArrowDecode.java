@@ -23,14 +23,19 @@ import java.util.concurrent.TimeUnit;
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class ArrowDecode {
-    @Param({ "5", "5000" })
-    public int rows;
+    @Param("5")
+    public String decoderLayout;
 
     private byte[] payload;
 
     @Setup
     public void setup() throws IOException {
-        payload = ArrowFixtures.load(rows, "single");
+        int rows = 0;
+        for (String batch : decoderLayout.split("\\+")) {
+            String[] dimensions = batch.split("x");
+            rows += Integer.parseInt(dimensions[0]) * (dimensions.length == 1 ? 1 : Integer.parseInt(dimensions[1]));
+        }
+        payload = ArrowFixtures.load(decoderLayout, "single");
         verify(decode(), rows);
     }
 

@@ -44,22 +44,27 @@ public class ArrowClientListing {
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final String CONTAINER = "benchmark";
 
-    @Param({ "5", "5000" })
-    public int rows;
+    @Param("5x1")
+    public String listing;
 
-    @Param({ "1", "2" })
-    public int pages;
+    private int rows;
+    private int pages;
 
     private BlobContainerClient sync;
     private BlobContainerAsyncClient async;
     private ListBlobsOptions options;
-    private byte[] first;
-    private byte[] last;
+    private byte[][] bodies;
 
     @Setup
     public void setup() throws IOException {
-        first = ArrowFixtures.load(rows, pages == 1 ? "single" : "first");
-        last = pages == 1 ? null : ArrowFixtures.load(rows, "last");
+        String[] dimensions = listing.split("x");
+        rows = Integer.parseInt(dimensions[0]);
+        pages = Integer.parseInt(dimensions[1]);
+        bodies = new byte[pages][];
+        for (int i = 0; i < pages; i++) {
+            String page = pages == 1 ? "single" : i == 0 ? "first" : i == pages - 1 ? "last" : "page" + (i + 1);
+            bodies[i] = ArrowFixtures.load(pages > 2 ? listing : dimensions[0], page);
+        }
         HttpClient transport = new HttpClient() {
             @Override
             public Mono<HttpResponse> send(HttpRequest request) {
@@ -77,7 +82,7 @@ public class ArrowClientListing {
             .httpClient(transport);
         sync = builder.buildClient();
         async = builder.buildAsyncClient();
-        options = new ListBlobsOptions().setMaxResultsPerPage(rows)
+        options = new ListBlobsOptions().setMaxResultsPerPage(Math.max(1, rows))
             .setDetails(new BlobListDetails().setRetrieveMetadata(true));
     }
 
@@ -93,7 +98,7 @@ public class ArrowClientListing {
         int pageNumber = 0;
         int seen = 0;
         for (PagedResponse<BlobItem> page : result) {
-            String marker = ++pageNumber < pages ? ArrowFixtures.MARKER : null;
+            String marker = ++pageNumber < pages ? "page" + (pageNumber + 1) : null;
             if (!java.util.Objects.equals(marker, page.getContinuationToken())
                 || !ArrowFixtures.CONTENT_TYPE.equals(page.getHeaders().getValue(HttpHeaderName.CONTENT_TYPE))) {
                 throw new IllegalStateException("Unexpected continuation or non-Arrow response on page " + pageNumber);
@@ -151,10 +156,11 @@ public class ArrowClientListing {
                 list = true;
             }
         }
-        if (!list || (marker != null && (last == null || !ArrowFixtures.MARKER.equals(marker)))) {
+        int page = marker == null ? 1 : Integer.parseInt(marker.substring("page".length()));
+        if (!list || page > pages || (marker != null && (page < 2 || !marker.equals("page" + page)))) {
             throw new IllegalStateException("Unexpected listing query: " + request.getUrl());
         }
-        return new ArrowResponse(request, marker == null ? first : last);
+        return new ArrowResponse(request, bodies[page - 1]);
     }
 
     private static final class ArrowResponse extends HttpResponse {

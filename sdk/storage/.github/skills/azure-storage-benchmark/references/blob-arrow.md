@@ -3,7 +3,9 @@
 ## Native, offline comparison
 
 Package: `sdk/storage/azure-storage-blob`. The [runner](../assets/Invoke-BlobListingBenchmark.ps1) uses
-PowerShell 7, Git, `tar`, Maven and an explicit JDK. It does not need Docker, Python, a test proxy or Azure credentials.
+PowerShell 7, Git, `tar`, Maven and an explicit JDK. No Docker, test proxy or Azure credentials are needed.
+The default matrix needs no Python. For custom fixtures check `python -c "import pyarrow; print(pyarrow.__version__)"`
+before approval (tested with PyArrow 26.0.1).
 It builds each SHA in a disposable source snapshot, checks where the SDK classes loaded from, and rejects differences
 in runtime dependency hashes or order. Use only reviewed revisions. Use a short external output path on Windows.
 
@@ -29,6 +31,29 @@ $runner = 'sdk\storage\.github\skills\azure-storage-benchmark\assets\Invoke-Blob
     -OutputDirectory $externalPath -Preview
 ```
 
+### Choose the matrix
+
+Use quoted, comma-separated lists without spaces. Each argument replaces its own defaults.
+An empty string disables that group; at least one case is required.
+
+| Option | Default | Examples |
+| --- | --- | --- |
+| `-DecoderLayouts` | `'5,5000'` | `'0,11,2500x2,0+5000'`: one page per case. `x` repeats a batch; `+` appends another batch. |
+| `-ClientListings` | `'5x1,5x2,5000x1,5000x2'` | `'0x1,5000x10,5000x20'`: rows per page x pages, each tested sync and async. |
+
+Decoder layouts allow up to 5,000 total rows and 180 characters. Listings use equal-size pages with
+one batch per page, at most 5,000 rows per page and at most 2,147,483,647 total rows. Empty listings
+must use `0x1`. Preview the case count and totals before increasing sizes: all response bodies for a
+listing are held in memory per worker. Custom cases are generated once from the baseline golden fixture
+in the output directory, shared across revisions, hashed and verified before timing. Keep layout labels
+in reports: `2500x2` is one 5,000-row decoder page but two 2,500-row client pages.
+
+```powershell
+& $runner -Mode Compare -Baseline $baseSha -Candidate $headSha -JdkHome $jdk25 `
+    -DecoderLayouts '0,5,5000,100x50,0+5000' -ClientListings '5x1,5000x10,5000x20' `
+    -OutputDirectory $externalPath -Preview
+```
+
 `Compare` runs unprofiled timing and then a separate `-prof gc` pass against the same builds. Use `-TimingOnly`
 to opt out. For a small demo add `-SmallDecoder`: only `ArrowDecode.decode` with five rows is timed
 (90 seconds per pass for two revisions). Untimed correctness checks still cover both sizes and both clients.
@@ -41,7 +66,7 @@ revisions build on them (`-JdkVersion` and `-JdkHome`). `Profile` uses `-Profile
 `Report` reads an existing run directory without building or timing. JSON retains raw iterations and profiler
 metrics; use [reporting guidance](measure.md) for an external Excel dashboard.
 
-The fixtures are gzip archives of synthetic Arrow IPC generated from the first blob row of
+The bundled fixtures are gzip archives of synthetic Arrow IPC generated from the first blob row of
 `sdk\storage\azure-storage-blob\src\test\resources\arrow\representative.arrow.base64`. They are unpacked outside
 timing. Regenerate only when changing the scenarios, with [generate-fixtures.py](../assets/generate-fixtures.py),
 PyArrow 26.0.1, the golden file as the first argument and `assets\fixtures` as the second. The runner snapshots and

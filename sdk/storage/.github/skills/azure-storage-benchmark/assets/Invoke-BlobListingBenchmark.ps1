@@ -21,6 +21,8 @@ param(
     [string]$Profiler = 'gc',
     [switch]$TimingOnly,
     [switch]$SmallDecoder,
+    [string]$DecoderLayouts = '5,5000',
+    [string]$ClientListings = '5x1,5x2,5000x1,5000x2',
     [Parameter(Mandatory)]
     [string]$OutputDirectory,
     [switch]$Preview
@@ -72,7 +74,12 @@ function Write-Report {
             continue
         }
         foreach ($row in (Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable)) {
-            $pages = if ($row.params.Contains('pages')) { $row.params.pages } else { '1' }
+            if ($row.params.Contains('listing')) {
+                $rows, $pages = $row.params.listing.Split('x')
+            } else {
+                $rows = if ($row.params.Contains('decoderLayout')) { $row.params.decoderLayout } else { $row.params.rows }
+                $pages = if ($row.params.Contains('pages')) { $row.params.pages } else { '1' }
+            }
             if ($pass -eq 'gc') {
                 $values = foreach ($name in 'gc.alloc.rate.norm', 'gc.alloc.rate', 'gc.count', 'gc.time') {
                     $value = $row.secondaryMetrics[$name]
@@ -80,14 +87,14 @@ function Write-Report {
                         "$($value.score) $($value.scoreUnit)"
                     } else { 'Unavailable' }
                 }
-                $gcRows += "| $($entry.repetition) | $($entry.side) | $($row.benchmark) | $($row.params.rows) | $pages | $($values -join ' | ') |"
+                $gcRows += "| $($entry.repetition) | $($entry.side) | $($row.benchmark) | $rows | $pages | $($values -join ' | ') |"
                 $metric = $row.secondaryMetrics['gc.alloc.rate.norm']
                 if (!$metric -or $values[0] -eq 'Unavailable') { continue }
             } else {
                 $metric = $row.primaryMetric
-                $text += "| $($entry.repetition) | $($entry.side) | $($row.benchmark) | $($row.params.rows) | $pages | $($metric.score) | $($metric.scoreError) | $($metric.scoreUnit) |"
+                $text += "| $($entry.repetition) | $($entry.side) | $($row.benchmark) | $rows | $pages | $($metric.score) | $($metric.scoreError) | $($metric.scoreUnit) |"
             }
-            $key = "$($entry.repetition)|$($row.benchmark)|$($row.params.rows)|$pages|$($metric.scoreUnit)"
+            $key = "$($entry.repetition)|$($row.benchmark)|$rows|$pages|$($metric.scoreUnit)"
             $scores["$($entry.side)|$key"] = $metric.score
         }
     }
@@ -155,7 +162,54 @@ $passes = @('off')
 if ($Mode -eq 'Compare' -and !$TimingOnly) { $passes += 'gc' }
 if ($Mode -eq 'Profile') { $passes = @($Profiler) }
 if ($Mode -eq 'Verify') { $passes = @() }
-$caseCount = if ($SmallDecoder) { 1 } else { 10 }
+if ($SmallDecoder -and ($PSBoundParameters.ContainsKey('DecoderLayouts') -or $PSBoundParameters.ContainsKey('ClientListings'))) {
+    throw 'Choose -SmallDecoder or a custom matrix, not both.'
+}
+$decoders = @(if ($DecoderLayouts) { $DecoderLayouts.Split(',') })
+$listings = @(if ($ClientListings) { $ClientListings.Split(',') })
+$parameters = @()
+$selectors = @()
+$expected = @()
+$totals = @()
+if ($decoders.Count) {
+    $selectors += 'ArrowDecode\.decode'
+    $parameters += @('-p', "decoderLayout=$(if ($SmallDecoder) { '5' } else { $DecoderLayouts })")
+}
+foreach ($layout in $decoders) {
+    $rowCount = 0
+    foreach ($batch in $layout.Split('+')) {
+        if ($batch -cnotmatch '\A(0|[1-9][0-9]{0,3})(?:x([1-9][0-9]{0,3}))?\z') {
+            throw "Invalid batch '$batch': use rows or rows x batch count."
+        }
+        $count = if ($Matches.ContainsKey(2)) { [int]$Matches[2] } else { 1 }
+        $rowCount += [int]$Matches[1] * $count
+    }
+    if ($layout.Length -gt 180 -or $rowCount -gt 5000) {
+        throw "Invalid layout '$layout': use at most 5000 rows and 180 characters per layout."
+    }
+    if (!$SmallDecoder -or $layout -eq '5') { $expected += "bench.ArrowDecode.decode|$layout" }
+}
+if ($listings.Count -and !$SmallDecoder) {
+    $selectors += 'ArrowClientListing\.list(Sync|Async)'
+    $parameters += @('-p', "listing=$ClientListings")
+}
+foreach ($listing in $listings) {
+    if ($listing -cnotmatch '\A(0|[1-9][0-9]{0,3})x([1-9][0-9]*)\z' -or [int]$Matches[1] -gt 5000 `
+        -or ([int]$Matches[1] -eq 0 -and $Matches[2] -ne '1') -or [long]$Matches[2] * [int]$Matches[1] -gt [int]::MaxValue) {
+        throw "Invalid client listing '$listing': use rows x pages, at most 5000 rows/page or 0x1."
+    }
+    if (!$SmallDecoder) {
+        $totals += [int]$Matches[1] * [int]$Matches[2]
+        $expected += @("bench.ArrowClientListing.listSync|$listing", "bench.ArrowClientListing.listAsync|$listing")
+    }
+}
+$caseCount = $expected.Count
+if (!$caseCount -or @($expected | Select-Object -Unique).Count -ne $caseCount) {
+    throw 'Specify at least one case and no duplicate layouts or listings.'
+}
+$selector = '^bench\.(' + ($selectors -join '|') + ')$'
+$custom = @($decoders | Where-Object { $_ -notin '5','5000' }).Count -gt 0 -or
+    @($listings | Where-Object { $_ -notin '5x1','5x2','5000x1','5000x2' }).Count -gt 0
 $timed = $sides.Count * $Repetitions * $caseCount * $passes.Count * $forks * ($warmup + $iterations)
 $ready = $false
 $versionLine = 'JDK not found'
@@ -176,8 +230,9 @@ $manifest = [ordered]@{
     platform = [Runtime.InteropServices.RuntimeInformation]::OSDescription
     cpu = $env:PROCESSOR_IDENTIFIER; logicalProcessors = [Environment]::ProcessorCount
     javaOptions = $env:JAVA_TOOL_OPTIONS; casesPerRevision = $caseCount; passes = $passes
-    rowsPerPage = @(if ($SmallDecoder) { 5 } else { 5, 5000 })
-    clientPages = @(if (!$SmallDecoder) { 1, 2 })
+    decoderLayouts = @(if ($SmallDecoder) { '5' } else { $decoders })
+    clientListings = @(if (!$SmallDecoder) { $listings })
+    listingTotals = $totals; requiresPyArrow = $custom; expectedCases = $expected
     workers = $Workers; forks = $forks; warmups = $warmup; iterations = $iterations
     secondsPerIteration = 1; repetitions = $Repetitions; timedSeconds = $timed
     profiler = if ($Mode -eq 'Profile') { $Profiler } else { 'off' }
@@ -198,6 +253,14 @@ try {
     $env:JAVA_HOME = $JdkHome
     $assets = Join-Path $out 'inputs'
     Copy-Item -LiteralPath $PSScriptRoot -Destination $assets -Recurse
+    if ($custom) {
+        $golden = Join-Path $assets 'representative.arrow.base64'
+        Invoke-Checked git @('-C', $repo, 'show',
+            "${Baseline}:sdk/storage/azure-storage-blob/src/test/resources/arrow/representative.arrow.base64") |
+            Set-Content -LiteralPath $golden -Encoding ascii
+        Invoke-Checked python @((Join-Path $assets 'generate-fixtures.py'), $golden, (Join-Path $assets 'fixtures'),
+            "--decoders=$DecoderLayouts", "--listings=$ClientListings") (Join-Path $out 'fixtures.log')
+    }
     $manifest.inputHashes = @(Get-ChildItem -LiteralPath $assets -Recurse -File | Sort-Object FullName |
         ForEach-Object { @{ file = [IO.Path]::GetRelativePath($assets, $_.FullName); sha256 = (Get-FileHash $_.FullName).Hash } })
     $tools = Join-Path $build 'tools.txt'
@@ -236,15 +299,14 @@ try {
         $javaSources = (Get-ChildItem -LiteralPath $assets -Filter '*.java' -File).FullName
         Invoke-Checked $javac (@('-cp', $cp, '-processor', 'org.openjdk.jmh.generators.BenchmarkProcessor',
             '-d', $classes) + $javaSources) $log
-        Invoke-Checked $java @($fixtureProperty, '-cp', $cp, 'bench.VerifyArrowBenchmark', $sdkClasses) $log
+        Invoke-Checked $java @($fixtureProperty, '-cp', $cp, 'bench.VerifyArrowBenchmark', $sdkClasses,
+            $(if ($DecoderLayouts) { $DecoderLayouts } else { '-' }),
+            $(if ($ClientListings) { $ClientListings } else { '-' })) $log
         $classpaths[$sha] = $cp
     }
     $manifest.runtimeHashes = $runtimeHashes
     if ($Candidate -and (Compare-Object $runtimeHashes[$Baseline] $runtimeHashes[$Candidate] -SyncWindow 0)) {
         throw 'Runtime dependencies or classpath order differ; comparison stopped.'
-    }
-    $selector = if ($SmallDecoder) { '^bench\.ArrowDecode\.decode$' } else {
-        '^bench\.(ArrowDecode\.decode|ArrowClientListing\.list(Sync|Async))$'
     }
     foreach ($pass in $passes) {
         for ($round = 1; $round -le $Repetitions; $round++) {
@@ -263,13 +325,14 @@ try {
                     $arguments = @($fixtureProperty, '-cp', $classpaths[$entry.sha], 'org.openjdk.jmh.Main',
                         $selector, '-foe', 'true', '-f', "$forks", '-wi', "$warmup", '-w', '1s', '-i', "$iterations",
                         '-r', '1s', '-t', "$Workers", '-rf', 'json', '-rff', 'jmh.json')
-                    if ($SmallDecoder) { $arguments += @('-p', 'rows=5') }
+                    $arguments += $parameters
                     if ($pass -ne 'off') { $arguments += @('-prof', $pass) }
                     Invoke-Checked $java $arguments (Join-Path $caseDirectory 'jmh.log')
                     $results = @(Get-Content -LiteralPath 'jmh.json' -Raw | ConvertFrom-Json -AsHashtable)
-                    $keys = @($results | ForEach-Object { "$($_.benchmark)|$($_.params.rows)|$($_.params['pages'])" })
-                    if ($results.Count -ne $caseCount -or @($keys | Select-Object -Unique).Count -ne $caseCount `
-                        -or ($SmallDecoder -and $keys[0] -ne 'bench.ArrowDecode.decode|5|')) {
+                    $keys = @($results | ForEach-Object {
+                        "$($_.benchmark)|$($_.params['decoderLayout'])$($_.params['listing'])"
+                    })
+                    if ($results.Count -ne $caseCount -or (Compare-Object $expected $keys -CaseSensitive)) {
                         throw "JMH did not return the expected $caseCount distinct cases."
                     }
                     if ($pass -eq 'gc') {

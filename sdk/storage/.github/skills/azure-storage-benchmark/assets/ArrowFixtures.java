@@ -11,11 +11,10 @@ import java.util.zip.GZIPInputStream;
 
 final class ArrowFixtures {
     static final String CONTENT_TYPE = "application/vnd.apache.arrow.stream";
-    static final String MARKER = "page2";
 
-    static byte[] load(int rows, String page) throws IOException {
+    static byte[] load(String layout, String page) throws IOException {
         try (GZIPInputStream input = new GZIPInputStream(Files.newInputStream(
-            Paths.get(System.getProperty("bench.fixtures"), rows + "-" + page + ".arrow.gz")))) {
+            Paths.get(System.getProperty("bench.fixtures"), layout + "-" + page + ".arrow.gz")))) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             int read;
