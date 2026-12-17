@@ -94,6 +94,13 @@ function RestoreServiceTestResources($RepoRoot, $ServiceDirectoryName, $ReleaseT
     "sdk/$ServiceDirectoryName/test-resources.json"
     "sdk/$ServiceDirectoryName/test-resources.bicep"
   )
+  if ($ServiceDirectoryName -eq 'keyvault') {
+    # Key Vault keeps its shared fixture nested; released tests depend on its release-time outputs.
+    $templatePaths += @(
+      "sdk/keyvault/test-resources/test-resources.json"
+      "sdk/keyvault/test-resources/test-resources.bicep"
+    )
+  }
   $indexPaths = git -C $RepoRoot --literal-pathspecs ls-files --cached -- $templatePaths
   if ($LASTEXITCODE -ne 0) {
     throw "Could not list tracked test-resource templates for $ServiceDirectoryName."

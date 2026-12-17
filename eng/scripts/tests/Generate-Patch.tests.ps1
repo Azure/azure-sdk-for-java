@@ -71,4 +71,27 @@ Describe 'RestoreServiceTestResources' {
         }
         Get-Content -LiteralPath $unrelated | Should -Be 'current'
     }
+
+    It 'restores nested Key Vault templates and removes the newer format' {
+        $repository = (New-Item -ItemType Directory -Path (Join-Path $TestDrive 'keyvault-repo')).FullName
+        $nested = (New-Item -ItemType Directory -Path (Join-Path $repository 'sdk/keyvault/test-resources') -Force).FullName
+        Invoke-FixtureGit $repository @('init', '-q')
+        Set-Content -LiteralPath (Join-Path $nested 'test-resources.json') -Value 'release'
+        Invoke-FixtureGit $repository @('add', '-A')
+        Invoke-FixtureGit $repository @('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+            '-c', 'commit.gpgsign=false', 'commit', '-qm', 'release')
+        Invoke-FixtureGit $repository @('tag', 'test-release')
+
+        Remove-Item -LiteralPath (Join-Path $nested 'test-resources.json')
+        Set-Content -LiteralPath (Join-Path $nested 'test-resources.bicep') -Value 'current'
+        Invoke-FixtureGit $repository @('add', '-A')
+        Invoke-FixtureGit $repository @('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+            '-c', 'commit.gpgsign=false', 'commit', '-qm', 'current')
+
+        RestoreServiceTestResources $repository keyvault test-release
+
+        Get-Content -LiteralPath (Join-Path $nested 'test-resources.json') | Should -Be 'release'
+        Join-Path $nested 'test-resources.bicep' | Should -Not -Exist
+        @(Invoke-FixtureGit $repository @('ls-files')) | Should -Not -Contain 'sdk/keyvault/test-resources/test-resources.bicep'
+    }
 }
