@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Assertions;
 public final class ClusterByokEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ClusterByokEntity model
-            = BinaryData.fromString("{\"id\":\"qeevt\",\"related\":\"pryu\",\"resource_name\":\"wytpzdmovz\"}")
-                .toObject(ClusterByokEntity.class);
-        Assertions.assertEquals("qeevt", model.id());
-        Assertions.assertEquals("pryu", model.related());
-        Assertions.assertEquals("wytpzdmovz", model.resourceName());
+        ClusterByokEntity model = BinaryData
+            .fromString("{\"id\":\"hrnxrxc\",\"related\":\"uisavokq\",\"resource_name\":\"fvazivjlfrqttba\"}")
+            .toObject(ClusterByokEntity.class);
+        Assertions.assertEquals("hrnxrxc", model.id());
+        Assertions.assertEquals("uisavokq", model.related());
+        Assertions.assertEquals("fvazivjlfrqttba", model.resourceName());
     }
 }

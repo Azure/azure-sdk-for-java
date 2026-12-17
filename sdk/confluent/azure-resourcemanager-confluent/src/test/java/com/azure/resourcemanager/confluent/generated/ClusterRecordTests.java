@@ -12,37 +12,37 @@ public final class ClusterRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterRecord model = BinaryData.fromString(
-            "{\"kind\":\"jub\",\"id\":\"hgkfmin\",\"metadata\":{\"self\":\"wzf\",\"resource_name\":\"sttktlahbqa\",\"created_at\":\"xtgzukxitmmqtgqq\",\"updated_at\":\"hrnxrxc\",\"deleted_at\":\"uisavokq\"},\"display_name\":\"fvazivjlfrqttba\",\"spec\":{\"display_name\":\"atnwxyiopi\",\"availability\":\"qqfkuv\",\"cloud\":\"xkdmligo\",\"zone\":\"brxk\",\"region\":\"loazuruocbgoo\",\"kafka_bootstrap_endpoint\":\"te\",\"http_endpoint\":\"bfhjxakvvjgsl\",\"api_endpoint\":\"dilmyww\",\"config\":{\"kind\":\"kxn\"},\"environment\":{\"id\":\"abgyvudt\",\"environment\":\"ewbcihxuuw\",\"related\":\"j\",\"resource_name\":\"ccybvp\"},\"network\":{\"id\":\"kkudzp\",\"environment\":\"wjplma\",\"related\":\"tcyohpfkyrk\",\"resource_name\":\"dg\"},\"byok\":{\"id\":\"sjkmnwqj\",\"related\":\"baiyhddviaceg\",\"resource_name\":\"m\"}},\"status\":{\"phase\":\"pmvmemfnczdwvv\",\"cku\":128886656}}")
+            "{\"kind\":\"uodpv\",\"id\":\"udlgzibthostgkts\",\"metadata\":{\"self\":\"xeclzedqbcvhzlhp\",\"resource_name\":\"dqkdlwwqfbu\",\"created_at\":\"kxtrq\",\"updated_at\":\"smlmbtxhwgfwsrta\",\"deleted_at\":\"oezbrhubsk\"},\"display_name\":\"dyg\",\"spec\":{\"display_name\":\"kkqfqjbvle\",\"availability\":\"fmluiqtqzfavyvn\",\"cloud\":\"ybar\",\"zone\":\"uayjkqa\",\"region\":\"gzslesjcbhernnti\",\"kafka_bootstrap_endpoint\":\"djc\",\"http_endpoint\":\"quwrbehwag\",\"api_endpoint\":\"buffkmrqemvvhm\",\"config\":{\"kind\":\"rjfut\"},\"environment\":{\"id\":\"ebjvewzcjzn\",\"environment\":\"cpmguaadraufact\",\"related\":\"hzovaj\",\"resource_name\":\"iuxxpshneekulfg\"},\"network\":{\"id\":\"ubkwdle\",\"environment\":\"d\",\"related\":\"tujbazpju\",\"resource_name\":\"minyflnorwm\"},\"byok\":{\"id\":\"wpklvxw\",\"related\":\"gdxpg\",\"resource_name\":\"chisze\"}},\"status\":{\"phase\":\"bjcrxgibbdaxco\",\"cku\":1224339207}}")
             .toObject(ClusterRecord.class);
-        Assertions.assertEquals("jub", model.kind());
-        Assertions.assertEquals("hgkfmin", model.id());
-        Assertions.assertEquals("wzf", model.metadata().self());
-        Assertions.assertEquals("sttktlahbqa", model.metadata().resourceName());
-        Assertions.assertEquals("xtgzukxitmmqtgqq", model.metadata().createdAt());
-        Assertions.assertEquals("hrnxrxc", model.metadata().updatedAt());
-        Assertions.assertEquals("uisavokq", model.metadata().deletedAt());
-        Assertions.assertEquals("fvazivjlfrqttba", model.displayName());
-        Assertions.assertEquals("atnwxyiopi", model.spec().displayName());
-        Assertions.assertEquals("qqfkuv", model.spec().availability());
-        Assertions.assertEquals("xkdmligo", model.spec().cloud());
-        Assertions.assertEquals("brxk", model.spec().zone());
-        Assertions.assertEquals("loazuruocbgoo", model.spec().region());
-        Assertions.assertEquals("te", model.spec().kafkaBootstrapEndpoint());
-        Assertions.assertEquals("bfhjxakvvjgsl", model.spec().httpEndpoint());
-        Assertions.assertEquals("dilmyww", model.spec().apiEndpoint());
-        Assertions.assertEquals("kxn", model.spec().config().kind());
-        Assertions.assertEquals("abgyvudt", model.spec().environment().id());
-        Assertions.assertEquals("ewbcihxuuw", model.spec().environment().environment());
-        Assertions.assertEquals("j", model.spec().environment().related());
-        Assertions.assertEquals("ccybvp", model.spec().environment().resourceName());
-        Assertions.assertEquals("kkudzp", model.spec().network().id());
-        Assertions.assertEquals("wjplma", model.spec().network().environment());
-        Assertions.assertEquals("tcyohpfkyrk", model.spec().network().related());
-        Assertions.assertEquals("dg", model.spec().network().resourceName());
-        Assertions.assertEquals("sjkmnwqj", model.spec().byok().id());
-        Assertions.assertEquals("baiyhddviaceg", model.spec().byok().related());
-        Assertions.assertEquals("m", model.spec().byok().resourceName());
-        Assertions.assertEquals("pmvmemfnczdwvv", model.status().phase());
-        Assertions.assertEquals(128886656, model.status().cku());
+        Assertions.assertEquals("uodpv", model.kind());
+        Assertions.assertEquals("udlgzibthostgkts", model.id());
+        Assertions.assertEquals("xeclzedqbcvhzlhp", model.metadata().self());
+        Assertions.assertEquals("dqkdlwwqfbu", model.metadata().resourceName());
+        Assertions.assertEquals("kxtrq", model.metadata().createdAt());
+        Assertions.assertEquals("smlmbtxhwgfwsrta", model.metadata().updatedAt());
+        Assertions.assertEquals("oezbrhubsk", model.metadata().deletedAt());
+        Assertions.assertEquals("dyg", model.displayName());
+        Assertions.assertEquals("kkqfqjbvle", model.spec().displayName());
+        Assertions.assertEquals("fmluiqtqzfavyvn", model.spec().availability());
+        Assertions.assertEquals("ybar", model.spec().cloud());
+        Assertions.assertEquals("uayjkqa", model.spec().zone());
+        Assertions.assertEquals("gzslesjcbhernnti", model.spec().region());
+        Assertions.assertEquals("djc", model.spec().kafkaBootstrapEndpoint());
+        Assertions.assertEquals("quwrbehwag", model.spec().httpEndpoint());
+        Assertions.assertEquals("buffkmrqemvvhm", model.spec().apiEndpoint());
+        Assertions.assertEquals("rjfut", model.spec().config().kind());
+        Assertions.assertEquals("ebjvewzcjzn", model.spec().environment().id());
+        Assertions.assertEquals("cpmguaadraufact", model.spec().environment().environment());
+        Assertions.assertEquals("hzovaj", model.spec().environment().related());
+        Assertions.assertEquals("iuxxpshneekulfg", model.spec().environment().resourceName());
+        Assertions.assertEquals("ubkwdle", model.spec().network().id());
+        Assertions.assertEquals("d", model.spec().network().environment());
+        Assertions.assertEquals("tujbazpju", model.spec().network().related());
+        Assertions.assertEquals("minyflnorwm", model.spec().network().resourceName());
+        Assertions.assertEquals("wpklvxw", model.spec().byok().id());
+        Assertions.assertEquals("gdxpg", model.spec().byok().related());
+        Assertions.assertEquals("chisze", model.spec().byok().resourceName());
+        Assertions.assertEquals("bjcrxgibbdaxco", model.status().phase());
+        Assertions.assertEquals(1224339207, model.status().cku());
     }
 }

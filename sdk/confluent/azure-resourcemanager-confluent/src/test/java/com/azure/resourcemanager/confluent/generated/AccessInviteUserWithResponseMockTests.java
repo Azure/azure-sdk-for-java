@@ -23,7 +23,7 @@ public final class AccessInviteUserWithResponseMockTests {
     @Test
     public void testInviteUserWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"uabzoghkt\",\"id\":\"yczhco\",\"metadata\":{\"self\":\"nhzqrottjzcfy\",\"resource_name\":\"pt\",\"created_at\":\"lohap\",\"updated_at\":\"nfszpyglqdhmrjz\",\"deleted_at\":\"l\"},\"email\":\"pjby\",\"auth_type\":\"sjoqcjenkyhfqzvs\",\"status\":\"fxjelg\",\"accepted_at\":\"pzqjhhhq\",\"expires_at\":\"w\"}";
+            = "{\"kind\":\"ewxeiqbpsm\",\"id\":\"mguaml\",\"metadata\":{\"self\":\"rgmsplzga\",\"resource_name\":\"cshhv\",\"created_at\":\"wgnxkympqanxrj\",\"updated_at\":\"xtwbta\",\"deleted_at\":\"pnyghs\"},\"email\":\"cyl\",\"auth_type\":\"gmnsghpxy\",\"status\":\"hdrwjjkh\",\"accepted_at\":\"omacluzvxnqmhr\",\"expires_at\":\"pd\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,27 +32,28 @@ public final class AccessInviteUserWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        InvitationRecord response = manager.access()
-            .inviteUserWithResponse("aumrrqmbzmqkrat", "nxwbjsidbirkfp",
-                new AccessInviteUserAccountModel().withOrganizationId("okdgoge")
-                    .withEmail("jymrhbg")
-                    .withUpn("ozkyewnfnzh")
-                    .withInvitedUserDetails(
-                        new AccessInvitedUserDetails().withInvitedEmail("o").withAuthType("ffjkutycyarnroo")),
-                com.azure.core.util.Context.NONE)
-            .getValue();
+        InvitationRecord response
+            = manager.access()
+                .inviteUserWithResponse("ljvrcmyfqipgxhnp", "myqwcab",
+                    new AccessInviteUserAccountModel().withOrganizationId("ui")
+                        .withEmail("ey")
+                        .withUpn("wlpaugmrmfjlrxwt")
+                        .withInvitedUserDetails(new AccessInvitedUserDetails().withInvitedEmail("khfkvcisi")
+                            .withAuthType("oaedsxjwuivedwcg")),
+                    com.azure.core.util.Context.NONE)
+                .getValue();
 
-        Assertions.assertEquals("uabzoghkt", response.kind());
-        Assertions.assertEquals("yczhco", response.id());
-        Assertions.assertEquals("nhzqrottjzcfy", response.metadata().self());
-        Assertions.assertEquals("pt", response.metadata().resourceName());
-        Assertions.assertEquals("lohap", response.metadata().createdAt());
-        Assertions.assertEquals("nfszpyglqdhmrjz", response.metadata().updatedAt());
-        Assertions.assertEquals("l", response.metadata().deletedAt());
-        Assertions.assertEquals("pjby", response.email());
-        Assertions.assertEquals("sjoqcjenkyhfqzvs", response.authType());
-        Assertions.assertEquals("fxjelg", response.status());
-        Assertions.assertEquals("pzqjhhhq", response.acceptedAt());
-        Assertions.assertEquals("w", response.expiresAt());
+        Assertions.assertEquals("ewxeiqbpsm", response.kind());
+        Assertions.assertEquals("mguaml", response.id());
+        Assertions.assertEquals("rgmsplzga", response.metadata().self());
+        Assertions.assertEquals("cshhv", response.metadata().resourceName());
+        Assertions.assertEquals("wgnxkympqanxrj", response.metadata().createdAt());
+        Assertions.assertEquals("xtwbta", response.metadata().updatedAt());
+        Assertions.assertEquals("pnyghs", response.metadata().deletedAt());
+        Assertions.assertEquals("cyl", response.email());
+        Assertions.assertEquals("gmnsghpxy", response.authType());
+        Assertions.assertEquals("hdrwjjkh", response.status());
+        Assertions.assertEquals("omacluzvxnqmhr", response.acceptedAt());
+        Assertions.assertEquals("pd", response.expiresAt());
     }
 }

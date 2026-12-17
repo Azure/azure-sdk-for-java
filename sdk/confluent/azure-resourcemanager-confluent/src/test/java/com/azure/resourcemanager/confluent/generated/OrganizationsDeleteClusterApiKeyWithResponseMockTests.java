@@ -28,7 +28,8 @@ public final class OrganizationsDeleteClusterApiKeyWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.organizations()
-            .deleteClusterApiKeyWithResponse("bmzyospsps", "c", "fkyjpmspbpssdfpp", com.azure.core.util.Context.NONE);
+            .deleteClusterApiKeyWithResponse("honqjujeickpz", "cpopmxel", "wcltyjede",
+                com.azure.core.util.Context.NONE);
 
     }
 }

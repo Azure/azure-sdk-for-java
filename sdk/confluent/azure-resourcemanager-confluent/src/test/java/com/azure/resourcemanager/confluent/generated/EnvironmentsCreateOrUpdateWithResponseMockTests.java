@@ -24,7 +24,7 @@ public final class EnvironmentsCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"xitp\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"ltkrl\",\"resourceName\":\"mtbdrvcqgu\",\"createdTimestamp\":\"zhomp\",\"updatedTimestamp\":\"qdurelyujlfyoum\",\"deletedTimestamp\":\"kyeclcdigpta\"}},\"id\":\"rzmq\",\"name\":\"ucycijo\",\"type\":\"lxiutgjcyzyzjdnr\"}";
+            = "{\"kind\":\"pkxkdtxfk\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"knvgmmbugtywat\",\"resourceName\":\"aqkue\",\"createdTimestamp\":\"groeshoyg\",\"updatedTimestamp\":\"byfqxkfaoy\",\"deletedTimestamp\":\"h\"}},\"id\":\"uvjmv\",\"name\":\"mtdwcky\",\"type\":\"roejnndl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,23 +34,23 @@ public final class EnvironmentsCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SCEnvironmentRecord response = manager.environments()
-            .define("hza")
-            .withExistingOrganization("sgftipwc", "byubhiqdxyurnpn")
-            .withKind("cnuhiigbylbuigv")
+            .define("bajbuscgduusi")
+            .withExistingOrganization("pxkiyf", "j")
+            .withKind("cblevpmc")
             .withStreamGovernanceConfig(new StreamGovernanceConfig().withPackageProperty(Package.ESSENTIALS))
-            .withMetadata(new SCMetadataEntity().withSelf("kdlbnbqx")
-                .withResourceName("csyhzlwxaeaov")
-                .withCreatedTimestamp("exdnd")
-                .withUpdatedTimestamp("dwead")
-                .withDeletedTimestamp("zmwntopagt"))
+            .withMetadata(new SCMetadataEntity().withSelf("xlzgsjgkzzl")
+                .withResourceName("fhbzffovwmbjlzq")
+                .withCreatedTimestamp("zpgvdwnapfd")
+                .withUpdatedTimestamp("owftptnuwjtks")
+                .withDeletedTimestamp("gcgqyhleseyqrhvy"))
             .create();
 
-        Assertions.assertEquals("xitp", response.kind());
+        Assertions.assertEquals("pkxkdtxfk", response.kind());
         Assertions.assertEquals(Package.ADVANCED, response.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("ltkrl", response.metadata().self());
-        Assertions.assertEquals("mtbdrvcqgu", response.metadata().resourceName());
-        Assertions.assertEquals("zhomp", response.metadata().createdTimestamp());
-        Assertions.assertEquals("qdurelyujlfyoum", response.metadata().updatedTimestamp());
-        Assertions.assertEquals("kyeclcdigpta", response.metadata().deletedTimestamp());
+        Assertions.assertEquals("knvgmmbugtywat", response.metadata().self());
+        Assertions.assertEquals("aqkue", response.metadata().resourceName());
+        Assertions.assertEquals("groeshoyg", response.metadata().createdTimestamp());
+        Assertions.assertEquals("byfqxkfaoy", response.metadata().updatedTimestamp());
+        Assertions.assertEquals("h", response.metadata().deletedTimestamp());
     }
 }

@@ -26,7 +26,7 @@ public final class MonitorTagRulesCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Deleted\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":true,\"sendActivityLogs\":true,\"filteringTags\":[{\"name\":\"zotqyryuzcb\",\"value\":\"qvx\",\"action\":\"Include\"},{\"name\":\"wfgtayxonsup\",\"value\":\"jlzqnhc\",\"action\":\"Include\"},{\"name\":\"ql\",\"value\":\"zoibgsxg\",\"action\":\"Exclude\"}]}},\"id\":\"yqo\",\"name\":\"mpqoxw\",\"type\":\"o\"}";
+            = "{\"properties\":{\"provisioningState\":\"Accepted\",\"logRules\":{\"sendAadLogs\":false,\"sendSubscriptionLogs\":true,\"sendActivityLogs\":true,\"filteringTags\":[{\"name\":\"vizbfhfo\",\"value\":\"acqpbtuodxesza\",\"action\":\"Exclude\"},{\"name\":\"elawumu\",\"value\":\"lzkwrrwoy\",\"action\":\"Exclude\"}]}},\"id\":\"cwyhahno\",\"name\":\"drkywuhps\",\"type\":\"fuurutlwexx\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,23 +36,26 @@ public final class MonitorTagRulesCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MonitorTagRule response = manager.monitorTagRules()
-            .define("juj")
-            .withExistingMonitor("awjutifd", "fmvigorqjbttzh", "aglkafhon")
-            .withProperties(new MonitorTagRuleProperties().withLogRules(new LogRules().withSendAadLogs(false)
-                .withSendSubscriptionLogs(false)
-                .withSendActivityLogs(true)
+            .define("jtszcof")
+            .withExistingMonitor("vk", "gnl", "zonzlrpiqywnc")
+            .withProperties(new MonitorTagRuleProperties().withLogRules(new LogRules().withSendAadLogs(true)
+                .withSendSubscriptionLogs(true)
+                .withSendActivityLogs(false)
                 .withFilteringTags(Arrays.asList(
-                    new FilteringTag().withName("elnwclt").withValue("edexxmlfm").withAction(TagAction.EXCLUDE),
-                    new FilteringTag().withName("scazuawxtzxpu")
-                        .withValue("wabzxrvxcushsp")
-                        .withAction(TagAction.EXCLUDE)))))
+                    new FilteringTag().withName("eljeamurvzmlovua")
+                        .withValue("shcxlpmjerbdk")
+                        .withAction(TagAction.EXCLUDE),
+                    new FilteringTag().withName("vidizozsdb").withValue("xjmonf").withAction(TagAction.EXCLUDE),
+                    new FilteringTag().withName("nwncypuuw")
+                        .withValue("tvuqjctzenkeifzz")
+                        .withAction(TagAction.INCLUDE)))))
             .create();
 
-        Assertions.assertTrue(response.properties().logRules().sendAadLogs());
+        Assertions.assertFalse(response.properties().logRules().sendAadLogs());
         Assertions.assertTrue(response.properties().logRules().sendSubscriptionLogs());
         Assertions.assertTrue(response.properties().logRules().sendActivityLogs());
-        Assertions.assertEquals("zotqyryuzcb", response.properties().logRules().filteringTags().get(0).name());
-        Assertions.assertEquals("qvx", response.properties().logRules().filteringTags().get(0).value());
-        Assertions.assertEquals(TagAction.INCLUDE, response.properties().logRules().filteringTags().get(0).action());
+        Assertions.assertEquals("vizbfhfo", response.properties().logRules().filteringTags().get(0).name());
+        Assertions.assertEquals("acqpbtuodxesza", response.properties().logRules().filteringTags().get(0).value());
+        Assertions.assertEquals(TagAction.EXCLUDE, response.properties().logRules().filteringTags().get(0).action());
     }
 }
