@@ -62,6 +62,18 @@ public final class WebPubSubUtil {
         return new WebPubSubClientAccessToken(token, url);
     }
 
+    /**
+     * Rejects path parameters that would navigate to another resource.
+     *
+     * @param value The path parameter value.
+     * @param name The parameter name.
+     */
+    public static void validatePathParameter(String value, String name) {
+        if (".".equals(value) || "..".equals(value)) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(name + " cannot be '.' or '..'."));
+        }
+    }
+
     private WebPubSubUtil() {
         // no instances
     }
