@@ -4,7 +4,7 @@
 
 ### Bugs Fixed
 
-- Fixed App Service certificate imports from HTTPS URLs.
+- Fixed App Service certificate imports from URLs. The download URL must use HTTPS.
 
 ## 2.57.2 (2026-12-11)
 
