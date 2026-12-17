@@ -90,28 +90,20 @@ function GetRemoteName($MainRemoteHttpsUrl, $MainRemoteSshUrl) {
 }
 
 function RestoreServiceTestResources($RepoRoot, $ServiceDirectoryName, $ReleaseTag) {
-  $templatePaths = @(
-    "sdk/$ServiceDirectoryName/test-resources.json"
-    "sdk/$ServiceDirectoryName/test-resources.bicep"
-  )
-  if ($ServiceDirectoryName -eq 'keyvault') {
-    # Key Vault keeps its shared fixture nested; released tests depend on its release-time outputs.
-    $templatePaths += @(
-      "sdk/keyvault/test-resources/test-resources.json"
-      "sdk/keyvault/test-resources/test-resources.bicep"
-    )
-  }
-  $indexPaths = git -C $RepoRoot --literal-pathspecs ls-files --cached -- $templatePaths
+  $servicePath = "sdk/$ServiceDirectoryName/"
+  $indexPaths = git -C $RepoRoot --literal-pathspecs ls-files -z --cached -- $servicePath
   if ($LASTEXITCODE -ne 0) {
     throw "Could not list tracked test-resource templates for $ServiceDirectoryName."
   }
-  $releasePaths = git -C $RepoRoot --literal-pathspecs ls-tree -r --name-only $ReleaseTag -- $templatePaths
+  $releasePaths = git -C $RepoRoot --literal-pathspecs ls-tree -rz --name-only $ReleaseTag -- $servicePath
   if ($LASTEXITCODE -ne 0) {
     throw "Could not list test-resource templates at $ReleaseTag."
   }
 
-  # Include index-only paths so restore removes the newer template when the format changed.
-  $restorePaths = $templatePaths | Where-Object { $_ -cin $indexPaths -or $_ -cin $releasePaths }
+  # Include index-only paths so restore removes templates that did not exist in the release.
+  $restorePaths = (@($indexPaths) + @($releasePaths)) -split "`0" |
+    Where-Object { $_ -cmatch '/test-resources\.(json|bicep)\z' } |
+    Select-Object -Unique
   if ($restorePaths) {
     git -C $RepoRoot --literal-pathspecs restore --source $ReleaseTag -W -S -- $restorePaths
     if ($LASTEXITCODE -ne 0) {

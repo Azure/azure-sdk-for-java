@@ -17,7 +17,9 @@ The script `New-TestResources.ps1` automates resource deployment.
 
 ## Step 1 – Deploy Test Resources
 
-Find the deployment template for the service you want to test:
+`New-TestResources.ps1` discovers `test-resources.bicep` and
+`test-resources.json` recursively under the service directory. Templates can
+also live at the service root:
 
 ```
 sdk/<service>/test-resources.bicep
@@ -41,6 +43,12 @@ the environment variable commands printed by the script instead.
 > See **Example 1** in that doc for the recommended invocation that creates a service principal and sets environment variables.
 
 The script prints the environment variable exports to set before running tests.
+
+When `eng/scripts/Generate-Patch.ps1` restores released tests, it also restores
+these templates from the release tag across the whole service directory. This
+can roll back a sibling package's fixture or remove one added after the tag.
+For example, patching a Communication package other than Email can still
+restore the fixture under `sdk/communication/azure-communication-email/`.
 
 ---
 

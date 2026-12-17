@@ -72,26 +72,56 @@ Describe 'RestoreServiceTestResources' {
         Get-Content -LiteralPath $unrelated | Should -Be 'current'
     }
 
-    It 'restores nested Key Vault templates and removes the newer format' {
-        $repository = (New-Item -ItemType Directory -Path (Join-Path $TestDrive 'keyvault-repo')).FullName
-        $nested = (New-Item -ItemType Directory -Path (Join-Path $repository 'sdk/keyvault/test-resources') -Force).FullName
+    It 'restores root and nested templates only within the selected service' {
+        $repository = (New-Item -ItemType Directory -Path (Join-Path $TestDrive 'recursive-restore')).FullName
+        $sharedPaths = @(
+            'sdk/example/test-resources.bicep'
+            'sdk/example/package [one]/test-resources.bicep'
+        )
+        $releaseOnly = 'sdk/example/package-two/fixtures/test-resources.json'
+        $currentOnly = @(
+            'sdk/example/package-two/fixtures/test-resources.bicep'
+            'sdk/example/package-three/test-resources.json'
+        )
+        $untouchedPaths = @(
+            'sdk/example/package-two/fixtures/custom-test-resources.bicep'
+            'sdk/example-other/test-resources.bicep'
+        )
+        foreach ($path in $sharedPaths + @($releaseOnly) + $currentOnly + $untouchedPaths) {
+            $null = New-Item -ItemType Directory -Path (Join-Path $repository (Split-Path $path -Parent)) -Force
+        }
+
         Invoke-FixtureGit $repository @('init', '-q')
-        Set-Content -LiteralPath (Join-Path $nested 'test-resources.json') -Value 'release'
+        foreach ($path in $sharedPaths + @($releaseOnly) + $untouchedPaths) {
+            Set-Content -LiteralPath (Join-Path $repository $path) -Value 'release'
+        }
         Invoke-FixtureGit $repository @('add', '-A')
         Invoke-FixtureGit $repository @('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
             '-c', 'commit.gpgsign=false', 'commit', '-qm', 'release')
         Invoke-FixtureGit $repository @('tag', 'test-release')
 
-        Remove-Item -LiteralPath (Join-Path $nested 'test-resources.json')
-        Set-Content -LiteralPath (Join-Path $nested 'test-resources.bicep') -Value 'current'
+        Remove-Item -LiteralPath (Join-Path $repository $releaseOnly)
+        foreach ($path in $sharedPaths + $currentOnly + $untouchedPaths) {
+            Set-Content -LiteralPath (Join-Path $repository $path) -Value 'current'
+        }
         Invoke-FixtureGit $repository @('add', '-A')
         Invoke-FixtureGit $repository @('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
             '-c', 'commit.gpgsign=false', 'commit', '-qm', 'current')
 
-        RestoreServiceTestResources $repository keyvault test-release
+        RestoreServiceTestResources $repository example test-release
 
-        Get-Content -LiteralPath (Join-Path $nested 'test-resources.json') | Should -Be 'release'
-        Join-Path $nested 'test-resources.bicep' | Should -Not -Exist
-        @(Invoke-FixtureGit $repository @('ls-files')) | Should -Not -Contain 'sdk/keyvault/test-resources/test-resources.bicep'
+        $indexPaths = @(Invoke-FixtureGit $repository @('ls-files'))
+        foreach ($path in $sharedPaths + @($releaseOnly)) {
+            Get-Content -LiteralPath (Join-Path $repository $path) | Should -Be 'release'
+            Invoke-FixtureGit $repository @('show', ":$path") | Should -Be 'release'
+        }
+        foreach ($path in $currentOnly) {
+            Test-Path -LiteralPath (Join-Path $repository $path) | Should -BeFalse
+            $indexPaths | Should -Not -Contain $path
+        }
+        foreach ($path in $untouchedPaths) {
+            Get-Content -LiteralPath (Join-Path $repository $path) | Should -Be 'current'
+            Invoke-FixtureGit $repository @('show', ":$path") | Should -Be 'current'
+        }
     }
 }
