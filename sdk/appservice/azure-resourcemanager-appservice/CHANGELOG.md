@@ -1,6 +1,6 @@
 # Release History
 
-## 2.58.0 (Unreleased)
+## 2.58.0 (2026-12-17)
 
 ### Bugs Fixed
 
