@@ -9,7 +9,7 @@ param endpointType string = 'cosmos'
 @description('The client OID to grant access to test resources.')
 param testApplicationOid string
 
-var storageMgmtApiVersion = '2022-05-01'
+var storageMgmtApiVersion = '2026-09-01'
 var blobDataContributorRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
 var location = resourceGroup().location
 var primaryAccountName = '${baseName}prim'
@@ -31,7 +31,6 @@ var networkAcls = {
   defaultAction: 'Allow'
 }
 var customCosmosRoleName = 'Azure Cosmos DB SDK role for Table Data Plane'
-var customCosmosRoleDescription = 'Azure Cosmos DB SDK role for Table Data Plane'
 var customCosmosRoleActions = [
   'Microsoft.DocumentDB/databaseAccounts/readMetadata'
   'Microsoft.DocumentDB/databaseAccounts/tables/*'
@@ -40,7 +39,7 @@ var customCosmosRoleActions = [
   'Microsoft.DocumentDB/databaseAccounts/throughputSettings/read'
 ]
 
-resource tableDataContributorRoleId_id 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = if (endpointType == 'storage') {
+resource tableDataContributorRoleId_id 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (endpointType == 'storage') {
   name: guid('tableDataContributorRoleId${resourceGroup().id}')
   properties: {
     roleDefinitionId: blobDataContributorRoleId
@@ -48,7 +47,7 @@ resource tableDataContributorRoleId_id 'Microsoft.Authorization/roleAssignments@
   }
 }
 
-resource primaryAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = if (endpointType == 'storage') {
+resource primaryAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = if (endpointType == 'storage') {
   name: primaryAccountName
   location: location
   sku: {
@@ -65,7 +64,7 @@ resource primaryAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = if (end
   }
 }
 
-resource Microsoft_DocumentDB_databaseAccounts_primaryAccount 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' = if (endpointType == 'cosmos') {
+resource Microsoft_DocumentDB_databaseAccounts_primaryAccount 'Microsoft.DocumentDB/databaseAccounts@2026-07-15' = if (endpointType == 'cosmos') {
   name: primaryAccountName
   location: location
   tags: {
@@ -106,12 +105,11 @@ resource Microsoft_DocumentDB_databaseAccounts_primaryAccount 'Microsoft.Documen
   }
 }
 
-resource primaryAccountName_customCosmosRole 'Microsoft.DocumentDB/databaseAccounts/tableRoleDefinitions@2024-11-15' = if (endpointType == 'cosmos') {
+resource primaryAccountName_customCosmosRole 'Microsoft.DocumentDB/databaseAccounts/tableRoleDefinitions@2026-07-15' = if (endpointType == 'cosmos') {
   parent: Microsoft_DocumentDB_databaseAccounts_primaryAccount
   name: '${guid(customCosmosRoleName)}'
   properties: {
     roleName: customCosmosRoleName
-    description: customCosmosRoleDescription
     permissions: [
       {
         dataActions: customCosmosRoleActions
@@ -123,7 +121,7 @@ resource primaryAccountName_customCosmosRole 'Microsoft.DocumentDB/databaseAccou
   }
 }
 
-resource Microsoft_DocumentDB_databaseAccounts_tableRoleAssignments_primaryAccountName_customCosmosRole 'Microsoft.DocumentDB/databaseAccounts/tableRoleAssignments@2024-11-15' = if (endpointType == 'cosmos') {
+resource Microsoft_DocumentDB_databaseAccounts_tableRoleAssignments_primaryAccountName_customCosmosRole 'Microsoft.DocumentDB/databaseAccounts/tableRoleAssignments@2026-07-15' = if (endpointType == 'cosmos') {
   parent: Microsoft_DocumentDB_databaseAccounts_primaryAccount
   name: '${guid(customCosmosRoleName)}'
   properties: {
@@ -135,5 +133,5 @@ resource Microsoft_DocumentDB_databaseAccounts_tableRoleAssignments_primaryAccou
 
 output TABLES_CONNECTION_STRING string = ((endpointType == 'storage')
   ? 'DefaultEndpointsProtocol=https;AccountName=${primaryAccountName};AccountKey=${listKeys(primaryAccount.id,storageMgmtApiVersion).keys[0].value};EndpointSuffix=core.windows.net/;'
-  : 'DefaultEndpointsProtocol=https;AccountName=${primaryAccountName};AccountKey=${listKeys(Microsoft_DocumentDB_databaseAccounts_primaryAccount.id,'2020-04-01').primaryMasterKey};EndpointSuffix=cosmos.azure.com:443/;')
+  : 'DefaultEndpointsProtocol=https;AccountName=${primaryAccountName};AccountKey=${listKeys(Microsoft_DocumentDB_databaseAccounts_primaryAccount.id,'2026-07-15').primaryMasterKey};EndpointSuffix=cosmos.azure.com:443/;')
 output TABLES_ENDPOINT string = 'https://${primaryAccountName}.table.${((endpointType=='storage')?'core.windows.net':'cosmos.azure.com:443')}'

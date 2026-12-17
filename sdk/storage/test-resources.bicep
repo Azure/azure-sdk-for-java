@@ -7,7 +7,7 @@ param tenantId string = '72f988bf-86f1-41af-91ab-2d7cd011db47'
 @description('The principal to assign the role to. This is application object id.')
 param testApplicationOid string
 
-var storageApiVersion = '2022-05-01'
+var storageApiVersion = '2026-09-01'
 var blobDataContributorRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 var contributorRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c'
 var blobDataOwnerRoleId = '/subscriptions/${subscription().subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/b7e6dc6d-f1e8-4753-8033-0f276bb0955b'
@@ -27,7 +27,7 @@ var location = resourceGroup().location
 var resourceGroupName = resourceGroup().name
 var subscriptionId = subscription().subscriptionId
 
-resource dataContributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource dataContributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('dataContributorRoleId${primaryAccountName}')
   properties: {
     roleDefinitionId: blobDataContributorRoleId
@@ -38,7 +38,7 @@ resource dataContributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssig
   ]
 }
 
-resource queueDataContributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource queueDataContributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('queueDataContributorRoleId${primaryAccountName}')
   properties: {
     roleDefinitionId: queueDataContributorRoleId
@@ -49,7 +49,7 @@ resource queueDataContributorRoleId_primaryAccount 'Microsoft.Authorization/role
   ]
 }
 
-resource contributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource contributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('contributorRoleId${primaryAccountName}')
   properties: {
     roleDefinitionId: contributorRoleId
@@ -60,7 +60,7 @@ resource contributorRoleId_primaryAccount 'Microsoft.Authorization/roleAssignmen
   ]
 }
 
-resource blobDataOwnerRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource blobDataOwnerRoleId_primaryAccount 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('blobDataOwnerRoleId${primaryAccountName}')
   properties: {
     roleDefinitionId: blobDataOwnerRoleId
@@ -71,7 +71,7 @@ resource blobDataOwnerRoleId_primaryAccount 'Microsoft.Authorization/roleAssignm
   ]
 }
 
-resource fileDataPrivilegedContributorRoleId_id 'Microsoft.Authorization/roleAssignments@2018-09-01-preview' = {
+resource fileDataPrivilegedContributorRoleId_id 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('fileDataPrivilegedContributorRoleId${resourceGroup().id}')
   properties: {
     roleDefinitionId: fileDataPrivilegedContributorRoleId
@@ -79,7 +79,7 @@ resource fileDataPrivilegedContributorRoleId_id 'Microsoft.Authorization/roleAss
   }
 }
 
-resource primaryAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource primaryAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: primaryAccountName
   location: location
   sku: {
@@ -112,13 +112,13 @@ resource primaryAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource dataLakeAccountName_testscope1 'Microsoft.Storage/storageAccounts/encryptionScopes@2022-05-01' = {
+resource dataLakeAccountName_testscope1 'Microsoft.Storage/storageAccounts/encryptionScopes@2026-09-01' = {
   parent: dataLakeAccount
   name: 'testscope1'
   properties: {}
 }
 
-resource primaryAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2022-05-01' = {
+resource primaryAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: primaryAccount
   name: 'default'
   properties: {
@@ -129,7 +129,7 @@ resource primaryAccountName_default 'Microsoft.Storage/storageAccounts/blobServi
   }
 }
 
-resource Microsoft_Storage_storageAccounts_fileServices_primaryAccountName_default 'Microsoft.Storage/storageAccounts/fileServices@2022-05-01' = {
+resource Microsoft_Storage_storageAccounts_fileServices_primaryAccountName_default 'Microsoft.Storage/storageAccounts/fileServices@2026-09-01' = {
   parent: primaryAccount
   name: 'default'
   properties: {
@@ -140,19 +140,19 @@ resource Microsoft_Storage_storageAccounts_fileServices_primaryAccountName_defau
   }
 }
 
-resource primaryAccountName_testscope1 'Microsoft.Storage/storageAccounts/encryptionScopes@2022-05-01' = {
+resource primaryAccountName_testscope1 'Microsoft.Storage/storageAccounts/encryptionScopes@2026-09-01' = {
   parent: primaryAccount
   name: 'testscope1'
   properties: {}
 }
 
-resource primaryAccountName_testscope2 'Microsoft.Storage/storageAccounts/encryptionScopes@2022-05-01' = {
+resource primaryAccountName_testscope2 'Microsoft.Storage/storageAccounts/encryptionScopes@2026-09-01' = {
   parent: primaryAccount
   name: 'testscope2'
   properties: {}
 }
 
-resource secondaryAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource secondaryAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: secondaryAccountName
   location: location
   sku: {
@@ -185,7 +185,7 @@ resource secondaryAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource softDeleteAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource softDeleteAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: softDeleteAccountName
   location: location
   sku: {
@@ -218,7 +218,7 @@ resource softDeleteAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource softDeleteAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2022-05-01' = {
+resource softDeleteAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: softDeleteAccount
   name: 'default'
   properties: {
@@ -233,7 +233,7 @@ resource softDeleteAccountName_default 'Microsoft.Storage/storageAccounts/blobSe
   }
 }
 
-resource Microsoft_Storage_storageAccounts_fileServices_softDeleteAccountName_default 'Microsoft.Storage/storageAccounts/fileServices@2022-05-01' = {
+resource Microsoft_Storage_storageAccounts_fileServices_softDeleteAccountName_default 'Microsoft.Storage/storageAccounts/fileServices@2026-09-01' = {
   parent: softDeleteAccount
   name: 'default'
   properties: {
@@ -244,7 +244,7 @@ resource Microsoft_Storage_storageAccounts_fileServices_softDeleteAccountName_de
   }
 }
 
-resource premiumAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource premiumAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: premiumAccountName
   location: location
   sku: {
@@ -277,7 +277,7 @@ resource premiumAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource versionedAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource versionedAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: versionedAccountName
   location: location
   sku: {
@@ -310,7 +310,7 @@ resource versionedAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource versionedAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2022-05-01' = {
+resource versionedAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: versionedAccount
   name: 'default'
   properties: {
@@ -318,7 +318,7 @@ resource versionedAccountName_default 'Microsoft.Storage/storageAccounts/blobSer
   }
 }
 
-resource dataLakeAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource dataLakeAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: dataLakeAccountName
   location: location
   sku: {
@@ -352,7 +352,7 @@ resource dataLakeAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource dataLakeAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2022-05-01' = {
+resource dataLakeAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: dataLakeAccount
   name: 'default'
   properties: {
@@ -363,7 +363,7 @@ resource dataLakeAccountName_default 'Microsoft.Storage/storageAccounts/blobServ
   }
 }
 
-resource dataLakeSoftDeleteAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource dataLakeSoftDeleteAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: dataLakeSoftDeleteAccountName
   location: location
   sku: {
@@ -397,7 +397,7 @@ resource dataLakeSoftDeleteAccount 'Microsoft.Storage/storageAccounts@2022-05-01
   }
 }
 
-resource dataLakeSoftDeleteAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2022-05-01' = {
+resource dataLakeSoftDeleteAccountName_default 'Microsoft.Storage/storageAccounts/blobServices@2026-09-01' = {
   parent: dataLakeSoftDeleteAccount
   name: 'default'
   properties: {
@@ -408,7 +408,7 @@ resource dataLakeSoftDeleteAccountName_default 'Microsoft.Storage/storageAccount
   }
 }
 
-resource premiumFileAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
+resource premiumFileAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = {
   name: premiumFileAccountName
   location: location
   sku: {
@@ -437,7 +437,7 @@ resource premiumFileAccount 'Microsoft.Storage/storageAccounts@2022-05-01' = {
   }
 }
 
-resource keyvault 'Microsoft.KeyVault/vaults@2016-10-01' = {
+resource keyvault 'Microsoft.KeyVault/vaults@2026-05-15' = {
   name: keyvaultName
   location: location
   properties: {
@@ -446,6 +446,8 @@ resource keyvault 'Microsoft.KeyVault/vaults@2016-10-01' = {
       name: 'premium'
     }
     tenantId: tenantId
+    // API 2026-02-01+ defaults new vaults to RBAC; keep the access-policy model the tests rely on.
+    enableRbacAuthorization: false
     accessPolicies: [
       {
         tenantId: tenantId

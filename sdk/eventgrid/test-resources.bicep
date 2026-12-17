@@ -12,7 +12,7 @@ param testApplicationOid string
 var namespaceName = '${baseName}-2'
 var topicName = 'testtopic1'
 var subscriptionName = 'testsubscription1'
-var apiVersion = '2022-06-15'
+var apiVersion = '2025-02-15'
 var eventGridTopicName = '${baseName}topic'
 var cloudeventTopicName = '${baseName}cloudevent-topic'
 var cloudeventDomainName = '${baseName}cloudevent-domain'
@@ -25,7 +25,7 @@ var partnerTopicName = '${baseName}partner-topic'
 var eventGridDataSenderRoleId = 'd5a91429-5739-47e2-a06b-3470a27159e7'
 var eventGridDataContributorRoleId = '1d8c3fe3-8864-474b-8749-01e3783e8157'
 
-resource namespace 'Microsoft.EventGrid/namespaces@2024-06-01-preview' = {
+resource namespace 'Microsoft.EventGrid/namespaces@2025-02-15' = {
   name: namespaceName
   location: resourceGroup().location
   sku: {
@@ -38,7 +38,7 @@ resource namespace 'Microsoft.EventGrid/namespaces@2024-06-01-preview' = {
   }
 }
 
-resource namespaceName_topic 'Microsoft.EventGrid/namespaces/topics@2024-06-01-preview' = {
+resource namespaceName_topic 'Microsoft.EventGrid/namespaces/topics@2025-02-15' = {
   parent: namespace
   name: '${topicName}'
   properties: {
@@ -48,7 +48,7 @@ resource namespaceName_topic 'Microsoft.EventGrid/namespaces/topics@2024-06-01-p
   }
 }
 
-resource namespaceName_topicName_subscription 'Microsoft.EventGrid/namespaces/topics/eventSubscriptions@2024-06-01-preview' = {
+resource namespaceName_topicName_subscription 'Microsoft.EventGrid/namespaces/topics/eventSubscriptions@2025-02-15' = {
   parent: namespaceName_topic
   name: subscriptionName
   properties: {
@@ -67,12 +67,12 @@ resource namespaceName_topicName_subscription 'Microsoft.EventGrid/namespaces/to
   }
 }
 
-resource eventGridTopic 'Microsoft.EventGrid/topics@2022-06-15' = {
+resource eventGridTopic 'Microsoft.EventGrid/topics@2025-02-15' = {
   name: eventGridTopicName
   location: resourceGroup().location
 }
 
-resource cloudeventTopic 'Microsoft.EventGrid/topics@2022-06-15' = {
+resource cloudeventTopic 'Microsoft.EventGrid/topics@2025-02-15' = {
   name: cloudeventTopicName
   location: resourceGroup().location
   properties: {
@@ -80,7 +80,7 @@ resource cloudeventTopic 'Microsoft.EventGrid/topics@2022-06-15' = {
   }
 }
 
-resource cloudeventDomain 'Microsoft.EventGrid/domains@2022-06-15' = {
+resource cloudeventDomain 'Microsoft.EventGrid/domains@2025-02-15' = {
   name: cloudeventDomainName
   location: resourceGroup().location
   properties: {
@@ -88,7 +88,7 @@ resource cloudeventDomain 'Microsoft.EventGrid/domains@2022-06-15' = {
   }
 }
 
-resource customeventTopic 'Microsoft.EventGrid/topics@2022-06-15' = {
+resource customeventTopic 'Microsoft.EventGrid/topics@2025-02-15' = {
   name: customeventTopicName
   location: resourceGroup().location
   properties: {
@@ -122,12 +122,12 @@ resource customeventTopic 'Microsoft.EventGrid/topics@2022-06-15' = {
   }
 }
 
-resource partnerRegistration 'Microsoft.EventGrid/partnerRegistrations@2022-06-15' = {
+resource partnerRegistration 'Microsoft.EventGrid/partnerRegistrations@2025-02-15' = {
   name: partnerRegistrationName
   location: 'global'
 }
 
-resource partnerConfiguration 'Microsoft.EventGrid/partnerConfigurations@2022-06-15' = {
+resource partnerConfiguration 'Microsoft.EventGrid/partnerConfigurations@2025-02-15' = {
   name: partnerConfigurationName
   location: 'global'
   properties: {
@@ -141,7 +141,7 @@ resource partnerConfiguration 'Microsoft.EventGrid/partnerConfigurations@2022-06
   }
 }
 
-resource partnerNamespace 'Microsoft.EventGrid/partnerNamespaces@2022-06-15' = {
+resource partnerNamespace 'Microsoft.EventGrid/partnerNamespaces@2025-02-15' = {
   name: partnerNamespaceName
   location: resourceGroup().location
   properties: {
@@ -153,7 +153,7 @@ resource partnerNamespace 'Microsoft.EventGrid/partnerNamespaces@2022-06-15' = {
   ]
 }
 
-resource partnerNamespaceName_partnerChannel 'Microsoft.EventGrid/partnerNamespaces/channels@2022-06-15' = {
+resource partnerNamespaceName_partnerChannel 'Microsoft.EventGrid/partnerNamespaces/channels@2025-02-15' = {
   parent: partnerNamespace
   name: '${partnerChannelName}'
   properties: {
@@ -167,21 +167,19 @@ resource partnerNamespaceName_partnerChannel 'Microsoft.EventGrid/partnerNamespa
   }
 }
 
-resource id_testApplicationOid_eventGridDataSenderRoleId 'Microsoft.Authorization/roleAssignments@2019-04-01-preview' = {
+resource id_testApplicationOid_eventGridDataSenderRoleId 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(resourceGroup().id, testApplicationOid, eventGridDataSenderRoleId)
   properties: {
     roleDefinitionId: resourceId('Microsoft.Authorization/roleDefinitions', eventGridDataSenderRoleId)
     principalId: testApplicationOid
-    scope: resourceGroup().id
   }
 }
 
-resource id_testApplicationOid_eventGridDataContributorRoleId 'Microsoft.Authorization/roleAssignments@2019-04-01-preview' = {
+resource id_testApplicationOid_eventGridDataContributorRoleId 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(resourceGroup().id, testApplicationOid, eventGridDataContributorRoleId)
   properties: {
     roleDefinitionId: resourceId('Microsoft.Authorization/roleDefinitions', eventGridDataContributorRoleId)
     principalId: testApplicationOid
-    scope: resourceGroup().id
   }
 }
 
@@ -198,7 +196,7 @@ output AZURE_EVENTGRID_CUSTOM_KEY string = listKeys(customeventTopic.id, apiVers
 output EVENTGRID_PARTNER_NAMESPACE_TOPIC_ENDPOINT string = partnerNamespace.properties.endpoint
 output EVENTGRID_PARTNER_NAMESPACE_TOPIC_KEY string = listKeys(partnerNamespace.id, apiVersion).key1
 output EVENTGRID_PARTNER_CHANNEL_NAME string = partnerChannelName
-output EVENTGRID_KEY string = listKeys(namespace.id, '2024-06-01-preview').key1
-output EVENTGRID_ENDPOINT string = 'https://${reference(namespace.id,'2024-06-01-preview').topicsConfiguration.hostname}'
+output EVENTGRID_KEY string = listKeys(namespace.id, '2025-02-15').key1
+output EVENTGRID_ENDPOINT string = 'https://${reference(namespace.id,'2025-02-15').topicsConfiguration.hostname}'
 output EVENTGRID_TOPIC_NAME string = topicName
 output EVENTGRID_EVENT_SUBSCRIPTION_NAME string = subscriptionName

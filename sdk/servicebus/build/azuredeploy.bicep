@@ -2,7 +2,7 @@
 param serviceBusNamespaceName string
 
 var location = resourceGroup().location
-var sbVersion = '2015-08-01'
+var sbVersion = '2026-01-01'
 var defaultSASKeyName = 'RootManageSharedAccessKey'
 var authRuleResourceId = resourceId(
   'Microsoft.ServiceBus/namespaces/authorizationRules',
@@ -10,7 +10,7 @@ var authRuleResourceId = resourceId(
   defaultSASKeyName
 )
 
-resource serviceBusNamespace 'Microsoft.ServiceBus/Namespaces@2015-08-01' = {
+resource serviceBusNamespace 'Microsoft.ServiceBus/Namespaces@2026-01-01' = {
   name: serviceBusNamespaceName
   location: location
   sku: {

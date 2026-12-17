@@ -23,7 +23,7 @@ param partitionsCount int = 5
 @description('Number of days a message will be retained for in the event hub')
 param retentionTimeInDays int = 1
 
-var apiVersion = '2022-10-01-preview'
+var apiVersion = '2026-01-01'
 var avroNamespaceName = '${baseName}-avro'
 var customNamespaceName = '${baseName}-custom'
 var jsonNamespaceName = '${baseName}-json'
@@ -32,7 +32,7 @@ var schemaRegistryEndpointCustom = 'https://${customNamespaceName}.servicebus.wi
 var schemaRegistryEndpointJson = 'https://${jsonNamespaceName}.servicebus.windows.net'
 var schemaRegistryGroup = 'azsdk_java_group'
 
-resource avroNamespace 'Microsoft.EventHub/namespaces@2022-10-01-preview' = {
+resource avroNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
   name: avroNamespaceName
   location: location
   sku: {
@@ -48,7 +48,7 @@ resource avroNamespace 'Microsoft.EventHub/namespaces@2022-10-01-preview' = {
   }
 }
 
-resource customNamespace 'Microsoft.EventHub/namespaces@2022-10-01-preview' = {
+resource customNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
   name: customNamespaceName
   location: location
   sku: {
@@ -64,7 +64,7 @@ resource customNamespace 'Microsoft.EventHub/namespaces@2022-10-01-preview' = {
   }
 }
 
-resource jsonNamespace 'Microsoft.EventHub/namespaces@2022-10-01-preview' = {
+resource jsonNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
   name: jsonNamespaceName
   location: location
   sku: {
@@ -80,37 +80,33 @@ resource jsonNamespace 'Microsoft.EventHub/namespaces@2022-10-01-preview' = {
   }
 }
 
-resource avroSchemaGroup 'Microsoft.EventHub/namespaces/schemagroups@2022-10-01-preview' = {
+resource avroSchemaGroup 'Microsoft.EventHub/namespaces/schemagroups@2026-01-01' = {
   parent: avroNamespace
   name: schemaRegistryGroup
-  location: location
   properties: {
     schemaType: 'avro'
   }
 }
 
-resource customSchemaGroup 'Microsoft.EventHub/namespaces/schemagroups@2022-10-01-preview' = {
+resource customSchemaGroup 'Microsoft.EventHub/namespaces/schemagroups@2026-01-01' = {
   parent: customNamespace
   name: schemaRegistryGroup
-  location: location
   properties: {
     schemaType: 'custom'
   }
 }
 
-resource jsonSchemaGroup 'Microsoft.EventHub/namespaces/schemagroups@2022-10-01-preview' = {
+resource jsonSchemaGroup 'Microsoft.EventHub/namespaces/schemagroups@2026-01-01' = {
   parent: jsonNamespace
   name: schemaRegistryGroup
-  location: location
   properties: {
     schemaType: 'json'
   }
 }
 
-resource avroEventHub 'Microsoft.EventHub/namespaces/eventhubs@2022-10-01-preview' = {
+resource avroEventHub 'Microsoft.EventHub/namespaces/eventhubs@2026-01-01' = {
   parent: avroNamespace
   name: eventHubName
-  location: location
   properties: {
     messageRetentionInDays: 1
     partitionCount: 5
@@ -118,10 +114,9 @@ resource avroEventHub 'Microsoft.EventHub/namespaces/eventhubs@2022-10-01-previe
   }
 }
 
-resource avroAuthorizationRule 'Microsoft.EventHub/namespaces/AuthorizationRules@2022-10-01-preview' = {
+resource avroAuthorizationRule 'Microsoft.EventHub/namespaces/AuthorizationRules@2026-01-01' = {
   parent: avroNamespace
   name: 'RootManageSharedAccessKey'
-  location: location
   properties: {
     rights: [
       'Listen'

@@ -11,7 +11,7 @@ param tenantId string = '72f988bf-86f1-41af-91ab-2d7cd011db47'
 var eventHubsNamespaceName = 'eventhub${baseName}'
 var location = resourceGroup().location
 
-resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2017-04-01' = {
+resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
   name: eventHubsNamespaceName
   location: location
   sku: {
@@ -23,15 +23,14 @@ resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2017-04-01' = {
     zoneRedundant: false
     isAutoInflateEnabled: false
     maximumThroughputUnits: 0
-    disableLocalAuth: true
+    disableLocalAuth: false
     kafkaEnabled: true
   }
 }
 
-resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2017-04-01' = {
+resource eventHub 'Microsoft.EventHub/namespaces/eventhubs@2026-01-01' = {
   parent: eventHubsNamespace
   name: eventHubName
-  location: location
   properties: {
     messageRetentionInDays: 1
     partitionCount: 5

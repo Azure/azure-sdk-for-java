@@ -28,18 +28,18 @@ var serviceBusDataOwnerRoleId = '/subscriptions/${subscription().subscriptionId}
 var sharedAccessKeyName = 'RootManageSharedAccessKey'
 var topicName = 'topic'
 
-resource namespace 'Microsoft.ServiceBus/namespaces@2021-01-01-preview' = {
+resource namespace 'Microsoft.ServiceBus/namespaces@2026-01-01' = {
   name: namespaceName
   location: location
   sku: {
     name: 'Premium'
   }
   properties: {
-    disableLocalAuth: true
+    disableLocalAuth: false
   }
 }
 
-resource namespaceName_sharedAccessKey 'Microsoft.ServiceBus/namespaces/AuthorizationRules@2021-01-01-preview' = {
+resource namespaceName_sharedAccessKey 'Microsoft.ServiceBus/namespaces/AuthorizationRules@2026-01-01' = {
   parent: namespace
   name: sharedAccessKeyName
   properties: {
@@ -51,7 +51,7 @@ resource namespaceName_sharedAccessKey 'Microsoft.ServiceBus/namespaces/Authoriz
   }
 }
 
-resource dataOwnerRoleId_base 'Microsoft.Authorization/roleAssignments@2018-01-01-preview' = {
+resource dataOwnerRoleId_base 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid('dataOwnerRoleId${baseName}')
   properties: {
     roleDefinitionId: serviceBusDataOwnerRoleId
@@ -62,7 +62,7 @@ resource dataOwnerRoleId_base 'Microsoft.Authorization/roleAssignments@2018-01-0
   ]
 }
 
-resource topics 'Microsoft.ServiceBus/namespaces/topics@2021-01-01-preview' = [
+resource topics 'Microsoft.ServiceBus/namespaces/topics@2026-01-01' = [
   for i in range(0, numberOfInstances): {
     parent: namespace
     name: '${topicName}-${i}'
@@ -73,7 +73,7 @@ resource topics 'Microsoft.ServiceBus/namespaces/topics@2021-01-01-preview' = [
   }
 ]
 
-resource queues 'Microsoft.ServiceBus/namespaces/queues@2021-01-01-preview' = [
+resource queues 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = [
   for i in range(0, numberOfInstances): {
     parent: namespace
     name: '${queueName}-${i}'
@@ -86,7 +86,7 @@ resource queues 'Microsoft.ServiceBus/namespaces/queues@2021-01-01-preview' = [
   }
 ]
 
-resource sessionQueues 'Microsoft.ServiceBus/namespaces/queues@2021-01-01-preview' = [
+resource sessionQueues 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = [
   for i in range(0, numberOfInstances): {
     parent: namespace
     name: '${queueSessionName}-${i}'
@@ -98,7 +98,7 @@ resource sessionQueues 'Microsoft.ServiceBus/namespaces/queues@2021-01-01-previe
   }
 ]
 
-resource subscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2021-01-01-preview' = [
+resource subscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2026-01-01' = [
   for i in range(0, numberOfInstances): {
     parent: topics[i]
     name: subscriptionName
@@ -110,7 +110,7 @@ resource subscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@202
   }
 ]
 
-resource sessionSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2021-01-01-preview' = [
+resource sessionSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2026-01-01' = [
   for i in range(0, numberOfInstances): {
     parent: topics[i]
     name: subscriptionSessionName
@@ -125,7 +125,7 @@ resource sessionSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscripti
 output AZURE_TENANT_ID string = tenantId
 output AZURE_CLIENT_ID string = testApplicationId
 output AZURE_SERVICEBUS_FULLY_QUALIFIED_DOMAIN_NAME string = concat(namespaceName, serviceBusEndpointSuffix)
-output AZURE_SERVICEBUS_NAMESPACE_CONNECTION_STRING string = listkeys(authRuleResourceId, '2021-01-01-preview').primaryConnectionString
+output AZURE_SERVICEBUS_NAMESPACE_CONNECTION_STRING string = listkeys(authRuleResourceId, '2026-01-01').primaryConnectionString
 output AZURE_SERVICEBUS_QUEUE_NAME string = queueName
 output AZURE_SERVICEBUS_SESSION_QUEUE_NAME string = queueSessionName
 output AZURE_SERVICEBUS_TOPIC_NAME string = topicName
