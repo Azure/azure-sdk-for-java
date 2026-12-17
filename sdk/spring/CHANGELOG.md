@@ -7,7 +7,7 @@ Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies 
 
 #### Breaking Changes
 
-- Key Vault references now require HTTPS and a supported Azure Key Vault DNS suffix. Custom hosts and ports are rejected.
+- Key Vault references now require HTTPS and a supported Azure Key Vault DNS suffix. Custom hosts and ports are rejected. ([#51727](https://github.com/Azure/azure-sdk-for-java/pull/51727))
 
 #### Bugs Fixed
 
