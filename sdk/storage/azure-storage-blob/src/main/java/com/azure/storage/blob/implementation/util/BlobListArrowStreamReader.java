@@ -615,11 +615,15 @@ final class BlobListArrowStreamReader {
         Map<String, String> get(int index) {
             int start = body.getInt(bodyStart + (int) offsets.offset + index * 4);
             int end = body.getInt(bodyStart + (int) offsets.offset + (index + 1) * 4);
-            Map<String, String> map = new HashMap<>();
+            if (start >= end) {
+                return null;
+            }
+            int entries = Math.min(12, end - start);
+            Map<String, String> map = new HashMap<>((entries * 4 + 2) / 3);
             for (int entry = start; entry < end; entry++) {
                 map.put(keys.get(entry), values.get(entry));
             }
-            return map.isEmpty() ? null : map;
+            return map;
         }
     }
 }
