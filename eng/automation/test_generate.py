@@ -97,16 +97,16 @@ class TestRevapiCheck(unittest.TestCase):
     def test_check_result(self, run, _):
         error = "java.class.removed: class com.azure.resourcemanager.advisor.models.ConfigurationListResult: Removed."
         for returncode, output, expected in (
-            (0, "[INFO] Comparing [advisor:1.0.0] against [advisor:1.1.0].", (False, [])),
+            (0, "[INFO] Comparing [advisor:1.0.0] against [advisor:1.1.0].", False),
             (
                 1,
                 "[ERROR] Failed to execute goal: The following API problems caused the build to fail:\n"
                 f"[ERROR] {error} https://revapi.org/error\n[ERROR] -> [Help 1]",
-                (True, [error]),
+                True,
             ),
-            (1, "[ERROR] the following api problems caused the build to fail:", (True, [])),
+            (1, "[ERROR] the following api problems caused the build to fail:", True),
             (1, "[ERROR] Could not resolve artifacts", None),
-            (0, "[INFO] Skipping execution", (False, [])),
+            (0, "[INFO] Skipping execution", False),
         ):
             with self.subTest(output=output):
                 run.return_value = CompletedProcess([], returncode, stdout=output)
@@ -116,7 +116,7 @@ class TestRevapiCheck(unittest.TestCase):
 
 class TestValidationPackageOutput(unittest.TestCase):
 
-    def test_management_validation_prefers_revapi_and_falls_back_to_changelog(self):
+    def test_management_validation_uses_revapi_only_for_breaking_change_flag(self):
         config = {
             "specFolder": ".",
             "headSha": "sha",
@@ -124,12 +124,12 @@ class TestValidationPackageOutput(unittest.TestCase):
             "runMode": "spec-pull-request",
         }
         folder = os.path.join("sdk", "advisor", "azure-resourcemanager-advisor")
-        for version, revapi_result, ga_version, expected in (
-            ("1.1.0", (False, []), "1.0.0", (False, [])),
-            ("1.1.0", (True, ["Revapi item"]), "1.0.0", (True, ["Revapi item"])),
-            ("1.1.0-beta.1", (True, ["Revapi item"]), "1.0.0", (True, ["Revapi item"])),
-            ("1.1.0", None, "1.0.0", (True, ["Changelog item"])),
-            ("1.0.0-beta.1", None, None, (False, [])),
+        for version, revapi_result, ga_version, expected_breaking in (
+            ("1.1.0", False, "1.0.0", False),
+            ("1.1.0", True, "1.0.0", True),
+            ("1.1.0-beta.1", True, "1.0.0", True),
+            ("1.1.0", None, "1.0.0", True),
+            ("1.0.0-beta.1", None, None, False),
         ):
             revapi = Mock(return_value=revapi_result)
             with self.subTest(version=version, revapi_result=revapi_result, ga_version=ga_version), patch.multiple(
@@ -158,8 +158,8 @@ class TestValidationPackageOutput(unittest.TestCase):
                     result["changelog"],
                     {
                         "content": "Changelog" if ga_version else "",
-                        "hasBreakingChange": expected[0],
-                        "breakingChangeItems": expected[1],
+                        "hasBreakingChange": expected_breaking,
+                        "breakingChangeItems": ["Changelog item"] if ga_version else [],
                     },
                 )
                 self.assertEqual(revapi.called, ga_version is not None)
