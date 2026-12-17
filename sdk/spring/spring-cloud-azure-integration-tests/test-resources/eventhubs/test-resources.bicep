@@ -110,7 +110,9 @@ resource networkRuleSet 'Microsoft.EventHub/namespaces/networkRuleSets@2026-01-0
   parent: eventHubsNamespace
   name: 'default'
   properties: {
-    defaultAction: 'Deny'
+    // The original 2018-01-01-preview template used 'Deny' with no rules, which that API treated as allow-all.
+    // Newer APIs reject that combination (InvalidNetworkRuleSetUpdate), so 'Allow' keeps the same public access.
+    defaultAction: 'Allow'
     virtualNetworkRules: []
     ipRules: []
   }
