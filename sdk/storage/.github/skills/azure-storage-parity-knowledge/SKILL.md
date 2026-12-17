@@ -2,7 +2,7 @@
 name: azure-storage-parity-knowledge
 description: 'Track corrections during Storage parity and PR feedback; evaluate reusable lessons after verification; propose versioned skill changes for team review.'
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Storage correction retrospective
@@ -20,6 +20,11 @@ corrections. Summarize without transcripts, identities, secrets or raw logs.
 Update the same entry on retries; keep distinct occurrences of repeated mistakes.
 
 ## After verification
+
+For each repeated correction, first ask whether the
+[verification engine](../azure-storage-verification/SKILL.md) can detect it
+from independent evidence. If so, propose a rule with a failing Pester
+fixture and a passing control. Keep judgment calls in independent review.
 
 Before handoff, including failure or blockage, reconcile the log with available
 conversation, review and verification evidence. Group by owner and underlying

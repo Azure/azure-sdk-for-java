@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sourceBase", "sourceHead", "javaBase", "tests", "changelogs"],
+  "properties": {
+    "sourceBase": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sourceHead": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "javaBase": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "tests": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["module", "class", "method", "cases"],
+        "properties": {
+          "module": {"type": "string", "pattern": "^azure-storage-[a-z0-9-]+$"},
+          "class": {"type": "string", "pattern": "^[A-Za-z_]\\w*(\\.[A-Za-z_]\\w*)+$"},
+          "method": {"type": "string", "pattern": "^[A-Za-z_]\\w*$"},
+          "cases": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "changelogs": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^azure-storage-[a-z0-9-]+$"}
+    }
+  }
+}

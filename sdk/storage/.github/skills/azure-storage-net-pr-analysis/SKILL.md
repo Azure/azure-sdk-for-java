@@ -1,7 +1,7 @@
 ---
 name: azure-storage-net-pr-analysis
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 description: 'Analyze a .NET Azure Storage PR as the source for Java feature parity. Use when classifying generated versus handwritten changes, identifying wire behavior, or inventorying source APIs and tests before a port.'
 ---
 
@@ -106,6 +106,10 @@ release scaffolding.
    is not a prerequisite.
 
 ## Done signal
+
+For [design](../azure-storage-parity-design/SKILL.md), cite where .NET
+enforces each rule, what is shared or left local, and which cases establish
+the boundary. Separate documented intent from inferred design rationale.
 
 Return the source PR/head and comparison boundary, classification method and
 uncertainties, complete behavior/API inventory with peer findings, test inventory, spec pin, and

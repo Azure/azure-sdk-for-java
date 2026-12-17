@@ -2,7 +2,7 @@
 name: azure-storage-harness-evaluation
 description: 'Compare Storage skill changes on an unbuilt Java feature; run isolated blind A/B implementations; collect independent engineer and model reviews; produce an after-action report. Not for SDK performance benchmarks or ordinary PR reviews.'
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Blind Storage harness evaluation

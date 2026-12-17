@@ -1,7 +1,7 @@
 ---
 name: azure-storage-parity-review
 metadata:
-  version: "1.1.0"
+  version: "1.4.0"
 description: 'Perform a read-only review of the actual Java Storage change against the complete .NET source PR. Use at the end of a parity port or when asked whether a Java PR preserves .NET behavior, API intent, wire semantics, and test coverage.'
 ---
 
@@ -66,6 +66,11 @@ substitutes for the source and destination.
    with the new production behavior removed, omitted failure cases, or one
    client's tests incorrectly being used as evidence for another client.
 
+   Check [service tests and fixtures](../azure-storage-java-test-catalog/SKILL.md#implement-mode).
+   Missing applicable service tests are gaps even in an offline review.
+   Confirm that each format's assertions would fail if decoding were removed.
+   Report blocked runs separately from missing implementations.
+
    Check [test placement](../azure-storage-java-test-catalog/references/test-placement.md):
    service-backed cases should extend existing operation/client API test files.
    Every new test file needs a concrete reason an existing home is unsuitable;
@@ -87,6 +92,10 @@ substitutes for the source and destination.
    or that parity passed.
 
 ## Final .NET-to-Java comparison
+
+Ask which sites must change together if the rule evolves. Challenge duplicate
+policy and abstractions that blur distinct service contracts. Cite the concrete
+maintenance risk, not just similar syntax. Verify equivalent sibling coverage.
 
 Compare the pinned .NET implementation and tests directly with the final
 Java candidate, not just the brief or the maker's inventory. Use the coverage
@@ -126,6 +135,10 @@ Missing evidence prevents a verified verdict; an unjustified violation is a
 gap. Repeat this check on affected code after fixes.
 
 ## Report and done signal
+
+When given a [verification plan](../azure-storage-verification/references/contract.md),
+challenge its completeness and return the review JSON for the exact candidate
+alongside the findings. Missing required cases prevent a `Verified` result.
 
 Lead with reviewer model/mode, **.NET parity**, **Java SDK guidelines** and
 **release target**. Identify any missing evidence next to the affected result.

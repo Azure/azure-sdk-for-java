@@ -5,6 +5,8 @@
 | What do you want to do? | Start here |
 |---|---|
 | Port a .NET Storage feature to Java | [Feature parity](azure-storage-stg-parity/SKILL.md) |
+| Decide where a shared rule belongs | [Parity design](azure-storage-parity-design/SKILL.md) |
+| Verify a candidate against a pinned plan and fresh test reports | [Evidence checklist](azure-storage-verification/SKILL.md) |
 | Track changes that must wait for the next major Java SDK release | [Java vNext](azure-storage-java-vnext/SKILL.md) |
 | Compare agent implementations before and after a skill change | [Blind harness evaluation](azure-storage-harness-evaluation/SKILL.md) |
 | Compare performance across revisions | [Storage benchmark](azure-storage-benchmark/SKILL.md) |
@@ -32,7 +34,8 @@ Use individual steps independently when their inputs are available. Check
 flowchart TD
     A[Analyze .NET and compare SDKs] --> B[Check release phase and spec readiness]
     B --> C[Generate Java and recheck the contract]
-    C --> D[Plan tests, implement and verify behavior]
+    C --> P[Design Java responsibilities]
+    P --> D[Plan tests, implement and verify behavior]
     D -. Optional with approval .-> E[Benchmark]
     D --> F[Reconcile and run pre-push checks]
     F --> G[Review parity and explain decisions]

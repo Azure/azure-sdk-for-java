@@ -1,7 +1,7 @@
 ---
 name: azure-storage-java-implementation
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 description: 'Plan and implement handwritten Java Storage behavior for a source feature. Use after source analysis and generated-layer synchronization when adding clients, builders, options, transformations, or shared feature logic for Storage parity.'
 ---
 
@@ -21,6 +21,10 @@ evidence blocks handwritten fields, getters, and response mapping. Another
 language's raw-header implementation is not an exception to this prerequisite.
 
 ## Steps
+
+Use the [design assessment](../azure-storage-parity-design/SKILL.md).
+Implement each shared rule at its chosen owner. Consolidate repeated
+conversions where semantics match; preserve distinct service/version decisions.
 
 1. Plan the whole feature across affected modules before splitting the work.
    Name the concrete Java files and signatures, shared state and lifetime,
@@ -80,9 +84,8 @@ language's raw-header implementation is not an exception to this prerequisite.
    the final checkpoint and inspect its diff. Never disable a rule to pass.
 
 7. Revisit the behavior inventory after each piece. Record completed surfaces,
-   intentional Java differences, and unresolved gaps. Do not add a per-feature
-   STG changelog here; the cycle's
-   [changelog skill](../azure-storage-stg-changelog/SKILL.md) owns that rollup.
+   intentional Java differences, and unresolved gaps. Apply the release-phase
+   [changelog rule](../azure-storage-stg-parity/SKILL.md#changelog-routing).
 
 ## Done signal
 

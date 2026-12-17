@@ -1,7 +1,7 @@
 ---
 name: azure-storage-test-recording
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Run selected Java Storage tests, record new feature interactions, verify playback, and prepare recording assets. Use when validating Storage parity with test-proxy recordings; not for rerunning entire suites or masking a CI failure by recording again.'
 ---
 
@@ -109,6 +109,12 @@ profile tool.
    layout; do not migrate recording infrastructure as part of feature parity.
 
 ## Done signal
+
+For every service-backed case report implementation, compilation, execution
+by mode, recording and playback separately. Cite the test method and evidence
+for each completed stage. Distinguish missing tests from blocked execution.
+An offline run cannot establish live acceptance; do not run against a live
+account or create recordings without authorization.
 
 Return selectors, executed/passed/failed/skipped counts by mode, fixture paths,
 and whether assets are local or published with a remotely verified tag.

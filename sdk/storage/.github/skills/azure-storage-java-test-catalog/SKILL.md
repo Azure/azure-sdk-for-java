@@ -1,7 +1,7 @@
 ---
 name: azure-storage-java-test-catalog
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
 description: 'Map .NET Storage tests to Java and implement missing coverage. Use when planning feature-parity coverage, preserving live-only cases, or porting API, unit, and production-wiring tests into the existing Java test layout.'
 ---
 
@@ -18,6 +18,10 @@ finished production path. If implementation changes the plan, update it
 explicitly rather than dropping a case.
 
 ## Plan mode
+
+Cross-check each shared scenario against every sibling package and distinct
+legacy path. Map both affected and unchanged cases to real caller assertions
+or cite why not applicable. Shared helper tests alone cannot prove routing.
 
 1. Inspect every changed .NET test method and its parameterized cases, including
    unit, mock/wiring, recorded, live-only, and failure-path tests. Carry forward
@@ -63,6 +67,16 @@ are known. Every proposed new test file has an explicit, evidence-backed reason
 that the existing test files are unsuitable.
 
 ## Implement mode
+
+Implement executable counterparts for applicable service-backed .NET cases
+even when live execution or recording is not authorized. Defer the run,
+not the test. A mock or a list of planned scenarios is not a replacement.
+
+For each affected format, decode representative populated and absent values
+through the production path. Update the owning fixtures and document how to
+reproduce them. For Blob listings, exercise XML and Arrow independently;
+keep exact schema checks against `allcolumns.arrow.base64`. Never add missing
+columns to the observed set in a test or substitute name checks for decoding.
 
 1. Implement the mapped tests against production clients and shared helpers.
    A helper-only test is not a substitute for proving the actual client's

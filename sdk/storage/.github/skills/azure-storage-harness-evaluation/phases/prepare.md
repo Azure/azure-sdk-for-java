@@ -32,7 +32,11 @@ untracked files, secrets or session output into the snapshot.
    same pinned package guidance to both sides and record it as a constant.
 4. Predeclare expected behaviors, required checks, time and tool limits,
    and the [rubric](../templates/after-action.md). Keep independent acceptance
-   checks separate from maker-authored tests. Use the same maker model,
+   checks separate from maker-authored tests. In offline trials, require
+   both makers to implement applicable service tests without executing them
+   live or recording. Score missing tests separately from execution limits.
+   Require real fixture decoding for each affected format.
+   Use the same maker model,
    reasoning settings, JDK, Maven dependencies, permissions and budget.
    Defer rather than proceed with missing evidence or unequal access.
 

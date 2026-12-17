@@ -1,7 +1,7 @@
 ---
 name: azure-storage-parity-reconciliation
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 description: 'Reconcile an implemented Java Storage feature against the whole .NET source PR and verify generated-layer drift. Use before declaring feature parity complete or preparing the final review handoff.'
 ---
 
@@ -17,6 +17,10 @@ This step checks the delivered feature, not just whether the original plan
 was followed.
 
 ## Steps
+
+Compare the final call paths to the [design assessment](../azure-storage-parity-design/SKILL.md).
+Explain changes of owner, verify intended local exceptions survived and
+check the [release notes decision](../azure-storage-stg-parity/SKILL.md#changelog-routing).
 
 1. Retrieve the source PR's changed-file list again and verify its head SHA.
    If the source moved, reconcile the new diff instead of treating old
