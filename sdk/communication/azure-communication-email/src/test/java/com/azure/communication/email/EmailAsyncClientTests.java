@@ -5,7 +5,6 @@ package com.azure.communication.email;
 
 import com.azure.communication.email.models.*;
 import com.azure.core.http.HttpClient;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Timeout;
 import com.azure.core.util.BinaryData;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,16 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class EmailAsyncClientTests extends EmailTestBase {
 
     private EmailAsyncClient emailAsyncClient;
-
-    @BeforeEach
-    public void beforeEach() {
-        interceptorManager.removeSanitizers("AZSDK3493", "AZSDK3430");
-    }
-
-    @Override
-    protected void beforeTest() {
-        super.beforeTest();
-    }
 
     @ParameterizedTest
     @MethodSource("getTestParameters")

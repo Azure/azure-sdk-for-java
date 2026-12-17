@@ -33,6 +33,13 @@ public class EmailTestBase extends TestProxyTestBase {
     protected static final String SENDER_ADDRESS
         = Configuration.getGlobalConfiguration().get("SENDER_ADDRESS", "sender@domain.com");
 
+    @Override
+    protected void beforeTest() {
+        if (!interceptorManager.isLiveMode()) {
+            interceptorManager.removeSanitizers("AZSDK3493", "AZSDK3430");
+        }
+    }
+
     protected static BinaryData getRedPngImageData() {
         String base64String
             = "iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAAEUlEQVR4nGP8z4ACmBgo4wMAUJEBCfBOwRcAAAAASUVORK5CYII=";
