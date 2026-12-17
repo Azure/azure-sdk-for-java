@@ -5,7 +5,9 @@ package com.azure.resourcemanager.appservice.implementation;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.azure.core.exception.HttpResponseException;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipeline;
@@ -116,6 +118,23 @@ public class UtilsTests {
             .withPfxPassword("test-password")
             .create();
         Assertions.assertEquals("cert", certificate.name());
+    }
+
+    @Test
+    public void closesFailedDownloadResponse() {
+        AtomicBoolean closed = new AtomicBoolean();
+        Utils.FileDownloader downloader
+            = new Utils.FileDownloader(request -> Mono.just(new MockHttpResponse(request, 404) {
+                @Override
+                public void close() {
+                    closed.set(true);
+                }
+            }));
+
+        HttpResponseException exception = Assertions.assertThrows(HttpResponseException.class,
+            () -> downloader.downloadFileAsync("https://example.com/cert.pfx").block());
+        Assertions.assertTrue(closed.get());
+        Assertions.assertTrue(exception.getMessage().contains("404"));
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpPipelineBuilder;
 import com.azure.core.http.HttpRequest;
+import com.azure.core.http.HttpResponse;
 import com.azure.core.http.policy.RetryPolicy;
 import reactor.core.publisher.Mono;
 
@@ -114,9 +115,11 @@ class Utils {
             }
 
             return httpPipeline.send(request)
-                .flatMap(response -> response.getStatusCode() == 200
-                    ? response.getBodyAsByteArray()
-                    : Mono.error(new HttpResponseException(response)));
+                .flatMap(response -> Mono.using(() -> response, res -> res.getStatusCode() == 200
+                    ? res.getBodyAsByteArray()
+                    : Mono.error(
+                        new HttpResponseException("Failed to download file. Status code: " + res.getStatusCode(), res)),
+                    HttpResponse::close));
         }
     }
 }
