@@ -4,8 +4,8 @@
   "metadata": {
     "_generator": {
       "name": "bicep",
-      "version": "0.6.18.56646",
-      "templateHash": "10806234693722113459"
+      "version": "0.50.24.23643",
+      "templateHash": "6225746931912606764"
     }
   },
   "parameters": {
@@ -62,7 +62,7 @@
   "resources": [
     {
       "type": "Microsoft.Network/virtualNetworks",
-      "apiVersion": "2021-08-01",
+      "apiVersion": "2026-05-01",
       "name": "[parameters('vnetName')]",
       "location": "[parameters('location')]",
       "properties": {
