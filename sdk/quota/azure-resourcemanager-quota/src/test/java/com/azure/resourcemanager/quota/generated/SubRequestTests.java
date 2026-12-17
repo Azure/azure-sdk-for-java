@@ -12,7 +12,7 @@ public final class SubRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SubRequest model = BinaryData.fromString(
-            "{\"name\":{\"value\":\"q\",\"localizedValue\":\"hiv\"},\"resourceType\":\"n\",\"unit\":\"b\",\"provisioningState\":\"Succeeded\",\"message\":\"xvd\",\"subRequestId\":\"jgrtfwvukxga\",\"limit\":{\"limitObjectType\":\"LimitJsonObject\"}}")
+            "{\"name\":{\"value\":\"q\",\"localizedValue\":\"hiv\"},\"resourceType\":\"n\",\"unit\":\"b\",\"provisioningState\":\"Succeeded\",\"message\":\"xvd\",\"subRequestId\":\"jgrtfwvukxga\",\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"comment\":\"cs\"}")
             .toObject(SubRequest.class);
         Assertions.assertEquals("q", model.name().value());
         Assertions.assertEquals("b", model.unit());

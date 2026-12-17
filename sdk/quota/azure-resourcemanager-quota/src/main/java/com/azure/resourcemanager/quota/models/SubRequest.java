@@ -51,6 +51,11 @@ public final class SubRequest implements JsonSerializable<SubRequest> {
      */
     private LimitJsonObject limit;
 
+    /*
+     * Reason submitted with the quota request. Don't include personal or confidential information.
+     */
+    private String comment;
+
     /**
      * Creates an instance of SubRequest class.
      */
@@ -122,6 +127,16 @@ public final class SubRequest implements JsonSerializable<SubRequest> {
     }
 
     /**
+     * Get the comment property: Reason submitted with the quota request. Don't include personal or confidential
+     * information.
+     * 
+     * @return the comment value.
+     */
+    public String comment() {
+        return this.comment;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -158,6 +173,8 @@ public final class SubRequest implements JsonSerializable<SubRequest> {
                     deserializedSubRequest.subRequestId = reader.getString();
                 } else if ("limit".equals(fieldName)) {
                     deserializedSubRequest.limit = LimitJsonObject.fromJson(reader);
+                } else if ("comment".equals(fieldName)) {
+                    deserializedSubRequest.comment = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

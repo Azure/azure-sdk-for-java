@@ -12,11 +12,11 @@ public final class ResourceUsageListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceUsageList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"name\":{\"value\":\"uosvmkfssxqukk\",\"localizedValue\":\"l\"},\"limit\":5850785611921356044,\"usages\":6280051526633281163,\"unit\":\"zkd\"},\"id\":\"lpvlopw\",\"name\":\"yighxpk\",\"type\":\"wzbaiue\"}],\"nextLink\":\"a\"}")
+            "{\"value\":[{\"properties\":{\"name\":{\"value\":\"kde\",\"localizedValue\":\"pvlopwiyighxpkd\"},\"limit\":4555004603900701815,\"usages\":3535620570594074733,\"unit\":\"baumnyqupedeoj\"},\"id\":\"bckhsmtxpsi\",\"name\":\"btfhvpesaps\",\"type\":\"rdqmhjjdhtldwkyz\"},{\"properties\":{\"name\":{\"value\":\"kn\",\"localizedValue\":\"scwsv\"},\"limit\":2794265295118963681,\"usages\":616356203864725904,\"unit\":\"rupqsxvnmicy\"},\"id\":\"ceoveilovno\",\"name\":\"yfjfcnjbkcn\",\"type\":\"dhbt\"},{\"properties\":{\"name\":{\"value\":\"ywpnvjt\",\"localizedValue\":\"nermcl\"},\"limit\":5271444630646306066,\"usages\":8408659910270038809,\"unit\":\"scrpabgyepsbjt\"},\"id\":\"qugxywpmueefjzwf\",\"name\":\"kqujidsuyono\",\"type\":\"glaocq\"},{\"properties\":{\"name\":{\"value\":\"mgyudxytlmoyrxv\",\"localizedValue\":\"u\"},\"limit\":1705151259952930874,\"usages\":6647430761528361934,\"unit\":\"dzhlrq\"},\"id\":\"hckfrlhrx\",\"name\":\"bkyvp\",\"type\":\"ca\"}],\"nextLink\":\"z\"}")
             .toObject(ResourceUsageList.class);
-        Assertions.assertEquals(5850785611921356044L, model.value().get(0).properties().limit());
-        Assertions.assertEquals(6280051526633281163L, model.value().get(0).properties().usages());
-        Assertions.assertEquals("uosvmkfssxqukk", model.value().get(0).properties().value());
-        Assertions.assertEquals("a", model.nextLink());
+        Assertions.assertEquals(4555004603900701815L, model.value().get(0).properties().limit());
+        Assertions.assertEquals(3535620570594074733L, model.value().get(0).properties().usages());
+        Assertions.assertEquals("kde", model.value().get(0).properties().value());
+        Assertions.assertEquals("z", model.nextLink());
     }
 }

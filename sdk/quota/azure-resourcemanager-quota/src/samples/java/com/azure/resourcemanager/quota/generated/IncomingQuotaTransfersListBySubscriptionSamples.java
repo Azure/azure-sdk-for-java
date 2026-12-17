@@ -9,7 +9,7 @@ package com.azure.resourcemanager.quota.generated;
  */
 public final class IncomingQuotaTransfersListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_ListBySubscription.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_ListBySubscription.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_ListBySubscription.

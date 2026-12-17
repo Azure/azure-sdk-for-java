@@ -11,7 +11,7 @@ import com.azure.resourcemanager.quota.models.IncomingQuotaTransferRejectRequest
  */
 public final class IncomingQuotaTransfersRejectSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Reject.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Reject.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_Reject.

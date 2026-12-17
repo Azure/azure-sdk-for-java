@@ -14,20 +14,23 @@ public final class QuotaPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaProperties model = BinaryData.fromString(
-            "{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"rfouyftaakcpw\",\"name\":{\"value\":\"vqtmnub\",\"localizedValue\":\"kpzksmondjmq\"},\"resourceType\":\"vypomgkopkwho\",\"quotaPeriod\":\"pajqgxysm\",\"isQuotaApplicable\":false,\"properties\":\"\\\"dataqfqvmkc\\\"\"}")
+            "{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"iobyu\",\"name\":{\"value\":\"pqlpq\",\"localizedValue\":\"ciuqgbdb\"},\"resourceType\":\"auvfbtkuwhhmhyk\",\"quotaPeriod\":\"oxafn\",\"isQuotaApplicable\":false,\"properties\":\"\\\"dataichkoymkcdyhb\\\"\",\"comment\":\"kpw\"}")
             .toObject(QuotaProperties.class);
-        Assertions.assertEquals("vqtmnub", model.name().value());
-        Assertions.assertEquals("vypomgkopkwho", model.resourceType());
+        Assertions.assertEquals("pqlpq", model.name().value());
+        Assertions.assertEquals("auvfbtkuwhhmhyk", model.resourceType());
+        Assertions.assertEquals("kpw", model.comment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         QuotaProperties model = new QuotaProperties().withLimit(new LimitJsonObject())
-            .withName(new ResourceName().withValue("vqtmnub"))
-            .withResourceType("vypomgkopkwho")
-            .withProperties("\"dataqfqvmkc\"");
+            .withName(new ResourceName().withValue("pqlpq"))
+            .withResourceType("auvfbtkuwhhmhyk")
+            .withProperties("\"dataichkoymkcdyhb\"")
+            .withComment("kpw");
         model = BinaryData.fromObject(model).toObject(QuotaProperties.class);
-        Assertions.assertEquals("vqtmnub", model.name().value());
-        Assertions.assertEquals("vypomgkopkwho", model.resourceType());
+        Assertions.assertEquals("pqlpq", model.name().value());
+        Assertions.assertEquals("auvfbtkuwhhmhyk", model.resourceType());
+        Assertions.assertEquals("kpw", model.comment());
     }
 }

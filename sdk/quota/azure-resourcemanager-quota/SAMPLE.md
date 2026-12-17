@@ -96,7 +96,7 @@
  */
 public final class GroupQuotaLimitsListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotaLimits/ListGroupQuotaLimits-Compute.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotaLimits/ListGroupQuotaLimits-Compute.json
      */
     /**
      * Sample code: GroupQuotaLimits_Get_Request_ForCompute.
@@ -119,7 +119,7 @@ public final class GroupQuotaLimitsListSamples {
  */
 public final class GroupQuotaLimitsRequestGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotaLimitsRequests/GroupQuotaLimitsRequests_Get.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotaLimitsRequests/GroupQuotaLimitsRequests_Get.json
      */
     /**
      * Sample code: GroupQuotaLimitsRequests_Get.
@@ -142,7 +142,7 @@ public final class GroupQuotaLimitsRequestGetSamples {
  */
 public final class GroupQuotaLimitsRequestListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotaLimitsRequests/GroupQuotaLimitsRequests_List.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotaLimitsRequests/GroupQuotaLimitsRequests_List.json
      */
     /**
      * Sample code: GroupQuotaLimitsRequest_List.
@@ -171,7 +171,7 @@ import java.util.Arrays;
  */
 public final class GroupQuotaLimitsRequestUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotaLimitsRequests/PatchGroupQuotaLimitsRequests-Compute.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotaLimitsRequests/PatchGroupQuotaLimitsRequests-Compute.json
      */
     /**
      * Sample code: GroupQuotaLimitsRequests_Update.
@@ -208,7 +208,7 @@ import com.azure.resourcemanager.quota.models.GroupQuotasEnforcementStatusProper
  */
 public final class GroupQuotaLocationSettingsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcement.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcement.json
      */
     /**
      * Sample code: GroupQuotaLocationSettings_CreateOrUpdate.
@@ -224,7 +224,7 @@ public final class GroupQuotaLocationSettingsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcementFailed.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasEnforcement/PutGroupQuotaEnforcementFailed.json
      */
     /**
      * Sample code: GroupQuotaLocationSettings_CreateOrUpdate_Failed.
@@ -250,7 +250,7 @@ public final class GroupQuotaLocationSettingsCreateOrUpdateSamples {
  */
 public final class GroupQuotaLocationSettingsGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasEnforcement/GetGroupQuotaEnforcement.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasEnforcement/GetGroupQuotaEnforcement.json
      */
     /**
      * Sample code: GroupQuotasEnforcement_Get.
@@ -277,7 +277,7 @@ import com.azure.resourcemanager.quota.models.GroupQuotasEnforcementStatusProper
  */
 public final class GroupQuotaLocationSettingsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasEnforcement/PatchGroupQuotaEnforcement.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasEnforcement/PatchGroupQuotaEnforcement.json
      */
     /**
      * Sample code: GroupQuotaLocationSettings_Patch.
@@ -302,7 +302,7 @@ public final class GroupQuotaLocationSettingsUpdateSamples {
  */
 public final class GroupQuotaSubscriptionAllocationListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/SubscriptionQuotaAllocation/SubscriptionQuotaAllocation_List-Compute.json
+     * x-ms-original-file: 2026-12-01-preview/SubscriptionQuotaAllocation/SubscriptionQuotaAllocation_List-Compute.json
      */
     /**
      * Sample code: SubscriptionQuotaAllocation_List_ForCompute.
@@ -326,7 +326,7 @@ public final class GroupQuotaSubscriptionAllocationListSamples {
 public final class GroupQuotaSubscriptionAllocationRequestGetSamples {
     /*
      * x-ms-original-file:
-     * 2026-09-01-preview/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_Get-Compute.json
+     * 2026-12-01-preview/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_Get-Compute.json
      */
     /**
      * Sample code: SubscriptionQuotaAllocationRequests_Get_Request_ForCompute.
@@ -351,7 +351,7 @@ public final class GroupQuotaSubscriptionAllocationRequestGetSamples {
 public final class GroupQuotaSubscriptionAllocationRequestListSamples {
     /*
      * x-ms-original-file:
-     * 2026-09-01-preview/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_List-Compute.json
+     * 2026-12-01-preview/SubscriptionQuotaAllocationRequests/SubscriptionQuotaAllocationRequests_List-Compute.json
      */
     /**
      * Sample code: SubscriptionQuotaAllocation_List_Request_ForCompute.
@@ -382,7 +382,7 @@ import java.util.Arrays;
 public final class GroupQuotaSubscriptionAllocationRequestUpdateSamples {
     /*
      * x-ms-original-file:
-     * 2026-09-01-preview/SubscriptionQuotaAllocationRequests/PatchSubscriptionQuotaAllocationRequest-Compute.json
+     * 2026-12-01-preview/SubscriptionQuotaAllocationRequests/PatchSubscriptionQuotaAllocationRequest-Compute.json
      */
     /**
      * Sample code: SubscriptionQuotaAllocation_Patch_Request_ForCompute.
@@ -414,7 +414,7 @@ public final class GroupQuotaSubscriptionAllocationRequestUpdateSamples {
  */
 public final class GroupQuotaSubscriptionRequestsGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/SubscriptionRequests/SubscriptionRequests_Get.json
+     * x-ms-original-file: 2026-12-01-preview/SubscriptionRequests/SubscriptionRequests_Get.json
      */
     /**
      * Sample code: GroupQuotaSubscriptionRequests_Get.
@@ -437,7 +437,7 @@ public final class GroupQuotaSubscriptionRequestsGetSamples {
  */
 public final class GroupQuotaSubscriptionRequestsListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/SubscriptionRequests/SubscriptionRequests_List.json
+     * x-ms-original-file: 2026-12-01-preview/SubscriptionRequests/SubscriptionRequests_List.json
      */
     /**
      * Sample code: GroupQuotaSubscriptionRequests_List.
@@ -459,7 +459,7 @@ public final class GroupQuotaSubscriptionRequestsListSamples {
  */
 public final class GroupQuotaSubscriptionsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasSubscriptions/PutGroupQuotasSubscription.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasSubscriptions/PutGroupQuotasSubscription.json
      */
     /**
      * Sample code: GroupQuotaSubscriptions_Put_Subscriptions.
@@ -481,7 +481,7 @@ public final class GroupQuotaSubscriptionsCreateOrUpdateSamples {
  */
 public final class GroupQuotaSubscriptionsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasSubscriptions/DeleteGroupQuotaSubscriptions.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasSubscriptions/DeleteGroupQuotaSubscriptions.json
      */
     /**
      * Sample code: GroupQuotaSubscriptions_Delete_Subscriptions.
@@ -504,7 +504,7 @@ public final class GroupQuotaSubscriptionsDeleteSamples {
  */
 public final class GroupQuotaSubscriptionsGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasSubscriptions/GetGroupQuotaSubscriptions.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasSubscriptions/GetGroupQuotaSubscriptions.json
      */
     /**
      * Sample code: GroupQuotaSubscriptions_Get_Subscriptions.
@@ -526,7 +526,7 @@ public final class GroupQuotaSubscriptionsGetSamples {
  */
 public final class GroupQuotaSubscriptionsListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasSubscriptions/ListGroupQuotaSubscriptions.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasSubscriptions/ListGroupQuotaSubscriptions.json
      */
     /**
      * Sample code: GroupQuotaSubscriptions_List_Subscriptions.
@@ -548,7 +548,7 @@ public final class GroupQuotaSubscriptionsListSamples {
  */
 public final class GroupQuotaSubscriptionsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotasSubscriptions/PatchGroupQuotasSubscription.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotasSubscriptions/PatchGroupQuotasSubscription.json
      */
     /**
      * Sample code: GroupQuotaSubscriptions_Patch_Subscriptions.
@@ -570,7 +570,7 @@ public final class GroupQuotaSubscriptionsUpdateSamples {
  */
 public final class GroupQuotaUsagesListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotaUsages/GetGroupQuotaUsages.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotaUsages/GetGroupQuotaUsages.json
      */
     /**
      * Sample code: GroupQuotasUsages_List.
@@ -596,7 +596,7 @@ import com.azure.resourcemanager.quota.models.GroupQuotasEntityProperties;
  */
 public final class GroupQuotasCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotas/PutGroupQuotas.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotas/PutGroupQuotas.json
      */
     /**
      * Sample code: GroupQuotas_Put_Request_ForCompute.
@@ -621,7 +621,7 @@ public final class GroupQuotasCreateOrUpdateSamples {
  */
 public final class GroupQuotasDeleteSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotas/DeleteGroupQuotas.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotas/DeleteGroupQuotas.json
      */
     /**
      * Sample code: GroupQuotas_Delete_Request_ForCompute.
@@ -643,7 +643,7 @@ public final class GroupQuotasDeleteSamples {
  */
 public final class GroupQuotasGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotas/GetGroupQuotas.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotas/GetGroupQuotas.json
      */
     /**
      * Sample code: GroupQuotas_Get_Request_ForCompute.
@@ -665,7 +665,7 @@ public final class GroupQuotasGetSamples {
  */
 public final class GroupQuotasListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotas/ListGroupQuotas.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotas/ListGroupQuotas.json
      */
     /**
      * Sample code: GroupQuotas_List_Request_ForCompute.
@@ -689,7 +689,7 @@ import com.azure.resourcemanager.quota.models.GroupQuotasEntityPatchProperties;
  */
 public final class GroupQuotasUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GroupQuotas/PatchGroupQuotas.json
+     * x-ms-original-file: 2026-12-01-preview/GroupQuotas/PatchGroupQuotas.json
      */
     /**
      * Sample code: GroupQuotas_Patch_Request_ForCompute.
@@ -716,7 +716,7 @@ import com.azure.resourcemanager.quota.models.IncomingQuotaTransferApproveReques
  */
 public final class IncomingQuotaTransfersApproveSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Approve.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Approve.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_Approve.
@@ -740,7 +740,7 @@ public final class IncomingQuotaTransfersApproveSamples {
  */
 public final class IncomingQuotaTransfersGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Get.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Get.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_Get.
@@ -763,7 +763,7 @@ public final class IncomingQuotaTransfersGetSamples {
  */
 public final class IncomingQuotaTransfersListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_List.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_List.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_List.
@@ -784,7 +784,7 @@ public final class IncomingQuotaTransfersListSamples {
  */
 public final class IncomingQuotaTransfersListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_ListBySubscription.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_ListBySubscription.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_ListBySubscription.
@@ -807,7 +807,7 @@ import com.azure.resourcemanager.quota.models.IncomingQuotaTransferRejectRequest
  */
 public final class IncomingQuotaTransfersRejectSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Reject.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Reject.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_Reject.
@@ -835,7 +835,7 @@ import com.azure.resourcemanager.quota.models.ResourceName;
  */
 public final class QuotaCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/putMachineLearningServicesQuotaRequestLowPriority.json
+     * x-ms-original-file: 2026-12-01-preview/putMachineLearningServicesQuotaRequestLowPriority.json
      */
     /**
      * Sample code: Quotas_Request_ForMachineLearningServices_LowPriorityResource.
@@ -855,7 +855,7 @@ public final class QuotaCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/putComputeOneSkuQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/putComputeOneSkuQuotaRequest.json
      */
     /**
      * Sample code: Quotas_Put_Request_ForCompute.
@@ -868,12 +868,13 @@ public final class QuotaCreateOrUpdateSamples {
             .withExistingScope(
                 "subscriptions/D7EC67B3-7657-4966-BFFC-41EFD36BAAB3/providers/Microsoft.Compute/locations/eastus")
             .withProperties(new QuotaProperties().withLimit(new LimitObject().withValue(10))
-                .withName(new ResourceName().withValue("standardFSv2Family")))
+                .withName(new ResourceName().withValue("standardFSv2Family"))
+                .withComment("Needed for a new production deployment in East US."))
             .create();
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/putNetworkOneSkuQuotaRequestStandardSkuPublicIpAddresses.json
+     * x-ms-original-file: 2026-12-01-preview/putNetworkOneSkuQuotaRequestStandardSkuPublicIpAddresses.json
      */
     /**
      * Sample code: Quotas_PutRequest_ForNetwork_StandardSkuPublicIpAddressesResource.
@@ -893,7 +894,7 @@ public final class QuotaCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/putNetworkOneSkuQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/putNetworkOneSkuQuotaRequest.json
      */
     /**
      * Sample code: Quotas_PutRequest_ForNetwork.
@@ -921,7 +922,7 @@ public final class QuotaCreateOrUpdateSamples {
  */
 public final class QuotaGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getNetworkOneSkuQuotaLimit.json
+     * x-ms-original-file: 2026-12-01-preview/getNetworkOneSkuQuotaLimit.json
      */
     /**
      * Sample code: Quotas_UsagesRequest_ForNetwork.
@@ -936,7 +937,7 @@ public final class QuotaGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getComputeOneSkuQuotaLimit.json
+     * x-ms-original-file: 2026-12-01-preview/getComputeOneSkuQuotaLimit.json
      */
     /**
      * Sample code: Quotas_Get_Request_ForCompute.
@@ -960,7 +961,7 @@ public final class QuotaGetSamples {
  */
 public final class QuotaListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getMachineLearningServicesQuotaLimits.json
+     * x-ms-original-file: 2026-12-01-preview/getMachineLearningServicesQuotaLimits.json
      */
     /**
      * Sample code: Quotas_listQuotaLimitsMachineLearningServices.
@@ -976,7 +977,7 @@ public final class QuotaListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getComputeQuotaLimits.json
+     * x-ms-original-file: 2026-12-01-preview/getComputeQuotaLimits.json
      */
     /**
      * Sample code: Quotas_listQuotaLimitsForCompute.
@@ -990,7 +991,7 @@ public final class QuotaListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getNetworkQuotaLimits.json
+     * x-ms-original-file: 2026-12-01-preview/getNetworkQuotaLimits.json
      */
     /**
      * Sample code: Quotas_listQuotaLimitsForNetwork.
@@ -1018,7 +1019,7 @@ import com.azure.resourcemanager.quota.models.ResourceName;
  */
 public final class QuotaUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/patchComputeQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/patchComputeQuotaRequest.json
      */
     /**
      * Sample code: Quotas_Request_PatchForCompute.
@@ -1033,12 +1034,13 @@ public final class QuotaUpdateSamples {
             .getValue();
         resource.update()
             .withProperties(new QuotaProperties().withLimit(new LimitObject().withValue(10))
-                .withName(new ResourceName().withValue("standardFSv2Family")))
+                .withName(new ResourceName().withValue("standardFSv2Family"))
+                .withComment("Needed for a new production deployment in East US."))
             .apply();
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/patchNetworkOneSkuQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/patchNetworkOneSkuQuotaRequest.json
      */
     /**
      * Sample code: Quotas_Request_PatchForNetwork.
@@ -1068,7 +1070,7 @@ public final class QuotaUpdateSamples {
  */
 public final class QuotaOperationListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/GetOperations.json
+     * x-ms-original-file: 2026-12-01-preview/GetOperations.json
      */
     /**
      * Sample code: GetOperations.
@@ -1089,7 +1091,7 @@ public final class QuotaOperationListSamples {
  */
 public final class QuotaRequestStatusGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getQuotaRequestStatusFailed.json
+     * x-ms-original-file: 2026-12-01-preview/getQuotaRequestStatusFailed.json
      */
     /**
      * Sample code: QuotaRequestFailed.
@@ -1104,7 +1106,7 @@ public final class QuotaRequestStatusGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getQuotaRequestStatusById.json
+     * x-ms-original-file: 2026-12-01-preview/getQuotaRequestStatusById.json
      */
     /**
      * Sample code: QuotaRequestStatus.
@@ -1119,7 +1121,7 @@ public final class QuotaRequestStatusGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getQuotaRequestStatusInProgress.json
+     * x-ms-original-file: 2026-12-01-preview/getQuotaRequestStatusInProgress.json
      */
     /**
      * Sample code: QuotaRequestInProgress.
@@ -1143,7 +1145,7 @@ public final class QuotaRequestStatusGetSamples {
  */
 public final class QuotaRequestStatusListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getQuotaRequestsHistory.json
+     * x-ms-original-file: 2026-12-01-preview/getQuotaRequestsHistory.json
      */
     /**
      * Sample code: QuotaRequestHistory.
@@ -1168,7 +1170,7 @@ import com.azure.resourcemanager.quota.models.QuotaTransferCancelRequest;
  */
 public final class QuotaTransfersCancelSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Cancel.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Cancel.json
      */
     /**
      * Sample code: QuotaTransfers_Cancel.
@@ -1194,7 +1196,7 @@ import com.azure.resourcemanager.quota.models.QuotaTransferProperties;
  */
 public final class QuotaTransfersCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate_AutoApprove.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate_AutoApprove.json
      */
     /**
      * Sample code: QuotaTransfers_CreateOrUpdate - autoApprove same-tenant.
@@ -1215,7 +1217,7 @@ public final class QuotaTransfersCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate.json
      */
     /**
      * Sample code: QuotaTransfers_CreateOrUpdate - donor submit.
@@ -1245,7 +1247,7 @@ public final class QuotaTransfersCreateOrUpdateSamples {
  */
 public final class QuotaTransfersDeleteSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Delete.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Delete.json
      */
     /**
      * Sample code: QuotaTransfers_Delete.
@@ -1268,7 +1270,7 @@ public final class QuotaTransfersDeleteSamples {
  */
 public final class QuotaTransfersGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Get.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Get.json
      */
     /**
      * Sample code: QuotaTransfers_Get.
@@ -1291,7 +1293,7 @@ public final class QuotaTransfersGetSamples {
  */
 public final class QuotaTransfersListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_List.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_List.json
      */
     /**
      * Sample code: QuotaTransfers_List.
@@ -1312,7 +1314,7 @@ public final class QuotaTransfersListSamples {
  */
 public final class UsagesGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getNetworkOneSkuUsages.json
+     * x-ms-original-file: 2026-12-01-preview/getNetworkOneSkuUsages.json
      */
     /**
      * Sample code: Quotas_UsagesRequest_ForNetwork.
@@ -1327,7 +1329,7 @@ public final class UsagesGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getComputeOneSkuUsages.json
+     * x-ms-original-file: 2026-12-01-preview/getComputeOneSkuUsages.json
      */
     /**
      * Sample code: Quotas_UsagesRequest_ForCompute.
@@ -1351,7 +1353,7 @@ public final class UsagesGetSamples {
  */
 public final class UsagesListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getComputeUsages.json
+     * x-ms-original-file: 2026-12-01-preview/getComputeUsages.json
      */
     /**
      * Sample code: Quotas_listUsagesForCompute.
@@ -1365,7 +1367,7 @@ public final class UsagesListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getNetworkUsages.json
+     * x-ms-original-file: 2026-12-01-preview/getNetworkUsages.json
      */
     /**
      * Sample code: Quotas_listUsagesForNetwork.
@@ -1379,7 +1381,7 @@ public final class UsagesListSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getMachineLearningServicesUsages.json
+     * x-ms-original-file: 2026-12-01-preview/getMachineLearningServicesUsages.json
      */
     /**
      * Sample code: Quotas_listUsagesMachineLearningServices.

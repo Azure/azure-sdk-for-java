@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class LimitObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        LimitObject model = BinaryData
-            .fromString("{\"limitObjectType\":\"LimitValue\",\"value\":2045600331,\"limitType\":\"Independent\"}")
-            .toObject(LimitObject.class);
-        Assertions.assertEquals(2045600331, model.value());
-        Assertions.assertEquals(QuotaLimitTypes.INDEPENDENT, model.limitType());
+        LimitObject model
+            = BinaryData.fromString("{\"limitObjectType\":\"LimitValue\",\"value\":464271708,\"limitType\":\"Shared\"}")
+                .toObject(LimitObject.class);
+        Assertions.assertEquals(464271708, model.value());
+        Assertions.assertEquals(QuotaLimitTypes.SHARED, model.limitType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        LimitObject model = new LimitObject().withValue(2045600331).withLimitType(QuotaLimitTypes.INDEPENDENT);
+        LimitObject model = new LimitObject().withValue(464271708).withLimitType(QuotaLimitTypes.SHARED);
         model = BinaryData.fromObject(model).toObject(LimitObject.class);
-        Assertions.assertEquals(2045600331, model.value());
-        Assertions.assertEquals(QuotaLimitTypes.INDEPENDENT, model.limitType());
+        Assertions.assertEquals(464271708, model.value());
+        Assertions.assertEquals(QuotaLimitTypes.SHARED, model.limitType());
     }
 }

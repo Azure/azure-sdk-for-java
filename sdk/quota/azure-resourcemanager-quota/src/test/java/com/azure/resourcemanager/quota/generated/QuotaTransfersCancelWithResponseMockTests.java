@@ -22,7 +22,7 @@ public final class QuotaTransfersCancelWithResponseMockTests {
     @Test
     public void testCancelWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"transferStatus\":\"Accepted\",\"transferId\":\"rw\",\"displayName\":\"yc\",\"comment\":\"uhpkxkgymar\",\"destinationSubscriptionId\":\"qnajxqugj\",\"destinationTenantId\":\"ycubeddgs\",\"billingAccountId\":\"fwqmzqalkrmn\",\"resourceName\":\"i\",\"amount\":1882078303153240506,\"autoApprove\":false,\"createdAt\":\"2021-03-03T15:53:26Z\",\"expiresAt\":\"2021-05-14T23:31:40Z\",\"createdBy\":\"nbyxbaaabjyv\",\"approval\":{\"comment\":\"fimrzrtuzqogse\",\"actor\":\"nevfdnw\",\"occurredAt\":\"2021-07-11T21:07:35Z\"},\"cancellation\":{\"reason\":\"wzsyyceuzs\",\"actor\":\"i\",\"occurredAt\":\"2021-11-16T20:18:39Z\"}},\"etag\":\"dpfrxtrthzvaytdw\",\"id\":\"brqubp\",\"name\":\"xhexiilivpdti\",\"type\":\"r\"}";
+            = "{\"properties\":{\"provisioningState\":\"Canceled\",\"transferStatus\":\"Pending\",\"transferId\":\"xorjaltolmncwsob\",\"displayName\":\"wcsdbnwdcfhucq\",\"comment\":\"fuvglsbjjca\",\"destinationSubscriptionId\":\"vxb\",\"destinationTenantId\":\"vudutncor\",\"billingAccountId\":\"lxqtvcofudfl\",\"resourceName\":\"kgjubgdknnqvsazn\",\"amount\":796378729484127038,\"autoApprove\":false,\"createdAt\":\"2021-05-07T22:27:32Z\",\"expiresAt\":\"2021-11-12T17:58:44Z\",\"createdBy\":\"a\",\"approval\":{\"comment\":\"yc\",\"actor\":\"rauwjuetaebu\",\"occurredAt\":\"2021-03-29T08:59:37Z\"},\"cancellation\":{\"reason\":\"movsmzlxwabmqoe\",\"actor\":\"kif\",\"occurredAt\":\"2021-07-14T12:33:43Z\"}},\"etag\":\"puqujmqlgkfbtn\",\"id\":\"aongbj\",\"name\":\"ntuji\",\"type\":\"c\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,15 +32,15 @@ public final class QuotaTransfersCancelWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         QuotaTransfer response = manager.quotaTransfers()
-            .cancelWithResponse("gqggebdunygae", "idb", "fatpxllrxcyjmoa",
-                new QuotaTransferCancelRequest().withReason("uvarmywdmjsjq"), com.azure.core.util.Context.NONE)
+            .cancelWithResponse("ckw", "fz", "whxxbuyqax", new QuotaTransferCancelRequest().withReason("eqz"),
+                com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("yc", response.properties().displayName());
-        Assertions.assertEquals("uhpkxkgymar", response.properties().comment());
-        Assertions.assertEquals("qnajxqugj", response.properties().destinationSubscriptionId());
-        Assertions.assertEquals("i", response.properties().resourceName());
-        Assertions.assertEquals(1882078303153240506L, response.properties().amount());
+        Assertions.assertEquals("wcsdbnwdcfhucq", response.properties().displayName());
+        Assertions.assertEquals("fuvglsbjjca", response.properties().comment());
+        Assertions.assertEquals("vxb", response.properties().destinationSubscriptionId());
+        Assertions.assertEquals("kgjubgdknnqvsazn", response.properties().resourceName());
+        Assertions.assertEquals(796378729484127038L, response.properties().amount());
         Assertions.assertFalse(response.properties().autoApprove());
     }
 }

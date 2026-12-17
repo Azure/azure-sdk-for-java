@@ -11,7 +11,7 @@ import com.azure.resourcemanager.quota.models.IncomingQuotaTransferApproveReques
  */
 public final class IncomingQuotaTransfersApproveSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Approve.json
+     * x-ms-original-file: 2026-12-01-preview/IncomingQuotaTransfers/IncomingQuotaTransfers_Approve.json
      */
     /**
      * Sample code: IncomingQuotaTransfers_Approve.

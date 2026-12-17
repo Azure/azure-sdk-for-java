@@ -11,7 +11,7 @@ public final class QuotaAllocationRequestBasePropertiesNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaAllocationRequestBasePropertiesName model
-            = BinaryData.fromString("{\"value\":\"jhhkxbp\",\"localizedValue\":\"ymjhxxjyngudivkr\"}")
+            = BinaryData.fromString("{\"value\":\"vwpm\",\"localizedValue\":\"aruoujmkcjhwqyt\"}")
                 .toObject(QuotaAllocationRequestBasePropertiesName.class);
     }
 }
