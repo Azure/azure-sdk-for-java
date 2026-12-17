@@ -19,7 +19,6 @@ import com.azure.core.test.models.TestProxySanitizer;
 import com.azure.core.test.models.TestProxySanitizerType;
 import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -72,9 +71,9 @@ class ContentUnderstandingClientTestBase extends TestProxyTestBase {
             contentUnderstandingClientbuilder.credential(new MockTokenCredential());
         } else if (getTestMode() == TestMode.RECORD) {
             contentUnderstandingClientbuilder.addPolicy(interceptorManager.getRecordPolicy())
-                .credential(new DefaultAzureCredentialBuilder().build());
+                .credential(ContentUnderstandingLiveTestSetup.createCredential());
         } else if (getTestMode() == TestMode.LIVE) {
-            contentUnderstandingClientbuilder.credential(new DefaultAzureCredentialBuilder().build());
+            contentUnderstandingClientbuilder.credential(ContentUnderstandingLiveTestSetup.createCredential());
         }
         contentUnderstandingClient = contentUnderstandingClientbuilder.buildClient();
         contentUnderstandingAsyncClient = contentUnderstandingClientbuilder.buildAsyncClient();

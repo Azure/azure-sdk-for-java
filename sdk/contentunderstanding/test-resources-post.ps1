@@ -2,7 +2,8 @@
 # Licensed under the MIT License.
 
 # This script is used to deploy model deployments to the Foundry resources after the main ARM template deployment.
-# It is invoked by the New-TestResources.ps1 script after the ARM template is finished being deployed.
+# CI runs it in a separate authenticated Azure CLI task. For local provisioning, sign in
+# with Azure CLI and select the target subscription before running New-TestResources.ps1.
 # The ARM template creates the Foundry resources, and this script deploys the required models.
 # After model deployments are complete, it calls the Content Understanding UpdateDefaults API to configure
 # the default model deployment mappings.
@@ -397,13 +398,10 @@ if ($allDeploymentsReady) {
         Write-Host "Content Understanding defaults updated successfully for both resources!" -ForegroundColor Green
     }
     else {
-        Write-Host ""
-        Write-Warning "Some UpdateDefaults calls may have failed. Check the error messages above."
+        throw "Failed to configure Content Understanding defaults for one or both resources. See the preceding errors."
     }
 }
 else {
-    Write-Host ""
-    Write-Warning "Not all deployments are ready. Skipping UpdateDefaults API call."
-    Write-Warning "You may need to manually call UpdateDefaults after deployments are ready."
+    throw "Not all model deployments are ready. Content Understanding defaults were not configured."
 }
 
