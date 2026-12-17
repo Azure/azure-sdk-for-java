@@ -116,53 +116,60 @@ class TestRevapiCheck(unittest.TestCase):
 
 class TestValidationPackageOutput(unittest.TestCase):
 
-    def test_management_validation_uses_revapi_only_for_breaking_change_flag(self):
+    @patch("generate_utils.shutil.which", return_value="mvn")
+    @patch("generate_utils.subprocess.run")
+    def test_management_validation_uses_revapi_only_for_breaking_change_flag(self, run, _):
         config = {
             "specFolder": ".",
             "headSha": "sha",
             "repoHttpsUrl": "https://github.com/Azure/azure-rest-api-specs",
             "runMode": "spec-pull-request",
         }
-        folder = os.path.join("sdk", "advisor", "azure-resourcemanager-advisor")
-        for version, revapi_result, ga_version, expected_breaking in (
-            ("1.1.0", False, "1.0.0", False),
-            ("1.1.0", True, "1.0.0", True),
-            ("1.1.0-beta.1", True, "1.0.0", True),
-            ("1.1.0", None, "1.0.0", True),
-            ("1.0.0-beta.1", None, None, False),
+        module = "azure-resourcemanager-deviceregistry"
+        folder = os.path.join("sdk", "deviceregistry", module)
+        changelog_item = "`models.Error` was removed"
+        changelog = f"### Breaking Changes\n\n#### {changelog_item}\n"
+        revapi_failure = (
+            "[ERROR] Failed to execute goal: The following API problems caused the build to fail:\n"
+            "[ERROR] java.class.removed: class com.azure.resourcemanager.deviceregistry.models.Error: Class was removed.\n"
+        )
+        for version, ga_version, returncode, stdout, expected_breaking in (
+            ("1.2.0", "1.1.0", 0, "", False),
+            ("1.2.0", "1.1.0", 1, revapi_failure, True),
+            ("1.2.0-beta.1", "1.1.0", 1, revapi_failure, True),
+            ("1.2.0", "1.1.0", 1, "[ERROR] Could not resolve artifacts", True),
+            ("1.0.0-beta.1", None, 0, "", False),
         ):
-            revapi = Mock(return_value=revapi_result)
-            with self.subTest(version=version, revapi_result=revapi_result, ga_version=ga_version), patch.multiple(
+            run.reset_mock()
+            run.return_value = CompletedProcess([], returncode, stdout=stdout)
+            with self.subTest(version=version, ga_version=ga_version, stdout=stdout), patch.multiple(
                 "generate",
-                generate_typespec_project=Mock(
-                    return_value=(True, False, folder, "advisor", "azure-resourcemanager-advisor")
-                ),
+                generate_typespec_project=Mock(return_value=(True, False, folder, "deviceregistry", module)),
                 is_first_release=Mock(return_value=ga_version is None),
                 infer_sdk_release_type=Mock(return_value="beta" if "-beta." in version else "stable"),
-                set_or_increase_version=Mock(return_value=("1.0.0", version)),
+                set_or_increase_version=Mock(return_value=(ga_version or version, version)),
                 update_version=Mock(),
                 update_revapi_skip=Mock(),
                 compile_arm_package=Mock(return_value=True),
                 get_latest_ga_version=Mock(return_value=ga_version),
                 compare_with_maven_package=Mock(
-                    return_value=(True, "Changelog", ["Changelog item"]) if ga_version else (False, "", [])
+                    return_value=(True, changelog, [changelog_item]) if ga_version else (False, "", [])
                 ),
-                check_revapi=revapi,
                 update_changelog_version=Mock(),
                 update_changelog_api_versions=Mock(),
             ):
-                result = sdk_automation_typespec_project("advisor", config)
+                result = sdk_automation_typespec_project("deviceregistry", config)
                 self.assertEqual(result["version"], version)
                 self.assertEqual(result["result"], "succeeded")
                 self.assertEqual(
                     result["changelog"],
                     {
-                        "content": "Changelog" if ga_version else "",
+                        "content": changelog if ga_version else "",
                         "hasBreakingChange": expected_breaking,
-                        "breakingChangeItems": ["Changelog item"] if ga_version else [],
+                        "breakingChangeItems": [changelog_item] if ga_version else [],
                     },
                 )
-                self.assertEqual(revapi.called, ga_version is not None)
+                self.assertEqual(run.call_count, 1 if ga_version else 0)
 
     def test_data_plane_reports_sdk_version(self):
         folder = os.path.join("sdk", "service", "azure-service")
