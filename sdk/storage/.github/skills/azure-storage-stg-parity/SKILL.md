@@ -1,7 +1,7 @@
 ---
 name: azure-storage-stg-parity
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 description: 'Port an Azure Storage STG feature from a .NET PR to Java using explicit source analysis, generation, implementation, test mapping, recording, and reconciliation steps. Use when asked to implement Storage feature parity or translate a .NET Storage feature to Java.'
 ---
 
@@ -122,3 +122,8 @@ Opening or merging a PR is a separate authorized operation, not a completion
 requirement for local implementation.
 When publication is authorized, feature and Swagger PRs remain unmerged until
 the entire STG enters its authorized release integration window.
+
+At feature close, follow the [Java vNext check](../azure-storage-java-vnext/SKILL.md#feature-close).
+Append recommendations to the end of the private handoff only if concrete
+changes must wait for the next major SDK release. Otherwise omit the section.
+Never file work items automatically.

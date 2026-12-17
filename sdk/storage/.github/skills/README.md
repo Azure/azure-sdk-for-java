@@ -5,6 +5,7 @@
 | What do you want to do? | Start here |
 |---|---|
 | Port a .NET Storage feature to Java | [Feature parity](azure-storage-stg-parity/SKILL.md) |
+| Track changes that must wait for the next major Java SDK release | [Java vNext](azure-storage-java-vnext/SKILL.md) |
 | Compare agent implementations before and after a skill change | [Blind harness evaluation](azure-storage-harness-evaluation/SKILL.md) |
 | Compare performance across revisions | [Storage benchmark](azure-storage-benchmark/SKILL.md) |
 | Review a PR without editing it | [Repository code review](../../../../.github/skills/code-review/SKILL.md) |
@@ -37,6 +38,7 @@ flowchart TD
     F --> G[Review parity and explain decisions]
     G --> H[Review corrections]
     H -. At feature close .-> J[Check eligibility for a blind trial on an unbuilt feature]
+    J -. Only for compatibility deferrals .-> K[Recommend Java vNext changes in the handoff]
     I[Address PR feedback] --> H
 ```
 
