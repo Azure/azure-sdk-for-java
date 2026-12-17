@@ -505,7 +505,7 @@ resource keyvault 'Microsoft.KeyVault/vaults@2026-05-15' = {
     enabledForDeployment: false
     enabledForDiskEncryption: false
     enabledForTemplateDeployment: false
-    enableSoftDelete: false
+    enableSoftDelete: true
   }
 }
 
