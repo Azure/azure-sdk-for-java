@@ -1,8 +1,20 @@
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["sourceBase", "sourceHead", "javaBase", "tests", "changelogs"],
+  "required": ["javaBase", "tests", "changelogs"],
+  "oneOf": [
+    {
+      "properties": {"mode": {"const": "Parity"}},
+      "required": ["sourceBase", "sourceHead"]
+    },
+    {
+      "properties": {"mode": {"const": "JavaOnly"}, "sourceBase": false, "sourceHead": false},
+      "required": ["mode", "javaHead"]
+    }
+  ],
   "properties": {
+    "mode": {"type": "string"},
+    "javaHead": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "sourceBase": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "sourceHead": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "javaBase": {"type": "string", "pattern": "^[0-9a-f]{40}$"},

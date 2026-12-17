@@ -13,6 +13,12 @@ Surefire cases. Use the actual qualified class and Java method names.
 Require changelogs for affected GA follow-ups; use `[]` for a deferred STG
 rollup and record the rationale in the review.
 
+`Parity` is the default. It requires both .NET pins and `-SourceRoot`.
+For `JavaOnly`, replace `sourceBase` and `sourceHead` in the example with
+`"mode": "JavaOnly"` and `"javaHead": "<Java candidate SHA>"`. Keep `javaBase`,
+`tests` and `changelogs`. Omit `-SourceRoot`. A mismatched Java HEAD is stale;
+`Source: NotApplicable` means no .NET comparison was made.
+
 ```json
 {
   "sourceBase": "<.NET base SHA>",
@@ -33,8 +39,10 @@ plan (including source pins) and service skill files.
 
 ## Review
 
-The reviewer must independently check coverage against the actual .NET
-diff and all Java paths, including deprecated methods, and verify assertions,
+For `JavaOnly`, review the complete Java diff against the stated change and
+the baseline's observable behavior. For `Parity`, also compare against the
+actual .NET diff. In both modes check all affected Java paths, including
+deprecated methods, and verify assertions,
 guideline citations and release notes. Where applicable, require evidence
 that the regression test fails for the expected reason on the baseline and
 passes on the candidate. Compilation or fixture errors do not count as red.

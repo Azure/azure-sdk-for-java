@@ -79,6 +79,61 @@ Describe 'Storage evidence gate' -Tag UnitTest {
         $definition | ConvertTo-Json -Depth 5 | Set-Content $plan
         (Invoke-Fixture).Checks.Source | Should -Be 'Blocked'
     }
+    It 'still requires a source checkout for a legacy parity plan' {
+        $result = Invoke-StorageVerification -Root $repo -PlanPath $plan
+        $result.Mode | Should -Be 'Parity'
+        $result.Checks.Source | Should -Be 'Blocked'
+        Should -Invoke Invoke-VerificationMaven -Times 0 -Exactly
+    }
+    Context 'Java-only changes' {
+        BeforeEach {
+            $definition.Remove('sourceBase')
+            $definition.Remove('sourceHead')
+            $definition.mode = 'JavaOnly'
+            $definition.javaHead = $head
+            $definition | ConvertTo-Json -Depth 5 | Set-Content $plan
+        }
+        It 'requires independent review before accepting Java evidence' {
+            $first = Invoke-StorageVerification -Root $repo -PlanPath $plan
+            $first.Status | Should -Be 'Pending' -Because $first.Reason
+            $first.Checks.Source | Should -Be 'NotApplicable'
+            Write-Review
+            $result = Invoke-StorageVerification -Root $repo -PlanPath $plan -ReviewPath $review
+            $result.Ready | Should -BeTrue -Because "$($result.Reason)"
+            $result.Executed.Count | Should -Be 1
+            $result.SourceFiles.Count | Should -Be 0
+        }
+        It 'blocks a mixed plan or an implicit opt-out of parity' {
+            $definition.sourceHead = $head
+            $definition | ConvertTo-Json -Depth 5 | Set-Content $plan
+            (Invoke-StorageVerification -Root $repo -PlanPath $plan).Checks.Plan | Should -Be 'Blocked'
+            $definition.Remove('sourceHead')
+            $definition.Remove('mode')
+            $definition | ConvertTo-Json -Depth 5 | Set-Content $plan
+            (Invoke-StorageVerification -Root $repo -PlanPath $plan).Checks.Plan | Should -Be 'Blocked'
+            Should -Invoke Invoke-VerificationMaven -Times 0 -Exactly
+        }
+        It 'rejects an unexpected source checkout' {
+            (Invoke-Fixture).Checks.Source | Should -Be 'Blocked'
+            Should -Invoke Invoke-VerificationMaven -Times 0 -Exactly
+        }
+        It 'requires a pinned Java head' {
+            $definition.Remove('javaHead')
+            $definition | ConvertTo-Json -Depth 5 | Set-Content $plan
+            (Invoke-StorageVerification -Root $repo -PlanPath $plan).Checks.Plan | Should -Be 'Blocked'
+        }
+        It 'reports a stale Java head through the CLI without requesting SourceRoot' {
+            $definition.javaHead = $base
+            $definition | ConvertTo-Json -Depth 5 | Set-Content $plan
+            $out = Join-Path $TestDrive 'java-only'
+            $cli = Join-Path $PSScriptRoot '..\Invoke-StorageVerification.ps1'
+            pwsh -NonInteractive -NoProfile -File $cli -RepositoryRoot $repo -PlanPath $plan -OutputDirectory $out | Out-Null
+            $LASTEXITCODE | Should -Be 1
+            $result = Get-Content -Raw (Join-Path $out 'verification.json') | ConvertFrom-Json
+            $result.Status | Should -Be 'Stale'
+            Get-Content -Raw (Join-Path $out 'report.md') | Should -Match 'Mode: JavaOnly'
+        }
+    }
     It 'requires the planned changelog' {
         Remove-Item -LiteralPath $log
         (Invoke-Fixture).Checks.Scope | Should -Be 'Failed'

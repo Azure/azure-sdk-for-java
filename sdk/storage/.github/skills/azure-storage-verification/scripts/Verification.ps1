@@ -92,15 +92,27 @@ function Invoke-StorageVerification {
             throw 'Invalid plan'
         }
         $plan = $raw | ConvertFrom-Json
+        $result.Mode = $plan.mode ?? 'Parity'
         $before = Get-VerificationSnapshot $Root $plan.javaBase $PlanPath
         $result.Candidate = $before.Id
         $result.Head = $before.Head
+        if ($plan.javaHead -and $plan.javaHead -cne $before.Head) {
+            $result.Status = 'Stale'
+            throw 'Java HEAD does not match the pinned plan'
+        }
         $result.Checks[$check] = 'Verified'
         $check = 'Source'
-        $range = "$($plan.sourceBase)...$($plan.sourceHead)"
-        $result.SourceFiles = @(Invoke-VerificationGit $SourceRoot @('diff', '--name-status', $range, '--'))
-        if (!$result.SourceFiles.Count) { throw 'Empty reference change' }
-        $result.Checks[$check] = 'Verified'
+        if ($result.Mode -ceq 'JavaOnly') {
+            if ($SourceRoot) { throw 'Omit -SourceRoot for JavaOnly plans' }
+            $result.SourceFiles = @()
+            $result.Checks[$check] = 'NotApplicable'
+        } else {
+            if ([string]::IsNullOrWhiteSpace($SourceRoot)) { throw 'Parity plans require -SourceRoot' }
+            $range = "$($plan.sourceBase)...$($plan.sourceHead)"
+            $result.SourceFiles = @(Invoke-VerificationGit $SourceRoot @('diff', '--name-status', $range, '--'))
+            if (!$result.SourceFiles.Count) { throw 'Empty reference change' }
+            $result.Checks[$check] = 'Verified'
+        }
         $check = 'Scope'
         $result.ChangedFiles = $before.Paths
         if (!($before.Paths -cmatch '^sdk/storage/azure-storage-[^/]+/src/main/')) { throw 'Missing Storage implementation' }

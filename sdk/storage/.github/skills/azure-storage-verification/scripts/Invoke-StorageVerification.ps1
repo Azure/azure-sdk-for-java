@@ -4,7 +4,7 @@
 
 param(
     [Parameter(Mandatory)][string]$RepositoryRoot,
-    [Parameter(Mandatory)][string]$SourceRoot,
+    [string]$SourceRoot,
     [Parameter(Mandatory)][string]$PlanPath,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$ReviewPath
@@ -17,6 +17,7 @@ $result = Invoke-StorageVerification $RepositoryRoot $SourceRoot $PlanPath $Revi
 $result | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $directory.FullName 'verification.json')
 @(
     "# Storage verification: $($result.Status)"
+    "Mode: $($result.Mode)"
     "Candidate: $($result.Candidate)"
     foreach ($item in $result.Checks.GetEnumerator()) { "- $($item.Key): $($item.Value)" }
     foreach ($execution in $result.Executed) { "- $execution" }
