@@ -4,6 +4,7 @@ package com.azure.storage.file.datalake;
 
 import com.azure.core.util.Context;
 import com.azure.storage.common.StorageSharedKeyCredential;
+import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
 import com.azure.storage.file.datalake.implementation.util.DataLakeSasImplUtil;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
@@ -11,42 +12,58 @@ import com.azure.storage.file.datalake.sas.DataLakeServiceSasSignatureValues;
 import com.azure.storage.file.datalake.sas.FileSystemSasPermission;
 import com.azure.storage.file.datalake.sas.PathSasPermission;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DataLakeServiceSasModelsTests {
-    @Test
-    public void sharedKeySasRejectsSignedRequestFields() {
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    public void sharedKeySasRejectsSignedRequestFields(boolean headers) {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        DataLakeServiceSasSignatureValues values = new DataLakeServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new FileSystemSasPermission().setReadPermission(true));
+        String message;
+        if (headers) {
+            values.setRequestHeaders(Collections.singletonMap("header", "value"));
+            message = "SAS field 'requestHeaders' (srh) is only supported for user delegation SAS.";
+        } else {
+            values.setRequestQueryParameters(Collections.singletonMap("param", "value"));
+            message = "SAS field 'requestQueryParameters' (srq) is only supported for user delegation SAS.";
+        }
+
         DataLakeFileSystemClientBuilder builder
-            = new DataLakeFileSystemClientBuilder().endpoint("https://account.dfs.core.windows.net/filesystem")
-                .credential(new StorageSharedKeyCredential("account", "dGVzdA=="));
+            = new DataLakeFileSystemClientBuilder().endpoint("https://account.dfs.core.windows.net")
+                .fileSystemName("filesystem")
+                .credential(credential);
         DataLakeFileSystemClient fileSystem = builder.buildClient();
-        DataLakeFileClient file = fileSystem.getFileClient("file");
-        DataLakeDirectoryAsyncClient directory = builder.buildAsyncClient().getDirectoryAsyncClient("directory");
-        DataLakeServiceSasSignatureValues values
-            = new DataLakeServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
-                new PathSasPermission().setReadPermission(true))
-                    .setRequestHeaders(Collections.singletonMap("header", "value"));
+        DataLakeFileSystemAsyncClient asyncFileSystem = builder.buildAsyncClient();
+        DataLakeSasImplUtil signer = new DataLakeSasImplUtil(values, "filesystem");
 
-        IllegalArgumentException headerError
-            = assertThrows(IllegalArgumentException.class, () -> file.generateSas(values));
-        assertTrue(headerError.getMessage().contains("'requestHeaders'"), headerError.getMessage());
-        assertThrows(IllegalArgumentException.class, () -> fileSystem.generateSas(values));
-
-        values.setRequestHeaders(null).setRequestQueryParameters(Collections.singletonMap("param", "value"));
-        IllegalArgumentException queryError
-            = assertThrows(IllegalArgumentException.class, () -> directory.generateSas(values));
-        assertTrue(queryError.getMessage().contains("'requestQueryParameters'"), queryError.getMessage());
+        List<Executable> sharedKeySasCalls
+            = Arrays.asList(() -> signer.generateSas(credential, Context.NONE), () -> fileSystem.generateSas(values),
+                () -> asyncFileSystem.generateSas(values), () -> fileSystem.getFileClient("file").generateSas(values),
+                () -> asyncFileSystem.getFileAsyncClient("file").generateSas(values),
+                () -> fileSystem.getDirectoryClient("directory").generateSas(values),
+                () -> asyncFileSystem.getDirectoryAsyncClient("directory").generateSas(values));
+        for (Executable call : sharedKeySasCalls) {
+            assertEquals(message, assertThrows(IllegalArgumentException.class, call).getMessage());
+        }
     }
 
     @Test
@@ -54,10 +71,18 @@ public class DataLakeServiceSasModelsTests {
         StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
         DataLakeServiceSasSignatureValues values = new DataLakeServiceSasSignatureValues(
             OffsetDateTime.parse("2030-01-01T00:00Z"), new FileSystemSasPermission().setReadPermission(true));
-        String expected = new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, Context.NONE);
+        List<String> stringsToSign = new ArrayList<>();
+        String expected
+            = new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, stringsToSign::add, Context.NONE);
 
         values.setRequestHeaders(Collections.emptyMap()).setRequestQueryParameters(Collections.emptyMap());
-        assertEquals(expected, new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, Context.NONE));
+        String actual
+            = new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, stringsToSign::add, Context.NONE);
+
+        assertEquals(expected, actual);
+        assertEquals(stringsToSign.get(0), stringsToSign.get(1));
+        assertFalse(actual.contains(Constants.UrlConstants.SAS_REQUEST_HEADERS + "="), actual);
+        assertFalse(actual.contains(Constants.UrlConstants.SAS_REQUEST_QUERY_PARAMETERS + "="), actual);
     }
 
     @Test
