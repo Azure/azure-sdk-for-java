@@ -460,9 +460,9 @@
 # ServiceOwners:                                                   @amber-yujueWang @rhurey @xitzhang @pankopon @emilyjiji
 
 # PRLabel: %Storage
-/sdk/storage/                                                      @alzimmermsft @browndav-msft @gunjansingh-msft @ibrandes @kyleknap @seanmcc-msft @Azure/azure-java-sdk
+/sdk/storage/                                                      @alzimmermsft @browndav-msft @ibrandes @kyleknap @seanmcc-msft @Azure/azure-java-sdk
 
-# AzureSdkOwners:                                                  @browndav-msft @gunjansingh-msft @ibrandes @kyleknap @seanmcc-msft
+# AzureSdkOwners:                                                  @browndav-msft @ibrandes @kyleknap @seanmcc-msft
 # ServiceLabel: %Storage
 # ServiceOwners:                                                   @xgithubtriage
 
