@@ -1,7 +1,7 @@
 ---
 name: azure-storage-java-vnext
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 description: 'Recommend Java Storage SDK changes deferred for compatibility at feature close; capture or review next-major changes by package in the Java vNext backlog.'
 ---
 
@@ -27,6 +27,9 @@ Use the local `java-vnext-backlog` skill when available. Otherwise use
 Azure Boards with the team's confirmed project and Java SDK Epic. If access
 or configuration is missing, return a private draft marked unfiled. Keep
 internal links and IDs out of public PRs and repository files.
+
+Azure Boards is the backlog. Only publish supporting notes to the team wiki
+on separate request, after the [wiki write checks](../../../AGENTS.md#team-wiki-writes).
 
 1. Search `java-vnext` and the package Feature by API name or behavior,
    including closed items. Ignore `[DUMMY]` examples. For a review, group

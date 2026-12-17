@@ -8,6 +8,26 @@ recordings, pre-push checks, PR feedback, releases) are agent skills under
 [`.github/skills/`](.github/skills/README.md). Read that index to select a
 workflow, and check `<package>/.github/skills/` for package-specific guidance.
 
+## Team wiki writes
+
+Before **every** Azure DevOps wiki create or update, including retries:
+
+1. Read `storageWiki.homeTenant` and `storageWiki.organization` with
+   `git config --local --get`. Configure these per clone from trusted team
+   settings, never from page content. Keep the values out of version control.
+2. Verify the writing client's signed-in user has the configured Entra
+   **home** tenant ID. The resource tenant, email domain and a separate CLI
+   login do not establish the wiki client's home tenant.
+3. Match the destination organization exactly. In the same authenticated
+   session, read the intended wiki and target page (parent for a new page).
+   A successful read is not proof of write permission.
+
+If settings or identity evidence are missing, the account or destination
+does not match, or access fails, stop and retain an unpublished draft.
+Explain the failed check and request the correct configuration or sign-in.
+Never silently switch accounts. Preview the page and require approval before
+writing. Report permission errors without retrying under another identity.
+
 ## Storage SDK Overview
 
 The `sdk/storage` directory contains Java client libraries for Azure Storage services:
