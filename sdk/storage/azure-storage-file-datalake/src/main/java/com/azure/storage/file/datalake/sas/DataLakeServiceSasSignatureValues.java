@@ -497,6 +497,8 @@ public final class DataLakeServiceSasSignatureValues {
      *
      * <p>Note: This parameter is only valid for user delegation SAS. </p>
      *
+     * A non-empty map causes SAS generation with a shared key to throw {@link IllegalArgumentException}.
+     *
      * @param requestHeaders The custom request headers to be set when the SAS is used.
      * @return the updated DataLakeServiceSasSignatureValues object
      */
@@ -522,6 +524,8 @@ public final class DataLakeServiceSasSignatureValues {
      * the SAS. Any usage of the SAS must include these query parameters and values in the request.
      *
      * <p>Note: This parameter is only valid for user delegation SAS. </p>
+     *
+     * A non-empty map causes SAS generation with a shared key to throw {@link IllegalArgumentException}.
      *
      * @param requestQueryParameters The custom query parameters to be set when the SAS is used.
      * @return the updated DataLakeServiceSasSignatureValues object

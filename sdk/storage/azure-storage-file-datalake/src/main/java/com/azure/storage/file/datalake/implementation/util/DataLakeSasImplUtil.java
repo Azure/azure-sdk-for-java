@@ -148,6 +148,15 @@ public class DataLakeSasImplUtil {
         Consumer<String> stringToSignHandler, Context context) {
         StorageImplUtils.assertNotNull("storageSharedKeyCredentials", storageSharedKeyCredentials);
 
+        if (!CoreUtils.isNullOrEmpty(requestHeaders)) {
+            throw LOGGER.logExceptionAsError(
+                new IllegalArgumentException("requestHeaders is supported only for user delegation SAS."));
+        }
+        if (!CoreUtils.isNullOrEmpty(requestQueryParameters)) {
+            throw LOGGER.logExceptionAsError(
+                new IllegalArgumentException("requestQueryParameters is supported only for user delegation SAS."));
+        }
+
         ensureState();
 
         // Signature is generated on the un-url-encoded values.

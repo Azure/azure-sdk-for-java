@@ -153,6 +153,24 @@ public class BlobSasImplUtil {
     }
 
     /**
+     * Rejects user-delegation-only request fields when signing with a shared key.
+     *
+     * @param requestHeaders Signed request headers.
+     * @param requestQueryParameters Signed request query parameters.
+     */
+    public static void validateSharedKeyFields(Map<String, String> requestHeaders,
+        Map<String, String> requestQueryParameters) {
+        if (!CoreUtils.isNullOrEmpty(requestHeaders)) {
+            throw LOGGER.logExceptionAsError(
+                new IllegalArgumentException("requestHeaders is supported only for user delegation SAS."));
+        }
+        if (!CoreUtils.isNullOrEmpty(requestQueryParameters)) {
+            throw LOGGER.logExceptionAsError(
+                new IllegalArgumentException("requestQueryParameters is supported only for user delegation SAS."));
+        }
+    }
+
+    /**
      * Generates a Sas signed with a {@link StorageSharedKeyCredential}
      *
      * @param storageSharedKeyCredentials {@link StorageSharedKeyCredential}
@@ -165,6 +183,7 @@ public class BlobSasImplUtil {
         Consumer<String> stringToSignHandler, Context context) {
         StorageImplUtils.assertNotNull("storageSharedKeyCredentials", storageSharedKeyCredentials);
 
+        validateSharedKeyFields(requestHeaders, requestQueryParameters);
         ensureState();
 
         // Signature is generated on the un-url-encoded values.

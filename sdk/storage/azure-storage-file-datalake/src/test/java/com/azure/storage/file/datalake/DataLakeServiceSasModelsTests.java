@@ -4,6 +4,7 @@ package com.azure.storage.file.datalake;
 
 import com.azure.core.util.Context;
 import com.azure.storage.common.StorageSharedKeyCredential;
+import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
 import com.azure.storage.file.datalake.implementation.util.DataLakeSasImplUtil;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
@@ -14,17 +15,80 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DataLakeServiceSasModelsTests {
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    public void rejectSignedRequestFieldsWithSharedKey(boolean headers) {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        DataLakeServiceSasSignatureValues values = new DataLakeServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new FileSystemSasPermission().setReadPermission(true));
+        String field = headers ? "requestHeaders" : "requestQueryParameters";
+        if (headers) {
+            values.setRequestHeaders(Collections.singletonMap("header", "value"));
+        } else {
+            values.setRequestQueryParameters(Collections.singletonMap("query", "value"));
+        }
+
+        DataLakeFileSystemClientBuilder builder
+            = new DataLakeFileSystemClientBuilder().endpoint("https://account.dfs.core.windows.net")
+                .fileSystemName("filesystem")
+                .credential(credential);
+        DataLakeFileSystemClient fileSystem = builder.buildClient();
+        DataLakeFileSystemAsyncClient asyncFileSystem = builder.buildAsyncClient();
+        String message = field + " is supported only for user delegation SAS.";
+        DataLakeSasImplUtil signer = new DataLakeSasImplUtil(values, "filesystem");
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE))
+                .getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> fileSystem.generateSas(values)).getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> asyncFileSystem.generateSas(values)).getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> fileSystem.getFileClient("file").generateSas(values))
+                .getMessage());
+        assertEquals(message, assertThrows(IllegalArgumentException.class,
+            () -> asyncFileSystem.getFileAsyncClient("file").generateSas(values)).getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> fileSystem.getDirectoryClient("dir").generateSas(values))
+                .getMessage());
+        assertEquals(message, assertThrows(IllegalArgumentException.class,
+            () -> asyncFileSystem.getDirectoryAsyncClient("dir").generateSas(values)).getMessage());
+    }
+
+    @Test
+    public void emptySignedRequestFieldsWithSharedKeyAreIgnored() {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        DataLakeServiceSasSignatureValues values = new DataLakeServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new FileSystemSasPermission().setReadPermission(true));
+        List<String> stringsToSign = new ArrayList<>();
+        String baseline
+            = new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, stringsToSign::add, Context.NONE);
+
+        values.setRequestHeaders(Collections.emptyMap()).setRequestQueryParameters(Collections.emptyMap());
+        String token
+            = new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, stringsToSign::add, Context.NONE);
+
+        assertEquals(baseline, token);
+        assertEquals(stringsToSign.get(0), stringsToSign.get(1));
+        assertFalse(token.contains(Constants.UrlConstants.SAS_REQUEST_HEADERS + "="));
+        assertFalse(token.contains(Constants.UrlConstants.SAS_REQUEST_QUERY_PARAMETERS + "="));
+    }
+
     @Test
     public void rejectLineFeedInCacheControl() {
         DataLakeServiceSasSignatureValues values

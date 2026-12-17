@@ -7,6 +7,7 @@ import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.blob.BlobServiceVersion;
+import com.azure.storage.blob.implementation.util.BlobSasImplUtil;
 import com.azure.storage.blob.models.UserDelegationKey;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
@@ -623,6 +624,8 @@ public final class BlobServiceSasSignatureValues {
      *
      * <p>Note: This parameter is only valid for user delegation SAS. </p>
      *
+     * A non-empty map causes SAS generation with a shared key to throw {@link IllegalArgumentException}.
+     *
      * @param requestHeaders The custom request headers to be set when the SAS is used.
      * @return the updated BlobServiceSasSignatureValues object
      */
@@ -648,6 +651,8 @@ public final class BlobServiceSasSignatureValues {
      * the SAS. Any usage of the SAS must include these query parameters and values in the request.
      *
      * <p>Note: This parameter is only valid for user delegation SAS. </p>
+     *
+     * A non-empty map causes SAS generation with a shared key to throw {@link IllegalArgumentException}.
      *
      * @param requestQueryParameters The custom query parameters to be set when the SAS is used.
      * @return the updated BlobServiceSasSignatureValues object
@@ -715,6 +720,7 @@ public final class BlobServiceSasSignatureValues {
         generateSasQueryParameters(StorageSharedKeyCredential storageSharedKeyCredentials) {
         StorageImplUtils.assertNotNull("storageSharedKeyCredentials", storageSharedKeyCredentials);
 
+        BlobSasImplUtil.validateSharedKeyFields(requestHeaders, requestQueryParameters);
         ensureState();
 
         // Signature is generated on the un-url-encoded values.

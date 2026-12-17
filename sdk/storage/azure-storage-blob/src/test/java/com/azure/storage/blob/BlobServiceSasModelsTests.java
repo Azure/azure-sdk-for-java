@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -33,12 +34,73 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BlobServiceSasModelsTests extends BlobTestBase {
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    @DoNotRecord
+    public void rejectSignedRequestFieldsWithSharedKey(boolean headers) {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        BlobServiceSasSignatureValues values
+            = new BlobServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
+                new BlobContainerSasPermission().setReadPermission(true)).setContainerName("container");
+        String field = headers ? "requestHeaders" : "requestQueryParameters";
+        if (headers) {
+            values.setRequestHeaders(Collections.singletonMap("header", "value"));
+        } else {
+            values.setRequestQueryParameters(Collections.singletonMap("query", "value"));
+        }
+
+        BlobContainerClientBuilder builder
+            = new BlobContainerClientBuilder().endpoint("https://account.blob.core.windows.net")
+                .containerName("container")
+                .credential(credential);
+        BlobContainerClient container = builder.buildClient();
+        BlobContainerAsyncClient asyncContainer = builder.buildAsyncClient();
+        String message = field + " is supported only for user delegation SAS.";
+        BlobSasImplUtil signer = new BlobSasImplUtil(values, "container");
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE))
+                .getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> values.generateSasQueryParameters(credential))
+                .getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> container.generateSas(values)).getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> asyncContainer.generateSas(values)).getMessage());
+        assertEquals(message,
+            assertThrows(IllegalArgumentException.class, () -> container.getBlobClient("blob").generateSas(values))
+                .getMessage());
+        assertEquals(message, assertThrows(IllegalArgumentException.class,
+            () -> asyncContainer.getBlobAsyncClient("blob").generateSas(values)).getMessage());
+    }
+
+    @Test
+    @DoNotRecord
+    public void emptySignedRequestFieldsWithSharedKeyAreIgnored() {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        BlobServiceSasSignatureValues values = new BlobServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new BlobContainerSasPermission().setReadPermission(true));
+        List<String> stringsToSign = new ArrayList<>();
+        String baseline
+            = new BlobSasImplUtil(values, "container").generateSas(credential, stringsToSign::add, Context.NONE);
+
+        values.setRequestHeaders(Collections.emptyMap()).setRequestQueryParameters(Collections.emptyMap());
+        String token
+            = new BlobSasImplUtil(values, "container").generateSas(credential, stringsToSign::add, Context.NONE);
+
+        assertEquals(baseline, token);
+        assertEquals(stringsToSign.get(0), stringsToSign.get(1));
+        assertFalse(token.contains(Constants.UrlConstants.SAS_REQUEST_HEADERS + "="));
+        assertFalse(token.contains(Constants.UrlConstants.SAS_REQUEST_QUERY_PARAMETERS + "="));
+    }
 
     @Test
     @DoNotRecord
