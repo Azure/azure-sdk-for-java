@@ -45,7 +45,7 @@ param cryptoUserRoleAssignmentName string = guid('${cmk_keyvault}KeyVaultCryptoU
 
 var aiServicesName = '${baseName}-ai'
 
-module deployVnet '../../../ai/test-resources-modules/virtual-network.bicep' = if (!empty(vnet) && vnet.newOrExisting == 'new' && virtualNetworkType == 'External') {
+module deployVnet 'modules/virtual-network.bicep' = if (!empty(vnet) && vnet.newOrExisting == 'new' && virtualNetworkType == 'External') {
   name: 'deployVnet'
   params: {
     location: location
@@ -170,7 +170,7 @@ module patchCMKEncryptionWithRbac 'modules/account-encryption.bicep' = if (enabl
   ]
 }
 
-module privateendpointscopy '../../../ai/test-resources-modules/private-endpoint.bicep' = [for entry in privateEndpoints: if (virtualNetworkType == 'Internal') {
+module privateendpointscopy 'modules/private-endpoint.bicep' = [for entry in privateEndpoints: if (virtualNetworkType == 'Internal') {
   name: 'deployPrivateEndpoint-${entry.privateEndpointConfiguration.privateEndpoint.name}'
   scope: resourceGroup(entry.privateEndpointConfiguration.subscription.subscriptionId, entry.privateEndpointConfiguration.resourceGroup.value.name)
   params: {
@@ -182,7 +182,7 @@ module privateendpointscopy '../../../ai/test-resources-modules/private-endpoint
   ]
 }]
 
-module privateendpointdnscopy '../../../ai/test-resources-modules/private-dns.bicep' = [for (entry, i) in privateEndpoints: if (virtualNetworkType == 'Internal' && entry.privateDnsZoneConfiguration.integrateWithPrivateDnsZone) {
+module privateendpointdnscopy 'modules/private-dns.bicep' = [for (entry, i) in privateEndpoints: if (virtualNetworkType == 'Internal' && entry.privateDnsZoneConfiguration.integrateWithPrivateDnsZone) {
   name: 'deployDnsZoneGroup-${entry.privateEndpointConfiguration.privateEndpoint.name}'
   scope: resourceGroup(entry.privateEndpointConfiguration.subscription.subscriptionId, entry.privateEndpointConfiguration.resourceGroup.value.name)
   params: {

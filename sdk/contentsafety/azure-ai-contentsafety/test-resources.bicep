@@ -11,7 +11,7 @@ param identity object
 param privateEndpoints array
 param privateDnsZone string
 
-module deployVnet '../../ai/test-resources-modules/virtual-network.bicep' = if (!empty(vnet) && vnet.newOrExisting == 'new' && virtualNetworkType == 'External') {
+module deployVnet 'test-resources-modules/virtual-network.bicep' = if (!empty(vnet) && vnet.newOrExisting == 'new' && virtualNetworkType == 'External') {
   name: 'deployVnet'
   params: {
     location: location
