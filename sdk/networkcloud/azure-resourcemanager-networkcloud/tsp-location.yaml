@@ -1,4 +1,4 @@
-directory: specification/networkcloud/NetworkCloud.Management
-commit: 13c2dbb75b6428e8a8e0751e40fe1e3dbc453d8b
+directory: specification/networkcloud/resource-manager/Microsoft.NetworkCloud/NetworkCloud
+commit: 88e2199d770d74f3061a162824185fd6894cb7d7
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

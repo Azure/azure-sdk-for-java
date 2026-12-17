@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -213,12 +212,8 @@ public final class ProcessModuleInfoProperties implements JsonSerializable<Proce
      * @throws IOException If an error occurs while reading the ProcessModuleInfoProperties.
      */
     public static ProcessModuleInfoProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProcessModuleInfoProperties deserializedProcessModuleInfoProperties = new ProcessModuleInfoProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProcessModuleInfoProperties::new, (deserializedProcessModuleInfoProperties, fieldName, reader) -> {
                 if ("base_address".equals(fieldName)) {
                     deserializedProcessModuleInfoProperties.baseAddress = reader.getString();
                 } else if ("file_name".equals(fieldName)) {
@@ -244,9 +239,6 @@ public final class ProcessModuleInfoProperties implements JsonSerializable<Proce
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProcessModuleInfoProperties;
-        });
+            });
     }
 }

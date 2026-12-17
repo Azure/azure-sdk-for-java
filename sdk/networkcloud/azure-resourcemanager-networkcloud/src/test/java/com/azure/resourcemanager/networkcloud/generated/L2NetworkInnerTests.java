@@ -17,34 +17,34 @@ public final class L2NetworkInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L2NetworkInner model = BinaryData.fromString(
-            "{\"properties\":{\"hybridAksPluginType\":\"SRIOV\",\"interfaceName\":\"bwidfcxsspuunn\",\"l2IsolationDomainId\":\"xyh\",\"associatedResourceIds\":[\"qddrihpfhoqcaae\"],\"clusterId\":\"aomdjvlpjxx\",\"detailedStatus\":\"Available\",\"detailedStatusMessage\":\"msgeivsiykzk\",\"hybridAksClustersAssociatedIds\":[\"jdxon\"],\"virtualMachinesAssociatedIds\":[\"ggcula\",\"z\",\"y\"],\"provisioningState\":\"Succeeded\"},\"etag\":\"gtqxep\",\"extendedLocation\":{\"name\":\"ylbf\",\"type\":\"CustomLocation\"},\"location\":\"lyjt\",\"tags\":{\"cib\":\"fqzhv\"},\"id\":\"fmo\",\"name\":\"uxrkjp\",\"type\":\"dwxf\"}")
+            "{\"properties\":{\"hybridAksPluginType\":\"OSDevice\",\"interfaceName\":\"qfqjbvleorfm\",\"l2IsolationDomainId\":\"uiqtqzfavy\",\"associatedResourceIds\":[\"qybaryeua\",\"jkqa\"],\"clusterId\":\"gzslesjcbhernnti\",\"detailedStatus\":\"Available\",\"detailedStatusMessage\":\"cv\",\"hybridAksClustersAssociatedIds\":[\"wr\",\"ehwagoh\",\"uffkmrqemvvh\"],\"virtualMachinesAssociatedIds\":[\"drjf\",\"tac\",\"ebjvewzcjzn\",\"wcpmguaadraufac\"],\"provisioningState\":\"Provisioning\"},\"etag\":\"zov\",\"extendedLocation\":{\"name\":\"jjziuxxpsh\",\"type\":\"CustomLocation\"},\"location\":\"kulfg\",\"tags\":{\"rds\":\"ubkwdle\",\"hminyflnorwmduv\":\"tujbazpju\"},\"id\":\"pklvxw\",\"name\":\"ygdxpgpqchis\",\"type\":\"epn\"}")
             .toObject(L2NetworkInner.class);
-        Assertions.assertEquals("lyjt", model.location());
-        Assertions.assertEquals("fqzhv", model.tags().get("cib"));
-        Assertions.assertEquals("ylbf", model.extendedLocation().name());
+        Assertions.assertEquals("kulfg", model.location());
+        Assertions.assertEquals("ubkwdle", model.tags().get("rds"));
+        Assertions.assertEquals("jjziuxxpsh", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
-        Assertions.assertEquals(HybridAksPluginType.SRIOV, model.hybridAksPluginType());
-        Assertions.assertEquals("bwidfcxsspuunn", model.interfaceName());
-        Assertions.assertEquals("xyh", model.l2IsolationDomainId());
+        Assertions.assertEquals(HybridAksPluginType.OSDEVICE, model.hybridAksPluginType());
+        Assertions.assertEquals("qfqjbvleorfm", model.interfaceName());
+        Assertions.assertEquals("uiqtqzfavy", model.l2IsolationDomainId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        L2NetworkInner model = new L2NetworkInner().withLocation("lyjt")
-            .withTags(mapOf("cib", "fqzhv"))
+        L2NetworkInner model = new L2NetworkInner().withLocation("kulfg")
+            .withTags(mapOf("rds", "ubkwdle", "hminyflnorwmduv", "tujbazpju"))
             .withExtendedLocation(
-                new ExtendedLocation().withName("ylbf").withType(ExtendedLocationType.CUSTOM_LOCATION))
-            .withHybridAksPluginType(HybridAksPluginType.SRIOV)
-            .withInterfaceName("bwidfcxsspuunn")
-            .withL2IsolationDomainId("xyh");
+                new ExtendedLocation().withName("jjziuxxpsh").withType(ExtendedLocationType.CUSTOM_LOCATION))
+            .withHybridAksPluginType(HybridAksPluginType.OSDEVICE)
+            .withInterfaceName("qfqjbvleorfm")
+            .withL2IsolationDomainId("uiqtqzfavy");
         model = BinaryData.fromObject(model).toObject(L2NetworkInner.class);
-        Assertions.assertEquals("lyjt", model.location());
-        Assertions.assertEquals("fqzhv", model.tags().get("cib"));
-        Assertions.assertEquals("ylbf", model.extendedLocation().name());
+        Assertions.assertEquals("kulfg", model.location());
+        Assertions.assertEquals("ubkwdle", model.tags().get("rds"));
+        Assertions.assertEquals("jjziuxxpsh", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
-        Assertions.assertEquals(HybridAksPluginType.SRIOV, model.hybridAksPluginType());
-        Assertions.assertEquals("bwidfcxsspuunn", model.interfaceName());
-        Assertions.assertEquals("xyh", model.l2IsolationDomainId());
+        Assertions.assertEquals(HybridAksPluginType.OSDEVICE, model.hybridAksPluginType());
+        Assertions.assertEquals("qfqjbvleorfm", model.interfaceName());
+        Assertions.assertEquals("uiqtqzfavy", model.l2IsolationDomainId());
     }
 
     // Use "Map.of" if available

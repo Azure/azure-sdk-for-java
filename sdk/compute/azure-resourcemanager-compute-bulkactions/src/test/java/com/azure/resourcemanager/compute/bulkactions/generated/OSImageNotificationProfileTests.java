@@ -11,18 +11,18 @@ import org.junit.jupiter.api.Assertions;
 public final class OSImageNotificationProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        OSImageNotificationProfile model = BinaryData.fromString("{\"notBeforeTimeout\":\"njv\",\"enable\":false}")
+        OSImageNotificationProfile model = BinaryData.fromString("{\"notBeforeTimeout\":\"kby\",\"enable\":false}")
             .toObject(OSImageNotificationProfile.class);
-        Assertions.assertEquals("njv", model.notBeforeTimeout());
+        Assertions.assertEquals("kby", model.notBeforeTimeout());
         Assertions.assertFalse(model.enable());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         OSImageNotificationProfile model
-            = new OSImageNotificationProfile().withNotBeforeTimeout("njv").withEnable(false);
+            = new OSImageNotificationProfile().withNotBeforeTimeout("kby").withEnable(false);
         model = BinaryData.fromObject(model).toObject(OSImageNotificationProfile.class);
-        Assertions.assertEquals("njv", model.notBeforeTimeout());
+        Assertions.assertEquals("kby", model.notBeforeTimeout());
         Assertions.assertFalse(model.enable());
     }
 }

@@ -13,17 +13,17 @@ import org.junit.jupiter.api.Assertions;
 public final class KubernetesVersionPatchParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        KubernetesVersionPatchParameters model = BinaryData.fromString("{\"tags\":{\"cgxxlxs\":\"mlqoljx\"}}")
+        KubernetesVersionPatchParameters model = BinaryData.fromString("{\"tags\":{\"vk\":\"xmojmsvpkjp\"}}")
             .toObject(KubernetesVersionPatchParameters.class);
-        Assertions.assertEquals("mlqoljx", model.tags().get("cgxxlxs"));
+        Assertions.assertEquals("xmojmsvpkjp", model.tags().get("vk"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         KubernetesVersionPatchParameters model
-            = new KubernetesVersionPatchParameters().withTags(mapOf("cgxxlxs", "mlqoljx"));
+            = new KubernetesVersionPatchParameters().withTags(mapOf("vk", "xmojmsvpkjp"));
         model = BinaryData.fromObject(model).toObject(KubernetesVersionPatchParameters.class);
-        Assertions.assertEquals("mlqoljx", model.tags().get("cgxxlxs"));
+        Assertions.assertEquals("xmojmsvpkjp", model.tags().get("vk"));
     }
 
     // Use "Map.of" if available

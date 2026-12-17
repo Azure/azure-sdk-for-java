@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,12 +77,8 @@ public final class MetricAvailability implements JsonSerializable<MetricAvailabi
      * @throws IOException If an error occurs while reading the MetricAvailability.
      */
     public static MetricAvailability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricAvailability deserializedMetricAvailability = new MetricAvailability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricAvailability::new, (deserializedMetricAvailability, fieldName, reader) -> {
                 if ("timeGrain".equals(fieldName)) {
                     deserializedMetricAvailability.timeGrain = reader.getString();
                 } else if ("blobDuration".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class MetricAvailability implements JsonSerializable<MetricAvailabi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricAvailability;
-        });
+            });
     }
 }

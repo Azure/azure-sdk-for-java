@@ -22,10 +22,13 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.AsyncPollResponse;
 import com.azure.core.util.polling.LongRunningOperationStatus;
+import com.azure.core.util.polling.PollResponse;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
+import com.azure.resourcemanager.workloadorchestration.fluent.ConfigTemplateMetadatasClient;
+import com.azure.resourcemanager.workloadorchestration.fluent.ConfigTemplateSchemasClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.ConfigTemplateVersionsClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.ConfigTemplatesClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.ContextsClient;
@@ -33,6 +36,8 @@ import com.azure.resourcemanager.workloadorchestration.fluent.DiagnosticsClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.DynamicSchemaVersionsClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.DynamicSchemasClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.ExecutionsClient;
+import com.azure.resourcemanager.workloadorchestration.fluent.HierarchyConfigurationMetadataVersionsClient;
+import com.azure.resourcemanager.workloadorchestration.fluent.HierarchyConfigurationMetadatasClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.InstanceHistoriesClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.InstancesClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.JobsClient;
@@ -40,6 +45,10 @@ import com.azure.resourcemanager.workloadorchestration.fluent.SchemaReferencesCl
 import com.azure.resourcemanager.workloadorchestration.fluent.SchemaVersionsClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.SchemasClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.SiteReferencesClient;
+import com.azure.resourcemanager.workloadorchestration.fluent.SolutionDeploymentsClient;
+import com.azure.resourcemanager.workloadorchestration.fluent.SolutionMetadataVersionsClient;
+import com.azure.resourcemanager.workloadorchestration.fluent.SolutionMetadatasClient;
+import com.azure.resourcemanager.workloadorchestration.fluent.SolutionSchemasClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.SolutionTemplateVersionsClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.SolutionTemplatesClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.SolutionVersionsClient;
@@ -273,6 +282,34 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
     }
 
     /**
+     * The SolutionMetadatasClient object to access its operations.
+     */
+    private final SolutionMetadatasClient solutionMetadatas;
+
+    /**
+     * Gets the SolutionMetadatasClient object to access its operations.
+     * 
+     * @return the SolutionMetadatasClient object.
+     */
+    public SolutionMetadatasClient getSolutionMetadatas() {
+        return this.solutionMetadatas;
+    }
+
+    /**
+     * The SolutionMetadataVersionsClient object to access its operations.
+     */
+    private final SolutionMetadataVersionsClient solutionMetadataVersions;
+
+    /**
+     * Gets the SolutionMetadataVersionsClient object to access its operations.
+     * 
+     * @return the SolutionMetadataVersionsClient object.
+     */
+    public SolutionMetadataVersionsClient getSolutionMetadataVersions() {
+        return this.solutionMetadataVersions;
+    }
+
+    /**
      * The SolutionTemplateVersionsClient object to access its operations.
      */
     private final SolutionTemplateVersionsClient solutionTemplateVersions;
@@ -441,6 +478,90 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
     }
 
     /**
+     * The SolutionSchemasClient object to access its operations.
+     */
+    private final SolutionSchemasClient solutionSchemas;
+
+    /**
+     * Gets the SolutionSchemasClient object to access its operations.
+     * 
+     * @return the SolutionSchemasClient object.
+     */
+    public SolutionSchemasClient getSolutionSchemas() {
+        return this.solutionSchemas;
+    }
+
+    /**
+     * The ConfigTemplateSchemasClient object to access its operations.
+     */
+    private final ConfigTemplateSchemasClient configTemplateSchemas;
+
+    /**
+     * Gets the ConfigTemplateSchemasClient object to access its operations.
+     * 
+     * @return the ConfigTemplateSchemasClient object.
+     */
+    public ConfigTemplateSchemasClient getConfigTemplateSchemas() {
+        return this.configTemplateSchemas;
+    }
+
+    /**
+     * The ConfigTemplateMetadatasClient object to access its operations.
+     */
+    private final ConfigTemplateMetadatasClient configTemplateMetadatas;
+
+    /**
+     * Gets the ConfigTemplateMetadatasClient object to access its operations.
+     * 
+     * @return the ConfigTemplateMetadatasClient object.
+     */
+    public ConfigTemplateMetadatasClient getConfigTemplateMetadatas() {
+        return this.configTemplateMetadatas;
+    }
+
+    /**
+     * The HierarchyConfigurationMetadatasClient object to access its operations.
+     */
+    private final HierarchyConfigurationMetadatasClient hierarchyConfigurationMetadatas;
+
+    /**
+     * Gets the HierarchyConfigurationMetadatasClient object to access its operations.
+     * 
+     * @return the HierarchyConfigurationMetadatasClient object.
+     */
+    public HierarchyConfigurationMetadatasClient getHierarchyConfigurationMetadatas() {
+        return this.hierarchyConfigurationMetadatas;
+    }
+
+    /**
+     * The HierarchyConfigurationMetadataVersionsClient object to access its operations.
+     */
+    private final HierarchyConfigurationMetadataVersionsClient hierarchyConfigurationMetadataVersions;
+
+    /**
+     * Gets the HierarchyConfigurationMetadataVersionsClient object to access its operations.
+     * 
+     * @return the HierarchyConfigurationMetadataVersionsClient object.
+     */
+    public HierarchyConfigurationMetadataVersionsClient getHierarchyConfigurationMetadataVersions() {
+        return this.hierarchyConfigurationMetadataVersions;
+    }
+
+    /**
+     * The SolutionDeploymentsClient object to access its operations.
+     */
+    private final SolutionDeploymentsClient solutionDeployments;
+
+    /**
+     * Gets the SolutionDeploymentsClient object to access its operations.
+     * 
+     * @return the SolutionDeploymentsClient object.
+     */
+    public SolutionDeploymentsClient getSolutionDeployments() {
+        return this.solutionDeployments;
+    }
+
+    /**
      * Initializes an instance of WorkloadOrchestrationManagementClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
@@ -457,7 +578,7 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2025-06-01";
+        this.apiVersion = "2026-05-01-preview";
         this.dynamicSchemas = new DynamicSchemasClientImpl(this);
         this.schemas = new SchemasClientImpl(this);
         this.schemaVersions = new SchemaVersionsClientImpl(this);
@@ -467,6 +588,8 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
         this.dynamicSchemaVersions = new DynamicSchemaVersionsClientImpl(this);
         this.schemaReferences = new SchemaReferencesClientImpl(this);
         this.solutions = new SolutionsClientImpl(this);
+        this.solutionMetadatas = new SolutionMetadatasClientImpl(this);
+        this.solutionMetadataVersions = new SolutionMetadataVersionsClientImpl(this);
         this.solutionTemplateVersions = new SolutionTemplateVersionsClientImpl(this);
         this.solutionTemplates = new SolutionTemplatesClientImpl(this);
         this.instances = new InstancesClientImpl(this);
@@ -479,6 +602,12 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
         this.diagnostics = new DiagnosticsClientImpl(this);
         this.contexts = new ContextsClientImpl(this);
         this.siteReferences = new SiteReferencesClientImpl(this);
+        this.solutionSchemas = new SolutionSchemasClientImpl(this);
+        this.configTemplateSchemas = new ConfigTemplateSchemasClientImpl(this);
+        this.configTemplateMetadatas = new ConfigTemplateMetadatasClientImpl(this);
+        this.hierarchyConfigurationMetadatas = new HierarchyConfigurationMetadatasClientImpl(this);
+        this.hierarchyConfigurationMetadataVersions = new HierarchyConfigurationMetadataVersionsClientImpl(this);
+        this.solutionDeployments = new SolutionDeploymentsClientImpl(this);
     }
 
     /**
@@ -536,6 +665,24 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
     }
 
     /**
+     * Waits for completion and gets the final result, or throws an error.
+     * 
+     * @param poller the synchronous poller.
+     * @param <T> type of poll result.
+     * @param <U> type of final result.
+     * @return the final result.
+     * @throws ManagementException if the long running operation fails.
+     */
+    public <T, U> U getLroFinalResultOrError(SyncPoller<PollResult<T>, U> poller) {
+        PollResponse<PollResult<T>> response = poller.waitForCompletion();
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            throw exception;
+        }
+        return poller.getFinalResult();
+    }
+
+    /**
      * Gets the final result, or an error, based on last async poll response.
      * 
      * @param response the last async poll response.
@@ -544,17 +691,25 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
      * @return the final result, or an error.
      */
     public <T, U> Mono<U> getLroFinalResultOrError(AsyncPollResponse<PollResult<T>, U> response) {
-        if (response.getStatus() != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED) {
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            return Mono.error(exception);
+        }
+        return response.getFinalResult();
+    }
+
+    private ManagementException getLroException(LongRunningOperationStatus status, PollResult<?> result) {
+        PollResult.Error lroError = result == null ? null : result.getError();
+        if (status != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED || lroError != null) {
             String errorMessage;
             ManagementError managementError = null;
             HttpResponse errorResponse = null;
-            PollResult.Error lroError = response.getValue().getError();
             if (lroError != null) {
                 errorResponse = new HttpResponseImpl(lroError.getResponseStatusCode(), lroError.getResponseHeaders(),
                     lroError.getResponseBody());
 
-                errorMessage = response.getValue().getError().getMessage();
-                String errorBody = response.getValue().getError().getResponseBody();
+                errorMessage = lroError.getMessage();
+                String errorBody = lroError.getResponseBody();
                 if (errorBody != null) {
                     // try to deserialize error body to ManagementError
                     try {
@@ -573,12 +728,11 @@ public final class WorkloadOrchestrationManagementClientImpl implements Workload
             }
             if (managementError == null) {
                 // fallback to default ManagementError
-                managementError = new ManagementError(response.getStatus().toString(), errorMessage);
+                managementError = new ManagementError(status.toString(), errorMessage);
             }
-            return Mono.error(new ManagementException(errorMessage, errorResponse, managementError));
-        } else {
-            return response.getFinalResult();
+            return new ManagementException(errorMessage, errorResponse, managementError);
         }
+        return null;
     }
 
     private static final class HttpResponseImpl extends HttpResponse {

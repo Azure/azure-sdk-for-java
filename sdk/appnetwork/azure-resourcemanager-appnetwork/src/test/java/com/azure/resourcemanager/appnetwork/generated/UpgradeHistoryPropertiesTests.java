@@ -13,12 +13,12 @@ public final class UpgradeHistoryPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpgradeHistoryProperties model = BinaryData.fromString(
-            "{\"startTimestamp\":\"2021-05-12T02:27:32Z\",\"endTimestamp\":\"2021-04-07T03:00:59Z\",\"initiatedBy\":\"i\",\"fromVersion\":\"uxh\",\"toVersion\":\"yudxorrqnbp\",\"provisioningState\":\"Accepted\"}")
+            "{\"startTimestamp\":\"2021-07-12T12:37:48Z\",\"endTimestamp\":\"2021-09-11T13:03:08Z\",\"initiatedBy\":\"dsfcpkvxodpuoz\",\"fromVersion\":\"yzydagfuaxbezyi\",\"toVersion\":\"okktwhrdxw\",\"provisioningState\":\"Provisioning\"}")
             .toObject(UpgradeHistoryProperties.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-12T02:27:32Z"), model.startTimestamp());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-07T03:00:59Z"), model.endTimestamp());
-        Assertions.assertEquals("i", model.initiatedBy());
-        Assertions.assertEquals("uxh", model.fromVersion());
-        Assertions.assertEquals("yudxorrqnbp", model.toVersion());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-12T12:37:48Z"), model.startTimestamp());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-11T13:03:08Z"), model.endTimestamp());
+        Assertions.assertEquals("dsfcpkvxodpuoz", model.initiatedBy());
+        Assertions.assertEquals("yzydagfuaxbezyi", model.fromVersion());
+        Assertions.assertEquals("okktwhrdxw", model.toVersion());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.deviceprovisioningservices.models.NameUnavailabilityReason;
 import java.io.IOException;
@@ -86,12 +85,8 @@ public final class NameAvailabilityInfoInner implements JsonSerializable<NameAva
      * @throws IOException If an error occurs while reading the NameAvailabilityInfoInner.
      */
     public static NameAvailabilityInfoInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NameAvailabilityInfoInner deserializedNameAvailabilityInfoInner = new NameAvailabilityInfoInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.readObject(
+            jsonReader, NameAvailabilityInfoInner::new, (deserializedNameAvailabilityInfoInner, fieldName, reader) -> {
                 if ("nameAvailable".equals(fieldName)) {
                     deserializedNameAvailabilityInfoInner.nameAvailable = reader.getNullable(JsonReader::getBoolean);
                 } else if ("reason".equals(fieldName)) {
@@ -102,9 +97,6 @@ public final class NameAvailabilityInfoInner implements JsonSerializable<NameAva
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNameAvailabilityInfoInner;
-        });
+            });
     }
 }

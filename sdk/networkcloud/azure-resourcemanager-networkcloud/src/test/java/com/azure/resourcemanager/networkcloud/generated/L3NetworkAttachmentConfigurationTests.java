@@ -13,23 +13,23 @@ import org.junit.jupiter.api.Assertions;
 public final class L3NetworkAttachmentConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        L3NetworkAttachmentConfiguration model
-            = BinaryData.fromString("{\"ipamEnabled\":\"False\",\"networkId\":\"wvrvmtg\",\"pluginType\":\"SRIOV\"}")
-                .toObject(L3NetworkAttachmentConfiguration.class);
+        L3NetworkAttachmentConfiguration model = BinaryData
+            .fromString("{\"ipamEnabled\":\"False\",\"networkId\":\"hbotzingamvppho\",\"pluginType\":\"DPDK\"}")
+            .toObject(L3NetworkAttachmentConfiguration.class);
         Assertions.assertEquals(L3NetworkConfigurationIpamEnabled.FALSE, model.ipamEnabled());
-        Assertions.assertEquals("wvrvmtg", model.networkId());
-        Assertions.assertEquals(KubernetesPluginType.SRIOV, model.pluginType());
+        Assertions.assertEquals("hbotzingamvppho", model.networkId());
+        Assertions.assertEquals(KubernetesPluginType.DPDK, model.pluginType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         L3NetworkAttachmentConfiguration model
             = new L3NetworkAttachmentConfiguration().withIpamEnabled(L3NetworkConfigurationIpamEnabled.FALSE)
-                .withNetworkId("wvrvmtg")
-                .withPluginType(KubernetesPluginType.SRIOV);
+                .withNetworkId("hbotzingamvppho")
+                .withPluginType(KubernetesPluginType.DPDK);
         model = BinaryData.fromObject(model).toObject(L3NetworkAttachmentConfiguration.class);
         Assertions.assertEquals(L3NetworkConfigurationIpamEnabled.FALSE, model.ipamEnabled());
-        Assertions.assertEquals("wvrvmtg", model.networkId());
-        Assertions.assertEquals(KubernetesPluginType.SRIOV, model.pluginType());
+        Assertions.assertEquals("hbotzingamvppho", model.networkId());
+        Assertions.assertEquals(KubernetesPluginType.DPDK, model.pluginType());
     }
 }

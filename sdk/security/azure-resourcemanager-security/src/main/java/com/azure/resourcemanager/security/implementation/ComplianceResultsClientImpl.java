@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.ComplianceResultsClient;
 import com.azure.resourcemanager.security.fluent.models.ComplianceResultInner;
 import com.azure.resourcemanager.security.implementation.models.ComplianceResultList;
@@ -88,6 +90,14 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE = "2017-08-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Security Compliance Result.
      * 
@@ -100,23 +110,18 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComplianceResultInner>> getWithResponseAsync(String resourceId, String complianceResultName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (complianceResultName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter complianceResultName is required and cannot be null."));
+        if ((validationError = validateNotNull(complianceResultName, "complianceResultName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2017-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceId, complianceResultName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE,
+            resourceId, complianceResultName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -133,21 +138,19 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComplianceResultInner>> getWithResponseAsync(String resourceId, String complianceResultName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceId is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (complianceResultName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter complianceResultName is required and cannot be null."));
+        if ((validationError = validateNotNull(complianceResultName, "complianceResultName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2017-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, resourceId, complianceResultName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE, resourceId,
+            complianceResultName, APPLICATION_JSON, context);
     }
 
     /**
@@ -165,33 +168,14 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
         return getWithResponseAsync(resourceId, complianceResultName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Security Compliance Result.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param complianceResultName The compliance result key.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a compliance result along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComplianceResultInner> getWithResponse(String resourceId, String complianceResultName,
         Context context) {
         return getWithResponseAsync(resourceId, complianceResultName, context).block();
     }
 
-    /**
-     * Security Compliance Result.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param complianceResultName The compliance result key.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a compliance result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ComplianceResultInner get(String resourceId, String complianceResultName) {
         return getWithResponse(resourceId, complianceResultName, Context.NONE).getValue();
@@ -209,20 +193,19 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ComplianceResultInner>> listSinglePageAsync(String scope) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2017-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, scope, accept, context))
-            .<PagedResponse<ComplianceResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE, scope, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -238,19 +221,17 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ComplianceResultInner>> listSinglePageAsync(String scope, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2017-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, scope, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_ONE_SEVEN_ZERO_EIGHT_ZERO_ONE, scope, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -283,30 +264,13 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Security compliance results in the subscription.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of compliance results response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ComplianceResultInner> list(String scope) {
         return new PagedIterable<>(listAsync(scope));
     }
 
-    /**
-     * Security compliance results in the subscription.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of compliance results response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ComplianceResultInner> list(String scope, Context context) {
         return new PagedIterable<>(listAsync(scope, context));
@@ -324,18 +288,17 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ComplianceResultInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ComplianceResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -351,17 +314,15 @@ public final class ComplianceResultsClientImpl implements ComplianceResultsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ComplianceResultInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

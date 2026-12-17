@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -120,12 +119,8 @@ public final class ContainerState implements JsonSerializable<ContainerState> {
      * @throws IOException If an error occurs while reading the ContainerState.
      */
     public static ContainerState fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerState deserializedContainerState = new ContainerState();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerState::new, (deserializedContainerState, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedContainerState.state = reader.getString();
                 } else if ("startTime".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class ContainerState implements JsonSerializable<ContainerState> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerState;
-        });
+            });
     }
 }

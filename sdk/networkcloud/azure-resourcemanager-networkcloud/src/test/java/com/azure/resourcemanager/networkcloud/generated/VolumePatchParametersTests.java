@@ -13,18 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class VolumePatchParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VolumePatchParameters model = BinaryData.fromString(
-            "{\"tags\":{\"sggux\":\"oznnhdrlktgj\",\"ywaeeczgf\":\"eml\",\"blycsxzujksr\":\"ukklelss\",\"ewbidyvteowxv\":\"smdesqplpvmjcd\"}}")
+        VolumePatchParameters model = BinaryData
+            .fromString("{\"tags\":{\"tdtpdelqacslmo\":\"iookjbsah\",\"xofvcjk\":\"oebn\",\"xejw\":\"dirazf\"}}")
             .toObject(VolumePatchParameters.class);
-        Assertions.assertEquals("oznnhdrlktgj", model.tags().get("sggux"));
+        Assertions.assertEquals("iookjbsah", model.tags().get("tdtpdelqacslmo"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumePatchParameters model = new VolumePatchParameters().withTags(mapOf("sggux", "oznnhdrlktgj", "ywaeeczgf",
-            "eml", "blycsxzujksr", "ukklelss", "ewbidyvteowxv", "smdesqplpvmjcd"));
+        VolumePatchParameters model = new VolumePatchParameters()
+            .withTags(mapOf("tdtpdelqacslmo", "iookjbsah", "xofvcjk", "oebn", "xejw", "dirazf"));
         model = BinaryData.fromObject(model).toObject(VolumePatchParameters.class);
-        Assertions.assertEquals("oznnhdrlktgj", model.tags().get("sggux"));
+        Assertions.assertEquals("iookjbsah", model.tags().get("tdtpdelqacslmo"));
     }
 
     // Use "Map.of" if available

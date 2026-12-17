@@ -24,7 +24,7 @@ public final class ConnectorsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SINK\",\"connectorClass\":\"AZUREBLOBSOURCE\",\"connectorName\":\"jwuive\",\"connectorId\":\"cgyee\",\"connectorState\":\"PROVISIONING\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"psmgo\",\"name\":\"guamlj\",\"type\":\"l\"}";
+            = "{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SINK\",\"connectorClass\":\"AZUREBLOBSINK\",\"connectorName\":\"ehpavawugiqjtiog\",\"connectorId\":\"dminic\",\"connectorState\":\"RUNNING\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"hi\",\"name\":\"gspnbonhpczykm\",\"type\":\"tp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,13 +34,13 @@ public final class ConnectorsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ConnectorResource response = manager.connectors()
-            .getWithResponse("ui", "eeyaswl", "augmrmfjlr", "wtoaukhfk", "cisiz", com.azure.core.util.Context.NONE)
+            .getWithResponse("onql", "fwmyymv", "dbpb", "fckdvez", "rcssbzhddubbnq", com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertEquals(ConnectorType.SINK, response.connectorBasicInfo().connectorType());
-        Assertions.assertEquals(ConnectorClass.AZUREBLOBSOURCE, response.connectorBasicInfo().connectorClass());
-        Assertions.assertEquals("jwuive", response.connectorBasicInfo().connectorName());
-        Assertions.assertEquals("cgyee", response.connectorBasicInfo().connectorId());
-        Assertions.assertEquals(ConnectorStatus.PROVISIONING, response.connectorBasicInfo().connectorState());
+        Assertions.assertEquals(ConnectorClass.AZUREBLOBSINK, response.connectorBasicInfo().connectorClass());
+        Assertions.assertEquals("ehpavawugiqjtiog", response.connectorBasicInfo().connectorName());
+        Assertions.assertEquals("dminic", response.connectorBasicInfo().connectorId());
+        Assertions.assertEquals(ConnectorStatus.RUNNING, response.connectorBasicInfo().connectorState());
     }
 }

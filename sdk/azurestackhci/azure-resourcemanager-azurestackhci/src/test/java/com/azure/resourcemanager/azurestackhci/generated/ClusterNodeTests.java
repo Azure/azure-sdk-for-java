@@ -11,7 +11,7 @@ public final class ClusterNodeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterNode model = BinaryData.fromString(
-            "{\"name\":\"k\",\"id\":1.7329070285957315,\"windowsServerSubscription\":\"Disabled\",\"nodeType\":\"ThirdParty\",\"ehcResourceId\":\"phywpnvj\",\"manufacturer\":\"qnermclfplphoxu\",\"model\":\"rpabg\",\"osName\":\"psbjta\",\"osVersion\":\"ugxywpmueef\",\"osDisplayVersion\":\"wfqkquj\",\"serialNumber\":\"suyonobglaocq\",\"coreCount\":15.741170001214488,\"memoryInGiB\":1.921075020730334,\"lastLicensingTimestamp\":\"2021-02-11T06:40:02Z\",\"oemActivation\":\"Enabled\"}")
+            "{\"name\":\"pv\",\"id\":58.588714734653905,\"windowsServerSubscription\":\"Disabled\",\"nodeType\":\"ThirdParty\",\"ehcResourceId\":\"gwb\",\"manufacturer\":\"beldawkzbaliourq\",\"model\":\"kauhashsfwxo\",\"osName\":\"w\",\"osVersion\":\"cugicjoox\",\"osDisplayVersion\":\"ebwpucwwfvo\",\"serialNumber\":\"vmeueci\",\"coreCount\":86.32730479423516,\"memoryInGiB\":58.39621616729779,\"lastLicensingTimestamp\":\"2021-08-17T22:53:28Z\",\"oemActivation\":\"Enabled\",\"nodeState\":\"Unknown\"}")
             .toObject(ClusterNode.class);
     }
 }

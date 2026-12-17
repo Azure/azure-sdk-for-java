@@ -21,7 +21,7 @@ public final class FirewallRulesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"startIpAddress\":\"uyilflqoiquvrehm\",\"endIpAddress\":\"njhvsujztc\"},\"id\":\"tqjtwhauu\",\"name\":\"fprnjl\",\"type\":\"tlxs\"}";
+            = "{\"properties\":{\"startIpAddress\":\"fhjirwgdnqzbrfk\",\"endIpAddress\":\"pzhz\"},\"id\":\"ksjcitdigs\",\"name\":\"cdgljplkeuac\",\"type\":\"tomflrytswfpf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class FirewallRulesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FirewallRule response = manager.firewallRules()
-            .getWithResponse("yg", "ugjknf", "mfcttux", com.azure.core.util.Context.NONE)
+            .getWithResponse("yulidwcwvm", "eg", "o", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("uyilflqoiquvrehm", response.startIpAddress());
-        Assertions.assertEquals("njhvsujztc", response.endIpAddress());
+        Assertions.assertEquals("fhjirwgdnqzbrfk", response.startIpAddress());
+        Assertions.assertEquals("pzhz", response.endIpAddress());
     }
 }

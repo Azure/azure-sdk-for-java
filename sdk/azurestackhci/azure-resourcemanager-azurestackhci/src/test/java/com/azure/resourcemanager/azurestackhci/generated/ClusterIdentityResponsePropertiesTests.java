@@ -12,11 +12,11 @@ public final class ClusterIdentityResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterIdentityResponseProperties model = BinaryData.fromString(
-            "{\"aadClientId\":\"hsfxoblytkb\",\"aadTenantId\":\"pe\",\"aadServicePrincipalObjectId\":\"wfbkrvrns\",\"aadApplicationObjectId\":\"hqjohxcrsbfova\"}")
+            "{\"aadClientId\":\"qytjrybnwjewgd\",\"aadTenantId\":\"ervnaenqpehi\",\"aadServicePrincipalObjectId\":\"oygmift\",\"aadApplicationObjectId\":\"zdnds\"}")
             .toObject(ClusterIdentityResponseProperties.class);
-        Assertions.assertEquals("hsfxoblytkb", model.aadClientId());
-        Assertions.assertEquals("pe", model.aadTenantId());
-        Assertions.assertEquals("wfbkrvrns", model.aadServicePrincipalObjectId());
-        Assertions.assertEquals("hqjohxcrsbfova", model.aadApplicationObjectId());
+        Assertions.assertEquals("qytjrybnwjewgd", model.aadClientId());
+        Assertions.assertEquals("ervnaenqpehi", model.aadTenantId());
+        Assertions.assertEquals("oygmift", model.aadServicePrincipalObjectId());
+        Assertions.assertEquals("zdnds", model.aadApplicationObjectId());
     }
 }

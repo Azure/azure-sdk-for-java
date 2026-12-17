@@ -11,7 +11,7 @@ public final class HciStorageProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciStorageProfile model = BinaryData.fromString(
-            "{\"poolableDisksCount\":5513165918276447064,\"disks\":[{\"id\":\"nictteajo\",\"sizeInBytes\":\"ygspnbonhpczykm\",\"type\":\"p\",\"model\":\"xqcsehch\",\"manufacturer\":\"ufmpqumqyjgy\",\"isSupported\":true}]}")
+            "{\"poolableDisksCount\":6075063835872698279,\"disks\":[{\"id\":\"enx\",\"sizeInBytes\":\"l\",\"type\":\"akdkifmjnnawtqab\",\"model\":\"uckpggqoweyir\",\"manufacturer\":\"lisn\",\"isSupported\":false},{\"id\":\"lqqmpiz\",\"sizeInBytes\":\"w\",\"type\":\"qxpxiwfcngjsaa\",\"model\":\"ixtmkzjvkviirhgf\",\"manufacturer\":\"wsdpgratzvzb\",\"isSupported\":false}]}")
             .toObject(HciStorageProfile.class);
     }
 }

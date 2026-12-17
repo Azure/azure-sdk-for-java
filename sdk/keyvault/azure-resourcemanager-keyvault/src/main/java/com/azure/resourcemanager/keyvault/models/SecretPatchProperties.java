@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -129,12 +128,8 @@ public final class SecretPatchProperties implements JsonSerializable<SecretPatch
      * @throws IOException If an error occurs while reading the SecretPatchProperties.
      */
     public static SecretPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecretPatchProperties deserializedSecretPatchProperties = new SecretPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SecretPatchProperties::new, (deserializedSecretPatchProperties, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedSecretPatchProperties.value = reader.getString();
                 } else if ("contentType".equals(fieldName)) {
@@ -144,9 +139,6 @@ public final class SecretPatchProperties implements JsonSerializable<SecretPatch
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecretPatchProperties;
-        });
+            });
     }
 }

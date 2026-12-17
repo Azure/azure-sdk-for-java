@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.MetricAlertsStatusClient;
 import com.azure.resourcemanager.monitor.fluent.models.MetricAlertStatusInner;
 import com.azure.resourcemanager.monitor.implementation.models.MetricAlertStatusCollection;
@@ -81,6 +83,18 @@ public final class MetricAlertsStatusClientImpl implements MetricAlertsStatusCli
             @PathParam("statusName") String statusName, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_ONE_ZERO_ONE = "2026-01-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     /**
      * Retrieve an alert rule status.
      * 
@@ -94,29 +108,22 @@ public final class MetricAlertsStatusClientImpl implements MetricAlertsStatusCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricAlertStatusInner>> listSinglePageAsync(String resourceGroupName, String ruleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, ruleName, accept, context))
-            .<PagedResponse<MetricAlertStatusInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), null, null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, ruleName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), null, null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -134,41 +141,24 @@ public final class MetricAlertsStatusClientImpl implements MetricAlertsStatusCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricAlertStatusInner>> listSinglePageAsync(String resourceGroupName, String ruleName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName, ruleName,
-                accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), null, null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, ruleName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), null, null));
     }
 
-    /**
-     * Retrieve an alert rule status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of alert rule resources as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<MetricAlertStatusInner> listAsync(String resourceGroupName, String ruleName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, ruleName));
@@ -190,32 +180,13 @@ public final class MetricAlertsStatusClientImpl implements MetricAlertsStatusCli
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, ruleName, context));
     }
 
-    /**
-     * Retrieve an alert rule status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of alert rule resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricAlertStatusInner> list(String resourceGroupName, String ruleName) {
         return new PagedIterable<>(listAsync(resourceGroupName, ruleName));
     }
 
-    /**
-     * Retrieve an alert rule status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of alert rule resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricAlertStatusInner> list(String resourceGroupName, String ruleName, Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, ruleName, context));
@@ -236,32 +207,25 @@ public final class MetricAlertsStatusClientImpl implements MetricAlertsStatusCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricAlertStatusInner>> listByNameSinglePageAsync(String resourceGroupName,
         String ruleName, String statusName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
+        if ((validationError = validateNotNull(statusName, "statusName")) != null) {
+            return Mono.error(validationError);
         }
-        if (statusName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter statusName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByName(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ruleName, statusName, accept, context))
-            .<PagedResponse<MetricAlertStatusInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), null, null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByName(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_ONE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, ruleName, statusName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), null, null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -280,45 +244,27 @@ public final class MetricAlertsStatusClientImpl implements MetricAlertsStatusCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetricAlertStatusInner>> listByNameSinglePageAsync(String resourceGroupName,
         String ruleName, String statusName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
+        if ((validationError = validateNotNull(statusName, "statusName")) != null) {
+            return Mono.error(validationError);
         }
-        if (statusName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter statusName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByName(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                ruleName, statusName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), null, null));
+            .listByName(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, ruleName, statusName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), null, null));
     }
 
-    /**
-     * Retrieve an alert rule status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param statusName The name of the status.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of alert rule resources as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<MetricAlertStatusInner> listByNameAsync(String resourceGroupName, String ruleName,
         String statusName) {
@@ -343,35 +289,14 @@ public final class MetricAlertsStatusClientImpl implements MetricAlertsStatusCli
         return new PagedFlux<>(() -> listByNameSinglePageAsync(resourceGroupName, ruleName, statusName, context));
     }
 
-    /**
-     * Retrieve an alert rule status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param statusName The name of the status.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of alert rule resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricAlertStatusInner> listByName(String resourceGroupName, String ruleName,
         String statusName) {
         return new PagedIterable<>(listByNameAsync(resourceGroupName, ruleName, statusName));
     }
 
-    /**
-     * Retrieve an alert rule status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ruleName The name of the rule.
-     * @param statusName The name of the status.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of alert rule resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MetricAlertStatusInner> listByName(String resourceGroupName, String ruleName,
         String statusName, Context context) {

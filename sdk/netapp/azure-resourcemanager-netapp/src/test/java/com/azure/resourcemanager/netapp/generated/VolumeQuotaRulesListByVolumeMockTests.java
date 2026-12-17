@@ -23,7 +23,7 @@ public final class VolumeQuotaRulesListByVolumeMockTests {
     @Test
     public void testListByVolume() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Succeeded\",\"quotaSizeInKiBs\":7951820081459146243,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"epl\"},\"location\":\"qjn\",\"tags\":{\"vmywhsbrcarycsjj\":\"ygleexa\",\"dmkrrb\":\"yvoaqajuvehzp\",\"ubefgybpmfbfunu\":\"mpfu\"},\"id\":\"mpzkrvfyifkd\",\"name\":\"chlzvfi\",\"type\":\"tnkjjwgcwnphb\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Updating\",\"quotaSizeInKiBs\":3400627714558986567,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"qbtxxwpf\"},\"location\":\"jzudrtpzk\",\"tags\":{\"hczzqrhm\":\"boy\",\"rzwnyk\":\"gqbedygi\",\"chl\":\"id\",\"acdhztxkbr\":\"mpwctoflds\"},\"id\":\"g\",\"name\":\"rwjiyew\",\"type\":\"fj\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class VolumeQuotaRulesListByVolumeMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<VolumeQuotaRule> response = manager.volumeQuotaRules()
-            .listByVolume("bcbgydlqidywmhm", "tyrilkfbnrqqxvz", "pbnfnqtx", "to", com.azure.core.util.Context.NONE);
+            .listByVolume("btahdeanii", "llbvgwzsfftedous", "ktjtgra", "aqo", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("qjn", response.iterator().next().location());
-        Assertions.assertEquals("ygleexa", response.iterator().next().tags().get("vmywhsbrcarycsjj"));
-        Assertions.assertEquals(7951820081459146243L, response.iterator().next().quotaSizeInKiBs());
+        Assertions.assertEquals("jzudrtpzk", response.iterator().next().location());
+        Assertions.assertEquals("boy", response.iterator().next().tags().get("hczzqrhm"));
+        Assertions.assertEquals(3400627714558986567L, response.iterator().next().quotaSizeInKiBs());
         Assertions.assertEquals(QuotaType.INDIVIDUAL_USER_QUOTA, response.iterator().next().quotaType());
-        Assertions.assertEquals("epl", response.iterator().next().quotaTarget());
+        Assertions.assertEquals("qbtxxwpf", response.iterator().next().quotaTarget());
     }
 }

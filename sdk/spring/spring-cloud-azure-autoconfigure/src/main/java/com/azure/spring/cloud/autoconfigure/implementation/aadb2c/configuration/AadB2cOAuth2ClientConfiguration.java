@@ -2,11 +2,13 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration;
 
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cClientRegistrationRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.conditions.AadB2cConditions;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cUrl;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AuthorizationClientProperties;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -14,6 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -35,14 +38,11 @@ import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepo
 import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
-import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createOAuth2AccessTokenResponseClientRestTemplate;
 
 /**
  * Configuration for AAD B2C OAuth2 client support, when depends on the Spring OAuth2 Client module.
@@ -56,11 +56,16 @@ class AadB2cOAuth2ClientConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AadB2cOAuth2ClientConfiguration.class);
     private final AadB2cProperties properties;
-    private final RestTemplateBuilder restTemplateBuilder;
+    @SuppressWarnings("removal")
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
+    private final ApplicationContext context;
 
-    AadB2cOAuth2ClientConfiguration(AadB2cProperties properties, RestTemplateBuilder restTemplateBuilder) {
+    @SuppressWarnings("removal")
+    AadB2cOAuth2ClientConfiguration(AadB2cProperties properties, @Nullable RestTemplateBuilder restTemplateBuilder,
+        ApplicationContext context) {
         this.properties = properties;
         this.restTemplateBuilder = restTemplateBuilder;
+        this.context = context;
     }
 
     @Bean
@@ -156,7 +161,7 @@ class AadB2cOAuth2ClientConfiguration {
     private RefreshTokenOAuth2AuthorizedClientProvider azureRefreshTokenProvider() {
         RefreshTokenOAuth2AuthorizedClientProvider provider = new RefreshTokenOAuth2AuthorizedClientProvider();
         RestClientRefreshTokenTokenResponseClient responseClient = new RestClientRefreshTokenTokenResponseClient();
-        responseClient.setRestClient(RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder)));
+        responseClient.setRestClient(AadOAuth2TokenRestClientFactory.create(context, restTemplateBuilder));
         provider.setAccessTokenResponseClient(responseClient);
         return provider;
     }
@@ -164,7 +169,7 @@ class AadB2cOAuth2ClientConfiguration {
     private ClientCredentialsOAuth2AuthorizedClientProvider azureClientCredentialProvider() {
         ClientCredentialsOAuth2AuthorizedClientProvider provider = new ClientCredentialsOAuth2AuthorizedClientProvider();
         RestClientClientCredentialsTokenResponseClient responseClient = new RestClientClientCredentialsTokenResponseClient();
-        responseClient.setRestClient(RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder)));
+        responseClient.setRestClient(AadOAuth2TokenRestClientFactory.create(context, restTemplateBuilder));
         provider.setAccessTokenResponseClient(responseClient);
         return provider;
     }

@@ -16,23 +16,23 @@ public final class AzureBackupRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupRule model = BinaryData.fromString(
-            "{\"objectType\":\"AzureBackupRule\",\"backupParameters\":{\"objectType\":\"BackupParameters\"},\"dataStore\":{\"dataStoreType\":\"ArchiveStore\",\"objectType\":\"fxrxxle\"},\"trigger\":{\"objectType\":\"TriggerContext\"},\"name\":\"tramxjez\"}")
+            "{\"objectType\":\"AzureBackupRule\",\"backupParameters\":{\"objectType\":\"BackupParameters\"},\"dataStore\":{\"dataStoreType\":\"OperationalStore\",\"objectType\":\"kpvzmlq\"},\"trigger\":{\"objectType\":\"TriggerContext\"},\"name\":\"mldgxobfirc\"}")
             .toObject(AzureBackupRule.class);
-        Assertions.assertEquals("tramxjez", model.name());
-        Assertions.assertEquals(DataStoreTypes.ARCHIVE_STORE, model.dataStore().dataStoreType());
-        Assertions.assertEquals("fxrxxle", model.dataStore().objectType());
+        Assertions.assertEquals("mldgxobfirc", model.name());
+        Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE, model.dataStore().dataStoreType());
+        Assertions.assertEquals("kpvzmlq", model.dataStore().objectType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AzureBackupRule model = new AzureBackupRule().withName("tramxjez")
+        AzureBackupRule model = new AzureBackupRule().withName("mldgxobfirc")
             .withBackupParameters(new BackupParameters())
             .withDataStore(
-                new DataStoreInfoBase().withDataStoreType(DataStoreTypes.ARCHIVE_STORE).withObjectType("fxrxxle"))
+                new DataStoreInfoBase().withDataStoreType(DataStoreTypes.OPERATIONAL_STORE).withObjectType("kpvzmlq"))
             .withTrigger(new TriggerContext());
         model = BinaryData.fromObject(model).toObject(AzureBackupRule.class);
-        Assertions.assertEquals("tramxjez", model.name());
-        Assertions.assertEquals(DataStoreTypes.ARCHIVE_STORE, model.dataStore().dataStoreType());
-        Assertions.assertEquals("fxrxxle", model.dataStore().objectType());
+        Assertions.assertEquals("mldgxobfirc", model.name());
+        Assertions.assertEquals(DataStoreTypes.OPERATIONAL_STORE, model.dataStore().dataStoreType());
+        Assertions.assertEquals("kpvzmlq", model.dataStore().objectType());
     }
 }

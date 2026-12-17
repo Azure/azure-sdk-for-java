@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -26,8 +25,8 @@ public final class AutomaticOsUpgradePolicy implements JsonSerializable<Automati
     /*
      * Indicates whether OS upgrades should automatically be applied to scale set instances in a rolling fashion when a
      * newer version of the OS image becomes available. <br /><br /> If this is set to true for Windows based pools,
-     * [WindowsConfiguration.enableAutomaticUpdates](https://learn.microsoft.com/rest/api/batchservice/pool/add?tabs=
-     * HTTP#windowsconfiguration) cannot be set to true.
+     * [WindowsConfiguration.enableAutomaticUpdates](https://learn.microsoft.com/rest/api/batchservice/pools/create-pool
+     * #windowsconfiguration) cannot be set to true.
      */
     @Generated
     private Boolean enableAutomaticOsUpgrade;
@@ -78,7 +77,7 @@ public final class AutomaticOsUpgradePolicy implements JsonSerializable<Automati
      * Get the enableAutomaticOsUpgrade property: Indicates whether OS upgrades should automatically be applied to scale
      * set instances in a rolling fashion when a newer version of the OS image becomes available. &lt;br /&gt;&lt;br
      * /&gt; If this is set to true for Windows based pools,
-     * [WindowsConfiguration.enableAutomaticUpdates](https://learn.microsoft.com/rest/api/batchservice/pool/add?tabs=HTTP#windowsconfiguration)
+     * [WindowsConfiguration.enableAutomaticUpdates](https://learn.microsoft.com/rest/api/batchservice/pools/create-pool#windowsconfiguration)
      * cannot be set to true.
      *
      * @return the enableAutomaticOsUpgrade value.
@@ -92,7 +91,7 @@ public final class AutomaticOsUpgradePolicy implements JsonSerializable<Automati
      * Set the enableAutomaticOsUpgrade property: Indicates whether OS upgrades should automatically be applied to scale
      * set instances in a rolling fashion when a newer version of the OS image becomes available. &lt;br /&gt;&lt;br
      * /&gt; If this is set to true for Windows based pools,
-     * [WindowsConfiguration.enableAutomaticUpdates](https://learn.microsoft.com/rest/api/batchservice/pool/add?tabs=HTTP#windowsconfiguration)
+     * [WindowsConfiguration.enableAutomaticUpdates](https://learn.microsoft.com/rest/api/batchservice/pools/create-pool#windowsconfiguration)
      * cannot be set to true.
      *
      * @param enableAutomaticOsUpgrade the enableAutomaticOsUpgrade value to set.
@@ -174,11 +173,8 @@ public final class AutomaticOsUpgradePolicy implements JsonSerializable<Automati
      */
     @Generated
     public static AutomaticOsUpgradePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomaticOsUpgradePolicy deserializedAutomaticOsUpgradePolicy = new AutomaticOsUpgradePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, AutomaticOsUpgradePolicy::new,
+            (deserializedAutomaticOsUpgradePolicy, fieldName, reader) -> {
                 if ("disableAutomaticRollback".equals(fieldName)) {
                     deserializedAutomaticOsUpgradePolicy.disableAutomaticRollback
                         = reader.getNullable(JsonReader::getBoolean);
@@ -194,8 +190,6 @@ public final class AutomaticOsUpgradePolicy implements JsonSerializable<Automati
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedAutomaticOsUpgradePolicy;
-        });
+            });
     }
 }

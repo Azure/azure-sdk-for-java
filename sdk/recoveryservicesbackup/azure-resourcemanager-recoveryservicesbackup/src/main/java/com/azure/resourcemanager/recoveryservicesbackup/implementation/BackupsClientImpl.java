@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.models.BackupRequestResource;
 import reactor.core.publisher.Mono;
@@ -80,6 +81,8 @@ public final class BackupsClientImpl implements BackupsClient {
             @BodyParam("application/json") BackupRequestResource parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Triggers backup for specified backed up item. This is an asynchronous operation. To know the status of the
      * operation, call GetProtectedItemOperationResult API.
@@ -98,12 +101,9 @@ public final class BackupsClientImpl implements BackupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> triggerWithResponseAsync(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, BackupRequestResource parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -128,45 +128,16 @@ public final class BackupsClientImpl implements BackupsClient {
             parameters).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Triggers backup for specified backed up item. This is an asynchronous operation. To know the status of the
-     * operation, call GetProtectedItemOperationResult API.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param parameters resource backup request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> triggerWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, BackupRequestResource parameters, Context context) {
-        final String contentType = "application/json";
         return service.triggerSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
-            contentType, parameters, context);
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Triggers backup for specified backed up item. This is an asynchronous operation. To know the status of the
-     * operation, call GetProtectedItemOperationResult API.
-     * 
-     * @param vaultName The name of the VaultResource.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fabricName The name of the BackupFabricResource.
-     * @param containerName Name of the container whose details need to be fetched.
-     * @param protectedItemName Backed up item name whose details are to be fetched.
-     * @param parameters resource backup request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void trigger(String vaultName, String resourceGroupName, String fabricName, String containerName,
         String protectedItemName, BackupRequestResource parameters) {

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -166,12 +165,8 @@ public final class AccessControlRules implements JsonSerializable<AccessControlR
      * @throws IOException If an error occurs while reading the AccessControlRules.
      */
     public static AccessControlRules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessControlRules deserializedAccessControlRules = new AccessControlRules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessControlRules::new, (deserializedAccessControlRules, fieldName, reader) -> {
                 if ("privileges".equals(fieldName)) {
                     List<AccessControlRulesPrivilege> privileges
                         = reader.readArray(reader1 -> AccessControlRulesPrivilege.fromJson(reader1));
@@ -191,9 +186,6 @@ public final class AccessControlRules implements JsonSerializable<AccessControlR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessControlRules;
-        });
+            });
     }
 }

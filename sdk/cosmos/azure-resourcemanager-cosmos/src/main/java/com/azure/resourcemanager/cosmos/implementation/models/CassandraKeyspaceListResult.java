@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.CassandraKeyspaceGetResultsInner;
 import java.io.IOException;
@@ -82,12 +81,8 @@ public final class CassandraKeyspaceListResult implements JsonSerializable<Cassa
      * @throws IOException If an error occurs while reading the CassandraKeyspaceListResult.
      */
     public static CassandraKeyspaceListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CassandraKeyspaceListResult deserializedCassandraKeyspaceListResult = new CassandraKeyspaceListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CassandraKeyspaceListResult::new, (deserializedCassandraKeyspaceListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<CassandraKeyspaceGetResultsInner> value
                         = reader.readArray(reader1 -> CassandraKeyspaceGetResultsInner.fromJson(reader1));
@@ -97,9 +92,6 @@ public final class CassandraKeyspaceListResult implements JsonSerializable<Cassa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCassandraKeyspaceListResult;
-        });
+            });
     }
 }

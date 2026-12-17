@@ -13,18 +13,19 @@ import org.junit.jupiter.api.Assertions;
 public final class StorageSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        StorageSetting model = BinaryData.fromString("{\"datastoreType\":\"ArchiveStore\",\"type\":\"GeoRedundant\"}")
-            .toObject(StorageSetting.class);
-        Assertions.assertEquals(StorageSettingStoreTypes.ARCHIVE_STORE, model.datastoreType());
+        StorageSetting model
+            = BinaryData.fromString("{\"datastoreType\":\"OperationalStore\",\"type\":\"GeoRedundant\"}")
+                .toObject(StorageSetting.class);
+        Assertions.assertEquals(StorageSettingStoreTypes.OPERATIONAL_STORE, model.datastoreType());
         Assertions.assertEquals(StorageSettingTypes.GEO_REDUNDANT, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StorageSetting model = new StorageSetting().withDatastoreType(StorageSettingStoreTypes.ARCHIVE_STORE)
+        StorageSetting model = new StorageSetting().withDatastoreType(StorageSettingStoreTypes.OPERATIONAL_STORE)
             .withType(StorageSettingTypes.GEO_REDUNDANT);
         model = BinaryData.fromObject(model).toObject(StorageSetting.class);
-        Assertions.assertEquals(StorageSettingStoreTypes.ARCHIVE_STORE, model.datastoreType());
+        Assertions.assertEquals(StorageSettingStoreTypes.OPERATIONAL_STORE, model.datastoreType());
         Assertions.assertEquals(StorageSettingTypes.GEO_REDUNDANT, model.type());
     }
 }

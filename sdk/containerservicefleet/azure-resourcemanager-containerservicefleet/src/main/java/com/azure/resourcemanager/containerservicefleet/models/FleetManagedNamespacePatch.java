@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -21,6 +20,11 @@ public final class FleetManagedNamespacePatch implements JsonSerializable<FleetM
      * Resource tags.
      */
     private Map<String, String> tags;
+
+    /*
+     * The updatable properties of the fleet managed namespace.
+     */
+    private FleetManagedNamespacePropertiesPatch properties;
 
     /**
      * Creates an instance of FleetManagedNamespacePatch class.
@@ -49,12 +53,33 @@ public final class FleetManagedNamespacePatch implements JsonSerializable<FleetM
     }
 
     /**
+     * Get the properties property: The updatable properties of the fleet managed namespace.
+     * 
+     * @return the properties value.
+     */
+    public FleetManagedNamespacePropertiesPatch properties() {
+        return this.properties;
+    }
+
+    /**
+     * Set the properties property: The updatable properties of the fleet managed namespace.
+     * 
+     * @param properties the properties value to set.
+     * @return the FleetManagedNamespacePatch object itself.
+     */
+    public FleetManagedNamespacePatch withProperties(FleetManagedNamespacePropertiesPatch properties) {
+        this.properties = properties;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
+        jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
 
@@ -67,21 +92,18 @@ public final class FleetManagedNamespacePatch implements JsonSerializable<FleetM
      * @throws IOException If an error occurs while reading the FleetManagedNamespacePatch.
      */
     public static FleetManagedNamespacePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetManagedNamespacePatch deserializedFleetManagedNamespacePatch = new FleetManagedNamespacePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, FleetManagedNamespacePatch::new,
+            (deserializedFleetManagedNamespacePatch, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedFleetManagedNamespacePatch.tags = tags;
+                } else if ("properties".equals(fieldName)) {
+                    deserializedFleetManagedNamespacePatch.properties
+                        = FleetManagedNamespacePropertiesPatch.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetManagedNamespacePatch;
-        });
+            });
     }
 }

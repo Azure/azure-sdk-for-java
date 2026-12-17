@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.RestorePointType;
 import java.io.IOException;
@@ -107,12 +106,8 @@ public final class RestorePointProperties implements JsonSerializable<RestorePoi
      * @throws IOException If an error occurs while reading the RestorePointProperties.
      */
     public static RestorePointProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorePointProperties deserializedRestorePointProperties = new RestorePointProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorePointProperties::new, (deserializedRestorePointProperties, fieldName, reader) -> {
                 if ("restorePointType".equals(fieldName)) {
                     deserializedRestorePointProperties.restorePointType
                         = RestorePointType.fromString(reader.getString());
@@ -127,9 +122,6 @@ public final class RestorePointProperties implements JsonSerializable<RestorePoi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorePointProperties;
-        });
+            });
     }
 }

@@ -12,16 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class BackupStoreDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BackupStoreDetails model = BinaryData.fromString("{\"sasUriList\":[\"gkynscliqh\",\"vhxnk\",\"mtk\",\"bo\"]}")
-            .toObject(BackupStoreDetails.class);
-        Assertions.assertEquals("gkynscliqh", model.sasUriList().get(0));
+        BackupStoreDetails model
+            = BinaryData.fromString("{\"sasUriList\":[\"uxswqrntvl\",\"ijpstte\",\"oqq\",\"wcyyufmhruncu\"]}")
+                .toObject(BackupStoreDetails.class);
+        Assertions.assertEquals("uxswqrntvl", model.sasUriList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         BackupStoreDetails model
-            = new BackupStoreDetails().withSasUriList(Arrays.asList("gkynscliqh", "vhxnk", "mtk", "bo"));
+            = new BackupStoreDetails().withSasUriList(Arrays.asList("uxswqrntvl", "ijpstte", "oqq", "wcyyufmhruncu"));
         model = BinaryData.fromObject(model).toObject(BackupStoreDetails.class);
-        Assertions.assertEquals("gkynscliqh", model.sasUriList().get(0));
+        Assertions.assertEquals("uxswqrntvl", model.sasUriList().get(0));
     }
 }

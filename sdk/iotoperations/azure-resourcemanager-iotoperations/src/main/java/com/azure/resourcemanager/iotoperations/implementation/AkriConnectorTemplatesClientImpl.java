@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.iotoperations.implementation;
 
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.iotoperations.fluent.AkriConnectorTemplatesClient;
@@ -166,6 +167,8 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AkriConnectorTemplateResource.
      * 
@@ -180,12 +183,9 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AkriConnectorTemplateResourceInner>> getWithResponseAsync(String resourceGroupName,
         String instanceName, String akriConnectorTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -206,37 +206,15 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AkriConnectorTemplateResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AkriConnectorTemplateResourceInner> getWithResponse(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, instanceName, akriConnectorTemplateName, accept, context);
+            resourceGroupName, instanceName, akriConnectorTemplateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AkriConnectorTemplateResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AkriConnectorTemplateResourceInner get(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName) {
@@ -258,13 +236,9 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String instanceName, String akriConnectorTemplateName, AkriConnectorTemplateResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -282,11 +256,8 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName, AkriConnectorTemplateResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName, contentType,
-            accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, instanceName, akriConnectorTemplateName, resource,
+            Context.NONE);
     }
 
     /**
@@ -305,11 +276,9 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName, AkriConnectorTemplateResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -335,41 +304,15 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
             AkriConnectorTemplateResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of akriConnectorTemplate resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AkriConnectorTemplateResourceInner>, AkriConnectorTemplateResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String instanceName, String akriConnectorTemplateName,
             AkriConnectorTemplateResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, instanceName, akriConnectorTemplateName, resource);
-        return this.client.<AkriConnectorTemplateResourceInner, AkriConnectorTemplateResourceInner>getLroResult(
-            response, AkriConnectorTemplateResourceInner.class, AkriConnectorTemplateResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, instanceName, akriConnectorTemplateName, resource, Context.NONE);
     }
 
-    /**
-     * Create a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of akriConnectorTemplate resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AkriConnectorTemplateResourceInner>, AkriConnectorTemplateResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String instanceName, String akriConnectorTemplateName,
@@ -399,43 +342,19 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return akriConnectorTemplate resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AkriConnectorTemplateResourceInner createOrUpdate(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName, AkriConnectorTemplateResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, instanceName, akriConnectorTemplateName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, instanceName, akriConnectorTemplateName, resource, Context.NONE);
     }
 
-    /**
-     * Create a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return akriConnectorTemplate resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AkriConnectorTemplateResourceInner createOrUpdate(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName, AkriConnectorTemplateResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, instanceName, akriConnectorTemplateName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, instanceName, akriConnectorTemplateName, resource, context));
     }
 
     /**
@@ -452,10 +371,10 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -472,8 +391,7 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriConnectorTemplateName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, instanceName, akriConnectorTemplateName, Context.NONE);
     }
 
     /**
@@ -515,36 +433,14 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
             this.client.getContext());
     }
 
-    /**
-     * Delete a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, instanceName, akriConnectorTemplateName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, instanceName, akriConnectorTemplateName, Context.NONE);
     }
 
-    /**
-     * Delete a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String instanceName,
         String akriConnectorTemplateName, Context context) {
@@ -570,36 +466,18 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String instanceName, String akriConnectorTemplateName) {
-        beginDelete(resourceGroupName, instanceName, akriConnectorTemplateName).getFinalResult();
+        delete(resourceGroupName, instanceName, akriConnectorTemplateName, Context.NONE);
     }
 
-    /**
-     * Delete a AkriConnectorTemplateResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriConnectorTemplateName Name of AkriConnectorTemplate resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String instanceName, String akriConnectorTemplateName,
         Context context) {
-        beginDelete(resourceGroupName, instanceName, akriConnectorTemplateName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, instanceName, akriConnectorTemplateName, context));
     }
 
     /**
@@ -616,14 +494,12 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AkriConnectorTemplateResourceInner>>
         listByInstanceResourceSinglePageAsync(String resourceGroupName, String instanceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByInstanceResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, context))
-            .<PagedResponse<AkriConnectorTemplateResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstanceResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, instanceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -649,27 +525,6 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param instanceName Name of instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AkriConnectorTemplateResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AkriConnectorTemplateResourceInner> listByInstanceResourceSinglePage(String resourceGroupName,
-        String instanceName) {
-        final String accept = "application/json";
-        Response<AkriConnectorTemplateResourceListResult> res
-            = service.listByInstanceResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AkriConnectorTemplateResource resources by InstanceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -679,44 +534,20 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AkriConnectorTemplateResourceInner> listByInstanceResourceSinglePage(String resourceGroupName,
         String instanceName, Context context) {
-        final String accept = "application/json";
         Response<AkriConnectorTemplateResourceListResult> res
             = service.listByInstanceResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, instanceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AkriConnectorTemplateResource resources by InstanceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AkriConnectorTemplateResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AkriConnectorTemplateResourceInner> listByInstanceResource(String resourceGroupName,
         String instanceName) {
-        return new PagedIterable<>(() -> listByInstanceResourceSinglePage(resourceGroupName, instanceName),
-            nextLink -> listByInstanceResourceNextSinglePage(nextLink));
+        return listByInstanceResource(resourceGroupName, instanceName, Context.NONE);
     }
 
-    /**
-     * List AkriConnectorTemplateResource resources by InstanceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AkriConnectorTemplateResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AkriConnectorTemplateResourceInner> listByInstanceResource(String resourceGroupName,
         String instanceName, Context context) {
@@ -737,13 +568,11 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AkriConnectorTemplateResourceInner>>
         listByInstanceResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByInstanceResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AkriConnectorTemplateResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstanceResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -757,11 +586,7 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AkriConnectorTemplateResourceInner> listByInstanceResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AkriConnectorTemplateResourceListResult> res
-            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByInstanceResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -777,10 +602,8 @@ public final class AkriConnectorTemplatesClientImpl implements AkriConnectorTemp
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AkriConnectorTemplateResourceInner> listByInstanceResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AkriConnectorTemplateResourceListResult> res
-            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

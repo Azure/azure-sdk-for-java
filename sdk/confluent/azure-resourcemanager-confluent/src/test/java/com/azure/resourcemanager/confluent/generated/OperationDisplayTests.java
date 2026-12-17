@@ -12,11 +12,11 @@ public final class OperationDisplayTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationDisplay model = BinaryData.fromString(
-            "{\"provider\":\"pewnw\",\"resource\":\"itjz\",\"operation\":\"lusarh\",\"description\":\"fcqhsmyurkd\"}")
+            "{\"provider\":\"wpyeicxmqciwqvh\",\"resource\":\"ixuigdtopbobj\",\"operation\":\"hm\",\"description\":\"u\"}")
             .toObject(OperationDisplay.class);
-        Assertions.assertEquals("pewnw", model.provider());
-        Assertions.assertEquals("itjz", model.resource());
-        Assertions.assertEquals("lusarh", model.operation());
-        Assertions.assertEquals("fcqhsmyurkd", model.description());
+        Assertions.assertEquals("wpyeicxmqciwqvh", model.provider());
+        Assertions.assertEquals("ixuigdtopbobj", model.resource());
+        Assertions.assertEquals("hm", model.operation());
+        Assertions.assertEquals("u", model.description());
     }
 }

@@ -2,16 +2,11 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config.implementation.properties;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
-import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
 import com.azure.spring.cloud.appconfiguration.config.implementation.ValidationUtil;
 
 import jakarta.annotation.PostConstruct;
@@ -22,18 +17,7 @@ import jakarta.validation.constraints.NotNull;
  */
 public final class AppConfigurationKeyValueSelector {
 
-    /**
-     * Label for requesting all configurations with (No Label)
-     */
-    private static final String[] EMPTY_LABEL_ARRAY = { EMPTY_LABEL };
-
     private static final String APPLICATION_SETTING_DEFAULT_KEY_FILTER = "/application/";
-
-    /**
-     * Separator for multiple labels
-     */
-    private static final String LABEL_SEPARATOR = ",";
-
 
     /**
      * Filters configurations by key prefix. Defaults to {@code /application/} when
@@ -94,39 +78,22 @@ public final class AppConfigurationKeyValueSelector {
 
     /**
      * Resolves the label filter into an array of labels. When no label filter is set,
-     * falls back to the active Spring profiles (in reverse priority order). If neither
+     * falls back to the active Spring profiles in their configured order. If neither
      * is available, returns the empty-label sentinel. Returns an empty array when a
      * snapshot is configured.
      *
+     * Later configured labels or profiles have higher priority. An explicit empty
+     * filter selects only the empty label, even when profiles are active.
+     * Repeated labels are preserved and loaded in their configured order.
+     *
      * @param profiles the active Spring profiles to use as a fallback
-     * @return an array of resolved labels, ordered from lowest to highest priority
+     * @return an array of resolved labels in load order, from lowest to highest priority
      */
     public String[] getLabelFilter(List<String> profiles) {
         if (StringUtils.hasText(snapshotName)) {
             return new String[0];
         }
-        if (labelFilter == null && !profiles.isEmpty()) {
-            List<String> mutableProfiles = new ArrayList<>(profiles);
-            // Defensive copy: profiles may be immutable when provided by certain Spring Boot contexts,
-            // such as when obtained from Environment.getActiveProfiles(). See
-            // https://github.com/Azure/azure-sdk-for-java/issues/32708 for details.
-            Collections.reverse(mutableProfiles);
-            return mutableProfiles.toArray(String[]::new);
-        } 
-        if (!StringUtils.hasText(labelFilter)) {
-            return EMPTY_LABEL_ARRAY;
-        }
-
-        // The use of trim makes label= dev,prod and label= dev, prod equal.
-        List<String> labels = Arrays.stream(labelFilter.split(LABEL_SEPARATOR)).map(this::mapLabel).distinct()
-            .collect(Collectors.toList());
-
-        if (labelFilter.endsWith(",")) {
-            labels.add(EMPTY_LABEL);
-        }
-
-        Collections.reverse(labels);
-        return labels.toArray(String[]::new);
+        return LabelFilterResolver.resolve(labelFilter, profiles);
     }
 
     /**
@@ -198,12 +165,5 @@ public final class AppConfigurationKeyValueSelector {
         Assert.isTrue(!(tagsFilter != null && !tagsFilter.isEmpty() && StringUtils.hasText(snapshotName)),
             "Snapshots can't use tag filters");
         ValidationUtil.validateTagsFilter(tagsFilter);
-    }
-
-    private String mapLabel(String label) {
-        if (label == null || "".equals(label) || EMPTY_LABEL.equals(label)) {
-            return EMPTY_LABEL;
-        }
-        return label.trim();
     }
 }

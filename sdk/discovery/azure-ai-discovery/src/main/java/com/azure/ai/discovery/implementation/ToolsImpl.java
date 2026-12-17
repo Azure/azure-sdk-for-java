@@ -184,6 +184,8 @@ public final class ToolsImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Used for to poll status of a Tool run.
      * <p><strong>Query Parameters</strong></p>
@@ -240,9 +242,9 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRunStatusWithResponseAsync(String projectName, String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getRunStatus(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, operationId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getRunStatus(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                projectName, operationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -300,9 +302,8 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRunStatusWithResponse(String projectName, String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRunStatusSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, operationId, accept, requestOptions, Context.NONE);
+            projectName, operationId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -404,11 +405,9 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> runWithResponseAsync(String projectName, BinaryData runRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.run(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, contentType, accept, runRequest, requestOptions, context));
+                projectName, APPLICATION_JSON, APPLICATION_JSON, runRequest, requestOptions, context));
     }
 
     /**
@@ -509,10 +508,8 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> runWithResponse(String projectName, BinaryData runRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.runSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            contentType, accept, runRequest, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, runRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -1008,9 +1005,9 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> cancelRunWithResponseAsync(String projectName, String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.cancelRun(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, operationId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.cancelRun(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                projectName, operationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1061,9 +1058,8 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cancelRunWithResponse(String projectName, String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.cancelRunSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, operationId, accept, requestOptions, Context.NONE);
+            projectName, operationId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1353,9 +1349,8 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getOperationsWithResponseAsync(String projectName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getOperations(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1400,9 +1395,8 @@ public final class ToolsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getOperationsWithResponse(String projectName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getOperationsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, accept, requestOptions, Context.NONE);
+            projectName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1444,9 +1438,8 @@ public final class ToolsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getComputeUsageWithResponseAsync(String projectName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getComputeUsage(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1486,8 +1479,7 @@ public final class ToolsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getComputeUsageWithResponse(String projectName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getComputeUsageSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, accept, requestOptions, Context.NONE);
+            projectName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

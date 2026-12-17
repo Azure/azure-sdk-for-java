@@ -6,10 +6,12 @@ The AI Projects client library is part of the Azure AI Foundry SDK and provides 
 * **Enumerate AI Models** deployed to your Foundry Project using the `Deployments` operations.
 * **Enumerate connected Azure resources** in your Foundry project using the `Connections` operations.
 * **Upload documents and create Datasets** to reference them using the `Datasets` operations.
-* **Generate datasets** for model, agent, evaluator, and traces scenarios using the preview `BetaDatasetsClient`.
+* **Generate datasets** for model, agent, evaluator, and traces scenarios using `DatasetsClient`.
+* **Manage evaluator versions and generate rubrics** using `EvaluatorsClient`.
 * **Register and manage model weights** as Foundry `ModelVersion` resources using the preview `BetaModelsClient`.
 * **Create and dispatch routines** using the preview `BetaRoutinesClient`.
-* **Create and manage skills** using the preview `BetaSkillsClient`.
+* **Monitor deployed agents for issues** and review the resulting insights using `AgentInsightMonitorsClient`.
+* **Create and manage skills** using `SkillsClient` or `SkillsAsyncClient`.
 * **Create and enumerate Search Indexes** using the `Indexes` operations.
 
 The client library uses a single service version `v1` of the AI Foundry [data plane REST APIs](https://aka.ms/azsdk/azure-ai-projects/ga-rest-api-reference).
@@ -17,7 +19,7 @@ The client library uses a single service version `v1` of the AI Foundry [data pl
 > [!IMPORTANT]
 > **Preview and beta features**
 > - Build `Beta*Client` and `Beta*AsyncClient` instances through `AIProjectClientBuilder.beta()`. These clients automatically opt in to their preview service area; you do not need `allowPreview(true)` for them.
-> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`.
+> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`, endpoint evaluator schema-version selection on `EvaluatorsClient` / `EvaluatorsAsyncClient`, or preview data generation scenarios on `DatasetsClient` / `DatasetsAsyncClient`.
 > - Classes and methods annotated with `@Beta` are preview API surface and may change in future releases. See [Preview operation groups and beta clients](#preview-operation-groups-and-beta-clients) for details.
 
 ## Documentation
@@ -33,6 +35,8 @@ Various documentation is available to help you get started
 
 - [Java Development Kit (JDK)][jdk] with version 8 or above
 - [Azure Subscription][azure_subscription]
+- A [project in Microsoft Foundry](https://learn.microsoft.com/azure/foundry/how-to/create-projects).
+- An [Application Insights resource connected to your Foundry project](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup) for agent tracing.
 
 ### Adding the package to your product
 
@@ -41,7 +45,7 @@ Various documentation is available to help you get started
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-ai-projects</artifactId>
-    <version>2.4.0</version>
+    <version>2.11.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -59,21 +63,21 @@ AIProjectClientBuilder builder = new AIProjectClientBuilder()
     .allowPreview(true); // Only needed for preview APIs on non-Beta clients that support them.
 
 ConnectionsClient connectionsClient = builder.buildConnectionsClient();
-// Beta* clients automatically opt in to their preview service area.
-BetaDatasetsClient dataGenerationJobsClient = builder.beta().buildBetaDatasetsClient();
+AgentInsightMonitorsClient agentInsightMonitorsClient = builder.buildAgentInsightMonitorsClient();
 DatasetsClient datasetsClient = builder.buildDatasetsClient();
 DeploymentsClient deploymentsClient = builder.buildDeploymentsClient();
 EvaluationRulesClient evaluationRulesClient = builder.buildEvaluationRulesClient();
+EvaluatorsClient evaluatorsClient = builder.buildEvaluatorsClient();
+IndexesClient indexesClient = builder.buildIndexesClient();
+SkillsClient skillsClient = builder.buildSkillsClient();
+// Beta* clients automatically opt in to their preview service area.
 BetaEvaluationTaxonomiesClient evaluationTaxonomiesClient
     = builder.beta().buildBetaEvaluationTaxonomiesClient();
-BetaEvaluatorsClient evaluatorsClient = builder.beta().buildBetaEvaluatorsClient();
-IndexesClient indexesClient = builder.buildIndexesClient();
 BetaInsightsClient insightsClient = builder.beta().buildBetaInsightsClient();
 BetaModelsClient modelsClient = builder.beta().buildBetaModelsClient();
 BetaRedTeamsClient redTeamsClient = builder.beta().buildBetaRedTeamsClient();
 BetaRoutinesClient routinesClient = builder.beta().buildBetaRoutinesClient();
 BetaSchedulesClient schedulesClient = builder.beta().buildBetaSchedulesClient();
-BetaSkillsClient skillsClient = builder.beta().buildBetaSkillsClient();
 ```
 
 In the particular case of the `Evals` feature, this client library exposes [OpenAI's official SDK][openai_java_sdk] directly, so you can use the [official OpenAI docs][openai_api_docs] to access this feature.
@@ -102,6 +106,8 @@ EvalCreateParams.TestingCriterion testingCriterion
 ```
 
 For the Agents operation, you can use the `azure-ai-agents` package which is available as transitive dependency:
+
+For setup, see [Quickstart: Set up Microsoft Foundry resources](https://learn.microsoft.com/azure/foundry/tutorials/quickstart-create-foundry-resources).
 
 ```java com.azure.ai.projects.agentsSubClients
 AgentsClientBuilder agentsClientBuilder = new AgentsClientBuilder();
@@ -133,11 +139,22 @@ AIProjectClientBuilder builder = new AIProjectClientBuilder()
 EvaluationRulesClient evaluationRulesClient = builder.buildEvaluationRulesClient();
 ```
 
+`DatasetsClient` and `DatasetsAsyncClient` support both dataset management and data generation jobs. Build them directly
+from `AIProjectClientBuilder`. Evaluation data generation is GA. Use `allowPreview(true)` for preview supervised and
+reinforcement fine-tuning data generation.
+
+`EvaluatorsClient` and `EvaluatorsAsyncClient` manage evaluator versions and rubric-generation jobs.
+Set `allowPreview(true)` when selecting `EndpointBasedEvaluatorDefinition`'s preview schema version. Use
+`BetaEvaluatorsClient` and `BetaEvaluatorsAsyncClient` for preview pending-upload and credential operations.
+
+For data generation, pass a scenario-specific input such as `EvaluationDataGenerationJobInputs` with a
+`DataGenerationJobConfiguration` subtype to `beginCreateGenerationJob`. For rubric generation, pass
+`EvaluatorGenerationInputs` to `beginCreateEvaluatorGenerationJob`.
+
 Build clients whose names start with `Beta` from `AIProjectClientBuilder.beta()`. These clients always opt in to their corresponding preview service area. Requests sent by these clients automatically include the appropriate `Foundry-Features` header, and their APIs can send or return preview/beta request and response types. You do not need to call `allowPreview(true)` to use a `Beta*Client`.
 
 | Beta sub-client | Automatically populated `Foundry-Features` value |
 |---|---|
-| `BetaDatasetsClient` | `DataGenerationJobs=V1Preview` |
 | `BetaEvaluationTaxonomiesClient` | `Evaluations=V1Preview` |
 | `BetaEvaluatorsClient` | `Evaluations=V1Preview` |
 | `BetaInsightsClient` | `Insights=V1Preview` |
@@ -145,13 +162,26 @@ Build clients whose names start with `Beta` from `AIProjectClientBuilder.beta()`
 | `BetaRedTeamsClient` | `RedTeams=V1Preview` |
 | `BetaRoutinesClient` | `Routines=V2Preview` |
 | `BetaSchedulesClient` | `Schedules=V1Preview` |
-| `BetaSkillsClient` | `Skills=V1Preview` |
 
 The async `Beta*AsyncClient` counterparts follow the same behavior.
 
 ## Examples
 
-The examples below show common operations for core AI Projects sub-clients. For complete runnable samples, see the [package samples][package_samples]. Additional preview samples are available for data generation jobs (`DataGenerationJobsSample`, `DataGenerationJobsAsyncSample`, and `DataGenerationJobWithEvaluationSample`), model management (`ModelsSample` and `ModelsAsyncSample`), routines (`RoutinesSample`, `RoutinesAsyncSample`, `RoutinesManualDispatchSample`, `RoutinesManualDispatchAsyncSample`, and related trigger samples), and packaged skills (`SkillsPackageSample` and `SkillsPackageAsyncSample`).
+The examples below show common operations for core AI Projects sub-clients. For complete runnable samples, see the [package samples][package_samples].
+
+| Folder | Scenarios |
+| --- | --- |
+| [agents](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/agents) | Create and delete agents using the Agents client library. |
+| [agentinsights](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/agentinsights) | Analyze existing agent traces on demand or configure recurring Agent Insights runs. |
+| [connections](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/connections) | List connections and retrieve connection details. |
+| [datageneration](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/datageneration) | Create data generation jobs and evaluate generated datasets. |
+| [datasets](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/datasets) | Upload files and manage datasets and versions. |
+| [deployments](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/deployments) | List and retrieve model deployments. |
+| [evaluations](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/evaluations) | Evaluate inline or uploaded JSONL data using built-in evaluators, native graders, and custom rubrics; schedule agent-trace evaluations; manage and generate evaluator versions. |
+| [indexes](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/indexes) | Create, list, retrieve, and delete indexes. |
+| [models](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/models) | Register model weights and manage model versions. |
+| [routines](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/routines) | Manage routines, dispatch manually, and use schedule and timer triggers. |
+| [skills](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples/java/com/azure/ai/projects/skills) | Manage skills and upload or download skill packages. |
 
 ### Connections operations
 
@@ -174,7 +204,7 @@ for (Connection connection : connections) {
 ```java com.azure.ai.projects.ConnectionsSample.getConnectionWithoutCredentials
 
 String connectionName = Configuration.getGlobalConfiguration().get("TEST_CONNECTION_NAME", "");
-Connection connection = connectionsClient.getConnection(connectionName);
+Connection connection = connectionsClient.getConnection(connectionName, false);
 
 System.out.printf("Connection name: %s%n", connection.getName());
 
@@ -185,7 +215,7 @@ System.out.printf("Connection name: %s%n", connection.getName());
 ```java com.azure.ai.projects.ConnectionsSample.getConnectionWithCredentials
 
 String connectionName = Configuration.getGlobalConfiguration().get("TEST_CONNECTION_NAME", "");
-Connection connection = connectionsClient.getConnectionWithCredentials(connectionName);
+Connection connection = connectionsClient.getConnection(connectionName, true);
 
 System.out.printf("Connection name: %s%n", connection.getName());
 System.out.printf("Connection credentials: %s%n", connection.getCredential().getType());
@@ -204,7 +234,7 @@ return connectionsAsyncClient.listConnections()
 ```java com.azure.ai.projects.ConnectionsAsyncSample.getConnectionWithoutCredentials
 
 String connectionName = Configuration.getGlobalConfiguration().get("TEST_CONNECTION_NAME", "");
-return connectionsAsyncClient.getConnection(connectionName)
+return connectionsAsyncClient.getConnection(connectionName, false)
     .doOnNext(connection -> System.out.printf("Connection name: %s%n", connection.getName()));
 
 ```
@@ -212,7 +242,7 @@ return connectionsAsyncClient.getConnection(connectionName)
 ```java com.azure.ai.projects.ConnectionsAsyncSample.getConnectionWithCredentials
 
 String connectionName = Configuration.getGlobalConfiguration().get("TEST_CONNECTION_NAME", "");
-return connectionsAsyncClient.getConnectionWithCredentials(connectionName)
+return connectionsAsyncClient.getConnection(connectionName, true)
     .doOnNext(connection -> {
         System.out.printf("Connection name: %s%n", connection.getName());
         System.out.printf("Connection credentials: %s%n", connection.getCredential().getType());
@@ -675,8 +705,6 @@ return indexesAsyncClient.deleteIndexVersion(indexName, indexVersion)
 
 ### Skills operations
 
-Skills are a preview feature. The `BetaSkillsClient` automatically sets the `Skills=V1Preview` opt-in flag on every request.
-
 #### Create a skill
 
 ```java com.azure.ai.projects.SkillsSample.createSkillVersion
@@ -861,7 +889,7 @@ For details on contributing to this repository, see the [contributing guide](htt
 
 <!-- LINKS -->
 [product_documentation]: https://learn.microsoft.com/azure/ai-studio/
-[docs]: https://learn.microsoft.com/rest/api/aifoundry/aiproject/
+[docs]: https://aka.ms/azsdk/azure-ai-projects-v2/api-reference-v1
 [jdk]: https://learn.microsoft.com/azure/developer/java/fundamentals/
 [azure_subscription]: https://azure.microsoft.com/free/
 [azure_identity]: https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/identity/azure-identity

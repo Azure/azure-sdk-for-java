@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -255,12 +254,8 @@ public final class ConnectionOAuth2 implements JsonSerializable<ConnectionOAuth2
      * @throws IOException If an error occurs while reading the ConnectionOAuth2.
      */
     public static ConnectionOAuth2 fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionOAuth2 deserializedConnectionOAuth2 = new ConnectionOAuth2();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionOAuth2::new, (deserializedConnectionOAuth2, fieldName, reader) -> {
                 if ("authUrl".equals(fieldName)) {
                     deserializedConnectionOAuth2.authUrl = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -280,9 +275,6 @@ public final class ConnectionOAuth2 implements JsonSerializable<ConnectionOAuth2
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionOAuth2;
-        });
+            });
     }
 }

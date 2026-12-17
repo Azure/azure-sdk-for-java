@@ -11,25 +11,26 @@ import org.junit.jupiter.api.Assertions;
 public final class MaintenanceWindowForPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        MaintenanceWindowForPatch model = BinaryData.fromString(
-            "{\"customWindow\":\"psslqlfmm\",\"startHour\":1148330667,\"startMinute\":532112858,\"dayOfWeek\":242994282}")
+        MaintenanceWindowForPatch model = BinaryData
+            .fromString(
+                "{\"customWindow\":\"q\",\"startHour\":925506689,\"startMinute\":392993819,\"dayOfWeek\":1126029407}")
             .toObject(MaintenanceWindowForPatch.class);
-        Assertions.assertEquals("psslqlfmm", model.customWindow());
-        Assertions.assertEquals(1148330667, model.startHour());
-        Assertions.assertEquals(532112858, model.startMinute());
-        Assertions.assertEquals(242994282, model.dayOfWeek());
+        Assertions.assertEquals("q", model.customWindow());
+        Assertions.assertEquals(925506689, model.startHour());
+        Assertions.assertEquals(392993819, model.startMinute());
+        Assertions.assertEquals(1126029407, model.dayOfWeek());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MaintenanceWindowForPatch model = new MaintenanceWindowForPatch().withCustomWindow("psslqlfmm")
-            .withStartHour(1148330667)
-            .withStartMinute(532112858)
-            .withDayOfWeek(242994282);
+        MaintenanceWindowForPatch model = new MaintenanceWindowForPatch().withCustomWindow("q")
+            .withStartHour(925506689)
+            .withStartMinute(392993819)
+            .withDayOfWeek(1126029407);
         model = BinaryData.fromObject(model).toObject(MaintenanceWindowForPatch.class);
-        Assertions.assertEquals("psslqlfmm", model.customWindow());
-        Assertions.assertEquals(1148330667, model.startHour());
-        Assertions.assertEquals(532112858, model.startMinute());
-        Assertions.assertEquals(242994282, model.dayOfWeek());
+        Assertions.assertEquals("q", model.customWindow());
+        Assertions.assertEquals(925506689, model.startHour());
+        Assertions.assertEquals(392993819, model.startMinute());
+        Assertions.assertEquals(1126029407, model.dayOfWeek());
     }
 }

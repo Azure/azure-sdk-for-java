@@ -7,10 +7,10 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elasticsan.fluent.models.VolumeUpdateProperties;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Response for Volume request.
@@ -61,21 +61,21 @@ public final class VolumeUpdate implements JsonSerializable<VolumeUpdate> {
     }
 
     /**
-     * Get the managedBy property: Parent resource information.
+     * Get the managedBy property: Information about Azure services owning the ElasticSan volume resource.
      * 
      * @return the managedBy value.
      */
-    public ManagedByInfo managedBy() {
+    public List<ManagedByResources> managedBy() {
         return this.innerProperties() == null ? null : this.innerProperties().managedBy();
     }
 
     /**
-     * Set the managedBy property: Parent resource information.
+     * Set the managedBy property: Information about Azure services owning the ElasticSan volume resource.
      * 
      * @param managedBy the managedBy value to set.
      * @return the VolumeUpdate object itself.
      */
-    public VolumeUpdate withManagedBy(ManagedByInfo managedBy) {
+    public VolumeUpdate withManagedBy(List<ManagedByResources> managedBy) {
         if (this.innerProperties() == null) {
             this.innerProperties = new VolumeUpdateProperties();
         }
@@ -113,20 +113,13 @@ public final class VolumeUpdate implements JsonSerializable<VolumeUpdate> {
      * @throws IOException If an error occurs while reading the VolumeUpdate.
      */
     public static VolumeUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeUpdate deserializedVolumeUpdate = new VolumeUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeUpdate::new, (deserializedVolumeUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedVolumeUpdate.innerProperties = VolumeUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeUpdate;
-        });
+            });
     }
 }

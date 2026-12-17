@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.NetworkWatcherInner;
 import java.io.IOException;
@@ -83,12 +82,8 @@ public final class NetworkWatcherListResult implements JsonSerializable<NetworkW
      * @throws IOException If an error occurs while reading the NetworkWatcherListResult.
      */
     public static NetworkWatcherListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkWatcherListResult deserializedNetworkWatcherListResult = new NetworkWatcherListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkWatcherListResult::new, (deserializedNetworkWatcherListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<NetworkWatcherInner> value
                         = reader.readArray(reader1 -> NetworkWatcherInner.fromJson(reader1));
@@ -98,9 +93,6 @@ public final class NetworkWatcherListResult implements JsonSerializable<NetworkW
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkWatcherListResult;
-        });
+            });
     }
 }

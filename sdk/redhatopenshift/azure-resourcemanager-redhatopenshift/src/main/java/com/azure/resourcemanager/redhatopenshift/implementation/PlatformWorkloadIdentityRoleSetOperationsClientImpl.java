@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.redhatopenshift.implementation;
 
+import static com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.redhatopenshift.fluent.PlatformWorkloadIdentityRoleSetOperationsClient;
 import com.azure.resourcemanager.redhatopenshift.fluent.models.PlatformWorkloadIdentityRoleSetInner;
 import reactor.core.publisher.Mono;
@@ -79,6 +80,8 @@ public final class PlatformWorkloadIdentityRoleSetOperationsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a mapping of an OpenShift version to identity requirements, which includes operatorName, roleDefinitionName,
      * roleDefinitionId, and serviceAccounts.
@@ -99,11 +102,10 @@ public final class PlatformWorkloadIdentityRoleSetOperationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PlatformWorkloadIdentityRoleSetInner>> getWithResponseAsync(String location,
         String openShiftMinorVersion) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, openShiftMinorVersion, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, openShiftMinorVersion, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -127,47 +129,15 @@ public final class PlatformWorkloadIdentityRoleSetOperationsClientImpl
         return getWithResponseAsync(location, openShiftMinorVersion).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a mapping of an OpenShift version to identity requirements, which includes operatorName, roleDefinitionName,
-     * roleDefinitionId, and serviceAccounts.
-     * 
-     * This operation returns Platform Workload Identity Role Set as a string.
-     * 
-     * @param location The name of the Azure region.
-     * @param openShiftMinorVersion The desired version value of the PlatformWorkloadIdentityRoleSet resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a mapping of an OpenShift version to identity requirements, which includes operatorName,
-     * roleDefinitionName, roleDefinitionId, and serviceAccounts.
-     * 
-     * This operation returns Platform Workload Identity Role Set as a string along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PlatformWorkloadIdentityRoleSetInner> getWithResponse(String location, String openShiftMinorVersion,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, openShiftMinorVersion, accept, context);
+            location, openShiftMinorVersion, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a mapping of an OpenShift version to identity requirements, which includes operatorName, roleDefinitionName,
-     * roleDefinitionId, and serviceAccounts.
-     * 
-     * This operation returns Platform Workload Identity Role Set as a string.
-     * 
-     * @param location The name of the Azure region.
-     * @param openShiftMinorVersion The desired version value of the PlatformWorkloadIdentityRoleSet resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a mapping of an OpenShift version to identity requirements, which includes operatorName,
-     * roleDefinitionName, roleDefinitionId, and serviceAccounts.
-     * 
-     * This operation returns Platform Workload Identity Role Set as a string.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PlatformWorkloadIdentityRoleSetInner get(String location, String openShiftMinorVersion) {
         return getWithResponse(location, openShiftMinorVersion, Context.NONE).getValue();

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.enclave.fluent.models.DedicatedHubResourceInner;
 import java.io.IOException;
@@ -68,6 +67,12 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
      * SKU of the community's Azure Firewall (Basic, Standard, Premium). Standard is the default
      */
     private FirewallSKU firewallSku;
+
+    /*
+     * Desired enforcement mode for the subscription-scoped subnet join deny policy. Defaults to 'Deny' on api-version
+     * 2026-10-01-preview and later.
+     */
+    private SubnetJoinPolicyMode subnetJoinPolicyMode;
 
     /*
      * Granular approval requirements for various actions on the community's resources.
@@ -261,6 +266,28 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
     }
 
     /**
+     * Get the subnetJoinPolicyMode property: Desired enforcement mode for the subscription-scoped subnet join deny
+     * policy. Defaults to 'Deny' on api-version 2026-10-01-preview and later.
+     * 
+     * @return the subnetJoinPolicyMode value.
+     */
+    public SubnetJoinPolicyMode subnetJoinPolicyMode() {
+        return this.subnetJoinPolicyMode;
+    }
+
+    /**
+     * Set the subnetJoinPolicyMode property: Desired enforcement mode for the subscription-scoped subnet join deny
+     * policy. Defaults to 'Deny' on api-version 2026-10-01-preview and later.
+     * 
+     * @param subnetJoinPolicyMode the subnetJoinPolicyMode value to set.
+     * @return the CommunityProperties object itself.
+     */
+    public CommunityProperties withSubnetJoinPolicyMode(SubnetJoinPolicyMode subnetJoinPolicyMode) {
+        this.subnetJoinPolicyMode = subnetJoinPolicyMode;
+        return this;
+    }
+
+    /**
      * Get the granularApprovalSettings property: Granular approval requirements for various actions on the community's
      * resources.
      * 
@@ -367,6 +394,8 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
         jsonWriter.writeArrayField("communityRoleAssignments", this.communityRoleAssignments,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeStringField("firewallSku", this.firewallSku == null ? null : this.firewallSku.toString());
+        jsonWriter.writeStringField("subnetJoinPolicyMode",
+            this.subnetJoinPolicyMode == null ? null : this.subnetJoinPolicyMode.toString());
         jsonWriter.writeJsonField("approvalSettings", this.granularApprovalSettings);
         jsonWriter.writeJsonField("maintenanceModeConfiguration", this.maintenanceModeConfiguration);
         jsonWriter.writeJsonField("monitoringSettings", this.monitoringSettings);
@@ -384,12 +413,8 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
      * @throws IOException If an error occurs while reading the CommunityProperties.
      */
     public static CommunityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommunityProperties deserializedCommunityProperties = new CommunityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommunityProperties::new, (deserializedCommunityProperties, fieldName, reader) -> {
                 if ("addressSpace".equals(fieldName)) {
                     deserializedCommunityProperties.addressSpace = reader.getString();
                 } else if ("dnsServers".equals(fieldName)) {
@@ -419,6 +444,9 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
                     deserializedCommunityProperties.communityRoleAssignments = communityRoleAssignments;
                 } else if ("firewallSku".equals(fieldName)) {
                     deserializedCommunityProperties.firewallSku = FirewallSKU.fromString(reader.getString());
+                } else if ("subnetJoinPolicyMode".equals(fieldName)) {
+                    deserializedCommunityProperties.subnetJoinPolicyMode
+                        = SubnetJoinPolicyMode.fromString(reader.getString());
                 } else if ("approvalSettings".equals(fieldName)) {
                     deserializedCommunityProperties.granularApprovalSettings = ApprovalSettings.fromJson(reader);
                 } else if ("maintenanceModeConfiguration".equals(fieldName)) {
@@ -436,9 +464,6 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommunityProperties;
-        });
+            });
     }
 }

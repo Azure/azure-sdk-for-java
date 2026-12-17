@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcomplianceautomation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,12 +109,8 @@ public final class OverviewStatus implements JsonSerializable<OverviewStatus> {
      * @throws IOException If an error occurs while reading the OverviewStatus.
      */
     public static OverviewStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OverviewStatus deserializedOverviewStatus = new OverviewStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils
+            .readObject(jsonReader, OverviewStatus::new, (deserializedOverviewStatus, fieldName, reader) -> {
                 if ("passedCount".equals(fieldName)) {
                     deserializedOverviewStatus.passedCount = reader.getNullable(JsonReader::getInt);
                 } else if ("failedCount".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class OverviewStatus implements JsonSerializable<OverviewStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOverviewStatus;
-        });
+            });
     }
 }

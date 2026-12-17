@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.security.keyvault.keys.models.KeyRotationPolicyAction;
 import java.io.IOException;
@@ -74,20 +73,13 @@ public final class LifetimeActionsType implements JsonSerializable<LifetimeActio
      */
     @Generated
     public static LifetimeActionsType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LifetimeActionsType deserializedLifetimeActionsType = new LifetimeActionsType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader,
+            LifetimeActionsType::new, (deserializedLifetimeActionsType, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedLifetimeActionsType.type = KeyRotationPolicyAction.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLifetimeActionsType;
-        });
+            });
     }
 }

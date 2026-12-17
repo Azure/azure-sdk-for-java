@@ -12,19 +12,19 @@ public final class DeploymentSettingVirtualSwitchConfigurationOverridesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSettingVirtualSwitchConfigurationOverrides model
-            = BinaryData.fromString("{\"enableIov\":\"i\",\"loadBalancingAlgorithm\":\"blxgwimf\"}")
+            = BinaryData.fromString("{\"enableIov\":\"vimjwos\",\"loadBalancingAlgorithm\":\"xitc\"}")
                 .toObject(DeploymentSettingVirtualSwitchConfigurationOverrides.class);
-        Assertions.assertEquals("i", model.enableIov());
-        Assertions.assertEquals("blxgwimf", model.loadBalancingAlgorithm());
+        Assertions.assertEquals("vimjwos", model.enableIov());
+        Assertions.assertEquals("xitc", model.loadBalancingAlgorithm());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DeploymentSettingVirtualSwitchConfigurationOverrides model
-            = new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("i")
-                .withLoadBalancingAlgorithm("blxgwimf");
+            = new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("vimjwos")
+                .withLoadBalancingAlgorithm("xitc");
         model = BinaryData.fromObject(model).toObject(DeploymentSettingVirtualSwitchConfigurationOverrides.class);
-        Assertions.assertEquals("i", model.enableIov());
-        Assertions.assertEquals("blxgwimf", model.loadBalancingAlgorithm());
+        Assertions.assertEquals("vimjwos", model.enableIov());
+        Assertions.assertEquals("xitc", model.loadBalancingAlgorithm());
     }
 }

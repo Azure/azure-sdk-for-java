@@ -7,7 +7,6 @@ package com.azure.resourcemanager.purestorageblock.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,11 @@ public final class StoragePoolUpdateProperties implements JsonSerializable<Stora
      * Total bandwidth provisioned for the pool, in MB/s
      */
     private Long provisionedBandwidthMbPerSec;
+
+    /*
+     * Platform console access settings for the storage pool
+     */
+    private PlatformConsoleSettings platformConsoleSettings;
 
     /**
      * Creates an instance of StoragePoolUpdateProperties class.
@@ -48,12 +52,33 @@ public final class StoragePoolUpdateProperties implements JsonSerializable<Stora
     }
 
     /**
+     * Get the platformConsoleSettings property: Platform console access settings for the storage pool.
+     * 
+     * @return the platformConsoleSettings value.
+     */
+    public PlatformConsoleSettings platformConsoleSettings() {
+        return this.platformConsoleSettings;
+    }
+
+    /**
+     * Set the platformConsoleSettings property: Platform console access settings for the storage pool.
+     * 
+     * @param platformConsoleSettings the platformConsoleSettings value to set.
+     * @return the StoragePoolUpdateProperties object itself.
+     */
+    public StoragePoolUpdateProperties withPlatformConsoleSettings(PlatformConsoleSettings platformConsoleSettings) {
+        this.platformConsoleSettings = platformConsoleSettings;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeNumberField("provisionedBandwidthMbPerSec", this.provisionedBandwidthMbPerSec);
+        jsonWriter.writeJsonField("platformConsoleSettings", this.platformConsoleSettings);
         return jsonWriter.writeEndObject();
     }
 
@@ -66,21 +91,17 @@ public final class StoragePoolUpdateProperties implements JsonSerializable<Stora
      * @throws IOException If an error occurs while reading the StoragePoolUpdateProperties.
      */
     public static StoragePoolUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StoragePoolUpdateProperties deserializedStoragePoolUpdateProperties = new StoragePoolUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StoragePoolUpdateProperties::new, (deserializedStoragePoolUpdateProperties, fieldName, reader) -> {
                 if ("provisionedBandwidthMbPerSec".equals(fieldName)) {
                     deserializedStoragePoolUpdateProperties.provisionedBandwidthMbPerSec
                         = reader.getNullable(JsonReader::getLong);
+                } else if ("platformConsoleSettings".equals(fieldName)) {
+                    deserializedStoragePoolUpdateProperties.platformConsoleSettings
+                        = PlatformConsoleSettings.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStoragePoolUpdateProperties;
-        });
+            });
     }
 }

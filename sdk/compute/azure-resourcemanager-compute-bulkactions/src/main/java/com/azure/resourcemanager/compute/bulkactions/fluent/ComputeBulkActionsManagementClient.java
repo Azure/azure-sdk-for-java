@@ -61,13 +61,6 @@ public interface ComputeBulkActionsManagementClient {
     VirtualMachineBulkOperationsClient getVirtualMachineBulkOperations();
 
     /**
-     * Gets the LaunchBulkInstancesOperationsClient object to access its operations.
-     * 
-     * @return the LaunchBulkInstancesOperationsClient object.
-     */
-    LaunchBulkInstancesOperationsClient getLaunchBulkInstancesOperations();
-
-    /**
      * Gets the BulkCreateCustomsClient object to access its operations.
      * 
      * @return the BulkCreateCustomsClient object.
@@ -75,37 +68,9 @@ public interface ComputeBulkActionsManagementClient {
     BulkCreateCustomsClient getBulkCreateCustoms();
 
     /**
-     * Gets the ScheduledActionsClient object to access its operations.
+     * Gets the BulkCreatesClient object to access its operations.
      * 
-     * @return the ScheduledActionsClient object.
+     * @return the BulkCreatesClient object.
      */
-    ScheduledActionsClient getScheduledActions();
-
-    /**
-     * Gets the ScheduledActionExtensionsClient object to access its operations.
-     * 
-     * @return the ScheduledActionExtensionsClient object.
-     */
-    ScheduledActionExtensionsClient getScheduledActionExtensions();
-
-    /**
-     * Gets the ScheduledActionOperationStatusClient object to access its operations.
-     * 
-     * @return the ScheduledActionOperationStatusClient object.
-     */
-    ScheduledActionOperationStatusClient getScheduledActionOperationStatus();
-
-    /**
-     * Gets the OccurrencesClient object to access its operations.
-     * 
-     * @return the OccurrencesClient object.
-     */
-    OccurrencesClient getOccurrences();
-
-    /**
-     * Gets the OccurrenceExtensionsClient object to access its operations.
-     * 
-     * @return the OccurrenceExtensionsClient object.
-     */
-    OccurrenceExtensionsClient getOccurrenceExtensions();
+    BulkCreatesClient getBulkCreates();
 }

@@ -12,8 +12,8 @@ public final class PrivateLinkResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"groupId\":\"hemms\",\"requiredMembers\":[\"kcrodtjinfw\",\"lfltka\"],\"requiredZoneNames\":[\"efkdlf\",\"akggkfpag\",\"owpulpq\",\"lyls\"]},\"id\":\"k\",\"name\":\"jnsjervtiagxsd\",\"type\":\"zuempsbzkf\"}],\"nextLink\":\"eyvpnqicvinvkj\"}")
+            "{\"value\":[{\"properties\":{\"groupId\":\"p\",\"requiredMembers\":[\"gymare\",\"n\",\"jxqugjhky\",\"ubeddg\"],\"requiredZoneNames\":[\"fwqmzqalkrmn\"]},\"id\":\"jpxac\",\"name\":\"qudf\",\"type\":\"byxbaaabjy\"},{\"properties\":{\"groupId\":\"ffimrzrtuzqogsex\",\"requiredMembers\":[\"fdnw\",\"wmewzsyy\",\"euzsoi\",\"judpfrxt\"],\"requiredZoneNames\":[\"zvaytdwkqbr\"]},\"id\":\"bpaxhexiilivpdt\",\"name\":\"irqtdqoa\",\"type\":\"oruzfgsquyfxrxx\"}],\"nextLink\":\"ptramxj\"}")
             .toObject(PrivateLinkResourceList.class);
-        Assertions.assertEquals("eyvpnqicvinvkj", model.nextLink());
+        Assertions.assertEquals("ptramxj", model.nextLink());
     }
 }

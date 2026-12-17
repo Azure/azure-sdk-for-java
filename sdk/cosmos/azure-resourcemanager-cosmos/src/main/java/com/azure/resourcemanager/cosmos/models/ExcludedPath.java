@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class ExcludedPath implements JsonSerializable<ExcludedPath> {
      * @throws IOException If an error occurs while reading the ExcludedPath.
      */
     public static ExcludedPath fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExcludedPath deserializedExcludedPath = new ExcludedPath();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExcludedPath::new, (deserializedExcludedPath, fieldName, reader) -> {
                 if ("path".equals(fieldName)) {
                     deserializedExcludedPath.path = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExcludedPath;
-        });
+            });
     }
 }

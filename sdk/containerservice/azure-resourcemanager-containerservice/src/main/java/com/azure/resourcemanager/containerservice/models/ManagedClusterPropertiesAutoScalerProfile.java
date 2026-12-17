@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -667,13 +666,9 @@ public final class ManagedClusterPropertiesAutoScalerProfile
      * @throws IOException If an error occurs while reading the ManagedClusterPropertiesAutoScalerProfile.
      */
     public static ManagedClusterPropertiesAutoScalerProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterPropertiesAutoScalerProfile deserializedManagedClusterPropertiesAutoScalerProfile
-                = new ManagedClusterPropertiesAutoScalerProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterPropertiesAutoScalerProfile::new,
+            (deserializedManagedClusterPropertiesAutoScalerProfile, fieldName, reader) -> {
                 if ("balance-similar-node-groups".equals(fieldName)) {
                     deserializedManagedClusterPropertiesAutoScalerProfile.balanceSimilarNodeGroups = reader.getString();
                 } else if ("daemonset-eviction-for-empty-nodes".equals(fieldName)) {
@@ -727,9 +722,6 @@ public final class ManagedClusterPropertiesAutoScalerProfile
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterPropertiesAutoScalerProfile;
-        });
+            });
     }
 }

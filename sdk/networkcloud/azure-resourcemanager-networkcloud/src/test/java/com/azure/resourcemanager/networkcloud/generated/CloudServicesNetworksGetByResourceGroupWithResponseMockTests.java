@@ -24,7 +24,7 @@ public final class CloudServicesNetworksGetByResourceGroupWithResponseMockTests 
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"additionalEgressEndpoints\":[{\"category\":\"wjjufwbe\",\"endpoints\":[{\"domainName\":\"k\"},{\"domainName\":\"orhtss\"}]}],\"enableDefaultEgressEndpoints\":\"False\",\"storageOptions\":{\"mode\":\"Standard\",\"sizeMiB\":8499998021447046395,\"storageApplianceId\":\"c\"},\"associatedResourceIds\":[\"tiq\"],\"clusterId\":\"bqerzwx\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"tdgukvlbp\",\"enabledEgressEndpoints\":[{\"category\":\"dstyouam\",\"endpoints\":[{\"domainName\":\"wreswmowegm\"},{\"domainName\":\"uteyxeyguq\"}]},{\"category\":\"gijiitnspxlzd\",\"endpoints\":[{\"domainName\":\"ygr\"},{\"domainName\":\"jwaiuf\"}]},{\"category\":\"n\",\"endpoints\":[{\"domainName\":\"ybfueqfrojsydgr\"},{\"domainName\":\"ydkygywezskieca\"}]}],\"hybridAksClustersAssociatedIds\":[\"zmxieqvdsmaklix\",\"cahyhx\"],\"interfaceName\":\"ybxawoijpodtblx\",\"storageStatus\":{\"mode\":\"Standard\",\"sizeMiB\":7775527212679978118,\"status\":\"ExpansionFailed\",\"statusMessage\":\"hykinc\",\"volumeId\":\"emehllizh\"},\"virtualMachinesAssociatedIds\":[\"moqodka\",\"ppyi\",\"ngqladywrx\"],\"provisioningState\":\"Failed\"},\"etag\":\"tlu\",\"extendedLocation\":{\"name\":\"vadswzs\",\"type\":\"EdgeZone\"},\"location\":\"emlowuowhl\",\"tags\":{\"lgmokzkl\":\"wyrmouv\",\"vjdrqcrjidhftuk\":\"rfowtdvrfmvlih\"},\"id\":\"hdxlw\",\"name\":\"ojbf\",\"type\":\"zd\"}";
+            = "{\"properties\":{\"additionalEgressEndpoints\":[{\"category\":\"cdp\",\"endpoints\":[{\"domainName\":\"pn\"},{\"domainName\":\"rmgjfbpkuwx\"},{\"domainName\":\"oiojfizfavkjzwfb\"}]},{\"category\":\"yay\",\"endpoints\":[{\"domainName\":\"mfzsbf\"}]},{\"category\":\"xrzxmdewsrsxkrp\",\"endpoints\":[{\"domainName\":\"jazejwwviyoyp\"},{\"domainName\":\"uhbrnnhjxsq\"},{\"domainName\":\"jhqkbiwetpozy\"}]},{\"category\":\"yqiq\",\"endpoints\":[{\"domainName\":\"gfsetzlexbsfled\"}]}],\"enableDefaultEgressEndpoints\":\"False\",\"storageOptions\":{\"mode\":\"None\",\"sizeMiB\":6602933807790319864,\"storageApplianceId\":\"bzkkd\"},\"associatedResourceIds\":[\"qsyclj\",\"elpkpbafvafhlbyl\",\"cbevxrhyzdfw\"],\"clusterId\":\"ofpltdbm\",\"detailedStatus\":\"Available\",\"detailedStatusMessage\":\"hvhfnracw\",\"enabledEgressEndpoints\":[{\"category\":\"igtuu\",\"endpoints\":[{\"domainName\":\"ouhdawsigrb\"},{\"domainName\":\"bxsjybvitvqkj\"},{\"domainName\":\"az\"}]},{\"category\":\"umtggmuwdchozfn\",\"endpoints\":[{\"domainName\":\"exlvxnoakiz\"}]},{\"category\":\"oaiknaqlnuwig\",\"endpoints\":[{\"domainName\":\"xly\"}]},{\"category\":\"wphvxz\",\"endpoints\":[{\"domainName\":\"xhmpejtlkex\"}]}],\"hybridAksClustersAssociatedIds\":[\"wiv\",\"cqhrxhxknlccrmm\",\"yupiju\"],\"interfaceName\":\"qjfkakfqfrkemyi\",\"storageStatus\":{\"mode\":\"Standard\",\"sizeMiB\":5550176157612340206,\"status\":\"ExpansionFailed\",\"statusMessage\":\"wvfdjkpdxphlkks\",\"volumeId\":\"gzv\"},\"virtualMachinesAssociatedIds\":[\"jd\"],\"provisioningState\":\"Accepted\"},\"etag\":\"nwsithuqolyahluq\",\"extendedLocation\":{\"name\":\"qulsutrjbhxykfhy\",\"type\":\"EdgeZone\"},\"location\":\"vqqugdrftbcv\",\"tags\":{\"quowtljvfwhrea\":\"e\",\"ulmdgglm\":\"khyxvrqtvbcz\",\"ngpszngafpg\":\"pjpfseykgs\"},\"id\":\"lkvec\",\"name\":\"ujcngo\",\"type\":\"dyedmzrgjfo\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,19 +34,19 @@ public final class CloudServicesNetworksGetByResourceGroupWithResponseMockTests 
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CloudServicesNetwork response = manager.cloudServicesNetworks()
-            .getByResourceGroupWithResponse("enwphpzfngq", "clid", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("jbzten", "vkzykjtjknsxf", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("emlowuowhl", response.location());
-        Assertions.assertEquals("wyrmouv", response.tags().get("lgmokzkl"));
-        Assertions.assertEquals("vadswzs", response.extendedLocation().name());
+        Assertions.assertEquals("vqqugdrftbcv", response.location());
+        Assertions.assertEquals("e", response.tags().get("quowtljvfwhrea"));
+        Assertions.assertEquals("qulsutrjbhxykfhy", response.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, response.extendedLocation().type());
-        Assertions.assertEquals("wjjufwbe", response.additionalEgressEndpoints().get(0).category());
-        Assertions.assertEquals("k", response.additionalEgressEndpoints().get(0).endpoints().get(0).domainName());
+        Assertions.assertEquals("cdp", response.additionalEgressEndpoints().get(0).category());
+        Assertions.assertEquals("pn", response.additionalEgressEndpoints().get(0).endpoints().get(0).domainName());
         Assertions.assertEquals(CloudServicesNetworkEnableDefaultEgressEndpoints.FALSE,
             response.enableDefaultEgressEndpoints());
-        Assertions.assertEquals(CloudServicesNetworkStorageMode.STANDARD, response.storageOptions().mode());
-        Assertions.assertEquals(8499998021447046395L, response.storageOptions().sizeMiB());
-        Assertions.assertEquals("c", response.storageOptions().storageApplianceId());
+        Assertions.assertEquals(CloudServicesNetworkStorageMode.NONE, response.storageOptions().mode());
+        Assertions.assertEquals(6602933807790319864L, response.storageOptions().sizeMiB());
+        Assertions.assertEquals("bzkkd", response.storageOptions().storageApplianceId());
     }
 }

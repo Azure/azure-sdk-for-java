@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicenetworking.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -36,6 +35,11 @@ public final class TrafficControllerProperties implements JsonSerializable<Traff
      * Security Policies References List
      */
     private List<ResourceId> securityPolicies;
+
+    /*
+     * Private Endpoint Connections List
+     */
+    private List<ResourceId> privateEndpointConnections;
 
     /*
      * Security Policy Configuration
@@ -90,6 +94,15 @@ public final class TrafficControllerProperties implements JsonSerializable<Traff
     }
 
     /**
+     * Get the privateEndpointConnections property: Private Endpoint Connections List.
+     * 
+     * @return the privateEndpointConnections value.
+     */
+    public List<ResourceId> privateEndpointConnections() {
+        return this.privateEndpointConnections;
+    }
+
+    /**
      * Get the securityPolicyConfigurations property: Security Policy Configuration.
      * 
      * @return the securityPolicyConfigurations value.
@@ -138,12 +151,8 @@ public final class TrafficControllerProperties implements JsonSerializable<Traff
      * @throws IOException If an error occurs while reading the TrafficControllerProperties.
      */
     public static TrafficControllerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TrafficControllerProperties deserializedTrafficControllerProperties = new TrafficControllerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicenetworking.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TrafficControllerProperties::new, (deserializedTrafficControllerProperties, fieldName, reader) -> {
                 if ("configurationEndpoints".equals(fieldName)) {
                     List<String> configurationEndpoints = reader.readArray(reader1 -> reader1.getString());
                     deserializedTrafficControllerProperties.configurationEndpoints = configurationEndpoints;
@@ -156,6 +165,10 @@ public final class TrafficControllerProperties implements JsonSerializable<Traff
                 } else if ("securityPolicies".equals(fieldName)) {
                     List<ResourceId> securityPolicies = reader.readArray(reader1 -> ResourceId.fromJson(reader1));
                     deserializedTrafficControllerProperties.securityPolicies = securityPolicies;
+                } else if ("privateEndpointConnections".equals(fieldName)) {
+                    List<ResourceId> privateEndpointConnections
+                        = reader.readArray(reader1 -> ResourceId.fromJson(reader1));
+                    deserializedTrafficControllerProperties.privateEndpointConnections = privateEndpointConnections;
                 } else if ("securityPolicyConfigurations".equals(fieldName)) {
                     deserializedTrafficControllerProperties.securityPolicyConfigurations
                         = SecurityPolicyConfigurations.fromJson(reader);
@@ -165,9 +178,6 @@ public final class TrafficControllerProperties implements JsonSerializable<Traff
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTrafficControllerProperties;
-        });
+            });
     }
 }

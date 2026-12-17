@@ -13,21 +13,21 @@ public final class ExtensionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExtensionPatch model = BinaryData.fromString(
-            "{\"properties\":{\"extensionParameters\":{\"typeHandlerVersion\":\"btfmhklbnldpvcbh\",\"enableAutomaticUpgrade\":false,\"settings\":\"\\\"dataquwusq\\\"\",\"protectedSettings\":\"\\\"datatrpb\\\"\"}}}")
+            "{\"properties\":{\"extensionParameters\":{\"typeHandlerVersion\":\"rwrweooxffi\",\"enableAutomaticUpgrade\":false,\"settings\":\"\\\"datarsnewmozqvbubqma\\\"\",\"protectedSettings\":\"\\\"datasycxhxzgaz\\\"\"}}}")
             .toObject(ExtensionPatch.class);
-        Assertions.assertEquals("btfmhklbnldpvcbh", model.extensionParameters().typeHandlerVersion());
+        Assertions.assertEquals("rwrweooxffi", model.extensionParameters().typeHandlerVersion());
         Assertions.assertFalse(model.extensionParameters().enableAutomaticUpgrade());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ExtensionPatch model = new ExtensionPatch()
-            .withExtensionParameters(new ExtensionPatchParameters().withTypeHandlerVersion("btfmhklbnldpvcbh")
+            .withExtensionParameters(new ExtensionPatchParameters().withTypeHandlerVersion("rwrweooxffi")
                 .withEnableAutomaticUpgrade(false)
-                .withSettings("\"dataquwusq\"")
-                .withProtectedSettings("\"datatrpb\""));
+                .withSettings("\"datarsnewmozqvbubqma\"")
+                .withProtectedSettings("\"datasycxhxzgaz\""));
         model = BinaryData.fromObject(model).toObject(ExtensionPatch.class);
-        Assertions.assertEquals("btfmhklbnldpvcbh", model.extensionParameters().typeHandlerVersion());
+        Assertions.assertEquals("rwrweooxffi", model.extensionParameters().typeHandlerVersion());
         Assertions.assertFalse(model.extensionParameters().enableAutomaticUpgrade());
     }
 }

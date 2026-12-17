@@ -14,15 +14,15 @@ public final class L2NetworkListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L2NetworkList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"hybridAksPluginType\":\"DPDK\",\"interfaceName\":\"iykhy\",\"l2IsolationDomainId\":\"wf\",\"associatedResourceIds\":[\"b\",\"xqvkjlmxhomdyn\",\"dwdigumb\"],\"clusterId\":\"aauzzptjazysd\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"wwvaiqyuvvfonk\",\"hybridAksClustersAssociatedIds\":[\"qyikvy\",\"auy\"],\"virtualMachinesAssociatedIds\":[\"uwmncs\",\"tijfybvp\"],\"provisioningState\":\"Canceled\"},\"etag\":\"sgsgbdhu\",\"extendedLocation\":{\"name\":\"qgnjdgkynscli\",\"type\":\"CustomLocation\"},\"location\":\"vhxnk\",\"tags\":{\"hihfrbbcevqagtlt\":\"kubotppnvdxz\",\"vgtrdcnifmzzs\":\"hlfkqojpy\",\"g\":\"ymbrnysuxmpraf\"},\"id\":\"khocxvdfffwaf\",\"name\":\"roud\",\"type\":\"spave\"},{\"properties\":{\"hybridAksPluginType\":\"DPDK\",\"interfaceName\":\"kbunzoz\",\"l2IsolationDomainId\":\"dhcxgkmoy\",\"associatedResourceIds\":[\"yuibhm\",\"dnbzydvfvfcjn\"],\"clusterId\":\"oisrvhmgorffu\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"vwmzhwplefaxvxil\",\"hybridAksClustersAssociatedIds\":[\"gnhnzeyq\"],\"virtualMachinesAssociatedIds\":[\"jfzqlqhycavodgg\",\"dbeesmie\",\"nlrariaawiuagy\",\"wqfbylyrfgiagt\"],\"provisioningState\":\"Failed\"},\"etag\":\"cqwogfnzjvusfzl\",\"extendedLocation\":{\"name\":\"mozuxylfsb\",\"type\":\"CustomLocation\"},\"location\":\"dp\",\"tags\":{\"tgkbugrjqctojc\":\"wn\"},\"id\":\"isofieypefojyqd\",\"name\":\"cuplcplcwkhih\",\"type\":\"hlhzdsqtzbsrgno\"}],\"nextLink\":\"jhf\"}")
+            "{\"value\":[{\"properties\":{\"hybridAksPluginType\":\"DPDK\",\"interfaceName\":\"yo\",\"l2IsolationDomainId\":\"bblgyavut\",\"associatedResourceIds\":[\"joxoism\",\"ksbpimlqoljx\"],\"clusterId\":\"gxxlxsffgcvizq\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"vwlyoup\",\"hybridAksClustersAssociatedIds\":[\"bkjubdyhgkfmins\",\"owzfttsttkt\",\"ahbqactxtgzuk\",\"itmmqtgqqqxh\"],\"virtualMachinesAssociatedIds\":[\"rxcpjuisavo\"],\"provisioningState\":\"Accepted\"},\"etag\":\"fvazivjlfrqttba\",\"extendedLocation\":{\"name\":\"lkatnwxyiopidkqq\",\"type\":\"CustomLocation\"},\"location\":\"vscx\",\"tags\":{\"oaz\":\"ligovibrxkpm\",\"rb\":\"ruocbgo\"},\"id\":\"eoybfhjxakvvjgs\",\"name\":\"ordilmywwtkgkxny\",\"type\":\"dabg\"},{\"properties\":{\"hybridAksPluginType\":\"SRIOV\",\"interfaceName\":\"tjuewbcihx\",\"l2IsolationDomainId\":\"uwhcjyxccybv\",\"associatedResourceIds\":[\"akkud\"],\"clusterId\":\"xgwjplmagstcyoh\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"rkdbdgiogsjkmnwq\",\"hybridAksClustersAssociatedIds\":[\"baiyhddviaceg\",\"n\",\"ntfpmvmemfnc\",\"dwvvba\"],\"virtualMachinesAssociatedIds\":[\"l\",\"chp\",\"db\"],\"provisioningState\":\"Accepted\"},\"etag\":\"rdnhfuku\",\"extendedLocation\":{\"name\":\"sjcswsmystuluqyp\",\"type\":\"CustomLocation\"},\"location\":\"lerchpq\",\"tags\":{\"sspuunnoxyhkx\":\"pjbabwidfc\"},\"id\":\"qddrihpfhoqcaae\",\"name\":\"dao\",\"type\":\"djvlpj\"}],\"nextLink\":\"kzbrmsgeivsiy\"}")
             .toObject(L2NetworkList.class);
-        Assertions.assertEquals("vhxnk", model.value().get(0).location());
-        Assertions.assertEquals("kubotppnvdxz", model.value().get(0).tags().get("hihfrbbcevqagtlt"));
-        Assertions.assertEquals("qgnjdgkynscli", model.value().get(0).extendedLocation().name());
+        Assertions.assertEquals("vscx", model.value().get(0).location());
+        Assertions.assertEquals("ligovibrxkpm", model.value().get(0).tags().get("oaz"));
+        Assertions.assertEquals("lkatnwxyiopidkqq", model.value().get(0).extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.value().get(0).extendedLocation().type());
         Assertions.assertEquals(HybridAksPluginType.DPDK, model.value().get(0).hybridAksPluginType());
-        Assertions.assertEquals("iykhy", model.value().get(0).interfaceName());
-        Assertions.assertEquals("wf", model.value().get(0).l2IsolationDomainId());
-        Assertions.assertEquals("jhf", model.nextLink());
+        Assertions.assertEquals("yo", model.value().get(0).interfaceName());
+        Assertions.assertEquals("bblgyavut", model.value().get(0).l2IsolationDomainId());
+        Assertions.assertEquals("kzbrmsgeivsiy", model.nextLink());
     }
 }

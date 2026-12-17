@@ -15,36 +15,36 @@ public final class L3NetworkPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L3NetworkProperties model = BinaryData.fromString(
-            "{\"hybridAksIpamEnabled\":\"True\",\"hybridAksPluginType\":\"SRIOV\",\"interfaceName\":\"lnwiaaomylwe\",\"ipAllocationType\":\"DualStack\",\"ipv4ConnectedPrefix\":\"cse\",\"ipv6ConnectedPrefix\":\"wwnpj\",\"l3IsolationDomainId\":\"l\",\"vlan\":9098356799668779359,\"associatedResourceIds\":[\"ch\",\"ahfbous\"],\"clusterId\":\"epgfew\",\"detailedStatus\":\"Available\",\"detailedStatusMessage\":\"yxgncxykxhdjhli\",\"hybridAksClustersAssociatedIds\":[\"cxfhbcporxv\"],\"virtualMachinesAssociatedIds\":[\"zhqizxf\"],\"provisioningState\":\"Failed\"}")
+            "{\"hybridAksIpamEnabled\":\"False\",\"hybridAksPluginType\":\"OSDevice\",\"interfaceName\":\"okpvzm\",\"ipAllocationType\":\"IPV4\",\"ipv4ConnectedPrefix\":\"ld\",\"ipv6ConnectedPrefix\":\"obfirclnpk\",\"l3IsolationDomainId\":\"iayz\",\"vlan\":4767053638441284929,\"associatedResourceIds\":[\"yawfvjlboxq\"],\"clusterId\":\"jlmxhomdynhd\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"umbnraauzzp\",\"hybridAksClustersAssociatedIds\":[\"zysdzh\"],\"virtualMachinesAssociatedIds\":[\"wva\",\"qyuvvfonkp\",\"hqyikvy\",\"auy\"],\"provisioningState\":\"Canceled\"}")
             .toObject(L3NetworkProperties.class);
-        Assertions.assertEquals(HybridAksIpamEnabled.TRUE, model.hybridAksIpamEnabled());
-        Assertions.assertEquals(HybridAksPluginType.SRIOV, model.hybridAksPluginType());
-        Assertions.assertEquals("lnwiaaomylwe", model.interfaceName());
-        Assertions.assertEquals(IpAllocationType.DUAL_STACK, model.ipAllocationType());
-        Assertions.assertEquals("cse", model.ipv4ConnectedPrefix());
-        Assertions.assertEquals("wwnpj", model.ipv6ConnectedPrefix());
-        Assertions.assertEquals("l", model.l3IsolationDomainId());
-        Assertions.assertEquals(9098356799668779359L, model.vlan());
+        Assertions.assertEquals(HybridAksIpamEnabled.FALSE, model.hybridAksIpamEnabled());
+        Assertions.assertEquals(HybridAksPluginType.OSDEVICE, model.hybridAksPluginType());
+        Assertions.assertEquals("okpvzm", model.interfaceName());
+        Assertions.assertEquals(IpAllocationType.IPV4, model.ipAllocationType());
+        Assertions.assertEquals("ld", model.ipv4ConnectedPrefix());
+        Assertions.assertEquals("obfirclnpk", model.ipv6ConnectedPrefix());
+        Assertions.assertEquals("iayz", model.l3IsolationDomainId());
+        Assertions.assertEquals(4767053638441284929L, model.vlan());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        L3NetworkProperties model = new L3NetworkProperties().withHybridAksIpamEnabled(HybridAksIpamEnabled.TRUE)
-            .withHybridAksPluginType(HybridAksPluginType.SRIOV)
-            .withInterfaceName("lnwiaaomylwe")
-            .withIpAllocationType(IpAllocationType.DUAL_STACK)
-            .withIpv4ConnectedPrefix("cse")
-            .withIpv6ConnectedPrefix("wwnpj")
-            .withL3IsolationDomainId("l")
-            .withVlan(9098356799668779359L);
+        L3NetworkProperties model = new L3NetworkProperties().withHybridAksIpamEnabled(HybridAksIpamEnabled.FALSE)
+            .withHybridAksPluginType(HybridAksPluginType.OSDEVICE)
+            .withInterfaceName("okpvzm")
+            .withIpAllocationType(IpAllocationType.IPV4)
+            .withIpv4ConnectedPrefix("ld")
+            .withIpv6ConnectedPrefix("obfirclnpk")
+            .withL3IsolationDomainId("iayz")
+            .withVlan(4767053638441284929L);
         model = BinaryData.fromObject(model).toObject(L3NetworkProperties.class);
-        Assertions.assertEquals(HybridAksIpamEnabled.TRUE, model.hybridAksIpamEnabled());
-        Assertions.assertEquals(HybridAksPluginType.SRIOV, model.hybridAksPluginType());
-        Assertions.assertEquals("lnwiaaomylwe", model.interfaceName());
-        Assertions.assertEquals(IpAllocationType.DUAL_STACK, model.ipAllocationType());
-        Assertions.assertEquals("cse", model.ipv4ConnectedPrefix());
-        Assertions.assertEquals("wwnpj", model.ipv6ConnectedPrefix());
-        Assertions.assertEquals("l", model.l3IsolationDomainId());
-        Assertions.assertEquals(9098356799668779359L, model.vlan());
+        Assertions.assertEquals(HybridAksIpamEnabled.FALSE, model.hybridAksIpamEnabled());
+        Assertions.assertEquals(HybridAksPluginType.OSDEVICE, model.hybridAksPluginType());
+        Assertions.assertEquals("okpvzm", model.interfaceName());
+        Assertions.assertEquals(IpAllocationType.IPV4, model.ipAllocationType());
+        Assertions.assertEquals("ld", model.ipv4ConnectedPrefix());
+        Assertions.assertEquals("obfirclnpk", model.ipv6ConnectedPrefix());
+        Assertions.assertEquals("iayz", model.l3IsolationDomainId());
+        Assertions.assertEquals(4767053638441284929L, model.vlan());
     }
 }

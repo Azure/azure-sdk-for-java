@@ -12,20 +12,19 @@ import org.junit.jupiter.api.Assertions;
 public final class HighAvailabilityForPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        HighAvailabilityForPatch model = BinaryData
-            .fromString(
-                "{\"mode\":\"ZoneRedundant\",\"state\":\"CreatingStandby\",\"standbyAvailabilityZone\":\"ertgccymva\"}")
+        HighAvailabilityForPatch model = BinaryData.fromString(
+            "{\"mode\":\"ZoneRedundant\",\"state\":\"CreatingStandby\",\"standbyAvailabilityZone\":\"ewwwfbkrvrnsv\"}")
             .toObject(HighAvailabilityForPatch.class);
         Assertions.assertEquals(HighAvailabilityMode.ZONE_REDUNDANT, model.mode());
-        Assertions.assertEquals("ertgccymva", model.standbyAvailabilityZone());
+        Assertions.assertEquals("ewwwfbkrvrnsv", model.standbyAvailabilityZone());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         HighAvailabilityForPatch model = new HighAvailabilityForPatch().withMode(HighAvailabilityMode.ZONE_REDUNDANT)
-            .withStandbyAvailabilityZone("ertgccymva");
+            .withStandbyAvailabilityZone("ewwwfbkrvrnsv");
         model = BinaryData.fromObject(model).toObject(HighAvailabilityForPatch.class);
         Assertions.assertEquals(HighAvailabilityMode.ZONE_REDUNDANT, model.mode());
-        Assertions.assertEquals("ertgccymva", model.standbyAvailabilityZone());
+        Assertions.assertEquals("ewwwfbkrvrnsv", model.standbyAvailabilityZone());
     }
 }

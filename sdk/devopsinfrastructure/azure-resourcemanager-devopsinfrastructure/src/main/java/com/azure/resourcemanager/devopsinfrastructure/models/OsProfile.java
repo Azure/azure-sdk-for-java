@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devopsinfrastructure.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class OsProfile implements JsonSerializable<OsProfile> {
      * @throws IOException If an error occurs while reading the OsProfile.
      */
     public static OsProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OsProfile deserializedOsProfile = new OsProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devopsinfrastructure.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OsProfile::new, (deserializedOsProfile, fieldName, reader) -> {
                 if ("secretsManagementSettings".equals(fieldName)) {
                     deserializedOsProfile.secretsManagementSettings = SecretsManagementSettings.fromJson(reader);
                 } else if ("logonType".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class OsProfile implements JsonSerializable<OsProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOsProfile;
-        });
+            });
     }
 }

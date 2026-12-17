@@ -498,6 +498,8 @@ public final class TypeDefinitionsImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the businessMetadata definition for the given guid.
      * <p><strong>Response Body Schema</strong></p>
@@ -601,9 +603,8 @@ public final class TypeDefinitionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getBusinessMetadataByIdWithResponseAsync(String guid,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getBusinessMetadataById(this.client.getEndpoint(), guid, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.getBusinessMetadataById(this.client.getEndpoint(), guid,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -707,8 +708,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getBusinessMetadataByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getBusinessMetadataByIdSync(this.client.getEndpoint(), guid, accept, requestOptions,
+        return service.getBusinessMetadataByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -815,9 +815,8 @@ public final class TypeDefinitionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getBusinessMetadataByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getBusinessMetadataByName(this.client.getEndpoint(), name,
-            accept, requestOptions, context));
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -921,8 +920,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getBusinessMetadataByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getBusinessMetadataByNameSync(this.client.getEndpoint(), name, accept, requestOptions,
+        return service.getBusinessMetadataByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -1038,9 +1036,8 @@ public final class TypeDefinitionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getClassificationByIdWithResponseAsync(String guid,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getClassificationById(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getClassificationById(this.client.getEndpoint(), guid,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1153,8 +1150,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getClassificationByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getClassificationByIdSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getClassificationByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1269,9 +1266,8 @@ public final class TypeDefinitionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getClassificationByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getClassificationByName(this.client.getEndpoint(), name, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.getClassificationByName(this.client.getEndpoint(), name,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1384,8 +1380,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getClassificationByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getClassificationByNameSync(this.client.getEndpoint(), name, accept, requestOptions,
+        return service.getClassificationByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -1520,9 +1515,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEntityByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getEntityById(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getEntityById(this.client.getEndpoint(), guid, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -1655,8 +1649,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEntityByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEntityByIdSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getEntityByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1790,9 +1784,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEntityByNameWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getEntityByName(this.client.getEndpoint(), name, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getEntityByName(this.client.getEndpoint(), name,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1925,8 +1918,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEntityByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEntityByNameSync(this.client.getEndpoint(), name, accept, requestOptions, Context.NONE);
+        return service.getEntityByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2013,9 +2006,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEnumByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.getEnumById(this.client.getEndpoint(), guid, accept, requestOptions, context));
+            context -> service.getEnumById(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2101,8 +2093,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEnumByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEnumByIdSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getEnumByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2189,9 +2180,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEnumByNameWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getEnumByName(this.client.getEndpoint(), name, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getEnumByName(this.client.getEndpoint(), name, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -2277,8 +2267,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEnumByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getEnumByNameSync(this.client.getEndpoint(), name, accept, requestOptions, Context.NONE);
+        return service.getEnumByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2394,9 +2384,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRelationshipByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getRelationshipById(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getRelationshipById(this.client.getEndpoint(), guid,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2511,8 +2500,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRelationshipByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getRelationshipByIdSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getRelationshipByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2629,9 +2618,8 @@ public final class TypeDefinitionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRelationshipByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getRelationshipByName(this.client.getEndpoint(), name, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getRelationshipByName(this.client.getEndpoint(), name,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2746,8 +2734,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRelationshipByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getRelationshipByNameSync(this.client.getEndpoint(), name, accept, requestOptions, Context.NONE);
+        return service.getRelationshipByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2852,9 +2840,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getStructByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getStructById(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getStructById(this.client.getEndpoint(), guid, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -2958,8 +2945,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getStructByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getStructByIdSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getStructByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -3064,9 +3051,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getStructByNameWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getStructByName(this.client.getEndpoint(), name, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getStructByName(this.client.getEndpoint(), name,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3170,8 +3156,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getStructByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getStructByNameSync(this.client.getEndpoint(), name, accept, requestOptions, Context.NONE);
+        return service.getStructByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -3327,9 +3313,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getById(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getById(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3484,8 +3469,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getByIdSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getByIdSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3641,9 +3625,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getByNameWithResponseAsync(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
-            context -> service.getByName(this.client.getEndpoint(), name, accept, requestOptions, context));
+            context -> service.getByName(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3798,8 +3781,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getByNameSync(this.client.getEndpoint(), name, accept, requestOptions, Context.NONE);
+        return service.getByNameSync(this.client.getEndpoint(), name, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4144,9 +4126,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4458,9 +4439,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5045,10 +5025,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchCreateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.batchCreate(this.client.getEndpoint(), contentType, accept, body,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.batchCreate(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5633,10 +5611,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchCreateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.batchCreateSync(this.client.getEndpoint(), contentType, accept, body, requestOptions,
-            Context.NONE);
+        return service.batchCreateSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -6222,10 +6198,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> batchUpdateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.batchUpdate(this.client.getEndpoint(), contentType, accept, body,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.batchUpdate(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -6811,10 +6785,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> batchUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.batchUpdateSync(this.client.getEndpoint(), contentType, accept, body, requestOptions,
-            Context.NONE);
+        return service.batchUpdateSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -7114,9 +7086,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> batchDeleteWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
         return FluxUtil.withContext(
-            context -> service.batchDelete(this.client.getEndpoint(), contentType, body, requestOptions, context));
+            context -> service.batchDelete(this.client.getEndpoint(), APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -7416,8 +7387,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> batchDeleteWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        return service.batchDeleteSync(this.client.getEndpoint(), contentType, body, requestOptions, Context.NONE);
+        return service.batchDeleteSync(this.client.getEndpoint(), APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -7458,9 +7428,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getHeadersWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getHeaders(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -7501,9 +7470,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getHeadersWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getHeadersSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getHeadersSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -7608,9 +7576,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTermTemplateByIdWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTermTemplateById(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), guid, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -7714,9 +7681,8 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTermTemplateByIdWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTermTemplateByIdSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            guid, accept, requestOptions, Context.NONE);
+            guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -7822,9 +7788,8 @@ public final class TypeDefinitionsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTermTemplateByNameWithResponseAsync(String name,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTermTemplateByName(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), name, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), name, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -7928,8 +7893,7 @@ public final class TypeDefinitionsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTermTemplateByNameWithResponse(String name, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTermTemplateByNameSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), name, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), name, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

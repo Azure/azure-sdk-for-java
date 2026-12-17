@@ -19,20 +19,20 @@ public final class CrossRegionRestoreRequestObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CrossRegionRestoreRequestObject model = BinaryData.fromString(
-            "{\"restoreRequestObject\":{\"objectType\":\"AzureBackupRestoreRequest\",\"restoreTargetInfo\":{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"ofmxagkvtmelmqkr\"},\"sourceDataStoreType\":\"OperationalStore\",\"sourceResourceId\":\"vljua\",\"resourceGuardOperationRequests\":[\"uhcdhm\",\"ualaexqpvfadmw\",\"rcrgvx\"],\"identityDetails\":{\"useSystemAssignedIdentity\":false,\"userAssignedIdentityArmUrl\":\"zlfmisgwbnbbeld\"}},\"crossRegionRestoreDetails\":{\"sourceRegion\":\"wkz\",\"sourceBackupInstanceId\":\"ali\"}}")
+            "{\"restoreRequestObject\":{\"objectType\":\"AzureBackupRestoreRequest\",\"restoreTargetInfo\":{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"v\"},\"sourceDataStoreType\":\"OperationalStore\",\"sourceResourceId\":\"piohgwxrtfu\",\"resourceGuardOperationRequests\":[\"pxgy\",\"agvrvmnpkuk\",\"himdbl\"],\"identityDetails\":{\"useSystemAssignedIdentity\":true,\"userAssignedIdentityArmUrl\":\"fnjhfjxwmszkkfo\"}},\"crossRegionRestoreDetails\":{\"sourceRegion\":\"rey\",\"sourceBackupInstanceId\":\"kzikfjawneaivxwc\"}}")
             .toObject(CrossRegionRestoreRequestObject.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS,
             model.restoreRequestObject().restoreTargetInfo().recoveryOption());
-        Assertions.assertEquals("ofmxagkvtmelmqkr", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
+        Assertions.assertEquals("v", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
         Assertions.assertEquals(SourceDataStoreType.OPERATIONAL_STORE,
             model.restoreRequestObject().sourceDataStoreType());
-        Assertions.assertEquals("vljua", model.restoreRequestObject().sourceResourceId());
-        Assertions.assertEquals("uhcdhm", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
-        Assertions.assertFalse(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
-        Assertions.assertEquals("zlfmisgwbnbbeld",
+        Assertions.assertEquals("piohgwxrtfu", model.restoreRequestObject().sourceResourceId());
+        Assertions.assertEquals("pxgy", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
+        Assertions.assertTrue(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
+        Assertions.assertEquals("fnjhfjxwmszkkfo",
             model.restoreRequestObject().identityDetails().userAssignedIdentityArmUrl());
-        Assertions.assertEquals("wkz", model.crossRegionRestoreDetails().sourceRegion());
-        Assertions.assertEquals("ali", model.crossRegionRestoreDetails().sourceBackupInstanceId());
+        Assertions.assertEquals("rey", model.crossRegionRestoreDetails().sourceRegion());
+        Assertions.assertEquals("kzikfjawneaivxwc", model.crossRegionRestoreDetails().sourceBackupInstanceId());
     }
 
     @org.junit.jupiter.api.Test
@@ -40,26 +40,26 @@ public final class CrossRegionRestoreRequestObjectTests {
         CrossRegionRestoreRequestObject model = new CrossRegionRestoreRequestObject()
             .withRestoreRequestObject(new AzureBackupRestoreRequest()
                 .withRestoreTargetInfo(new RestoreTargetInfoBase().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-                    .withRestoreLocation("ofmxagkvtmelmqkr"))
+                    .withRestoreLocation("v"))
                 .withSourceDataStoreType(SourceDataStoreType.OPERATIONAL_STORE)
-                .withSourceResourceId("vljua")
-                .withResourceGuardOperationRequests(Arrays.asList("uhcdhm", "ualaexqpvfadmw", "rcrgvx"))
-                .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(false)
-                    .withUserAssignedIdentityArmUrl("zlfmisgwbnbbeld")))
+                .withSourceResourceId("piohgwxrtfu")
+                .withResourceGuardOperationRequests(Arrays.asList("pxgy", "agvrvmnpkuk", "himdbl"))
+                .withIdentityDetails(new IdentityDetails().withUseSystemAssignedIdentity(true)
+                    .withUserAssignedIdentityArmUrl("fnjhfjxwmszkkfo")))
             .withCrossRegionRestoreDetails(
-                new CrossRegionRestoreDetails().withSourceRegion("wkz").withSourceBackupInstanceId("ali"));
+                new CrossRegionRestoreDetails().withSourceRegion("rey").withSourceBackupInstanceId("kzikfjawneaivxwc"));
         model = BinaryData.fromObject(model).toObject(CrossRegionRestoreRequestObject.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS,
             model.restoreRequestObject().restoreTargetInfo().recoveryOption());
-        Assertions.assertEquals("ofmxagkvtmelmqkr", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
+        Assertions.assertEquals("v", model.restoreRequestObject().restoreTargetInfo().restoreLocation());
         Assertions.assertEquals(SourceDataStoreType.OPERATIONAL_STORE,
             model.restoreRequestObject().sourceDataStoreType());
-        Assertions.assertEquals("vljua", model.restoreRequestObject().sourceResourceId());
-        Assertions.assertEquals("uhcdhm", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
-        Assertions.assertFalse(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
-        Assertions.assertEquals("zlfmisgwbnbbeld",
+        Assertions.assertEquals("piohgwxrtfu", model.restoreRequestObject().sourceResourceId());
+        Assertions.assertEquals("pxgy", model.restoreRequestObject().resourceGuardOperationRequests().get(0));
+        Assertions.assertTrue(model.restoreRequestObject().identityDetails().useSystemAssignedIdentity());
+        Assertions.assertEquals("fnjhfjxwmszkkfo",
             model.restoreRequestObject().identityDetails().userAssignedIdentityArmUrl());
-        Assertions.assertEquals("wkz", model.crossRegionRestoreDetails().sourceRegion());
-        Assertions.assertEquals("ali", model.crossRegionRestoreDetails().sourceBackupInstanceId());
+        Assertions.assertEquals("rey", model.crossRegionRestoreDetails().sourceRegion());
+        Assertions.assertEquals("kzikfjawneaivxwc", model.crossRegionRestoreDetails().sourceBackupInstanceId());
     }
 }

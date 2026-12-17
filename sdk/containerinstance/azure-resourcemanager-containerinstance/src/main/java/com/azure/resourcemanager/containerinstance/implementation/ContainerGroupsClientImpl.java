@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.containerinstance.implementation;
 
+import static com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +28,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.Resource;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerinstance.fluent.ContainerGroupsClient;
@@ -188,47 +190,38 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group. The
-     * operation returns the properties of each container group including containers, image registry credentials,
-     * restart policy, IP address type, OS type, state, and volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContainerGroupInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String containerGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -252,140 +245,63 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContainerGroupInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String containerGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group. The
-     * operation returns the properties of each container group including containers, image registry credentials,
-     * restart policy, IP address type, OS type, state, and volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContainerGroupInner> getByResourceGroupAsync(String resourceGroupName, String containerGroupName) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, containerGroupName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group. The
-     * operation returns the properties of each container group including containers, image registry credentials,
-     * restart policy, IP address type, OS type, state, and volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContainerGroupInner> getByResourceGroupWithResponse(String resourceGroupName,
         String containerGroupName, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, containerGroupName, context).block();
     }
 
-    /**
-     * Get the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group. The
-     * operation returns the properties of each container group including containers, image registry credentials,
-     * restart policy, IP address type, OS type, state, and volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of the specified container group.
-     * 
-     * Gets the properties of the specified container group in the specified subscription and resource group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupInner getByResourceGroup(String resourceGroupName, String containerGroupName) {
         return getByResourceGroupWithResponse(resourceGroupName, containerGroupName, Context.NONE).getValue();
     }
 
-    /**
-     * Create or update container groups.
-     * 
-     * Create or update container groups with specified configurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param containerGroup The properties of the container group to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String containerGroupName, ContainerGroupInner containerGroup) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        if (containerGroup == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerGroup is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroup, "containerGroup")) != null) {
+            return Mono.error(validationError);
         } else {
             containerGroup.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, contentType, accept,
-                containerGroup, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            containerGroup, context), () -> this.client.getContext());
     }
 
     /**
@@ -405,48 +321,28 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String containerGroupName, ContainerGroupInner containerGroup, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        if (containerGroup == null) {
-            return Mono.error(new IllegalArgumentException("Parameter containerGroup is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroup, "containerGroup")) != null) {
+            return Mono.error(validationError);
         } else {
             containerGroup.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, contentType, accept, containerGroup,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            containerGroup, context);
     }
 
-    /**
-     * Create or update container groups.
-     * 
-     * Create or update container groups with specified configurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param containerGroup The properties of the container group to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ContainerGroupInner>, ContainerGroupInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String containerGroupName, ContainerGroupInner containerGroup) {
@@ -480,39 +376,14 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             ContainerGroupInner.class, ContainerGroupInner.class, context);
     }
 
-    /**
-     * Create or update container groups.
-     * 
-     * Create or update container groups with specified configurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param containerGroup The properties of the container group to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ContainerGroupInner>, ContainerGroupInner>
         beginCreateOrUpdate(String resourceGroupName, String containerGroupName, ContainerGroupInner containerGroup) {
         return this.beginCreateOrUpdateAsync(resourceGroupName, containerGroupName, containerGroup).getSyncPoller();
     }
 
-    /**
-     * Create or update container groups.
-     * 
-     * Create or update container groups with specified configurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param containerGroup The properties of the container group to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ContainerGroupInner>, ContainerGroupInner> beginCreateOrUpdate(
         String resourceGroupName, String containerGroupName, ContainerGroupInner containerGroup, Context context) {
@@ -520,19 +391,7 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .getSyncPoller();
     }
 
-    /**
-     * Create or update container groups.
-     * 
-     * Create or update container groups with specified configurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param containerGroup The properties of the container group to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContainerGroupInner> createOrUpdateAsync(String resourceGroupName, String containerGroupName,
         ContainerGroupInner containerGroup) {
@@ -561,87 +420,40 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update container groups.
-     * 
-     * Create or update container groups with specified configurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param containerGroup The properties of the container group to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupInner createOrUpdate(String resourceGroupName, String containerGroupName,
         ContainerGroupInner containerGroup) {
         return createOrUpdateAsync(resourceGroupName, containerGroupName, containerGroup).block();
     }
 
-    /**
-     * Create or update container groups.
-     * 
-     * Create or update container groups with specified configurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param containerGroup The properties of the container group to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupInner createOrUpdate(String resourceGroupName, String containerGroupName,
         ContainerGroupInner containerGroup, Context context) {
         return createOrUpdateAsync(resourceGroupName, containerGroupName, containerGroup, context).block();
     }
 
-    /**
-     * Update container groups.
-     * 
-     * Updates container group tags with specified values.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param resource The container group resource with just the tags to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContainerGroupInner>> updateWithResponseAsync(String resourceGroupName,
         String containerGroupName, Resource resource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -661,45 +473,25 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContainerGroupInner>> updateWithResponseAsync(String resourceGroupName,
         String containerGroupName, Resource resource, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, containerGroupName, contentType, accept, resource, context);
+            resourceGroupName, containerGroupName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Update container groups.
-     * 
-     * Updates container group tags with specified values.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param resource The container group resource with just the tags to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContainerGroupInner> updateAsync(String resourceGroupName, String containerGroupName,
         Resource resource) {
@@ -707,81 +499,37 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update container groups.
-     * 
-     * Updates container group tags with specified values.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param resource The container group resource with just the tags to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContainerGroupInner> updateWithResponse(String resourceGroupName, String containerGroupName,
         Resource resource, Context context) {
         return updateWithResponseAsync(resourceGroupName, containerGroupName, resource, context).block();
     }
 
-    /**
-     * Update container groups.
-     * 
-     * Updates container group tags with specified values.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param resource The container group resource with just the tags to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContainerGroupInner update(String resourceGroupName, String containerGroupName, Resource resource) {
         return updateWithResponse(resourceGroupName, containerGroupName, resource, Context.NONE).getValue();
     }
 
-    /**
-     * Delete the specified container group.
-     * 
-     * Delete the specified container group in the specified subscription and resource group. The operation does not
-     * delete other resources provided by the user, such as volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String containerGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -801,41 +549,22 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String containerGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, containerGroupName, accept, context);
+            resourceGroupName, containerGroupName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Delete the specified container group.
-     * 
-     * Delete the specified container group in the specified subscription and resource group. The operation does not
-     * delete other resources provided by the user, such as volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String containerGroupName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, containerGroupName);
@@ -866,57 +595,20 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             context);
     }
 
-    /**
-     * Delete the specified container group.
-     * 
-     * Delete the specified container group in the specified subscription and resource group. The operation does not
-     * delete other resources provided by the user, such as volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String containerGroupName) {
         return this.beginDeleteAsync(resourceGroupName, containerGroupName).getSyncPoller();
     }
 
-    /**
-     * Delete the specified container group.
-     * 
-     * Delete the specified container group in the specified subscription and resource group. The operation does not
-     * delete other resources provided by the user, such as volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String containerGroupName,
         Context context) {
         return this.beginDeleteAsync(resourceGroupName, containerGroupName, context).getSyncPoller();
     }
 
-    /**
-     * Delete the specified container group.
-     * 
-     * Delete the specified container group in the specified subscription and resource group. The operation does not
-     * delete other resources provided by the user, such as volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container group on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String containerGroupName) {
         return beginDeleteAsync(resourceGroupName, containerGroupName).last()
@@ -943,77 +635,36 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the specified container group.
-     * 
-     * Delete the specified container group in the specified subscription and resource group. The operation does not
-     * delete other resources provided by the user, such as volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String containerGroupName) {
         deleteAsync(resourceGroupName, containerGroupName).block();
     }
 
-    /**
-     * Delete the specified container group.
-     * 
-     * Delete the specified container group in the specified subscription and resource group. The operation does not
-     * delete other resources provided by the user, such as volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String containerGroupName, Context context) {
         deleteAsync(resourceGroupName, containerGroupName, context).block();
     }
 
-    /**
-     * Restarts all containers in a container group.
-     * 
-     * Restarts all containers in a container group in place. If container image has updates, new image will be
-     * downloaded.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName,
         String containerGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1033,40 +684,22 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName,
         String containerGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.restart(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, containerGroupName, context);
     }
 
-    /**
-     * Restarts all containers in a container group.
-     * 
-     * Restarts all containers in a container group in place. If container image has updates, new image will be
-     * downloaded.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginRestartAsync(String resourceGroupName, String containerGroupName) {
         Mono<Response<Flux<ByteBuffer>>> mono = restartWithResponseAsync(resourceGroupName, containerGroupName);
@@ -1098,57 +731,20 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             context);
     }
 
-    /**
-     * Restarts all containers in a container group.
-     * 
-     * Restarts all containers in a container group in place. If container image has updates, new image will be
-     * downloaded.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String containerGroupName) {
         return this.beginRestartAsync(resourceGroupName, containerGroupName).getSyncPoller();
     }
 
-    /**
-     * Restarts all containers in a container group.
-     * 
-     * Restarts all containers in a container group in place. If container image has updates, new image will be
-     * downloaded.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String containerGroupName,
         Context context) {
         return this.beginRestartAsync(resourceGroupName, containerGroupName, context).getSyncPoller();
     }
 
-    /**
-     * Restarts all containers in a container group.
-     * 
-     * Restarts all containers in a container group in place. If container image has updates, new image will be
-     * downloaded.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> restartAsync(String resourceGroupName, String containerGroupName) {
         return beginRestartAsync(resourceGroupName, containerGroupName).last()
@@ -1175,75 +771,35 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restarts all containers in a container group.
-     * 
-     * Restarts all containers in a container group in place. If container image has updates, new image will be
-     * downloaded.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String containerGroupName) {
         restartAsync(resourceGroupName, containerGroupName).block();
     }
 
-    /**
-     * Restarts all containers in a container group.
-     * 
-     * Restarts all containers in a container group in place. If container image has updates, new image will be
-     * downloaded.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String containerGroupName, Context context) {
         restartAsync(resourceGroupName, containerGroupName, context).block();
     }
 
-    /**
-     * Stops all containers in a container group.
-     * 
-     * Stops all containers in a container group. Compute resources will be deallocated and billing will stop.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> stopWithResponseAsync(String resourceGroupName, String containerGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1262,113 +818,57 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> stopWithResponseAsync(String resourceGroupName, String containerGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.stop(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, containerGroupName, context);
     }
 
-    /**
-     * Stops all containers in a container group.
-     * 
-     * Stops all containers in a container group. Compute resources will be deallocated and billing will stop.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> stopAsync(String resourceGroupName, String containerGroupName) {
         return stopWithResponseAsync(resourceGroupName, containerGroupName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Stops all containers in a container group.
-     * 
-     * Stops all containers in a container group. Compute resources will be deallocated and billing will stop.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> stopWithResponse(String resourceGroupName, String containerGroupName, Context context) {
         return stopWithResponseAsync(resourceGroupName, containerGroupName, context).block();
     }
 
-    /**
-     * Stops all containers in a container group.
-     * 
-     * Stops all containers in a container group. Compute resources will be deallocated and billing will stop.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String resourceGroupName, String containerGroupName) {
         stopWithResponse(resourceGroupName, containerGroupName, Context.NONE);
     }
 
-    /**
-     * Starts all containers in a container group.
-     * 
-     * Starts all containers in a container group. Compute resources will be allocated and billing will start.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName,
         String containerGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1387,39 +887,22 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName, String containerGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.start(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, containerGroupName, context);
     }
 
-    /**
-     * Starts all containers in a container group.
-     * 
-     * Starts all containers in a container group. Compute resources will be allocated and billing will start.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginStartAsync(String resourceGroupName, String containerGroupName) {
         Mono<Response<Flux<ByteBuffer>>> mono = startWithResponseAsync(resourceGroupName, containerGroupName);
@@ -1449,54 +932,20 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             context);
     }
 
-    /**
-     * Starts all containers in a container group.
-     * 
-     * Starts all containers in a container group. Compute resources will be allocated and billing will start.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String containerGroupName) {
         return this.beginStartAsync(resourceGroupName, containerGroupName).getSyncPoller();
     }
 
-    /**
-     * Starts all containers in a container group.
-     * 
-     * Starts all containers in a container group. Compute resources will be allocated and billing will start.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String containerGroupName,
         Context context) {
         return this.beginStartAsync(resourceGroupName, containerGroupName, context).getSyncPoller();
     }
 
-    /**
-     * Starts all containers in a container group.
-     * 
-     * Starts all containers in a container group. Compute resources will be allocated and billing will start.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> startAsync(String resourceGroupName, String containerGroupName) {
         return beginStartAsync(resourceGroupName, containerGroupName).last()
@@ -1522,80 +971,35 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Starts all containers in a container group.
-     * 
-     * Starts all containers in a container group. Compute resources will be allocated and billing will start.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String containerGroupName) {
         startAsync(resourceGroupName, containerGroupName).block();
     }
 
-    /**
-     * Starts all containers in a container group.
-     * 
-     * Starts all containers in a container group. Compute resources will be allocated and billing will start.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String containerGroupName, Context context) {
         startAsync(resourceGroupName, containerGroupName, context).block();
     }
 
-    /**
-     * Get all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration. For container groups, this will always be an empty list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<String>>>
         getOutboundNetworkDependenciesEndpointsWithResponseAsync(String resourceGroupName, String containerGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getOutboundNetworkDependenciesEndpoints(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerGroupName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getOutboundNetworkDependenciesEndpoints(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerGroupName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1618,44 +1022,22 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<String>>> getOutboundNetworkDependenciesEndpointsWithResponseAsync(
         String resourceGroupName, String containerGroupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(containerGroupName, "containerGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (containerGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter containerGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getOutboundNetworkDependenciesEndpoints(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerGroupName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration. For container groups, this will always be an empty list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<String>> getOutboundNetworkDependenciesEndpointsAsync(String resourceGroupName,
         String containerGroupName) {
@@ -1663,23 +1045,7 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration. For container groups, this will always be an empty list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<String>> getOutboundNetworkDependenciesEndpointsWithResponse(String resourceGroupName,
         String containerGroupName, Context context) {
@@ -1687,22 +1053,7 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             .block();
     }
 
-    /**
-     * Get all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration. For container groups, this will always be an empty list.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerGroupName The name of the container group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all network dependencies for container group.
-     * 
-     * Gets all the network dependencies for this container group to allow complete control of network setting and
-     * configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<String> getOutboundNetworkDependenciesEndpoints(String resourceGroupName, String containerGroupName) {
         return getOutboundNetworkDependenciesEndpointsWithResponse(resourceGroupName, containerGroupName, Context.NONE)
@@ -1725,21 +1076,16 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ContainerGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1760,36 +1106,18 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), accept,
-                context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Get a list of container groups in the specified subscription.
-     * 
-     * Get a list of container groups in the specified subscription. This operation returns properties of each container
-     * group including containers, image registry credentials, restart policy, IP address type, OS type, state, and
-     * volumes.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of container groups in the specified subscription.
-     * 
-     * Get a list of container groups in the specified subscription as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ContainerGroupInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listNextSinglePageAsync(nextLink));
@@ -1816,39 +1144,13 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of container groups in the specified subscription.
-     * 
-     * Get a list of container groups in the specified subscription. This operation returns properties of each container
-     * group including containers, image registry credentials, restart policy, IP address type, OS type, state, and
-     * volumes.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of container groups in the specified subscription.
-     * 
-     * Get a list of container groups in the specified subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerGroupInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Get a list of container groups in the specified subscription.
-     * 
-     * Get a list of container groups in the specified subscription. This operation returns properties of each container
-     * group including containers, image registry credentials, restart policy, IP address type, OS type, state, and
-     * volumes.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of container groups in the specified subscription.
-     * 
-     * Get a list of container groups in the specified subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerGroupInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -1872,25 +1174,19 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ContainerGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1913,43 +1209,21 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Get a list of container groups in the specified subscription and resource group.
-     * 
-     * Get a list of container groups in a specified subscription and resource group. This operation returns properties
-     * of each container group including containers, image registry credentials, restart policy, IP address type, OS
-     * type, state, and volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of container groups in the specified subscription and resource group.
-     * 
-     * Get a list of container groups in a specified subscription and resource group as paginated response with
-     * {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ContainerGroupInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -1979,44 +1253,13 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of container groups in the specified subscription and resource group.
-     * 
-     * Get a list of container groups in a specified subscription and resource group. This operation returns properties
-     * of each container group including containers, image registry credentials, restart policy, IP address type, OS
-     * type, state, and volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of container groups in the specified subscription and resource group.
-     * 
-     * Get a list of container groups in a specified subscription and resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerGroupInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * Get a list of container groups in the specified subscription and resource group.
-     * 
-     * Get a list of container groups in a specified subscription and resource group. This operation returns properties
-     * of each container group including containers, image registry credentials, restart policy, IP address type, OS
-     * type, state, and volumes.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of container groups in the specified subscription and resource group.
-     * 
-     * Get a list of container groups in a specified subscription and resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContainerGroupInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -2038,18 +1281,17 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ContainerGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2069,18 +1311,16 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2099,20 +1339,17 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ContainerGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2133,17 +1370,15 @@ public final class ContainerGroupsClientImpl implements InnerSupportsGet<Contain
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContainerGroupInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

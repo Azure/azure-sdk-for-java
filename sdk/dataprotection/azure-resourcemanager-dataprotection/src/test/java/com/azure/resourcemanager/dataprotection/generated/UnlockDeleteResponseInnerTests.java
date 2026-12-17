@@ -12,7 +12,7 @@ public final class UnlockDeleteResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnlockDeleteResponseInner model
-            = BinaryData.fromString("{\"unlockDeleteExpiryTime\":\"msi\"}").toObject(UnlockDeleteResponseInner.class);
-        Assertions.assertEquals("msi", model.unlockDeleteExpiryTime());
+            = BinaryData.fromString("{\"unlockDeleteExpiryTime\":\"hzjhf\"}").toObject(UnlockDeleteResponseInner.class);
+        Assertions.assertEquals("hzjhf", model.unlockDeleteExpiryTime());
     }
 }

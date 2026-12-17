@@ -116,7 +116,9 @@ public interface Volume {
     VolumePropertiesExportPolicy exportPolicy();
 
     /**
-     * Gets the protocolTypes property: Set of protocol types, default NFSv3, CIFS for SMB protocol.
+     * Gets the protocolTypes property: Specify the protocol types for the volume. Supported values are NFSv3, NFSv4.1,
+     * and CIFS. For SMB volumes, specify CIFS.
+     * The value SMB isn't supported in the protocolTypes property. Default: NFSv3.
      * 
      * @return the protocolTypes value.
      */
@@ -294,6 +296,14 @@ public interface Volume {
     Boolean smbContinuouslyAvailable();
 
     /**
+     * Gets the smbOplocks property: Enables or disables SMB opportunistic lock property for SMB Shares. Only applicable
+     * for SMB/DualProtocol volume.
+     * 
+     * @return the smbOplocks value.
+     */
+    SmbOplocks smbOplocks();
+
+    /**
      * Gets the throughputMibps property: Maximum throughput in MiB/s that can be achieved by this volume and this will
      * be accepted as input only for manual qosType volume.
      * 
@@ -429,6 +439,13 @@ public interface Volume {
     Boolean isDefaultQuotaEnabled();
 
     /**
+     * Gets the asyncDirectoryDelete property: Async Directory Delete configuration for the volume.
+     * 
+     * @return the asyncDirectoryDelete value.
+     */
+    AsyncDirectoryDelete asyncDirectoryDelete();
+
+    /**
      * Gets the defaultUserQuotaInKiBs property: Default user quota for volume in KiBs. If isDefaultQuotaEnabled is set,
      * the minimum value of 4 KiBs applies .
      * 
@@ -505,14 +522,6 @@ public interface Volume {
     List<PlacementKeyValuePairs> placementRules();
 
     /**
-     * Gets the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @return the enableSubvolumes value.
-     */
-    EnableSubvolumes enableSubvolumes();
-
-    /**
      * Gets the provisionedAvailabilityZone property: The availability zone where the volume is provisioned. This refers
      * to the logical availability zone where the volume resides.
      * 
@@ -565,6 +574,20 @@ public interface Volume {
      * @return the breakthroughMode value.
      */
     BreakthroughMode breakthroughMode();
+
+    /**
+     * Gets the geoNamespaceProperties property: Geographic namespace properties for this volume.
+     * 
+     * @return the geoNamespaceProperties value.
+     */
+    VolumeNamespaceProperties geoNamespaceProperties();
+
+    /**
+     * Gets the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @return the workloadApplicationType value.
+     */
+    WorkloadApplicationType workloadApplicationType();
 
     /**
      * Gets the region of the resource.
@@ -712,17 +735,19 @@ public interface Volume {
             DefinitionStages.WithSnapshotDirectoryVisible, DefinitionStages.WithKerberosEnabled,
             DefinitionStages.WithSecurityStyle, DefinitionStages.WithSmbEncryption,
             DefinitionStages.WithSmbAccessBasedEnumeration, DefinitionStages.WithSmbNonBrowsable,
-            DefinitionStages.WithSmbContinuouslyAvailable, DefinitionStages.WithThroughputMibps,
-            DefinitionStages.WithEncryptionKeySource, DefinitionStages.WithKeyVaultPrivateEndpointResourceId,
-            DefinitionStages.WithLdapEnabled, DefinitionStages.WithLdapServerType, DefinitionStages.WithCoolAccess,
-            DefinitionStages.WithCoolnessPeriod, DefinitionStages.WithCoolAccessRetrievalPolicy,
-            DefinitionStages.WithCoolAccessTieringPolicy, DefinitionStages.WithUnixPermissions,
-            DefinitionStages.WithAvsDataStore, DefinitionStages.WithIsDefaultQuotaEnabled,
+            DefinitionStages.WithSmbContinuouslyAvailable, DefinitionStages.WithSmbOplocks,
+            DefinitionStages.WithThroughputMibps, DefinitionStages.WithEncryptionKeySource,
+            DefinitionStages.WithKeyVaultPrivateEndpointResourceId, DefinitionStages.WithLdapEnabled,
+            DefinitionStages.WithLdapServerType, DefinitionStages.WithCoolAccess, DefinitionStages.WithCoolnessPeriod,
+            DefinitionStages.WithCoolAccessRetrievalPolicy, DefinitionStages.WithCoolAccessTieringPolicy,
+            DefinitionStages.WithUnixPermissions, DefinitionStages.WithAvsDataStore,
+            DefinitionStages.WithIsDefaultQuotaEnabled, DefinitionStages.WithAsyncDirectoryDelete,
             DefinitionStages.WithDefaultUserQuotaInKiBs, DefinitionStages.WithDefaultGroupQuotaInKiBs,
             DefinitionStages.WithCapacityPoolResourceId, DefinitionStages.WithProximityPlacementGroup,
             DefinitionStages.WithVolumeSpecName, DefinitionStages.WithPlacementRules,
-            DefinitionStages.WithEnableSubvolumes, DefinitionStages.WithIsLargeVolume,
-            DefinitionStages.WithLargeVolumeType, DefinitionStages.WithLanguage, DefinitionStages.WithBreakthroughMode {
+            DefinitionStages.WithIsLargeVolume, DefinitionStages.WithLargeVolumeType, DefinitionStages.WithLanguage,
+            DefinitionStages.WithBreakthroughMode, DefinitionStages.WithGeoNamespaceProperties,
+            DefinitionStages.WithWorkloadApplicationType {
             /**
              * Executes the create request.
              * 
@@ -796,9 +821,13 @@ public interface Volume {
          */
         interface WithProtocolTypes {
             /**
-             * Specifies the protocolTypes property: Set of protocol types, default NFSv3, CIFS for SMB protocol.
+             * Specifies the protocolTypes property: Specify the protocol types for the volume. Supported values are
+             * NFSv3, NFSv4.1, and CIFS. For SMB volumes, specify CIFS.
+             * The value SMB isn't supported in the protocolTypes property. Default: NFSv3.
              * 
-             * @param protocolTypes Set of protocol types, default NFSv3, CIFS for SMB protocol.
+             * @param protocolTypes Specify the protocol types for the volume. Supported values are NFSv3, NFSv4.1, and
+             * CIFS. For SMB volumes, specify CIFS.
+             * The value SMB isn't supported in the protocolTypes property. Default: NFSv3.
              * @return the next definition stage.
              */
             WithCreate withProtocolTypes(List<String> protocolTypes);
@@ -1016,6 +1045,21 @@ public interface Volume {
         }
 
         /**
+         * The stage of the Volume definition allowing to specify smbOplocks.
+         */
+        interface WithSmbOplocks {
+            /**
+             * Specifies the smbOplocks property: Enables or disables SMB opportunistic lock property for SMB Shares.
+             * Only applicable for SMB/DualProtocol volume.
+             * 
+             * @param smbOplocks Enables or disables SMB opportunistic lock property for SMB Shares. Only applicable for
+             * SMB/DualProtocol volume.
+             * @return the next definition stage.
+             */
+            WithCreate withSmbOplocks(SmbOplocks smbOplocks);
+        }
+
+        /**
          * The stage of the Volume definition allowing to specify throughputMibps.
          */
         interface WithThroughputMibps {
@@ -1215,6 +1259,19 @@ public interface Volume {
         }
 
         /**
+         * The stage of the Volume definition allowing to specify asyncDirectoryDelete.
+         */
+        interface WithAsyncDirectoryDelete {
+            /**
+             * Specifies the asyncDirectoryDelete property: Async Directory Delete configuration for the volume..
+             * 
+             * @param asyncDirectoryDelete Async Directory Delete configuration for the volume.
+             * @return the next definition stage.
+             */
+            WithCreate withAsyncDirectoryDelete(AsyncDirectoryDelete asyncDirectoryDelete);
+        }
+
+        /**
          * The stage of the Volume definition allowing to specify defaultUserQuotaInKiBs.
          */
         interface WithDefaultUserQuotaInKiBs {
@@ -1300,22 +1357,6 @@ public interface Volume {
         }
 
         /**
-         * The stage of the Volume definition allowing to specify enableSubvolumes.
-         */
-        interface WithEnableSubvolumes {
-            /**
-             * Specifies the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the
-             * volume
-             * Deprecated. Subvolume operations and this flag will be removed in a future API version..
-             * 
-             * @param enableSubvolumes Flag indicating whether subvolume operations are enabled on the volume
-             * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-             * @return the next definition stage.
-             */
-            WithCreate withEnableSubvolumes(EnableSubvolumes enableSubvolumes);
-        }
-
-        /**
          * The stage of the Volume definition allowing to specify isLargeVolume.
          */
         interface WithIsLargeVolume {
@@ -1374,6 +1415,32 @@ public interface Volume {
              */
             WithCreate withBreakthroughMode(BreakthroughMode breakthroughMode);
         }
+
+        /**
+         * The stage of the Volume definition allowing to specify geoNamespaceProperties.
+         */
+        interface WithGeoNamespaceProperties {
+            /**
+             * Specifies the geoNamespaceProperties property: Geographic namespace properties for this volume..
+             * 
+             * @param geoNamespaceProperties Geographic namespace properties for this volume.
+             * @return the next definition stage.
+             */
+            WithCreate withGeoNamespaceProperties(VolumeNamespaceProperties geoNamespaceProperties);
+        }
+
+        /**
+         * The stage of the Volume definition allowing to specify workloadApplicationType.
+         */
+        interface WithWorkloadApplicationType {
+            /**
+             * Specifies the workloadApplicationType property: Specifies the workload application type..
+             * 
+             * @param workloadApplicationType Specifies the workload application type.
+             * @return the next definition stage.
+             */
+            WithCreate withWorkloadApplicationType(WorkloadApplicationType workloadApplicationType);
+        }
     }
 
     /**
@@ -1388,12 +1455,12 @@ public interface Volume {
      */
     interface Update extends UpdateStages.WithTags, UpdateStages.WithServiceLevel, UpdateStages.WithUsageThreshold,
         UpdateStages.WithExportPolicy, UpdateStages.WithProtocolTypes, UpdateStages.WithThroughputMibps,
-        UpdateStages.WithDataProtection, UpdateStages.WithIsDefaultQuotaEnabled,
+        UpdateStages.WithDataProtection, UpdateStages.WithIsDefaultQuotaEnabled, UpdateStages.WithAsyncDirectoryDelete,
         UpdateStages.WithDefaultUserQuotaInKiBs, UpdateStages.WithDefaultGroupQuotaInKiBs,
         UpdateStages.WithUnixPermissions, UpdateStages.WithCoolAccess, UpdateStages.WithCoolnessPeriod,
         UpdateStages.WithCoolAccessRetrievalPolicy, UpdateStages.WithCoolAccessTieringPolicy,
         UpdateStages.WithSnapshotDirectoryVisible, UpdateStages.WithSmbAccessBasedEnumeration,
-        UpdateStages.WithSmbNonBrowsable {
+        UpdateStages.WithSmbNonBrowsable, UpdateStages.WithSmbOplocks, UpdateStages.WithGeoNamespaceProperties {
         /**
          * Executes the update request.
          * 
@@ -1481,9 +1548,13 @@ public interface Volume {
          */
         interface WithProtocolTypes {
             /**
-             * Specifies the protocolTypes property: Set of protocol types, default NFSv3, CIFS for SMB protocol.
+             * Specifies the protocolTypes property: Specify the protocol types for the volume. Supported values are
+             * NFSv3, NFSv4.1, and CIFS. For SMB volumes, specify CIFS.
+             * The value SMB isn't supported in the protocolTypes property. Default: NFSv3.
              * 
-             * @param protocolTypes Set of protocol types, default NFSv3, CIFS for SMB protocol.
+             * @param protocolTypes Specify the protocol types for the volume. Supported values are NFSv3, NFSv4.1, and
+             * CIFS. For SMB volumes, specify CIFS.
+             * The value SMB isn't supported in the protocolTypes property. Default: NFSv3.
              * @return the next definition stage.
              */
             Update withProtocolTypes(List<String> protocolTypes);
@@ -1530,6 +1601,19 @@ public interface Volume {
              * @return the next definition stage.
              */
             Update withIsDefaultQuotaEnabled(Boolean isDefaultQuotaEnabled);
+        }
+
+        /**
+         * The stage of the Volume update allowing to specify asyncDirectoryDelete.
+         */
+        interface WithAsyncDirectoryDelete {
+            /**
+             * Specifies the asyncDirectoryDelete property: Async Directory Delete configuration for the volume..
+             * 
+             * @param asyncDirectoryDelete Async Directory Delete configuration for the volume.
+             * @return the next definition stage.
+             */
+            Update withAsyncDirectoryDelete(AsyncDirectoryDelete asyncDirectoryDelete);
         }
 
         /**
@@ -1702,6 +1786,34 @@ public interface Volume {
              * @return the next definition stage.
              */
             Update withSmbNonBrowsable(SmbNonBrowsable smbNonBrowsable);
+        }
+
+        /**
+         * The stage of the Volume update allowing to specify smbOplocks.
+         */
+        interface WithSmbOplocks {
+            /**
+             * Specifies the smbOplocks property: Enables or disables SMB opportunistic lock property for SMB Shares.
+             * Only applicable for SMB/DualProtocol volume.
+             * 
+             * @param smbOplocks Enables or disables SMB opportunistic lock property for SMB Shares. Only applicable for
+             * SMB/DualProtocol volume.
+             * @return the next definition stage.
+             */
+            Update withSmbOplocks(SmbOplocks smbOplocks);
+        }
+
+        /**
+         * The stage of the Volume update allowing to specify geoNamespaceProperties.
+         */
+        interface WithGeoNamespaceProperties {
+            /**
+             * Specifies the geoNamespaceProperties property: Geographic namespace properties for this volume..
+             * 
+             * @param geoNamespaceProperties Geographic namespace properties for this volume.
+             * @return the next definition stage.
+             */
+            Update withGeoNamespaceProperties(VolumePatchNamespaceProperties geoNamespaceProperties);
         }
     }
 

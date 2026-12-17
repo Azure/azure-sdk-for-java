@@ -12,18 +12,18 @@ public final class DiskReprotectInputDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DiskReprotectInputDetails model
-            = BinaryData.fromString("{\"diskResourceId\":\"v\",\"stagingStorageAccountResourceId\":\"xclvit\"}")
+            = BinaryData.fromString("{\"diskResourceId\":\"bw\",\"stagingStorageAccountResourceId\":\"jhemms\"}")
                 .toObject(DiskReprotectInputDetails.class);
-        Assertions.assertEquals("v", model.diskResourceId());
-        Assertions.assertEquals("xclvit", model.stagingStorageAccountResourceId());
+        Assertions.assertEquals("bw", model.diskResourceId());
+        Assertions.assertEquals("jhemms", model.stagingStorageAccountResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DiskReprotectInputDetails model
-            = new DiskReprotectInputDetails().withDiskResourceId("v").withStagingStorageAccountResourceId("xclvit");
+            = new DiskReprotectInputDetails().withDiskResourceId("bw").withStagingStorageAccountResourceId("jhemms");
         model = BinaryData.fromObject(model).toObject(DiskReprotectInputDetails.class);
-        Assertions.assertEquals("v", model.diskResourceId());
-        Assertions.assertEquals("xclvit", model.stagingStorageAccountResourceId());
+        Assertions.assertEquals("bw", model.diskResourceId());
+        Assertions.assertEquals("jhemms", model.stagingStorageAccountResourceId());
     }
 }

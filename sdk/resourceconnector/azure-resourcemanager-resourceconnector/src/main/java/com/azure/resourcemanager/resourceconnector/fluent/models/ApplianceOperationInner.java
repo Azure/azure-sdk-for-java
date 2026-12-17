@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -133,12 +132,8 @@ public final class ApplianceOperationInner implements JsonSerializable<Appliance
      * @throws IOException If an error occurs while reading the ApplianceOperationInner.
      */
     public static ApplianceOperationInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplianceOperationInner deserializedApplianceOperationInner = new ApplianceOperationInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplianceOperationInner::new, (deserializedApplianceOperationInner, fieldName, reader) -> {
                 if ("display".equals(fieldName)) {
                     deserializedApplianceOperationInner.innerDisplay = ApplianceOperationValueDisplay.fromJson(reader);
                 } else if ("isDataAction".equals(fieldName)) {
@@ -150,9 +145,6 @@ public final class ApplianceOperationInner implements JsonSerializable<Appliance
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplianceOperationInner;
-        });
+            });
     }
 }

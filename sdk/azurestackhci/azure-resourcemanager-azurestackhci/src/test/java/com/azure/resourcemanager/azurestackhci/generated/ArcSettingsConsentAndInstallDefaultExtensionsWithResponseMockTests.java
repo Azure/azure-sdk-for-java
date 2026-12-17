@@ -22,7 +22,7 @@ public final class ArcSettingsConsentAndInstallDefaultExtensionsWithResponseMock
     @Test
     public void testConsentAndInstallDefaultExtensionsWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"InProgress\",\"arcInstanceResourceGroup\":\"ejpewpyjlfxampqc\",\"arcApplicationClientId\":\"g\",\"arcApplicationTenantId\":\"qxbpiatwfauje\",\"arcServicePrincipalObjectId\":\"d\",\"arcApplicationObjectId\":\"dr\",\"aggregateState\":\"PartiallySucceeded\",\"perNodeDetails\":[{\"name\":\"jkrukizyhgsqtnqs\",\"arcInstance\":\"xqfpj\",\"arcNodeServicePrincipalObjectId\":\"ggweeiwdhdmncgb\",\"state\":\"Accepted\"},{\"name\":\"cstu\",\"arcInstance\":\"lhxd\",\"arcNodeServicePrincipalObjectId\":\"klciichgjsysm\",\"state\":\"Error\"},{\"name\":\"gwxfkzsi\",\"arcInstance\":\"uvbdujgcwxvec\",\"arcNodeServicePrincipalObjectId\":\"wjtrdxriza\",\"state\":\"Moving\"}],\"connectivityProperties\":{\"enabled\":true,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":5410489272741266493},{\"serviceName\":\"WAC\",\"port\":2243185118478919876},{\"serviceName\":\"WAC\",\"port\":7333060053837110594},{\"serviceName\":\"WAC\",\"port\":82453599115452659}]},\"defaultExtensions\":[{\"category\":\"qrxhaclcdos\",\"consentTime\":\"2021-06-28T21:59:40Z\"},{\"category\":\"jqgkifmmainwhe\",\"consentTime\":\"2021-07-02T12:23:07Z\"},{\"category\":\"bqwuntobuizazzel\",\"consentTime\":\"2021-07-24T02:08:36Z\"},{\"category\":\"djufbnkl\",\"consentTime\":\"2021-01-08T07:14:33Z\"}]},\"id\":\"peg\",\"name\":\"wdabalfdxaglzfyt\",\"type\":\"btlqh\"}";
+            = "{\"properties\":{\"provisioningState\":\"Canceled\",\"arcInstanceResourceGroup\":\"zbf\",\"arcApplicationClientId\":\"tjizwhpnbmajvvy\",\"arcApplicationTenantId\":\"vvxn\",\"arcServicePrincipalObjectId\":\"zixbkay\",\"arcApplicationObjectId\":\"mlngfwhrm\",\"aggregateState\":\"Accepted\",\"perNodeDetails\":[{\"name\":\"jmwxn\",\"arcInstance\":\"bl\",\"arcNodeServicePrincipalObjectId\":\"ahhsmfndcbsyhlud\",\"state\":\"Moving\"},{\"name\":\"ovoh\",\"arcInstance\":\"prjfdvtdurmdta\",\"arcNodeServicePrincipalObjectId\":\"tjnaffhv\",\"state\":\"Succeeded\"},{\"name\":\"sbtwskkfkuyikmx\",\"arcInstance\":\"qsxjbjk\",\"arcNodeServicePrincipalObjectId\":\"riglb\",\"state\":\"Canceled\"}],\"connectivityProperties\":{\"enabled\":true,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":2516492818340051070}]},\"defaultExtensions\":[{\"category\":\"fzwncv\",\"consentTime\":\"2021-10-12T00:10:14Z\"},{\"category\":\"onztpcjptnnt\",\"consentTime\":\"2021-01-23T01:07:35Z\"},{\"category\":\"qpzjvnpjrrh\",\"consentTime\":\"2021-02-04T05:36:50Z\"},{\"category\":\"bio\",\"consentTime\":\"2021-05-03T08:33:54Z\"}]},\"id\":\"i\",\"name\":\"ehmdqvaolidxd\",\"type\":\"sfvkjcimbrsvxpht\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,19 +32,19 @@ public final class ArcSettingsConsentAndInstallDefaultExtensionsWithResponseMock
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ArcSetting response = manager.arcSettings()
-            .consentAndInstallDefaultExtensionsWithResponse("hqlfmsib", "oyrfgxk", "dpmypgfqvmtywh",
+            .consentAndInstallDefaultExtensionsWithResponse("ihiclmsln", "n", "qvzlbbbajdexqu",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ejpewpyjlfxampqc", response.arcInstanceResourceGroup());
-        Assertions.assertEquals("g", response.arcApplicationClientId());
-        Assertions.assertEquals("qxbpiatwfauje", response.arcApplicationTenantId());
-        Assertions.assertEquals("d", response.arcServicePrincipalObjectId());
-        Assertions.assertEquals("dr", response.arcApplicationObjectId());
+        Assertions.assertEquals("zbf", response.arcInstanceResourceGroup());
+        Assertions.assertEquals("tjizwhpnbmajvvy", response.arcApplicationClientId());
+        Assertions.assertEquals("vvxn", response.arcApplicationTenantId());
+        Assertions.assertEquals("zixbkay", response.arcServicePrincipalObjectId());
+        Assertions.assertEquals("mlngfwhrm", response.arcApplicationObjectId());
         Assertions.assertTrue(response.connectivityProperties().enabled());
         Assertions.assertEquals(ServiceName.WAC,
             response.connectivityProperties().serviceConfigurations().get(0).serviceName());
-        Assertions.assertEquals(5410489272741266493L,
+        Assertions.assertEquals(2516492818340051070L,
             response.connectivityProperties().serviceConfigurations().get(0).port());
     }
 }

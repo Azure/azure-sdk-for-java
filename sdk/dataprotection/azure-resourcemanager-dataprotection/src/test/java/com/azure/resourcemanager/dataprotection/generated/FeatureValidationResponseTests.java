@@ -14,11 +14,11 @@ public final class FeatureValidationResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureValidationResponse model = BinaryData.fromString(
-            "{\"objectType\":\"FeatureValidationResponse\",\"featureType\":\"DataSourceType\",\"features\":[{\"featureName\":\"ao\",\"supportStatus\":\"NotSupported\",\"exposureControlledFeatures\":[\"cyyysfgdot\"]},{\"featureName\":\"biipuip\",\"supportStatus\":\"AlphaPreview\",\"exposureControlledFeatures\":[\"macjekn\",\"zshq\"]},{\"featureName\":\"impevf\",\"supportStatus\":\"AlphaPreview\",\"exposureControlledFeatures\":[\"rilbywdx\",\"miccwrwfscjfnyn\",\"zqujizdvoqytiby\",\"wb\"]},{\"featureName\":\"gyavu\",\"supportStatus\":\"PrivatePreview\",\"exposureControlledFeatures\":[\"oxoismsksbpim\",\"qolj\"]}]}")
+            "{\"objectType\":\"FeatureValidationResponse\",\"featureType\":\"Invalid\",\"features\":[{\"featureName\":\"mhfbuzjy\",\"supportStatus\":\"GenerallyAvailable\",\"exposureControlledFeatures\":[\"bhu\",\"ypoh\"]},{\"featureName\":\"emslynsqyrp\",\"supportStatus\":\"Invalid\",\"exposureControlledFeatures\":[\"lttymsjn\",\"gqdnfwqzd\",\"gtilax\",\"nfhqlyvijouwivk\"]}]}")
             .toObject(FeatureValidationResponse.class);
-        Assertions.assertEquals(FeatureType.DATA_SOURCE_TYPE, model.featureType());
-        Assertions.assertEquals("ao", model.features().get(0).featureName());
-        Assertions.assertEquals(FeatureSupportStatus.NOT_SUPPORTED, model.features().get(0).supportStatus());
-        Assertions.assertEquals("cyyysfgdot", model.features().get(0).exposureControlledFeatures().get(0));
+        Assertions.assertEquals(FeatureType.INVALID, model.featureType());
+        Assertions.assertEquals("mhfbuzjy", model.features().get(0).featureName());
+        Assertions.assertEquals(FeatureSupportStatus.GENERALLY_AVAILABLE, model.features().get(0).supportStatus());
+        Assertions.assertEquals("bhu", model.features().get(0).exposureControlledFeatures().get(0));
     }
 }

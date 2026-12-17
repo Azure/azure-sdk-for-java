@@ -49,7 +49,7 @@ public class RepeatingInputStream extends InputStream {
 
     @Override
     public synchronized int read() {
-        return (pos < size) ? getByte(pos) : -1;
+        return (pos < size && pos < readLimit) ? getByte(pos++) : -1;
     }
 
     @Override

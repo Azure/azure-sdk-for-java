@@ -7,7 +7,6 @@ package com.azure.resourcemanager.commerce.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.commerce.models.MeterInfo;
 import com.azure.resourcemanager.commerce.models.OfferTermInfo;
@@ -118,12 +117,8 @@ public final class ResourceRateCardInfoInner implements JsonSerializable<Resourc
      * @throws IOException If an error occurs while reading the ResourceRateCardInfoInner.
      */
     public static ResourceRateCardInfoInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceRateCardInfoInner deserializedResourceRateCardInfoInner = new ResourceRateCardInfoInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.commerce.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceRateCardInfoInner::new, (deserializedResourceRateCardInfoInner, fieldName, reader) -> {
                 if ("Currency".equals(fieldName)) {
                     deserializedResourceRateCardInfoInner.currency = reader.getString();
                 } else if ("Locale".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class ResourceRateCardInfoInner implements JsonSerializable<Resourc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceRateCardInfoInner;
-        });
+            });
     }
 }

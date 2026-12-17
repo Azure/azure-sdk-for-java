@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.CustomRecommendationsClient;
 import com.azure.resourcemanager.security.fluent.models.CustomRecommendationInner;
 import com.azure.resourcemanager.security.implementation.models.CustomRecommendationsList;
@@ -108,6 +110,14 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE = "2024-08-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get a specific custom recommendation for the requested scope by customRecommendationName.
      * 
@@ -122,23 +132,18 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomRecommendationInner>> getWithResponseAsync(String scope,
         String customRecommendationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationName is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationName, "customRecommendationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, scope, customRecommendationName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE,
+            scope, customRecommendationName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -156,21 +161,19 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomRecommendationInner>> getWithResponseAsync(String scope,
         String customRecommendationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationName is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationName, "customRecommendationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scope, customRecommendationName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope,
+            customRecommendationName, APPLICATION_JSON, context);
     }
 
     /**
@@ -189,34 +192,14 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
         return getWithResponseAsync(scope, customRecommendationName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a specific custom recommendation for the requested scope by customRecommendationName.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param customRecommendationName Name of the Custom Recommendation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific custom recommendation for the requested scope by customRecommendationName along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomRecommendationInner> getWithResponse(String scope, String customRecommendationName,
         Context context) {
         return getWithResponseAsync(scope, customRecommendationName, context).block();
     }
 
-    /**
-     * Get a specific custom recommendation for the requested scope by customRecommendationName.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param customRecommendationName Name of the Custom Recommendation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific custom recommendation for the requested scope by customRecommendationName.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomRecommendationInner get(String scope, String customRecommendationName) {
         return getWithResponse(scope, customRecommendationName, Context.NONE).getValue();
@@ -236,30 +219,25 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomRecommendationInner>> createOrUpdateWithResponseAsync(String scope,
         String customRecommendationName, CustomRecommendationInner customRecommendationBody) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationName is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationName, "customRecommendationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationBody == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationBody is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationBody, "customRecommendationBody")) != null) {
+            return Mono.error(validationError);
         } else {
             customRecommendationBody.validate();
         }
-        final String apiVersion = "2024-08-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope,
-                customRecommendationName, contentType, accept, customRecommendationBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope,
+                customRecommendationName, APPLICATION_JSON, APPLICATION_JSON, customRecommendationBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -277,29 +255,24 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomRecommendationInner>> createOrUpdateWithResponseAsync(String scope,
         String customRecommendationName, CustomRecommendationInner customRecommendationBody, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationName is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationName, "customRecommendationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationBody == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationBody is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationBody, "customRecommendationBody")) != null) {
+            return Mono.error(validationError);
         } else {
             customRecommendationBody.validate();
         }
-        final String apiVersion = "2024-08-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope, customRecommendationName,
-            contentType, accept, customRecommendationBody, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope,
+            customRecommendationName, APPLICATION_JSON, APPLICATION_JSON, customRecommendationBody, context);
     }
 
     /**
@@ -320,18 +293,7 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a custom recommendation over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param customRecommendationName Name of the Custom Recommendation.
-     * @param customRecommendationBody Custom Recommendation body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return custom Recommendation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CustomRecommendationInner> createOrUpdateWithResponse(String scope, String customRecommendationName,
         CustomRecommendationInner customRecommendationBody, Context context) {
@@ -339,17 +301,7 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
             .block();
     }
 
-    /**
-     * Creates or updates a custom recommendation over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param customRecommendationName Name of the Custom Recommendation.
-     * @param customRecommendationBody Custom Recommendation body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return custom Recommendation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CustomRecommendationInner createOrUpdate(String scope, String customRecommendationName,
         CustomRecommendationInner customRecommendationBody) {
@@ -369,21 +321,18 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scope, String customRecommendationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationName is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationName, "customRecommendationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        return FluxUtil.withContext(
-            context -> service.delete(this.client.getEndpoint(), apiVersion, scope, customRecommendationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE,
+            scope, customRecommendationName, context), () -> this.client.getContext());
     }
 
     /**
@@ -400,20 +349,19 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scope, String customRecommendationName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (customRecommendationName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customRecommendationName is required and cannot be null."));
+        if ((validationError = validateNotNull(customRecommendationName, "customRecommendationName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, scope, customRecommendationName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope,
+            customRecommendationName, context);
     }
 
     /**
@@ -431,31 +379,13 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
         return deleteWithResponseAsync(scope, customRecommendationName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a custom recommendation over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param customRecommendationName Name of the Custom Recommendation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String scope, String customRecommendationName, Context context) {
         return deleteWithResponseAsync(scope, customRecommendationName, context).block();
     }
 
-    /**
-     * Delete a custom recommendation over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param customRecommendationName Name of the Custom Recommendation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String scope, String customRecommendationName) {
         deleteWithResponse(scope, customRecommendationName, Context.NONE);
@@ -473,20 +403,19 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomRecommendationInner>> listSinglePageAsync(String scope) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, scope, accept, context))
-            .<PagedResponse<CustomRecommendationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -502,19 +431,17 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomRecommendationInner>> listSinglePageAsync(String scope, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, scope, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE, scope, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -547,32 +474,13 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of all relevant custom recommendations over a scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all relevant custom recommendations over a scope as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomRecommendationInner> list(String scope) {
         return new PagedIterable<>(listAsync(scope));
     }
 
-    /**
-     * Get a list of all relevant custom recommendations over a scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all relevant custom recommendations over a scope as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CustomRecommendationInner> list(String scope, Context context) {
         return new PagedIterable<>(listAsync(scope, context));
@@ -590,18 +498,17 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomRecommendationInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CustomRecommendationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -617,17 +524,15 @@ public final class CustomRecommendationsClientImpl implements CustomRecommendati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomRecommendationInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

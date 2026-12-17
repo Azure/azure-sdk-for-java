@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,13 +145,8 @@ public final class VirtualEnclaveApprovalSettings implements JsonSerializable<Vi
      * @throws IOException If an error occurs while reading the VirtualEnclaveApprovalSettings.
      */
     public static VirtualEnclaveApprovalSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualEnclaveApprovalSettings deserializedVirtualEnclaveApprovalSettings
-                = new VirtualEnclaveApprovalSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualEnclaveApprovalSettings::new, (deserializedVirtualEnclaveApprovalSettings, fieldName, reader) -> {
                 if ("enclaveEndpointUpdate".equals(fieldName)) {
                     deserializedVirtualEnclaveApprovalSettings.enclaveEndpointUpdate
                         = ApprovalSettingConfiguration.fromJson(reader);
@@ -168,9 +162,6 @@ public final class VirtualEnclaveApprovalSettings implements JsonSerializable<Vi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualEnclaveApprovalSettings;
-        });
+            });
     }
 }

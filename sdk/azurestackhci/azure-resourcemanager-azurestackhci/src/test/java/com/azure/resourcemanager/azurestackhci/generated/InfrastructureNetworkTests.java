@@ -16,40 +16,43 @@ public final class InfrastructureNetworkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InfrastructureNetwork model = BinaryData.fromString(
-            "{\"subnetMask\":\"kdltfzxmhhvhg\",\"gateway\":\"eodkwobda\",\"ipPools\":[{\"startingAddress\":\"bqdxbx\",\"endingAddress\":\"kbogqxndlkzgx\"},{\"startingAddress\":\"ripl\",\"endingAddress\":\"odxun\"},{\"startingAddress\":\"ebxmubyynt\",\"endingAddress\":\"rbqtkoie\"}],\"dnsServerConfig\":\"UseDnsServer\",\"dnsZones\":[{\"dnsZoneName\":\"q\",\"dnsForwarder\":[\"tmuwlauwzi\",\"xbmp\",\"cjefuzmu\",\"pbttdum\"]}],\"dnsServers\":[\"pxebmnzbt\"],\"useDhcp\":true}")
+            "{\"subnetMask\":\"t\",\"gateway\":\"fikdowwqu\",\"ipPools\":[{\"startingAddress\":\"xclvit\",\"endingAddress\":\"qzonosggbhcohf\"},{\"startingAddress\":\"sjnkal\",\"endingAddress\":\"tiiswacffg\"}],\"dnsServerConfig\":\"UseForwarder\",\"dnsZones\":[{\"dnsZoneName\":\"kfvhqcrailvpn\",\"dnsForwarder\":[\"uflrwd\",\"hdlxyjrxsagafcn\",\"hgw\"]},{\"dnsZoneName\":\"pnedgf\",\"dnsForwarder\":[\"kcvqvpke\",\"dcvd\",\"hvoodsotbobzd\"]},{\"dnsZoneName\":\"cjwvn\",\"dnsForwarder\":[\"d\"]}],\"dnsServers\":[\"xcxrsl\"],\"useDhcp\":false}")
             .toObject(InfrastructureNetwork.class);
-        Assertions.assertEquals("kdltfzxmhhvhg", model.subnetMask());
-        Assertions.assertEquals("eodkwobda", model.gateway());
-        Assertions.assertEquals("bqdxbx", model.ipPools().get(0).startingAddress());
-        Assertions.assertEquals("kbogqxndlkzgx", model.ipPools().get(0).endingAddress());
-        Assertions.assertEquals(DnsServerConfig.USE_DNS_SERVER, model.dnsServerConfig());
-        Assertions.assertEquals("q", model.dnsZones().get(0).dnsZoneName());
-        Assertions.assertEquals("tmuwlauwzi", model.dnsZones().get(0).dnsForwarder().get(0));
-        Assertions.assertEquals("pxebmnzbt", model.dnsServers().get(0));
-        Assertions.assertTrue(model.useDhcp());
+        Assertions.assertEquals("t", model.subnetMask());
+        Assertions.assertEquals("fikdowwqu", model.gateway());
+        Assertions.assertEquals("xclvit", model.ipPools().get(0).startingAddress());
+        Assertions.assertEquals("qzonosggbhcohf", model.ipPools().get(0).endingAddress());
+        Assertions.assertEquals(DnsServerConfig.USE_FORWARDER, model.dnsServerConfig());
+        Assertions.assertEquals("kfvhqcrailvpn", model.dnsZones().get(0).dnsZoneName());
+        Assertions.assertEquals("uflrwd", model.dnsZones().get(0).dnsForwarder().get(0));
+        Assertions.assertEquals("xcxrsl", model.dnsServers().get(0));
+        Assertions.assertFalse(model.useDhcp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InfrastructureNetwork model = new InfrastructureNetwork().withSubnetMask("kdltfzxmhhvhg")
-            .withGateway("eodkwobda")
-            .withIpPools(Arrays.asList(new IpPools().withStartingAddress("bqdxbx").withEndingAddress("kbogqxndlkzgx"),
-                new IpPools().withStartingAddress("ripl").withEndingAddress("odxun"),
-                new IpPools().withStartingAddress("ebxmubyynt").withEndingAddress("rbqtkoie")))
-            .withDnsServerConfig(DnsServerConfig.USE_DNS_SERVER)
-            .withDnsZones(Arrays.asList(new DnsZones().withDnsZoneName("q")
-                .withDnsForwarder(Arrays.asList("tmuwlauwzi", "xbmp", "cjefuzmu", "pbttdum"))))
-            .withDnsServers(Arrays.asList("pxebmnzbt"))
-            .withUseDhcp(true);
+        InfrastructureNetwork model = new InfrastructureNetwork().withSubnetMask("t")
+            .withGateway("fikdowwqu")
+            .withIpPools(Arrays.asList(new IpPools().withStartingAddress("xclvit").withEndingAddress("qzonosggbhcohf"),
+                new IpPools().withStartingAddress("sjnkal").withEndingAddress("tiiswacffg")))
+            .withDnsServerConfig(DnsServerConfig.USE_FORWARDER)
+            .withDnsZones(Arrays.asList(
+                new DnsZones().withDnsZoneName("kfvhqcrailvpn")
+                    .withDnsForwarder(Arrays.asList("uflrwd", "hdlxyjrxsagafcn", "hgw")),
+                new DnsZones().withDnsZoneName("pnedgf")
+                    .withDnsForwarder(Arrays.asList("kcvqvpke", "dcvd", "hvoodsotbobzd")),
+                new DnsZones().withDnsZoneName("cjwvn").withDnsForwarder(Arrays.asList("d"))))
+            .withDnsServers(Arrays.asList("xcxrsl"))
+            .withUseDhcp(false);
         model = BinaryData.fromObject(model).toObject(InfrastructureNetwork.class);
-        Assertions.assertEquals("kdltfzxmhhvhg", model.subnetMask());
-        Assertions.assertEquals("eodkwobda", model.gateway());
-        Assertions.assertEquals("bqdxbx", model.ipPools().get(0).startingAddress());
-        Assertions.assertEquals("kbogqxndlkzgx", model.ipPools().get(0).endingAddress());
-        Assertions.assertEquals(DnsServerConfig.USE_DNS_SERVER, model.dnsServerConfig());
-        Assertions.assertEquals("q", model.dnsZones().get(0).dnsZoneName());
-        Assertions.assertEquals("tmuwlauwzi", model.dnsZones().get(0).dnsForwarder().get(0));
-        Assertions.assertEquals("pxebmnzbt", model.dnsServers().get(0));
-        Assertions.assertTrue(model.useDhcp());
+        Assertions.assertEquals("t", model.subnetMask());
+        Assertions.assertEquals("fikdowwqu", model.gateway());
+        Assertions.assertEquals("xclvit", model.ipPools().get(0).startingAddress());
+        Assertions.assertEquals("qzonosggbhcohf", model.ipPools().get(0).endingAddress());
+        Assertions.assertEquals(DnsServerConfig.USE_FORWARDER, model.dnsServerConfig());
+        Assertions.assertEquals("kfvhqcrailvpn", model.dnsZones().get(0).dnsZoneName());
+        Assertions.assertEquals("uflrwd", model.dnsZones().get(0).dnsForwarder().get(0));
+        Assertions.assertEquals("xcxrsl", model.dnsServers().get(0));
+        Assertions.assertFalse(model.useDhcp());
     }
 }

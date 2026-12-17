@@ -23,7 +23,7 @@ public final class SecuritySettingsListByClustersMockTests {
     @Test
     public void testListByClusters() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"securedCoreComplianceAssignment\":\"ApplyAndAutoCorrect\",\"wdacComplianceAssignment\":\"ApplyAndAutoCorrect\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"ApplyAndAutoCorrect\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"Compliant\",\"wdacCompliance\":\"Pending\",\"dataAtRestEncrypted\":\"Pending\",\"dataInTransitProtected\":\"Pending\",\"lastUpdated\":\"2021-07-12T00:26:02Z\"},\"provisioningState\":\"Deleted\"},\"id\":\"udxdyyrudmahswt\",\"name\":\"dkxbq\",\"type\":\"sgfenffdxb\"}]}";
+            = "{\"value\":[{\"properties\":{\"securedCoreComplianceAssignment\":\"ApplyAndAutoCorrect\",\"wdacComplianceAssignment\":\"Audit\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"ApplyAndAutoCorrect\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"NonCompliant\",\"dataAtRestEncrypted\":\"NonCompliant\",\"dataInTransitProtected\":\"NonCompliant\",\"lastUpdated\":\"2021-02-19T10:52:58Z\"},\"provisioningState\":\"PartiallyConnected\"},\"id\":\"jbwmgksrlmsppp\",\"name\":\"eszthjtryjs\",\"type\":\"diylgzzuqixp\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,11 @@ public final class SecuritySettingsListByClustersMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SecuritySetting> response
-            = manager.securitySettings().listByClusters("mjw", "njcytesmfucrtfod", com.azure.core.util.Context.NONE);
+            = manager.securitySettings().listByClusters("a", "kiyaosthulzugi", com.azure.core.util.Context.NONE);
 
         Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
             response.iterator().next().securedCoreComplianceAssignment());
-        Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
-            response.iterator().next().wdacComplianceAssignment());
+        Assertions.assertEquals(ComplianceAssignmentType.AUDIT, response.iterator().next().wdacComplianceAssignment());
         Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
             response.iterator().next().smbEncryptionForIntraClusterTrafficComplianceAssignment());
     }

@@ -5,12 +5,13 @@
 package com.azure.resourcemanager.compute.fluent.models;
 
 import com.azure.core.annotation.Immutable;
+import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.SoftDeletedArtifactTypes;
 import java.io.IOException;
+import java.time.OffsetDateTime;
 
 /**
  * Describes the properties of a soft-deleted resource.
@@ -32,6 +33,18 @@ public final class GallerySoftDeletedResourceProperties
      * The timestamp for when the resource is soft-deleted. In dateTime offset format.
      */
     private String softDeletedTime;
+
+    /*
+     * The timestamp after which a soft-deleted gallery image version is no longer consumable for VM/VMSS creation or
+     * VMSS scale out. It is calculated from the soft-deleted time plus the retention period. In dateTime offset format.
+     */
+    private OffsetDateTime consumptionEndTime;
+
+    /*
+     * The timestamp at which a soft-deleted gallery image version is permanently (hard) deleted and can no longer be
+     * recovered. In dateTime offset format.
+     */
+    private OffsetDateTime hardDeletionTargetTime;
 
     /**
      * Creates an instance of GallerySoftDeletedResourceProperties class.
@@ -67,6 +80,27 @@ public final class GallerySoftDeletedResourceProperties
     }
 
     /**
+     * Get the consumptionEndTime property: The timestamp after which a soft-deleted gallery image version is no longer
+     * consumable for VM/VMSS creation or VMSS scale out. It is calculated from the soft-deleted time plus the retention
+     * period. In dateTime offset format.
+     * 
+     * @return the consumptionEndTime value.
+     */
+    public OffsetDateTime consumptionEndTime() {
+        return this.consumptionEndTime;
+    }
+
+    /**
+     * Get the hardDeletionTargetTime property: The timestamp at which a soft-deleted gallery image version is
+     * permanently (hard) deleted and can no longer be recovered. In dateTime offset format.
+     * 
+     * @return the hardDeletionTargetTime value.
+     */
+    public OffsetDateTime hardDeletionTargetTime() {
+        return this.hardDeletionTargetTime;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -96,13 +130,9 @@ public final class GallerySoftDeletedResourceProperties
      * @throws IOException If an error occurs while reading the GallerySoftDeletedResourceProperties.
      */
     public static GallerySoftDeletedResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GallerySoftDeletedResourceProperties deserializedGallerySoftDeletedResourceProperties
-                = new GallerySoftDeletedResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GallerySoftDeletedResourceProperties::new,
+            (deserializedGallerySoftDeletedResourceProperties, fieldName, reader) -> {
                 if ("resourceArmId".equals(fieldName)) {
                     deserializedGallerySoftDeletedResourceProperties.resourceArmId = reader.getString();
                 } else if ("softDeletedArtifactType".equals(fieldName)) {
@@ -110,12 +140,15 @@ public final class GallerySoftDeletedResourceProperties
                         = SoftDeletedArtifactTypes.fromString(reader.getString());
                 } else if ("softDeletedTime".equals(fieldName)) {
                     deserializedGallerySoftDeletedResourceProperties.softDeletedTime = reader.getString();
+                } else if ("consumptionEndTime".equals(fieldName)) {
+                    deserializedGallerySoftDeletedResourceProperties.consumptionEndTime = reader
+                        .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
+                } else if ("hardDeletionTargetTime".equals(fieldName)) {
+                    deserializedGallerySoftDeletedResourceProperties.hardDeletionTargetTime = reader
+                        .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGallerySoftDeletedResourceProperties;
-        });
+            });
     }
 }

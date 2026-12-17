@@ -16,36 +16,36 @@ public final class RackInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RackInner model = BinaryData.fromString(
-            "{\"properties\":{\"availabilityZone\":\"nnbsoqeqa\",\"rackLocation\":\"arvlagunbt\",\"rackSerialNumber\":\"febwlnbmhyreeudz\",\"rackSkuId\":\"av\",\"clusterId\":\"dqmjxly\",\"detailedStatus\":\"Available\",\"detailedStatusMessage\":\"gouwtlmj\",\"provisioningState\":\"Canceled\"},\"etag\":\"j\",\"extendedLocation\":{\"name\":\"tob\",\"type\":\"CustomLocation\"},\"location\":\"j\",\"tags\":{\"snkq\":\"unlbfjkwr\"},\"id\":\"hsyrqunj\",\"name\":\"hdenxaulk\",\"type\":\"akdkifmjnnawtqab\"}")
+            "{\"properties\":{\"availabilityZone\":\"hnomdrkywuh\",\"rackLocation\":\"svfuurutlwexxwl\",\"rackSerialNumber\":\"lniexz\",\"rackSkuId\":\"rzpgep\",\"clusterId\":\"yb\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"gdakchz\",\"provisioningState\":\"Provisioning\"},\"etag\":\"xqnrkcxk\",\"extendedLocation\":{\"name\":\"ibn\",\"type\":\"EdgeZone\"},\"location\":\"suxswqrntvlwijp\",\"tags\":{\"runcuwmqspkcd\":\"exoqqpwcyyufm\",\"rqbnjjrc\":\"zhlctddunqndyfpc\",\"cw\":\"egy\"},\"id\":\"oxjumvqqo\",\"name\":\"ihrraiouaub\",\"type\":\"jtlo\"}")
             .toObject(RackInner.class);
-        Assertions.assertEquals("j", model.location());
-        Assertions.assertEquals("unlbfjkwr", model.tags().get("snkq"));
-        Assertions.assertEquals("tob", model.extendedLocation().name());
-        Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
-        Assertions.assertEquals("nnbsoqeqa", model.availabilityZone());
-        Assertions.assertEquals("arvlagunbt", model.rackLocation());
-        Assertions.assertEquals("febwlnbmhyreeudz", model.rackSerialNumber());
-        Assertions.assertEquals("av", model.rackSkuId());
+        Assertions.assertEquals("suxswqrntvlwijp", model.location());
+        Assertions.assertEquals("exoqqpwcyyufm", model.tags().get("runcuwmqspkcd"));
+        Assertions.assertEquals("ibn", model.extendedLocation().name());
+        Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
+        Assertions.assertEquals("hnomdrkywuh", model.availabilityZone());
+        Assertions.assertEquals("svfuurutlwexxwl", model.rackLocation());
+        Assertions.assertEquals("lniexz", model.rackSerialNumber());
+        Assertions.assertEquals("rzpgep", model.rackSkuId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RackInner model = new RackInner().withLocation("j")
-            .withTags(mapOf("snkq", "unlbfjkwr"))
-            .withExtendedLocation(new ExtendedLocation().withName("tob").withType(ExtendedLocationType.CUSTOM_LOCATION))
-            .withAvailabilityZone("nnbsoqeqa")
-            .withRackLocation("arvlagunbt")
-            .withRackSerialNumber("febwlnbmhyreeudz")
-            .withRackSkuId("av");
+        RackInner model = new RackInner().withLocation("suxswqrntvlwijp")
+            .withTags(mapOf("runcuwmqspkcd", "exoqqpwcyyufm", "rqbnjjrc", "zhlctddunqndyfpc", "cw", "egy"))
+            .withExtendedLocation(new ExtendedLocation().withName("ibn").withType(ExtendedLocationType.EDGE_ZONE))
+            .withAvailabilityZone("hnomdrkywuh")
+            .withRackLocation("svfuurutlwexxwl")
+            .withRackSerialNumber("lniexz")
+            .withRackSkuId("rzpgep");
         model = BinaryData.fromObject(model).toObject(RackInner.class);
-        Assertions.assertEquals("j", model.location());
-        Assertions.assertEquals("unlbfjkwr", model.tags().get("snkq"));
-        Assertions.assertEquals("tob", model.extendedLocation().name());
-        Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
-        Assertions.assertEquals("nnbsoqeqa", model.availabilityZone());
-        Assertions.assertEquals("arvlagunbt", model.rackLocation());
-        Assertions.assertEquals("febwlnbmhyreeudz", model.rackSerialNumber());
-        Assertions.assertEquals("av", model.rackSkuId());
+        Assertions.assertEquals("suxswqrntvlwijp", model.location());
+        Assertions.assertEquals("exoqqpwcyyufm", model.tags().get("runcuwmqspkcd"));
+        Assertions.assertEquals("ibn", model.extendedLocation().name());
+        Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
+        Assertions.assertEquals("hnomdrkywuh", model.availabilityZone());
+        Assertions.assertEquals("svfuurutlwexxwl", model.rackLocation());
+        Assertions.assertEquals("lniexz", model.rackSerialNumber());
+        Assertions.assertEquals("rzpgep", model.rackSkuId());
     }
 
     // Use "Map.of" if available

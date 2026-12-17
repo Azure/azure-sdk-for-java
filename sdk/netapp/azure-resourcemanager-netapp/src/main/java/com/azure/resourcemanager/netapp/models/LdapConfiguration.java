@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -28,9 +27,9 @@ public final class LdapConfiguration implements JsonSerializable<LdapConfigurati
     private List<String> ldapServers;
 
     /*
-     * Specifies whether or not the LDAP traffic needs to be secured via TLS.
+     * Indicates the secure LDAP mode for encrypting communication between ANF storage and customer LDAP servers.
      */
-    private Boolean ldapOverTLS;
+    private SecureLdapType secureLdapType;
 
     /*
      * When LDAP over SSL/TLS is enabled, the LDAP client is required to have base64 encoded ldap servers CA
@@ -132,22 +131,24 @@ public final class LdapConfiguration implements JsonSerializable<LdapConfigurati
     }
 
     /**
-     * Get the ldapOverTLS property: Specifies whether or not the LDAP traffic needs to be secured via TLS.
+     * Get the secureLdapType property: Indicates the secure LDAP mode for encrypting communication between ANF storage
+     * and customer LDAP servers.
      * 
-     * @return the ldapOverTLS value.
+     * @return the secureLdapType value.
      */
-    public Boolean ldapOverTLS() {
-        return this.ldapOverTLS;
+    public SecureLdapType secureLdapType() {
+        return this.secureLdapType;
     }
 
     /**
-     * Set the ldapOverTLS property: Specifies whether or not the LDAP traffic needs to be secured via TLS.
+     * Set the secureLdapType property: Indicates the secure LDAP mode for encrypting communication between ANF storage
+     * and customer LDAP servers.
      * 
-     * @param ldapOverTLS the ldapOverTLS value to set.
+     * @param secureLdapType the secureLdapType value to set.
      * @return the LdapConfiguration object itself.
      */
-    public LdapConfiguration withLdapOverTLS(Boolean ldapOverTLS) {
-        this.ldapOverTLS = ldapOverTLS;
+    public LdapConfiguration withSecureLdapType(SecureLdapType secureLdapType) {
+        this.secureLdapType = secureLdapType;
         return this;
     }
 
@@ -386,7 +387,8 @@ public final class LdapConfiguration implements JsonSerializable<LdapConfigurati
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("domain", this.domain);
         jsonWriter.writeArrayField("ldapServers", this.ldapServers, (writer, element) -> writer.writeString(element));
-        jsonWriter.writeBooleanField("ldapOverTLS", this.ldapOverTLS);
+        jsonWriter.writeStringField("secureLdapType",
+            this.secureLdapType == null ? null : this.secureLdapType.toString());
         jsonWriter.writeStringField("serverCACertificate", this.serverCACertificate);
         jsonWriter.writeStringField("certificateCNHost", this.certificateCNHost);
         jsonWriter.writeArrayField("dnsServers", this.dnsServers, (writer, element) -> writer.writeString(element));
@@ -410,19 +412,15 @@ public final class LdapConfiguration implements JsonSerializable<LdapConfigurati
      * @throws IOException If an error occurs while reading the LdapConfiguration.
      */
     public static LdapConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LdapConfiguration deserializedLdapConfiguration = new LdapConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LdapConfiguration::new, (deserializedLdapConfiguration, fieldName, reader) -> {
                 if ("domain".equals(fieldName)) {
                     deserializedLdapConfiguration.domain = reader.getString();
                 } else if ("ldapServers".equals(fieldName)) {
                     List<String> ldapServers = reader.readArray(reader1 -> reader1.getString());
                     deserializedLdapConfiguration.ldapServers = ldapServers;
-                } else if ("ldapOverTLS".equals(fieldName)) {
-                    deserializedLdapConfiguration.ldapOverTLS = reader.getNullable(JsonReader::getBoolean);
+                } else if ("secureLdapType".equals(fieldName)) {
+                    deserializedLdapConfiguration.secureLdapType = SecureLdapType.fromString(reader.getString());
                 } else if ("serverCACertificate".equals(fieldName)) {
                     deserializedLdapConfiguration.serverCACertificate = reader.getString();
                 } else if ("certificateCNHost".equals(fieldName)) {
@@ -448,9 +446,6 @@ public final class LdapConfiguration implements JsonSerializable<LdapConfigurati
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLdapConfiguration;
-        });
+            });
     }
 }

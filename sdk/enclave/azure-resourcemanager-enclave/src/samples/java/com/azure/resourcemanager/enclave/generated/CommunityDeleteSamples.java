@@ -9,7 +9,7 @@ package com.azure.resourcemanager.enclave.generated;
  */
 public final class CommunityDeleteSamples {
     /*
-     * x-ms-original-file: 2026-03-01-preview/Community_Delete.json
+     * x-ms-original-file: 2026-10-01-preview/Community_Delete.json
      */
     /**
      * Sample code: Community_Delete.

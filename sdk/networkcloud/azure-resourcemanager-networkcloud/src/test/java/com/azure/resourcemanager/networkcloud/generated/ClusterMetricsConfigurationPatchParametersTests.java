@@ -15,23 +15,23 @@ public final class ClusterMetricsConfigurationPatchParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterMetricsConfigurationPatchParameters model = BinaryData.fromString(
-            "{\"properties\":{\"collectionInterval\":5355138275534081298,\"enabledMetrics\":[\"xldykalsygaolnjp\",\"nbmjksibjgsjjxxa\",\"mr\",\"ad\"]},\"tags\":{\"kgqxn\":\"egxyivpinbmhwbji\",\"znj\":\"mbk\",\"cwkdtaaw\":\"ujvaannggi\"}}")
+            "{\"properties\":{\"collectionInterval\":58293617704211157,\"enabledMetrics\":[\"eczgfb\",\"kklelssxblycs\"]},\"tags\":{\"lsmdesqplpvmjc\":\"jks\",\"vteo\":\"oewbid\",\"gfsxzec\":\"xvgpiude\",\"fykhvuhxepmru\":\"axwk\"}}")
             .toObject(ClusterMetricsConfigurationPatchParameters.class);
-        Assertions.assertEquals("egxyivpinbmhwbji", model.tags().get("kgqxn"));
-        Assertions.assertEquals(5355138275534081298L, model.collectionInterval());
-        Assertions.assertEquals("xldykalsygaolnjp", model.enabledMetrics().get(0));
+        Assertions.assertEquals("jks", model.tags().get("lsmdesqplpvmjc"));
+        Assertions.assertEquals(58293617704211157L, model.collectionInterval());
+        Assertions.assertEquals("eczgfb", model.enabledMetrics().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ClusterMetricsConfigurationPatchParameters model = new ClusterMetricsConfigurationPatchParameters()
-            .withTags(mapOf("kgqxn", "egxyivpinbmhwbji", "znj", "mbk", "cwkdtaaw", "ujvaannggi"))
-            .withCollectionInterval(5355138275534081298L)
-            .withEnabledMetrics(Arrays.asList("xldykalsygaolnjp", "nbmjksibjgsjjxxa", "mr", "ad"));
+            .withTags(mapOf("lsmdesqplpvmjc", "jks", "vteo", "oewbid", "gfsxzec", "xvgpiude", "fykhvuhxepmru", "axwk"))
+            .withCollectionInterval(58293617704211157L)
+            .withEnabledMetrics(Arrays.asList("eczgfb", "kklelssxblycs"));
         model = BinaryData.fromObject(model).toObject(ClusterMetricsConfigurationPatchParameters.class);
-        Assertions.assertEquals("egxyivpinbmhwbji", model.tags().get("kgqxn"));
-        Assertions.assertEquals(5355138275534081298L, model.collectionInterval());
-        Assertions.assertEquals("xldykalsygaolnjp", model.enabledMetrics().get(0));
+        Assertions.assertEquals("jks", model.tags().get("lsmdesqplpvmjc"));
+        Assertions.assertEquals(58293617704211157L, model.collectionInterval());
+        Assertions.assertEquals("eczgfb", model.enabledMetrics().get(0));
     }
 
     // Use "Map.of" if available

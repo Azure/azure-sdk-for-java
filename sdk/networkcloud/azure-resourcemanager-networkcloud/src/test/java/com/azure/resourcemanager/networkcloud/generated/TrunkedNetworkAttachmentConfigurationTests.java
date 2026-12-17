@@ -13,19 +13,19 @@ public final class TrunkedNetworkAttachmentConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TrunkedNetworkAttachmentConfiguration model
-            = BinaryData.fromString("{\"networkId\":\"pyostronzmyhgfi\",\"pluginType\":\"IPVLAN\"}")
+            = BinaryData.fromString("{\"networkId\":\"zudphqamvdkfw\",\"pluginType\":\"IPVLAN\"}")
                 .toObject(TrunkedNetworkAttachmentConfiguration.class);
-        Assertions.assertEquals("pyostronzmyhgfi", model.networkId());
+        Assertions.assertEquals("zudphqamvdkfw", model.networkId());
         Assertions.assertEquals(KubernetesPluginType.IPVLAN, model.pluginType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TrunkedNetworkAttachmentConfiguration model
-            = new TrunkedNetworkAttachmentConfiguration().withNetworkId("pyostronzmyhgfi")
+            = new TrunkedNetworkAttachmentConfiguration().withNetworkId("zudphqamvdkfw")
                 .withPluginType(KubernetesPluginType.IPVLAN);
         model = BinaryData.fromObject(model).toObject(TrunkedNetworkAttachmentConfiguration.class);
-        Assertions.assertEquals("pyostronzmyhgfi", model.networkId());
+        Assertions.assertEquals("zudphqamvdkfw", model.networkId());
         Assertions.assertEquals(KubernetesPluginType.IPVLAN, model.pluginType());
     }
 }

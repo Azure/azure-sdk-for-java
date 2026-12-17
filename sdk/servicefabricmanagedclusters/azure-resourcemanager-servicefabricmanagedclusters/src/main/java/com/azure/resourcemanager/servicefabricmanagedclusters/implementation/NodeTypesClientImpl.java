@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.servicefabricmanagedclusters.implementation;
 
+import static com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.servicefabricmanagedclusters.fluent.NodeTypesClient;
@@ -43,6 +44,7 @@ import com.azure.resourcemanager.servicefabricmanagedclusters.models.FaultSimula
 import com.azure.resourcemanager.servicefabricmanagedclusters.models.FaultSimulationIdContent;
 import com.azure.resourcemanager.servicefabricmanagedclusters.models.NodeTypeActionParameters;
 import com.azure.resourcemanager.servicefabricmanagedclusters.models.NodeTypeUpdateParameters;
+import com.azure.resourcemanager.servicefabricmanagedclusters.models.ReimageAllDisksParameters;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -254,6 +256,26 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             @BodyParam("application/json") NodeTypeActionParameters parameters, Context context);
 
         @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ServiceFabric/managedClusters/{clusterName}/nodeTypes/{nodeTypeName}/reimageAllDisks")
+        @ExpectedResponses({ 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> reimageAllDisks(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("clusterName") String clusterName,
+            @PathParam("nodeTypeName") String nodeTypeName, @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") ReimageAllDisksParameters parameters, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ServiceFabric/managedClusters/{clusterName}/nodeTypes/{nodeTypeName}/reimageAllDisks")
+        @ExpectedResponses({ 202 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> reimageAllDisksSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("clusterName") String clusterName,
+            @PathParam("nodeTypeName") String nodeTypeName, @HeaderParam("Content-Type") String contentType,
+            @BodyParam("application/json") ReimageAllDisksParameters parameters, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9" })
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ServiceFabric/managedClusters/{clusterName}/nodeTypes/{nodeTypeName}/restart")
         @ExpectedResponses({ 202 })
         @UnexpectedResponseExceptionType(ManagementException.class)
@@ -404,6 +426,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Service Fabric node type of a given managed cluster.
      * 
@@ -419,11 +443,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NodeTypeInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -443,37 +465,15 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Service Fabric node type of a given managed cluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NodeTypeInner> getWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, nodeTypeName, accept, context);
+            resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Service Fabric node type of a given managed cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NodeTypeInner get(String resourceGroupName, String clusterName, String nodeTypeName) {
         return getWithResponse(resourceGroupName, clusterName, nodeTypeName, Context.NONE).getValue();
@@ -495,13 +495,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String clusterName, String nodeTypeName, NodeTypeInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -520,11 +516,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-            parameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -544,11 +536,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -573,42 +563,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             NodeTypeInner.class, NodeTypeInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The node type resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a node type in the cluster, each node type represents sub
-     * set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NodeTypeInner>, NodeTypeInner> beginCreateOrUpdate(String resourceGroupName,
         String clusterName, String nodeTypeName, NodeTypeInner parameters) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<NodeTypeInner, NodeTypeInner>getLroResult(response, NodeTypeInner.class,
-            NodeTypeInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Create or update a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The node type resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a node type in the cluster, each node type represents sub
-     * set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NodeTypeInner>, NodeTypeInner> beginCreateOrUpdate(String resourceGroupName,
         String clusterName, String nodeTypeName, NodeTypeInner parameters, Context context) {
@@ -638,41 +600,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The node type resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a node type in the cluster, each node type represents sub set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NodeTypeInner createOrUpdate(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeInner parameters) {
-        return beginCreateOrUpdate(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        return createOrUpdate(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Create or update a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The node type resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a node type in the cluster, each node type represents sub set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NodeTypeInner createOrUpdate(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeInner parameters, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -691,13 +631,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeUpdateParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -716,11 +652,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeUpdateParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-            parameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -740,11 +672,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeUpdateParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -769,41 +699,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             NodeTypeInner.class, NodeTypeInner.class, this.client.getContext());
     }
 
-    /**
-     * Update the configuration of a node type of a given managed cluster, only updating tags or capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The parameters to update the node type configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a node type in the cluster, each node type represents sub
-     * set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NodeTypeInner>, NodeTypeInner> beginUpdate(String resourceGroupName,
         String clusterName, String nodeTypeName, NodeTypeUpdateParameters parameters) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<NodeTypeInner, NodeTypeInner>getLroResult(response, NodeTypeInner.class,
-            NodeTypeInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Update the configuration of a node type of a given managed cluster, only updating tags or capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The parameters to update the node type configuration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a node type in the cluster, each node type represents sub
-     * set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NodeTypeInner>, NodeTypeInner> beginUpdate(String resourceGroupName,
         String clusterName, String nodeTypeName, NodeTypeUpdateParameters parameters, Context context) {
@@ -833,41 +736,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update the configuration of a node type of a given managed cluster, only updating tags or capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The parameters to update the node type configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a node type in the cluster, each node type represents sub set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NodeTypeInner update(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeUpdateParameters parameters) {
-        return beginUpdate(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        return update(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Update the configuration of a node type of a given managed cluster, only updating tags or capacity.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters The parameters to update the node type configuration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a node type in the cluster, each node type represents sub set of nodes in the cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NodeTypeInner update(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeUpdateParameters parameters, Context context) {
-        return beginUpdate(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -884,10 +765,10 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -903,8 +784,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String clusterName, String nodeTypeName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, clusterName, nodeTypeName, Context.NONE);
     }
 
     /**
@@ -945,36 +825,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String nodeTypeName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, clusterName, nodeTypeName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, clusterName, nodeTypeName, Context.NONE);
     }
 
-    /**
-     * Delete a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String nodeTypeName, Context context) {
@@ -999,35 +857,16 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String nodeTypeName) {
-        beginDelete(resourceGroupName, clusterName, nodeTypeName).getFinalResult();
+        delete(resourceGroupName, clusterName, nodeTypeName, Context.NONE);
     }
 
-    /**
-     * Delete a Service Fabric node type of a given managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String nodeTypeName, Context context) {
-        beginDelete(resourceGroupName, clusterName, nodeTypeName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, clusterName, nodeTypeName, context));
     }
 
     /**
@@ -1044,14 +883,12 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NodeTypeInner>> listByManagedClustersSinglePageAsync(String resourceGroupName,
         String clusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByManagedClusters(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context))
-            .<PagedResponse<NodeTypeInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByManagedClusters(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1075,26 +912,6 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param clusterName The name of the cluster resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Node types of the specified managed cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NodeTypeInner> listByManagedClustersSinglePage(String resourceGroupName, String clusterName) {
-        final String accept = "application/json";
-        Response<NodeTypeListResult> res
-            = service.listByManagedClustersSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all Node types of the specified managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1104,41 +921,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NodeTypeInner> listByManagedClustersSinglePage(String resourceGroupName, String clusterName,
         Context context) {
-        final String accept = "application/json";
         Response<NodeTypeListResult> res
             = service.listByManagedClustersSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all Node types of the specified managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Node types of the specified managed cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NodeTypeInner> listByManagedClusters(String resourceGroupName, String clusterName) {
-        return new PagedIterable<>(() -> listByManagedClustersSinglePage(resourceGroupName, clusterName),
-            nextLink -> listByManagedClustersNextSinglePage(nextLink));
+        return listByManagedClusters(resourceGroupName, clusterName, Context.NONE);
     }
 
-    /**
-     * Gets all Node types of the specified managed cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Node types of the specified managed cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NodeTypeInner> listByManagedClusters(String resourceGroupName, String clusterName,
         Context context) {
@@ -1162,12 +957,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deallocateWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deallocate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deallocate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1186,10 +978,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deallocateWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return service.deallocateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return deallocateWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -1209,9 +998,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deallocateWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.deallocateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -1237,41 +1025,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             this.client.getContext());
     }
 
-    /**
-     * Deallocates one or more nodes on the node type. It will disable the fabric nodes, trigger a shutdown on the VMs
-     * and release them from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for deallocate action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeallocate(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        Response<BinaryData> response
-            = deallocateWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDeallocate(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Deallocates one or more nodes on the node type. It will disable the fabric nodes, trigger a shutdown on the VMs
-     * and release them from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for deallocate action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeallocate(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
@@ -1300,41 +1061,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deallocates one or more nodes on the node type. It will disable the fabric nodes, trigger a shutdown on the VMs
-     * and release them from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for deallocate action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deallocate(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        beginDeallocate(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        deallocate(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Deallocates one or more nodes on the node type. It will disable the fabric nodes, trigger a shutdown on the VMs
-     * and release them from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for deallocate action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deallocate(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        beginDeallocate(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDeallocate(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -1353,12 +1092,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteNodeWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deleteNode(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteNode(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1377,10 +1113,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteNodeWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return service.deleteNodeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return deleteNodeWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -1400,9 +1133,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteNodeWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.deleteNodeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -1428,41 +1160,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes one or more nodes on the node type. It will disable the fabric nodes, trigger a delete on the VMs and
-     * removes the state from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for delete action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeleteNode(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        Response<BinaryData> response
-            = deleteNodeWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDeleteNode(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Deletes one or more nodes on the node type. It will disable the fabric nodes, trigger a delete on the VMs and
-     * removes the state from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for delete action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeleteNode(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
@@ -1491,41 +1196,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes one or more nodes on the node type. It will disable the fabric nodes, trigger a delete on the VMs and
-     * removes the state from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for delete action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteNode(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        beginDeleteNode(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        deleteNode(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Deletes one or more nodes on the node type. It will disable the fabric nodes, trigger a delete on the VMs and
-     * removes the state from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for delete action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteNode(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        beginDeleteNode(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDeleteNode(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -1544,12 +1227,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> redeployWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.redeploy(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.redeploy(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1568,10 +1248,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> redeployWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return service.redeploySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return redeployWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -1591,9 +1268,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> redeployWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.redeploySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -1619,40 +1295,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             this.client.getContext());
     }
 
-    /**
-     * Redeploys one or more nodes on the node type. It will disable the fabric nodes, trigger a shut down on the VMs,
-     * move them to a new node, and power them back on.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for redeploy action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRedeploy(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        Response<BinaryData> response = redeployWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRedeploy(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Redeploys one or more nodes on the node type. It will disable the fabric nodes, trigger a shut down on the VMs,
-     * move them to a new node, and power them back on.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for redeploy action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRedeploy(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
@@ -1681,41 +1331,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Redeploys one or more nodes on the node type. It will disable the fabric nodes, trigger a shut down on the VMs,
-     * move them to a new node, and power them back on.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for redeploy action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void redeploy(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        beginRedeploy(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        redeploy(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Redeploys one or more nodes on the node type. It will disable the fabric nodes, trigger a shut down on the VMs,
-     * move them to a new node, and power them back on.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for redeploy action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void redeploy(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        beginRedeploy(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginRedeploy(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -1734,12 +1362,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> reimageWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reimage(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reimage(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1758,10 +1383,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> reimageWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return service.reimageSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return reimageWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -1781,9 +1403,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> reimageWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.reimageSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -1809,40 +1430,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             this.client.getContext());
     }
 
-    /**
-     * Reimages one or more nodes on the node type. It will disable the fabric nodes, trigger a reimage on the VMs and
-     * activate the nodes back again.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for reimage action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginReimage(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        Response<BinaryData> response = reimageWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginReimage(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Reimages one or more nodes on the node type. It will disable the fabric nodes, trigger a reimage on the VMs and
-     * activate the nodes back again.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for reimage action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginReimage(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
@@ -1871,41 +1466,149 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Reimages one or more nodes on the node type. It will disable the fabric nodes, trigger a reimage on the VMs and
-     * activate the nodes back again.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for reimage action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void reimage(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        beginReimage(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        reimage(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void reimage(String resourceGroupName, String clusterName, String nodeTypeName,
+        NodeTypeActionParameters parameters, Context context) {
+        this.client
+            .getLroFinalResultOrError(beginReimage(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
-     * Reimages one or more nodes on the node type. It will disable the fabric nodes, trigger a reimage on the VMs and
-     * activate the nodes back again.
+     * Reimages a single node on the node type, including its OS disk and all data disks.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param clusterName The name of the cluster resource.
      * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for reimage action.
+     * @param parameters The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> reimageAllDisksWithResponseAsync(String resourceGroupName,
+        String clusterName, String nodeTypeName, ReimageAllDisksParameters parameters) {
+        return withContext(context -> service.reimageAllDisks(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
+    }
+
+    /**
+     * Reimages a single node on the node type, including its OS disk and all data disks.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param clusterName The name of the cluster resource.
+     * @param nodeTypeName The name of the node type.
+     * @param parameters The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> reimageAllDisksWithResponse(String resourceGroupName, String clusterName,
+        String nodeTypeName, ReimageAllDisksParameters parameters) {
+        return reimageAllDisksWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
+    }
+
+    /**
+     * Reimages a single node on the node type, including its OS disk and all data disks.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param clusterName The name of the cluster resource.
+     * @param nodeTypeName The name of the node type.
+     * @param parameters The content of the action request.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void reimage(String resourceGroupName, String clusterName, String nodeTypeName,
-        NodeTypeActionParameters parameters, Context context) {
-        beginReimage(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+    private Response<BinaryData> reimageAllDisksWithResponse(String resourceGroupName, String clusterName,
+        String nodeTypeName, ReimageAllDisksParameters parameters, Context context) {
+        return service.reimageAllDisksSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context);
+    }
+
+    /**
+     * Reimages a single node on the node type, including its OS disk and all data disks.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param clusterName The name of the cluster resource.
+     * @param nodeTypeName The name of the node type.
+     * @param parameters The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginReimageAllDisksAsync(String resourceGroupName, String clusterName,
+        String nodeTypeName, ReimageAllDisksParameters parameters) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = reimageAllDisksWithResponseAsync(resourceGroupName, clusterName, nodeTypeName, parameters);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginReimageAllDisks(String resourceGroupName, String clusterName,
+        String nodeTypeName, ReimageAllDisksParameters parameters) {
+        return beginReimageAllDisks(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginReimageAllDisks(String resourceGroupName, String clusterName,
+        String nodeTypeName, ReimageAllDisksParameters parameters, Context context) {
+        Response<BinaryData> response
+            = reimageAllDisksWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, context);
+        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Reimages a single node on the node type, including its OS disk and all data disks.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param clusterName The name of the cluster resource.
+     * @param nodeTypeName The name of the node type.
+     * @param parameters The content of the action request.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> reimageAllDisksAsync(String resourceGroupName, String clusterName, String nodeTypeName,
+        ReimageAllDisksParameters parameters) {
+        return beginReimageAllDisksAsync(resourceGroupName, clusterName, nodeTypeName, parameters).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void reimageAllDisks(String resourceGroupName, String clusterName, String nodeTypeName,
+        ReimageAllDisksParameters parameters) {
+        reimageAllDisks(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void reimageAllDisks(String resourceGroupName, String clusterName, String nodeTypeName,
+        ReimageAllDisksParameters parameters, Context context) {
+        this.client.getLroFinalResultOrError(
+            beginReimageAllDisks(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -1924,12 +1627,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1948,10 +1648,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return restartWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -1971,9 +1668,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -1999,40 +1695,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             this.client.getContext());
     }
 
-    /**
-     * Restarts one or more nodes on the node type. It will disable the fabric nodes, trigger a restart on the VMs and
-     * activate the nodes back again.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for restart action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        Response<BinaryData> response = restartWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRestart(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Restarts one or more nodes on the node type. It will disable the fabric nodes, trigger a restart on the VMs and
-     * activate the nodes back again.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for restart action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
@@ -2061,41 +1731,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restarts one or more nodes on the node type. It will disable the fabric nodes, trigger a restart on the VMs and
-     * activate the nodes back again.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for restart action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        beginRestart(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        restart(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Restarts one or more nodes on the node type. It will disable the fabric nodes, trigger a restart on the VMs and
-     * activate the nodes back again.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for restart action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        beginRestart(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginRestart(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -2114,12 +1762,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -2138,10 +1783,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        final String contentType = "application/json";
-        return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return startWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -2161,9 +1803,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -2189,40 +1830,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             this.client.getContext());
     }
 
-    /**
-     * Starts one or more nodes on the node type. It will trigger an allocation of the fabric node if needed and
-     * activate them.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for start action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters) {
-        Response<BinaryData> response = startWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginStart(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Starts one or more nodes on the node type. It will trigger an allocation of the fabric node if needed and
-     * activate them.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for start action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String clusterName,
         String nodeTypeName, NodeTypeActionParameters parameters, Context context) {
@@ -2251,41 +1866,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Starts one or more nodes on the node type. It will trigger an allocation of the fabric node if needed and
-     * activate them.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for start action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters) {
-        beginStart(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        start(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Starts one or more nodes on the node type. It will trigger an allocation of the fabric node if needed and
-     * activate them.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters for start action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String clusterName, String nodeTypeName,
         NodeTypeActionParameters parameters, Context context) {
-        beginStart(resourceGroupName, clusterName, nodeTypeName, parameters, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginStart(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -2303,12 +1896,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startFaultSimulationWithResponseAsync(String resourceGroupName,
         String clusterName, String nodeTypeName, FaultSimulationContentWrapper parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.startFaultSimulation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.startFaultSimulation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2326,10 +1916,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startFaultSimulationWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, FaultSimulationContentWrapper parameters) {
-        final String contentType = "application/json";
-        return service.startFaultSimulationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return startFaultSimulationWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -2348,9 +1935,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startFaultSimulationWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, FaultSimulationContentWrapper parameters, Context context) {
-        final String contentType = "application/json";
         return service.startFaultSimulationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -2375,40 +1961,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             FaultSimulationInner.class, FaultSimulationInner.class, this.client.getContext());
     }
 
-    /**
-     * Starts a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters describing the fault simulation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FaultSimulationInner>, FaultSimulationInner> beginStartFaultSimulation(
         String resourceGroupName, String clusterName, String nodeTypeName, FaultSimulationContentWrapper parameters) {
-        Response<BinaryData> response
-            = startFaultSimulationWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<FaultSimulationInner, FaultSimulationInner>getLroResult(response,
-            FaultSimulationInner.class, FaultSimulationInner.class, Context.NONE);
+        return beginStartFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Starts a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters describing the fault simulation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FaultSimulationInner>, FaultSimulationInner> beginStartFaultSimulation(
         String resourceGroupName, String clusterName, String nodeTypeName, FaultSimulationContentWrapper parameters,
@@ -2438,42 +1998,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Starts a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters describing the fault simulation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FaultSimulationInner startFaultSimulation(String resourceGroupName, String clusterName, String nodeTypeName,
         FaultSimulationContentWrapper parameters) {
-        return beginStartFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        return startFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Starts a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameters describing the fault simulation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FaultSimulationInner startFaultSimulation(String resourceGroupName, String clusterName, String nodeTypeName,
         FaultSimulationContentWrapper parameters, Context context) {
-        return beginStartFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginStartFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -2491,12 +2028,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopFaultSimulationWithResponseAsync(String resourceGroupName,
         String clusterName, String nodeTypeName, FaultSimulationIdContent parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.stopFaultSimulation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stopFaultSimulation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2514,10 +2048,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopFaultSimulationWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, FaultSimulationIdContent parameters) {
-        final String contentType = "application/json";
-        return service.stopFaultSimulationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
-            Context.NONE);
+        return stopFaultSimulationWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
     /**
@@ -2536,9 +2067,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopFaultSimulationWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, FaultSimulationIdContent parameters, Context context) {
-        final String contentType = "application/json";
         return service.stopFaultSimulationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, parameters,
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON, parameters,
             context);
     }
 
@@ -2563,40 +2093,14 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             FaultSimulationInner.class, FaultSimulationInner.class, this.client.getContext());
     }
 
-    /**
-     * Stops a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameter with fault simulation id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FaultSimulationInner>, FaultSimulationInner> beginStopFaultSimulation(
         String resourceGroupName, String clusterName, String nodeTypeName, FaultSimulationIdContent parameters) {
-        Response<BinaryData> response
-            = stopFaultSimulationWithResponse(resourceGroupName, clusterName, nodeTypeName, parameters);
-        return this.client.<FaultSimulationInner, FaultSimulationInner>getLroResult(response,
-            FaultSimulationInner.class, FaultSimulationInner.class, Context.NONE);
+        return beginStopFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Stops a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameter with fault simulation id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FaultSimulationInner>, FaultSimulationInner> beginStopFaultSimulation(
         String resourceGroupName, String clusterName, String nodeTypeName, FaultSimulationIdContent parameters,
@@ -2626,42 +2130,19 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Stops a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameter with fault simulation id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FaultSimulationInner stopFaultSimulation(String resourceGroupName, String clusterName, String nodeTypeName,
         FaultSimulationIdContent parameters) {
-        return beginStopFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters).getFinalResult();
+        return stopFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, Context.NONE);
     }
 
-    /**
-     * Stops a fault simulation on the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameter with fault simulation id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FaultSimulationInner stopFaultSimulation(String resourceGroupName, String clusterName, String nodeTypeName,
         FaultSimulationIdContent parameters, Context context) {
-        return beginStopFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginStopFaultSimulation(resourceGroupName, clusterName, nodeTypeName, parameters, context));
     }
 
     /**
@@ -2680,13 +2161,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FaultSimulationInner>> getFaultSimulationWithResponseAsync(String resourceGroupName,
         String clusterName, String nodeTypeName, FaultSimulationIdContent parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFaultSimulation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getFaultSimulation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -2708,41 +2185,16 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a fault simulation by the simulationId.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameter with fault simulation id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a fault simulation by the simulationId along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FaultSimulationInner> getFaultSimulationWithResponse(String resourceGroupName, String clusterName,
         String nodeTypeName, FaultSimulationIdContent parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getFaultSimulationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Gets a fault simulation by the simulationId.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param parameters parameter with fault simulation id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a fault simulation by the simulationId.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FaultSimulationInner getFaultSimulation(String resourceGroupName, String clusterName, String nodeTypeName,
         FaultSimulationIdContent parameters) {
@@ -2765,13 +2217,13 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FaultSimulationInner>> listFaultSimulationSinglePageAsync(String resourceGroupName,
         String clusterName, String nodeTypeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listFaultSimulation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, accept, context))
-            .<PagedResponse<FaultSimulationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listFaultSimulation(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2798,28 +2250,6 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param clusterName The name of the cluster resource.
      * @param nodeTypeName The name of the node type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of recent fault simulations for the node type along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FaultSimulationInner> listFaultSimulationSinglePage(String resourceGroupName,
-        String clusterName, String nodeTypeName) {
-        final String accept = "application/json";
-        Response<FaultSimulationListResult> res
-            = service.listFaultSimulationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of recent fault simulations for the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2829,44 +2259,20 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FaultSimulationInner> listFaultSimulationSinglePage(String resourceGroupName,
         String clusterName, String nodeTypeName, Context context) {
-        final String accept = "application/json";
-        Response<FaultSimulationListResult> res
-            = service.listFaultSimulationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<FaultSimulationListResult> res = service.listFaultSimulationSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterName, nodeTypeName,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of recent fault simulations for the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of recent fault simulations for the node type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FaultSimulationInner> listFaultSimulation(String resourceGroupName, String clusterName,
         String nodeTypeName) {
-        return new PagedIterable<>(() -> listFaultSimulationSinglePage(resourceGroupName, clusterName, nodeTypeName),
-            nextLink -> listFaultSimulationNextSinglePage(nextLink));
+        return listFaultSimulation(resourceGroupName, clusterName, nodeTypeName, Context.NONE);
     }
 
-    /**
-     * Gets the list of recent fault simulations for the node type.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster resource.
-     * @param nodeTypeName The name of the node type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of recent fault simulations for the node type as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FaultSimulationInner> listFaultSimulation(String resourceGroupName, String clusterName,
         String nodeTypeName, Context context) {
@@ -2887,13 +2293,10 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NodeTypeInner>> listByManagedClustersNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByManagedClustersNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NodeTypeInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByManagedClustersNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2907,11 +2310,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NodeTypeInner> listByManagedClustersNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<NodeTypeListResult> res
-            = service.listByManagedClustersNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByManagedClustersNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2926,11 +2325,9 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NodeTypeInner> listByManagedClustersNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NodeTypeListResult> res
-            = service.listByManagedClustersNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByManagedClustersNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2945,13 +2342,10 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FaultSimulationInner>> listFaultSimulationNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listFaultSimulationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FaultSimulationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listFaultSimulationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2965,11 +2359,7 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FaultSimulationInner> listFaultSimulationNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<FaultSimulationListResult> res
-            = service.listFaultSimulationNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listFaultSimulationNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2984,10 +2374,8 @@ public final class NodeTypesClientImpl implements NodeTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FaultSimulationInner> listFaultSimulationNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<FaultSimulationListResult> res
-            = service.listFaultSimulationNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listFaultSimulationNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

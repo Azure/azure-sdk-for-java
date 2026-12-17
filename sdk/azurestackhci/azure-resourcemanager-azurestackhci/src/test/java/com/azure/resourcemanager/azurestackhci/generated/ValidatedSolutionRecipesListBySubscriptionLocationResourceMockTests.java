@@ -22,7 +22,7 @@ public final class ValidatedSolutionRecipesListBySubscriptionLocationResourceMoc
     @Test
     public void testListBySubscriptionLocationResource() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"ozvbwfc\",\"version\":\"jhbp\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"hscmyhrhjvszfqbo\"},{\"capabilityName\":\"ndwpppqw\"}],\"nodeCapabilities\":[{\"capabilityName\":\"oevzzufytdxmly\"},{\"capabilityName\":\"zlyvapbkrbuog\"}]},\"components\":[{\"name\":\"dltlcu\",\"type\":\"aizijvaylzeohlp\",\"requiredVersion\":\"tqkrvmhvbvvcpwtq\",\"installOrder\":5396436300631814121,\"tags\":[\"hmz\",\"dffetevr\"],\"payloads\":[{\"identifier\":\"k\",\"hash\":\"wacycsyotctkhf\",\"fileName\":\"fsatvcsx\",\"url\":\"mhnmizhvprhqqw\"},{\"identifier\":\"ublehhkplobz\",\"hash\":\"ottaksadz\",\"fileName\":\"ghmmtbtdvucfvvra\",\"url\":\"beurdeewl\"},{\"identifier\":\"uxpcbwkdwj\",\"hash\":\"jiznioroofmftas\",\"fileName\":\"mcreihu\",\"url\":\"trnighm\"},{\"identifier\":\"nuwqxungro\",\"hash\":\"gwfmsxjwdylwxm\",\"fileName\":\"zjow\",\"url\":\"ugeerclbltbhpwac\"}],\"metadata\":{}}]},\"signature\":\"urjwmvwryvdifkii\"},\"id\":\"pruccwme\",\"name\":\"btxsytrtexeg\",\"type\":\"mrqjywi\"}]}";
+            = "{\"value\":[{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"feszunbua\",\"version\":\"moub\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"mi\"}],\"nodeCapabilities\":[{\"capabilityName\":\"z\"},{\"capabilityName\":\"n\"},{\"capabilityName\":\"bvvequzy\"}]},\"components\":[{\"name\":\"pg\",\"type\":\"dhzbjecdsysxnk\",\"requiredVersion\":\"v\",\"installOrder\":6905762375687709271,\"tags\":[\"vzcrrwn\",\"kgdwqym\",\"sfqeaxdqel\"],\"payloads\":[{\"identifier\":\"saqhvia\",\"hash\":\"gqrwuhvv\",\"fileName\":\"fznfgpbc\",\"url\":\"kcpympdjieask\"},{\"identifier\":\"kqclnfusr\",\"hash\":\"noskkhbmj\",\"fileName\":\"hlyyuah\",\"url\":\"yeikbv\"},{\"identifier\":\"zrurgbqau\",\"hash\":\"pck\",\"fileName\":\"jnohafwm\",\"url\":\"pgjl\"},{\"identifier\":\"xtugpeamet\",\"hash\":\"dwxf\",\"fileName\":\"m\",\"url\":\"xccfegsav\"}],\"metadata\":{}}]},\"signature\":\"oucvkandh\"},\"id\":\"ima\",\"name\":\"kmqfwbg\",\"type\":\"mfvybfmpotal\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,12 +32,12 @@ public final class ValidatedSolutionRecipesListBySubscriptionLocationResourceMoc
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ValidatedSolutionRecipe> response = manager.validatedSolutionRecipes()
-            .listBySubscriptionLocationResource("dczvothmkh", com.azure.core.util.Context.NONE);
+            .listBySubscriptionLocationResource("gplnl", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ozvbwfc",
+        Assertions.assertEquals("feszunbua",
             response.iterator().next().properties().recipeContent().info().solutionType());
-        Assertions.assertEquals("jhbp", response.iterator().next().properties().recipeContent().info().version());
-        Assertions.assertEquals("hscmyhrhjvszfqbo",
+        Assertions.assertEquals("moub", response.iterator().next().properties().recipeContent().info().version());
+        Assertions.assertEquals("mi",
             response.iterator()
                 .next()
                 .properties()
@@ -46,7 +46,7 @@ public final class ValidatedSolutionRecipesListBySubscriptionLocationResourceMoc
                 .clusterCapabilities()
                 .get(0)
                 .capabilityName());
-        Assertions.assertEquals("oevzzufytdxmly",
+        Assertions.assertEquals("z",
             response.iterator()
                 .next()
                 .properties()
@@ -55,24 +55,24 @@ public final class ValidatedSolutionRecipesListBySubscriptionLocationResourceMoc
                 .nodeCapabilities()
                 .get(0)
                 .capabilityName());
-        Assertions.assertEquals("dltlcu",
+        Assertions.assertEquals("pg",
             response.iterator().next().properties().recipeContent().components().get(0).name());
-        Assertions.assertEquals("aizijvaylzeohlp",
+        Assertions.assertEquals("dhzbjecdsysxnk",
             response.iterator().next().properties().recipeContent().components().get(0).type());
-        Assertions.assertEquals("tqkrvmhvbvvcpwtq",
+        Assertions.assertEquals("v",
             response.iterator().next().properties().recipeContent().components().get(0).requiredVersion());
-        Assertions.assertEquals(5396436300631814121L,
+        Assertions.assertEquals(6905762375687709271L,
             response.iterator().next().properties().recipeContent().components().get(0).installOrder());
-        Assertions.assertEquals("hmz",
+        Assertions.assertEquals("vzcrrwn",
             response.iterator().next().properties().recipeContent().components().get(0).tags().get(0));
-        Assertions.assertEquals("k",
+        Assertions.assertEquals("saqhvia",
             response.iterator().next().properties().recipeContent().components().get(0).payloads().get(0).identifier());
-        Assertions.assertEquals("wacycsyotctkhf",
+        Assertions.assertEquals("gqrwuhvv",
             response.iterator().next().properties().recipeContent().components().get(0).payloads().get(0).hash());
-        Assertions.assertEquals("fsatvcsx",
+        Assertions.assertEquals("fznfgpbc",
             response.iterator().next().properties().recipeContent().components().get(0).payloads().get(0).fileName());
-        Assertions.assertEquals("mhnmizhvprhqqw",
+        Assertions.assertEquals("kcpympdjieask",
             response.iterator().next().properties().recipeContent().components().get(0).payloads().get(0).url());
-        Assertions.assertEquals("urjwmvwryvdifkii", response.iterator().next().properties().signature());
+        Assertions.assertEquals("oucvkandh", response.iterator().next().properties().signature());
     }
 }

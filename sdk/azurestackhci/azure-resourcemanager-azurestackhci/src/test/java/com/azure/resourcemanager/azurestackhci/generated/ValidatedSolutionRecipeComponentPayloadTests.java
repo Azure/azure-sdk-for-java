@@ -12,11 +12,12 @@ public final class ValidatedSolutionRecipeComponentPayloadTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidatedSolutionRecipeComponentPayload model = BinaryData
-            .fromString("{\"identifier\":\"riwgybjp\",\"hash\":\"zokscvg\",\"fileName\":\"lix\",\"url\":\"gbyfgwe\"}")
+            .fromString(
+                "{\"identifier\":\"jbc\",\"hash\":\"vivuzqymtuowo\",\"fileName\":\"tgitsqhzvbrzc\",\"url\":\"banf\"}")
             .toObject(ValidatedSolutionRecipeComponentPayload.class);
-        Assertions.assertEquals("riwgybjp", model.identifier());
-        Assertions.assertEquals("zokscvg", model.hash());
-        Assertions.assertEquals("lix", model.fileName());
-        Assertions.assertEquals("gbyfgwe", model.url());
+        Assertions.assertEquals("jbc", model.identifier());
+        Assertions.assertEquals("vivuzqymtuowo", model.hash());
+        Assertions.assertEquals("tgitsqhzvbrzc", model.fileName());
+        Assertions.assertEquals("banf", model.url());
     }
 }

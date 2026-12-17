@@ -12,21 +12,20 @@ public final class UpdatePrerequisiteTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdatePrerequisite model = BinaryData
-            .fromString("{\"updateType\":\"ixiezeag\",\"version\":\"eituugedhfpjs\",\"packageName\":\"zmblsyjdeol\"}")
+            .fromString("{\"updateType\":\"fg\",\"version\":\"moqqtlffhzbk\",\"packageName\":\"jjjavfqnvhnq\"}")
             .toObject(UpdatePrerequisite.class);
-        Assertions.assertEquals("ixiezeag", model.updateType());
-        Assertions.assertEquals("eituugedhfpjs", model.version());
-        Assertions.assertEquals("zmblsyjdeol", model.packageName());
+        Assertions.assertEquals("fg", model.updateType());
+        Assertions.assertEquals("moqqtlffhzbk", model.version());
+        Assertions.assertEquals("jjjavfqnvhnq", model.packageName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UpdatePrerequisite model = new UpdatePrerequisite().withUpdateType("ixiezeag")
-            .withVersion("eituugedhfpjs")
-            .withPackageName("zmblsyjdeol");
+        UpdatePrerequisite model
+            = new UpdatePrerequisite().withUpdateType("fg").withVersion("moqqtlffhzbk").withPackageName("jjjavfqnvhnq");
         model = BinaryData.fromObject(model).toObject(UpdatePrerequisite.class);
-        Assertions.assertEquals("ixiezeag", model.updateType());
-        Assertions.assertEquals("eituugedhfpjs", model.version());
-        Assertions.assertEquals("zmblsyjdeol", model.packageName());
+        Assertions.assertEquals("fg", model.updateType());
+        Assertions.assertEquals("moqqtlffhzbk", model.version());
+        Assertions.assertEquals("jjjavfqnvhnq", model.packageName());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.fluent.models.RacksPatchProperties;
 import java.io.IOException;
@@ -131,12 +130,8 @@ public final class RackPatchParameters implements JsonSerializable<RackPatchPara
      * @throws IOException If an error occurs while reading the RackPatchParameters.
      */
     public static RackPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RackPatchParameters deserializedRackPatchParameters = new RackPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RackPatchParameters::new, (deserializedRackPatchParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedRackPatchParameters.innerProperties = RacksPatchProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class RackPatchParameters implements JsonSerializable<RackPatchPara
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRackPatchParameters;
-        });
+            });
     }
 }

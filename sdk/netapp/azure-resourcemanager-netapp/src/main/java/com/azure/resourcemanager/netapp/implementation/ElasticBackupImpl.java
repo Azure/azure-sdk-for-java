@@ -64,11 +64,7 @@ public final class ElasticBackupImpl implements ElasticBackup, ElasticBackup.Def
     }
 
     public ElasticBackup create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackups()
-            .createOrUpdate(resourceGroupName, accountName, backupVaultName, backupName, this.innerModel(),
-                Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticBackup create(Context context) {
@@ -89,10 +85,7 @@ public final class ElasticBackupImpl implements ElasticBackup, ElasticBackup.Def
     }
 
     public ElasticBackup apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackups()
-            .update(resourceGroupName, accountName, backupVaultName, backupName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticBackup apply(Context context) {
@@ -106,18 +99,22 @@ public final class ElasticBackupImpl implements ElasticBackup, ElasticBackup.Def
         com.azure.resourcemanager.netapp.NetAppFilesManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.accountName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticAccounts");
-        this.backupVaultName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticBackupVaults");
-        this.backupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticBackups");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticBackupVaults/{backupVaultName}/elasticBackups/{backupName}",
+            "resourceGroupName");
+        this.accountName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticBackupVaults/{backupVaultName}/elasticBackups/{backupName}",
+            "accountName");
+        this.backupVaultName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticBackupVaults/{backupVaultName}/elasticBackups/{backupName}",
+            "backupVaultName");
+        this.backupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticBackupVaults/{backupVaultName}/elasticBackups/{backupName}",
+            "backupName");
     }
 
     public ElasticBackup refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackups()
-            .getWithResponse(resourceGroupName, accountName, backupVaultName, backupName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticBackup refresh(Context context) {

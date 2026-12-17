@@ -7,7 +7,6 @@ package com.azure.resourcemanager.quota.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -155,12 +154,8 @@ public final class UsagesProperties implements JsonSerializable<UsagesProperties
      * @throws IOException If an error occurs while reading the UsagesProperties.
      */
     public static UsagesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UsagesProperties deserializedUsagesProperties = new UsagesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UsagesProperties::new, (deserializedUsagesProperties, fieldName, reader) -> {
                 if ("usages".equals(fieldName)) {
                     deserializedUsagesProperties.usages = UsagesObject.fromJson(reader);
                 } else if ("unit".equals(fieldName)) {
@@ -178,9 +173,6 @@ public final class UsagesProperties implements JsonSerializable<UsagesProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUsagesProperties;
-        });
+            });
     }
 }

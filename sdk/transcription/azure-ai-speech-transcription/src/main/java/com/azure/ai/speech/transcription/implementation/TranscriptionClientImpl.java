@@ -177,6 +177,10 @@ public final class TranscriptionClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String MULTIPART_FORM_DATA = "multipart/form-data";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Transcribes the provided audio stream.
      * <p><strong>Response Body Schema</strong></p>
@@ -223,11 +227,11 @@ public final class TranscriptionClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> transcribeWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.transcribe(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+    public Mono<Response<BinaryData>> transcribeWithResponseInternalAsync(BinaryData body,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.transcribe(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                MULTIPART_FORM_DATA, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -275,10 +279,8 @@ public final class TranscriptionClientImpl {
      * @return the result of the transcribe operation along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> transcribeWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/json";
-        return service.transcribeSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
-            body, requestOptions, Context.NONE);
+    public Response<BinaryData> transcribeWithResponseInternal(BinaryData body, RequestOptions requestOptions) {
+        return service.transcribeSync(this.getEndpoint(), this.getServiceVersion().getVersion(), MULTIPART_FORM_DATA,
+            APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 }

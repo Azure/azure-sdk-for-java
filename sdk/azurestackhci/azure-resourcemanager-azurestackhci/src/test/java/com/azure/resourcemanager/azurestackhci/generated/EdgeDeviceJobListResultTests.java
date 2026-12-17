@@ -12,8 +12,8 @@ public final class EdgeDeviceJobListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeDeviceJobListResult model = BinaryData.fromString(
-            "{\"value\":[{\"kind\":\"EdgeDeviceJob\",\"id\":\"eizjcpeogkhnmg\",\"name\":\"ro\",\"type\":\"xddbhfhpfpaz\"}],\"nextLink\":\"oywjxhpdulont\"}")
+            "{\"value\":[{\"kind\":\"EdgeDeviceJob\",\"id\":\"efr\",\"name\":\"msgaoj\",\"type\":\"mwn\"}],\"nextLink\":\"tmr\"}")
             .toObject(EdgeDeviceJobListResult.class);
-        Assertions.assertEquals("oywjxhpdulont", model.nextLink());
+        Assertions.assertEquals("tmr", model.nextLink());
     }
 }

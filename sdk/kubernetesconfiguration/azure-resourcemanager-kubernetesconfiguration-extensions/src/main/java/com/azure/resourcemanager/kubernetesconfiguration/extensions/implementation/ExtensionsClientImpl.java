@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation;
 
+import static com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.kubernetesconfiguration.extensions.fluent.ExtensionsClient;
@@ -194,6 +195,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets Kubernetes Cluster Extension.
      * 
@@ -212,12 +215,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExtensionInner>> getWithResponseAsync(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-                extensionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
+            extensionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -242,45 +242,15 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return kubernetes Cluster Extension along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExtensionInner> getWithResponse(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, accept, context);
+            resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return kubernetes Cluster Extension.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner get(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName, String extensionName) {
@@ -307,13 +277,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, ExtensionInner extension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-                extensionName, contentType, accept, extension, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
+            extensionName, APPLICATION_JSON, APPLICATION_JSON, extension, context), () -> this.client.getContext());
     }
 
     /**
@@ -335,11 +301,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, ExtensionInner extension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-            extensionName, contentType, accept, extension, Context.NONE);
+        return createWithResponse(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName,
+            extension, Context.NONE);
     }
 
     /**
@@ -363,11 +326,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     private Response<BinaryData> createWithResponse(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, ExtensionInner extension,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-            extensionName, contentType, accept, extension, context);
+            extensionName, APPLICATION_JSON, APPLICATION_JSON, extension, context);
     }
 
     /**
@@ -396,49 +357,16 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             ExtensionInner.class, ExtensionInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a new Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param extension Properties necessary to Create an Extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginCreate(String resourceGroupName,
         String clusterRp, String clusterResourceName, String clusterName, String extensionName,
         ExtensionInner extension) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, clusterRp, clusterResourceName,
-            clusterName, extensionName, extension);
-        return this.client.<ExtensionInner, ExtensionInner>getLroResult(response, ExtensionInner.class,
-            ExtensionInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, extension,
+            Context.NONE);
     }
 
-    /**
-     * Create a new Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param extension Properties necessary to Create an Extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginCreate(String resourceGroupName,
         String clusterRp, String clusterResourceName, String clusterName, String extensionName,
@@ -472,51 +400,20 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             extension).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a new Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param extension Properties necessary to Create an Extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner create(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName, String extensionName, ExtensionInner extension) {
-        return beginCreate(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, extension)
-            .getFinalResult();
+        return create(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, extension,
+            Context.NONE);
     }
 
-    /**
-     * Create a new Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param extension Properties necessary to Create an Extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner create(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName, String extensionName, ExtensionInner extension, Context context) {
-        return beginCreate(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, extension,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(resourceGroupName, clusterRp, clusterResourceName,
+            clusterName, extensionName, extension, context));
     }
 
     /**
@@ -538,13 +435,11 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, PatchExtension patchExtension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-                extensionName, contentType, accept, patchExtension, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                extensionName, APPLICATION_JSON, APPLICATION_JSON, patchExtension, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -566,11 +461,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, PatchExtension patchExtension) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-            extensionName, contentType, accept, patchExtension, Context.NONE);
+        return updateWithResponse(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName,
+            patchExtension, Context.NONE);
     }
 
     /**
@@ -594,11 +486,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, PatchExtension patchExtension,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-            extensionName, contentType, accept, patchExtension, context);
+            extensionName, APPLICATION_JSON, APPLICATION_JSON, patchExtension, context);
     }
 
     /**
@@ -627,49 +517,16 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             ExtensionInner.class, ExtensionInner.class, this.client.getContext());
     }
 
-    /**
-     * Patch an existing Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param patchExtension Properties to Patch in an existing Extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginUpdate(String resourceGroupName,
         String clusterRp, String clusterResourceName, String clusterName, String extensionName,
         PatchExtension patchExtension) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, clusterRp, clusterResourceName,
-            clusterName, extensionName, patchExtension);
-        return this.client.<ExtensionInner, ExtensionInner>getLroResult(response, ExtensionInner.class,
-            ExtensionInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName,
+            patchExtension, Context.NONE);
     }
 
-    /**
-     * Patch an existing Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param patchExtension Properties to Patch in an existing Extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExtensionInner>, ExtensionInner> beginUpdate(String resourceGroupName,
         String clusterRp, String clusterResourceName, String clusterName, String extensionName,
@@ -703,51 +560,20 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             patchExtension).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch an existing Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param patchExtension Properties to Patch in an existing Extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner update(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName, String extensionName, PatchExtension patchExtension) {
-        return beginUpdate(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName,
-            patchExtension).getFinalResult();
+        return update(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, patchExtension,
+            Context.NONE);
     }
 
-    /**
-     * Patch an existing Kubernetes Cluster Extension.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param patchExtension Properties to Patch in an existing Extension.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Extension object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExtensionInner update(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName, String extensionName, PatchExtension patchExtension, Context context) {
-        return beginUpdate(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName,
-            patchExtension, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, clusterRp, clusterResourceName,
+            clusterName, extensionName, patchExtension, context));
     }
 
     /**
@@ -769,11 +595,9 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, Boolean forceDelete) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-                extensionName, forceDelete, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
+            extensionName, forceDelete, context), () -> this.client.getContext());
     }
 
     /**
@@ -795,9 +619,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, Boolean forceDelete) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-            extensionName, forceDelete, Context.NONE);
+        return deleteWithResponse(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName,
+            forceDelete, Context.NONE);
     }
 
     /**
@@ -875,71 +698,16 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Kubernetes Cluster Extension. This will cause the Agent to Uninstall the extension from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param forceDelete Delete the extension resource in Azure - not the normal asynchronous delete.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterRp,
-        String clusterResourceName, String clusterName, String extensionName, Boolean forceDelete) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, clusterRp, clusterResourceName,
-            clusterName, extensionName, forceDelete);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete a Kubernetes Cluster Extension. This will cause the Agent to Uninstall the extension from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName) {
         final Boolean forceDelete = null;
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, clusterRp, clusterResourceName,
-            clusterName, extensionName, forceDelete);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, forceDelete,
+            Context.NONE);
     }
 
-    /**
-     * Delete a Kubernetes Cluster Extension. This will cause the Agent to Uninstall the extension from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param forceDelete Delete the extension resource in Azure - not the normal asynchronous delete.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, Boolean forceDelete, Context context) {
@@ -994,49 +762,21 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
             forceDelete).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Kubernetes Cluster Extension. This will cause the Agent to Uninstall the extension from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterRp, String clusterResourceName, String clusterName,
         String extensionName) {
         final Boolean forceDelete = null;
-        beginDelete(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, forceDelete)
-            .getFinalResult();
+        delete(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, forceDelete,
+            Context.NONE);
     }
 
-    /**
-     * Delete a Kubernetes Cluster Extension. This will cause the Agent to Uninstall the extension from the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param forceDelete Delete the extension resource in Azure - not the normal asynchronous delete.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterRp, String clusterResourceName, String clusterName,
         String extensionName, Boolean forceDelete, Context context) {
-        beginDelete(resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, forceDelete, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, clusterRp, clusterResourceName, clusterName,
+            extensionName, forceDelete, context));
     }
 
     /**
@@ -1057,14 +797,12 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExtensionInner>> listSinglePageAsync(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName, accept,
-                context))
-            .<PagedResponse<ExtensionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterRp, clusterResourceName, clusterName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1098,31 +836,6 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
      * provisionedClusters, appliances.
      * @param clusterName The name of the kubernetes cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list Extensions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExtensionInner> listSinglePage(String resourceGroupName, String clusterRp,
-        String clusterResourceName, String clusterName) {
-        final String accept = "application/json";
-        Response<ExtensionsList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, clusterRp, clusterResourceName, clusterName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all Extensions in the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1132,50 +845,20 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExtensionInner> listSinglePage(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, Context context) {
-        final String accept = "application/json";
         Response<ExtensionsList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, clusterRp, clusterResourceName, clusterName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, clusterRp, clusterResourceName, clusterName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all Extensions in the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list Extensions as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExtensionInner> list(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, clusterRp, clusterResourceName, clusterName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, clusterRp, clusterResourceName, clusterName, Context.NONE);
     }
 
-    /**
-     * List all Extensions in the cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list Extensions as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExtensionInner> list(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName, Context context) {
@@ -1196,11 +879,10 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExtensionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExtensionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1214,10 +896,7 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExtensionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ExtensionsList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1232,9 +911,8 @@ public final class ExtensionsClientImpl implements ExtensionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExtensionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ExtensionsList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ExtensionsList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

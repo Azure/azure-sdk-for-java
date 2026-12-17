@@ -12,9 +12,9 @@ public final class BaseBackupPolicyResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BaseBackupPolicyResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"grtwae\",\"u\",\"zkopb\",\"inrfdwoyu\"]},\"id\":\"ziuiefozbhdm\",\"name\":\"mlmz\",\"type\":\"hoftr\"}],\"nextLink\":\"equi\"}")
+            "{\"value\":[{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"hslkevleggzf\",\"u\",\"fmvfaxkffeiit\"]},\"id\":\"vmezy\",\"name\":\"shxmzsbbzoggigrx\",\"type\":\"burvjxxjnspy\"},{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"koen\"]},\"id\":\"uknvudwti\",\"name\":\"kbldngkpocipa\",\"type\":\"yxoegukgjnp\"},{\"properties\":{\"objectType\":\"BaseBackupPolicy\",\"datasourceTypes\":[\"gygev\",\"zntypmrb\"]},\"id\":\"zcdrqjsdpydnfyhx\",\"name\":\"eoejzic\",\"type\":\"ifsjttgzfbishcb\"}],\"nextLink\":\"ajdeyeamdphaga\"}")
             .toObject(BaseBackupPolicyResourceList.class);
-        Assertions.assertEquals("equi", model.nextLink());
-        Assertions.assertEquals("grtwae", model.value().get(0).properties().datasourceTypes().get(0));
+        Assertions.assertEquals("ajdeyeamdphaga", model.nextLink());
+        Assertions.assertEquals("hslkevleggzf", model.value().get(0).properties().datasourceTypes().get(0));
     }
 }

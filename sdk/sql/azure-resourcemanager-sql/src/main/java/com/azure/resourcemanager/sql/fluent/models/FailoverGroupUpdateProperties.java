@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.FailoverGroupDatabasesSecondaryType;
 import com.azure.resourcemanager.sql.models.FailoverGroupReadOnlyEndpoint;
@@ -193,13 +192,8 @@ public final class FailoverGroupUpdateProperties implements JsonSerializable<Fai
      * @throws IOException If an error occurs while reading the FailoverGroupUpdateProperties.
      */
     public static FailoverGroupUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FailoverGroupUpdateProperties deserializedFailoverGroupUpdateProperties
-                = new FailoverGroupUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FailoverGroupUpdateProperties::new, (deserializedFailoverGroupUpdateProperties, fieldName, reader) -> {
                 if ("readWriteEndpoint".equals(fieldName)) {
                     deserializedFailoverGroupUpdateProperties.readWriteEndpoint
                         = FailoverGroupReadWriteEndpoint.fromJson(reader);
@@ -218,9 +212,6 @@ public final class FailoverGroupUpdateProperties implements JsonSerializable<Fai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFailoverGroupUpdateProperties;
-        });
+            });
     }
 }

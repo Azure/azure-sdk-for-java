@@ -91,6 +91,61 @@ def compile_arm_package(sdk_root: str, module: str) -> bool:
     return True
 
 
+def check_revapi(package_path: str, previous_version: str) -> Optional[Tuple[bool, List[str]]]:
+    """Return the breaking-change result, or None if Revapi could not check compatibility."""
+    maven = shutil.which("mvn")
+    if not maven:
+        logging.warning("[Revapi] Maven not found; using changelog-based breaking-change detection.")
+        return None
+
+    try:
+        result = subprocess.run(
+            [
+                maven,
+                "--batch-mode",
+                "--no-transfer-progress",
+                "-Dstyle.color=never",
+                "-f",
+                os.path.join(package_path, "pom.xml"),
+                "revapi:check",
+                "-Drevapi.skip=false",
+                "-Drevapi.failBuildOnProblemsFound=true",
+                "-Drevapi.failOnUnresolvedArtifacts=true",
+                f"-Drevapi.oldVersion={previous_version}",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+        )
+    except OSError as error:
+        logging.warning("[Revapi] Could not start Maven (%s); using changelog-based breaking-change detection.", error)
+        return None
+
+    if result.returncode == 0:
+        return False, []
+
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+    marker = re.search("The following API problems caused the build to fail:", output, re.IGNORECASE)
+    if marker:
+        items = []
+        for line in output[marker.end():].strip().splitlines():
+            match = re.fullmatch(r"\[ERROR\] ([\w.-]+: \S.*?)(?: https?://\S+)?", line)
+            if not match:
+                break
+            items.append(match.group(1))
+        return True, items
+
+    error = re.search(r"^\[ERROR\] (.+)", output, re.MULTILINE)
+    reason = error.group(1) if error else "no compatibility result"
+    logging.warning(
+        "[Revapi] Maven exited with code %s (%s); using changelog-based breaking-change detection.",
+        result.returncode,
+        reason,
+    )
+    return None
+
+
 def generate_changelog_and_breaking_change(
     sdk_root,
     old_jar,
@@ -147,6 +202,73 @@ def update_changelog(changelog_file, changelog):
         fout.write(first_version_part + old_changelog[first_version.end() + second_version.start() :])
 
     logging.info("[Changelog][Success] Write to changelog")
+
+
+def update_changelog_api_versions(sdk_root: str, sdk_folder: str, module: str):
+    module_folder = os.path.join(sdk_root, sdk_folder)
+    metadata_file = os.path.join(module_folder, "src", "main", "resources", "META-INF", f"{module}_metadata.json")
+    try:
+        with open(metadata_file, encoding="utf-8") as fin:
+            metadata = json.load(fin)
+    except (OSError, ValueError) as error:
+        logging.warning("[Changelog][Skip] Cannot read metadata from %s: %s", metadata_file, error)
+        return
+
+    api_versions = metadata.get("apiVersions") if isinstance(metadata, dict) else None
+    if not isinstance(api_versions, dict) or not api_versions or not all(
+        name.strip() and isinstance(version, str) and version.strip() for name, version in api_versions.items()
+    ):
+        logging.warning("[Changelog][Skip] No valid apiVersions found in %s", metadata_file)
+        return
+
+    entries = [f"{name} to `{version}`" for name, version in api_versions.items()]
+    if len(entries) == 1:
+        bullet = f"- Package API version: {entries[0]}."
+    elif len(entries) == 2:
+        bullet = f"- Package API versions: {entries[0]} and {entries[1]}."
+    else:
+        bullet = f"- Package API versions: {', '.join(entries[:-1])}, and {entries[-1]}."
+
+    changelog_file = os.path.join(module_folder, "CHANGELOG.md")
+    if not os.path.isfile(changelog_file):
+        logging.warning("[Changelog][Skip] Cannot find %s", changelog_file)
+        return
+    with open(changelog_file, encoding="utf-8") as fin:
+        changelog = fin.read()
+        newline = "\r\n" if fin.newlines == "\r\n" else "\n"
+
+    release = re.search(r"^## \d+\.\d+\.\d+(?:-[\w.]+)? \([^\n]*\)[ \t]*$", changelog, re.M)
+    if not release:
+        logging.warning("[Changelog][Skip] Cannot read first version from %s", changelog_file)
+        return
+    rest = changelog[release.end() :]
+    next_heading = re.search(r"^#{1,2}[ \t]", rest, re.M)
+    end = next_heading.start() if next_heading else len(rest)
+    section = rest[:end]
+    section = re.sub(
+        r"^[*+-][ \t]+(?:\*\*)?Package API(?: versions?[ \t]*:|-versions?\b)[^\n]*(?:\n|$)",
+        "",
+        section,
+        flags=re.M | re.I,
+    )
+    features = re.search(r"^### Features Added[ \t]*$", section, re.M)
+    if features:
+        before = section[: features.start()].rstrip("\n") + "\n\n" + features.group()
+        after = section[features.end() :]
+    else:
+        first_subsection = re.search(r"^### ", section, re.M)
+        insert_at = first_subsection.start() if first_subsection else len(section)
+        before = section[:insert_at].rstrip("\n") + "\n\n### Features Added"
+        after = section[insert_at:]
+    after = re.sub(r"^(?:[ \t]*\n)+", "", after)
+    separator = "\n"
+    if (after or next_heading) and not re.match(r"^[-*+][ \t]", after):
+        separator = "\n\n"
+    updated = changelog[: release.end()] + before + "\n\n" + bullet + separator + after + rest[end:]
+
+    if updated != changelog:
+        with open(changelog_file, "w", encoding="utf-8", newline=newline) as fout:
+            fout.write(updated)
 
 
 def compare_with_maven_package(

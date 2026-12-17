@@ -2,18 +2,19 @@
 
 This README is based on the latest released version of the Azure Compute Batch SDK, which allows users to run large-scale parallel and high-performance computing (HPC) batch jobs efficiently in Azure. To view the latest version of the package, [visit this link](https://central.sonatype.com/artifact/com.azure/azure-compute-batch/overview)
 
-> The SDK supports features of the Azure Batch service starting from API version **2023-05-01.16.0**. We will be adding support for more new features and tweaking the API associated with Azure Batch service newer release.
+> The SDK supports Azure Batch service API versions **2025-06-01** and **2026-10-01**.
 
 ## Table of Contents
 
 - [Documentation](#documentation)
 - [Prerequisites](#prerequisites)
   - [Adding the package to your product](#adding-the-package-to-your-product)
+- [Key concepts](#key-concepts)
 - [Azure Batch Authentication](#azure-batch-authentication)
   - [Authenticate with Microsoft Entra ID](#authenticate-with-microsoft-entra-id)
   - [Authenticate with Shared Key Credentials](#authenticate-with-shared-key-credentials)
 - [Error Handling](#error-handling)
-- [Operations Examples](#operations-examples)
+- [Examples](#examples)
   - [Pool Operations](#pool-operations)
     - [Create Pool](#create-pool)
     - [Get Pool](#get-pool)
@@ -26,7 +27,6 @@ This README is based on the latest released version of the Azure Compute Batch S
     - [Disable AutoScale Pool](#disable-autoscale-pool)
     - [Evaluate AutoScale Pool](#evaluate-autoscale-pool)
     - [List Pool Node Counts](#list-pool-node-counts)
-    - [List Pool Usage Metrics](#list-pool-usage-metrics)
     - [List Supported Images](#list-supported-images)
     - [Remove Nodes](#remove-nodes)
   - [Job Operations](#job-operations)
@@ -81,6 +81,7 @@ This README is based on the latest released version of the Azure Compute Batch S
   - [Application Operations](#application-operations)
     - [Get Application](#get-application)
     - [List Applications](#list-applications)
+- [Next steps](#next-steps)
 
 ## Documentation
 
@@ -104,11 +105,16 @@ Various documentation is available to help you get started
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-compute-batch</artifactId>
-    <version>1.0.0-beta.6</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
 [//]: # ({x-version-update-end})
+
+## Key concepts
+
+Azure Batch organizes compute resources into pools of nodes and work into jobs containing tasks.
+Use `BatchClientBuilder` to create a synchronous `BatchClient` or an asynchronous `BatchAsyncClient`.
 
 ## Azure Batch Authentication
 
@@ -150,10 +156,6 @@ BatchClient batchClientWithSharedKey = batchClientBuilder.buildClient();
 BatchAsyncClient batchAsyncClientWithSharedKey = batchClientBuilder.buildAsyncClient();
 ```
 
-## Sample Code
-
-You can find sample code that illustrates Batch usage scenarios in <https://github.com/azure/azure-batch-samples>
-
 ## Error Handling
 
 In `Azure.Compute.Batch`, server errors throw exceptions such as `BatchErrorException`, the custom Batch error object. For example:
@@ -172,7 +174,7 @@ try {
 }
 ```
 
-## Operations Examples
+## Examples
 
 The sections below compare common operations between Track 1 (Microsoft.Azure.Batch) and Track 2 (Azure.Compute.Batch). While most of these examples use the synchronous BatchClient, you can call these operations on the asynchronous BatchAsyncClient as well.
 
@@ -257,7 +259,7 @@ The `deletePool` method can be used to delete a pool.
 Here are examples for the synchronous and asynchronous client of how to simply issue the operation:
 
 ```java com.azure.compute.batch.pool.delete-pool-simple
-SyncPoller<BatchPool, Void> deletePoolPoller = batchClient.beginDeletePool("poolId");
+SyncPoller<BatchPool, BatchPool> deletePoolPoller = batchClient.beginDeletePool("poolId");
 ```
 
 ```java com.azure.compute.batch.pool.delete-pool-async-simple
@@ -267,7 +269,7 @@ batchAsyncClient.beginDeletePool("poolId").subscribe();
 Here are examples for the synchronous and asynchronous client of how to wait for the polling to finish and retrieve the final result:
 
 ```java com.azure.compute.batch.pool.delete-pool-complex
-SyncPoller<BatchPool, Void> complexDeletePoolPoller = batchClient.beginDeletePool("poolId");
+SyncPoller<BatchPool, BatchPool> complexDeletePoolPoller = batchClient.beginDeletePool("poolId");
 PollResponse<BatchPool> finalDeletePoolResponse = complexDeletePoolPoller.waitForCompletion();
 ```
 
@@ -334,7 +336,7 @@ BatchPool stoppedPool = stopPoller.getFinalResult();
 The `enablePoolAutoScale` method can be used to enable auto scale in a pool. You can optionally pass in a `BatchPoolEnableAutoScaleParameters` object.
 
 ```java com.azure.compute.batch.enable-pool-auto-scale.pool-enable-autoscale
-BatchPoolEnableAutoScaleParameters autoScaleParameters = new BatchPoolEnableAutoScaleParameters()
+BatchPoolAutoScaleEnableParameters autoScaleParameters = new BatchPoolAutoScaleEnableParameters()
     .setAutoScaleEvaluationInterval(Duration.ofMinutes(6))
     .setAutoScaleFormula("$TargetDedicated = 1;");
 
@@ -364,14 +366,6 @@ The `listPoolNodeCounts` method can be used to list pool node counts.
 
 ```java com.azure.compute.batch.list-pool-node-counts.list-pool-node-counts
 batchClient.listPoolNodeCounts();
-```
-
-#### List Pool Usage Metrics
-
-The `listPoolUsageMetrics` method can be used to list pool usage metrics.
-
-```java com.azure.compute.batch.list-pool-usage-metrics.list-pool-usage-metrics
-batchClient.listPoolUsageMetrics();
 ```
 
 #### List Supported Images
@@ -415,12 +409,12 @@ The `createJob` method can be used to create a job.
 
 ```java com.azure.compute.batch.create-job.creates-a-basic-job
 batchClient.createJob(
-    new BatchJobCreateParameters("jobId", new BatchPoolInfo().setPoolId("poolId")).setPriority(0), null);
+    new BatchJobCreateParameters("jobId", new BatchPoolDetails().setPoolId("poolId")).setPriority(0), null);
 ```
 
 ```java com.azure.compute.batch.create-job.creates-a-basic-job-async
 batchAsyncClient.createJob(
-    new BatchJobCreateParameters("jobId", new BatchPoolInfo().setPoolId("poolId")).setPriority(0))
+    new BatchJobCreateParameters("jobId", new BatchPoolDetails().setPoolId("poolId")).setPriority(0))
     .subscribe(unused -> System.out.println("Job created successfully"));
 ```
 
@@ -445,7 +439,7 @@ PagedIterable<BatchJob> jobList = batchClient.listJobs(new BatchJobsListOptions(
 The `beginDeleteJob` method can be used to delete a job.
 
 ```java com.azure.compute.batch.delete-job.job-delete
-SyncPoller<BatchJob, Void> deleteJobPoller = batchClient.beginDeleteJob("jobId");
+SyncPoller<BatchJob, BatchJob> deleteJobPoller = batchClient.beginDeleteJob("jobId");
 
 PollResponse<BatchJob> initialDeleteJobResponse = deleteJobPoller.poll();
 if (initialDeleteJobResponse.getStatus() == LongRunningOperationStatus.IN_PROGRESS) {
@@ -463,7 +457,7 @@ The `replaceJob` method can be used to replace an existing job.
 
 ```java com.azure.compute.batch.replace-job.job-patch
 batchClient.replaceJob("jobId",
-    new BatchJob(new BatchPoolInfo().setPoolId("poolId")).setPriority(100)
+    new BatchJob(new BatchPoolDetails().setPoolId("poolId")).setPriority(100)
         .setConstraints(
             new BatchJobConstraints().setMaxWallClockTime(Duration.parse("PT1H")).setMaxTaskRetryCount(-1)),
     null, null);
@@ -478,7 +472,7 @@ batchClient.updateJob("jobId",
     new BatchJobUpdateParameters().setPriority(100)
         .setConstraints(
             new BatchJobConstraints().setMaxWallClockTime(Duration.parse("PT1H")).setMaxTaskRetryCount(-1))
-        .setPoolInfo(new BatchPoolInfo().setPoolId("poolId")),
+        .setPoolInfo(new BatchPoolDetails().setPoolId("poolId")),
     null, null);
 ```
 
@@ -606,7 +600,7 @@ The `createJobSchedule` method with a parameter of type `BatchJobScheduleCreateP
 ```java com.azure.compute.batch.create-job-schedule.creates-a-basic-job-schedule
 batchClient.createJobSchedule(new BatchJobScheduleCreateParameters("jobScheduleId",
     new BatchJobScheduleConfiguration().setRecurrenceInterval(Duration.parse("PT5M")),
-    new BatchJobSpecification(new BatchPoolInfo().setPoolId("poolId"))), null);
+    new BatchJobSpecification(new BatchPoolDetails().setPoolId("poolId"))), null);
 ```
 
 #### Get Job Schedule
@@ -632,7 +626,7 @@ for (BatchJobSchedule schedule : batchClient.listJobSchedules()) {
 The `beginDeleteJobSchedule` method can be used to delete a Job Schedule.
 
 ```java com.azure.compute.batch.job-schedule.delete-job-schedule
-SyncPoller<BatchJobSchedule, Void> jobScheduleDeletePoller = batchClient.beginDeleteJobSchedule("jobScheduleId");
+SyncPoller<BatchJobSchedule, BatchJobSchedule> jobScheduleDeletePoller = batchClient.beginDeleteJobSchedule("jobScheduleId");
 
 PollResponse<BatchJobSchedule> initialJobScheduleDeleteResponse = jobScheduleDeletePoller.poll();
 if (initialJobScheduleDeleteResponse.getStatus() == LongRunningOperationStatus.IN_PROGRESS) {
@@ -650,7 +644,7 @@ The `replaceJobSchedule` method can be used to replace a job schedule.
 
 ```java com.azure.compute.batch.replace-job-schedule.job-schedule-patch
 batchClient.replaceJobSchedule("jobScheduleId",
-    new BatchJobSchedule(new BatchJobSpecification(new BatchPoolInfo().setPoolId("poolId")).setPriority(0)
+    new BatchJobSchedule(new BatchJobSpecification(new BatchPoolDetails().setPoolId("poolId")).setPriority(0)
         .setUsesTaskDependencies(false)
         .setConstraints(
             new BatchJobConstraints().setMaxWallClockTime(Duration.parse("P10675199DT2H48M5.4775807S"))
@@ -858,7 +852,7 @@ BatchNodeDeallocateParameters deallocateParams
     = new BatchNodeDeallocateParameters().setNodeDeallocateOption(BatchNodeDeallocateOption.TERMINATE);
 
 BatchNodeDeallocateOptions deallocateOptions
-    = new BatchNodeDeallocateOptions().setTimeOutInSeconds(Duration.ofSeconds(30))
+    = new BatchNodeDeallocateOptions().setTimeout(Duration.ofSeconds(30))
         .setParameters(deallocateParams);
 SyncPoller<BatchNode, BatchNode> deallocatePoller = batchClient.beginDeallocateNode("poolId", "nodeId", deallocateOptions);
 
@@ -1043,6 +1037,10 @@ Manage Resources: For errors related to limits and quotas (like AccountCoreQuota
 Check Azure Service Health: Sometimes, the issue may be with Azure services rather than your application. Check the Azure Status Dashboard for any ongoing issues that might be affecting Batch services.
 
 Handle Transient Errors: Implement retry logic in your application to handle transient failures in Batch.
+
+## Next steps
+
+You can find sample code that illustrates Batch usage scenarios in <https://github.com/Azure/azure-batch-samples>.
 
 ## Contributing
 

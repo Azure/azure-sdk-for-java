@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -100,6 +99,11 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
      * reliability of DNS resolution in an AKS cluster. For more details see aka.ms/aks/localdns.
      */
     private LocalDnsProfile localDNSProfile;
+
+    /*
+     * The Capacity Reservation Group to provide virtual machines from a reserved group of Machines
+     */
+    private CapacityReservation capacityReservation;
 
     /**
      * Creates an instance of MachineProperties class.
@@ -381,6 +385,28 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
     }
 
     /**
+     * Get the capacityReservation property: The Capacity Reservation Group to provide virtual machines from a reserved
+     * group of Machines.
+     * 
+     * @return the capacityReservation value.
+     */
+    public CapacityReservation capacityReservation() {
+        return this.capacityReservation;
+    }
+
+    /**
+     * Set the capacityReservation property: The Capacity Reservation Group to provide virtual machines from a reserved
+     * group of Machines.
+     * 
+     * @param capacityReservation the capacityReservation value to set.
+     * @return the MachineProperties object itself.
+     */
+    public MachineProperties withCapacityReservation(CapacityReservation capacityReservation) {
+        this.capacityReservation = capacityReservation;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -410,6 +436,9 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
         if (localDNSProfile() != null) {
             localDNSProfile().validate();
         }
+        if (capacityReservation() != null) {
+            capacityReservation().validate();
+        }
     }
 
     /**
@@ -430,6 +459,7 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
         jsonWriter.writeJsonField("billing", this.billing);
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("localDNSProfile", this.localDNSProfile);
+        jsonWriter.writeJsonField("capacityReservation", this.capacityReservation);
         return jsonWriter.writeEndObject();
     }
 
@@ -442,12 +472,8 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
      * @throws IOException If an error occurs while reading the MachineProperties.
      */
     public static MachineProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineProperties deserializedMachineProperties = new MachineProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineProperties::new, (deserializedMachineProperties, fieldName, reader) -> {
                 if ("network".equals(fieldName)) {
                     deserializedMachineProperties.network = MachineNetworkProperties.fromJson(reader);
                 } else if ("resourceId".equals(fieldName)) {
@@ -482,12 +508,11 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
                     deserializedMachineProperties.status = MachineStatus.fromJson(reader);
                 } else if ("localDNSProfile".equals(fieldName)) {
                     deserializedMachineProperties.localDNSProfile = LocalDnsProfile.fromJson(reader);
+                } else if ("capacityReservation".equals(fieldName)) {
+                    deserializedMachineProperties.capacityReservation = CapacityReservation.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineProperties;
-        });
+            });
     }
 }

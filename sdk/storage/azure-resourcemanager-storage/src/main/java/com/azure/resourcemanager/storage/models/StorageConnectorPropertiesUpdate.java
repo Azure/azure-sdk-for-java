@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -163,13 +162,9 @@ public final class StorageConnectorPropertiesUpdate implements JsonSerializable<
      * @throws IOException If an error occurs while reading the StorageConnectorPropertiesUpdate.
      */
     public static StorageConnectorPropertiesUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageConnectorPropertiesUpdate deserializedStorageConnectorPropertiesUpdate
-                = new StorageConnectorPropertiesUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageConnectorPropertiesUpdate::new,
+            (deserializedStorageConnectorPropertiesUpdate, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedStorageConnectorPropertiesUpdate.state
                         = StorageConnectorState.fromString(reader.getString());
@@ -183,9 +178,6 @@ public final class StorageConnectorPropertiesUpdate implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageConnectorPropertiesUpdate;
-        });
+            });
     }
 }

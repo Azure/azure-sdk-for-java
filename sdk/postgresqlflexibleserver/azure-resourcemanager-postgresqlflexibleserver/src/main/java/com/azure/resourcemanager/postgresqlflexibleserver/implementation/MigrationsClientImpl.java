@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.MigrationsClient;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.MigrationInner;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.MigrationNameAvailabilityInner;
@@ -201,116 +202,48 @@ public final class MigrationsClientImpl implements MigrationsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets information about a migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a migration along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MigrationInner>> getWithResponseAsync(String resourceGroupName, String serverName,
         String migrationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
-    /**
-     * Gets information about a migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a migration on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MigrationInner> getAsync(String resourceGroupName, String serverName, String migrationName) {
         return getWithResponseAsync(resourceGroupName, serverName, migrationName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets information about a migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a migration along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationInner> getWithResponse(String resourceGroupName, String serverName, String migrationName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, serverName, migrationName, accept, context);
+            resourceGroupName, serverName, migrationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets information about a migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a migration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationInner get(String resourceGroupName, String serverName, String migrationName) {
         return getWithResponse(resourceGroupName, serverName, migrationName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates a new migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required for creating a migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MigrationInner>> createWithResponseAsync(String resourceGroupName, String serverName,
         String migrationName, MigrationInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
-    /**
-     * Creates a new migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required for creating a migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MigrationInner> createAsync(String resourceGroupName, String serverName, String migrationName,
         MigrationInner parameters) {
@@ -318,85 +251,32 @@ public final class MigrationsClientImpl implements MigrationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates a new migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required for creating a migration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationInner> createWithResponse(String resourceGroupName, String serverName,
         String migrationName, MigrationInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Creates a new migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required for creating a migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationInner create(String resourceGroupName, String serverName, String migrationName,
         MigrationInner parameters) {
         return createWithResponse(resourceGroupName, serverName, migrationName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Updates an existing migration. The request body can contain one to many of the mutable properties present in the
-     * migration definition. Certain property updates initiate migration state transitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required to update an existing migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MigrationInner>> updateWithResponseAsync(String resourceGroupName, String serverName,
         String migrationName, MigrationResourceForPatch parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
-    /**
-     * Updates an existing migration. The request body can contain one to many of the mutable properties present in the
-     * migration definition. Certain property updates initiate migration state transitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required to update an existing migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MigrationInner> updateAsync(String resourceGroupName, String serverName, String migrationName,
         MigrationResourceForPatch parameters) {
@@ -404,118 +284,47 @@ public final class MigrationsClientImpl implements MigrationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates an existing migration. The request body can contain one to many of the mutable properties present in the
-     * migration definition. Certain property updates initiate migration state transitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required to update an existing migration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationInner> updateWithResponse(String resourceGroupName, String serverName,
         String migrationName, MigrationResourceForPatch parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Updates an existing migration. The request body can contain one to many of the mutable properties present in the
-     * migration definition. Certain property updates initiate migration state transitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param parameters Parameters required to update an existing migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationInner update(String resourceGroupName, String serverName, String migrationName,
         MigrationResourceForPatch parameters) {
         return updateWithResponse(resourceGroupName, serverName, migrationName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Cancels an active migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MigrationInner>> cancelWithResponseAsync(String resourceGroupName, String serverName,
         String migrationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
-    /**
-     * Cancels an active migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MigrationInner> cancelAsync(String resourceGroupName, String serverName, String migrationName) {
         return cancelWithResponseAsync(resourceGroupName, serverName, migrationName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Cancels an active migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationInner> cancelWithResponse(String resourceGroupName, String serverName,
         String migrationName, Context context) {
-        final String accept = "application/json";
         return service.cancelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, migrationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Cancels an active migration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationName Name of migration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a migration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationInner cancel(String resourceGroupName, String serverName, String migrationName) {
         return cancelWithResponse(resourceGroupName, serverName, migrationName, Context.NONE).getValue();
@@ -536,27 +345,14 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MigrationInner>> listByTargetServerSinglePageAsync(String resourceGroupName,
         String serverName, MigrationListFilter migrationListFilter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByTargetServer(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, migrationListFilter, accept, context))
-            .<PagedResponse<MigrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByTargetServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, serverName, migrationListFilter, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
-    /**
-     * Lists all migrations of a target flexible server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationListFilter Migration list filter. Indicates if the request should retrieve only active migrations
-     * or all migrations. Defaults to Active.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of migrations as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<MigrationInner> listByTargetServerAsync(String resourceGroupName, String serverName,
         MigrationListFilter migrationListFilter) {
@@ -565,16 +361,7 @@ public final class MigrationsClientImpl implements MigrationsClient {
             nextLink -> listByTargetServerNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Lists all migrations of a target flexible server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of migrations as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<MigrationInner> listByTargetServerAsync(String resourceGroupName, String serverName) {
         final MigrationListFilter migrationListFilter = null;
@@ -590,29 +377,6 @@ public final class MigrationsClientImpl implements MigrationsClient {
      * @param serverName The name of the server.
      * @param migrationListFilter Migration list filter. Indicates if the request should retrieve only active migrations
      * or all migrations. Defaults to Active.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of migrations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MigrationInner> listByTargetServerSinglePage(String resourceGroupName, String serverName,
-        MigrationListFilter migrationListFilter) {
-        final String accept = "application/json";
-        Response<MigrationList> res = service.listByTargetServerSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, serverName,
-            migrationListFilter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all migrations of a target flexible server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationListFilter Migration list filter. Indicates if the request should retrieve only active migrations
-     * or all migrations. Defaults to Active.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -622,45 +386,20 @@ public final class MigrationsClientImpl implements MigrationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationInner> listByTargetServerSinglePage(String resourceGroupName, String serverName,
         MigrationListFilter migrationListFilter, Context context) {
-        final String accept = "application/json";
-        Response<MigrationList> res
-            = service.listByTargetServerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, serverName, migrationListFilter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MigrationList> res = service.listByTargetServerSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, serverName,
+            migrationListFilter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all migrations of a target flexible server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of migrations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MigrationInner> listByTargetServer(String resourceGroupName, String serverName) {
         final MigrationListFilter migrationListFilter = null;
-        return new PagedIterable<>(
-            () -> listByTargetServerSinglePage(resourceGroupName, serverName, migrationListFilter),
-            nextLink -> listByTargetServerNextSinglePage(nextLink));
+        return listByTargetServer(resourceGroupName, serverName, migrationListFilter, Context.NONE);
     }
 
-    /**
-     * Lists all migrations of a target flexible server.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param migrationListFilter Migration list filter. Indicates if the request should retrieve only active migrations
-     * or all migrations. Defaults to Active.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of migrations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MigrationInner> listByTargetServer(String resourceGroupName, String serverName,
         MigrationListFilter migrationListFilter, Context context) {
@@ -669,44 +408,16 @@ public final class MigrationsClientImpl implements MigrationsClient {
             nextLink -> listByTargetServerNextSinglePage(nextLink, context));
     }
 
-    /**
-     * Check the validity and availability of the given name, to assign it to a new migration.
-     * 
-     * Checks if a proposed migration name is valid and available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param parameters Parameters required to check if a migration name is valid and available.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return availability of a migration name along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MigrationNameAvailabilityInner>> checkNameAvailabilityWithResponseAsync(
         String resourceGroupName, String serverName, MigrationNameAvailabilityInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, serverName,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, serverName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
-    /**
-     * Check the validity and availability of the given name, to assign it to a new migration.
-     * 
-     * Checks if a proposed migration name is valid and available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param parameters Parameters required to check if a migration name is valid and available.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return availability of a migration name on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MigrationNameAvailabilityInner> checkNameAvailabilityAsync(String resourceGroupName, String serverName,
         MigrationNameAvailabilityInner parameters) {
@@ -714,42 +425,16 @@ public final class MigrationsClientImpl implements MigrationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check the validity and availability of the given name, to assign it to a new migration.
-     * 
-     * Checks if a proposed migration name is valid and available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param parameters Parameters required to check if a migration name is valid and available.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return availability of a migration name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MigrationNameAvailabilityInner> checkNameAvailabilityWithResponse(String resourceGroupName,
         String serverName, MigrationNameAvailabilityInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, serverName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, serverName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Check the validity and availability of the given name, to assign it to a new migration.
-     * 
-     * Checks if a proposed migration name is valid and available.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param serverName The name of the server.
-     * @param parameters Parameters required to check if a migration name is valid and available.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return availability of a migration name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MigrationNameAvailabilityInner checkNameAvailability(String resourceGroupName, String serverName,
         MigrationNameAvailabilityInner parameters) {
@@ -767,13 +452,10 @@ public final class MigrationsClientImpl implements MigrationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MigrationInner>> listByTargetServerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByTargetServerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MigrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByTargetServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -787,11 +469,7 @@ public final class MigrationsClientImpl implements MigrationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationInner> listByTargetServerNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MigrationList> res
-            = service.listByTargetServerNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByTargetServerNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -806,10 +484,8 @@ public final class MigrationsClientImpl implements MigrationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MigrationInner> listByTargetServerNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MigrationList> res
-            = service.listByTargetServerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByTargetServerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

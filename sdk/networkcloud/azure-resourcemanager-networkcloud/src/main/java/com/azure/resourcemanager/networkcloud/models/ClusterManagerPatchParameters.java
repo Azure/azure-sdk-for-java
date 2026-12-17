@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -26,6 +25,11 @@ public final class ClusterManagerPatchParameters implements JsonSerializable<Clu
      * Resource tags.
      */
     private Map<String, String> tags;
+
+    /*
+     * The list of cluster manager properties to patch.
+     */
+    private ClusterManagerPatchProperties properties;
 
     /**
      * Creates an instance of ClusterManagerPatchParameters class.
@@ -74,6 +78,26 @@ public final class ClusterManagerPatchParameters implements JsonSerializable<Clu
     }
 
     /**
+     * Get the properties property: The list of cluster manager properties to patch.
+     * 
+     * @return the properties value.
+     */
+    public ClusterManagerPatchProperties properties() {
+        return this.properties;
+    }
+
+    /**
+     * Set the properties property: The list of cluster manager properties to patch.
+     * 
+     * @param properties the properties value to set.
+     * @return the ClusterManagerPatchParameters object itself.
+     */
+    public ClusterManagerPatchParameters withProperties(ClusterManagerPatchProperties properties) {
+        this.properties = properties;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -81,6 +105,7 @@ public final class ClusterManagerPatchParameters implements JsonSerializable<Clu
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("identity", this.identity);
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
+        jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
 
@@ -93,24 +118,19 @@ public final class ClusterManagerPatchParameters implements JsonSerializable<Clu
      * @throws IOException If an error occurs while reading the ClusterManagerPatchParameters.
      */
     public static ClusterManagerPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterManagerPatchParameters deserializedClusterManagerPatchParameters
-                = new ClusterManagerPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterManagerPatchParameters::new, (deserializedClusterManagerPatchParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedClusterManagerPatchParameters.identity = ManagedServiceIdentity.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedClusterManagerPatchParameters.tags = tags;
+                } else if ("properties".equals(fieldName)) {
+                    deserializedClusterManagerPatchParameters.properties
+                        = ClusterManagerPatchProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterManagerPatchParameters;
-        });
+            });
     }
 }

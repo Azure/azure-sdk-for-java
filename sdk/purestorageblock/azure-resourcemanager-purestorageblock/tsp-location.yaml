@@ -1,4 +1,4 @@
-directory: specification/purestorage/PureStorage.Block.Management
-commit: 6267b64842af3d744c5b092a3f3beef49729ad6d
+directory: specification/purestorage/resource-manager/PureStorage.Block/PureStorageBlock
+commit: 9f6be8eef74780cdc69a88a4d6f634b9afdb4445
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

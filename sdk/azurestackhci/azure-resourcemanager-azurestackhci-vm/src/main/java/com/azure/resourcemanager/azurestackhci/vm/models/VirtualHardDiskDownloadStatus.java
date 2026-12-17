@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,13 +84,8 @@ public final class VirtualHardDiskDownloadStatus implements JsonSerializable<Vir
      * @throws IOException If an error occurs while reading the VirtualHardDiskDownloadStatus.
      */
     public static VirtualHardDiskDownloadStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualHardDiskDownloadStatus deserializedVirtualHardDiskDownloadStatus
-                = new VirtualHardDiskDownloadStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualHardDiskDownloadStatus::new, (deserializedVirtualHardDiskDownloadStatus, fieldName, reader) -> {
                 if ("downloadedSizeInMB".equals(fieldName)) {
                     deserializedVirtualHardDiskDownloadStatus.downloadedSizeInMB
                         = reader.getNullable(JsonReader::getLong);
@@ -103,9 +97,6 @@ public final class VirtualHardDiskDownloadStatus implements JsonSerializable<Vir
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualHardDiskDownloadStatus;
-        });
+            });
     }
 }

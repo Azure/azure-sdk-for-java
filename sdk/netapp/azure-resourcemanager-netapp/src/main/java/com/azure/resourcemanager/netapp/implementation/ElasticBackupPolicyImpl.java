@@ -93,10 +93,7 @@ public final class ElasticBackupPolicyImpl
     }
 
     public ElasticBackupPolicy create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupPolicies()
-            .createOrUpdate(resourceGroupName, accountName, backupPolicyName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticBackupPolicy create(Context context) {
@@ -118,10 +115,7 @@ public final class ElasticBackupPolicyImpl
     }
 
     public ElasticBackupPolicy apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupPolicies()
-            .update(resourceGroupName, accountName, backupPolicyName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticBackupPolicy apply(Context context) {
@@ -135,17 +129,19 @@ public final class ElasticBackupPolicyImpl
         com.azure.resourcemanager.netapp.NetAppFilesManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.accountName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticAccounts");
-        this.backupPolicyName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticBackupPolicies");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticBackupPolicies/{backupPolicyName}",
+            "resourceGroupName");
+        this.accountName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticBackupPolicies/{backupPolicyName}",
+            "accountName");
+        this.backupPolicyName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticBackupPolicies/{backupPolicyName}",
+            "backupPolicyName");
     }
 
     public ElasticBackupPolicy refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupPolicies()
-            .getWithResponse(resourceGroupName, accountName, backupPolicyName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticBackupPolicy refresh(Context context) {

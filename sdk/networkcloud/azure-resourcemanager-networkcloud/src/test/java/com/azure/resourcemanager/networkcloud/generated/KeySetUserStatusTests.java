@@ -11,8 +11,7 @@ public final class KeySetUserStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KeySetUserStatus model = BinaryData
-            .fromString(
-                "{\"azureUserName\":\"zdcgdzbenr\",\"status\":\"Invalid\",\"statusMessage\":\"wetzqddtjwfljh\"}")
+            .fromString("{\"azureUserName\":\"mzsyzfhotl\",\"status\":\"Active\",\"statusMessage\":\"yych\"}")
             .toObject(KeySetUserStatus.class);
     }
 }

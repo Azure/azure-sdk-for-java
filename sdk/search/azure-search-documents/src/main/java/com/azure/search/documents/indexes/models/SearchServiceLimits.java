@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -139,6 +138,7 @@ public final class SearchServiceLimits implements JsonSerializable<SearchService
             this.maxComplexObjectsInCollectionsPerDocument);
         jsonWriter.writeNumberField("maxStoragePerIndex", this.maxStoragePerIndexInBytes);
         jsonWriter.writeNumberField("maxCumulativeIndexerRuntimeSeconds", this.maxCumulativeIndexerRuntimeSeconds);
+        jsonWriter.writeNumberField("maxVectorIndexSizePerIndexInBytes", this.maxVectorIndexSizePerIndexInBytes);
         return jsonWriter.writeEndObject();
     }
 
@@ -152,11 +152,8 @@ public final class SearchServiceLimits implements JsonSerializable<SearchService
      */
     @Generated
     public static SearchServiceLimits fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SearchServiceLimits deserializedSearchServiceLimits = new SearchServiceLimits();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, SearchServiceLimits::new,
+            (deserializedSearchServiceLimits, fieldName, reader) -> {
                 if ("maxFieldsPerIndex".equals(fieldName)) {
                     deserializedSearchServiceLimits.maxFieldsPerIndex = reader.getNullable(JsonReader::getInt);
                 } else if ("maxFieldNestingDepthPerIndex".equals(fieldName)) {
@@ -173,11 +170,29 @@ public final class SearchServiceLimits implements JsonSerializable<SearchService
                 } else if ("maxCumulativeIndexerRuntimeSeconds".equals(fieldName)) {
                     deserializedSearchServiceLimits.maxCumulativeIndexerRuntimeSeconds
                         = reader.getNullable(JsonReader::getLong);
+                } else if ("maxVectorIndexSizePerIndexInBytes".equals(fieldName)) {
+                    deserializedSearchServiceLimits.maxVectorIndexSizePerIndexInBytes
+                        = reader.getNullable(JsonReader::getLong);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSearchServiceLimits;
-        });
+            });
+    }
+
+    /*
+     * The maximum vector index size (vector memory quota) allowed per index in bytes.
+     */
+    @Generated
+    private Long maxVectorIndexSizePerIndexInBytes;
+
+    /**
+     * Get the maxVectorIndexSizePerIndexInBytes property: The maximum vector index size (vector memory quota) allowed
+     * per index in bytes.
+     *
+     * @return the maxVectorIndexSizePerIndexInBytes value.
+     */
+    @Generated
+    public Long getMaxVectorIndexSizePerIndexInBytes() {
+        return this.maxVectorIndexSizePerIndexInBytes;
     }
 }

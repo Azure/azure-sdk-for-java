@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.fluent.models.MetricAlertStatusInner;
 import java.io.IOException;
@@ -68,12 +67,8 @@ public final class MetricAlertStatusCollection implements JsonSerializable<Metri
      * @throws IOException If an error occurs while reading the MetricAlertStatusCollection.
      */
     public static MetricAlertStatusCollection fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricAlertStatusCollection deserializedMetricAlertStatusCollection = new MetricAlertStatusCollection();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricAlertStatusCollection::new, (deserializedMetricAlertStatusCollection, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<MetricAlertStatusInner> value
                         = reader.readArray(reader1 -> MetricAlertStatusInner.fromJson(reader1));
@@ -81,9 +76,6 @@ public final class MetricAlertStatusCollection implements JsonSerializable<Metri
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricAlertStatusCollection;
-        });
+            });
     }
 }

@@ -12,9 +12,9 @@ public final class ConfigurationInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfigurationInner model = BinaryData.fromString(
-            "{\"properties\":{\"value\":\"mwabnetshhszhedp\",\"description\":\"wiwubm\",\"defaultValue\":\"besldnkwwtppjflc\",\"dataType\":\"String\",\"allowedValues\":\"okonzmnsikvmkqz\",\"source\":\"qkdltfz\",\"isDynamicConfig\":false,\"isReadOnly\":false,\"isConfigPendingRestart\":true,\"unit\":\"r\",\"documentationLink\":\"dkwobdagx\"},\"id\":\"bqdxbx\",\"name\":\"akbogqxndlkzgxh\",\"type\":\"ripl\"}")
+            "{\"properties\":{\"value\":\"olpsslqlf\",\"description\":\"dnbbglzps\",\"defaultValue\":\"ydmcwyhzdxssa\",\"dataType\":\"Numeric\",\"allowedValues\":\"nvdfznuda\",\"source\":\"vxzbncb\",\"isDynamicConfig\":true,\"isReadOnly\":true,\"isConfigPendingRestart\":false,\"unit\":\"hh\",\"documentationLink\":\"rzdzucerscdnt\"},\"id\":\"vfiwjmygtdss\",\"name\":\"s\",\"type\":\"tmweriofzpyq\"}")
             .toObject(ConfigurationInner.class);
-        Assertions.assertEquals("mwabnetshhszhedp", model.value());
-        Assertions.assertEquals("qkdltfz", model.source());
+        Assertions.assertEquals("olpsslqlf", model.value());
+        Assertions.assertEquals("vxzbncb", model.source());
     }
 }

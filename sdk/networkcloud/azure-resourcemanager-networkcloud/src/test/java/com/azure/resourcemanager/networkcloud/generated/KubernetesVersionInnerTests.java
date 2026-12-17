@@ -16,24 +16,24 @@ public final class KubernetesVersionInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KubernetesVersionInner model = BinaryData.fromString(
-            "{\"properties\":{\"values\":[{\"description\":\"nfo\",\"version\":\"uors\"},{\"description\":\"okwbqplh\",\"version\":\"nuuepzlrp\"},{\"description\":\"zsoldwey\",\"version\":\"dunvmnnrwrbiorkt\"}],\"provisioningState\":\"Failed\"},\"etag\":\"jhhgdnhxmsi\",\"extendedLocation\":{\"name\":\"fomiloxgg\",\"type\":\"CustomLocation\"},\"location\":\"iqndieuzaofj\",\"tags\":{\"ubiipuipwoqonma\":\"cyyysfgdot\"},\"id\":\"jeknizshq\",\"name\":\"cimpevfg\",\"type\":\"b\"}")
+            "{\"properties\":{\"values\":[{\"description\":\"cesutrgjupauut\",\"version\":\"oqh\"}],\"provisioningState\":\"Canceled\"},\"etag\":\"qg\",\"extendedLocation\":{\"name\":\"zpnfqntcypsxj\",\"type\":\"CustomLocation\"},\"location\":\"imwkslircizj\",\"tags\":{\"vlhv\":\"dfcea\",\"jslb\":\"gdyftumrtwna\"},\"id\":\"wkojgcyztsfmzn\",\"name\":\"aeqphchqnr\",\"type\":\"rpxeh\"}")
             .toObject(KubernetesVersionInner.class);
-        Assertions.assertEquals("iqndieuzaofj", model.location());
-        Assertions.assertEquals("cyyysfgdot", model.tags().get("ubiipuipwoqonma"));
-        Assertions.assertEquals("fomiloxgg", model.extendedLocation().name());
+        Assertions.assertEquals("imwkslircizj", model.location());
+        Assertions.assertEquals("dfcea", model.tags().get("vlhv"));
+        Assertions.assertEquals("zpnfqntcypsxj", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        KubernetesVersionInner model = new KubernetesVersionInner().withLocation("iqndieuzaofj")
-            .withTags(mapOf("ubiipuipwoqonma", "cyyysfgdot"))
+        KubernetesVersionInner model = new KubernetesVersionInner().withLocation("imwkslircizj")
+            .withTags(mapOf("vlhv", "dfcea", "jslb", "gdyftumrtwna"))
             .withExtendedLocation(
-                new ExtendedLocation().withName("fomiloxgg").withType(ExtendedLocationType.CUSTOM_LOCATION));
+                new ExtendedLocation().withName("zpnfqntcypsxj").withType(ExtendedLocationType.CUSTOM_LOCATION));
         model = BinaryData.fromObject(model).toObject(KubernetesVersionInner.class);
-        Assertions.assertEquals("iqndieuzaofj", model.location());
-        Assertions.assertEquals("cyyysfgdot", model.tags().get("ubiipuipwoqonma"));
-        Assertions.assertEquals("fomiloxgg", model.extendedLocation().name());
+        Assertions.assertEquals("imwkslircizj", model.location());
+        Assertions.assertEquals("dfcea", model.tags().get("vlhv"));
+        Assertions.assertEquals("zpnfqntcypsxj", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
     }
 

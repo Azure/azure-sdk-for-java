@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appnetwork.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -21,6 +20,11 @@ public final class AppLinkUpdate implements JsonSerializable<AppLinkUpdate> {
      * Resource tags.
      */
     private Map<String, String> tags;
+
+    /*
+     * The managed service identities assigned to this resource.
+     */
+    private ManagedServiceIdentityUpdate identity;
 
     /**
      * Creates an instance of AppLinkUpdate class.
@@ -49,12 +53,33 @@ public final class AppLinkUpdate implements JsonSerializable<AppLinkUpdate> {
     }
 
     /**
+     * Get the identity property: The managed service identities assigned to this resource.
+     * 
+     * @return the identity value.
+     */
+    public ManagedServiceIdentityUpdate identity() {
+        return this.identity;
+    }
+
+    /**
+     * Set the identity property: The managed service identities assigned to this resource.
+     * 
+     * @param identity the identity value to set.
+     * @return the AppLinkUpdate object itself.
+     */
+    public AppLinkUpdate withIdentity(ManagedServiceIdentityUpdate identity) {
+        this.identity = identity;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
+        jsonWriter.writeJsonField("identity", this.identity);
         return jsonWriter.writeEndObject();
     }
 
@@ -67,21 +92,16 @@ public final class AppLinkUpdate implements JsonSerializable<AppLinkUpdate> {
      * @throws IOException If an error occurs while reading the AppLinkUpdate.
      */
     public static AppLinkUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppLinkUpdate deserializedAppLinkUpdate = new AppLinkUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AppLinkUpdate::new, (deserializedAppLinkUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedAppLinkUpdate.tags = tags;
+                } else if ("identity".equals(fieldName)) {
+                    deserializedAppLinkUpdate.identity = ManagedServiceIdentityUpdate.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppLinkUpdate;
-        });
+            });
     }
 }

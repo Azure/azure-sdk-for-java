@@ -16,29 +16,29 @@ public final class ElasticBackupPolicyUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticBackupPolicyUpdate model = BinaryData.fromString(
-            "{\"tags\":{\"gpikqmh\":\"ov\",\"jrmzvupor\":\"ao\",\"qpswokmvkhlggdhb\":\"zdfuydzvkfvxcnqm\",\"zu\":\"mzqkz\"},\"properties\":{\"dailyBackupsToKeep\":1115368168,\"weeklyBackupsToKeep\":1977172976,\"monthlyBackupsToKeep\":556178422,\"policyState\":\"Enabled\"}}")
+            "{\"tags\":{\"mcayk\":\"rytfmpcycil\",\"pndfcpfnznt\":\"gnoxuztrksx\",\"xuzvoamktcqi\":\"jtwkjaos\"},\"properties\":{\"dailyBackupsToKeep\":1004839941,\"weeklyBackupsToKeep\":757314795,\"monthlyBackupsToKeep\":10270964,\"policyState\":\"Disabled\"}}")
             .toObject(ElasticBackupPolicyUpdate.class);
-        Assertions.assertEquals("ov", model.tags().get("gpikqmh"));
-        Assertions.assertEquals(1115368168, model.properties().dailyBackupsToKeep());
-        Assertions.assertEquals(1977172976, model.properties().weeklyBackupsToKeep());
-        Assertions.assertEquals(556178422, model.properties().monthlyBackupsToKeep());
-        Assertions.assertEquals(ElasticBackupPolicyState.ENABLED, model.properties().policyState());
+        Assertions.assertEquals("rytfmpcycil", model.tags().get("mcayk"));
+        Assertions.assertEquals(1004839941, model.properties().dailyBackupsToKeep());
+        Assertions.assertEquals(757314795, model.properties().weeklyBackupsToKeep());
+        Assertions.assertEquals(10270964, model.properties().monthlyBackupsToKeep());
+        Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.properties().policyState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticBackupPolicyUpdate model = new ElasticBackupPolicyUpdate()
-            .withTags(mapOf("gpikqmh", "ov", "jrmzvupor", "ao", "qpswokmvkhlggdhb", "zdfuydzvkfvxcnqm", "zu", "mzqkz"))
-            .withProperties(new ElasticBackupPolicyUpdateProperties().withDailyBackupsToKeep(1115368168)
-                .withWeeklyBackupsToKeep(1977172976)
-                .withMonthlyBackupsToKeep(556178422)
-                .withPolicyState(ElasticBackupPolicyState.ENABLED));
+            .withTags(mapOf("mcayk", "rytfmpcycil", "pndfcpfnznt", "gnoxuztrksx", "xuzvoamktcqi", "jtwkjaos"))
+            .withProperties(new ElasticBackupPolicyUpdateProperties().withDailyBackupsToKeep(1004839941)
+                .withWeeklyBackupsToKeep(757314795)
+                .withMonthlyBackupsToKeep(10270964)
+                .withPolicyState(ElasticBackupPolicyState.DISABLED));
         model = BinaryData.fromObject(model).toObject(ElasticBackupPolicyUpdate.class);
-        Assertions.assertEquals("ov", model.tags().get("gpikqmh"));
-        Assertions.assertEquals(1115368168, model.properties().dailyBackupsToKeep());
-        Assertions.assertEquals(1977172976, model.properties().weeklyBackupsToKeep());
-        Assertions.assertEquals(556178422, model.properties().monthlyBackupsToKeep());
-        Assertions.assertEquals(ElasticBackupPolicyState.ENABLED, model.properties().policyState());
+        Assertions.assertEquals("rytfmpcycil", model.tags().get("mcayk"));
+        Assertions.assertEquals(1004839941, model.properties().dailyBackupsToKeep());
+        Assertions.assertEquals(757314795, model.properties().weeklyBackupsToKeep());
+        Assertions.assertEquals(10270964, model.properties().monthlyBackupsToKeep());
+        Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.properties().policyState());
     }
 
     // Use "Map.of" if available

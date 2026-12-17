@@ -12,13 +12,13 @@ public final class OfferPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OfferProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"hurzafblj\",\"publisherId\":\"pbtoqcjmkl\",\"content\":\"vbqid\",\"contentVersion\":\"ajzyul\",\"skuMappings\":[{\"catalogPlanId\":\"jkrlkhbzhfepg\",\"marketplaceSkuId\":\"qex\",\"marketplaceSkuVersions\":[\"c\",\"scpai\",\"rhhbcs\",\"l\"]}]}")
+            "{\"provisioningState\":\"hvpmoue\",\"publisherId\":\"dzxibqeojnxqbzvd\",\"content\":\"t\",\"contentVersion\":\"deicbtwnpzao\",\"skuMappings\":[{\"catalogPlanId\":\"rhcffcydd\",\"marketplaceSkuId\":\"mjthjqkwp\",\"marketplaceSkuVersions\":[\"cxmqciwqvhkhix\"]},{\"catalogPlanId\":\"gdtopbobjogh\",\"marketplaceSkuId\":\"w\",\"marketplaceSkuVersions\":[\"a\"]},{\"catalogPlanId\":\"rzayv\",\"marketplaceSkuId\":\"pgvdf\",\"marketplaceSkuVersions\":[\"tkftutqxlngx\",\"efgugnxk\",\"xdqmidtthzrvqdra\",\"hjybigehoqfbo\"]},{\"catalogPlanId\":\"kanyktzlcuiywg\",\"marketplaceSkuId\":\"wgndrvynhzgpp\",\"marketplaceSkuVersions\":[\"gyncocpecfvmmc\",\"ofsx\",\"zevgb\"]}]}")
             .toObject(OfferProperties.class);
-        Assertions.assertEquals("pbtoqcjmkl", model.publisherId());
-        Assertions.assertEquals("vbqid", model.content());
-        Assertions.assertEquals("ajzyul", model.contentVersion());
-        Assertions.assertEquals("jkrlkhbzhfepg", model.skuMappings().get(0).catalogPlanId());
-        Assertions.assertEquals("qex", model.skuMappings().get(0).marketplaceSkuId());
-        Assertions.assertEquals("c", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
+        Assertions.assertEquals("dzxibqeojnxqbzvd", model.publisherId());
+        Assertions.assertEquals("t", model.content());
+        Assertions.assertEquals("deicbtwnpzao", model.contentVersion());
+        Assertions.assertEquals("rhcffcydd", model.skuMappings().get(0).catalogPlanId());
+        Assertions.assertEquals("mjthjqkwp", model.skuMappings().get(0).marketplaceSkuId());
+        Assertions.assertEquals("cxmqciwqvhkhix", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
     }
 }

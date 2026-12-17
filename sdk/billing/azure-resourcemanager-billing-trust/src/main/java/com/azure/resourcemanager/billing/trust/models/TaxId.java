@@ -7,7 +7,6 @@ package com.azure.resourcemanager.billing.trust.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -117,12 +116,8 @@ public final class TaxId implements JsonSerializable<TaxId> {
      * @throws IOException If an error occurs while reading the TaxId.
      */
     public static TaxId fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TaxId deserializedTaxId = new TaxId();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.billing.trust.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TaxId::new, (deserializedTaxId, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedTaxId.value = reader.getString();
                 } else if ("country".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class TaxId implements JsonSerializable<TaxId> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTaxId;
-        });
+            });
     }
 }

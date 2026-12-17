@@ -23,7 +23,7 @@ public final class AppLinksListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Provisioning\"},\"identity\":{\"principalId\":\"guvriuhprwmd\",\"tenantId\":\"xqtayriwwro\",\"type\":\"None\",\"userAssignedIdentities\":{\"jyzhpvgq\":{\"principalId\":\"rmcqiby\",\"clientId\":\"ojvknmefqsgzvaha\"},\"ug\":{\"principalId\":\"j\",\"clientId\":\"xdjzlmwlxk\"},\"prnxipeil\":{\"principalId\":\"zovawjvz\",\"clientId\":\"luthn\"},\"pwo\":{\"principalId\":\"zuaejxd\",\"clientId\":\"tskzbbtdzumveek\"}}},\"location\":\"hkfpbs\",\"tags\":{\"xl\":\"f\"},\"id\":\"us\",\"name\":\"ttouwaboekqvkel\",\"type\":\"smv\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\"},\"identity\":{\"principalId\":\"xus\",\"tenantId\":\"pabgyeps\",\"type\":\"None\",\"userAssignedIdentities\":{\"jidsuyonobglaoc\":{\"principalId\":\"qugxywpmueefjzwf\",\"clientId\":\"q\"},\"xv\":{\"principalId\":\"tcc\",\"clientId\":\"yudxytlmoy\"},\"txhdzh\":{\"principalId\":\"u\",\"clientId\":\"pz\"},\"rlhrxs\":{\"principalId\":\"qj\",\"clientId\":\"ck\"}}},\"location\":\"yvpycanuzbpzk\",\"tags\":{\"nwbmeh\":\"uwbc\",\"srtslhspkdeem\":\"seyvj\",\"ahvljuaha\":\"ofmxagkvtmelmqkr\"},\"id\":\"uhcdhm\",\"name\":\"ualaexqpvfadmw\",\"type\":\"rcrgvx\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,8 +34,8 @@ public final class AppLinksListMockTests {
 
         PagedIterable<AppLink> response = manager.appLinks().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("hkfpbs", response.iterator().next().location());
-        Assertions.assertEquals("f", response.iterator().next().tags().get("xl"));
+        Assertions.assertEquals("yvpycanuzbpzk", response.iterator().next().location());
+        Assertions.assertEquals("uwbc", response.iterator().next().tags().get("nwbmeh"));
         Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.iterator().next().identity().type());
     }
 }

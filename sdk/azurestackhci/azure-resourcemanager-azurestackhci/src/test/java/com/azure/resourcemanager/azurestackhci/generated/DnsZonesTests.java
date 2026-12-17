@@ -12,19 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class DnsZonesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DnsZones model = BinaryData
-            .fromString("{\"dnsZoneName\":\"fphsdyhtozfikdow\",\"dnsForwarder\":[\"uvxzxclvi\",\"hhqzonosgg\"]}")
+        DnsZones model = BinaryData.fromString("{\"dnsZoneName\":\"kzzlvmbmpaxmodf\",\"dnsForwarder\":[\"fy\"]}")
             .toObject(DnsZones.class);
-        Assertions.assertEquals("fphsdyhtozfikdow", model.dnsZoneName());
-        Assertions.assertEquals("uvxzxclvi", model.dnsForwarder().get(0));
+        Assertions.assertEquals("kzzlvmbmpaxmodf", model.dnsZoneName());
+        Assertions.assertEquals("fy", model.dnsForwarder().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DnsZones model = new DnsZones().withDnsZoneName("fphsdyhtozfikdow")
-            .withDnsForwarder(Arrays.asList("uvxzxclvi", "hhqzonosgg"));
+        DnsZones model = new DnsZones().withDnsZoneName("kzzlvmbmpaxmodf").withDnsForwarder(Arrays.asList("fy"));
         model = BinaryData.fromObject(model).toObject(DnsZones.class);
-        Assertions.assertEquals("fphsdyhtozfikdow", model.dnsZoneName());
-        Assertions.assertEquals("uvxzxclvi", model.dnsForwarder().get(0));
+        Assertions.assertEquals("kzzlvmbmpaxmodf", model.dnsZoneName());
+        Assertions.assertEquals("fy", model.dnsForwarder().get(0));
     }
 }

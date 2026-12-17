@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.fileshares.implementation;
 
+import static com.azure.resourcemanager.fileshares.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.fileshares.fluent.InformationalOperationsClient;
 import com.azure.resourcemanager.fileshares.fluent.models.FileShareLimitsResponseInner;
 import com.azure.resourcemanager.fileshares.fluent.models.FileShareProvisioningRecommendationResponseInner;
@@ -112,6 +113,8 @@ public final class InformationalOperationsClientImpl implements InformationalOpe
             @BodyParam("application/json") FileShareProvisioningRecommendationRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get file shares usage data.
      * 
@@ -123,11 +126,8 @@ public final class InformationalOperationsClientImpl implements InformationalOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FileShareUsageDataResponseInner>> getUsageDataWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getUsageData(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getUsageData(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -144,32 +144,14 @@ public final class InformationalOperationsClientImpl implements InformationalOpe
         return getUsageDataWithResponseAsync(location).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get file shares usage data.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return file shares usage data along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FileShareUsageDataResponseInner> getUsageDataWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.getUsageDataSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, accept, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get file shares usage data.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return file shares usage data.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FileShareUsageDataResponseInner getUsageData(String location) {
         return getUsageDataWithResponse(location, Context.NONE).getValue();
@@ -186,11 +168,8 @@ public final class InformationalOperationsClientImpl implements InformationalOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FileShareLimitsResponseInner>> getLimitsWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getLimits(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getLimits(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -207,32 +186,14 @@ public final class InformationalOperationsClientImpl implements InformationalOpe
         return getLimitsWithResponseAsync(location).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get file shares limits.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return file shares limits along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FileShareLimitsResponseInner> getLimitsWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.getLimitsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, accept, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get file shares limits.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return file shares limits.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FileShareLimitsResponseInner getLimits(String location) {
         return getLimitsWithResponse(location, Context.NONE).getValue();
@@ -253,13 +214,10 @@ public final class InformationalOperationsClientImpl implements InformationalOpe
     private Mono<Response<FileShareProvisioningRecommendationResponseInner>>
         getProvisioningRecommendationWithResponseAsync(String location,
             FileShareProvisioningRecommendationRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getProvisioningRecommendation(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), location, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getProvisioningRecommendation(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -279,36 +237,15 @@ public final class InformationalOperationsClientImpl implements InformationalOpe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get file shares provisioning parameters recommendation.
-     * 
-     * @param location The name of the Azure region.
-     * @param body The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return file shares provisioning parameters recommendation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FileShareProvisioningRecommendationResponseInner> getProvisioningRecommendationWithResponse(
         String location, FileShareProvisioningRecommendationRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getProvisioningRecommendationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, body, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Get file shares provisioning parameters recommendation.
-     * 
-     * @param location The name of the Azure region.
-     * @param body The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return file shares provisioning parameters recommendation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FileShareProvisioningRecommendationResponseInner getProvisioningRecommendation(String location,
         FileShareProvisioningRecommendationRequest body) {

@@ -22,7 +22,7 @@ public final class SkusListByOfferMockTests {
     @Test
     public void testListByOffer() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"eupcknecexkgrv\",\"publisherId\":\"sjdmngsytqpdzfyx\",\"offerId\":\"wawoxcgzbejqf\",\"content\":\"fopfjxdwdrpazqjk\",\"contentVersion\":\"mbwotfcuu\",\"skuMappings\":[{\"catalogPlanId\":\"igpgayiawoh\",\"marketplaceSkuId\":\"hnnzme\",\"marketplaceSkuVersions\":[\"kmqenh\",\"idzr\",\"vs\",\"lo\"]},{\"catalogPlanId\":\"vslvivqsuvwten\",\"marketplaceSkuId\":\"pijpkhc\",\"marketplaceSkuVersions\":[\"qxukuicj\",\"f\",\"ekiooanduewfhv\",\"x\"]},{\"catalogPlanId\":\"xzubfjzabbwzgv\",\"marketplaceSkuId\":\"aix\",\"marketplaceSkuVersions\":[\"kixsps\",\"igavk\"]},{\"catalogPlanId\":\"yxzerejr\",\"marketplaceSkuId\":\"zjbyetjxryopta\",\"marketplaceSkuVersions\":[\"whlbecgihzbpem\",\"rrabovrwwxywp\",\"hspbo\"]}]},\"id\":\"ifp\",\"name\":\"skpeswyhhmifjua\",\"type\":\"xwwvcmmpeg\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"hhqngjndkv\",\"publisherId\":\"xlffqgdodnkqyip\",\"offerId\":\"mjtda\",\"content\":\"dz\",\"contentVersion\":\"imeftgdrf\",\"skuMappings\":[{\"catalogPlanId\":\"lzagvdavabxie\",\"marketplaceSkuId\":\"orzbidaebeznicew\",\"marketplaceSkuVersions\":[\"jwiylciobb\"]}]},\"id\":\"ws\",\"name\":\"zeqxuecuuuexsmn\",\"type\":\"eevf\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,15 @@ public final class SkusListByOfferMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Sku> response = manager.skus()
-            .listByOffer("krjflsgaojb", "qpqsdoctpzpuj", "flmcdsgxc", "lujiswlluunxhfw", "fxzf",
-                com.azure.core.util.Context.NONE);
+            .listByOffer("nivco", "sxvppkjealkdb", "who", "vbmyzuqfdqdktrj", "o", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("sjdmngsytqpdzfyx", response.iterator().next().publisherId());
-        Assertions.assertEquals("wawoxcgzbejqf", response.iterator().next().offerId());
-        Assertions.assertEquals("fopfjxdwdrpazqjk", response.iterator().next().content());
-        Assertions.assertEquals("mbwotfcuu", response.iterator().next().contentVersion());
-        Assertions.assertEquals("igpgayiawoh", response.iterator().next().skuMappings().get(0).catalogPlanId());
-        Assertions.assertEquals("hnnzme", response.iterator().next().skuMappings().get(0).marketplaceSkuId());
-        Assertions.assertEquals("kmqenh",
+        Assertions.assertEquals("xlffqgdodnkqyip", response.iterator().next().publisherId());
+        Assertions.assertEquals("mjtda", response.iterator().next().offerId());
+        Assertions.assertEquals("dz", response.iterator().next().content());
+        Assertions.assertEquals("imeftgdrf", response.iterator().next().contentVersion());
+        Assertions.assertEquals("lzagvdavabxie", response.iterator().next().skuMappings().get(0).catalogPlanId());
+        Assertions.assertEquals("orzbidaebeznicew", response.iterator().next().skuMappings().get(0).marketplaceSkuId());
+        Assertions.assertEquals("jwiylciobb",
             response.iterator().next().skuMappings().get(0).marketplaceSkuVersions().get(0));
     }
 }

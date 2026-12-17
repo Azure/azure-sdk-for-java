@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,18 @@ public final class OptionalServices implements JsonSerializable<OptionalServices
      * The name of custom location.
      */
     private String customLocation;
+
+    /*
+     * 
+     * Optional Day Zero capacity policy used to seed the cluster's Capacity Settings
+     * singleton during deployment. When omitted, the service uses its own defaults.
+     */
+    private DeploymentCapacityPolicy capacityPolicy;
+
+    /*
+     * Captures the customer's intent to enable or disable Confidential VM (CVM) support on the AzureStackHCI Cluster.
+     */
+    private ConfidentialVmIntent confidentialVmIntent;
 
     /**
      * Creates an instance of OptionalServices class.
@@ -48,12 +59,61 @@ public final class OptionalServices implements JsonSerializable<OptionalServices
     }
 
     /**
+     * Get the capacityPolicy property:
+     * Optional Day Zero capacity policy used to seed the cluster's Capacity Settings
+     * singleton during deployment. When omitted, the service uses its own defaults.
+     * 
+     * @return the capacityPolicy value.
+     */
+    public DeploymentCapacityPolicy capacityPolicy() {
+        return this.capacityPolicy;
+    }
+
+    /**
+     * Set the capacityPolicy property:
+     * Optional Day Zero capacity policy used to seed the cluster's Capacity Settings
+     * singleton during deployment. When omitted, the service uses its own defaults.
+     * 
+     * @param capacityPolicy the capacityPolicy value to set.
+     * @return the OptionalServices object itself.
+     */
+    public OptionalServices withCapacityPolicy(DeploymentCapacityPolicy capacityPolicy) {
+        this.capacityPolicy = capacityPolicy;
+        return this;
+    }
+
+    /**
+     * Get the confidentialVmIntent property: Captures the customer's intent to enable or disable Confidential VM (CVM)
+     * support on the AzureStackHCI Cluster.
+     * 
+     * @return the confidentialVmIntent value.
+     */
+    public ConfidentialVmIntent confidentialVmIntent() {
+        return this.confidentialVmIntent;
+    }
+
+    /**
+     * Set the confidentialVmIntent property: Captures the customer's intent to enable or disable Confidential VM (CVM)
+     * support on the AzureStackHCI Cluster.
+     * 
+     * @param confidentialVmIntent the confidentialVmIntent value to set.
+     * @return the OptionalServices object itself.
+     */
+    public OptionalServices withConfidentialVmIntent(ConfidentialVmIntent confidentialVmIntent) {
+        this.confidentialVmIntent = confidentialVmIntent;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("customLocation", this.customLocation);
+        jsonWriter.writeJsonField("capacityPolicy", this.capacityPolicy);
+        jsonWriter.writeStringField("confidentialVmIntent",
+            this.confidentialVmIntent == null ? null : this.confidentialVmIntent.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -66,20 +126,18 @@ public final class OptionalServices implements JsonSerializable<OptionalServices
      * @throws IOException If an error occurs while reading the OptionalServices.
      */
     public static OptionalServices fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OptionalServices deserializedOptionalServices = new OptionalServices();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OptionalServices::new, (deserializedOptionalServices, fieldName, reader) -> {
                 if ("customLocation".equals(fieldName)) {
                     deserializedOptionalServices.customLocation = reader.getString();
+                } else if ("capacityPolicy".equals(fieldName)) {
+                    deserializedOptionalServices.capacityPolicy = DeploymentCapacityPolicy.fromJson(reader);
+                } else if ("confidentialVmIntent".equals(fieldName)) {
+                    deserializedOptionalServices.confidentialVmIntent
+                        = ConfidentialVmIntent.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOptionalServices;
-        });
+            });
     }
 }

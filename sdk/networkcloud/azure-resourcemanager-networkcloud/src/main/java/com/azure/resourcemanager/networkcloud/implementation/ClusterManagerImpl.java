@@ -12,6 +12,7 @@ import com.azure.resourcemanager.networkcloud.models.ClusterAvailableVersion;
 import com.azure.resourcemanager.networkcloud.models.ClusterManager;
 import com.azure.resourcemanager.networkcloud.models.ClusterManagerDetailedStatus;
 import com.azure.resourcemanager.networkcloud.models.ClusterManagerPatchParameters;
+import com.azure.resourcemanager.networkcloud.models.ClusterManagerPatchProperties;
 import com.azure.resourcemanager.networkcloud.models.ClusterManagerProvisioningState;
 import com.azure.resourcemanager.networkcloud.models.ClusterManagerRelayConfiguration;
 import com.azure.resourcemanager.networkcloud.models.ClusterManagerUpdateRelayPrivateEndpointConnectionParameters;
@@ -120,6 +121,10 @@ public final class ClusterManagerImpl implements ClusterManager, ClusterManager.
         return this.innerModel().relayConfiguration();
     }
 
+    public Integer rolloutRing() {
+        return this.innerModel().rolloutRing();
+    }
+
     public String vmSize() {
         return this.innerModel().vmSize();
     }
@@ -164,11 +169,7 @@ public final class ClusterManagerImpl implements ClusterManager, ClusterManager.
     }
 
     public ClusterManager create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getClusterManagers()
-            .createOrUpdate(resourceGroupName, clusterManagerName, this.innerModel(), createIfMatch, createIfNoneMatch,
-                Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ClusterManager create(Context context) {
@@ -195,12 +196,7 @@ public final class ClusterManagerImpl implements ClusterManager, ClusterManager.
     }
 
     public ClusterManager apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getClusterManagers()
-            .updateWithResponse(resourceGroupName, clusterManagerName, updateIfMatch, updateIfNoneMatch,
-                updateClusterManagerUpdateParameters, Context.NONE)
-            .getValue();
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ClusterManager apply(Context context) {
@@ -216,16 +212,16 @@ public final class ClusterManagerImpl implements ClusterManager, ClusterManager.
         com.azure.resourcemanager.networkcloud.NetworkCloudManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.clusterManagerName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "clusterManagers");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetworkCloud/clusterManagers/{clusterManagerName}",
+            "resourceGroupName");
+        this.clusterManagerName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetworkCloud/clusterManagers/{clusterManagerName}",
+            "clusterManagerName");
     }
 
     public ClusterManager refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getClusterManagers()
-            .getByResourceGroupWithResponse(resourceGroupName, clusterManagerName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ClusterManager refresh(Context context) {
@@ -305,6 +301,11 @@ public final class ClusterManagerImpl implements ClusterManager, ClusterManager.
         return this;
     }
 
+    public ClusterManagerImpl withRolloutRing(Integer rolloutRing) {
+        this.innerModel().withRolloutRing(rolloutRing);
+        return this;
+    }
+
     public ClusterManagerImpl withVmSize(String vmSize) {
         this.innerModel().withVmSize(vmSize);
         return this;
@@ -328,6 +329,11 @@ public final class ClusterManagerImpl implements ClusterManager, ClusterManager.
             this.updateIfNoneMatch = ifNoneMatch;
             return this;
         }
+    }
+
+    public ClusterManagerImpl withProperties(ClusterManagerPatchProperties properties) {
+        this.updateClusterManagerUpdateParameters.withProperties(properties);
+        return this;
     }
 
     private boolean isInCreateMode() {

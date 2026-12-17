@@ -11,7 +11,7 @@ public final class RemoteSupportSessionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RemoteSupportSession model = BinaryData.fromString(
-            "{\"sessionId\":\"hgbvqtan\",\"sessionStartTime\":\"2021-01-09T06:54:15Z\",\"sessionEndTime\":\"2021-10-28T03:20:51Z\",\"accessLevel\":\"Diagnostics\",\"transcriptLocation\":\"hp\"}")
+            "{\"sessionId\":\"jbzbomvzzbtdcq\",\"sessionStartTime\":\"2021-01-23T19:15:55Z\",\"sessionEndTime\":\"2021-04-01T22:39:22Z\",\"accessLevel\":\"Diagnostics\",\"transcriptLocation\":\"iylwdshfssnr\"}")
             .toObject(RemoteSupportSession.class);
     }
 }

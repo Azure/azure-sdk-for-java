@@ -46,7 +46,7 @@ public final class ActiveDirectoryConfigsImpl implements ActiveDirectoryConfigs 
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String activeDirectoryConfigName) {
-        this.serviceClient().delete(resourceGroupName, activeDirectoryConfigName);
+        this.delete(resourceGroupName, activeDirectoryConfigName, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String activeDirectoryConfigName, Context context) {
@@ -54,8 +54,7 @@ public final class ActiveDirectoryConfigsImpl implements ActiveDirectoryConfigs 
     }
 
     public PagedIterable<ActiveDirectoryConfig> listByResourceGroup(String resourceGroupName) {
-        PagedIterable<ActiveDirectoryConfigInner> inner = this.serviceClient().listByResourceGroup(resourceGroupName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ActiveDirectoryConfigImpl(inner1, this.manager()));
+        return this.listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
     public PagedIterable<ActiveDirectoryConfig> listByResourceGroup(String resourceGroupName, Context context) {
@@ -65,8 +64,7 @@ public final class ActiveDirectoryConfigsImpl implements ActiveDirectoryConfigs 
     }
 
     public PagedIterable<ActiveDirectoryConfig> list() {
-        PagedIterable<ActiveDirectoryConfigInner> inner = this.serviceClient().list();
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ActiveDirectoryConfigImpl(inner1, this.manager()));
+        return this.list(Context.NONE);
     }
 
     public PagedIterable<ActiveDirectoryConfig> list(Context context) {
@@ -75,59 +73,30 @@ public final class ActiveDirectoryConfigsImpl implements ActiveDirectoryConfigs 
     }
 
     public ActiveDirectoryConfig getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String activeDirectoryConfigName = ResourceManagerUtils.getValueFromIdByName(id, "activeDirectoryConfigs");
-        if (activeDirectoryConfigName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'activeDirectoryConfigs'.", id)));
-        }
-        return this.getByResourceGroupWithResponse(resourceGroupName, activeDirectoryConfigName, Context.NONE)
-            .getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<ActiveDirectoryConfig> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String activeDirectoryConfigName = ResourceManagerUtils.getValueFromIdByName(id, "activeDirectoryConfigs");
-        if (activeDirectoryConfigName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'activeDirectoryConfigs'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/activeDirectoryConfigs/{activeDirectoryConfigName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String activeDirectoryConfigName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/activeDirectoryConfigs/{activeDirectoryConfigName}",
+            "activeDirectoryConfigName", "activeDirectoryConfigs", LOGGER);
         return this.getByResourceGroupWithResponse(resourceGroupName, activeDirectoryConfigName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String activeDirectoryConfigName = ResourceManagerUtils.getValueFromIdByName(id, "activeDirectoryConfigs");
-        if (activeDirectoryConfigName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'activeDirectoryConfigs'.", id)));
-        }
-        this.delete(resourceGroupName, activeDirectoryConfigName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String activeDirectoryConfigName = ResourceManagerUtils.getValueFromIdByName(id, "activeDirectoryConfigs");
-        if (activeDirectoryConfigName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'activeDirectoryConfigs'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/activeDirectoryConfigs/{activeDirectoryConfigName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String activeDirectoryConfigName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/activeDirectoryConfigs/{activeDirectoryConfigName}",
+            "activeDirectoryConfigName", "activeDirectoryConfigs", LOGGER);
         this.delete(resourceGroupName, activeDirectoryConfigName, context);
     }
 

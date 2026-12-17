@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -56,21 +55,14 @@ public final class VaultJobExtendedInfo implements JsonSerializable<VaultJobExte
      * @throws IOException If an error occurs while reading the VaultJobExtendedInfo.
      */
     public static VaultJobExtendedInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultJobExtendedInfo deserializedVaultJobExtendedInfo = new VaultJobExtendedInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VaultJobExtendedInfo::new, (deserializedVaultJobExtendedInfo, fieldName, reader) -> {
                 if ("propertyBag".equals(fieldName)) {
                     Map<String, String> propertyBag = reader.readMap(reader1 -> reader1.getString());
                     deserializedVaultJobExtendedInfo.propertyBag = propertyBag;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultJobExtendedInfo;
-        });
+            });
     }
 }

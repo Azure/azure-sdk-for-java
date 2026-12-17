@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -137,13 +136,8 @@ public final class AutomaticZoneRebalancingPolicy implements JsonSerializable<Au
      * @throws IOException If an error occurs while reading the AutomaticZoneRebalancingPolicy.
      */
     public static AutomaticZoneRebalancingPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomaticZoneRebalancingPolicy deserializedAutomaticZoneRebalancingPolicy
-                = new AutomaticZoneRebalancingPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutomaticZoneRebalancingPolicy::new, (deserializedAutomaticZoneRebalancingPolicy, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedAutomaticZoneRebalancingPolicy.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("rebalanceStrategy".equals(fieldName)) {
@@ -155,9 +149,6 @@ public final class AutomaticZoneRebalancingPolicy implements JsonSerializable<Au
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutomaticZoneRebalancingPolicy;
-        });
+            });
     }
 }

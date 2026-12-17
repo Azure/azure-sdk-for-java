@@ -12,9 +12,9 @@ public final class ValidatedSolutionRecipeInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidatedSolutionRecipeInfo model
-            = BinaryData.fromString("{\"solutionType\":\"jihw\",\"version\":\"ebiphryvcjwqwoq\"}")
+            = BinaryData.fromString("{\"solutionType\":\"frkgwltxeq\",\"version\":\"pxgzdyimsfayor\"}")
                 .toObject(ValidatedSolutionRecipeInfo.class);
-        Assertions.assertEquals("jihw", model.solutionType());
-        Assertions.assertEquals("ebiphryvcjwqwoq", model.version());
+        Assertions.assertEquals("frkgwltxeq", model.solutionType());
+        Assertions.assertEquals("pxgzdyimsfayor", model.version());
     }
 }

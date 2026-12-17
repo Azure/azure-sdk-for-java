@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.ServiceDiagnosticSettingsOperationsClient;
 import com.azure.resourcemanager.monitor.fluent.models.ServiceDiagnosticSettingsResourceInner;
 import com.azure.resourcemanager.monitor.models.ServiceDiagnosticSettingsResourcePatch;
@@ -90,31 +92,26 @@ public final class ServiceDiagnosticSettingsOperationsClientImpl implements Serv
             Context context);
     }
 
-    /**
-     * Gets the active diagnostic settings for the specified resource. **WARNING**: This method will be deprecated in
-     * future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the active diagnostic settings for the specified resource along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_ONE_SIX_ZERO_NINE_ZERO_ONE = "2016-09-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ServiceDiagnosticSettingsResourceInner>> getWithResponseAsync(String resourceUri) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2016-09-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceUri, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_NINE_ZERO_ONE,
+            resourceUri, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -132,99 +129,55 @@ public final class ServiceDiagnosticSettingsOperationsClientImpl implements Serv
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceDiagnosticSettingsResourceInner>> getWithResponseAsync(String resourceUri,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2016-09-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, resourceUri, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_NINE_ZERO_ONE, resourceUri,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the active diagnostic settings for the specified resource. **WARNING**: This method will be deprecated in
-     * future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the active diagnostic settings for the specified resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServiceDiagnosticSettingsResourceInner> getAsync(String resourceUri) {
         return getWithResponseAsync(resourceUri).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the active diagnostic settings for the specified resource. **WARNING**: This method will be deprecated in
-     * future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the active diagnostic settings for the specified resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceDiagnosticSettingsResourceInner> getWithResponse(String resourceUri, Context context) {
         return getWithResponseAsync(resourceUri, context).block();
     }
 
-    /**
-     * Gets the active diagnostic settings for the specified resource. **WARNING**: This method will be deprecated in
-     * future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the active diagnostic settings for the specified resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceDiagnosticSettingsResourceInner get(String resourceUri) {
         return getWithResponse(resourceUri, Context.NONE).getValue();
     }
 
-    /**
-     * Create or update new diagnostic settings for the specified resource. **WARNING**: This method will be deprecated
-     * in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param parameters Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ServiceDiagnosticSettingsResourceInner>> createOrUpdateWithResponseAsync(String resourceUri,
         ServiceDiagnosticSettingsResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2016-09-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion, resourceUri,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_ONE_SIX_ZERO_NINE_ZERO_ONE, resourceUri, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -243,37 +196,24 @@ public final class ServiceDiagnosticSettingsOperationsClientImpl implements Serv
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceDiagnosticSettingsResourceInner>> createOrUpdateWithResponseAsync(String resourceUri,
         ServiceDiagnosticSettingsResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2016-09-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, resourceUri, contentType, accept,
-            parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_NINE_ZERO_ONE, resourceUri,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Create or update new diagnostic settings for the specified resource. **WARNING**: This method will be deprecated
-     * in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param parameters Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServiceDiagnosticSettingsResourceInner> createOrUpdateAsync(String resourceUri,
         ServiceDiagnosticSettingsResourceInner parameters) {
@@ -281,76 +221,41 @@ public final class ServiceDiagnosticSettingsOperationsClientImpl implements Serv
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update new diagnostic settings for the specified resource. **WARNING**: This method will be deprecated
-     * in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param parameters Parameters supplied to the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceDiagnosticSettingsResourceInner> createOrUpdateWithResponse(String resourceUri,
         ServiceDiagnosticSettingsResourceInner parameters, Context context) {
         return createOrUpdateWithResponseAsync(resourceUri, parameters, context).block();
     }
 
-    /**
-     * Create or update new diagnostic settings for the specified resource. **WARNING**: This method will be deprecated
-     * in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param parameters Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceDiagnosticSettingsResourceInner createOrUpdate(String resourceUri,
         ServiceDiagnosticSettingsResourceInner parameters) {
         return createOrUpdateWithResponse(resourceUri, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Updates an existing ServiceDiagnosticSettingsResource. To update other fields use the CreateOrUpdate method.
-     * **WARNING**: This method will be deprecated in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param serviceDiagnosticSettingsResource Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ServiceDiagnosticSettingsResourceInner>> updateWithResponseAsync(String resourceUri,
         ServiceDiagnosticSettingsResourcePatch serviceDiagnosticSettingsResource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceDiagnosticSettingsResource == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceDiagnosticSettingsResource is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceDiagnosticSettingsResource, "serviceDiagnosticSettingsResource"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             serviceDiagnosticSettingsResource.validate();
         }
-        final String apiVersion = "2016-09-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion, resourceUri, contentType,
-                accept, serviceDiagnosticSettingsResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_NINE_ZERO_ONE, resourceUri,
+                APPLICATION_JSON, APPLICATION_JSON, serviceDiagnosticSettingsResource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -369,38 +274,25 @@ public final class ServiceDiagnosticSettingsOperationsClientImpl implements Serv
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceDiagnosticSettingsResourceInner>> updateWithResponseAsync(String resourceUri,
         ServiceDiagnosticSettingsResourcePatch serviceDiagnosticSettingsResource, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceUri == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceUri is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceUri, "resourceUri")) != null) {
+            return Mono.error(validationError);
         }
-        if (serviceDiagnosticSettingsResource == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter serviceDiagnosticSettingsResource is required and cannot be null."));
+        if ((validationError = validateNotNull(serviceDiagnosticSettingsResource, "serviceDiagnosticSettingsResource"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             serviceDiagnosticSettingsResource.validate();
         }
-        final String apiVersion = "2016-09-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, resourceUri, contentType, accept,
-            serviceDiagnosticSettingsResource, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_NINE_ZERO_ONE, resourceUri,
+            APPLICATION_JSON, APPLICATION_JSON, serviceDiagnosticSettingsResource, context);
     }
 
-    /**
-     * Updates an existing ServiceDiagnosticSettingsResource. To update other fields use the CreateOrUpdate method.
-     * **WARNING**: This method will be deprecated in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param serviceDiagnosticSettingsResource Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ServiceDiagnosticSettingsResourceInner> updateAsync(String resourceUri,
         ServiceDiagnosticSettingsResourcePatch serviceDiagnosticSettingsResource) {
@@ -408,35 +300,14 @@ public final class ServiceDiagnosticSettingsOperationsClientImpl implements Serv
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates an existing ServiceDiagnosticSettingsResource. To update other fields use the CreateOrUpdate method.
-     * **WARNING**: This method will be deprecated in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param serviceDiagnosticSettingsResource Parameters supplied to the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceDiagnosticSettingsResourceInner> updateWithResponse(String resourceUri,
         ServiceDiagnosticSettingsResourcePatch serviceDiagnosticSettingsResource, Context context) {
         return updateWithResponseAsync(resourceUri, serviceDiagnosticSettingsResource, context).block();
     }
 
-    /**
-     * Updates an existing ServiceDiagnosticSettingsResource. To update other fields use the CreateOrUpdate method.
-     * **WARNING**: This method will be deprecated in future releases.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param serviceDiagnosticSettingsResource Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of a service diagnostic setting.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceDiagnosticSettingsResourceInner update(String resourceUri,
         ServiceDiagnosticSettingsResourcePatch serviceDiagnosticSettingsResource) {

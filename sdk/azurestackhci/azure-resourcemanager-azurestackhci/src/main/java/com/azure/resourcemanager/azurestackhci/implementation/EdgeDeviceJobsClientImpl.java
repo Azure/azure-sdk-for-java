@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeDeviceJobsClient;
@@ -166,6 +167,8 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a EdgeDeviceJob.
      * 
@@ -180,11 +183,8 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EdgeDeviceJobInner>> getWithResponseAsync(String resourceUri, String edgeDeviceName,
         String jobsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                edgeDeviceName, jobsName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            edgeDeviceName, jobsName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -204,37 +204,15 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EdgeDeviceJob along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EdgeDeviceJobInner> getWithResponse(String resourceUri, String edgeDeviceName, String jobsName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, edgeDeviceName,
-            jobsName, accept, context);
+            jobsName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EdgeDeviceJob.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeDeviceJobInner get(String resourceUri, String edgeDeviceName, String jobsName) {
         return getWithResponse(resourceUri, edgeDeviceName, jobsName, Context.NONE).getValue();
@@ -255,12 +233,10 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri, String edgeDeviceName,
         String jobsName, EdgeDeviceJobInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, edgeDeviceName, jobsName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                edgeDeviceName, jobsName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -278,10 +254,7 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String edgeDeviceName, String jobsName,
         EdgeDeviceJobInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            edgeDeviceName, jobsName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceUri, edgeDeviceName, jobsName, resource, Context.NONE);
     }
 
     /**
@@ -300,10 +273,8 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String edgeDeviceName, String jobsName,
         EdgeDeviceJobInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            edgeDeviceName, jobsName, contentType, accept, resource, context);
+            edgeDeviceName, jobsName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -327,39 +298,14 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
             EdgeDeviceJobInner.class, EdgeDeviceJobInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of edgeDevice Jobs resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeDeviceJobInner>, EdgeDeviceJobInner> beginCreateOrUpdate(String resourceUri,
         String edgeDeviceName, String jobsName, EdgeDeviceJobInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceUri, edgeDeviceName, jobsName, resource);
-        return this.client.<EdgeDeviceJobInner, EdgeDeviceJobInner>getLroResult(response, EdgeDeviceJobInner.class,
-            EdgeDeviceJobInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceUri, edgeDeviceName, jobsName, resource, Context.NONE);
     }
 
-    /**
-     * Create a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of edgeDevice Jobs resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeDeviceJobInner>, EdgeDeviceJobInner> beginCreateOrUpdate(String resourceUri,
         String edgeDeviceName, String jobsName, EdgeDeviceJobInner resource, Context context) {
@@ -388,41 +334,19 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return edgeDevice Jobs resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeDeviceJobInner createOrUpdate(String resourceUri, String edgeDeviceName, String jobsName,
         EdgeDeviceJobInner resource) {
-        return beginCreateOrUpdate(resourceUri, edgeDeviceName, jobsName, resource).getFinalResult();
+        return createOrUpdate(resourceUri, edgeDeviceName, jobsName, resource, Context.NONE);
     }
 
-    /**
-     * Create a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return edgeDevice Jobs resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeDeviceJobInner createOrUpdate(String resourceUri, String edgeDeviceName, String jobsName,
         EdgeDeviceJobInner resource, Context context) {
-        return beginCreateOrUpdate(resourceUri, edgeDeviceName, jobsName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceUri, edgeDeviceName, jobsName, resource, context));
     }
 
     /**
@@ -439,10 +363,8 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri, String edgeDeviceName,
         String jobsName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                edgeDeviceName, jobsName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, edgeDeviceName, jobsName, context), () -> this.client.getContext());
     }
 
     /**
@@ -458,8 +380,7 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceUri, String edgeDeviceName, String jobsName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, edgeDeviceName,
-            jobsName, Context.NONE);
+        return deleteWithResponse(resourceUri, edgeDeviceName, jobsName, Context.NONE);
     }
 
     /**
@@ -500,35 +421,13 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String edgeDeviceName, String jobsName) {
-        Response<BinaryData> response = deleteWithResponse(resourceUri, edgeDeviceName, jobsName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceUri, edgeDeviceName, jobsName, Context.NONE);
     }
 
-    /**
-     * Delete a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String edgeDeviceName, String jobsName,
         Context context) {
@@ -553,35 +452,16 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String edgeDeviceName, String jobsName) {
-        beginDelete(resourceUri, edgeDeviceName, jobsName).getFinalResult();
+        delete(resourceUri, edgeDeviceName, jobsName, Context.NONE);
     }
 
-    /**
-     * Delete a EdgeDeviceJob.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param jobsName Name of EdgeDevice Job.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String edgeDeviceName, String jobsName, Context context) {
-        beginDelete(resourceUri, edgeDeviceName, jobsName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceUri, edgeDeviceName, jobsName, context));
     }
 
     /**
@@ -598,13 +478,12 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeDeviceJobInner>> listByEdgeDeviceSinglePageAsync(String resourceUri,
         String edgeDeviceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEdgeDevice(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, edgeDeviceName, accept, context))
-            .<PagedResponse<EdgeDeviceJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEdgeDevice(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, edgeDeviceName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -628,25 +507,6 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param edgeDeviceName Name of Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeDeviceJob list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EdgeDeviceJobInner> listByEdgeDeviceSinglePage(String resourceUri, String edgeDeviceName) {
-        final String accept = "application/json";
-        Response<EdgeDeviceJobListResult> res = service.listByEdgeDeviceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, edgeDeviceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List EdgeDeviceJob resources by EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -656,40 +516,18 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeDeviceJobInner> listByEdgeDeviceSinglePage(String resourceUri, String edgeDeviceName,
         Context context) {
-        final String accept = "application/json";
         Response<EdgeDeviceJobListResult> res = service.listByEdgeDeviceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, edgeDeviceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), resourceUri, edgeDeviceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List EdgeDeviceJob resources by EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeDeviceJob list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeDeviceJobInner> listByEdgeDevice(String resourceUri, String edgeDeviceName) {
-        return new PagedIterable<>(() -> listByEdgeDeviceSinglePage(resourceUri, edgeDeviceName),
-            nextLink -> listByEdgeDeviceNextSinglePage(nextLink));
+        return listByEdgeDevice(resourceUri, edgeDeviceName, Context.NONE);
     }
 
-    /**
-     * List EdgeDeviceJob resources by EdgeDevice.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param edgeDeviceName Name of Device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeDeviceJob list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeDeviceJobInner> listByEdgeDevice(String resourceUri, String edgeDeviceName,
         Context context) {
@@ -709,12 +547,10 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeDeviceJobInner>> listByEdgeDeviceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEdgeDeviceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EdgeDeviceJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEdgeDeviceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -728,11 +564,7 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeDeviceJobInner> listByEdgeDeviceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EdgeDeviceJobListResult> res
-            = service.listByEdgeDeviceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByEdgeDeviceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -747,10 +579,8 @@ public final class EdgeDeviceJobsClientImpl implements EdgeDeviceJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeDeviceJobInner> listByEdgeDeviceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EdgeDeviceJobListResult> res
-            = service.listByEdgeDeviceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByEdgeDeviceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

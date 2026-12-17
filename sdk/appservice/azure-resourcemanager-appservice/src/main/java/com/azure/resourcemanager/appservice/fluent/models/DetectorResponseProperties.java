@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.DataProviderMetadata;
 import com.azure.resourcemanager.appservice.models.DetectorInfo;
@@ -146,12 +145,8 @@ public final class DetectorResponseProperties implements JsonSerializable<Detect
      * @throws IOException If an error occurs while reading the DetectorResponseProperties.
      */
     public static DetectorResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DetectorResponseProperties deserializedDetectorResponseProperties = new DetectorResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DetectorResponseProperties::new, (deserializedDetectorResponseProperties, fieldName, reader) -> {
                 if ("metadata".equals(fieldName)) {
                     deserializedDetectorResponseProperties.metadata = DetectorInfo.fromJson(reader);
                 } else if ("dataset".equals(fieldName)) {
@@ -169,9 +164,6 @@ public final class DetectorResponseProperties implements JsonSerializable<Detect
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDetectorResponseProperties;
-        });
+            });
     }
 }

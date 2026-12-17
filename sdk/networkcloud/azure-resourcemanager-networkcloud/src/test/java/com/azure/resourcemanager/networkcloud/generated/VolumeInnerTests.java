@@ -16,31 +16,31 @@ public final class VolumeInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeInner model = BinaryData.fromString(
-            "{\"properties\":{\"sizeMiB\":1729116644305213337,\"storageApplianceId\":\"htomflrytswfp\",\"allocatedSizeMiB\":7106258411472210858,\"assignedStorageApplianceId\":\"cxnmskwhqjjyslu\",\"attachedTo\":[\"shhkvpedw\",\"slsrhmpq\",\"wwsko\",\"dcbrwimuvq\"],\"detailedStatus\":\"Active\",\"detailedStatusMessage\":\"ovyrrleaesinu\",\"serialNumber\":\"ljqobbpihehcecyb\",\"provisioningState\":\"Accepted\"},\"etag\":\"rjb\",\"extendedLocation\":{\"name\":\"mpxdlvy\",\"type\":\"CustomLocation\"},\"location\":\"e\",\"tags\":{\"qwjksghudgz\":\"s\",\"ggsvoujkxibdaf\":\"xog\",\"xfbvfb\":\"rkmdyom\",\"rhpw\":\"dy\"},\"id\":\"gddeimaw\",\"name\":\"o\",\"type\":\"gkkumuikjcj\"}")
+            "{\"properties\":{\"sizeMiB\":7439641289820148849,\"storageApplianceId\":\"pngajin\",\"allocatedSizeMiB\":6727021117660261427,\"assignedStorageApplianceId\":\"wrtmjfjmy\",\"attachedTo\":[\"lzhcoxovnekh\",\"nlusfnrd\",\"jxtxrdc\",\"tjvidt\"],\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"uslvyjtcvuwkasi\",\"serialNumber\":\"esfuught\",\"provisioningState\":\"Provisioning\"},\"etag\":\"cjxeygt\",\"extendedLocation\":{\"name\":\"hxuicbuewmrs\",\"type\":\"EdgeZone\"},\"location\":\"lx\",\"tags\":{\"aqehg\":\"hwpusxj\",\"tu\":\"dohzjq\"},\"id\":\"o\",\"name\":\"gebx\",\"type\":\"cnwfepbnwgfmxjg\"}")
             .toObject(VolumeInner.class);
-        Assertions.assertEquals("e", model.location());
-        Assertions.assertEquals("s", model.tags().get("qwjksghudgz"));
-        Assertions.assertEquals("mpxdlvy", model.extendedLocation().name());
-        Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
-        Assertions.assertEquals(1729116644305213337L, model.sizeMiB());
-        Assertions.assertEquals("htomflrytswfp", model.storageApplianceId());
+        Assertions.assertEquals("lx", model.location());
+        Assertions.assertEquals("hwpusxj", model.tags().get("aqehg"));
+        Assertions.assertEquals("hxuicbuewmrs", model.extendedLocation().name());
+        Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
+        Assertions.assertEquals(7439641289820148849L, model.sizeMiB());
+        Assertions.assertEquals("pngajin", model.storageApplianceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeInner model = new VolumeInner().withLocation("e")
-            .withTags(mapOf("qwjksghudgz", "s", "ggsvoujkxibdaf", "xog", "xfbvfb", "rkmdyom", "rhpw", "dy"))
+        VolumeInner model = new VolumeInner().withLocation("lx")
+            .withTags(mapOf("aqehg", "hwpusxj", "tu", "dohzjq"))
             .withExtendedLocation(
-                new ExtendedLocation().withName("mpxdlvy").withType(ExtendedLocationType.CUSTOM_LOCATION))
-            .withSizeMiB(1729116644305213337L)
-            .withStorageApplianceId("htomflrytswfp");
+                new ExtendedLocation().withName("hxuicbuewmrs").withType(ExtendedLocationType.EDGE_ZONE))
+            .withSizeMiB(7439641289820148849L)
+            .withStorageApplianceId("pngajin");
         model = BinaryData.fromObject(model).toObject(VolumeInner.class);
-        Assertions.assertEquals("e", model.location());
-        Assertions.assertEquals("s", model.tags().get("qwjksghudgz"));
-        Assertions.assertEquals("mpxdlvy", model.extendedLocation().name());
-        Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
-        Assertions.assertEquals(1729116644305213337L, model.sizeMiB());
-        Assertions.assertEquals("htomflrytswfp", model.storageApplianceId());
+        Assertions.assertEquals("lx", model.location());
+        Assertions.assertEquals("hwpusxj", model.tags().get("aqehg"));
+        Assertions.assertEquals("hxuicbuewmrs", model.extendedLocation().name());
+        Assertions.assertEquals(ExtendedLocationType.EDGE_ZONE, model.extendedLocation().type());
+        Assertions.assertEquals(7439641289820148849L, model.sizeMiB());
+        Assertions.assertEquals("pngajin", model.storageApplianceId());
     }
 
     // Use "Map.of" if available

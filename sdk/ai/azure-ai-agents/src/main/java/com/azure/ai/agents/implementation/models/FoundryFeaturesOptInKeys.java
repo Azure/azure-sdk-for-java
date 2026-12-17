@@ -39,11 +39,6 @@ public enum FoundryFeaturesOptInKeys {
     ROUTINES_V2_PREVIEW("Routines=V2Preview"),
 
     /**
-     * Enum value Skills=V1Preview.
-     */
-    SKILLS_V1_PREVIEW("Skills=V1Preview"),
-
-    /**
      * Enum value DataGenerationJobs=V1Preview.
      */
     DATA_GENERATION_JOBS_V1_PREVIEW("DataGenerationJobs=V1Preview"),
@@ -54,9 +49,19 @@ public enum FoundryFeaturesOptInKeys {
     MODELS_V1_PREVIEW("Models=V1Preview"),
 
     /**
-     * Enum value AgentsOptimization=V2Preview.
+     * Enum value ModelRouterControls=V1Preview.
      */
-    AGENTS_OPTIMIZATION_V2_PREVIEW("AgentsOptimization=V2Preview");
+    MODEL_ROUTER_CONTROLS_V1_PREVIEW("ModelRouterControls=V1Preview"),
+
+    /**
+     * Enum value FineTuningSessions=V1Preview.
+     */
+    FINETUNING_SESSIONS_V1_PREVIEW("FineTuningSessions=V1Preview"),
+
+    /**
+     * Connection authorizations preview: get, grant, and revoke a user's authorization of a connection for an agent.
+     */
+    CONNECTION_AUTHORIZATIONS_V1_PREVIEW("ConnectionAuthorizations=V1Preview");
 
     /**
      * The actual serialized value for a FoundryFeaturesOptInKeys instance.

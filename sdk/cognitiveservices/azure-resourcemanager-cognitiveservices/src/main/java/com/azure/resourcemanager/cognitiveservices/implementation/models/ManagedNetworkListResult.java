@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ManagedNetworkSettingsPropertiesBasicResourceInner;
 import java.io.IOException;
@@ -75,12 +74,8 @@ public final class ManagedNetworkListResult implements JsonSerializable<ManagedN
      * @throws IOException If an error occurs while reading the ManagedNetworkListResult.
      */
     public static ManagedNetworkListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedNetworkListResult deserializedManagedNetworkListResult = new ManagedNetworkListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedNetworkListResult::new, (deserializedManagedNetworkListResult, fieldName, reader) -> {
                 if ("nextLink".equals(fieldName)) {
                     deserializedManagedNetworkListResult.nextLink = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -90,9 +85,6 @@ public final class ManagedNetworkListResult implements JsonSerializable<ManagedN
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedNetworkListResult;
-        });
+            });
     }
 }

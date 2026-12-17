@@ -10,7 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -22,12 +26,18 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.cloud.context.refresh.ContextRefresher;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationProperties;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationStoreMonitoring;
@@ -38,6 +48,8 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.properties.
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 public class AppConfigurationRefreshEndpointTest {
 
@@ -110,14 +122,12 @@ public class AppConfigurationRefreshEndpointTest {
         AppConfigurationProperties properties = new AppConfigurationProperties();
 
         properties.setStores(configStores);
-        allRequestParams.put(tokenName, tokenSecret);
-
         AppConfigurationRefreshEndpoint endpoint = new AppConfigurationRefreshEndpoint(contextRefresher, properties);
 
         when(lines.collect(Mockito.any())).thenReturn("[{\r\n"
             + "  \"id\": \"2d1781af-3a4c-4d7c-bd0c-e34b19da4e66\",\r\n"
             + "  \"topic\":" + TOPIC + ",\r\n"
-            + " \"subject\": \"https://fake.test.azconfig.io/kv/Foo?label=FizzBuzz\",\r\n"
+            + " \"subject\": \"\",\r\n"
             + "  \"data\": {\r\n"
             + "    \"validationCode\": \"512d38b6-c7b8-40c8-89fe-f46f9e9622b6\",\r\n"
             + "    \"validationUrl\":" + VALIDATION_URL + ",\r\n"
@@ -129,8 +139,37 @@ public class AppConfigurationRefreshEndpointTest {
             + "  \"dataVersion\": \"1\"\r\n"
             + "}]");
 
-        assertEquals("{ \"validationResponse\": \"512d38b6-c7b8-40c8-89fe-f46f9e9622b6\"}",
-            endpoint.refresh(request, response, allRequestParams));
+        JsonNode result = JsonMapper.builder().build().readTree(endpoint.refresh(request, response, allRequestParams));
+        assertEquals("512d38b6-c7b8-40c8-89fe-f46f9e9622b6", result.get("validationResponse").asString());
+        verifyNoInteractions(publisher, contextRefresher);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "text/plain, text/html",
+        "text/plain, 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+        "text/plain, */*",
+        "application/json, text/html",
+        "application/json, application/json"
+    })
+    public void webHookValidationReturnsJson(String contentType, String accept) throws Exception {
+        AppConfigurationProperties properties = new AppConfigurationProperties();
+        properties.setStores(configStores);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new TestRefreshController(contextRefresher, properties)).build();
+        JsonMapper mapper = JsonMapper.builder().build();
+        String validationCode = "<script>alert(1)</script>\"\\\n";
+        String requestBody = mapper.writeValueAsString(
+            Map.of("x", "=", "subject", "", "validationCode", validationCode)) + "\r\n";
+
+        String responseBody = mvc.perform(post("/").contentType(contentType).accept(accept).content(requestBody))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andReturn().getResponse().getContentAsString();
+
+        JsonNode result = mapper.readTree(responseBody);
+        assertEquals(1, result.size());
+        assertEquals(validationCode, result.get("validationResponse").asString());
+        verifyNoInteractions(publisher, contextRefresher);
     }
 
     @Test
@@ -270,6 +309,14 @@ public class AppConfigurationRefreshEndpointTest {
         when(lines.collect(Mockito.any())).thenReturn(getResetNotification());
 
         assertEquals(HttpStatus.UNAUTHORIZED.getReasonPhrase(), endpoint.refresh(request, response, allRequestParams));
+    }
+
+    // Expose the inherited handler to MVC without changing production Actuator endpoint registration.
+    @RestController
+    private static class TestRefreshController extends AppConfigurationRefreshEndpoint {
+        TestRefreshController(ContextRefresher contextRefresher, AppConfigurationProperties properties) {
+            super(contextRefresher, properties);
+        }
     }
 
     private String getResetNotification() {

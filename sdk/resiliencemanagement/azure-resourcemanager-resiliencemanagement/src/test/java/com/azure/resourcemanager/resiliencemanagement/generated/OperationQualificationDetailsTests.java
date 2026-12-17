@@ -7,15 +7,43 @@ package com.azure.resourcemanager.resiliencemanagement.generated;
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.resiliencemanagement.models.OperationQualificationDetails;
 import com.azure.resourcemanager.resiliencemanagement.models.QualificationState;
+import com.azure.resourcemanager.resiliencemanagement.models.ResourceFeasibilityReviewStatus;
+import com.azure.resourcemanager.resiliencemanagement.models.ResourceFeasibilityReviewType;
 import org.junit.jupiter.api.Assertions;
 
 public final class OperationQualificationDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationQualificationDetails model = BinaryData.fromString(
-            "{\"qualificationState\":\"Qualified\",\"notQualifiedReasons\":[\"pfrxtrthzvay\",\"dwkqbrq\",\"bpaxhexiilivpdt\",\"irqtdqoa\"]}")
+            "{\"qualificationState\":\"Qualified\",\"notQualifiedReasons\":[\"tywubxcbihwq\",\"nfdn\",\"wjchrdg\",\"ihxumwctondzj\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"fdlwg\",\"currentTargetSku\":{\"sku\":\"tsbwtovvtgse\",\"vCpu\":800109726,\"ram\":405729519,\"monthlyPrice\":86.50866308786492,\"currency\":\"knpirgnepttwq\",\"offeringId\":\"niffcdmqnroj\"},\"status\":\"Unavailable\",\"recommendedTargetSkus\":[{\"sku\":\"nkrxfrddhcr\",\"vCpu\":2089008391,\"ram\":415634986,\"monthlyPrice\":52.32598811155832,\"currency\":\"sxiftozq\",\"offeringId\":\"hftwesgog\"},{\"sku\":\"zhonnxkrlgnyhmo\",\"vCpu\":759181941,\"ram\":954408257,\"monthlyPrice\":35.89205748038255,\"currency\":\"rghxjb\",\"offeringId\":\"qxvcxgfrpdsofb\"}]},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"rnsvbuswd\",\"currentTargetSku\":{\"sku\":\"yybyc\",\"vCpu\":81774332,\"ram\":1155428031,\"monthlyPrice\":60.749411943022366,\"currency\":\"f\",\"offeringId\":\"nopqgikyzirtx\"},\"status\":\"NotApplicable\",\"recommendedTargetSkus\":[{\"sku\":\"zejntps\",\"vCpu\":1675293509,\"ram\":354517921,\"monthlyPrice\":5.127976063922823,\"currency\":\"kr\",\"offeringId\":\"xtqmieoxor\"}]}]}")
             .toObject(OperationQualificationDetails.class);
         Assertions.assertEquals(QualificationState.QUALIFIED, model.qualificationState());
-        Assertions.assertEquals("pfrxtrthzvay", model.notQualifiedReasons().get(0));
+        Assertions.assertEquals("tywubxcbihwq", model.notQualifiedReasons().get(0));
+        Assertions.assertEquals(ResourceFeasibilityReviewType.SKU_CAPACITY,
+            model.resourceFeasibilityReviews().get(0).feasibilityType());
+        Assertions.assertEquals("fdlwg", model.resourceFeasibilityReviews().get(0).resourceType());
+        Assertions.assertEquals("tsbwtovvtgse", model.resourceFeasibilityReviews().get(0).currentTargetSku().sku());
+        Assertions.assertEquals(800109726, model.resourceFeasibilityReviews().get(0).currentTargetSku().vCpu());
+        Assertions.assertEquals(405729519, model.resourceFeasibilityReviews().get(0).currentTargetSku().ram());
+        Assertions.assertEquals(86.50866308786492D,
+            model.resourceFeasibilityReviews().get(0).currentTargetSku().monthlyPrice());
+        Assertions.assertEquals("knpirgnepttwq",
+            model.resourceFeasibilityReviews().get(0).currentTargetSku().currency());
+        Assertions.assertEquals("niffcdmqnroj",
+            model.resourceFeasibilityReviews().get(0).currentTargetSku().offeringId());
+        Assertions.assertEquals(ResourceFeasibilityReviewStatus.UNAVAILABLE,
+            model.resourceFeasibilityReviews().get(0).status());
+        Assertions.assertEquals("nkrxfrddhcr",
+            model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).sku());
+        Assertions.assertEquals(2089008391,
+            model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).vCpu());
+        Assertions.assertEquals(415634986,
+            model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).ram());
+        Assertions.assertEquals(52.32598811155832D,
+            model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).monthlyPrice());
+        Assertions.assertEquals("sxiftozq",
+            model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).currency());
+        Assertions.assertEquals("hftwesgog",
+            model.resourceFeasibilityReviews().get(0).recommendedTargetSkus().get(0).offeringId());
     }
 }

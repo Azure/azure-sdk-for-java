@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.security.keyvault.certificates.models.AdministratorContact;
 import java.io.IOException;
@@ -104,12 +103,8 @@ public final class OrganizationDetails implements JsonSerializable<OrganizationD
      */
     @Generated
     public static OrganizationDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OrganizationDetails deserializedOrganizationDetails = new OrganizationDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
+            OrganizationDetails::new, (deserializedOrganizationDetails, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedOrganizationDetails.id = reader.getString();
                 } else if ("admin_details".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class OrganizationDetails implements JsonSerializable<OrganizationD
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOrganizationDetails;
-        });
+            });
     }
 }

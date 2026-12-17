@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class WebPubSubKeysInner implements JsonSerializable<WebPubSubKeysI
      * @throws IOException If an error occurs while reading the WebPubSubKeysInner.
      */
     public static WebPubSubKeysInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebPubSubKeysInner deserializedWebPubSubKeysInner = new WebPubSubKeysInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WebPubSubKeysInner::new, (deserializedWebPubSubKeysInner, fieldName, reader) -> {
                 if ("primaryKey".equals(fieldName)) {
                     deserializedWebPubSubKeysInner.primaryKey = reader.getString();
                 } else if ("secondaryKey".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class WebPubSubKeysInner implements JsonSerializable<WebPubSubKeysI
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWebPubSubKeysInner;
-        });
+            });
     }
 }

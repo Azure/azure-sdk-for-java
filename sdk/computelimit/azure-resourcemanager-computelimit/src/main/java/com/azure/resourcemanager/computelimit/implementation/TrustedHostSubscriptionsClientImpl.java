@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.computelimit.implementation;
 
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.computelimit.fluent.TrustedHostSubscriptionsClient;
 import com.azure.resourcemanager.computelimit.fluent.models.TrustedHostSubscriptionInner;
 import com.azure.resourcemanager.computelimit.implementation.models.TrustedHostSubscriptionListResult;
@@ -153,6 +154,8 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Adds a host subscription to the guest subscription's list of trusted hosts. A guest
      * subscription can trust multiple host subscriptions; this only establishes trust and
@@ -173,12 +176,9 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TrustedHostSubscriptionInner>> createWithResponseAsync(String location,
         String hostSubscriptionId, TrustedHostSubscriptionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, hostSubscriptionId, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, hostSubscriptionId, APPLICATION_JSON, APPLICATION_JSON, resource,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -204,48 +204,16 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Adds a host subscription to the guest subscription's list of trusted hosts. A guest
-     * subscription can trust multiple host subscriptions; this only establishes trust and
-     * does not check the guest in to the host. Guest-to-host association is determined at
-     * check-in time, where a subscription can be a guest of at most one host per region.
-     * 
-     * @param location The name of the Azure region.
-     * @param hostSubscriptionId The name of the TrustedHostSubscription.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a host subscription that a guest subscription trusts for sharing compute limits.
-     * A guest subscription can trust multiple host subscriptions; establishing trust does
-     * not by itself associate the guest with a host along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TrustedHostSubscriptionInner> createWithResponse(String location, String hostSubscriptionId,
         TrustedHostSubscriptionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, hostSubscriptionId, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), location, hostSubscriptionId, APPLICATION_JSON, APPLICATION_JSON, resource,
+            context);
     }
 
-    /**
-     * Adds a host subscription to the guest subscription's list of trusted hosts. A guest
-     * subscription can trust multiple host subscriptions; this only establishes trust and
-     * does not check the guest in to the host. Guest-to-host association is determined at
-     * check-in time, where a subscription can be a guest of at most one host per region.
-     * 
-     * @param location The name of the Azure region.
-     * @param hostSubscriptionId The name of the TrustedHostSubscription.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a host subscription that a guest subscription trusts for sharing compute limits.
-     * A guest subscription can trust multiple host subscriptions; establishing trust does
-     * not by itself associate the guest with a host.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TrustedHostSubscriptionInner create(String location, String hostSubscriptionId,
         TrustedHostSubscriptionInner resource) {
@@ -266,11 +234,10 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TrustedHostSubscriptionInner>> getWithResponseAsync(String location,
         String hostSubscriptionId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, hostSubscriptionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, hostSubscriptionId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -288,35 +255,15 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
         return getWithResponseAsync(location, hostSubscriptionId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a host subscription that the guest subscription trusts.
-     * 
-     * @param location The name of the Azure region.
-     * @param hostSubscriptionId The name of the TrustedHostSubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a host subscription that the guest subscription trusts along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TrustedHostSubscriptionInner> getWithResponse(String location, String hostSubscriptionId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, hostSubscriptionId, accept, context);
+            location, hostSubscriptionId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a host subscription that the guest subscription trusts.
-     * 
-     * @param location The name of the Azure region.
-     * @param hostSubscriptionId The name of the TrustedHostSubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a host subscription that the guest subscription trusts.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TrustedHostSubscriptionInner get(String location, String hostSubscriptionId) {
         return getWithResponse(location, hostSubscriptionId, Context.NONE).getValue();
@@ -334,10 +281,10 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String location, String hostSubscriptionId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, hostSubscriptionId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, hostSubscriptionId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -355,32 +302,14 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
         return deleteWithResponseAsync(location, hostSubscriptionId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Removes a host subscription from the guest subscription's list of trusted hosts.
-     * 
-     * @param location The name of the Azure region.
-     * @param hostSubscriptionId The name of the TrustedHostSubscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String location, String hostSubscriptionId, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), location, hostSubscriptionId, context);
     }
 
-    /**
-     * Removes a host subscription from the guest subscription's list of trusted hosts.
-     * 
-     * @param location The name of the Azure region.
-     * @param hostSubscriptionId The name of the TrustedHostSubscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String location, String hostSubscriptionId) {
         deleteWithResponse(location, hostSubscriptionId, Context.NONE);
@@ -399,13 +328,12 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TrustedHostSubscriptionInner>>
         listBySubscriptionLocationResourceSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<TrustedHostSubscriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -427,25 +355,6 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
      * Lists all host subscriptions that the guest subscription trusts in a location.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TrustedHostSubscription list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TrustedHostSubscriptionInner> listBySubscriptionLocationResourceSinglePage(String location) {
-        final String accept = "application/json";
-        Response<TrustedHostSubscriptionListResult> res
-            = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all host subscriptions that the guest subscription trusts in a location.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -455,41 +364,19 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TrustedHostSubscriptionInner> listBySubscriptionLocationResourceSinglePage(String location,
         Context context) {
-        final String accept = "application/json";
         Response<TrustedHostSubscriptionListResult> res
             = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all host subscriptions that the guest subscription trusts in a location.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TrustedHostSubscription list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TrustedHostSubscriptionInner> listBySubscriptionLocationResource(String location) {
-        return new PagedIterable<>(() -> listBySubscriptionLocationResourceSinglePage(location),
-            nextLink -> listBySubscriptionLocationResourceNextSinglePage(nextLink));
+        return listBySubscriptionLocationResource(location, Context.NONE);
     }
 
-    /**
-     * Lists all host subscriptions that the guest subscription trusts in a location.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TrustedHostSubscription list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TrustedHostSubscriptionInner> listBySubscriptionLocationResource(String location,
         Context context) {
@@ -510,13 +397,11 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TrustedHostSubscriptionInner>>
         listBySubscriptionLocationResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<TrustedHostSubscriptionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -531,11 +416,7 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TrustedHostSubscriptionInner>
         listBySubscriptionLocationResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<TrustedHostSubscriptionListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionLocationResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -551,10 +432,8 @@ public final class TrustedHostSubscriptionsClientImpl implements TrustedHostSubs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TrustedHostSubscriptionInner>
         listBySubscriptionLocationResourceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<TrustedHostSubscriptionListResult> res
-            = service.listBySubscriptionLocationResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<TrustedHostSubscriptionListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

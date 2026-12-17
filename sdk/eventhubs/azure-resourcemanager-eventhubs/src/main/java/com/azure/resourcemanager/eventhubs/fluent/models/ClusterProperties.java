@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventhubs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventhubs.models.PlatformCapabilities;
 import com.azure.resourcemanager.eventhubs.models.ProvisioningState;
@@ -52,6 +51,11 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      * The platformCapabilities property.
      */
     private PlatformCapabilities platformCapabilities;
+
+    /*
+     * A value that indicates whether the cluster is zone redundant.
+     */
+    private Boolean zoneRedundant;
 
     /**
      * Creates an instance of ClusterProperties class.
@@ -146,6 +150,26 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     }
 
     /**
+     * Get the zoneRedundant property: A value that indicates whether the cluster is zone redundant.
+     * 
+     * @return the zoneRedundant value.
+     */
+    public Boolean zoneRedundant() {
+        return this.zoneRedundant;
+    }
+
+    /**
+     * Set the zoneRedundant property: A value that indicates whether the cluster is zone redundant.
+     * 
+     * @param zoneRedundant the zoneRedundant value to set.
+     * @return the ClusterProperties object itself.
+     */
+    public ClusterProperties withZoneRedundant(Boolean zoneRedundant) {
+        this.zoneRedundant = zoneRedundant;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -164,6 +188,7 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
         jsonWriter.writeStartObject();
         jsonWriter.writeBooleanField("supportsScaling", this.supportsScaling);
         jsonWriter.writeJsonField("platformCapabilities", this.platformCapabilities);
+        jsonWriter.writeBooleanField("zoneRedundant", this.zoneRedundant);
         return jsonWriter.writeEndObject();
     }
 
@@ -176,12 +201,8 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      * @throws IOException If an error occurs while reading the ClusterProperties.
      */
     public static ClusterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterProperties deserializedClusterProperties = new ClusterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterProperties::new, (deserializedClusterProperties, fieldName, reader) -> {
                 if ("createdAt".equals(fieldName)) {
                     deserializedClusterProperties.createdAt = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -196,12 +217,11 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                     deserializedClusterProperties.supportsScaling = reader.getNullable(JsonReader::getBoolean);
                 } else if ("platformCapabilities".equals(fieldName)) {
                     deserializedClusterProperties.platformCapabilities = PlatformCapabilities.fromJson(reader);
+                } else if ("zoneRedundant".equals(fieldName)) {
+                    deserializedClusterProperties.zoneRedundant = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterProperties;
-        });
+            });
     }
 }

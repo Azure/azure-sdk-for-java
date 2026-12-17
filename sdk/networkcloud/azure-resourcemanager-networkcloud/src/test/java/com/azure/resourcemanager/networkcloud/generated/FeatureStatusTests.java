@@ -11,7 +11,7 @@ public final class FeatureStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureStatus model = BinaryData.fromString(
-            "{\"detailedStatus\":\"Unknown\",\"detailedStatusMessage\":\"mbtxhwgf\",\"name\":\"rtawcoezb\",\"version\":\"ubskhudygoookkq\"}")
+            "{\"detailedStatus\":\"Running\",\"detailedStatusMessage\":\"f\",\"name\":\"nopqgikyzirtx\",\"version\":\"uxzejntpsew\"}")
             .toObject(FeatureStatus.class);
     }
 }

@@ -13,22 +13,22 @@ public final class CapacityRecommendationParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapacityRecommendationParameters model = BinaryData.fromString(
-            "{\"desiredLocations\":[\"ryo\",\"psoacctazakljl\",\"hbcryffdfdosyge\"],\"desiredSizes\":[\"ojakhmsbzjhcrze\",\"dphlxaolt\",\"qtrgqjbpfzfsinzg\",\"f\"],\"availabilityZones\":true}")
+            "{\"desiredLocations\":[\"njaqwixjspro\",\"vcputegj\"],\"desiredSizes\":[\"fdatsc\",\"dvpjhulsuuvmk\",\"ozkrwfndiodjpslw\"],\"availabilityZones\":true}")
             .toObject(CapacityRecommendationParameters.class);
-        Assertions.assertEquals("ryo", model.desiredLocations().get(0));
-        Assertions.assertEquals("ojakhmsbzjhcrze", model.desiredSizes().get(0));
+        Assertions.assertEquals("njaqwixjspro", model.desiredLocations().get(0));
+        Assertions.assertEquals("fdatsc", model.desiredSizes().get(0));
         Assertions.assertTrue(model.availabilityZones());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapacityRecommendationParameters model = new CapacityRecommendationParameters()
-            .withDesiredLocations(Arrays.asList("ryo", "psoacctazakljl", "hbcryffdfdosyge"))
-            .withDesiredSizes(Arrays.asList("ojakhmsbzjhcrze", "dphlxaolt", "qtrgqjbpfzfsinzg", "f"))
-            .withAvailabilityZones(true);
+        CapacityRecommendationParameters model
+            = new CapacityRecommendationParameters().withDesiredLocations(Arrays.asList("njaqwixjspro", "vcputegj"))
+                .withDesiredSizes(Arrays.asList("fdatsc", "dvpjhulsuuvmk", "ozkrwfndiodjpslw"))
+                .withAvailabilityZones(true);
         model = BinaryData.fromObject(model).toObject(CapacityRecommendationParameters.class);
-        Assertions.assertEquals("ryo", model.desiredLocations().get(0));
-        Assertions.assertEquals("ojakhmsbzjhcrze", model.desiredSizes().get(0));
+        Assertions.assertEquals("njaqwixjspro", model.desiredLocations().get(0));
+        Assertions.assertEquals("fdatsc", model.desiredSizes().get(0));
         Assertions.assertTrue(model.availabilityZones());
     }
 }

@@ -11,24 +11,22 @@ import org.junit.jupiter.api.Assertions;
 public final class DeploymentSettingStorageAdapterIpInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DeploymentSettingStorageAdapterIpInfo model = BinaryData
-            .fromString(
-                "{\"physicalNode\":\"xcyjmoadsuvarmy\",\"ipv4Address\":\"mjsjqb\",\"subnetMask\":\"hyxxrwlycoduhpk\"}")
-            .toObject(DeploymentSettingStorageAdapterIpInfo.class);
-        Assertions.assertEquals("xcyjmoadsuvarmy", model.physicalNode());
-        Assertions.assertEquals("mjsjqb", model.ipv4Address());
-        Assertions.assertEquals("hyxxrwlycoduhpk", model.subnetMask());
+        DeploymentSettingStorageAdapterIpInfo model
+            = BinaryData.fromString("{\"physicalNode\":\"m\",\"ipv4Address\":\"rtuzqogs\",\"subnetMask\":\"nevfdnw\"}")
+                .toObject(DeploymentSettingStorageAdapterIpInfo.class);
+        Assertions.assertEquals("m", model.physicalNode());
+        Assertions.assertEquals("rtuzqogs", model.ipv4Address());
+        Assertions.assertEquals("nevfdnw", model.subnetMask());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentSettingStorageAdapterIpInfo model
-            = new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("xcyjmoadsuvarmy")
-                .withIpv4Address("mjsjqb")
-                .withSubnetMask("hyxxrwlycoduhpk");
+        DeploymentSettingStorageAdapterIpInfo model = new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("m")
+            .withIpv4Address("rtuzqogs")
+            .withSubnetMask("nevfdnw");
         model = BinaryData.fromObject(model).toObject(DeploymentSettingStorageAdapterIpInfo.class);
-        Assertions.assertEquals("xcyjmoadsuvarmy", model.physicalNode());
-        Assertions.assertEquals("mjsjqb", model.ipv4Address());
-        Assertions.assertEquals("hyxxrwlycoduhpk", model.subnetMask());
+        Assertions.assertEquals("m", model.physicalNode());
+        Assertions.assertEquals("rtuzqogs", model.ipv4Address());
+        Assertions.assertEquals("nevfdnw", model.subnetMask());
     }
 }

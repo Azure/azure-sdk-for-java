@@ -12,24 +12,24 @@ public final class SanAdapterPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SanAdapterProperties model = BinaryData.fromString(
-            "{\"priorityValue8021ActionCluster\":445064797,\"priorityValue8021ActionSmb\":2101936696,\"bandwidthPercentageSmb\":1225956555,\"jumboPacket\":2091031438}")
+            "{\"priorityValue8021ActionCluster\":358858891,\"priorityValue8021ActionSmb\":2090410653,\"bandwidthPercentageSmb\":1110186498,\"jumboPacket\":242850063}")
             .toObject(SanAdapterProperties.class);
-        Assertions.assertEquals(445064797, model.priorityValue8021ActionCluster());
-        Assertions.assertEquals(2101936696, model.priorityValue8021ActionSmb());
-        Assertions.assertEquals(1225956555, model.bandwidthPercentageSmb());
-        Assertions.assertEquals(2091031438, model.jumboPacket());
+        Assertions.assertEquals(358858891, model.priorityValue8021ActionCluster());
+        Assertions.assertEquals(2090410653, model.priorityValue8021ActionSmb());
+        Assertions.assertEquals(1110186498, model.bandwidthPercentageSmb());
+        Assertions.assertEquals(242850063, model.jumboPacket());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SanAdapterProperties model = new SanAdapterProperties().withPriorityValue8021ActionCluster(445064797)
-            .withPriorityValue8021ActionSmb(2101936696)
-            .withBandwidthPercentageSmb(1225956555)
-            .withJumboPacket(2091031438);
+        SanAdapterProperties model = new SanAdapterProperties().withPriorityValue8021ActionCluster(358858891)
+            .withPriorityValue8021ActionSmb(2090410653)
+            .withBandwidthPercentageSmb(1110186498)
+            .withJumboPacket(242850063);
         model = BinaryData.fromObject(model).toObject(SanAdapterProperties.class);
-        Assertions.assertEquals(445064797, model.priorityValue8021ActionCluster());
-        Assertions.assertEquals(2101936696, model.priorityValue8021ActionSmb());
-        Assertions.assertEquals(1225956555, model.bandwidthPercentageSmb());
-        Assertions.assertEquals(2091031438, model.jumboPacket());
+        Assertions.assertEquals(358858891, model.priorityValue8021ActionCluster());
+        Assertions.assertEquals(2090410653, model.priorityValue8021ActionSmb());
+        Assertions.assertEquals(1110186498, model.bandwidthPercentageSmb());
+        Assertions.assertEquals(242850063, model.jumboPacket());
     }
 }

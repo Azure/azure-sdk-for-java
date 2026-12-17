@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.ExpansionJobPropertiesProvisioningState;
 import com.azure.resourcemanager.storagecache.models.ExpansionJobStatusType;
@@ -35,6 +34,17 @@ public final class ExpansionJobProperties implements JsonSerializable<ExpansionJ
      * The status of the expansion job.
      */
     private ExpansionJobPropertiesStatus innerStatus;
+
+    /*
+     * When true, expansion creates a RebalanceJob after completing. Optional, defaults to true.
+     */
+    private Boolean runRebalanceJob;
+
+    /*
+     * Fully qualified ARM resource ID of the child rebalance job created by this expansion. Populated after
+     * RebalanceJob is created.
+     */
+    private String rebalanceJobId;
 
     /**
      * Creates an instance of ExpansionJobProperties class.
@@ -83,6 +93,38 @@ public final class ExpansionJobProperties implements JsonSerializable<ExpansionJ
      */
     private ExpansionJobPropertiesStatus innerStatus() {
         return this.innerStatus;
+    }
+
+    /**
+     * Get the runRebalanceJob property: When true, expansion creates a RebalanceJob after completing. Optional,
+     * defaults to true.
+     * 
+     * @return the runRebalanceJob value.
+     */
+    public Boolean runRebalanceJob() {
+        return this.runRebalanceJob;
+    }
+
+    /**
+     * Set the runRebalanceJob property: When true, expansion creates a RebalanceJob after completing. Optional,
+     * defaults to true.
+     * 
+     * @param runRebalanceJob the runRebalanceJob value to set.
+     * @return the ExpansionJobProperties object itself.
+     */
+    public ExpansionJobProperties withRunRebalanceJob(Boolean runRebalanceJob) {
+        this.runRebalanceJob = runRebalanceJob;
+        return this;
+    }
+
+    /**
+     * Get the rebalanceJobId property: Fully qualified ARM resource ID of the child rebalance job created by this
+     * expansion. Populated after RebalanceJob is created.
+     * 
+     * @return the rebalanceJobId value.
+     */
+    public String rebalanceJobId() {
+        return this.rebalanceJobId;
     }
 
     /**
@@ -149,6 +191,7 @@ public final class ExpansionJobProperties implements JsonSerializable<ExpansionJ
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeNumberField("newStorageCapacityTiB", this.newStorageCapacityTiB);
+        jsonWriter.writeBooleanField("runRebalanceJob", this.runRebalanceJob);
         return jsonWriter.writeEndObject();
     }
 
@@ -161,12 +204,8 @@ public final class ExpansionJobProperties implements JsonSerializable<ExpansionJ
      * @throws IOException If an error occurs while reading the ExpansionJobProperties.
      */
     public static ExpansionJobProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpansionJobProperties deserializedExpansionJobProperties = new ExpansionJobProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpansionJobProperties::new, (deserializedExpansionJobProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedExpansionJobProperties.provisioningState
                         = ExpansionJobPropertiesProvisioningState.fromString(reader.getString());
@@ -174,12 +213,13 @@ public final class ExpansionJobProperties implements JsonSerializable<ExpansionJ
                     deserializedExpansionJobProperties.newStorageCapacityTiB = reader.getNullable(JsonReader::getFloat);
                 } else if ("status".equals(fieldName)) {
                     deserializedExpansionJobProperties.innerStatus = ExpansionJobPropertiesStatus.fromJson(reader);
+                } else if ("runRebalanceJob".equals(fieldName)) {
+                    deserializedExpansionJobProperties.runRebalanceJob = reader.getNullable(JsonReader::getBoolean);
+                } else if ("rebalanceJobId".equals(fieldName)) {
+                    deserializedExpansionJobProperties.rebalanceJobId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpansionJobProperties;
-        });
+            });
     }
 }

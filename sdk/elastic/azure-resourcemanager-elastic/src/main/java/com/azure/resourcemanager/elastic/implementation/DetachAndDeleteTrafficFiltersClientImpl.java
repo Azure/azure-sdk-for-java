@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.elastic.implementation;
 
+import static com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.elastic.fluent.DetachAndDeleteTrafficFiltersClient;
 import reactor.core.publisher.Mono;
 
@@ -89,10 +90,10 @@ public final class DetachAndDeleteTrafficFiltersClientImpl implements DetachAndD
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String monitorName,
         String rulesetId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, rulesetId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, rulesetId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -112,19 +113,7 @@ public final class DetachAndDeleteTrafficFiltersClientImpl implements DetachAndD
         return deleteWithResponseAsync(resourceGroupName, monitorName, rulesetId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Detach and delete an existing traffic filter from your Elastic monitor resource, removing its network traffic
-     * control capabilities.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @param rulesetId Ruleset Id of the filter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String monitorName, String rulesetId,
         Context context) {
@@ -132,16 +121,7 @@ public final class DetachAndDeleteTrafficFiltersClientImpl implements DetachAndD
             this.client.getSubscriptionId(), resourceGroupName, monitorName, rulesetId, context);
     }
 
-    /**
-     * Detach and delete an existing traffic filter from your Elastic monitor resource, removing its network traffic
-     * control capabilities.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String monitorName) {
         final String rulesetId = null;

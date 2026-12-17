@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.MdeOnboardingsClient;
 import com.azure.resourcemanager.security.fluent.models.MdeOnboardingDataInner;
 import com.azure.resourcemanager.security.fluent.models.MdeOnboardingDataListInner;
@@ -75,6 +77,18 @@ public final class MdeOnboardingsClientImpl implements MdeOnboardingsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE_PREVIEW = "2021-10-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     /**
      * The default configuration or data needed to onboard the machine to MDE.
      * 
@@ -85,20 +99,12 @@ public final class MdeOnboardingsClientImpl implements MdeOnboardingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MdeOnboardingDataInner>> getWithResponseAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -113,18 +119,13 @@ public final class MdeOnboardingsClientImpl implements MdeOnboardingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MdeOnboardingDataInner>> getWithResponseAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     /**
@@ -140,28 +141,13 @@ public final class MdeOnboardingsClientImpl implements MdeOnboardingsClient {
         return getWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The default configuration or data needed to onboard the machine to MDE.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resource of the configuration or data needed to onboard the machine to MDE along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MdeOnboardingDataInner> getWithResponse(Context context) {
         return getWithResponseAsync(context).block();
     }
 
-    /**
-     * The default configuration or data needed to onboard the machine to MDE.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the resource of the configuration or data needed to onboard the machine to MDE.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MdeOnboardingDataInner get() {
         return getWithResponse(Context.NONE).getValue();
@@ -177,20 +163,13 @@ public final class MdeOnboardingsClientImpl implements MdeOnboardingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MdeOnboardingDataListInner>> listWithResponseAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -205,18 +184,13 @@ public final class MdeOnboardingsClientImpl implements MdeOnboardingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MdeOnboardingDataListInner>> listWithResponseAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2021-10-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context);
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     /**
@@ -231,27 +205,13 @@ public final class MdeOnboardingsClientImpl implements MdeOnboardingsClient {
         return listWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The configuration or data needed to onboard the machine to MDE.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of all MDE onboarding data resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MdeOnboardingDataListInner> listWithResponse(Context context) {
         return listWithResponseAsync(context).block();
     }
 
-    /**
-     * The configuration or data needed to onboard the machine to MDE.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of all MDE onboarding data resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MdeOnboardingDataListInner list() {
         return listWithResponse(Context.NONE).getValue();

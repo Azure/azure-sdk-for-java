@@ -12,12 +12,11 @@ public final class ValidatedSolutionRecipeListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidatedSolutionRecipeListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"wzjwotnxlkfhg\",\"version\":\"h\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"x\"},{\"capabilityName\":\"wecr\"},{\"capabilityName\":\"nhpcselqx\"},{\"capabilityName\":\"vppqi\"}],\"nodeCapabilities\":[{\"capabilityName\":\"kklvzrlrmlccmet\"},{\"capabilityName\":\"scz\"},{\"capabilityName\":\"vfqbqna\"}]},\"components\":[{\"name\":\"sye\",\"type\":\"zsieuscplhyvd\",\"tags\":[]},{\"name\":\"xlyzkxit\",\"type\":\"shezs\",\"tags\":[]},{\"name\":\"kol\",\"type\":\"upjo\",\"tags\":[]},{\"name\":\"mozsayebrazwz\",\"type\":\"pzbtzuyk\",\"tags\":[]}]},\"signature\":\"ip\"},\"id\":\"dyepfno\",\"name\":\"mbezacfpztg\",\"type\":\"zwyqejga\"},{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"kctgkp\",\"version\":\"gkqzkcyzmffngdyf\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"rhlc\"},{\"capabilityName\":\"vhoej\"},{\"capabilityName\":\"oiutgwrmkahpq\"},{\"capabilityName\":\"azyntacihncogm\"}],\"nodeCapabilities\":[{\"capabilityName\":\"nmliqmvlbhi\"},{\"capabilityName\":\"eaqgrvgpomxpupd\"}]},\"components\":[{\"name\":\"dfj\",\"type\":\"i\",\"tags\":[]},{\"name\":\"socwiqbuout\",\"type\":\"py\",\"tags\":[]},{\"name\":\"gleofjsbgbw\",\"type\":\"zvdajfwnncf\",\"tags\":[]}]},\"signature\":\"ciqgjjrlhiqlwixv\"},\"id\":\"ougu\",\"name\":\"tnd\",\"type\":\"pg\"}],\"nextLink\":\"tbasu\"}")
+            "{\"value\":[{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"puj\",\"version\":\"vyqlkjuvsmbmslzo\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"wzdbpqvybefgv\"},{\"capabilityName\":\"x\"},{\"capabilityName\":\"okcvtlubses\"}],\"nodeCapabilities\":[{\"capabilityName\":\"cua\"},{\"capabilityName\":\"t\"},{\"capabilityName\":\"hunlpirykycnd\"}]},\"components\":[{\"name\":\"qi\",\"type\":\"jreuykbbmn\",\"tags\":[]},{\"name\":\"aglt\",\"type\":\"xoe\",\"tags\":[]}]},\"signature\":\"nqlnfwmyymvqd\"},\"id\":\"bhfckdvezcrcssb\",\"name\":\"hddubbnqfbl\",\"type\":\"kalehp\"},{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"awugiqjti\",\"version\":\"gqgdminictteajoh\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"spnbonhpcz\"},{\"capabilityName\":\"kmktpvwxqcseh\"},{\"capabilityName\":\"hkhufm\"},{\"capabilityName\":\"qumq\"}],\"nodeCapabilities\":[{\"capabilityName\":\"gy\"},{\"capabilityName\":\"zulo\"}]},\"components\":[{\"name\":\"aeuzanh\",\"type\":\"fnhsenwphp\",\"tags\":[]},{\"name\":\"fngq\",\"type\":\"clid\",\"tags\":[]},{\"name\":\"tujwjju\",\"type\":\"wbeqrkuor\",\"tags\":[]},{\"name\":\"tssruqnmdvhazc\",\"type\":\"jy\",\"tags\":[]}]},\"signature\":\"qswbqerzwx\"},\"id\":\"txtd\",\"name\":\"ukvlb\",\"type\":\"ktg\"}],\"nextLink\":\"tyouambewreswmow\"}")
             .toObject(ValidatedSolutionRecipeListResult.class);
-        Assertions.assertEquals("wzjwotnxlkfhg",
-            model.value().get(0).properties().recipeContent().info().solutionType());
-        Assertions.assertEquals("h", model.value().get(0).properties().recipeContent().info().version());
-        Assertions.assertEquals("x",
+        Assertions.assertEquals("puj", model.value().get(0).properties().recipeContent().info().solutionType());
+        Assertions.assertEquals("vyqlkjuvsmbmslzo", model.value().get(0).properties().recipeContent().info().version());
+        Assertions.assertEquals("wzdbpqvybefgv",
             model.value()
                 .get(0)
                 .properties()
@@ -26,7 +25,7 @@ public final class ValidatedSolutionRecipeListResultTests {
                 .clusterCapabilities()
                 .get(0)
                 .capabilityName());
-        Assertions.assertEquals("kklvzrlrmlccmet",
+        Assertions.assertEquals("cua",
             model.value()
                 .get(0)
                 .properties()
@@ -35,10 +34,10 @@ public final class ValidatedSolutionRecipeListResultTests {
                 .nodeCapabilities()
                 .get(0)
                 .capabilityName());
-        Assertions.assertEquals("sye", model.value().get(0).properties().recipeContent().components().get(0).name());
-        Assertions.assertEquals("zsieuscplhyvd",
+        Assertions.assertEquals("qi", model.value().get(0).properties().recipeContent().components().get(0).name());
+        Assertions.assertEquals("jreuykbbmn",
             model.value().get(0).properties().recipeContent().components().get(0).type());
-        Assertions.assertEquals("ip", model.value().get(0).properties().signature());
-        Assertions.assertEquals("tbasu", model.nextLink());
+        Assertions.assertEquals("nqlnfwmyymvqd", model.value().get(0).properties().signature());
+        Assertions.assertEquals("tyouambewreswmow", model.nextLink());
     }
 }

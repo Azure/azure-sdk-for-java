@@ -16,26 +16,29 @@ public final class UserAssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UserAssignedIdentity model = BinaryData.fromString(
-            "{\"userAssignedIdentities\":{\"z\":{\"principalId\":\"qrhhu\",\"clientId\":\"pppcqeqxo\"}},\"principalId\":\"hzxct\",\"type\":\"SystemAssigned,UserAssigned\",\"tenantId\":\"bkdmo\"}")
+            "{\"userAssignedIdentities\":{\"vbxwyjsflhh\":{\"principalId\":\"touwaboekqv\",\"clientId\":\"lns\"},\"jpkiidzyexznelix\":{\"principalId\":\"aln\",\"clientId\":\"xisxyawjoyaqcsl\"},\"aulppggd\":{\"principalId\":\"rzt\",\"clientId\":\"lhbnxkna\"},\"n\":{\"principalId\":\"napnyiropuhpigv\",\"clientId\":\"ylgqgitxmedjvcsl\"}},\"principalId\":\"wncwzzhxgktrmg\",\"type\":\"SystemAssigned\",\"tenantId\":\"apkteoellwptfdyg\"}")
             .toObject(UserAssignedIdentity.class);
-        Assertions.assertEquals("qrhhu", model.userAssignedIdentities().get("z").principalId());
-        Assertions.assertEquals("pppcqeqxo", model.userAssignedIdentities().get("z").clientId());
-        Assertions.assertEquals("hzxct", model.principalId());
-        Assertions.assertEquals(IdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
+        Assertions.assertEquals("touwaboekqv", model.userAssignedIdentities().get("vbxwyjsflhh").principalId());
+        Assertions.assertEquals("lns", model.userAssignedIdentities().get("vbxwyjsflhh").clientId());
+        Assertions.assertEquals("wncwzzhxgktrmg", model.principalId());
+        Assertions.assertEquals(IdentityType.SYSTEM_ASSIGNED, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         UserAssignedIdentity model = new UserAssignedIdentity()
             .withUserAssignedIdentities(
-                mapOf("z", new UserIdentity().withPrincipalId("qrhhu").withClientId("pppcqeqxo")))
-            .withPrincipalId("hzxct")
-            .withType(IdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED);
+                mapOf("vbxwyjsflhh", new UserIdentity().withPrincipalId("touwaboekqv").withClientId("lns"),
+                    "jpkiidzyexznelix", new UserIdentity().withPrincipalId("aln").withClientId("xisxyawjoyaqcsl"),
+                    "aulppggd", new UserIdentity().withPrincipalId("rzt").withClientId("lhbnxkna"), "n",
+                    new UserIdentity().withPrincipalId("napnyiropuhpigv").withClientId("ylgqgitxmedjvcsl")))
+            .withPrincipalId("wncwzzhxgktrmg")
+            .withType(IdentityType.SYSTEM_ASSIGNED);
         model = BinaryData.fromObject(model).toObject(UserAssignedIdentity.class);
-        Assertions.assertEquals("qrhhu", model.userAssignedIdentities().get("z").principalId());
-        Assertions.assertEquals("pppcqeqxo", model.userAssignedIdentities().get("z").clientId());
-        Assertions.assertEquals("hzxct", model.principalId());
-        Assertions.assertEquals(IdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
+        Assertions.assertEquals("touwaboekqv", model.userAssignedIdentities().get("vbxwyjsflhh").principalId());
+        Assertions.assertEquals("lns", model.userAssignedIdentities().get("vbxwyjsflhh").clientId());
+        Assertions.assertEquals("wncwzzhxgktrmg", model.principalId());
+        Assertions.assertEquals(IdentityType.SYSTEM_ASSIGNED, model.type());
     }
 
     // Use "Map.of" if available

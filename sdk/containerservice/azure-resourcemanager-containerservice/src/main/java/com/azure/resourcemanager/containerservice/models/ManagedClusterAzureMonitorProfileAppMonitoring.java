@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,14 +24,14 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
     private ManagedClusterAzureMonitorProfileAppMonitoringAutoInstrumentation autoInstrumentation;
 
     /*
-     * Application Monitoring Open Telemetry Metrics Profile for AKS. Collects OpenTelemetry metrics of the application
+     * Application Monitoring OpenTelemetry Metrics Profile for AKS. Collects OpenTelemetry metrics of the application
      * using Azure Monitor OpenTelemetry based SDKs. See https://aka.ms/AKSAppMonitoringDocs and
      * https://aka.ms/AzureMonitorApplicationMonitoring for an overview.
      */
     private ManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics openTelemetryMetrics;
 
     /*
-     * Application Monitoring Open Telemetry Logs and Traces Profile for AKS. Collects OpenTelemetry logs and traces of
+     * Application Monitoring OpenTelemetry logs and traces profile for AKS. Collects OpenTelemetry logs and traces of
      * the application using Azure Monitor OpenTelemetry based SDKs. See https://aka.ms/AKSAppMonitoringDocs and
      * https://aka.ms/AzureMonitorApplicationMonitoring for an overview.
      */
@@ -72,7 +71,7 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
     }
 
     /**
-     * Get the openTelemetryMetrics property: Application Monitoring Open Telemetry Metrics Profile for AKS. Collects
+     * Get the openTelemetryMetrics property: Application Monitoring OpenTelemetry Metrics Profile for AKS. Collects
      * OpenTelemetry metrics of the application using Azure Monitor OpenTelemetry based SDKs. See
      * https://aka.ms/AKSAppMonitoringDocs and https://aka.ms/AzureMonitorApplicationMonitoring for an overview.
      * 
@@ -83,7 +82,7 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
     }
 
     /**
-     * Set the openTelemetryMetrics property: Application Monitoring Open Telemetry Metrics Profile for AKS. Collects
+     * Set the openTelemetryMetrics property: Application Monitoring OpenTelemetry Metrics Profile for AKS. Collects
      * OpenTelemetry metrics of the application using Azure Monitor OpenTelemetry based SDKs. See
      * https://aka.ms/AKSAppMonitoringDocs and https://aka.ms/AzureMonitorApplicationMonitoring for an overview.
      * 
@@ -97,7 +96,7 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
     }
 
     /**
-     * Get the openTelemetryLogsAndTraces property: Application Monitoring Open Telemetry Logs and Traces Profile for
+     * Get the openTelemetryLogsAndTraces property: Application Monitoring OpenTelemetry logs and traces profile for
      * AKS. Collects OpenTelemetry logs and traces of the application using Azure Monitor OpenTelemetry based SDKs. See
      * https://aka.ms/AKSAppMonitoringDocs and https://aka.ms/AzureMonitorApplicationMonitoring for an overview.
      * 
@@ -108,7 +107,7 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
     }
 
     /**
-     * Set the openTelemetryLogsAndTraces property: Application Monitoring Open Telemetry Logs and Traces Profile for
+     * Set the openTelemetryLogsAndTraces property: Application Monitoring OpenTelemetry logs and traces profile for
      * AKS. Collects OpenTelemetry logs and traces of the application using Azure Monitor OpenTelemetry based SDKs. See
      * https://aka.ms/AKSAppMonitoringDocs and https://aka.ms/AzureMonitorApplicationMonitoring for an overview.
      * 
@@ -159,13 +158,9 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
      * @throws IOException If an error occurs while reading the ManagedClusterAzureMonitorProfileAppMonitoring.
      */
     public static ManagedClusterAzureMonitorProfileAppMonitoring fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterAzureMonitorProfileAppMonitoring deserializedManagedClusterAzureMonitorProfileAppMonitoring
-                = new ManagedClusterAzureMonitorProfileAppMonitoring();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterAzureMonitorProfileAppMonitoring::new,
+            (deserializedManagedClusterAzureMonitorProfileAppMonitoring, fieldName, reader) -> {
                 if ("autoInstrumentation".equals(fieldName)) {
                     deserializedManagedClusterAzureMonitorProfileAppMonitoring.autoInstrumentation
                         = ManagedClusterAzureMonitorProfileAppMonitoringAutoInstrumentation.fromJson(reader);
@@ -178,9 +173,6 @@ public final class ManagedClusterAzureMonitorProfileAppMonitoring
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterAzureMonitorProfileAppMonitoring;
-        });
+            });
     }
 }

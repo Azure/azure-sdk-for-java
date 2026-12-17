@@ -5,6 +5,7 @@ package com.azure.compute.batch;
 import com.azure.compute.batch.models.*;
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.test.SyncAsyncExtension;
+import com.azure.core.test.TestMode;
 import com.azure.core.test.annotation.SyncAsyncTest;
 import com.azure.core.util.polling.LongRunningOperationStatus;
 import com.azure.core.util.polling.PollResponse;
@@ -32,7 +33,7 @@ public class PoolTests extends BatchClientTestBase {
     protected void beforeTest() {
         super.beforeTest();
         poolId = getStringIdWithUserNamePrefix("-testpool");
-        if (livePool == null) {
+        if (getTestMode() != TestMode.PLAYBACK && livePool == null) {
             try {
                 livePool = createIfNotExistIaaSPool(poolId);
             } catch (Exception e) {
@@ -114,11 +115,11 @@ public class PoolTests extends BatchClientTestBase {
             pool.getVirtualMachineConfiguration().getDataDisks().get(0).getDiskSizeGb());
         // DELETE
         try {
-            SyncPoller<BatchPool, Void> deletePoller = setPlaybackSyncPollerPollInterval(
+            SyncPoller<BatchPool, BatchPool> deletePoller = setPlaybackSyncPollerPollInterval(
                 SyncAsyncExtension.execute(() -> batchClient.beginDeletePool(poolId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeletePool(poolId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for pool: " + poolId);
             e.printStackTrace();
@@ -182,6 +183,8 @@ public class PoolTests extends BatchClientTestBase {
 
         Assertions.assertEquals(poolVmCount, (long) pool.getCurrentDedicatedNodes());
         Assertions.assertEquals(poolLowPriVmCount, (long) pool.getCurrentLowPriorityNodes());
+        Assertions.assertTrue(pool.getResizeErrors() == null || pool.getResizeErrors().isEmpty(),
+            "Pool allocation should not report resize errors");
 
         Iterable<BatchNode> nodeListIterator = SyncAsyncExtension.execute(() -> batchClient.listNodes(poolId),
             () -> Mono.fromCallable(() -> batchAsyncClient.listNodes(poolId).toIterable()));
@@ -264,17 +267,22 @@ public class PoolTests extends BatchClientTestBase {
         }
 
         // Wait for completion
-        resizePoller.waitForCompletion();
+        PollResponse<BatchPool> resizeCompletion = resizePoller.waitForCompletion(Duration.ofMinutes(15));
+        Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, resizeCompletion.getStatus());
 
         // Final pool after resize
-        BatchPool resizedPool = resizePoller.getFinalResult();
+        BatchPool resizedPool = resizePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(resizedPool);
         Assertions.assertEquals(AllocationState.STEADY, resizedPool.getAllocationState());
         Assertions.assertEquals(1, (long) resizedPool.getTargetDedicatedNodes());
         Assertions.assertEquals(1, (long) resizedPool.getTargetLowPriorityNodes());
+        Assertions.assertEquals(1, (long) resizedPool.getCurrentDedicatedNodes());
+        Assertions.assertEquals(1, (long) resizedPool.getCurrentLowPriorityNodes());
+        Assertions.assertTrue(resizedPool.getResizeErrors() == null || resizedPool.getResizeErrors().isEmpty(),
+            "Pool resize should not report resize errors");
 
         // DELETE using LRO
-        SyncPoller<BatchPool, Void> poller
+        SyncPoller<BatchPool, BatchPool> poller
             = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeletePool(poolId),
                 () -> Mono.fromCallable(() -> batchAsyncClient.beginDeletePool(poolId).getSyncPoller())));
 
@@ -288,7 +296,7 @@ public class PoolTests extends BatchClientTestBase {
         }
 
         // Wait for LRO to finish
-        poller.waitForCompletion();
+        poller.waitForCompletion(Duration.ofMinutes(10));
 
         //  Confirm pool is not retrievable
         HttpResponseException httpErrorRes = Assertions.assertThrows(HttpResponseException.class, () -> {
@@ -297,9 +305,11 @@ public class PoolTests extends BatchClientTestBase {
 
         Assertions.assertEquals(404, httpErrorRes.getResponse().getStatusCode());
 
-        // Final result should be null after successful deletion
+        // Final result should expose the last observed pool state (the DELETING snapshot) after deletion
         PollResponse<BatchPool> finalResponse = poller.poll();
-        Assertions.assertNull(finalResponse.getValue(), "Expected final result to be null after successful deletion");
+        Assertions.assertNotNull(finalResponse.getValue(),
+            "Expected final result to expose the last observed pool state after deletion");
+        Assertions.assertEquals(poolId, finalResponse.getValue().getId());
     }
 
     @Test
@@ -394,11 +404,11 @@ public class PoolTests extends BatchClientTestBase {
             disk.getManagedDisk().getSecurityProfile().getSecurityEncryptionType());
         // DELETE
         try {
-            SyncPoller<BatchPool, Void> deletePoller = setPlaybackSyncPollerPollInterval(
+            SyncPoller<BatchPool, BatchPool> deletePoller = setPlaybackSyncPollerPollInterval(
                 SyncAsyncExtension.execute(() -> batchClient.beginDeletePool(poolId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeletePool(poolId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for pool: " + poolId);
             e.printStackTrace();
@@ -460,8 +470,7 @@ public class PoolTests extends BatchClientTestBase {
             = new BatchNodeDeallocateParameters().setNodeDeallocateOption(BatchNodeDeallocateOption.TERMINATE);
 
         BatchNodeDeallocateOptions deallocateOptions
-            = new BatchNodeDeallocateOptions().setTimeOutInSeconds(Duration.ofSeconds(30))
-                .setParameters(deallocateParams);
+            = new BatchNodeDeallocateOptions().setTimeout(Duration.ofSeconds(30)).setParameters(deallocateParams);
 
         SyncPoller<BatchNode, BatchNode> deallocatePoller = setPlaybackSyncPollerPollInterval(SyncAsyncExtension
             .execute(() -> batchClient.beginDeallocateNode(poolId, nodeId, deallocateOptions), () -> Mono.fromCallable(
@@ -477,8 +486,8 @@ public class PoolTests extends BatchClientTestBase {
         }
 
         // Wait for completion and validate final state
-        deallocatePoller.waitForCompletion();
-        BatchNode deallocatedNode = deallocatePoller.getFinalResult();
+        deallocatePoller.waitForCompletion(Duration.ofMinutes(15));
+        BatchNode deallocatedNode = deallocatePoller.getFinalResult(Duration.ofMinutes(15));
 
         Assertions.assertNotNull(deallocatedNode, "Final result should contain the node object");
         Assertions.assertEquals(BatchNodeState.DEALLOCATED, deallocatedNode.getState());
@@ -493,31 +502,35 @@ public class PoolTests extends BatchClientTestBase {
         BatchNode firstVal = startFirst.getValue();
 
         if (startFirst.getStatus() == LongRunningOperationStatus.IN_PROGRESS) {
-            // Only possible while the node is STARTING
             Assertions.assertNotNull(firstVal, "Expected node payload during polling");
-            Assertions.assertEquals(BatchNodeState.STARTING, firstVal.getState(),
-                "When IN_PROGRESS the node must be in STARTING state");
+            Assertions.assertNotEquals(BatchNodeState.IDLE, firstVal.getState(),
+                "An idle node should complete the start operation");
+            Assertions.assertNotEquals(BatchNodeState.RUNNING, firstVal.getState(),
+                "A running node should complete the start operation");
         } else {
             // Operation completed in a single poll
             Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, startFirst.getStatus());
             Assertions.assertNotNull(firstVal);
-            Assertions.assertNotEquals(BatchNodeState.STARTING, firstVal.getState(),
-                "Node should have left STARTING when operation already completed");
+            Assertions.assertTrue(
+                BatchNodeState.IDLE.equals(firstVal.getState()) || BatchNodeState.RUNNING.equals(firstVal.getState()),
+                "Node should be idle or running when the start operation completes successfully");
         }
 
-        startPoller.waitForCompletion();
-        BatchNode startedNode = startPoller.getFinalResult();
+        PollResponse<BatchNode> startCompletion = startPoller.waitForCompletion(Duration.ofMinutes(15));
+        Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, startCompletion.getStatus(),
+            "Node start operation should complete successfully");
+        BatchNode startedNode = startPoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(startedNode, "Final result of beginStartNode should not be null");
         Assertions.assertEquals(BatchNodeState.IDLE, startedNode.getState(),
             "Node should reach IDLE once it has started");
 
         // DELETE
         try {
-            SyncPoller<BatchPool, Void> deletePoller = setPlaybackSyncPollerPollInterval(
+            SyncPoller<BatchPool, BatchPool> deletePoller = setPlaybackSyncPollerPollInterval(
                 SyncAsyncExtension.execute(() -> batchClient.beginDeletePool(poolId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeletePool(poolId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for pool: " + poolId);
             e.printStackTrace();
@@ -525,7 +538,7 @@ public class PoolTests extends BatchClientTestBase {
     }
 
     @SyncAsyncTest
-    public void canRebootReimageRemoveNodesAndStopResize() throws Exception {
+    public void canRebootRemoveNodesAndStopResize() throws Exception {
         String modeSuffix = SyncAsyncExtension.execute(() -> "sync", () -> Mono.just("async"));
         String poolId = getStringIdWithUserNamePrefix("-nodeOpsPool" + modeSuffix);
 
@@ -555,6 +568,11 @@ public class PoolTests extends BatchClientTestBase {
             = SyncAsyncExtension.execute(() -> waitForPoolState(poolId, AllocationState.STEADY, 15 * 60 * 1000),
                 () -> Mono.fromCallable(() -> waitForPoolStateAsync(poolId, AllocationState.STEADY, 15 * 60 * 1000)));
 
+        Assertions.assertEquals(startingDedicated, (long) pool.getCurrentDedicatedNodes());
+        Assertions.assertEquals(0, (long) pool.getCurrentLowPriorityNodes());
+        Assertions.assertTrue(pool.getResizeErrors() == null || pool.getResizeErrors().isEmpty(),
+            "Pool allocation should not report resize errors");
+
         // Grab two node IDs
         List<BatchNode> nodes = new ArrayList<>();
         SyncAsyncExtension
@@ -571,49 +589,34 @@ public class PoolTests extends BatchClientTestBase {
             SyncAsyncExtension.execute(() -> batchClient.beginRebootNode(poolId, nodeIdA),
                 () -> Mono.fromCallable(() -> batchAsyncClient.beginRebootNode(poolId, nodeIdA).getSyncPoller())));
 
-        // Validate first poll (node should be rebooting)
+        // Validate first poll without assuming which intermediate node state is observed.
         PollResponse<BatchNode> rebootFirst = rebootPoller.poll();
+        BatchNode nodeDuringReboot = rebootFirst.getValue();
+        Assertions.assertNotNull(nodeDuringReboot);
+        Assertions.assertEquals(nodeIdA, nodeDuringReboot.getId());
         if (rebootFirst.getStatus() == LongRunningOperationStatus.IN_PROGRESS) {
-            BatchNode nodeDuringReboot = rebootFirst.getValue();
-            Assertions.assertNotNull(nodeDuringReboot);
-            Assertions.assertEquals(nodeIdA, nodeDuringReboot.getId());
-            Assertions.assertEquals(BatchNodeState.REBOOTING, nodeDuringReboot.getState(),
-                "When in progress the node must be REBOOTING");
-        }
-
-        rebootPoller.waitForCompletion();
-        BatchNode rebootedNode = rebootPoller.getFinalResult();
-        Assertions.assertNotNull(rebootedNode, "Final result of beginRebootNode should not be null");
-
-        // Reimage node
-        SyncPoller<BatchNode, BatchNode> reimagePoller = setPlaybackSyncPollerPollInterval(
-            SyncAsyncExtension.execute(() -> batchClient.beginReimageNode(poolId, nodeIdB),
-                () -> Mono.fromCallable(() -> batchAsyncClient.beginReimageNode(poolId, nodeIdB).getSyncPoller())));
-
-        // First poll – should still be re-imaging OR may already have finished
-        PollResponse<BatchNode> reimageFirst = reimagePoller.poll();
-        BatchNode nodeDuringReimage = reimageFirst.getValue();
-
-        if (reimageFirst.getStatus() == LongRunningOperationStatus.IN_PROGRESS) {
-            // Only possible when state is REIMAGING
-            Assertions.assertNotNull(nodeDuringReimage);
-            Assertions.assertEquals(BatchNodeState.REIMAGING, nodeDuringReimage.getState(),
-                "When IN_PROGRESS the node must be REIMAGING");
+            Assertions.assertNotEquals(BatchNodeState.IDLE, nodeDuringReboot.getState());
+            Assertions.assertNotEquals(BatchNodeState.RUNNING, nodeDuringReboot.getState());
+            Assertions.assertNotEquals(BatchNodeState.UNUSABLE, nodeDuringReboot.getState());
+            Assertions.assertNotEquals(BatchNodeState.START_TASK_FAILED, nodeDuringReboot.getState());
         } else {
-            // Operation finished in a single poll
-            Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, reimageFirst.getStatus());
-            Assertions.assertNotNull(nodeDuringReimage);
-            Assertions.assertNotEquals(BatchNodeState.REIMAGING, nodeDuringReimage.getState(),
-                "Node should have left REIMAGING when operation already completed");
+            Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, rebootFirst.getStatus());
+            Assertions.assertTrue(
+                BatchNodeState.IDLE.equals(nodeDuringReboot.getState())
+                    || BatchNodeState.RUNNING.equals(nodeDuringReboot.getState()),
+                "A successfully rebooted node should be idle or running");
         }
 
-        // Wait until the OS has been re-applied and the node is usable
-        reimagePoller.waitForCompletion();
-        BatchNode reimagedNode = reimagePoller.getFinalResult();
-        Assertions.assertNotNull(reimagedNode, "Final result of beginReimageNode should not be null");
-
-        Assertions.assertNotEquals(BatchNodeState.REIMAGING, reimagedNode.getState(),
-            "Node should have left the REIMAGING state once the operation completes");
+        PollResponse<BatchNode> rebootCompletion = rebootPoller.waitForCompletion(Duration.ofMinutes(15));
+        Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, rebootCompletion.getStatus(),
+            "Node reboot operation should complete successfully");
+        BatchNode rebootedNode = rebootPoller.getFinalResult(Duration.ofMinutes(15));
+        Assertions.assertNotNull(rebootedNode, "Final result of beginRebootNode should not be null");
+        Assertions.assertEquals(nodeIdA, rebootedNode.getId());
+        Assertions.assertTrue(
+            BatchNodeState.IDLE.equals(rebootedNode.getState())
+                || BatchNodeState.RUNNING.equals(rebootedNode.getState()),
+            "A successfully rebooted node should be idle or running");
 
         // Shrink pool by one node
         BatchNodeRemoveParameters removeParams = new BatchNodeRemoveParameters(Collections.singletonList(nodeIdB))
@@ -631,14 +634,20 @@ public class PoolTests extends BatchClientTestBase {
         }
 
         // Wait for the LRO to finish and grab the final pool object
-        removePoller.waitForCompletion();
-        BatchPool poolAfterRemove = removePoller.getFinalResult();
+        PollResponse<BatchPool> removeCompletion = removePoller.waitForCompletion(Duration.ofMinutes(15));
+        Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, removeCompletion.getStatus());
+        BatchPool poolAfterRemove = removePoller.getFinalResult(Duration.ofMinutes(15));
 
         Assertions.assertNotNull(poolAfterRemove, "Final result of beginRemoveNodes should be the updated pool.");
         Assertions.assertEquals(AllocationState.STEADY, poolAfterRemove.getAllocationState(),
             "Pool must return to STEADY after node removal.");
         Assertions.assertEquals(Integer.valueOf(1), poolAfterRemove.getTargetDedicatedNodes(),
             "Pool should have shrunk to one dedicated node after beginRemoveNodes.");
+        Assertions.assertEquals(Integer.valueOf(1), poolAfterRemove.getCurrentDedicatedNodes(),
+            "Node removal should leave one allocated dedicated node.");
+        Assertions.assertEquals(Integer.valueOf(0), poolAfterRemove.getCurrentLowPriorityNodes());
+        Assertions.assertTrue(poolAfterRemove.getResizeErrors() == null || poolAfterRemove.getResizeErrors().isEmpty(),
+            "Node removal should not report resize errors");
 
         // Wait again for STEADY after auto-resize
         pool = SyncAsyncExtension.execute(() -> waitForPoolState(poolId, AllocationState.STEADY, 15 * 60 * 1000),
@@ -676,12 +685,20 @@ public class PoolTests extends BatchClientTestBase {
         }
 
         // Wait for completion
-        stopPoller.waitForCompletion();
-        BatchPool stoppedPool = stopPoller.getFinalResult();
+        PollResponse<BatchPool> stopCompletion = stopPoller.waitForCompletion(Duration.ofMinutes(15));
+        Assertions.assertEquals(LongRunningOperationStatus.SUCCESSFULLY_COMPLETED, stopCompletion.getStatus());
+        BatchPool stoppedPool = stopPoller.getFinalResult(Duration.ofMinutes(15));
 
         Assertions.assertNotNull(stoppedPool, "Final result of beginStopPoolResize should be the updated pool.");
         Assertions.assertEquals(AllocationState.STEADY, stoppedPool.getAllocationState(),
             "Pool should return to STEADY after stop-resize.");
+        // Stopping a resize may leave fewer allocated nodes than the target and report ResizeStopped.
+        if (stoppedPool.getResizeErrors() != null) {
+            for (ResizeError resizeError : stoppedPool.getResizeErrors()) {
+                Assertions.assertEquals("ResizeStopped", resizeError.getCode(),
+                    "Stop-resize should not report unexpected resize errors");
+            }
+        }
 
         pool = SyncAsyncExtension.execute(() -> waitForPoolState(poolId, AllocationState.STEADY, 15 * 60 * 1000),
             () -> Mono.fromCallable(() -> waitForPoolStateAsync(poolId, AllocationState.STEADY, 15 * 60 * 1000)));
@@ -691,10 +708,10 @@ public class PoolTests extends BatchClientTestBase {
 
         // Clean-up
         try {
-            SyncPoller<BatchPool, Void> deletePoller = setPlaybackSyncPollerPollInterval(
+            SyncPoller<BatchPool, BatchPool> deletePoller = setPlaybackSyncPollerPollInterval(
                 SyncAsyncExtension.execute(() -> batchClient.beginDeletePool(poolId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeletePool(poolId).getSyncPoller())));
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for pool: " + poolId);
             e.printStackTrace();

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -149,12 +148,8 @@ public final class BlobNfsTarget implements JsonSerializable<BlobNfsTarget> {
      * @throws IOException If an error occurs while reading the BlobNfsTarget.
      */
     public static BlobNfsTarget fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BlobNfsTarget deserializedBlobNfsTarget = new BlobNfsTarget();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BlobNfsTarget::new, (deserializedBlobNfsTarget, fieldName, reader) -> {
                 if ("target".equals(fieldName)) {
                     deserializedBlobNfsTarget.target = reader.getString();
                 } else if ("usageModel".equals(fieldName)) {
@@ -166,9 +161,6 @@ public final class BlobNfsTarget implements JsonSerializable<BlobNfsTarget> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBlobNfsTarget;
-        });
+            });
     }
 }

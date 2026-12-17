@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRouteCircuitServiceProviderProperties;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -67,6 +66,11 @@ public final class ExpressRouteCircuitPropertiesFormat
      * The reference to the ExpressRoutePort resource when the circuit is provisioned on an ExpressRoutePort resource.
      */
     private SubResource expressRoutePort;
+
+    /*
+     * The reference to the ExpressRouteLag resource when the circuit is provisioned on an ExpressRouteLag resource.
+     */
+    private SubResource expressRouteLag;
 
     /*
      * The bandwidth of the circuit when the circuit is provisioned on an ExpressRoutePort resource.
@@ -315,6 +319,28 @@ public final class ExpressRouteCircuitPropertiesFormat
     }
 
     /**
+     * Get the expressRouteLag property: The reference to the ExpressRouteLag resource when the circuit is provisioned
+     * on an ExpressRouteLag resource.
+     * 
+     * @return the expressRouteLag value.
+     */
+    public SubResource expressRouteLag() {
+        return this.expressRouteLag;
+    }
+
+    /**
+     * Set the expressRouteLag property: The reference to the ExpressRouteLag resource when the circuit is provisioned
+     * on an ExpressRouteLag resource.
+     * 
+     * @param expressRouteLag the expressRouteLag value to set.
+     * @return the ExpressRouteCircuitPropertiesFormat object itself.
+     */
+    public ExpressRouteCircuitPropertiesFormat withExpressRouteLag(SubResource expressRouteLag) {
+        this.expressRouteLag = expressRouteLag;
+        return this;
+    }
+
+    /**
      * Get the bandwidthInGbps property: The bandwidth of the circuit when the circuit is provisioned on an
      * ExpressRoutePort resource.
      * 
@@ -528,6 +554,7 @@ public final class ExpressRouteCircuitPropertiesFormat
         jsonWriter.writeStringField("serviceProviderNotes", this.serviceProviderNotes);
         jsonWriter.writeJsonField("serviceProviderProperties", this.serviceProviderProperties);
         jsonWriter.writeJsonField("expressRoutePort", this.expressRoutePort);
+        jsonWriter.writeJsonField("expressRouteLag", this.expressRouteLag);
         jsonWriter.writeNumberField("bandwidthInGbps", this.bandwidthInGbps);
         jsonWriter.writeStringField("partnerAccountId", this.partnerAccountId);
         jsonWriter.writeStringField("activationKey", this.activationKey);
@@ -547,13 +574,9 @@ public final class ExpressRouteCircuitPropertiesFormat
      * @throws IOException If an error occurs while reading the ExpressRouteCircuitPropertiesFormat.
      */
     public static ExpressRouteCircuitPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteCircuitPropertiesFormat deserializedExpressRouteCircuitPropertiesFormat
-                = new ExpressRouteCircuitPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteCircuitPropertiesFormat::new,
+            (deserializedExpressRouteCircuitPropertiesFormat, fieldName, reader) -> {
                 if ("allowClassicOperations".equals(fieldName)) {
                     deserializedExpressRouteCircuitPropertiesFormat.allowClassicOperations
                         = reader.getNullable(JsonReader::getBoolean);
@@ -579,6 +602,8 @@ public final class ExpressRouteCircuitPropertiesFormat
                         = ExpressRouteCircuitServiceProviderProperties.fromJson(reader);
                 } else if ("expressRoutePort".equals(fieldName)) {
                     deserializedExpressRouteCircuitPropertiesFormat.expressRoutePort = SubResource.fromJson(reader);
+                } else if ("expressRouteLag".equals(fieldName)) {
+                    deserializedExpressRouteCircuitPropertiesFormat.expressRouteLag = SubResource.fromJson(reader);
                 } else if ("bandwidthInGbps".equals(fieldName)) {
                     deserializedExpressRouteCircuitPropertiesFormat.bandwidthInGbps
                         = reader.getNullable(JsonReader::getFloat);
@@ -609,9 +634,6 @@ public final class ExpressRouteCircuitPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteCircuitPropertiesFormat;
-        });
+            });
     }
 }

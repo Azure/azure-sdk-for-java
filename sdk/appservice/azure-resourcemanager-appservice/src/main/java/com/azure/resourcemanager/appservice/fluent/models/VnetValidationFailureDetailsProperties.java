@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.VnetValidationTestFailure;
 import java.io.IOException;
@@ -117,13 +116,9 @@ public final class VnetValidationFailureDetailsProperties
      * @throws IOException If an error occurs while reading the VnetValidationFailureDetailsProperties.
      */
     public static VnetValidationFailureDetailsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VnetValidationFailureDetailsProperties deserializedVnetValidationFailureDetailsProperties
-                = new VnetValidationFailureDetailsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VnetValidationFailureDetailsProperties::new,
+            (deserializedVnetValidationFailureDetailsProperties, fieldName, reader) -> {
                 if ("message".equals(fieldName)) {
                     deserializedVnetValidationFailureDetailsProperties.message = reader.getString();
                 } else if ("failed".equals(fieldName)) {
@@ -140,9 +135,6 @@ public final class VnetValidationFailureDetailsProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVnetValidationFailureDetailsProperties;
-        });
+            });
     }
 }

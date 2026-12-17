@@ -13,12 +13,12 @@ public final class KubernetesVersionListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KubernetesVersionList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"values\":[{\"description\":\"izqzdwlvwlyou\",\"version\":\"gfbkjubdyh\"},{\"description\":\"fminsgowzf\",\"version\":\"sttktlahbqa\"},{\"description\":\"xtgzukxitmmqtgqq\",\"version\":\"hrnxrxc\"}],\"provisioningState\":\"Canceled\"},\"etag\":\"savokqdzf\",\"extendedLocation\":{\"name\":\"azivjlfrqttbajl\",\"type\":\"CustomLocation\"},\"location\":\"nwxyiop\",\"tags\":{\"cxkdmligovi\":\"qqfkuv\",\"goorbteo\":\"rxkpmloazuruoc\"},\"id\":\"bfhjxakvvjgsl\",\"name\":\"r\",\"type\":\"il\"},{\"properties\":{\"values\":[{\"description\":\"t\",\"version\":\"kxn\"},{\"description\":\"dabg\",\"version\":\"udtjuewbc\"}],\"provisioningState\":\"Canceled\"},\"etag\":\"uwhcjyxccybv\",\"extendedLocation\":{\"name\":\"ayakkudzpx\",\"type\":\"EdgeZone\"},\"location\":\"plmag\",\"tags\":{\"jkmnwq\":\"yohpfkyrkdbdgiog\",\"m\":\"nobaiyhddviacegf\",\"vbalxlllc\":\"tfpmvmemfnczdw\",\"ukuv\":\"podbzevwrdnh\"},\"id\":\"jcswsmys\",\"name\":\"uluqypfc\",\"type\":\"lerchpq\"}],\"nextLink\":\"f\"}")
+            "{\"value\":[{\"properties\":{\"values\":[{\"description\":\"ljyxgtczhe\",\"version\":\"bsdshmkxmaehvbbx\"},{\"description\":\"iplt\",\"version\":\"htba\"},{\"description\":\"gx\",\"version\":\"rc\"}],\"provisioningState\":\"Succeeded\"},\"etag\":\"lyhpluodpvruud\",\"extendedLocation\":{\"name\":\"gzibthostgktstv\",\"type\":\"CustomLocation\"},\"location\":\"clzedqbcvh\",\"tags\":{\"lkxt\":\"plodqkdlwwqfbu\"},\"id\":\"qjfsmlmbtxhw\",\"name\":\"fwsrtawcoezbrhu\",\"type\":\"skh\"}],\"nextLink\":\"ygo\"}")
             .toObject(KubernetesVersionList.class);
-        Assertions.assertEquals("nwxyiop", model.value().get(0).location());
-        Assertions.assertEquals("qqfkuv", model.value().get(0).tags().get("cxkdmligovi"));
-        Assertions.assertEquals("azivjlfrqttbajl", model.value().get(0).extendedLocation().name());
+        Assertions.assertEquals("clzedqbcvh", model.value().get(0).location());
+        Assertions.assertEquals("plodqkdlwwqfbu", model.value().get(0).tags().get("lkxt"));
+        Assertions.assertEquals("gzibthostgktstv", model.value().get(0).extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.value().get(0).extendedLocation().type());
-        Assertions.assertEquals("f", model.nextLink());
+        Assertions.assertEquals("ygo", model.nextLink());
     }
 }

@@ -12,16 +12,16 @@ public final class ServiceAccountRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceAccountRecord model = BinaryData.fromString(
-            "{\"kind\":\"ihleos\",\"id\":\"w\",\"metadata\":{\"self\":\"slyzrpzbchckqq\",\"resource_name\":\"ioxiysuiizyn\",\"created_at\":\"dy\",\"updated_at\":\"rwyhqmibzyhwitsm\",\"deleted_at\":\"yynpcdpumnzgmwz\"},\"display_name\":\"abikns\",\"description\":\"gj\"}")
+            "{\"kind\":\"kvtkkg\",\"id\":\"qwjygvja\",\"metadata\":{\"self\":\"lmhvkzuhbxv\",\"resource_name\":\"hgsopbyrqufegx\",\"created_at\":\"wz\",\"updated_at\":\"nhlmctlpdng\",\"deleted_at\":\"vgbmhr\"},\"display_name\":\"kw\",\"description\":\"ijejvegrhbpn\"}")
             .toObject(ServiceAccountRecord.class);
-        Assertions.assertEquals("ihleos", model.kind());
-        Assertions.assertEquals("w", model.id());
-        Assertions.assertEquals("slyzrpzbchckqq", model.metadata().self());
-        Assertions.assertEquals("ioxiysuiizyn", model.metadata().resourceName());
-        Assertions.assertEquals("dy", model.metadata().createdAt());
-        Assertions.assertEquals("rwyhqmibzyhwitsm", model.metadata().updatedAt());
-        Assertions.assertEquals("yynpcdpumnzgmwz", model.metadata().deletedAt());
-        Assertions.assertEquals("abikns", model.displayName());
-        Assertions.assertEquals("gj", model.description());
+        Assertions.assertEquals("kvtkkg", model.kind());
+        Assertions.assertEquals("qwjygvja", model.id());
+        Assertions.assertEquals("lmhvkzuhbxv", model.metadata().self());
+        Assertions.assertEquals("hgsopbyrqufegx", model.metadata().resourceName());
+        Assertions.assertEquals("wz", model.metadata().createdAt());
+        Assertions.assertEquals("nhlmctlpdng", model.metadata().updatedAt());
+        Assertions.assertEquals("vgbmhr", model.metadata().deletedAt());
+        Assertions.assertEquals("kw", model.displayName());
+        Assertions.assertEquals("ijejvegrhbpn", model.description());
     }
 }

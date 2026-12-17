@@ -13,16 +13,17 @@ public final class VirtualMachineNetworkInterfaceDnsSettingsConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualMachineNetworkInterfaceDnsSettingsConfiguration model
-            = BinaryData.fromString("{\"dnsServers\":[\"aoyzkoow\"]}")
+            = BinaryData.fromString("{\"dnsServers\":[\"y\",\"hyrnxxmu\"]}")
                 .toObject(VirtualMachineNetworkInterfaceDnsSettingsConfiguration.class);
-        Assertions.assertEquals("aoyzkoow", model.dnsServers().get(0));
+        Assertions.assertEquals("y", model.dnsServers().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualMachineNetworkInterfaceDnsSettingsConfiguration model
-            = new VirtualMachineNetworkInterfaceDnsSettingsConfiguration().withDnsServers(Arrays.asList("aoyzkoow"));
+            = new VirtualMachineNetworkInterfaceDnsSettingsConfiguration()
+                .withDnsServers(Arrays.asList("y", "hyrnxxmu"));
         model = BinaryData.fromObject(model).toObject(VirtualMachineNetworkInterfaceDnsSettingsConfiguration.class);
-        Assertions.assertEquals("aoyzkoow", model.dnsServers().get(0));
+        Assertions.assertEquals("y", model.dnsServers().get(0));
     }
 }

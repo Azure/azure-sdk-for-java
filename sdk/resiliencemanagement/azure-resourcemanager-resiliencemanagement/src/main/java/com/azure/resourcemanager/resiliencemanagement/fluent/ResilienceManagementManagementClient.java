@@ -68,13 +68,6 @@ public interface ResilienceManagementManagementClient {
     GoalAssignmentsClient getGoalAssignments();
 
     /**
-     * Gets the GoalTemplatesClient object to access its operations.
-     * 
-     * @return the GoalTemplatesClient object.
-     */
-    GoalTemplatesClient getGoalTemplates();
-
-    /**
      * Gets the GoalResourcesClient object to access its operations.
      * 
      * @return the GoalResourcesClient object.
@@ -87,6 +80,13 @@ public interface ResilienceManagementManagementClient {
      * @return the RecoveryPlansClient object.
      */
     RecoveryPlansClient getRecoveryPlans();
+
+    /**
+     * Gets the RecoveryConfigProfilesClient object to access its operations.
+     * 
+     * @return the RecoveryConfigProfilesClient object.
+     */
+    RecoveryConfigProfilesClient getRecoveryConfigProfiles();
 
     /**
      * Gets the RecoveryPlanActionsClient object to access its operations.

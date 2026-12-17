@@ -23,7 +23,7 @@ public final class OrganizationsListClustersMockTests {
     @Test
     public void testListClusters() throws Exception {
         String responseStr
-            = "{\"value\":[{\"kind\":\"mfqwa\",\"properties\":{\"metadata\":{\"self\":\"nm\",\"resourceName\":\"ngz\",\"createdTimestamp\":\"qxtbjwgnyf\",\"updatedTimestamp\":\"fzsvtuikzh\",\"deletedTimestamp\":\"qglcfhmlrqryxynq\"},\"spec\":{\"name\":\"dpsovwxznptgo\",\"availability\":\"ybbabpfhvfsl\",\"cloud\":\"ntjlr\",\"zone\":\"jkskyr\",\"package\":\"ESSENTIALS\",\"region\":\"zid\",\"kafkaBootstrapEndpoint\":\"waabzmifrygzn\",\"httpEndpoint\":\"axri\",\"apiEndpoint\":\"zob\",\"config\":{\"kind\":\"xlhslnel\"},\"environment\":{\"id\":\"ixynllxecwcrojp\",\"environment\":\"lhc\",\"related\":\"jutifdwfmvigorqj\",\"resourceName\":\"tzh\"},\"network\":{\"id\":\"lkafhonqjuje\",\"environment\":\"kpzvcpopmxelnwc\",\"related\":\"yjede\",\"resourceName\":\"mlfmkqs\"},\"byok\":{\"id\":\"uawxtzx\",\"related\":\"amwabzxrvxcushsp\",\"resourceName\":\"ivmxyasfl\"}},\"status\":{\"phase\":\"gzwywak\",\"cku\":2041222733}},\"id\":\"nsmjbl\",\"name\":\"ljhlnymzotq\",\"type\":\"ryuzcbmqqv\"}]}";
+            = "{\"value\":[{\"kind\":\"mdyomkxfbvfbh\",\"properties\":{\"metadata\":{\"self\":\"hpwpgddeimawzovg\",\"resourceName\":\"um\",\"createdTimestamp\":\"kjcjcaztbwsnsqow\",\"updatedTimestamp\":\"comlikytwvczc\",\"deletedTimestamp\":\"k\"},\"spec\":{\"name\":\"ejyfdvlvhbwrnfx\",\"availability\":\"ddpqt\",\"cloud\":\"hn\",\"zone\":\"aoyankcoeqswa\",\"package\":\"ESSENTIALS\",\"region\":\"ytmhdroznnhdrlkt\",\"kafkaBootstrapEndpoint\":\"csgguxhemlw\",\"httpEndpoint\":\"ae\",\"apiEndpoint\":\"zgfbukklelssx\",\"config\":{\"kind\":\"c\"},\"environment\":{\"id\":\"ujksrlsmdesqplpv\",\"environment\":\"cdoewbidyv\",\"related\":\"owx\",\"resourceName\":\"piudeugfsxzecpa\"},\"network\":{\"id\":\"ufykhvuhxepmru\",\"environment\":\"nabaobnslujd\",\"related\":\"tymkmvguihywart\",\"resourceName\":\"phkixkykxdssjpe\"},\"byok\":{\"id\":\"cfxhikkflrmy\",\"related\":\"incqlhriswsl\",\"resourceName\":\"iiovgqcgxu\"}},\"status\":{\"phase\":\"kctotiowlxteq\",\"cku\":234322459}},\"id\":\"gwdtgukran\",\"name\":\"lwphqlkccuzgyg\",\"type\":\"wahoiul\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,37 +33,37 @@ public final class OrganizationsListClustersMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SCClusterRecord> response = manager.organizations()
-            .listClusters("yawbzasqbu", "ljgkyex", "oguyaip", 1503603964, "sdaultxij",
+            .listClusters("kfrexcrseqwjks", "hud", "zhxogjggsvo", 1801180148, "kxibdafh",
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("mfqwa", response.iterator().next().kind());
-        Assertions.assertEquals("nm", response.iterator().next().metadata().self());
-        Assertions.assertEquals("ngz", response.iterator().next().metadata().resourceName());
-        Assertions.assertEquals("qxtbjwgnyf", response.iterator().next().metadata().createdTimestamp());
-        Assertions.assertEquals("fzsvtuikzh", response.iterator().next().metadata().updatedTimestamp());
-        Assertions.assertEquals("qglcfhmlrqryxynq", response.iterator().next().metadata().deletedTimestamp());
-        Assertions.assertEquals("dpsovwxznptgo", response.iterator().next().spec().name());
-        Assertions.assertEquals("ybbabpfhvfsl", response.iterator().next().spec().availability());
-        Assertions.assertEquals("ntjlr", response.iterator().next().spec().cloud());
-        Assertions.assertEquals("jkskyr", response.iterator().next().spec().zone());
+        Assertions.assertEquals("mdyomkxfbvfbh", response.iterator().next().kind());
+        Assertions.assertEquals("hpwpgddeimawzovg", response.iterator().next().metadata().self());
+        Assertions.assertEquals("um", response.iterator().next().metadata().resourceName());
+        Assertions.assertEquals("kjcjcaztbwsnsqow", response.iterator().next().metadata().createdTimestamp());
+        Assertions.assertEquals("comlikytwvczc", response.iterator().next().metadata().updatedTimestamp());
+        Assertions.assertEquals("k", response.iterator().next().metadata().deletedTimestamp());
+        Assertions.assertEquals("ejyfdvlvhbwrnfx", response.iterator().next().spec().name());
+        Assertions.assertEquals("ddpqt", response.iterator().next().spec().availability());
+        Assertions.assertEquals("hn", response.iterator().next().spec().cloud());
+        Assertions.assertEquals("aoyankcoeqswa", response.iterator().next().spec().zone());
         Assertions.assertEquals(Package.ESSENTIALS, response.iterator().next().spec().packageProperty());
-        Assertions.assertEquals("zid", response.iterator().next().spec().region());
-        Assertions.assertEquals("waabzmifrygzn", response.iterator().next().spec().kafkaBootstrapEndpoint());
-        Assertions.assertEquals("axri", response.iterator().next().spec().httpEndpoint());
-        Assertions.assertEquals("zob", response.iterator().next().spec().apiEndpoint());
-        Assertions.assertEquals("xlhslnel", response.iterator().next().spec().config().kind());
-        Assertions.assertEquals("ixynllxecwcrojp", response.iterator().next().spec().environment().id());
-        Assertions.assertEquals("lhc", response.iterator().next().spec().environment().environment());
-        Assertions.assertEquals("jutifdwfmvigorqj", response.iterator().next().spec().environment().related());
-        Assertions.assertEquals("tzh", response.iterator().next().spec().environment().resourceName());
-        Assertions.assertEquals("lkafhonqjuje", response.iterator().next().spec().network().id());
-        Assertions.assertEquals("kpzvcpopmxelnwc", response.iterator().next().spec().network().environment());
-        Assertions.assertEquals("yjede", response.iterator().next().spec().network().related());
-        Assertions.assertEquals("mlfmkqs", response.iterator().next().spec().network().resourceName());
-        Assertions.assertEquals("uawxtzx", response.iterator().next().spec().byok().id());
-        Assertions.assertEquals("amwabzxrvxcushsp", response.iterator().next().spec().byok().related());
-        Assertions.assertEquals("ivmxyasfl", response.iterator().next().spec().byok().resourceName());
-        Assertions.assertEquals("gzwywak", response.iterator().next().status().phase());
-        Assertions.assertEquals(2041222733, response.iterator().next().status().cku());
+        Assertions.assertEquals("ytmhdroznnhdrlkt", response.iterator().next().spec().region());
+        Assertions.assertEquals("csgguxhemlw", response.iterator().next().spec().kafkaBootstrapEndpoint());
+        Assertions.assertEquals("ae", response.iterator().next().spec().httpEndpoint());
+        Assertions.assertEquals("zgfbukklelssx", response.iterator().next().spec().apiEndpoint());
+        Assertions.assertEquals("c", response.iterator().next().spec().config().kind());
+        Assertions.assertEquals("ujksrlsmdesqplpv", response.iterator().next().spec().environment().id());
+        Assertions.assertEquals("cdoewbidyv", response.iterator().next().spec().environment().environment());
+        Assertions.assertEquals("owx", response.iterator().next().spec().environment().related());
+        Assertions.assertEquals("piudeugfsxzecpa", response.iterator().next().spec().environment().resourceName());
+        Assertions.assertEquals("ufykhvuhxepmru", response.iterator().next().spec().network().id());
+        Assertions.assertEquals("nabaobnslujd", response.iterator().next().spec().network().environment());
+        Assertions.assertEquals("tymkmvguihywart", response.iterator().next().spec().network().related());
+        Assertions.assertEquals("phkixkykxdssjpe", response.iterator().next().spec().network().resourceName());
+        Assertions.assertEquals("cfxhikkflrmy", response.iterator().next().spec().byok().id());
+        Assertions.assertEquals("incqlhriswsl", response.iterator().next().spec().byok().related());
+        Assertions.assertEquals("iiovgqcgxu", response.iterator().next().spec().byok().resourceName());
+        Assertions.assertEquals("kctotiowlxteq", response.iterator().next().status().phase());
+        Assertions.assertEquals(234322459, response.iterator().next().status().cku());
     }
 }

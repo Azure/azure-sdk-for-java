@@ -14,7 +14,7 @@ public final class HciEdgeDeviceJobTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciEdgeDeviceJob model = BinaryData.fromString(
-            "{\"kind\":\"HCI\",\"properties\":{\"jobType\":\"HciEdgeDeviceJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Canceled\",\"jobId\":\"vyl\",\"startTimeUtc\":\"2021-08-24T01:27:04Z\",\"endTimeUtc\":\"2021-01-10T05:31:28Z\",\"status\":\"ValidationInProgress\"},\"id\":\"mncsttijfybvp\",\"name\":\"ekrsgs\",\"type\":\"b\"}")
+            "{\"kind\":\"HCI\",\"properties\":{\"jobType\":\"HciEdgeDeviceJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Connected\",\"jobId\":\"tmdvypgikdgs\",\"startTimeUtc\":\"2021-07-11T10:33:14Z\",\"endTimeUtc\":\"2021-03-02T21:03:10Z\",\"status\":\"Failed\"},\"id\":\"yuzhlhkjoqrvq\",\"name\":\"aatjinrvgoupmfi\",\"type\":\"bfggjioolvr\"}")
             .toObject(HciEdgeDeviceJob.class);
         Assertions.assertEquals(DeploymentMode.VALIDATE, model.properties().deploymentMode());
     }

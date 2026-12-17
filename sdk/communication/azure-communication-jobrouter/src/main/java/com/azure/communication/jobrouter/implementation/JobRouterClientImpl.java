@@ -4,6 +4,8 @@
 
 package com.azure.communication.jobrouter.implementation;
 
+import static com.azure.communication.jobrouter.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.communication.jobrouter.JobRouterServiceVersion;
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
@@ -32,7 +34,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -210,7 +211,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteJob(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Delete("/routing/jobs/{jobId}")
         @ExpectedResponses({ 204 })
@@ -220,7 +221,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteJobSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("jobId") String jobId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Post("/routing/jobs/{jobId}:reclassify")
         @ExpectedResponses({ 200 })
@@ -484,7 +485,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> deleteWorker(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Delete("/routing/workers/{workerId}")
         @ExpectedResponses({ 204 })
@@ -494,7 +495,7 @@ public final class JobRouterClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> deleteWorkerSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("workerId") String workerId,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+            RequestOptions requestOptions, Context context);
 
         @Get("/routing/workers")
         @ExpectedResponses({ 200 })
@@ -556,6 +557,10 @@ public final class JobRouterClientImpl {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
     }
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
+    private static final String APPLICATION_JSON = "application/json";
 
     /**
      * Creates or updates a router job.
@@ -705,10 +710,9 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertJobWithResponseAsync(String jobId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.upsertJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, contentType, accept, resource, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.upsertJob(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
+                APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -859,10 +863,8 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertJobWithResponse(String jobId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return service.upsertJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, contentType,
-            accept, resource, requestOptions, Context.NONE);
+        return service.upsertJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -943,9 +945,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            jobId, accept, requestOptions, context));
+            jobId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1026,8 +1027,7 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getJobWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
+        return service.getJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -1044,9 +1044,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, requestOptions, context));
     }
 
     /**
@@ -1062,9 +1061,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteJobWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
-            requestOptions, Context.NONE);
+        return service.deleteJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1106,7 +1104,6 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> reclassifyJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1114,7 +1111,7 @@ public final class JobRouterClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.reclassifyJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptionsLocal, context));
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -1155,15 +1152,14 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> reclassifyJobWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return service.reclassifyJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
-            requestOptionsLocal, Context.NONE);
+        return service.reclassifyJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
+            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -1207,7 +1203,6 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cancelJobWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1215,7 +1210,7 @@ public final class JobRouterClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.cancelJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptionsLocal, context));
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -1258,14 +1253,13 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelJobWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return service.cancelJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
+        return service.cancelJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON,
             requestOptionsLocal, Context.NONE);
     }
 
@@ -1311,15 +1305,15 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> completeJobWithResponseAsync(String jobId, String assignmentId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil.withContext(context -> service.completeJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, assignmentId, accept, requestOptionsLocal, context));
+        return FluxUtil
+            .withContext(context -> service.completeJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                jobId, assignmentId, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -1363,7 +1357,6 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> completeJobWithResponse(String jobId, String assignmentId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1371,7 +1364,7 @@ public final class JobRouterClientImpl {
             }
         });
         return service.completeJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, assignmentId,
-            accept, requestOptionsLocal, Context.NONE);
+            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -1417,15 +1410,15 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> closeJobWithResponseAsync(String jobId, String assignmentId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil.withContext(context -> service.closeJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, assignmentId, accept, requestOptionsLocal, context));
+        return FluxUtil
+            .withContext(context -> service.closeJob(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
+                assignmentId, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -1470,7 +1463,6 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> closeJobWithResponse(String jobId, String assignmentId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1478,7 +1470,7 @@ public final class JobRouterClientImpl {
             }
         });
         return service.closeJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, assignmentId,
-            accept, requestOptionsLocal, Context.NONE);
+            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -1569,12 +1561,11 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listJobs(this.getEndpoint(), this.getServiceVersion().getVersion(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listJobs(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1778,11 +1769,10 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listJobsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1925,9 +1915,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getQueuePositionWithResponseAsync(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getQueuePosition(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), jobId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1956,9 +1945,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getQueuePositionWithResponse(String jobId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getQueuePositionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, accept,
-            requestOptions, Context.NONE);
+        return service.getQueuePositionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2005,15 +1993,15 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> unassignJobWithResponseAsync(String jobId, String assignmentId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
                 requestLocal.getHeaders().set(HttpHeaderName.CONTENT_TYPE, "application/json");
             }
         });
-        return FluxUtil.withContext(context -> service.unassignJob(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), jobId, assignmentId, accept, requestOptionsLocal, context));
+        return FluxUtil
+            .withContext(context -> service.unassignJob(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                jobId, assignmentId, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -2059,7 +2047,6 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> unassignJobWithResponse(String jobId, String assignmentId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -2067,7 +2054,7 @@ public final class JobRouterClientImpl {
             }
         });
         return service.unassignJobSync(this.getEndpoint(), this.getServiceVersion().getVersion(), jobId, assignmentId,
-            accept, requestOptionsLocal, Context.NONE);
+            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -2097,9 +2084,8 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> acceptJobOfferWithResponseAsync(String workerId, String offerId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.acceptJobOffer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, offerId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), workerId, offerId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2129,9 +2115,8 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> acceptJobOfferWithResponse(String workerId, String offerId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.acceptJobOfferSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, offerId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2176,7 +2161,6 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> declineJobOfferWithResponseAsync(String workerId, String offerId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -2184,7 +2168,7 @@ public final class JobRouterClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.declineJobOffer(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, offerId, accept, requestOptionsLocal, context));
+            this.getServiceVersion().getVersion(), workerId, offerId, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -2228,7 +2212,6 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> declineJobOfferWithResponse(String workerId, String offerId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -2236,7 +2219,7 @@ public final class JobRouterClientImpl {
             }
         });
         return service.declineJobOfferSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, offerId,
-            accept, requestOptionsLocal, Context.NONE);
+            APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -2267,9 +2250,8 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getQueueStatisticsWithResponseAsync(String queueId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getQueueStatistics(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), queueId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), queueId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2299,9 +2281,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getQueueStatisticsWithResponse(String queueId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getQueueStatisticsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), queueId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2434,10 +2415,9 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> upsertWorkerWithResponseAsync(String workerId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.upsertWorker(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, contentType, accept, resource, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.upsertWorker(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                workerId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -2570,10 +2550,8 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> upsertWorkerWithResponse(String workerId, BinaryData resource,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.upsertWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId,
-            contentType, accept, resource, requestOptions, Context.NONE);
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, Context.NONE);
     }
 
     /**
@@ -2645,9 +2623,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWorkerWithResponseAsync(String workerId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getWorker(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), workerId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2719,9 +2696,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWorkerWithResponse(String workerId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, accept,
-            requestOptions, Context.NONE);
+        return service.getWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2737,9 +2713,8 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWorkerWithResponseAsync(String workerId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteWorker(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), workerId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), workerId, requestOptions, context));
     }
 
     /**
@@ -2755,8 +2730,7 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWorkerWithResponse(String workerId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId, accept,
+        return service.deleteWorkerSync(this.getEndpoint(), this.getServiceVersion().getVersion(), workerId,
             requestOptions, Context.NONE);
     }
 
@@ -2837,12 +2811,11 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listWorkersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listWorkers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3024,11 +2997,10 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listWorkersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listWorkersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3208,11 +3180,10 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listJobsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listJobsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listJobsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3287,11 +3258,10 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listJobsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listJobsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listJobsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3359,12 +3329,10 @@ public final class JobRouterClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listWorkersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listWorkersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listWorkersNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3430,11 +3398,10 @@ public final class JobRouterClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listWorkersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listWorkersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listWorkersNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

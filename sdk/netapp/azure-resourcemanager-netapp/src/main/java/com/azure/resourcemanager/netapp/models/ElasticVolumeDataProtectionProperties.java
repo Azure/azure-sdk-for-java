@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,13 +106,9 @@ public final class ElasticVolumeDataProtectionProperties
      * @throws IOException If an error occurs while reading the ElasticVolumeDataProtectionProperties.
      */
     public static ElasticVolumeDataProtectionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticVolumeDataProtectionProperties deserializedElasticVolumeDataProtectionProperties
-                = new ElasticVolumeDataProtectionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticVolumeDataProtectionProperties::new,
+            (deserializedElasticVolumeDataProtectionProperties, fieldName, reader) -> {
                 if ("snapshot".equals(fieldName)) {
                     deserializedElasticVolumeDataProtectionProperties.snapshot
                         = ElasticVolumeSnapshotProperties.fromJson(reader);
@@ -123,9 +118,6 @@ public final class ElasticVolumeDataProtectionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticVolumeDataProtectionProperties;
-        });
+            });
     }
 }

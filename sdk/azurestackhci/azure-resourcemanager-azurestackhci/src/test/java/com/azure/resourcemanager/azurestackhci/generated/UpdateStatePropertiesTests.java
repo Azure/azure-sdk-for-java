@@ -12,18 +12,18 @@ public final class UpdateStatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdateStateProperties model
-            = BinaryData.fromString("{\"progressPercentage\":93.58240473511927,\"notifyMessage\":\"pq\"}")
+            = BinaryData.fromString("{\"progressPercentage\":54.12631643895139,\"notifyMessage\":\"qtjzmizvgbg\"}")
                 .toObject(UpdateStateProperties.class);
-        Assertions.assertEquals(93.58240473511927D, model.progressPercentage());
-        Assertions.assertEquals("pq", model.notifyMessage());
+        Assertions.assertEquals(54.12631643895139D, model.progressPercentage());
+        Assertions.assertEquals("qtjzmizvgbg", model.notifyMessage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         UpdateStateProperties model
-            = new UpdateStateProperties().withProgressPercentage(93.58240473511927D).withNotifyMessage("pq");
+            = new UpdateStateProperties().withProgressPercentage(54.12631643895139D).withNotifyMessage("qtjzmizvgbg");
         model = BinaryData.fromObject(model).toObject(UpdateStateProperties.class);
-        Assertions.assertEquals(93.58240473511927D, model.progressPercentage());
-        Assertions.assertEquals("pq", model.notifyMessage());
+        Assertions.assertEquals(54.12631643895139D, model.progressPercentage());
+        Assertions.assertEquals("qtjzmizvgbg", model.notifyMessage());
     }
 }

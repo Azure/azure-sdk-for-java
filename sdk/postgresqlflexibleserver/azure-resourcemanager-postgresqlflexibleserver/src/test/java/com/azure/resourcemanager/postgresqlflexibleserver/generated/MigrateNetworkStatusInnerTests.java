@@ -12,10 +12,10 @@ public final class MigrateNetworkStatusInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MigrateNetworkStatusInner model = BinaryData.fromString(
-            "{\"subscriptionId\":\"blylpstdbh\",\"resourceGroupName\":\"srzdzucerscdn\",\"serverName\":\"evfiwjmygt\",\"state\":\"CancelInProgress\"}")
+            "{\"subscriptionId\":\"bjf\",\"resourceGroupName\":\"w\",\"serverName\":\"otftpvjzbexilz\",\"state\":\"Failed\"}")
             .toObject(MigrateNetworkStatusInner.class);
-        Assertions.assertEquals("blylpstdbh", model.subscriptionId());
-        Assertions.assertEquals("srzdzucerscdn", model.resourceGroupName());
-        Assertions.assertEquals("evfiwjmygt", model.serverName());
+        Assertions.assertEquals("bjf", model.subscriptionId());
+        Assertions.assertEquals("w", model.resourceGroupName());
+        Assertions.assertEquals("otftpvjzbexilz", model.serverName());
     }
 }

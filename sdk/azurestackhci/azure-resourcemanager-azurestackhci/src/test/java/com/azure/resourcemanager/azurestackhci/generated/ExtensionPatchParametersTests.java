@@ -12,20 +12,20 @@ public final class ExtensionPatchParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExtensionPatchParameters model = BinaryData.fromString(
-            "{\"typeHandlerVersion\":\"hocn\",\"enableAutomaticUpgrade\":false,\"settings\":\"\\\"datajhngxnoq\\\"\",\"protectedSettings\":\"\\\"datatdisnjevhdlmyd\\\"\"}")
+            "{\"typeHandlerVersion\":\"abo\",\"enableAutomaticUpgrade\":true,\"settings\":\"\\\"datafqhppubowsep\\\"\",\"protectedSettings\":\"\\\"datag\\\"\"}")
             .toObject(ExtensionPatchParameters.class);
-        Assertions.assertEquals("hocn", model.typeHandlerVersion());
-        Assertions.assertFalse(model.enableAutomaticUpgrade());
+        Assertions.assertEquals("abo", model.typeHandlerVersion());
+        Assertions.assertTrue(model.enableAutomaticUpgrade());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ExtensionPatchParameters model = new ExtensionPatchParameters().withTypeHandlerVersion("hocn")
-            .withEnableAutomaticUpgrade(false)
-            .withSettings("\"datajhngxnoq\"")
-            .withProtectedSettings("\"datatdisnjevhdlmyd\"");
+        ExtensionPatchParameters model = new ExtensionPatchParameters().withTypeHandlerVersion("abo")
+            .withEnableAutomaticUpgrade(true)
+            .withSettings("\"datafqhppubowsep\"")
+            .withProtectedSettings("\"datag\"");
         model = BinaryData.fromObject(model).toObject(ExtensionPatchParameters.class);
-        Assertions.assertEquals("hocn", model.typeHandlerVersion());
-        Assertions.assertFalse(model.enableAutomaticUpgrade());
+        Assertions.assertEquals("abo", model.typeHandlerVersion());
+        Assertions.assertTrue(model.enableAutomaticUpgrade());
     }
 }

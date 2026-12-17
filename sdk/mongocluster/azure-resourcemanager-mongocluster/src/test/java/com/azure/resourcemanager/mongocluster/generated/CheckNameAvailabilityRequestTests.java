@@ -11,18 +11,18 @@ import org.junit.jupiter.api.Assertions;
 public final class CheckNameAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CheckNameAvailabilityRequest model = BinaryData.fromString("{\"name\":\"eiachboosflnr\",\"type\":\"fqpte\"}")
+        CheckNameAvailabilityRequest model = BinaryData.fromString("{\"name\":\"wzwbnguitn\",\"type\":\"izgazxu\"}")
             .toObject(CheckNameAvailabilityRequest.class);
-        Assertions.assertEquals("eiachboosflnr", model.name());
-        Assertions.assertEquals("fqpte", model.type());
+        Assertions.assertEquals("wzwbnguitn", model.name());
+        Assertions.assertEquals("izgazxu", model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CheckNameAvailabilityRequest model
-            = new CheckNameAvailabilityRequest().withName("eiachboosflnr").withType("fqpte");
+            = new CheckNameAvailabilityRequest().withName("wzwbnguitn").withType("izgazxu");
         model = BinaryData.fromObject(model).toObject(CheckNameAvailabilityRequest.class);
-        Assertions.assertEquals("eiachboosflnr", model.name());
-        Assertions.assertEquals("fqpte", model.type());
+        Assertions.assertEquals("wzwbnguitn", model.name());
+        Assertions.assertEquals("izgazxu", model.type());
     }
 }

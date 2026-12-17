@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.AlertIncidentsClient;
 import com.azure.resourcemanager.authorization.fluent.models.AlertIncidentInner;
 import com.azure.resourcemanager.authorization.implementation.models.AlertIncidentListResult;
@@ -100,40 +102,34 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get the specified alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified alert incident along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_TWO_ZERO_EIGHT_ZERO_ONE_PREVIEW = "2022-08-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AlertIncidentInner>> getWithResponseAsync(String scope, String alertId,
         String alertIncidentId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertId, "alertId")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertIncidentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter alertIncidentId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertIncidentId, "alertIncidentId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-08-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, scope, alertId, alertIncidentId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_EIGHT_ZERO_ONE_PREVIEW, scope, alertId, alertIncidentId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -151,71 +147,38 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertIncidentInner>> getWithResponseAsync(String scope, String alertId,
         String alertIncidentId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertId, "alertId")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertIncidentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter alertIncidentId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertIncidentId, "alertIncidentId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-08-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scope, alertId, alertIncidentId, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_EIGHT_ZERO_ONE_PREVIEW, scope, alertId,
+            alertIncidentId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified alert incident on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AlertIncidentInner> getAsync(String scope, String alertId, String alertIncidentId) {
         return getWithResponseAsync(scope, alertId, alertIncidentId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified alert incident along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertIncidentInner> getWithResponse(String scope, String alertId, String alertIncidentId,
         Context context) {
         return getWithResponseAsync(scope, alertId, alertIncidentId, context).block();
     }
 
-    /**
-     * Get the specified alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified alert incident.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AlertIncidentInner get(String scope, String alertId, String alertIncidentId) {
         return getWithResponse(scope, alertId, alertIncidentId, Context.NONE).getValue();
@@ -234,24 +197,22 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertIncidentInner>> listForScopeSinglePageAsync(String scope, String alertId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertId, "alertId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-08-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listForScope(this.client.getEndpoint(), apiVersion, scope, alertId, accept, context))
-            .<PagedResponse<AlertIncidentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listForScope(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_EIGHT_ZERO_ONE_PREVIEW, scope, alertId,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -269,34 +230,24 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertIncidentInner>> listForScopeSinglePageAsync(String scope, String alertId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertId, "alertId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-08-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listForScope(this.client.getEndpoint(), apiVersion, scope, alertId, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listForScope(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_EIGHT_ZERO_ONE_PREVIEW, scope, alertId,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets alert incidents for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return alert incidents for a resource scope as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<AlertIncidentInner> listForScopeAsync(String scope, String alertId) {
         return new PagedFlux<>(() -> listForScopeSinglePageAsync(scope, alertId),
@@ -320,69 +271,37 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
             nextLink -> listForScopeNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets alert incidents for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return alert incidents for a resource scope as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertIncidentInner> listForScope(String scope, String alertId) {
         return new PagedIterable<>(listForScopeAsync(scope, alertId));
     }
 
-    /**
-     * Gets alert incidents for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return alert incidents for a resource scope as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertIncidentInner> listForScope(String scope, String alertId, Context context) {
         return new PagedIterable<>(listForScopeAsync(scope, alertId, context));
     }
 
-    /**
-     * Remediate an alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> remediateWithResponseAsync(String scope, String alertId, String alertIncidentId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertId, "alertId")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertIncidentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter alertIncidentId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertIncidentId, "alertIncidentId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-08-01-preview";
-        return FluxUtil
-            .withContext(context -> service.remediate(this.client.getEndpoint(), apiVersion, scope, alertId,
-                alertIncidentId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.remediate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_EIGHT_ZERO_ONE_PREVIEW, scope, alertId, alertIncidentId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -400,68 +319,37 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> remediateWithResponseAsync(String scope, String alertId, String alertIncidentId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertId, "alertId")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertIncidentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter alertIncidentId is required and cannot be null."));
+        if ((validationError = validateNotNull(alertIncidentId, "alertIncidentId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-08-01-preview";
         context = this.client.mergeContext(context);
-        return service.remediate(this.client.getEndpoint(), apiVersion, scope, alertId, alertIncidentId, context);
+        return service.remediate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_EIGHT_ZERO_ONE_PREVIEW, scope,
+            alertId, alertIncidentId, context);
     }
 
-    /**
-     * Remediate an alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> remediateAsync(String scope, String alertId, String alertIncidentId) {
         return remediateWithResponseAsync(scope, alertId, alertIncidentId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Remediate an alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> remediateWithResponse(String scope, String alertId, String alertIncidentId, Context context) {
         return remediateWithResponseAsync(scope, alertId, alertIncidentId, context).block();
     }
 
-    /**
-     * Remediate an alert incident.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param alertId The name of the alert to get.
-     * @param alertIncidentId The name of the alert incident to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void remediate(String scope, String alertId, String alertIncidentId) {
         remediateWithResponse(scope, alertId, alertIncidentId, Context.NONE);
@@ -479,19 +367,17 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertIncidentInner>> listForScopeNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listForScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AlertIncidentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listForScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -507,17 +393,15 @@ public final class AlertIncidentsClientImpl implements AlertIncidentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertIncidentInner>> listForScopeNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listForScopeNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listForScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

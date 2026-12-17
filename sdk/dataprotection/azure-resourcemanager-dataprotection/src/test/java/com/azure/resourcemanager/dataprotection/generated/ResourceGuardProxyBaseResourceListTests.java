@@ -12,15 +12,15 @@ public final class ResourceGuardProxyBaseResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceGuardProxyBaseResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"resourceGuardResourceId\":\"slqubkwdl\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"sutujba\",\"defaultResourceRequest\":\"juohminyflnorw\"}],\"lastUpdatedTime\":\"uvwpklvxwmyg\",\"description\":\"pgpqchiszepnnb\"},\"id\":\"rxgibbd\",\"name\":\"xconfozauors\",\"type\":\"kokwbqplhlvnu\"}],\"nextLink\":\"pzlrphw\"}")
+            "{\"value\":[{\"properties\":{\"resourceGuardResourceId\":\"xgodebfqkkrbmp\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"iw\",\"defaultResourceRequest\":\"zlfbxzpuzycispnq\"}],\"lastUpdatedTime\":\"hmgkbrpyy\",\"description\":\"ibnuqqkpik\"},\"id\":\"rgvtqag\",\"name\":\"buynhijggm\",\"type\":\"bfs\"},{\"properties\":{\"resourceGuardResourceId\":\"butr\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"azzmhjrunmpxt\",\"defaultResourceRequest\":\"bh\"},{\"vaultCriticalOperation\":\"nlankxmyskpb\",\"defaultResourceRequest\":\"nbtkcxywnytnr\"}],\"lastUpdatedTime\":\"nlqidybyxczf\",\"description\":\"haaxdbabphl\"},\"id\":\"qlfktsths\",\"name\":\"cocmnyyaztt\",\"type\":\"twwrqp\"},{\"properties\":{\"resourceGuardResourceId\":\"ckzywbiexzfeyue\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"xujwbhqwalmuzyo\",\"defaultResourceRequest\":\"epdkzja\"}],\"lastUpdatedTime\":\"ux\",\"description\":\"d\"},\"id\":\"avxbniwdjswztsdb\",\"name\":\"gnxytxhpzxbz\",\"type\":\"fzab\"},{\"properties\":{\"resourceGuardResourceId\":\"uhxwtctyqiklbbov\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"bhvgy\",\"defaultResourceRequest\":\"uosvmkfssxqukk\"},{\"vaultCriticalOperation\":\"l\",\"defaultResourceRequest\":\"gsxnkjzkdeslpv\"},{\"vaultCriticalOperation\":\"pwiyig\",\"defaultResourceRequest\":\"pkdwzbai\"}],\"lastUpdatedTime\":\"bbaumnyquped\",\"description\":\"jn\"},\"id\":\"ckhsmtxpsieb\",\"name\":\"fhvpesaps\",\"type\":\"rdqmhjjdhtldwkyz\"}],\"nextLink\":\"utknc\"}")
             .toObject(ResourceGuardProxyBaseResourceList.class);
-        Assertions.assertEquals("pzlrphw", model.nextLink());
-        Assertions.assertEquals("slqubkwdl", model.value().get(0).properties().resourceGuardResourceId());
-        Assertions.assertEquals("sutujba",
+        Assertions.assertEquals("utknc", model.nextLink());
+        Assertions.assertEquals("xgodebfqkkrbmp", model.value().get(0).properties().resourceGuardResourceId());
+        Assertions.assertEquals("iw",
             model.value().get(0).properties().resourceGuardOperationDetails().get(0).vaultCriticalOperation());
-        Assertions.assertEquals("juohminyflnorw",
+        Assertions.assertEquals("zlfbxzpuzycispnq",
             model.value().get(0).properties().resourceGuardOperationDetails().get(0).defaultResourceRequest());
-        Assertions.assertEquals("uvwpklvxwmyg", model.value().get(0).properties().lastUpdatedTime());
-        Assertions.assertEquals("pgpqchiszepnnb", model.value().get(0).properties().description());
+        Assertions.assertEquals("hmgkbrpyy", model.value().get(0).properties().lastUpdatedTime());
+        Assertions.assertEquals("ibnuqqkpik", model.value().get(0).properties().description());
     }
 }

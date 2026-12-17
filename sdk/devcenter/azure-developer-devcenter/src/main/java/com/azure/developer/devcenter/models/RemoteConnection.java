@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,11 +77,8 @@ public final class RemoteConnection implements JsonSerializable<RemoteConnection
      */
     @Generated
     public static RemoteConnection fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RemoteConnection deserializedRemoteConnection = new RemoteConnection();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.developer.devcenter.implementation.ClientUtils.readObject(jsonReader, RemoteConnection::new,
+            (deserializedRemoteConnection, fieldName, reader) -> {
                 if ("webUrl".equals(fieldName)) {
                     deserializedRemoteConnection.webUrl = reader.getString();
                 } else if ("rdpConnectionUrl".equals(fieldName)) {
@@ -90,8 +86,6 @@ public final class RemoteConnection implements JsonSerializable<RemoteConnection
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedRemoteConnection;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.ContinentsResponseContinentsItem;
 import com.azure.resourcemanager.cdn.models.ContinentsResponseCountryOrRegionsItem;
@@ -88,12 +87,8 @@ public final class ContinentsResponseInner implements JsonSerializable<Continent
      * @throws IOException If an error occurs while reading the ContinentsResponseInner.
      */
     public static ContinentsResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContinentsResponseInner deserializedContinentsResponseInner = new ContinentsResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContinentsResponseInner::new, (deserializedContinentsResponseInner, fieldName, reader) -> {
                 if ("continents".equals(fieldName)) {
                     List<ContinentsResponseContinentsItem> continents
                         = reader.readArray(reader1 -> ContinentsResponseContinentsItem.fromJson(reader1));
@@ -105,9 +100,6 @@ public final class ContinentsResponseInner implements JsonSerializable<Continent
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContinentsResponseInner;
-        });
+            });
     }
 }

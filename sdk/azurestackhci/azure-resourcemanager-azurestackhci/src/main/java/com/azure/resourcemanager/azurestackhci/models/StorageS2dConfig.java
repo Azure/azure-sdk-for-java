@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class StorageS2dConfig implements JsonSerializable<StorageS2dConfig
      * @throws IOException If an error occurs while reading the StorageS2dConfig.
      */
     public static StorageS2dConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageS2dConfig deserializedStorageS2dConfig = new StorageS2dConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageS2dConfig::new, (deserializedStorageS2dConfig, fieldName, reader) -> {
                 if ("volumeType".equals(fieldName)) {
                     deserializedStorageS2dConfig.volumeType = VolumeType.fromString(reader.getString());
                 } else if ("overprovisioningRatio".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class StorageS2dConfig implements JsonSerializable<StorageS2dConfig
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageS2dConfig;
-        });
+            });
     }
 }

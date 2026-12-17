@@ -12,8 +12,8 @@ public final class AzureBackupRecoveryPointResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupRecoveryPointResourceList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"tvsexsowuel\",\"name\":\"qhhahhxvrhmzkwpj\",\"type\":\"wws\"}],\"nextLink\":\"ghftqsxhqxujxuk\"}")
+            "{\"value\":[{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"hltrpmopjmcmatuo\",\"name\":\"thfuiuaodsfcpkvx\",\"type\":\"dpuozmyz\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"gf\",\"name\":\"axbezyiuo\",\"type\":\"ktwh\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"wz\",\"name\":\"wqsmbsur\",\"type\":\"xim\"},{\"properties\":{\"objectType\":\"AzureBackupRecoveryPoint\"},\"id\":\"ocfs\",\"name\":\"ksymd\",\"type\":\"ys\"}],\"nextLink\":\"i\"}")
             .toObject(AzureBackupRecoveryPointResourceList.class);
-        Assertions.assertEquals("ghftqsxhqxujxuk", model.nextLink());
+        Assertions.assertEquals("i", model.nextLink());
     }
 }

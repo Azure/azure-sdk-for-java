@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class NamespaceUpdateProperties implements JsonSerializable<Namespa
      * @throws IOException If an error occurs while reading the NamespaceUpdateProperties.
      */
     public static NamespaceUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NamespaceUpdateProperties deserializedNamespaceUpdateProperties = new NamespaceUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NamespaceUpdateProperties::new, (deserializedNamespaceUpdateProperties, fieldName, reader) -> {
                 if ("messaging".equals(fieldName)) {
                     deserializedNamespaceUpdateProperties.messaging = Messaging.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNamespaceUpdateProperties;
-        });
+            });
     }
 }

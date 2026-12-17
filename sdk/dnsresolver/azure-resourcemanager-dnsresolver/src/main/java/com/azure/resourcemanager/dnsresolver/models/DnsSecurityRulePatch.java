@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.dnsresolver.fluent.models.DnsSecurityRulePatchProperties;
 import java.io.IOException;
@@ -200,12 +199,8 @@ public final class DnsSecurityRulePatch implements JsonSerializable<DnsSecurityR
      * @throws IOException If an error occurs while reading the DnsSecurityRulePatch.
      */
     public static DnsSecurityRulePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DnsSecurityRulePatch deserializedDnsSecurityRulePatch = new DnsSecurityRulePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DnsSecurityRulePatch::new, (deserializedDnsSecurityRulePatch, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedDnsSecurityRulePatch.innerProperties = DnsSecurityRulePatchProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -214,9 +209,6 @@ public final class DnsSecurityRulePatch implements JsonSerializable<DnsSecurityR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDnsSecurityRulePatch;
-        });
+            });
     }
 }

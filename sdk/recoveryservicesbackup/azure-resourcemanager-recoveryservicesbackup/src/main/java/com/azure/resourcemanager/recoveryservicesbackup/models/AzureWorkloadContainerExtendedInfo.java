@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -121,13 +120,9 @@ public final class AzureWorkloadContainerExtendedInfo implements JsonSerializabl
      * @throws IOException If an error occurs while reading the AzureWorkloadContainerExtendedInfo.
      */
     public static AzureWorkloadContainerExtendedInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureWorkloadContainerExtendedInfo deserializedAzureWorkloadContainerExtendedInfo
-                = new AzureWorkloadContainerExtendedInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AzureWorkloadContainerExtendedInfo::new,
+            (deserializedAzureWorkloadContainerExtendedInfo, fieldName, reader) -> {
                 if ("hostServerName".equals(fieldName)) {
                     deserializedAzureWorkloadContainerExtendedInfo.hostServerName = reader.getString();
                 } else if ("inquiryInfo".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class AzureWorkloadContainerExtendedInfo implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureWorkloadContainerExtendedInfo;
-        });
+            });
     }
 }

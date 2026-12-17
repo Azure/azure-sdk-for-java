@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicefabric.fluent.models.ClusterPropertiesUpdateParameters;
 import java.io.IOException;
@@ -672,12 +671,8 @@ public final class ClusterUpdateParameters implements JsonSerializable<ClusterUp
      * @throws IOException If an error occurs while reading the ClusterUpdateParameters.
      */
     public static ClusterUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterUpdateParameters deserializedClusterUpdateParameters = new ClusterUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterUpdateParameters::new, (deserializedClusterUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedClusterUpdateParameters.innerProperties
                         = ClusterPropertiesUpdateParameters.fromJson(reader);
@@ -687,9 +682,6 @@ public final class ClusterUpdateParameters implements JsonSerializable<ClusterUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterUpdateParameters;
-        });
+            });
     }
 }

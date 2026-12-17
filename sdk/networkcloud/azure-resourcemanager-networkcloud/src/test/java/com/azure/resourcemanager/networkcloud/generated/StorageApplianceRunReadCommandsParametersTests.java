@@ -14,26 +14,31 @@ public final class StorageApplianceRunReadCommandsParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageApplianceRunReadCommandsParameters model = BinaryData.fromString(
-            "{\"commands\":[{\"arguments\":[\"chnmna\",\"mnxhkxjqirwrweo\"],\"command\":\"xffi\"},{\"arguments\":[\"wrsnewmozqvbu\",\"qmamhsycxhxzga\"],\"command\":\"ttaboidvmfqh\"}],\"limitTimeSeconds\":3132194827411846414}")
+            "{\"commands\":[{\"arguments\":[\"lnelxieixynl\",\"xecwcro\"],\"command\":\"phslhcawjutifdw\"},{\"arguments\":[\"igorqjbttzhragl\",\"afhonqj\",\"jeick\",\"zvcpopm\"],\"command\":\"elnwclt\"},{\"arguments\":[\"dexxmlfmkqscazua\",\"xtzx\",\"uamwabzxrvxc\"],\"command\":\"s\"},{\"arguments\":[\"haivm\"],\"command\":\"yasflvgsgzwy\"}],\"limitTimeSeconds\":3593976183974666652}")
             .toObject(StorageApplianceRunReadCommandsParameters.class);
-        Assertions.assertEquals("chnmna", model.commands().get(0).arguments().get(0));
-        Assertions.assertEquals("xffi", model.commands().get(0).command());
-        Assertions.assertEquals(3132194827411846414L, model.limitTimeSeconds());
+        Assertions.assertEquals("lnelxieixynl", model.commands().get(0).arguments().get(0));
+        Assertions.assertEquals("phslhcawjutifdw", model.commands().get(0).command());
+        Assertions.assertEquals(3593976183974666652L, model.limitTimeSeconds());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StorageApplianceRunReadCommandsParameters model
             = new StorageApplianceRunReadCommandsParameters().withCommands(Arrays.asList(
-                new StorageApplianceCommandSpecification().withArguments(Arrays.asList("chnmna", "mnxhkxjqirwrweo"))
-                    .withCommand("xffi"),
+                new StorageApplianceCommandSpecification().withArguments(Arrays.asList("lnelxieixynl", "xecwcro"))
+                    .withCommand("phslhcawjutifdw"),
                 new StorageApplianceCommandSpecification()
-                    .withArguments(Arrays.asList("wrsnewmozqvbu", "qmamhsycxhxzga"))
-                    .withCommand("ttaboidvmfqh")))
-                .withLimitTimeSeconds(3132194827411846414L);
+                    .withArguments(Arrays.asList("igorqjbttzhragl", "afhonqj", "jeick", "zvcpopm"))
+                    .withCommand("elnwclt"),
+                new StorageApplianceCommandSpecification()
+                    .withArguments(Arrays.asList("dexxmlfmkqscazua", "xtzx", "uamwabzxrvxc"))
+                    .withCommand("s"),
+                new StorageApplianceCommandSpecification().withArguments(Arrays.asList("haivm"))
+                    .withCommand("yasflvgsgzwy")))
+                .withLimitTimeSeconds(3593976183974666652L);
         model = BinaryData.fromObject(model).toObject(StorageApplianceRunReadCommandsParameters.class);
-        Assertions.assertEquals("chnmna", model.commands().get(0).arguments().get(0));
-        Assertions.assertEquals("xffi", model.commands().get(0).command());
-        Assertions.assertEquals(3132194827411846414L, model.limitTimeSeconds());
+        Assertions.assertEquals("lnelxieixynl", model.commands().get(0).arguments().get(0));
+        Assertions.assertEquals("phslhcawjutifdw", model.commands().get(0).command());
+        Assertions.assertEquals(3593976183974666652L, model.limitTimeSeconds());
     }
 }

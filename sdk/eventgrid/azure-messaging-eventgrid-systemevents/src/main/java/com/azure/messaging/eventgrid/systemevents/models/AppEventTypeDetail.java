@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -61,20 +60,13 @@ public final class AppEventTypeDetail implements JsonSerializable<AppEventTypeDe
      */
     @Generated
     public static AppEventTypeDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppEventTypeDetail deserializedAppEventTypeDetail = new AppEventTypeDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AppEventTypeDetail::new, (deserializedAppEventTypeDetail, fieldName, reader) -> {
                 if ("action".equals(fieldName)) {
                     deserializedAppEventTypeDetail.action = AppAction.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppEventTypeDetail;
-        });
+            });
     }
 }

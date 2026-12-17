@@ -16,73 +16,73 @@ public final class SCClusterSpecEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SCClusterSpecEntity model = BinaryData.fromString(
-            "{\"name\":\"us\",\"availability\":\"touwaboekqv\",\"cloud\":\"lns\",\"zone\":\"bxwyjsflhhcaa\",\"package\":\"ADVANCED\",\"region\":\"xisxyawjoyaqcsl\",\"kafkaBootstrapEndpoint\":\"pkii\",\"httpEndpoint\":\"yexz\",\"apiEndpoint\":\"lixhnrztfol\",\"config\":{\"kind\":\"xknalaulppg\"},\"environment\":{\"id\":\"pnapnyiropuh\",\"environment\":\"gvpgy\",\"related\":\"qgitxmed\",\"resourceName\":\"c\"},\"network\":{\"id\":\"n\",\"environment\":\"wncwzzhxgktrmg\",\"related\":\"napkteoellw\",\"resourceName\":\"fdygpfqbuaceopz\"},\"byok\":{\"id\":\"hhuao\",\"related\":\"pcqeqx\",\"resourceName\":\"z\"}}")
+            "{\"name\":\"dvwvgpio\",\"availability\":\"wxrt\",\"cloud\":\"dxepxgyq\",\"zone\":\"vrvmnpkukghim\",\"package\":\"ADVANCED\",\"region\":\"gwimfn\",\"kafkaBootstrapEndpoint\":\"fjxwmsz\",\"httpEndpoint\":\"foqreyfkzik\",\"apiEndpoint\":\"aw\",\"config\":{\"kind\":\"ivx\"},\"environment\":{\"id\":\"elpcirelsfeaenwa\",\"environment\":\"atklddxbjhwuaa\",\"related\":\"zjosp\",\"resourceName\":\"oulpjrv\"},\"network\":{\"id\":\"l\",\"environment\":\"imjwosyt\",\"related\":\"tcs\",\"resourceName\":\"cktqumiekkezzi\"},\"byok\":{\"id\":\"yf\",\"related\":\"dgqggebdu\",\"resourceName\":\"g\"}}")
             .toObject(SCClusterSpecEntity.class);
-        Assertions.assertEquals("us", model.name());
-        Assertions.assertEquals("touwaboekqv", model.availability());
-        Assertions.assertEquals("lns", model.cloud());
-        Assertions.assertEquals("bxwyjsflhhcaa", model.zone());
+        Assertions.assertEquals("dvwvgpio", model.name());
+        Assertions.assertEquals("wxrt", model.availability());
+        Assertions.assertEquals("dxepxgyq", model.cloud());
+        Assertions.assertEquals("vrvmnpkukghim", model.zone());
         Assertions.assertEquals(Package.ADVANCED, model.packageProperty());
-        Assertions.assertEquals("xisxyawjoyaqcsl", model.region());
-        Assertions.assertEquals("pkii", model.kafkaBootstrapEndpoint());
-        Assertions.assertEquals("yexz", model.httpEndpoint());
-        Assertions.assertEquals("lixhnrztfol", model.apiEndpoint());
-        Assertions.assertEquals("xknalaulppg", model.config().kind());
-        Assertions.assertEquals("pnapnyiropuh", model.environment().id());
-        Assertions.assertEquals("gvpgy", model.environment().environment());
-        Assertions.assertEquals("qgitxmed", model.environment().related());
-        Assertions.assertEquals("c", model.environment().resourceName());
-        Assertions.assertEquals("n", model.network().id());
-        Assertions.assertEquals("wncwzzhxgktrmg", model.network().environment());
-        Assertions.assertEquals("napkteoellw", model.network().related());
-        Assertions.assertEquals("fdygpfqbuaceopz", model.network().resourceName());
-        Assertions.assertEquals("hhuao", model.byok().id());
-        Assertions.assertEquals("pcqeqx", model.byok().related());
-        Assertions.assertEquals("z", model.byok().resourceName());
+        Assertions.assertEquals("gwimfn", model.region());
+        Assertions.assertEquals("fjxwmsz", model.kafkaBootstrapEndpoint());
+        Assertions.assertEquals("foqreyfkzik", model.httpEndpoint());
+        Assertions.assertEquals("aw", model.apiEndpoint());
+        Assertions.assertEquals("ivx", model.config().kind());
+        Assertions.assertEquals("elpcirelsfeaenwa", model.environment().id());
+        Assertions.assertEquals("atklddxbjhwuaa", model.environment().environment());
+        Assertions.assertEquals("zjosp", model.environment().related());
+        Assertions.assertEquals("oulpjrv", model.environment().resourceName());
+        Assertions.assertEquals("l", model.network().id());
+        Assertions.assertEquals("imjwosyt", model.network().environment());
+        Assertions.assertEquals("tcs", model.network().related());
+        Assertions.assertEquals("cktqumiekkezzi", model.network().resourceName());
+        Assertions.assertEquals("yf", model.byok().id());
+        Assertions.assertEquals("dgqggebdu", model.byok().related());
+        Assertions.assertEquals("g", model.byok().resourceName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SCClusterSpecEntity model = new SCClusterSpecEntity().withName("us")
-            .withAvailability("touwaboekqv")
-            .withCloud("lns")
-            .withZone("bxwyjsflhhcaa")
+        SCClusterSpecEntity model = new SCClusterSpecEntity().withName("dvwvgpio")
+            .withAvailability("wxrt")
+            .withCloud("dxepxgyq")
+            .withZone("vrvmnpkukghim")
             .withPackageProperty(Package.ADVANCED)
-            .withRegion("xisxyawjoyaqcsl")
-            .withKafkaBootstrapEndpoint("pkii")
-            .withHttpEndpoint("yexz")
-            .withApiEndpoint("lixhnrztfol")
-            .withConfig(new ClusterConfigEntity().withKind("xknalaulppg"))
-            .withEnvironment(new SCClusterNetworkEnvironmentEntity().withId("pnapnyiropuh")
-                .withEnvironment("gvpgy")
-                .withRelated("qgitxmed")
-                .withResourceName("c"))
-            .withNetwork(new SCClusterNetworkEnvironmentEntity().withId("n")
-                .withEnvironment("wncwzzhxgktrmg")
-                .withRelated("napkteoellw")
-                .withResourceName("fdygpfqbuaceopz"))
-            .withByok(new SCClusterByokEntity().withId("hhuao").withRelated("pcqeqx").withResourceName("z"));
+            .withRegion("gwimfn")
+            .withKafkaBootstrapEndpoint("fjxwmsz")
+            .withHttpEndpoint("foqreyfkzik")
+            .withApiEndpoint("aw")
+            .withConfig(new ClusterConfigEntity().withKind("ivx"))
+            .withEnvironment(new SCClusterNetworkEnvironmentEntity().withId("elpcirelsfeaenwa")
+                .withEnvironment("atklddxbjhwuaa")
+                .withRelated("zjosp")
+                .withResourceName("oulpjrv"))
+            .withNetwork(new SCClusterNetworkEnvironmentEntity().withId("l")
+                .withEnvironment("imjwosyt")
+                .withRelated("tcs")
+                .withResourceName("cktqumiekkezzi"))
+            .withByok(new SCClusterByokEntity().withId("yf").withRelated("dgqggebdu").withResourceName("g"));
         model = BinaryData.fromObject(model).toObject(SCClusterSpecEntity.class);
-        Assertions.assertEquals("us", model.name());
-        Assertions.assertEquals("touwaboekqv", model.availability());
-        Assertions.assertEquals("lns", model.cloud());
-        Assertions.assertEquals("bxwyjsflhhcaa", model.zone());
+        Assertions.assertEquals("dvwvgpio", model.name());
+        Assertions.assertEquals("wxrt", model.availability());
+        Assertions.assertEquals("dxepxgyq", model.cloud());
+        Assertions.assertEquals("vrvmnpkukghim", model.zone());
         Assertions.assertEquals(Package.ADVANCED, model.packageProperty());
-        Assertions.assertEquals("xisxyawjoyaqcsl", model.region());
-        Assertions.assertEquals("pkii", model.kafkaBootstrapEndpoint());
-        Assertions.assertEquals("yexz", model.httpEndpoint());
-        Assertions.assertEquals("lixhnrztfol", model.apiEndpoint());
-        Assertions.assertEquals("xknalaulppg", model.config().kind());
-        Assertions.assertEquals("pnapnyiropuh", model.environment().id());
-        Assertions.assertEquals("gvpgy", model.environment().environment());
-        Assertions.assertEquals("qgitxmed", model.environment().related());
-        Assertions.assertEquals("c", model.environment().resourceName());
-        Assertions.assertEquals("n", model.network().id());
-        Assertions.assertEquals("wncwzzhxgktrmg", model.network().environment());
-        Assertions.assertEquals("napkteoellw", model.network().related());
-        Assertions.assertEquals("fdygpfqbuaceopz", model.network().resourceName());
-        Assertions.assertEquals("hhuao", model.byok().id());
-        Assertions.assertEquals("pcqeqx", model.byok().related());
-        Assertions.assertEquals("z", model.byok().resourceName());
+        Assertions.assertEquals("gwimfn", model.region());
+        Assertions.assertEquals("fjxwmsz", model.kafkaBootstrapEndpoint());
+        Assertions.assertEquals("foqreyfkzik", model.httpEndpoint());
+        Assertions.assertEquals("aw", model.apiEndpoint());
+        Assertions.assertEquals("ivx", model.config().kind());
+        Assertions.assertEquals("elpcirelsfeaenwa", model.environment().id());
+        Assertions.assertEquals("atklddxbjhwuaa", model.environment().environment());
+        Assertions.assertEquals("zjosp", model.environment().related());
+        Assertions.assertEquals("oulpjrv", model.environment().resourceName());
+        Assertions.assertEquals("l", model.network().id());
+        Assertions.assertEquals("imjwosyt", model.network().environment());
+        Assertions.assertEquals("tcs", model.network().related());
+        Assertions.assertEquals("cktqumiekkezzi", model.network().resourceName());
+        Assertions.assertEquals("yf", model.byok().id());
+        Assertions.assertEquals("dgqggebdu", model.byok().related());
+        Assertions.assertEquals("g", model.byok().resourceName());
     }
 }

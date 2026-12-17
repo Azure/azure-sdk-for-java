@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,12 +101,8 @@ public final class ComputedProperty implements JsonSerializable<ComputedProperty
      * @throws IOException If an error occurs while reading the ComputedProperty.
      */
     public static ComputedProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ComputedProperty deserializedComputedProperty = new ComputedProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ComputedProperty::new, (deserializedComputedProperty, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedComputedProperty.name = reader.getString();
                 } else if ("query".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class ComputedProperty implements JsonSerializable<ComputedProperty
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedComputedProperty;
-        });
+            });
     }
 }

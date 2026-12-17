@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,12 +66,8 @@ public final class ApplyArtifactsRequest implements JsonSerializable<ApplyArtifa
      * @throws IOException If an error occurs while reading the ApplyArtifactsRequest.
      */
     public static ApplyArtifactsRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplyArtifactsRequest deserializedApplyArtifactsRequest = new ApplyArtifactsRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplyArtifactsRequest::new, (deserializedApplyArtifactsRequest, fieldName, reader) -> {
                 if ("artifacts".equals(fieldName)) {
                     List<ArtifactInstallProperties> artifacts
                         = reader.readArray(reader1 -> ArtifactInstallProperties.fromJson(reader1));
@@ -80,9 +75,6 @@ public final class ApplyArtifactsRequest implements JsonSerializable<ApplyArtifa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplyArtifactsRequest;
-        });
+            });
     }
 }

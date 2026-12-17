@@ -14,52 +14,52 @@ public final class DeviceConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeviceConfiguration model = BinaryData.fromString(
-            "{\"nicDetails\":[{\"adapterName\":\"sxze\",\"interfaceDescription\":\"axwk\",\"componentId\":\"ykhv\",\"driverVersion\":\"xepmrut\",\"ip4Address\":\"abaobnslujdjltym\",\"subnetMask\":\"vguihywar\",\"defaultGateway\":\"pphkixkykxds\",\"dnsServers\":[\"emmucfxh\",\"kkflrmymyincqlhr\",\"s\"],\"defaultIsolationId\":\"lmiiiovg\"},{\"adapterName\":\"gxuugqkctotio\",\"interfaceDescription\":\"xteqdptjgwdtg\",\"componentId\":\"ranblwphqlkccu\",\"driverVersion\":\"ygqwahoiu\",\"ip4Address\":\"gniiprglvaw\",\"subnetMask\":\"z\",\"defaultGateway\":\"fypiv\",\"dnsServers\":[\"bjpmcubk\",\"ifoxxkubvphav\",\"mhbrbqgvg\"],\"defaultIsolationId\":\"pbbttefjoknss\"}],\"deviceMetadata\":\"zqedikdfrdbi\"}")
+            "{\"nicDetails\":[{\"adapterName\":\"ev\",\"interfaceDescription\":\"epr\",\"componentId\":\"t\",\"driverVersion\":\"ytp\",\"ip4Address\":\"mov\",\"subnetMask\":\"fvaawzqa\",\"defaultGateway\":\"lgzurig\",\"dnsServers\":[\"cx\"],\"defaultIsolationId\":\"t\"},{\"adapterName\":\"okpvzm\",\"interfaceDescription\":\"t\",\"componentId\":\"dgxobfircl\",\"driverVersion\":\"kciayzri\",\"ip4Address\":\"hya\",\"subnetMask\":\"vjlboxqvk\",\"defaultGateway\":\"mxho\",\"dnsServers\":[\"nhdwdigumbnra\",\"uzzptjazysdz\",\"ezwwv\"],\"defaultIsolationId\":\"qyuvvfonkp\"}],\"deviceMetadata\":\"qyikvy\"}")
             .toObject(DeviceConfiguration.class);
-        Assertions.assertEquals("sxze", model.nicDetails().get(0).adapterName());
-        Assertions.assertEquals("axwk", model.nicDetails().get(0).interfaceDescription());
-        Assertions.assertEquals("ykhv", model.nicDetails().get(0).componentId());
-        Assertions.assertEquals("xepmrut", model.nicDetails().get(0).driverVersion());
-        Assertions.assertEquals("abaobnslujdjltym", model.nicDetails().get(0).ip4Address());
-        Assertions.assertEquals("vguihywar", model.nicDetails().get(0).subnetMask());
-        Assertions.assertEquals("pphkixkykxds", model.nicDetails().get(0).defaultGateway());
-        Assertions.assertEquals("emmucfxh", model.nicDetails().get(0).dnsServers().get(0));
-        Assertions.assertEquals("lmiiiovg", model.nicDetails().get(0).defaultIsolationId());
-        Assertions.assertEquals("zqedikdfrdbi", model.deviceMetadata());
+        Assertions.assertEquals("ev", model.nicDetails().get(0).adapterName());
+        Assertions.assertEquals("epr", model.nicDetails().get(0).interfaceDescription());
+        Assertions.assertEquals("t", model.nicDetails().get(0).componentId());
+        Assertions.assertEquals("ytp", model.nicDetails().get(0).driverVersion());
+        Assertions.assertEquals("mov", model.nicDetails().get(0).ip4Address());
+        Assertions.assertEquals("fvaawzqa", model.nicDetails().get(0).subnetMask());
+        Assertions.assertEquals("lgzurig", model.nicDetails().get(0).defaultGateway());
+        Assertions.assertEquals("cx", model.nicDetails().get(0).dnsServers().get(0));
+        Assertions.assertEquals("t", model.nicDetails().get(0).defaultIsolationId());
+        Assertions.assertEquals("qyikvy", model.deviceMetadata());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DeviceConfiguration model = new DeviceConfiguration().withNicDetails(Arrays.asList(
-            new NicDetail().withAdapterName("sxze")
-                .withInterfaceDescription("axwk")
-                .withComponentId("ykhv")
-                .withDriverVersion("xepmrut")
-                .withIp4Address("abaobnslujdjltym")
-                .withSubnetMask("vguihywar")
-                .withDefaultGateway("pphkixkykxds")
-                .withDnsServers(Arrays.asList("emmucfxh", "kkflrmymyincqlhr", "s"))
-                .withDefaultIsolationId("lmiiiovg"),
-            new NicDetail().withAdapterName("gxuugqkctotio")
-                .withInterfaceDescription("xteqdptjgwdtg")
-                .withComponentId("ranblwphqlkccu")
-                .withDriverVersion("ygqwahoiu")
-                .withIp4Address("gniiprglvaw")
-                .withSubnetMask("z")
-                .withDefaultGateway("fypiv")
-                .withDnsServers(Arrays.asList("bjpmcubk", "ifoxxkubvphav", "mhbrbqgvg"))
-                .withDefaultIsolationId("pbbttefjoknss")))
-            .withDeviceMetadata("zqedikdfrdbi");
+            new NicDetail().withAdapterName("ev")
+                .withInterfaceDescription("epr")
+                .withComponentId("t")
+                .withDriverVersion("ytp")
+                .withIp4Address("mov")
+                .withSubnetMask("fvaawzqa")
+                .withDefaultGateway("lgzurig")
+                .withDnsServers(Arrays.asList("cx"))
+                .withDefaultIsolationId("t"),
+            new NicDetail().withAdapterName("okpvzm")
+                .withInterfaceDescription("t")
+                .withComponentId("dgxobfircl")
+                .withDriverVersion("kciayzri")
+                .withIp4Address("hya")
+                .withSubnetMask("vjlboxqvk")
+                .withDefaultGateway("mxho")
+                .withDnsServers(Arrays.asList("nhdwdigumbnra", "uzzptjazysdz", "ezwwv"))
+                .withDefaultIsolationId("qyuvvfonkp")))
+            .withDeviceMetadata("qyikvy");
         model = BinaryData.fromObject(model).toObject(DeviceConfiguration.class);
-        Assertions.assertEquals("sxze", model.nicDetails().get(0).adapterName());
-        Assertions.assertEquals("axwk", model.nicDetails().get(0).interfaceDescription());
-        Assertions.assertEquals("ykhv", model.nicDetails().get(0).componentId());
-        Assertions.assertEquals("xepmrut", model.nicDetails().get(0).driverVersion());
-        Assertions.assertEquals("abaobnslujdjltym", model.nicDetails().get(0).ip4Address());
-        Assertions.assertEquals("vguihywar", model.nicDetails().get(0).subnetMask());
-        Assertions.assertEquals("pphkixkykxds", model.nicDetails().get(0).defaultGateway());
-        Assertions.assertEquals("emmucfxh", model.nicDetails().get(0).dnsServers().get(0));
-        Assertions.assertEquals("lmiiiovg", model.nicDetails().get(0).defaultIsolationId());
-        Assertions.assertEquals("zqedikdfrdbi", model.deviceMetadata());
+        Assertions.assertEquals("ev", model.nicDetails().get(0).adapterName());
+        Assertions.assertEquals("epr", model.nicDetails().get(0).interfaceDescription());
+        Assertions.assertEquals("t", model.nicDetails().get(0).componentId());
+        Assertions.assertEquals("ytp", model.nicDetails().get(0).driverVersion());
+        Assertions.assertEquals("mov", model.nicDetails().get(0).ip4Address());
+        Assertions.assertEquals("fvaawzqa", model.nicDetails().get(0).subnetMask());
+        Assertions.assertEquals("lgzurig", model.nicDetails().get(0).defaultGateway());
+        Assertions.assertEquals("cx", model.nicDetails().get(0).dnsServers().get(0));
+        Assertions.assertEquals("t", model.nicDetails().get(0).defaultIsolationId());
+        Assertions.assertEquals("qyikvy", model.deviceMetadata());
     }
 }

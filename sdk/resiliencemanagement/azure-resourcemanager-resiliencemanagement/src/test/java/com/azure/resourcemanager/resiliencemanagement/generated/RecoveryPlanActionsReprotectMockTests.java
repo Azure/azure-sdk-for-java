@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
 public final class RecoveryPlanActionsReprotectMockTests {
     @Test
     public void testReprotect() throws Exception {
-        String responseStr = "{\"jobId\":\"mghihp\"}";
+        String responseStr = "{\"jobId\":\"rkuorh\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,11 +33,11 @@ public final class RecoveryPlanActionsReprotectMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RecoveryPlanActionBaseResponse response = manager.recoveryPlanActions()
-            .reprotect("b", "vnynkb", "etnjuhpsprkz",
-                new ReprotectRequest().withReprotectRequestProperties(new ReprotectRequestProperties()
-                    .withSelectedResourceIds(Arrays.asList("ia", "cxnafbwqrooh", "uovmaonurjt"))),
+            .reprotect("dsaeuzanhsfnh", "enwphpzfngq", "clid",
+                new ReprotectRequest().withReprotectRequestProperties(
+                    new ReprotectRequestProperties().withSelectedResourceIds(Arrays.asList("wjjufwbe"))),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("mghihp", response.jobId());
+        Assertions.assertEquals("rkuorh", response.jobId());
     }
 }

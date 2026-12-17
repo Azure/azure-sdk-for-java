@@ -11,7 +11,7 @@ public final class NetworkInterfaceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkInterface model = BinaryData.fromString(
-            "{\"address\":\"epqw\",\"deviceConnectionType\":\"PCI\",\"model\":\"onsts\",\"physicalSlot\":1750180945243588501,\"portCount\":8975179932311001443,\"portSpeed\":5137206342334411658,\"vendor\":\"du\"}")
+            "{\"address\":\"syirnx\",\"deviceConnectionType\":\"PCI\",\"model\":\"exrxzbujrtrhq\",\"physicalSlot\":3272712647525819374,\"portCount\":4466423344073186452,\"portSpeed\":2520315035220952919,\"vendor\":\"zonzlrpiqywnc\"}")
             .toObject(NetworkInterface.class);
     }
 }

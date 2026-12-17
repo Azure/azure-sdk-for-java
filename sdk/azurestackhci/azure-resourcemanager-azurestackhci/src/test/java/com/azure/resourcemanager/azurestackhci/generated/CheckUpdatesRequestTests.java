@@ -12,14 +12,14 @@ public final class CheckUpdatesRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CheckUpdatesRequest model
-            = BinaryData.fromString("{\"updateName\":\"fmkk\"}").toObject(CheckUpdatesRequest.class);
-        Assertions.assertEquals("fmkk", model.updateName());
+            = BinaryData.fromString("{\"updateName\":\"nwyvq\"}").toObject(CheckUpdatesRequest.class);
+        Assertions.assertEquals("nwyvq", model.updateName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CheckUpdatesRequest model = new CheckUpdatesRequest().withUpdateName("fmkk");
+        CheckUpdatesRequest model = new CheckUpdatesRequest().withUpdateName("nwyvq");
         model = BinaryData.fromObject(model).toObject(CheckUpdatesRequest.class);
-        Assertions.assertEquals("fmkk", model.updateName());
+        Assertions.assertEquals("nwyvq", model.updateName());
     }
 }

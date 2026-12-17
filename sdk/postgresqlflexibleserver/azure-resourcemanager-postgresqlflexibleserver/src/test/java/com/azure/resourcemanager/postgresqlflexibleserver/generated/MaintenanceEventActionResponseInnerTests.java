@@ -14,14 +14,14 @@ public final class MaintenanceEventActionResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MaintenanceEventActionResponseInner model = BinaryData.fromString(
-            "{\"maintenanceEventId\":\"ivwitqscywugg\",\"serverId\":\"luhczbw\",\"status\":\"Planned\",\"plannedStartTime\":\"2021-04-14T11:53:46Z\",\"plannedEndTime\":\"2021-04-14T21:32:09Z\",\"appliedNow\":true,\"lastUpdatedTime\":\"2021-02-28T06:47:58Z\"}")
+            "{\"maintenanceEventId\":\"uwqlgzrfzeey\",\"serverId\":\"izikayuhq\",\"status\":\"Canceled\",\"plannedStartTime\":\"2021-09-25T08:08:37Z\",\"plannedEndTime\":\"2021-01-06T04:45:30Z\",\"appliedNow\":true,\"lastUpdatedTime\":\"2021-04-01T06:11:02Z\"}")
             .toObject(MaintenanceEventActionResponseInner.class);
-        Assertions.assertEquals("ivwitqscywugg", model.maintenanceEventId());
-        Assertions.assertEquals("luhczbw", model.serverId());
-        Assertions.assertEquals(MaintenanceEventStatus.PLANNED, model.status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-14T11:53:46Z"), model.plannedStartTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-14T21:32:09Z"), model.plannedEndTime());
+        Assertions.assertEquals("uwqlgzrfzeey", model.maintenanceEventId());
+        Assertions.assertEquals("izikayuhq", model.serverId());
+        Assertions.assertEquals(MaintenanceEventStatus.CANCELED, model.status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-25T08:08:37Z"), model.plannedStartTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-06T04:45:30Z"), model.plannedEndTime());
         Assertions.assertTrue(model.appliedNow());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-28T06:47:58Z"), model.lastUpdatedTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-01T06:11:02Z"), model.lastUpdatedTime());
     }
 }

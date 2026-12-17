@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class AuthorizationActionMapping implements JsonSerializable<Author
      * @throws IOException If an error occurs while reading the AuthorizationActionMapping.
      */
     public static AuthorizationActionMapping fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthorizationActionMapping deserializedAuthorizationActionMapping = new AuthorizationActionMapping();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AuthorizationActionMapping::new, (deserializedAuthorizationActionMapping, fieldName, reader) -> {
                 if ("original".equals(fieldName)) {
                     deserializedAuthorizationActionMapping.original = reader.getString();
                 } else if ("desired".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class AuthorizationActionMapping implements JsonSerializable<Author
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthorizationActionMapping;
-        });
+            });
     }
 }

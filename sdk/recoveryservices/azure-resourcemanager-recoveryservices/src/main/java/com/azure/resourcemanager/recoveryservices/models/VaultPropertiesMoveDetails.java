@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -112,12 +111,8 @@ public final class VaultPropertiesMoveDetails implements JsonSerializable<VaultP
      * @throws IOException If an error occurs while reading the VaultPropertiesMoveDetails.
      */
     public static VaultPropertiesMoveDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultPropertiesMoveDetails deserializedVaultPropertiesMoveDetails = new VaultPropertiesMoveDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VaultPropertiesMoveDetails::new, (deserializedVaultPropertiesMoveDetails, fieldName, reader) -> {
                 if ("operationId".equals(fieldName)) {
                     deserializedVaultPropertiesMoveDetails.operationId = reader.getString();
                 } else if ("startTimeUtc".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class VaultPropertiesMoveDetails implements JsonSerializable<VaultP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultPropertiesMoveDetails;
-        });
+            });
     }
 }

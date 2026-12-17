@@ -12,10 +12,10 @@ public final class SkuMappingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuMappings model = BinaryData.fromString(
-            "{\"catalogPlanId\":\"majtjaod\",\"marketplaceSkuId\":\"bnbdxkqpxokajion\",\"marketplaceSkuVersions\":[\"ex\",\"stxgc\",\"odgmaajrmvdjwz\"]}")
+            "{\"catalogPlanId\":\"lwtgrhpdj\",\"marketplaceSkuId\":\"umasxazjpq\",\"marketplaceSkuVersions\":[\"ualhbxxhejj\"]}")
             .toObject(SkuMappings.class);
-        Assertions.assertEquals("majtjaod", model.catalogPlanId());
-        Assertions.assertEquals("bnbdxkqpxokajion", model.marketplaceSkuId());
-        Assertions.assertEquals("ex", model.marketplaceSkuVersions().get(0));
+        Assertions.assertEquals("lwtgrhpdj", model.catalogPlanId());
+        Assertions.assertEquals("umasxazjpq", model.marketplaceSkuId());
+        Assertions.assertEquals("ualhbxxhejj", model.marketplaceSkuVersions().get(0));
     }
 }

@@ -22,7 +22,7 @@ public final class ElasticBackupVaultsListByElasticAccountMockTests {
     @Test
     public void testListByElasticAccount() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\"},\"eTag\":\"eaqgrvgpomxpupd\",\"location\":\"dfj\",\"tags\":{\"py\":\"socwiqbuout\",\"zvdajfwnncf\":\"gleofjsbgbw\",\"jjrlhiqlwix\":\"aciq\"},\"id\":\"tbouguxtnd\",\"name\":\"pg\",\"type\":\"ttbas\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Patching\"},\"eTag\":\"cqrq\",\"location\":\"etjt\",\"tags\":{\"fdoadtxopgeh\":\"u\",\"zgssz\":\"adkm\",\"harls\":\"vctkbbx\",\"yngsuxxcz\":\"rncclabv\"},\"id\":\"myqjog\",\"name\":\"dsaidjanormovdxx\",\"type\":\"rntu\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class ElasticBackupVaultsListByElasticAccountMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<ElasticBackupVault> response
-            = manager.elasticBackupVaults().listByElasticAccount("pnmliq", "v", com.azure.core.util.Context.NONE);
+        PagedIterable<ElasticBackupVault> response = manager.elasticBackupVaults()
+            .listByElasticAccount("fxmcvprstvk", "tbfjtdyotnplf", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("dfj", response.iterator().next().location());
-        Assertions.assertEquals("socwiqbuout", response.iterator().next().tags().get("py"));
+        Assertions.assertEquals("etjt", response.iterator().next().location());
+        Assertions.assertEquals("u", response.iterator().next().tags().get("fdoadtxopgeh"));
     }
 }

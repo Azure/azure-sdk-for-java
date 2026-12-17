@@ -12,12 +12,12 @@ public final class CapacityRecommendationPlacementScoreTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapacityRecommendationPlacementScore model = BinaryData.fromString(
-            "{\"sku\":\"nwbxgjvtbvpyssz\",\"region\":\"rujqg\",\"availabilityZone\":\"muouqfp\",\"score\":\"zw\",\"isQuotaAvailable\":false}")
+            "{\"sku\":\"t\",\"region\":\"waopvkmijcmmxd\",\"availabilityZone\":\"fufsrpymzi\",\"score\":\"sezcxtb\",\"isQuotaAvailable\":false}")
             .toObject(CapacityRecommendationPlacementScore.class);
-        Assertions.assertEquals("nwbxgjvtbvpyssz", model.sku());
-        Assertions.assertEquals("rujqg", model.region());
-        Assertions.assertEquals("muouqfp", model.availabilityZone());
-        Assertions.assertEquals("zw", model.score());
+        Assertions.assertEquals("t", model.sku());
+        Assertions.assertEquals("waopvkmijcmmxd", model.region());
+        Assertions.assertEquals("fufsrpymzi", model.availabilityZone());
+        Assertions.assertEquals("sezcxtb", model.score());
         Assertions.assertFalse(model.isQuotaAvailable());
     }
 }

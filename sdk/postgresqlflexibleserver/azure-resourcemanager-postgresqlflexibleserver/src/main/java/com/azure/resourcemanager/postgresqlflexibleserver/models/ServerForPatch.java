@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.ServerPropertiesForPatch;
 import java.io.IOException;
@@ -156,7 +155,7 @@ public final class ServerForPatch implements JsonSerializable<ServerForPatch> {
      * 
      * @return the version value.
      */
-    public PostgresMajorVersion version() {
+    public String version() {
         return this.innerProperties() == null ? null : this.innerProperties().version();
     }
 
@@ -166,7 +165,7 @@ public final class ServerForPatch implements JsonSerializable<ServerForPatch> {
      * @param version the version value to set.
      * @return the ServerForPatch object itself.
      */
-    public ServerForPatch withVersion(PostgresMajorVersion version) {
+    public ServerForPatch withVersion(String version) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ServerPropertiesForPatch();
         }
@@ -359,6 +358,29 @@ public final class ServerForPatch implements JsonSerializable<ServerForPatch> {
     }
 
     /**
+     * Get the sourceServerResourceId property: Identifier of the server to be used as the source of the new server.
+     * 
+     * @return the sourceServerResourceId value.
+     */
+    public String sourceServerResourceId() {
+        return this.innerProperties() == null ? null : this.innerProperties().sourceServerResourceId();
+    }
+
+    /**
+     * Set the sourceServerResourceId property: Identifier of the server to be used as the source of the new server.
+     * 
+     * @param sourceServerResourceId the sourceServerResourceId value to set.
+     * @return the ServerForPatch object itself.
+     */
+    public ServerForPatch withSourceServerResourceId(String sourceServerResourceId) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ServerPropertiesForPatch();
+        }
+        this.innerProperties().withSourceServerResourceId(sourceServerResourceId);
+        return this;
+    }
+
+    /**
      * Get the replicationRole property: Role of the server in a replication set.
      * 
      * @return the replicationRole value.
@@ -455,6 +477,31 @@ public final class ServerForPatch implements JsonSerializable<ServerForPatch> {
     }
 
     /**
+     * Get the fipsMode property: Indicates if FIPS (Federal Information Processing Standards) mode is enabled on the
+     * server. If not specified, the current value is preserved.
+     * 
+     * @return the fipsMode value.
+     */
+    public FipsMode fipsMode() {
+        return this.innerProperties() == null ? null : this.innerProperties().fipsMode();
+    }
+
+    /**
+     * Set the fipsMode property: Indicates if FIPS (Federal Information Processing Standards) mode is enabled on the
+     * server. If not specified, the current value is preserved.
+     * 
+     * @param fipsMode the fipsMode value to set.
+     * @return the ServerForPatch object itself.
+     */
+    public ServerForPatch withFipsMode(FipsMode fipsMode) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ServerPropertiesForPatch();
+        }
+        this.innerProperties().withFipsMode(fipsMode);
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -476,12 +523,8 @@ public final class ServerForPatch implements JsonSerializable<ServerForPatch> {
      * @throws IOException If an error occurs while reading the ServerForPatch.
      */
     public static ServerForPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerForPatch deserializedServerForPatch = new ServerForPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ServerForPatch::new, (deserializedServerForPatch, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedServerForPatch.sku = SkuForPatch.fromJson(reader);
                 } else if ("identity".equals(fieldName)) {
@@ -494,9 +537,6 @@ public final class ServerForPatch implements JsonSerializable<ServerForPatch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerForPatch;
-        });
+            });
     }
 }

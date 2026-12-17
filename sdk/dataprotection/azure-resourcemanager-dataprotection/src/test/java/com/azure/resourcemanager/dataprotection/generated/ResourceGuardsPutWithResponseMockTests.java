@@ -25,7 +25,7 @@ public final class ResourceGuardsPutWithResponseMockTests {
     @Test
     public void testPutWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"allowAutoApprovals\":true,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"qxtbjwgnyf\",\"requestResourceType\":\"fzsvtuikzh\"}],\"vaultCriticalOperationExclusionList\":[\"glcfhmlrqryxyn\",\"nzrdpsovwxz\",\"ptgoeiybbabp\",\"hv\"],\"description\":\"lkvn\"},\"eTag\":\"lrigjkskyri\",\"location\":\"vzidsxwaab\",\"tags\":{\"izkzobgo\":\"frygznmmax\",\"ieixynllxe\":\"xlhslnel\"},\"id\":\"wcrojphslhcaw\",\"name\":\"u\",\"type\":\"i\"}";
+            = "{\"properties\":{\"provisioningState\":\"Unknown\",\"allowAutoApprovals\":true,\"resourceGuardOperations\":[{\"vaultCriticalOperation\":\"gaztt\",\"requestResourceType\":\"o\"}],\"vaultCriticalOperationExclusionList\":[\"mfqhppubowse\",\"dfgkmtdh\",\"rngbtcjuahokqtob\"],\"description\":\"uxofshfphwpnulai\"},\"eTag\":\"zejywhslw\",\"location\":\"jpllndnpdwrpq\",\"tags\":{\"oc\":\"fugsnnfhyetefy\",\"vzuyturmlmu\":\"ctfjgtixr\",\"iropionszon\":\"wolba\"},\"id\":\"pngajin\",\"name\":\"ixjawrtm\",\"type\":\"fjmyccxlzhco\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,18 +35,18 @@ public final class ResourceGuardsPutWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ResourceGuardResource response = manager.resourceGuards()
-            .define("mo")
-            .withRegion("rrqwexjk")
-            .withExistingResourceGroup("yurmochpprprs")
-            .withTags(mapOf("btqwpwyawbzas", "apjwogqqnobpudcd"))
-            .withProperties(new ResourceGuard().withVaultCriticalOperationExclusionList(Arrays.asList("ndbnwieh")))
-            .withEtag("qsfapaqt")
+            .define("tvqylkmqpzoyhlfb")
+            .withRegion("auo")
+            .withExistingResourceGroup("jedmurrxxgewp")
+            .withTags(mapOf("kyefchnmnahmnxhk", "uartvti", "ooxf", "jqirwrw"))
+            .withProperties(new ResourceGuard().withVaultCriticalOperationExclusionList(Arrays.asList("ofoiy", "w")))
+            .withEtag("olvdnd")
             .create();
 
-        Assertions.assertEquals("vzidsxwaab", response.location());
-        Assertions.assertEquals("frygznmmax", response.tags().get("izkzobgo"));
-        Assertions.assertEquals("glcfhmlrqryxyn", response.properties().vaultCriticalOperationExclusionList().get(0));
-        Assertions.assertEquals("lrigjkskyri", response.etag());
+        Assertions.assertEquals("jpllndnpdwrpq", response.location());
+        Assertions.assertEquals("fugsnnfhyetefy", response.tags().get("oc"));
+        Assertions.assertEquals("mfqhppubowse", response.properties().vaultCriticalOperationExclusionList().get(0));
+        Assertions.assertEquals("zejywhslw", response.etag());
     }
 
     // Use "Map.of" if available

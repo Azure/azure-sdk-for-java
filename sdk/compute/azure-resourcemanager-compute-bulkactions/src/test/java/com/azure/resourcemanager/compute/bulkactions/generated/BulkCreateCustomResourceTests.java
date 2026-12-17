@@ -11,11 +11,12 @@ import org.junit.jupiter.api.Assertions;
 public final class BulkCreateCustomResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BulkCreateCustomResource model = BinaryData.fromString(
-            "{\"virtualMachineInfo\":{\"name\":\"lllchpodb\",\"vmSize\":\"vwrdnhfukuvsj\",\"zone\":\"wsmystuluqypf\"}}")
+        BulkCreateCustomResource model = BinaryData
+            .fromString(
+                "{\"virtualMachineInfo\":{\"name\":\"ttgzfbis\",\"vmSize\":\"bkh\",\"zone\":\"deyeamdphagalpbu\"}}")
             .toObject(BulkCreateCustomResource.class);
-        Assertions.assertEquals("lllchpodb", model.virtualMachineInfo().name());
-        Assertions.assertEquals("vwrdnhfukuvsj", model.virtualMachineInfo().vmSize());
-        Assertions.assertEquals("wsmystuluqypf", model.virtualMachineInfo().zone());
+        Assertions.assertEquals("ttgzfbis", model.virtualMachineInfo().name());
+        Assertions.assertEquals("bkh", model.virtualMachineInfo().vmSize());
+        Assertions.assertEquals("deyeamdphagalpbu", model.virtualMachineInfo().zone());
     }
 }

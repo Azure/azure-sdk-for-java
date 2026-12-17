@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,20 +61,13 @@ public final class PrivateEndpoint implements JsonSerializable<PrivateEndpoint> 
      * @throws IOException If an error occurs while reading the PrivateEndpoint.
      */
     public static PrivateEndpoint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateEndpoint deserializedPrivateEndpoint = new PrivateEndpoint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateEndpoint::new, (deserializedPrivateEndpoint, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPrivateEndpoint.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateEndpoint;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.models.AccessRule;
 import com.azure.resourcemanager.hybridcompute.models.ProvisioningIssueSeverity;
@@ -115,12 +114,8 @@ public final class ProvisioningIssueProperties implements JsonSerializable<Provi
      * @throws IOException If an error occurs while reading the ProvisioningIssueProperties.
      */
     public static ProvisioningIssueProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProvisioningIssueProperties deserializedProvisioningIssueProperties = new ProvisioningIssueProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProvisioningIssueProperties::new, (deserializedProvisioningIssueProperties, fieldName, reader) -> {
                 if ("issueType".equals(fieldName)) {
                     deserializedProvisioningIssueProperties.issueType
                         = ProvisioningIssueType.fromString(reader.getString());
@@ -138,9 +133,6 @@ public final class ProvisioningIssueProperties implements JsonSerializable<Provi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProvisioningIssueProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.trafficmanager.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.trafficmanager.models.AllowedEndpointRecordType;
 import com.azure.resourcemanager.trafficmanager.models.DnsConfig;
@@ -66,7 +65,9 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
     private Long maxReturn;
 
     /*
-     * When record type is set, a traffic manager profile will allow only endpoints that match this type.
+     * When record type is set, a traffic manager profile will allow only endpoints that match this type. If it is not
+     * set, traffic manager profile will allow adding all types of endpoints. It is returned as null when this is not
+     * set.
      */
     private RecordType recordType;
 
@@ -243,7 +244,8 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
 
     /**
      * Get the recordType property: When record type is set, a traffic manager profile will allow only endpoints that
-     * match this type.
+     * match this type. If it is not set, traffic manager profile will allow adding all types of endpoints. It is
+     * returned as null when this is not set.
      * 
      * @return the recordType value.
      */
@@ -253,7 +255,8 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
 
     /**
      * Set the recordType property: When record type is set, a traffic manager profile will allow only endpoints that
-     * match this type.
+     * match this type. If it is not set, traffic manager profile will allow adding all types of endpoints. It is
+     * returned as null when this is not set.
      * 
      * @param recordType the recordType value to set.
      * @return the ProfileProperties object itself.
@@ -310,12 +313,8 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
      * @throws IOException If an error occurs while reading the ProfileProperties.
      */
     public static ProfileProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProfileProperties deserializedProfileProperties = new ProfileProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProfileProperties::new, (deserializedProfileProperties, fieldName, reader) -> {
                 if ("profileStatus".equals(fieldName)) {
                     deserializedProfileProperties.profileStatus = ProfileStatus.fromString(reader.getString());
                 } else if ("trafficRoutingMethod".equals(fieldName)) {
@@ -342,9 +341,6 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProfileProperties;
-        });
+            });
     }
 }

@@ -11,17 +11,19 @@ import org.junit.jupiter.api.Assertions;
 public final class RacksPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RacksPatchProperties model = BinaryData.fromString("{\"rackLocation\":\"lq\",\"rackSerialNumber\":\"quvre\"}")
-            .toObject(RacksPatchProperties.class);
-        Assertions.assertEquals("lq", model.rackLocation());
-        Assertions.assertEquals("quvre", model.rackSerialNumber());
+        RacksPatchProperties model
+            = BinaryData.fromString("{\"rackLocation\":\"zbgomfgbeg\",\"rackSerialNumber\":\"gleohi\"}")
+                .toObject(RacksPatchProperties.class);
+        Assertions.assertEquals("zbgomfgbeg", model.rackLocation());
+        Assertions.assertEquals("gleohi", model.rackSerialNumber());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RacksPatchProperties model = new RacksPatchProperties().withRackLocation("lq").withRackSerialNumber("quvre");
+        RacksPatchProperties model
+            = new RacksPatchProperties().withRackLocation("zbgomfgbeg").withRackSerialNumber("gleohi");
         model = BinaryData.fromObject(model).toObject(RacksPatchProperties.class);
-        Assertions.assertEquals("lq", model.rackLocation());
-        Assertions.assertEquals("quvre", model.rackSerialNumber());
+        Assertions.assertEquals("zbgomfgbeg", model.rackLocation());
+        Assertions.assertEquals("gleohi", model.rackSerialNumber());
     }
 }

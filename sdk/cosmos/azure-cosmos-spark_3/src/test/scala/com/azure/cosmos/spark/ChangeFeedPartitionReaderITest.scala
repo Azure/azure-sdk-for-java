@@ -15,7 +15,8 @@ import org.apache.spark.sql.types.{StringType, StructField, StructType}
 
 import java.lang.Thread.sleep
 import java.util.{Base64, UUID}
-import scala.concurrent.{ExecutionContext, Future}
+import scala.concurrent.{Await, ExecutionContext, Future}
+import scala.concurrent.duration.DurationInt
 import scala.util.Random
 
 class ChangeFeedPartitionReaderITest
@@ -201,29 +202,33 @@ class ChangeFeedPartitionReaderITest
    diagnosticsConfig,
    ""
   )
-  var count = 0
-  implicit val ec: ExecutionContext = ExecutionContext.global
-  val future = Future {
-   while (changeFeedPartitionReader.next()) {
-    changeFeedPartitionReader.get()
-    count += 1
+  try {
+   var count = 0
+   implicit val ec: ExecutionContext = ExecutionContext.global
+   val future = Future {
+    while (changeFeedPartitionReader.next()) {
+     changeFeedPartitionReader.get()
+     count += 1
+    }
    }
-  }
-  sleep(2000)
-  future.isCompleted shouldEqual false
-  while (lsn1 != lsn2) {
-   if (lsn1 < lsn2) {
-    lsn1 = ingestTestDocuments(sourceContainer, 1)
-   } else {
-    lsn2 = ingestTestDocuments(sourceContainer, 2)
+   sleep(2000)
+   future.isCompleted shouldEqual false
+   while (lsn1 != lsn2) {
+    if (lsn1 < lsn2) {
+     lsn1 = ingestTestDocuments(sourceContainer, 1)
+    } else {
+     lsn2 = ingestTestDocuments(sourceContainer, 2)
+    }
+    inputtedDocuments += 1
    }
-   inputtedDocuments += 1
+   for (_ <- 0 until 15) {
+    ingestTestDocuments(sourceContainer, Random.nextInt())
+   }
+   Await.result(future, 1.minute)
+   count shouldEqual inputtedDocuments + 2
+  } finally {
+   changeFeedPartitionReader.close()
   }
-  for (_ <- 0 until 15) {
-   ingestTestDocuments(sourceContainer, Random.nextInt())
-  }
-  future.isCompleted shouldEqual true
-  count shouldEqual inputtedDocuments + 2
 
  }
 

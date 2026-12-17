@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -80,12 +79,8 @@ public final class EndpointDependency implements JsonSerializable<EndpointDepend
      * @throws IOException If an error occurs while reading the EndpointDependency.
      */
     public static EndpointDependency fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EndpointDependency deserializedEndpointDependency = new EndpointDependency();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EndpointDependency::new, (deserializedEndpointDependency, fieldName, reader) -> {
                 if ("domainName".equals(fieldName)) {
                     deserializedEndpointDependency.domainName = reader.getString();
                 } else if ("endpointDetails".equals(fieldName)) {
@@ -95,9 +90,6 @@ public final class EndpointDependency implements JsonSerializable<EndpointDepend
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEndpointDependency;
-        });
+            });
     }
 }

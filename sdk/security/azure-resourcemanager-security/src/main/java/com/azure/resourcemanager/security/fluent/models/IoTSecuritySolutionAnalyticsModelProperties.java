@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.IoTSecurityAlertedDevice;
 import com.azure.resourcemanager.security.models.IoTSecurityDeviceAlert;
@@ -160,13 +159,9 @@ public final class IoTSecuritySolutionAnalyticsModelProperties
      * @throws IOException If an error occurs while reading the IoTSecuritySolutionAnalyticsModelProperties.
      */
     public static IoTSecuritySolutionAnalyticsModelProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IoTSecuritySolutionAnalyticsModelProperties deserializedIoTSecuritySolutionAnalyticsModelProperties
-                = new IoTSecuritySolutionAnalyticsModelProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IoTSecuritySolutionAnalyticsModelProperties::new,
+            (deserializedIoTSecuritySolutionAnalyticsModelProperties, fieldName, reader) -> {
                 if ("metrics".equals(fieldName)) {
                     deserializedIoTSecuritySolutionAnalyticsModelProperties.metrics
                         = IoTSeverityMetrics.fromJson(reader);
@@ -195,9 +190,6 @@ public final class IoTSecuritySolutionAnalyticsModelProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIoTSecuritySolutionAnalyticsModelProperties;
-        });
+            });
     }
 }

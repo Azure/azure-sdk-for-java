@@ -11,7 +11,7 @@ public final class StorageApplianceSkuPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageApplianceSkuProperties model
-            = BinaryData.fromString("{\"capacityGB\":6282236757902676992,\"model\":\"tmninw\"}")
+            = BinaryData.fromString("{\"capacityGB\":7160626867810253066,\"model\":\"murvzm\"}")
                 .toObject(StorageApplianceSkuProperties.class);
     }
 }

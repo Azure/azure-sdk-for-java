@@ -15,27 +15,25 @@ public final class VolumeQuotaRulePatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeQuotaRulePatch model = BinaryData.fromString(
-            "{\"tags\":{\"rwkq\":\"hvxndzwmkrefajpj\",\"sjabibs\":\"yhgbijtjivfx\",\"bjxbkzbzk\":\"stawfsdjpvkv\",\"kmokz\":\"vncjabudurgk\"},\"properties\":{\"provisioningState\":\"Creating\",\"quotaSizeInKiBs\":3751920609197992678,\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"uwqlgzrfzeey\"}}")
+            "{\"tags\":{\"lmctlpd\":\"fbn\"},\"properties\":{\"provisioningState\":\"Failed\",\"quotaSizeInKiBs\":3629793731670482369,\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"ixkwmyijejveg\"}}")
             .toObject(VolumeQuotaRulePatch.class);
-        Assertions.assertEquals("hvxndzwmkrefajpj", model.tags().get("rwkq"));
-        Assertions.assertEquals(3751920609197992678L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.INDIVIDUAL_GROUP_QUOTA, model.quotaType());
-        Assertions.assertEquals("uwqlgzrfzeey", model.quotaTarget());
+        Assertions.assertEquals("fbn", model.tags().get("lmctlpd"));
+        Assertions.assertEquals(3629793731670482369L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaType());
+        Assertions.assertEquals("ixkwmyijejveg", model.quotaTarget());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeQuotaRulePatch model = new VolumeQuotaRulePatch()
-            .withTags(mapOf("rwkq", "hvxndzwmkrefajpj", "sjabibs", "yhgbijtjivfx", "bjxbkzbzk", "stawfsdjpvkv", "kmokz",
-                "vncjabudurgk"))
-            .withQuotaSizeInKiBs(3751920609197992678L)
-            .withQuotaType(QuotaType.INDIVIDUAL_GROUP_QUOTA)
-            .withQuotaTarget("uwqlgzrfzeey");
+        VolumeQuotaRulePatch model = new VolumeQuotaRulePatch().withTags(mapOf("lmctlpd", "fbn"))
+            .withQuotaSizeInKiBs(3629793731670482369L)
+            .withQuotaType(QuotaType.DEFAULT_GROUP_QUOTA)
+            .withQuotaTarget("ixkwmyijejveg");
         model = BinaryData.fromObject(model).toObject(VolumeQuotaRulePatch.class);
-        Assertions.assertEquals("hvxndzwmkrefajpj", model.tags().get("rwkq"));
-        Assertions.assertEquals(3751920609197992678L, model.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.INDIVIDUAL_GROUP_QUOTA, model.quotaType());
-        Assertions.assertEquals("uwqlgzrfzeey", model.quotaTarget());
+        Assertions.assertEquals("fbn", model.tags().get("lmctlpd"));
+        Assertions.assertEquals(3629793731670482369L, model.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaType());
+        Assertions.assertEquals("ixkwmyijejveg", model.quotaTarget());
     }
 
     // Use "Map.of" if available

@@ -21,7 +21,7 @@ public final class ValidatedSolutionRecipesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"xvmdr\",\"version\":\"ynbgovazoymdvhhp\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"wwd\"},{\"capabilityName\":\"atveqm\"},{\"capabilityName\":\"k\"}],\"nodeCapabilities\":[{\"capabilityName\":\"w\"},{\"capabilityName\":\"eyxr\"}]},\"components\":[{\"name\":\"armhpwbuklv\",\"type\":\"mfasgtlvhqpoilos\",\"requiredVersion\":\"emcezevftm\",\"installOrder\":40147385548700135,\"tags\":[\"kjyghztms\",\"iwtp\"],\"payloads\":[{\"identifier\":\"cez\",\"hash\":\"wwvwiftdjtv\",\"fileName\":\"fpf\",\"url\":\"ruptsyqcjnq\"},{\"identifier\":\"wxdowum\",\"hash\":\"qukr\",\"fileName\":\"diohclqddn\",\"url\":\"fknebwedd\"},{\"identifier\":\"nyzcwyjsmk\",\"hash\":\"qldqabn\",\"fileName\":\"vpaqbqxfb\",\"url\":\"igcfddofxnf\"}],\"metadata\":{}}]},\"signature\":\"yyrqaedwov\"},\"id\":\"ytjgoeayokrw\",\"name\":\"mihwpadhedb\",\"type\":\"o\"}";
+            = "{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"hxoyxuu\",\"version\":\"olusyruxrzhhlhrv\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"bpgmncrvtpifo\"},{\"capabilityName\":\"omppz\"}],\"nodeCapabilities\":[{\"capabilityName\":\"uq\"}]},\"components\":[{\"name\":\"uhplfcmp\",\"type\":\"aiugoce\",\"requiredVersion\":\"lyspjym\",\"installOrder\":5486676359255669388,\"tags\":[\"rncfu\"],\"payloads\":[{\"identifier\":\"kgixhqjqhgqwbb\",\"hash\":\"iwtwfgoc\",\"fileName\":\"alvemn\",\"url\":\"zugabkyy\"},{\"identifier\":\"syweohlmtsnvon\",\"hash\":\"bftswcd\",\"fileName\":\"pnseptvdticca\",\"url\":\"lgzwkopxdkb\"},{\"identifier\":\"woqhgppwxn\",\"hash\":\"kfzrxxf\",\"fileName\":\"duvqzjnnuww\",\"url\":\"jzrfx\"}],\"metadata\":{}}]},\"signature\":\"bcqjkbkjcurxrjw\"},\"id\":\"rieitq\",\"name\":\"lzuwtbdzqajxkmp\",\"type\":\"bfhlgeehbd\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,30 +31,29 @@ public final class ValidatedSolutionRecipesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ValidatedSolutionRecipe response = manager.validatedSolutionRecipes()
-            .getWithResponse("gw", "hlx", com.azure.core.util.Context.NONE)
+            .getWithResponse("dq", "akzbyqha", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("xvmdr", response.properties().recipeContent().info().solutionType());
-        Assertions.assertEquals("ynbgovazoymdvhhp", response.properties().recipeContent().info().version());
-        Assertions.assertEquals("wwd",
+        Assertions.assertEquals("hxoyxuu", response.properties().recipeContent().info().solutionType());
+        Assertions.assertEquals("olusyruxrzhhlhrv", response.properties().recipeContent().info().version());
+        Assertions.assertEquals("bpgmncrvtpifo",
             response.properties().recipeContent().capabilities().clusterCapabilities().get(0).capabilityName());
-        Assertions.assertEquals("w",
+        Assertions.assertEquals("uq",
             response.properties().recipeContent().capabilities().nodeCapabilities().get(0).capabilityName());
-        Assertions.assertEquals("armhpwbuklv", response.properties().recipeContent().components().get(0).name());
-        Assertions.assertEquals("mfasgtlvhqpoilos", response.properties().recipeContent().components().get(0).type());
-        Assertions.assertEquals("emcezevftm",
-            response.properties().recipeContent().components().get(0).requiredVersion());
-        Assertions.assertEquals(40147385548700135L,
+        Assertions.assertEquals("uhplfcmp", response.properties().recipeContent().components().get(0).name());
+        Assertions.assertEquals("aiugoce", response.properties().recipeContent().components().get(0).type());
+        Assertions.assertEquals("lyspjym", response.properties().recipeContent().components().get(0).requiredVersion());
+        Assertions.assertEquals(5486676359255669388L,
             response.properties().recipeContent().components().get(0).installOrder());
-        Assertions.assertEquals("kjyghztms", response.properties().recipeContent().components().get(0).tags().get(0));
-        Assertions.assertEquals("cez",
+        Assertions.assertEquals("rncfu", response.properties().recipeContent().components().get(0).tags().get(0));
+        Assertions.assertEquals("kgixhqjqhgqwbb",
             response.properties().recipeContent().components().get(0).payloads().get(0).identifier());
-        Assertions.assertEquals("wwvwiftdjtv",
+        Assertions.assertEquals("iwtwfgoc",
             response.properties().recipeContent().components().get(0).payloads().get(0).hash());
-        Assertions.assertEquals("fpf",
+        Assertions.assertEquals("alvemn",
             response.properties().recipeContent().components().get(0).payloads().get(0).fileName());
-        Assertions.assertEquals("ruptsyqcjnq",
+        Assertions.assertEquals("zugabkyy",
             response.properties().recipeContent().components().get(0).payloads().get(0).url());
-        Assertions.assertEquals("yyrqaedwov", response.properties().signature());
+        Assertions.assertEquals("bcqjkbkjcurxrjw", response.properties().signature());
     }
 }

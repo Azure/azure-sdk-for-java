@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -40,14 +39,14 @@ public final class BatchJobPreparationAndReleaseTaskStatus
      * Information about the execution status of the Job Preparation Task on this Compute Node.
      */
     @Generated
-    private BatchJobPreparationTaskExecutionInfo jobPreparationTaskExecutionInfo;
+    private BatchJobPreparationTaskExecutionDetails jobPreparationTaskExecutionInfo;
 
     /*
      * Information about the execution status of the Job Release Task on this Compute Node. This property is set only if
      * the Job Release Task has run on the Compute Node.
      */
     @Generated
-    private BatchJobReleaseTaskExecutionInfo jobReleaseTaskExecutionInfo;
+    private BatchJobReleaseTaskExecutionDetails jobReleaseTaskExecutionInfo;
 
     /**
      * Creates an instance of BatchJobPreparationAndReleaseTaskStatus class.
@@ -93,7 +92,7 @@ public final class BatchJobPreparationAndReleaseTaskStatus
      * @return the jobPreparationTaskExecutionInfo value.
      */
     @Generated
-    public BatchJobPreparationTaskExecutionInfo getJobPreparationTaskExecutionInfo() {
+    public BatchJobPreparationTaskExecutionDetails getJobPreparationTaskExecutionInfo() {
         return this.jobPreparationTaskExecutionInfo;
     }
 
@@ -104,7 +103,7 @@ public final class BatchJobPreparationAndReleaseTaskStatus
      * @return the jobReleaseTaskExecutionInfo value.
      */
     @Generated
-    public BatchJobReleaseTaskExecutionInfo getJobReleaseTaskExecutionInfo() {
+    public BatchJobReleaseTaskExecutionDetails getJobReleaseTaskExecutionInfo() {
         return this.jobReleaseTaskExecutionInfo;
     }
 
@@ -133,12 +132,9 @@ public final class BatchJobPreparationAndReleaseTaskStatus
      */
     @Generated
     public static BatchJobPreparationAndReleaseTaskStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchJobPreparationAndReleaseTaskStatus deserializedBatchJobPreparationAndReleaseTaskStatus
-                = new BatchJobPreparationAndReleaseTaskStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            BatchJobPreparationAndReleaseTaskStatus::new,
+            (deserializedBatchJobPreparationAndReleaseTaskStatus, fieldName, reader) -> {
                 if ("poolId".equals(fieldName)) {
                     deserializedBatchJobPreparationAndReleaseTaskStatus.poolId = reader.getString();
                 } else if ("nodeId".equals(fieldName)) {
@@ -147,15 +143,13 @@ public final class BatchJobPreparationAndReleaseTaskStatus
                     deserializedBatchJobPreparationAndReleaseTaskStatus.nodeUrl = reader.getString();
                 } else if ("jobPreparationTaskExecutionInfo".equals(fieldName)) {
                     deserializedBatchJobPreparationAndReleaseTaskStatus.jobPreparationTaskExecutionInfo
-                        = BatchJobPreparationTaskExecutionInfo.fromJson(reader);
+                        = BatchJobPreparationTaskExecutionDetails.fromJson(reader);
                 } else if ("jobReleaseTaskExecutionInfo".equals(fieldName)) {
                     deserializedBatchJobPreparationAndReleaseTaskStatus.jobReleaseTaskExecutionInfo
-                        = BatchJobReleaseTaskExecutionInfo.fromJson(reader);
+                        = BatchJobReleaseTaskExecutionDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchJobPreparationAndReleaseTaskStatus;
-        });
+            });
     }
 }

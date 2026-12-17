@@ -4,12 +4,12 @@
 package com.azure.ai.projects.implementation.models;
 
 import com.azure.ai.projects.models.RoutineAction;
+import com.azure.ai.projects.models.RoutineAuthorization;
 import com.azure.ai.projects.models.RoutineTrigger;
 import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -120,6 +120,7 @@ public final class CreateOrUpdateRoutineRequest implements JsonSerializable<Crea
         jsonWriter.writeBooleanField("enabled", this.enabled);
         jsonWriter.writeMapField("triggers", this.triggers, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("action", this.action);
+        jsonWriter.writeJsonField("authorization", this.authorization);
         return jsonWriter.writeEndObject();
     }
 
@@ -133,11 +134,8 @@ public final class CreateOrUpdateRoutineRequest implements JsonSerializable<Crea
      */
     @Generated
     public static CreateOrUpdateRoutineRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CreateOrUpdateRoutineRequest deserializedCreateOrUpdateRoutineRequest = new CreateOrUpdateRoutineRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.projects.implementation.ClientUtils.readObject(jsonReader,
+            CreateOrUpdateRoutineRequest::new, (deserializedCreateOrUpdateRoutineRequest, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedCreateOrUpdateRoutineRequest.description = reader.getString();
                 } else if ("enabled".equals(fieldName)) {
@@ -147,12 +145,12 @@ public final class CreateOrUpdateRoutineRequest implements JsonSerializable<Crea
                     deserializedCreateOrUpdateRoutineRequest.triggers = triggers;
                 } else if ("action".equals(fieldName)) {
                     deserializedCreateOrUpdateRoutineRequest.action = RoutineAction.fromJson(reader);
+                } else if ("authorization".equals(fieldName)) {
+                    deserializedCreateOrUpdateRoutineRequest.authorization = RoutineAuthorization.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedCreateOrUpdateRoutineRequest;
-        });
+            });
     }
 
     /**
@@ -184,6 +182,37 @@ public final class CreateOrUpdateRoutineRequest implements JsonSerializable<Crea
     @Generated
     public CreateOrUpdateRoutineRequest setAction(RoutineAction action) {
         this.action = action;
+        return this;
+    }
+
+    /*
+     * Optional authorization configuration for dispatching a newly created routine. Ignored when updating an existing
+     * routine.
+     */
+    @Generated
+    private RoutineAuthorization authorization;
+
+    /**
+     * Get the authorization property: Optional authorization configuration for dispatching a newly created routine.
+     * Ignored when updating an existing routine.
+     *
+     * @return the authorization value.
+     */
+    @Generated
+    public RoutineAuthorization getAuthorization() {
+        return this.authorization;
+    }
+
+    /**
+     * Set the authorization property: Optional authorization configuration for dispatching a newly created routine.
+     * Ignored when updating an existing routine.
+     *
+     * @param authorization the authorization value to set.
+     * @return the CreateOrUpdateRoutineRequest object itself.
+     */
+    @Generated
+    public CreateOrUpdateRoutineRequest setAuthorization(RoutineAuthorization authorization) {
+        this.authorization = authorization;
         return this;
     }
 }

@@ -13,19 +13,19 @@ public final class ClusterMetricsConfigurationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterMetricsConfigurationProperties model = BinaryData.fromString(
-            "{\"enabledMetrics\":[\"xpn\",\"upzaamrdixtre\",\"ids\"],\"collectionInterval\":8193583344516352516,\"detailedStatus\":\"Processing\",\"detailedStatusMessage\":\"uffgllukkutvlx\",\"disabledMetrics\":[\"qhvmblcouqe\",\"bhbcdszir\",\"randoypmb\",\"t\"],\"provisioningState\":\"Succeeded\"}")
+            "{\"enabledMetrics\":[\"b\",\"rnfxtgddp\",\"th\",\"hn\"],\"collectionInterval\":7984437218398265127,\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"nkcoeqswankltyt\",\"disabledMetrics\":[\"roznnhdrlktgj\",\"sggux\"],\"provisioningState\":\"Failed\"}")
             .toObject(ClusterMetricsConfigurationProperties.class);
-        Assertions.assertEquals("xpn", model.enabledMetrics().get(0));
-        Assertions.assertEquals(8193583344516352516L, model.collectionInterval());
+        Assertions.assertEquals("b", model.enabledMetrics().get(0));
+        Assertions.assertEquals(7984437218398265127L, model.collectionInterval());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ClusterMetricsConfigurationProperties model = new ClusterMetricsConfigurationProperties()
-            .withEnabledMetrics(Arrays.asList("xpn", "upzaamrdixtre", "ids"))
-            .withCollectionInterval(8193583344516352516L);
+            .withEnabledMetrics(Arrays.asList("b", "rnfxtgddp", "th", "hn"))
+            .withCollectionInterval(7984437218398265127L);
         model = BinaryData.fromObject(model).toObject(ClusterMetricsConfigurationProperties.class);
-        Assertions.assertEquals("xpn", model.enabledMetrics().get(0));
-        Assertions.assertEquals(8193583344516352516L, model.collectionInterval());
+        Assertions.assertEquals("b", model.enabledMetrics().get(0));
+        Assertions.assertEquals(7984437218398265127L, model.collectionInterval());
     }
 }

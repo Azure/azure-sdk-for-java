@@ -13,16 +13,16 @@ public final class RackListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RackList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"availabilityZone\":\"rnjhvsujztczytqj\",\"rackLocation\":\"w\",\"rackSerialNumber\":\"auunfprnjletlx\",\"rackSkuId\":\"mr\",\"clusterId\":\"do\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"mowaziynknlqwzdv\",\"provisioningState\":\"Provisioning\"},\"etag\":\"xqszdtmaajquh\",\"extendedLocation\":{\"name\":\"xylrjvmtygjbmz\",\"type\":\"CustomLocation\"},\"location\":\"ps\",\"tags\":{\"fkyjpmspbpssdfpp\":\"c\",\"rxmunjdxvgln\":\"ogtieyujtvczkcny\",\"aglqivbgkcvkh\":\"vxlx\",\"yp\":\"zvuqdflvon\"},\"id\":\"pubcpzgpxtivhjk\",\"name\":\"idibgqjxgpn\",\"type\":\"hgovfgp\"},{\"properties\":{\"availabilityZone\":\"kqmhhaowjr\",\"rackLocation\":\"zvuporqzdfuydz\",\"rackSerialNumber\":\"kfvxcnq\",\"rackSkuId\":\"xqpswok\",\"clusterId\":\"khlg\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"em\",\"provisioningState\":\"Provisioning\"},\"etag\":\"sz\",\"extendedLocation\":{\"name\":\"wiwtglxxhl\",\"type\":\"CustomLocation\"},\"location\":\"gpicr\",\"tags\":{\"mqgjsxvpq\":\"hr\",\"bakclacjfrnxous\":\"bfrmbodthsqqgvri\",\"lwvsgm\":\"au\",\"xmmkjs\":\"ohqfzizv\"},\"id\":\"thnwpzte\",\"name\":\"ovmribiattg\",\"type\":\"lu\"}],\"nextLink\":\"otangcfhnykzc\"}")
+            "{\"value\":[{\"properties\":{\"availabilityZone\":\"tnluankrr\",\"rackLocation\":\"xeeebtijvacvbmqz\",\"rackSerialNumber\":\"qqxlajr\",\"rackSkuId\":\"wxacevehj\",\"clusterId\":\"yxoaf\",\"detailedStatus\":\"Available\",\"detailedStatusMessage\":\"lt\",\"provisioningState\":\"Canceled\"},\"etag\":\"linmfgv\",\"extendedLocation\":{\"name\":\"irpghriypoqeyh\",\"type\":\"CustomLocation\"},\"location\":\"ykprlpyznu\",\"tags\":{\"yasiibmiy\":\"dsmexiitdfux\",\"nlj\":\"nnust\",\"mavmq\":\"nmgixh\"},\"id\":\"oudorhcgyyp\",\"name\":\"otwypundmb\",\"type\":\"hu\"},{\"properties\":{\"availabilityZone\":\"cmjkavlgorbmftpm\",\"rackLocation\":\"tzfjltf\",\"rackSerialNumber\":\"nzcyjtotp\",\"rackSkuId\":\"opv\",\"clusterId\":\"dbzqgqqihed\",\"detailedStatus\":\"Provisioning\",\"detailedStatusMessage\":\"thmkyib\",\"provisioningState\":\"Canceled\"},\"etag\":\"hsgqc\",\"extendedLocation\":{\"name\":\"dhohsdtmcdzsuf\",\"type\":\"CustomLocation\"},\"location\":\"dxbzlmcmuap\",\"tags\":{\"qzinkfkbg\":\"dbevwqqxeysko\",\"owxeqocljmy\":\"z\",\"jeokbzefezrxccz\":\"vkzqk\",\"pqxbkwvzgnzvdf\":\"rtle\"},\"id\":\"zdix\",\"name\":\"mqpnoda\",\"type\":\"opqhewjptmc\"},{\"properties\":{\"availabilityZone\":\"sbostzel\",\"rackLocation\":\"dlat\",\"rackSerialNumber\":\"tmzlbiojlv\",\"rackSkuId\":\"hrbbpneqvcwwyy\",\"clusterId\":\"mochpprprsnmok\",\"detailedStatus\":\"Error\",\"detailedStatusMessage\":\"jnhlbkpbzpcpiljh\",\"provisioningState\":\"Canceled\"},\"etag\":\"echndbnwieholew\",\"extendedLocation\":{\"name\":\"wiuub\",\"type\":\"CustomLocation\"},\"location\":\"qsfapaqt\",\"tags\":{\"qnobp\":\"rqwexjkmfxapjwog\",\"qwpwyawbzasqbuc\":\"dcdab\"},\"id\":\"jg\",\"name\":\"yexaoguy\",\"type\":\"i\"}],\"nextLink\":\"dsdaultxijjumf\"}")
             .toObject(RackList.class);
-        Assertions.assertEquals("ps", model.value().get(0).location());
-        Assertions.assertEquals("c", model.value().get(0).tags().get("fkyjpmspbpssdfpp"));
-        Assertions.assertEquals("xylrjvmtygjbmz", model.value().get(0).extendedLocation().name());
+        Assertions.assertEquals("ykprlpyznu", model.value().get(0).location());
+        Assertions.assertEquals("dsmexiitdfux", model.value().get(0).tags().get("yasiibmiy"));
+        Assertions.assertEquals("irpghriypoqeyh", model.value().get(0).extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.value().get(0).extendedLocation().type());
-        Assertions.assertEquals("rnjhvsujztczytqj", model.value().get(0).availabilityZone());
-        Assertions.assertEquals("w", model.value().get(0).rackLocation());
-        Assertions.assertEquals("auunfprnjletlx", model.value().get(0).rackSerialNumber());
-        Assertions.assertEquals("mr", model.value().get(0).rackSkuId());
-        Assertions.assertEquals("otangcfhnykzc", model.nextLink());
+        Assertions.assertEquals("tnluankrr", model.value().get(0).availabilityZone());
+        Assertions.assertEquals("xeeebtijvacvbmqz", model.value().get(0).rackLocation());
+        Assertions.assertEquals("qqxlajr", model.value().get(0).rackSerialNumber());
+        Assertions.assertEquals("wxacevehj", model.value().get(0).rackSkuId());
+        Assertions.assertEquals("dsdaultxijjumf", model.nextLink());
     }
 }

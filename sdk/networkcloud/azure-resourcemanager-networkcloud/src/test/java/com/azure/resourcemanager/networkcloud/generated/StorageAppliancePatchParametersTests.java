@@ -14,20 +14,20 @@ public final class StorageAppliancePatchParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StorageAppliancePatchParameters model = BinaryData.fromString(
-            "{\"properties\":{\"serialNumber\":\"knpgoxgjiuq\"},\"tags\":{\"d\":\"tozipqwj\",\"ylkmqp\":\"urrxxgewpktv\",\"hlfbcgwgc\":\"o\"}}")
+            "{\"properties\":{\"serialNumber\":\"uik\"},\"tags\":{\"cfhmlrqryxyn\":\"jqg\",\"ptgoeiybbabp\":\"nzrdpsovwxz\"}}")
             .toObject(StorageAppliancePatchParameters.class);
-        Assertions.assertEquals("tozipqwj", model.tags().get("d"));
-        Assertions.assertEquals("knpgoxgjiuq", model.serialNumber());
+        Assertions.assertEquals("jqg", model.tags().get("cfhmlrqryxyn"));
+        Assertions.assertEquals("uik", model.serialNumber());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StorageAppliancePatchParameters model = new StorageAppliancePatchParameters()
-            .withTags(mapOf("d", "tozipqwj", "ylkmqp", "urrxxgewpktv", "hlfbcgwgc", "o"))
-            .withSerialNumber("knpgoxgjiuq");
+            .withTags(mapOf("cfhmlrqryxyn", "jqg", "ptgoeiybbabp", "nzrdpsovwxz"))
+            .withSerialNumber("uik");
         model = BinaryData.fromObject(model).toObject(StorageAppliancePatchParameters.class);
-        Assertions.assertEquals("tozipqwj", model.tags().get("d"));
-        Assertions.assertEquals("knpgoxgjiuq", model.serialNumber());
+        Assertions.assertEquals("jqg", model.tags().get("cfhmlrqryxyn"));
+        Assertions.assertEquals("uik", model.serialNumber());
     }
 
     // Use "Map.of" if available

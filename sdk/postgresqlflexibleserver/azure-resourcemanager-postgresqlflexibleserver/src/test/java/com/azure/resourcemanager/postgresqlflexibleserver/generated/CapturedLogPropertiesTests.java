@@ -13,12 +13,12 @@ public final class CapturedLogPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapturedLogProperties model = BinaryData.fromString(
-            "{\"createdTime\":\"2021-02-18T00:50:05Z\",\"lastModifiedTime\":\"2021-03-21T04:36:23Z\",\"sizeInKb\":1881998746773592378,\"type\":\"ezwwv\",\"url\":\"qyuvvfonkp\"}")
+            "{\"createdTime\":\"2021-04-17T12:45:26Z\",\"lastModifiedTime\":\"2021-07-18T07:20:07Z\",\"sizeInKb\":5327740034494551206,\"type\":\"cu\",\"url\":\"hxgsrboldfor\"}")
             .toObject(CapturedLogProperties.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-18T00:50:05Z"), model.createdTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-21T04:36:23Z"), model.lastModifiedTime());
-        Assertions.assertEquals(1881998746773592378L, model.sizeInKb());
-        Assertions.assertEquals("ezwwv", model.type());
-        Assertions.assertEquals("qyuvvfonkp", model.url());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-17T12:45:26Z"), model.createdTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-18T07:20:07Z"), model.lastModifiedTime());
+        Assertions.assertEquals(5327740034494551206L, model.sizeInKb());
+        Assertions.assertEquals("cu", model.type());
+        Assertions.assertEquals("hxgsrboldfor", model.url());
     }
 }
