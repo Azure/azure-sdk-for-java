@@ -9,7 +9,6 @@ import com.azure.core.http.HttpClient;
 import com.azure.core.test.TestProxyTestBase;
 import com.azure.core.test.http.AssertingHttpClientBuilder;
 import com.azure.data.schemaregistry.models.SchemaFormat;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 
@@ -39,7 +38,7 @@ public class SchemaRegistryAsyncClientCustomTests extends TestProxyTestBase {
             schemaGroup = PLAYBACK_TEST_GROUP;
             endpoint = PLAYBACK_ENDPOINT;
         } else {
-            tokenCredential = new DefaultAzureCredentialBuilder().build();
+            tokenCredential = TestUtils.getTestCredential();
             endpoint = System.getenv(SCHEMA_REGISTRY_CUSTOM_FULLY_QUALIFIED_NAMESPACE);
             schemaGroup = System.getenv(SCHEMA_REGISTRY_GROUP);
 
