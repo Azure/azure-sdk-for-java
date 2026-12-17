@@ -72,27 +72,30 @@ Describe 'RestoreServiceTestResources' {
         Get-Content -LiteralPath $unrelated | Should -Be 'current'
     }
 
-    It 'restores root and nested templates only within the selected service' {
+    It 'restores root and shared templates while leaving package fixtures untouched' {
         $repository = (New-Item -ItemType Directory -Path (Join-Path $TestDrive 'recursive-restore')).FullName
         $sharedPaths = @(
             'sdk/example/test-resources.bicep'
-            'sdk/example/package [one]/test-resources.bicep'
+            'sdk/example/test-resources/package [one]/test-resources.bicep'
         )
-        $releaseOnly = 'sdk/example/package-two/fixtures/test-resources.json'
+        $releaseOnly = 'sdk/example/test-resources/shared-two/test-resources.json'
         $currentOnly = @(
-            'sdk/example/package-two/fixtures/test-resources.bicep'
-            'sdk/example/package-three/test-resources.json'
+            'sdk/example/test-resources/shared-two/test-resources.bicep'
+            'sdk/example/test-resources/shared-three/test-resources.json'
         )
         $untouchedPaths = @(
-            'sdk/example/package-two/fixtures/custom-test-resources.bicep'
+            'sdk/example/package-two/test-resources.json'
+            'sdk/example/package-three/test-resources.bicep'
             'sdk/example-other/test-resources.bicep'
         )
-        foreach ($path in $sharedPaths + @($releaseOnly) + $currentOnly + $untouchedPaths) {
+        $releaseOnlySibling = 'sdk/example/package-four/test-resources.json'
+        $currentOnlySibling = 'sdk/example/package-five/test-resources.bicep'
+        foreach ($path in $sharedPaths + @($releaseOnly, $releaseOnlySibling) + $currentOnly + $untouchedPaths + @($currentOnlySibling)) {
             $null = New-Item -ItemType Directory -Path (Join-Path $repository (Split-Path $path -Parent)) -Force
         }
 
         Invoke-FixtureGit $repository @('init', '-q')
-        foreach ($path in $sharedPaths + @($releaseOnly) + $untouchedPaths) {
+        foreach ($path in $sharedPaths + @($releaseOnly, $releaseOnlySibling) + $untouchedPaths) {
             Set-Content -LiteralPath (Join-Path $repository $path) -Value 'release'
         }
         Invoke-FixtureGit $repository @('add', '-A')
@@ -101,7 +104,8 @@ Describe 'RestoreServiceTestResources' {
         Invoke-FixtureGit $repository @('tag', 'test-release')
 
         Remove-Item -LiteralPath (Join-Path $repository $releaseOnly)
-        foreach ($path in $sharedPaths + $currentOnly + $untouchedPaths) {
+        Remove-Item -LiteralPath (Join-Path $repository $releaseOnlySibling)
+        foreach ($path in $sharedPaths + $currentOnly + $untouchedPaths + @($currentOnlySibling)) {
             Set-Content -LiteralPath (Join-Path $repository $path) -Value 'current'
         }
         Invoke-FixtureGit $repository @('add', '-A')
@@ -123,5 +127,9 @@ Describe 'RestoreServiceTestResources' {
             Get-Content -LiteralPath (Join-Path $repository $path) | Should -Be 'current'
             Invoke-FixtureGit $repository @('show', ":$path") | Should -Be 'current'
         }
+        Test-Path -LiteralPath (Join-Path $repository $releaseOnlySibling) | Should -BeFalse
+        $indexPaths | Should -Not -Contain $releaseOnlySibling
+        Get-Content -LiteralPath (Join-Path $repository $currentOnlySibling) | Should -Be 'current'
+        Invoke-FixtureGit $repository @('show', ":$currentOnlySibling") | Should -Be 'current'
     }
 }

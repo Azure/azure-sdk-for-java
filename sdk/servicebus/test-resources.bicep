@@ -15,6 +15,10 @@ param testApplicationId string
 
 @description('The location of the resources. By default, this is the same as the resource group.')
 param location string = resourceGroup().location
+
+@description('Whether this deployment supports the safe secret standard for local authentication.')
+param supportsSafeSecretStandard bool = true
+
 param serviceBusEndpointSuffix string = '.servicebus.windows.net'
 
 var authRuleResourceId = namespaceName_sharedAccessKey.id
@@ -35,7 +39,7 @@ resource namespace 'Microsoft.ServiceBus/namespaces@2026-01-01' = {
     name: 'Premium'
   }
   properties: {
-    disableLocalAuth: false
+    disableLocalAuth: supportsSafeSecretStandard
   }
 }
 

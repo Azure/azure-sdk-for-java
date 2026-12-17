@@ -1,5 +1,9 @@
 @description('Base name to append to Azure resources.')
 param baseName string
+
+@description('Whether this deployment supports the safe secret standard for local authentication.')
+param supportsSafeSecretStandard bool = true
+
 param eventHubName string = 'javaeventhub'
 
 @description('The url suffix to use when creating eventhubs connection strings.')
@@ -23,7 +27,7 @@ resource eventHubsNamespace 'Microsoft.EventHub/namespaces@2026-01-01' = {
     zoneRedundant: false
     isAutoInflateEnabled: false
     maximumThroughputUnits: 0
-    disableLocalAuth: false
+    disableLocalAuth: supportsSafeSecretStandard
     kafkaEnabled: true
   }
 }

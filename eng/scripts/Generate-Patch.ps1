@@ -90,19 +90,27 @@ function GetRemoteName($MainRemoteHttpsUrl, $MainRemoteSshUrl) {
 }
 
 function RestoreServiceTestResources($RepoRoot, $ServiceDirectoryName, $ReleaseTag) {
-  $servicePath = "sdk/$ServiceDirectoryName/"
-  $indexPaths = git -C $RepoRoot --literal-pathspecs ls-files -z --cached -- $servicePath
+  $serviceRoot = "sdk/$ServiceDirectoryName"
+  $sharedResourcesPath = "$serviceRoot/test-resources/"
+  $rootTemplatePaths = @(
+    "$serviceRoot/test-resources.json"
+    "$serviceRoot/test-resources.bicep"
+  )
+  $restorePathspecs = @($rootTemplatePaths) + $sharedResourcesPath
+  $indexPaths = git -C $RepoRoot --literal-pathspecs ls-files -z --cached -- $restorePathspecs
   if ($LASTEXITCODE -ne 0) {
     throw "Could not list tracked test-resource templates for $ServiceDirectoryName."
   }
-  $releasePaths = git -C $RepoRoot --literal-pathspecs ls-tree -rz --name-only $ReleaseTag -- $servicePath
+  $releasePaths = git -C $RepoRoot --literal-pathspecs ls-tree -rz --name-only $ReleaseTag -- $restorePathspecs
   if ($LASTEXITCODE -ne 0) {
     throw "Could not list test-resource templates at $ReleaseTag."
   }
 
   # Include index-only paths so restore removes templates that did not exist in the release.
+  # The selected artifact directory was restored separately; only restore service-root and shared fixtures here.
+  $sharedTemplatePattern = "^$([regex]::Escape($sharedResourcesPath))(?:.*/)?test-resources\.(json|bicep)\z"
   $restorePaths = (@($indexPaths) + @($releasePaths)) -split "`0" |
-    Where-Object { $_ -cmatch '/test-resources\.(json|bicep)\z' } |
+    Where-Object { $_ -and (($_ -in $rootTemplatePaths) -or ($_ -cmatch $sharedTemplatePattern)) } |
     Select-Object -Unique
   if ($restorePaths) {
     git -C $RepoRoot --literal-pathspecs restore --source $ReleaseTag -W -S -- $restorePaths

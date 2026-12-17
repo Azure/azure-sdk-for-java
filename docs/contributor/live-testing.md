@@ -44,11 +44,12 @@ the environment variable commands printed by the script instead.
 
 The script prints the environment variable exports to set before running tests.
 
-When `eng/scripts/Generate-Patch.ps1` restores released tests, it also restores
-these templates from the release tag across the whole service directory. This
-can roll back a sibling package's fixture or remove one added after the tag.
-For example, patching a Communication package other than Email can still
-restore the fixture under `sdk/communication/azure-communication-email/`.
+When `eng/scripts/Generate-Patch.ps1` restores released tests, it restores
+service-root templates and shared templates under the service's `test-resources`
+directory from the release tag. The selected artifact directory is restored
+separately, and sibling package fixtures are left untouched. For example,
+patching a Communication package does not roll back or remove the Email fixture
+under `sdk/communication/azure-communication-email/`.
 
 ---
 
