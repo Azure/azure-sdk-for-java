@@ -114,12 +114,17 @@ class Utils {
                 return Mono.error(new IllegalArgumentException("The file URL must be an absolute HTTPS URL."));
             }
 
-            return httpPipeline.send(request)
-                .flatMap(response -> Mono.using(() -> response, res -> res.getStatusCode() == 200
-                    ? res.getBodyAsByteArray()
-                    : Mono.error(
-                        new HttpResponseException("Failed to download file. Status code: " + res.getStatusCode(), res)),
-                    HttpResponse::close));
+            return httpPipeline.send(request).flatMap(response -> Mono.using(() -> response, res -> {
+                int statusCode = res.getStatusCode();
+                if (statusCode == 200) {
+                    return res.getBodyAsByteArray();
+                }
+
+                HttpResponse buffered = res.buffer();
+                return buffered.getBody()
+                    .then(Mono.error(
+                        new HttpResponseException("Failed to download file. Status code: " + statusCode, buffered)));
+            }, HttpResponse::close));
         }
     }
 }

@@ -3,23 +3,29 @@
 
 package com.azure.resourcemanager.appservice.implementation;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.http.HttpHeaderName;
+import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpPipelineBuilder;
+import com.azure.core.http.HttpResponse;
 import com.azure.core.management.Region;
 import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.models.AzureCloud;
 import com.azure.core.test.http.MockHttpResponse;
+import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appservice.AppServiceManager;
 import com.azure.resourcemanager.appservice.models.AppServiceCertificate;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public class UtilsTests {
@@ -121,20 +127,60 @@ public class UtilsTests {
     }
 
     @Test
-    public void closesFailedDownloadResponse() {
+    public void preservesFailedDownloadBodyAfterClosingResponse() {
         AtomicBoolean closed = new AtomicBoolean();
-        Utils.FileDownloader downloader
-            = new Utils.FileDownloader(request -> Mono.just(new MockHttpResponse(request, 404) {
-                @Override
-                public void close() {
-                    closed.set(true);
-                }
-            }));
+        byte[] body = "File not found".getBytes(StandardCharsets.UTF_8);
+        Utils.FileDownloader downloader = new Utils.FileDownloader(request -> Mono.just(new HttpResponse(request) {
+            @Override
+            public int getStatusCode() {
+                return 404;
+            }
+
+            @Override
+            public String getHeaderValue(String name) {
+                return null;
+            }
+
+            @Override
+            public HttpHeaders getHeaders() {
+                return new HttpHeaders();
+            }
+
+            @Override
+            public Flux<ByteBuffer> getBody() {
+                return Flux.defer(() -> {
+                    Assertions.assertFalse(closed.get(), "The response body is no longer readable");
+                    return Flux.just(ByteBuffer.wrap(body));
+                });
+            }
+
+            @Override
+            public Mono<byte[]> getBodyAsByteArray() {
+                return FluxUtil.collectBytesInByteBufferStream(getBody());
+            }
+
+            @Override
+            public Mono<String> getBodyAsString() {
+                return getBodyAsString(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public Mono<String> getBodyAsString(Charset charset) {
+                return getBodyAsByteArray().map(bytes -> new String(bytes, charset));
+            }
+
+            @Override
+            public void close() {
+                closed.set(true);
+            }
+        }));
 
         HttpResponseException exception = Assertions.assertThrows(HttpResponseException.class,
             () -> downloader.downloadFileAsync("https://example.com/cert.pfx").block());
         Assertions.assertTrue(closed.get());
         Assertions.assertTrue(exception.getMessage().contains("404"));
+        Assertions.assertEquals(new String(body, StandardCharsets.UTF_8),
+            exception.getResponse().getBodyAsString().block());
     }
 
     @Test
