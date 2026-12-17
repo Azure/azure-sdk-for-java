@@ -49,7 +49,9 @@ public class BlobServiceSasModelsTests extends BlobTestBase {
         UserDelegationKey key = new UserDelegationKey().setValue("dGVzdA==");
         BlobSasImplUtil signer = new BlobSasImplUtil(values, "container", "blob\nname", null, null, null);
 
-        assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE));
+        IllegalArgumentException e
+            = assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE));
+        assertTrue(e.getMessage().contains("'resourceName'"), e.getMessage());
         assertThrows(IllegalArgumentException.class,
             () -> signer.generateUserDelegationSas(key, "account", Context.NONE));
         values.setContainerName("container").setBlobName("blob\nname");

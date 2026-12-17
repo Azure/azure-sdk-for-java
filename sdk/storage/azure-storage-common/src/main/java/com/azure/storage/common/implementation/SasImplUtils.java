@@ -25,31 +25,32 @@ import java.util.TreeMap;
 public class SasImplUtils {
     private static final ClientLogger LOGGER = new ClientLogger(SasImplUtils.class);
 
-    // The messages name the kind of field but never its value, which may be sensitive.
-    private static final String SIGNED_FIELD_LINE_FEED_MESSAGE = "Values signed into a SAS, such as resource names, "
-        + "identifiers, encryption scopes, and response header overrides, must not contain a line feed (\\n).";
-    private static final String REQUEST_HEADER_LINE_FEED_MESSAGE
-        = "Signed request header names and values must not contain a line feed (\\n).";
-    private static final String REQUEST_QUERY_PARAMETER_LINE_FEED_MESSAGE
-        = "Signed request query parameter names and values must not contain a line feed (\\n).";
+    private static final String REQUEST_HEADERS_FIELD_NAME = "requestHeaders";
+    private static final String REQUEST_QUERY_PARAMETERS_FIELD_NAME = "requestQueryParameters";
 
     /**
-     * Joins single-line SAS fields, reserving line feeds for field separators.
+     * Validates a single-line SAS field, since line feeds are reserved for separating string-to-sign fields. The
+     * error message names the field but never includes its value, which may be sensitive.
      *
-     * @param fields The fields in signing order.
-     * @return The validated fields joined with line feeds.
-     * @throws IllegalArgumentException If a field contains a line feed.
+     * @param fieldName The name of the field.
+     * @param value The value to validate.
+     * @throws IllegalArgumentException If the value contains a line feed.
      */
-    public static String joinSasFields(String... fields) {
-        for (String field : fields) {
-            validateSasField(field, SIGNED_FIELD_LINE_FEED_MESSAGE);
+    static void validateSasField(String fieldName, String value) {
+        if (value != null && value.indexOf('\n') >= 0) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                "SAS field '" + fieldName + "' must not contain a line feed (\\n) character."));
         }
-        return String.join("\n", fields);
     }
 
-    private static void validateSasField(String field, String message) {
-        if (field != null && field.indexOf('\n') >= 0) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(message));
+    private static void validateSasFieldEntry(String fieldName, String entryName, String entryValue) {
+        if (entryName != null && entryName.indexOf('\n') >= 0) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                "SAS field '" + fieldName + "' must not contain an entry name with a line feed (\\n) character."));
+        }
+        if (entryValue != null && entryValue.indexOf('\n') >= 0) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                "SAS field '" + fieldName + "' must not contain an entry value with a line feed (\\n) character."));
         }
     }
 
@@ -175,8 +176,7 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestHeaders.get(key);
-                validateSasField(key, REQUEST_HEADER_LINE_FEED_MESSAGE);
-                validateSasField(value, REQUEST_HEADER_LINE_FEED_MESSAGE);
+                validateSasFieldEntry(REQUEST_HEADERS_FIELD_NAME, key, value);
                 sb.append(key).append(':').append(value).append('\n');
             }
             return sb.toString();
@@ -210,8 +210,7 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestQueryParameters.get(key);
-                validateSasField(key, REQUEST_QUERY_PARAMETER_LINE_FEED_MESSAGE);
-                validateSasField(value, REQUEST_QUERY_PARAMETER_LINE_FEED_MESSAGE);
+                validateSasFieldEntry(REQUEST_QUERY_PARAMETERS_FIELD_NAME, key, value);
                 sb.append('\n').append(key).append(':').append(value);
             }
             return sb.toString();

@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SasImplUtilsTests {
 
@@ -33,16 +32,35 @@ public class SasImplUtilsTests {
     @ParameterizedTest
     @ValueSource(strings = { "\nvalue", "val\nue", "value\n", "value\r\n" })
     public void rejectLineFeedInSasField(String field) {
-        IllegalArgumentException e
-            = assertThrows(IllegalArgumentException.class, () -> SasImplUtils.joinSasFields("first", field, "last"));
+        SasStringToSignBuilder builder = new SasStringToSignBuilder().add("permissions", "r");
 
-        assertTrue(e.getMessage().startsWith("Values signed into a SAS"), e.getMessage());
+        IllegalArgumentException e
+            = assertThrows(IllegalArgumentException.class, () -> builder.add("cacheControl", field));
+
+        assertEquals("SAS field 'cacheControl' must not contain a line feed (\\n) character.", e.getMessage());
         assertFalse(e.getMessage().contains(field), e.getMessage());
     }
 
     @Test
     public void preserveEmptyFieldsAndLiteralPercentEncoding() {
-        assertEquals("first\n\n%0A\n", SasImplUtils.joinSasFields("first", "", "%0A", ""));
+        String stringToSign = new SasStringToSignBuilder().add("permissions", "first")
+            .addEmpty()
+            .add("cacheControl", "%0A")
+            .add("contentType", null)
+            .build();
+
+        assertEquals("first\n\n%0A\n", stringToSign);
+    }
+
+    @Test
+    public void emptyRequestFieldsAreSignedAsEmpty() {
+        String stringToSign = new SasStringToSignBuilder().add("permissions", "r")
+            .addRequestHeaders(null)
+            .addRequestQueryParameters(new HashMap<>())
+            .add("cacheControl", "c")
+            .build();
+
+        assertEquals("r\n\n\nc", stringToSign);
     }
 
     @ParameterizedTest
@@ -56,12 +74,16 @@ public class SasImplUtilsTests {
         requestQueryParams.put(name, value);
 
         IllegalArgumentException headerError = assertThrows(IllegalArgumentException.class,
-            () -> SasImplUtils.formatRequestHeaders(requestHeaders, true));
+            () -> new SasStringToSignBuilder().addRequestHeaders(requestHeaders));
         IllegalArgumentException queryError = assertThrows(IllegalArgumentException.class,
-            () -> SasImplUtils.formatRequestQueryParameters(requestQueryParams, true));
+            () -> new SasStringToSignBuilder().addRequestQueryParameters(requestQueryParams));
 
-        assertTrue(headerError.getMessage().startsWith("Signed request header"), headerError.getMessage());
-        assertTrue(queryError.getMessage().startsWith("Signed request query parameter"), queryError.getMessage());
+        String entry = inName ? "an entry name" : "an entry value";
+        assertEquals("SAS field 'requestHeaders' must not contain " + entry + " with a line feed (\\n) character.",
+            headerError.getMessage());
+        assertEquals(
+            "SAS field 'requestQueryParameters' must not contain " + entry + " with a line feed (\\n) character.",
+            queryError.getMessage());
         for (IllegalArgumentException e : Arrays.asList(headerError, queryError)) {
             assertFalse(e.getMessage().contains(inName ? name : value), e.getMessage());
         }

@@ -18,6 +18,7 @@ import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.implementation.TimeAndFormat;
 import com.azure.storage.common.sas.SasIpRange;
 import com.azure.storage.common.sas.SasProtocol;
+import com.azure.storage.common.implementation.SasStringToSignBuilder;
 
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -27,7 +28,6 @@ import java.util.function.Consumer;
 import static com.azure.storage.common.implementation.SasImplUtils.formatQueryParameterDate;
 import static com.azure.storage.common.implementation.SasImplUtils.formatRequestHeaders;
 import static com.azure.storage.common.implementation.SasImplUtils.formatRequestQueryParameters;
-import static com.azure.storage.common.implementation.SasImplUtils.joinSasFields;
 import static com.azure.storage.common.implementation.SasImplUtils.tryAppendQueryParameter;
 
 /**
@@ -369,156 +369,226 @@ public class BlobSasImplUtil {
     private String stringToSign(String canonicalName) {
         String versionSegment = this.snapshotId == null ? this.versionId : this.snapshotId;
         if (VERSION.compareTo(BlobServiceVersion.V2020_10_02.getVersion()) <= 0) {
-            return joinSasFields(this.permissions == null ? "" : permissions,
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-                canonicalName, this.identifier == null ? "" : this.identifier,
-                this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-                this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.cacheControl == null ? "" : this.cacheControl,
-                this.contentDisposition == null ? "" : this.contentDisposition,
-                this.contentEncoding == null ? "" : this.contentEncoding,
-                this.contentLanguage == null ? "" : this.contentLanguage,
-                this.contentType == null ? "" : this.contentType);
+            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : permissions)
+                .add("startTime",
+                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("expiryTime",
+                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+                .add("resourceName", canonicalName)
+                .add("identifier", this.identifier == null ? "" : this.identifier)
+                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("version", VERSION)
+                .add("resource", resource)
+                .add("snapshotOrVersionId", versionSegment == null ? "" : versionSegment)
+                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .build();
         } else {
-            return joinSasFields(this.permissions == null ? "" : permissions,
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-                canonicalName, this.identifier == null ? "" : this.identifier,
-                this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-                this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.encryptionScope == null ? "" : this.encryptionScope,
-                this.cacheControl == null ? "" : this.cacheControl,
-                this.contentDisposition == null ? "" : this.contentDisposition,
-                this.contentEncoding == null ? "" : this.contentEncoding,
-                this.contentLanguage == null ? "" : this.contentLanguage,
-                this.contentType == null ? "" : this.contentType);
+            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : permissions)
+                .add("startTime",
+                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("expiryTime",
+                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+                .add("resourceName", canonicalName)
+                .add("identifier", this.identifier == null ? "" : this.identifier)
+                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("version", VERSION)
+                .add("resource", resource)
+                .add("snapshotOrVersionId", versionSegment == null ? "" : versionSegment)
+                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
+                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .build();
         }
     }
 
     private String stringToSign(final UserDelegationKey key, String canonicalName) {
         String versionSegment = this.snapshotId == null ? this.versionId : this.snapshotId;
         if (VERSION.compareTo(BlobServiceVersion.V2019_12_12.getVersion()) <= 0) {
-            return joinSasFields(this.permissions == null ? "" : this.permissions,
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-                canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
-                key.getSignedTenantId() == null ? "" : key.getSignedTenantId(),
-                key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()),
-                key.getSignedExpiry() == null
-                    ? ""
-                    : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()),
-                key.getSignedService() == null ? "" : key.getSignedService(),
-                key.getSignedVersion() == null ? "" : key.getSignedVersion(),
-                this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-                this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.cacheControl == null ? "" : this.cacheControl,
-                this.contentDisposition == null ? "" : this.contentDisposition,
-                this.contentEncoding == null ? "" : this.contentEncoding,
-                this.contentLanguage == null ? "" : this.contentLanguage,
-                this.contentType == null ? "" : this.contentType);
+            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
+                .add("startTime",
+                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("expiryTime",
+                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+                .add("resourceName", canonicalName)
+                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
+                .add("signedStart",
+                    key.getSignedStart() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
+                .add("signedExpiry",
+                    key.getSignedExpiry() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
+                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
+                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
+                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("version", VERSION)
+                .add("resource", resource)
+                .add("snapshotOrVersionId", versionSegment == null ? "" : versionSegment)
+                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .build();
         } else if (VERSION.compareTo(BlobServiceVersion.V2020_10_02.getVersion()) <= 0) {
-            return joinSasFields(this.permissions == null ? "" : this.permissions,
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-                canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
-                key.getSignedTenantId() == null ? "" : key.getSignedTenantId(),
-                key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()),
-                key.getSignedExpiry() == null
-                    ? ""
-                    : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()),
-                key.getSignedService() == null ? "" : key.getSignedService(),
-                key.getSignedVersion() == null ? "" : key.getSignedVersion(),
-                this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId,
-                "", /* suoid - empty since this applies to HNS only accounts. */
-                this.correlationId == null ? "" : this.correlationId,
-                this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-                this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.cacheControl == null ? "" : this.cacheControl,
-                this.contentDisposition == null ? "" : this.contentDisposition,
-                this.contentEncoding == null ? "" : this.contentEncoding,
-                this.contentLanguage == null ? "" : this.contentLanguage,
-                this.contentType == null ? "" : this.contentType);
+            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
+                .add("startTime",
+                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("expiryTime",
+                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+                .add("resourceName", canonicalName)
+                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
+                .add("signedStart",
+                    key.getSignedStart() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
+                .add("signedExpiry",
+                    key.getSignedExpiry() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
+                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
+                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
+                // suoid - empty since this applies to HNS only accounts.
+                .addEmpty()
+                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
+                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("version", VERSION)
+                .add("resource", resource)
+                .add("snapshotOrVersionId", versionSegment == null ? "" : versionSegment)
+                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .build();
         } else if (VERSION.compareTo(BlobServiceVersion.V2025_05_05.getVersion()) <= 0) {
-            return joinSasFields(this.permissions == null ? "" : this.permissions,
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-                canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
-                key.getSignedTenantId() == null ? "" : key.getSignedTenantId(),
-                key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()),
-                key.getSignedExpiry() == null
-                    ? ""
-                    : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()),
-                key.getSignedService() == null ? "" : key.getSignedService(),
-                key.getSignedVersion() == null ? "" : key.getSignedVersion(),
-                this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId,
-                "", /* suoid - empty since this applies to HNS only accounts. */
-                this.correlationId == null ? "" : this.correlationId,
-                this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-                this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.encryptionScope == null ? "" : this.encryptionScope,
-                this.cacheControl == null ? "" : this.cacheControl,
-                this.contentDisposition == null ? "" : this.contentDisposition,
-                this.contentEncoding == null ? "" : this.contentEncoding,
-                this.contentLanguage == null ? "" : this.contentLanguage,
-                this.contentType == null ? "" : this.contentType);
+            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
+                .add("startTime",
+                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("expiryTime",
+                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+                .add("resourceName", canonicalName)
+                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
+                .add("signedStart",
+                    key.getSignedStart() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
+                .add("signedExpiry",
+                    key.getSignedExpiry() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
+                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
+                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
+                // suoid - empty since this applies to HNS only accounts.
+                .addEmpty()
+                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
+                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("version", VERSION)
+                .add("resource", resource)
+                .add("snapshotOrVersionId", versionSegment == null ? "" : versionSegment)
+                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
+                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .build();
         } else if (VERSION.compareTo(BlobServiceVersion.V2026_02_06.getVersion()) <= 0) {
-            return joinSasFields(this.permissions == null ? "" : this.permissions,
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-                canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
-                key.getSignedTenantId() == null ? "" : key.getSignedTenantId(),
-                key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()),
-                key.getSignedExpiry() == null
-                    ? ""
-                    : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()),
-                key.getSignedService() == null ? "" : key.getSignedService(),
-                key.getSignedVersion() == null ? "" : key.getSignedVersion(),
-                this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId,
-                "", /* suoid - empty since this applies to HNS only accounts. */
-                this.correlationId == null ? "" : this.correlationId,
-                key.getSignedDelegatedUserTenantId() == null ? "" : key.getSignedDelegatedUserTenantId(),
-                this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId,
-                this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-                this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.encryptionScope == null ? "" : this.encryptionScope,
-                this.cacheControl == null ? "" : this.cacheControl,
-                this.contentDisposition == null ? "" : this.contentDisposition,
-                this.contentEncoding == null ? "" : this.contentEncoding,
-                this.contentLanguage == null ? "" : this.contentLanguage,
-                this.contentType == null ? "" : this.contentType);
+            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
+                .add("startTime",
+                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("expiryTime",
+                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+                .add("resourceName", canonicalName)
+                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
+                .add("signedStart",
+                    key.getSignedStart() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
+                .add("signedExpiry",
+                    key.getSignedExpiry() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
+                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
+                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
+                // suoid - empty since this applies to HNS only accounts.
+                .addEmpty()
+                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
+                .add("signedDelegatedUserTenantId",
+                    key.getSignedDelegatedUserTenantId() == null ? "" : key.getSignedDelegatedUserTenantId())
+                .add("delegatedUserObjectId", this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId)
+                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("version", VERSION)
+                .add("resource", resource)
+                .add("snapshotOrVersionId", versionSegment == null ? "" : versionSegment)
+                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
+                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .build();
         } else {
-            String signedFields = joinSasFields(this.permissions == null ? "" : this.permissions,
-                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-                canonicalName, key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
-                key.getSignedTenantId() == null ? "" : key.getSignedTenantId(),
-                key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()),
-                key.getSignedExpiry() == null
-                    ? ""
-                    : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()),
-                key.getSignedService() == null ? "" : key.getSignedService(),
-                key.getSignedVersion() == null ? "" : key.getSignedVersion(),
-                this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId,
-                "", /* suoid - empty since this applies to HNS only accounts. */
-                this.correlationId == null ? "" : this.correlationId,
-                key.getSignedDelegatedUserTenantId() == null ? "" : key.getSignedDelegatedUserTenantId(),
-                this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId,
-                this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-                this.protocol == null ? "" : this.protocol.toString(), VERSION, resource,
-                versionSegment == null ? "" : versionSegment, this.encryptionScope == null ? "" : this.encryptionScope);
-            String responseHeaders = joinSasFields(this.cacheControl == null ? "" : this.cacheControl,
-                this.contentDisposition == null ? "" : this.contentDisposition,
-                this.contentEncoding == null ? "" : this.contentEncoding,
-                this.contentLanguage == null ? "" : this.contentLanguage,
-                this.contentType == null ? "" : this.contentType);
-            // Request fields are multiline by design. Their formatters validate each name and value.
-            return String.join("\n", signedFields,
-                this.requestHeaders == null ? "" : formatRequestHeaders(this.requestHeaders, true),
-                this.requestQueryParameters == null
-                    ? ""
-                    : formatRequestQueryParameters(this.requestQueryParameters, true),
-                responseHeaders);
+            return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
+                .add("startTime",
+                    this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+                .add("expiryTime",
+                    this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+                .add("resourceName", canonicalName)
+                .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
+                .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
+                .add("signedStart",
+                    key.getSignedStart() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
+                .add("signedExpiry",
+                    key.getSignedExpiry() == null
+                        ? ""
+                        : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
+                .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
+                .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
+                .add("preauthorizedAgentObjectId", this.authorizedAadObjectId == null ? "" : this.authorizedAadObjectId)
+                // suoid - empty since this applies to HNS only accounts.
+                .addEmpty()
+                .add("correlationId", this.correlationId == null ? "" : this.correlationId)
+                .add("signedDelegatedUserTenantId",
+                    key.getSignedDelegatedUserTenantId() == null ? "" : key.getSignedDelegatedUserTenantId())
+                .add("delegatedUserObjectId", this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId)
+                .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+                .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+                .add("version", VERSION)
+                .add("resource", resource)
+                .add("snapshotOrVersionId", versionSegment == null ? "" : versionSegment)
+                .add("encryptionScope", this.encryptionScope == null ? "" : this.encryptionScope)
+                .addRequestHeaders(this.requestHeaders)
+                .addRequestQueryParameters(this.requestQueryParameters)
+                .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+                .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+                .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+                .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+                .add("contentType", this.contentType == null ? "" : this.contentType)
+                .build();
         }
     }
 

@@ -6,8 +6,8 @@ package com.azure.storage.common.sas;
 import com.azure.core.util.Configuration;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.implementation.Constants;
-import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
+import com.azure.storage.common.implementation.SasStringToSignBuilder;
 
 import java.time.OffsetDateTime;
 
@@ -330,14 +330,19 @@ public final class AccountSasSignatureValues {
     }
 
     private String stringToSign(final StorageSharedKeyCredential storageSharedKeyCredentials) {
-        return SasImplUtils.joinSasFields(storageSharedKeyCredentials.getAccountName(),
-            AccountSasPermission.parse(this.permissions).toString(), // guarantees ordering
-            this.services, resourceTypes,
-            this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-            Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime),
-            this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-            this.protocol == null ? "" : this.protocol.toString(), VERSION_DEPRECATED_SHARED_KEY_SAS_STRING_TO_SIGN, ""
-        // Account SAS requires an additional newline character
-        );
+        return new SasStringToSignBuilder().add("accountName", storageSharedKeyCredentials.getAccountName())
+            // guarantees ordering
+            .add("permissions", AccountSasPermission.parse(this.permissions).toString())
+            .add("services", this.services)
+            .add("resourceTypes", resourceTypes)
+            .add("startTime",
+                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+            .add("expiryTime", Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+            .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+            .add("version", VERSION_DEPRECATED_SHARED_KEY_SAS_STRING_TO_SIGN)
+            // Account SAS requires an additional newline character
+            .addEmpty()
+            .build();
     }
 }

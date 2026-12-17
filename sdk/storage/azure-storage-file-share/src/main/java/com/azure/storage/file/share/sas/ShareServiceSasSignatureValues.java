@@ -7,10 +7,10 @@ import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.implementation.Constants;
-import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.sas.SasIpRange;
 import com.azure.storage.common.sas.SasProtocol;
+import com.azure.storage.common.implementation.SasStringToSignBuilder;
 import com.azure.storage.file.share.ShareServiceVersion;
 
 import java.time.OffsetDateTime;
@@ -529,14 +529,21 @@ public final class ShareServiceSasSignatureValues {
     }
 
     private String stringToSign(String canonicalName) {
-        return SasImplUtils.joinSasFields(this.permissions == null ? "" : this.permissions,
-            this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-            this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
-            this.identifier == null ? "" : this.identifier, this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-            this.protocol == null ? "" : protocol.toString(), VERSION == null ? "" : VERSION,
-            this.cacheControl == null ? "" : this.cacheControl,
-            this.contentDisposition == null ? "" : this.contentDisposition,
-            this.contentEncoding == null ? "" : this.contentEncoding,
-            this.contentLanguage == null ? "" : this.contentLanguage, this.contentType == null ? "" : this.contentType);
+        return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
+            .add("startTime",
+                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+            .add("expiryTime",
+                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            .add("resourceName", canonicalName)
+            .add("identifier", this.identifier == null ? "" : this.identifier)
+            .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+            .add("protocol", this.protocol == null ? "" : protocol.toString())
+            .add("version", VERSION == null ? "" : VERSION)
+            .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+            .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+            .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+            .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+            .add("contentType", this.contentType == null ? "" : this.contentType)
+            .build();
     }
 }

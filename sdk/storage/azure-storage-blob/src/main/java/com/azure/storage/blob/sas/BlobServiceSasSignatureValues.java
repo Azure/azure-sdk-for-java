@@ -11,10 +11,10 @@ import com.azure.storage.blob.models.UserDelegationKey;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
-import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.sas.SasIpRange;
 import com.azure.storage.common.sas.SasProtocol;
+import com.azure.storage.common.implementation.SasStringToSignBuilder;
 
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -834,37 +834,56 @@ public final class BlobServiceSasSignatureValues {
     }
 
     private String stringToSign(String canonicalName) {
-        return SasImplUtils.joinSasFields(this.permissions == null ? "" : permissions,
-            this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-            this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
-            this.identifier == null ? "" : this.identifier, this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-            this.protocol == null ? "" : this.protocol.toString(),
-            VERSION_DEPRECATED_SHARED_KEY_SAS_STRING_TO_SIGN, /* Pin down to version so old string to sign works. */
-            resource, this.snapshotId == null ? "" : this.snapshotId,
-            this.cacheControl == null ? "" : this.cacheControl,
-            this.contentDisposition == null ? "" : this.contentDisposition,
-            this.contentEncoding == null ? "" : this.contentEncoding,
-            this.contentLanguage == null ? "" : this.contentLanguage, this.contentType == null ? "" : this.contentType);
+        return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : permissions)
+            .add("startTime",
+                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+            .add("expiryTime",
+                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            .add("resourceName", canonicalName)
+            .add("identifier", this.identifier == null ? "" : this.identifier)
+            .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+            .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+            // Pin down to version so old string to sign works.
+            .add("version", VERSION_DEPRECATED_SHARED_KEY_SAS_STRING_TO_SIGN)
+            .add("resource", resource)
+            .add("snapshotId", this.snapshotId == null ? "" : this.snapshotId)
+            .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+            .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+            .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+            .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+            .add("contentType", this.contentType == null ? "" : this.contentType)
+            .build();
     }
 
     private String stringToSign(final UserDelegationKey key, String canonicalName) {
-        return SasImplUtils.joinSasFields(this.permissions == null ? "" : this.permissions,
-            this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-            this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
-            key.getSignedObjectId() == null ? "" : key.getSignedObjectId(),
-            key.getSignedTenantId() == null ? "" : key.getSignedTenantId(),
-            key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()),
-            key.getSignedExpiry() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()),
-            key.getSignedService() == null ? "" : key.getSignedService(),
-            key.getSignedVersion() == null ? "" : key.getSignedVersion(),
-            this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId,
-            this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-            this.protocol == null ? "" : this.protocol.toString(),
-            VERSION_DEPRECATED_USER_DELEGATION_SAS_STRING_TO_SIGN, /* Pin down to version so old string to sign works. */
-            resource, this.snapshotId == null ? "" : this.snapshotId,
-            this.cacheControl == null ? "" : this.cacheControl,
-            this.contentDisposition == null ? "" : this.contentDisposition,
-            this.contentEncoding == null ? "" : this.contentEncoding,
-            this.contentLanguage == null ? "" : this.contentLanguage, this.contentType == null ? "" : this.contentType);
+        return new SasStringToSignBuilder().add("permissions", this.permissions == null ? "" : this.permissions)
+            .add("startTime",
+                this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime))
+            .add("expiryTime",
+                this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime))
+            .add("resourceName", canonicalName)
+            .add("signedObjectId", key.getSignedObjectId() == null ? "" : key.getSignedObjectId())
+            .add("signedTenantId", key.getSignedTenantId() == null ? "" : key.getSignedTenantId())
+            .add("signedStart",
+                key.getSignedStart() == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedStart()))
+            .add("signedExpiry",
+                key.getSignedExpiry() == null
+                    ? ""
+                    : Constants.ISO_8601_UTC_DATE_FORMATTER.format(key.getSignedExpiry()))
+            .add("signedService", key.getSignedService() == null ? "" : key.getSignedService())
+            .add("signedVersion", key.getSignedVersion() == null ? "" : key.getSignedVersion())
+            .add("delegatedUserObjectId", this.delegatedUserObjectId == null ? "" : this.delegatedUserObjectId)
+            .add("sasIpRange", this.sasIpRange == null ? "" : this.sasIpRange.toString())
+            .add("protocol", this.protocol == null ? "" : this.protocol.toString())
+            // Pin down to version so old string to sign works.
+            .add("version", VERSION_DEPRECATED_USER_DELEGATION_SAS_STRING_TO_SIGN)
+            .add("resource", resource)
+            .add("snapshotId", this.snapshotId == null ? "" : this.snapshotId)
+            .add("cacheControl", this.cacheControl == null ? "" : this.cacheControl)
+            .add("contentDisposition", this.contentDisposition == null ? "" : this.contentDisposition)
+            .add("contentEncoding", this.contentEncoding == null ? "" : this.contentEncoding)
+            .add("contentLanguage", this.contentLanguage == null ? "" : this.contentLanguage)
+            .add("contentType", this.contentType == null ? "" : this.contentType)
+            .build();
     }
 }
