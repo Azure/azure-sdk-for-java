@@ -42,6 +42,44 @@ public class BlobServiceSasModelsTests extends BlobTestBase {
 
     @Test
     @DoNotRecord
+    public void sharedKeySasRejectsSignedRequestFields() {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        BlobContainerClientBuilder builder
+            = new BlobContainerClientBuilder().endpoint("https://account.blob.core.windows.net/container")
+                .credential(credential);
+        BlobClient blob = builder.buildClient().getBlobClient("blob");
+        BlobContainerAsyncClient container = builder.buildAsyncClient();
+        BlobServiceSasSignatureValues values
+            = new BlobServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
+                new BlobSasPermission().setReadPermission(true)).setContainerName("container")
+                    .setRequestHeaders(Collections.singletonMap("header", "value"));
+
+        IllegalArgumentException headerError
+            = assertThrows(IllegalArgumentException.class, () -> blob.generateSas(values));
+        assertTrue(headerError.getMessage().contains("'requestHeaders'"), headerError.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> values.generateSasQueryParameters(credential));
+
+        values.setRequestHeaders(null).setRequestQueryParameters(Collections.singletonMap("param", "value"));
+        IllegalArgumentException queryError
+            = assertThrows(IllegalArgumentException.class, () -> container.generateSas(values));
+        assertTrue(queryError.getMessage().contains("'requestQueryParameters'"), queryError.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> values.generateSasQueryParameters(credential));
+    }
+
+    @Test
+    @DoNotRecord
+    public void sharedKeySasAllowsEmptySignedRequestFields() {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        BlobServiceSasSignatureValues values = new BlobServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new BlobContainerSasPermission().setReadPermission(true));
+        String expected = new BlobSasImplUtil(values, "container").generateSas(credential, Context.NONE);
+
+        values.setRequestHeaders(Collections.emptyMap()).setRequestQueryParameters(Collections.emptyMap());
+        assertEquals(expected, new BlobSasImplUtil(values, "container").generateSas(credential, Context.NONE));
+    }
+
+    @Test
+    @DoNotRecord
     public void rejectLineFeedInBlobName() {
         BlobServiceSasSignatureValues values = new BlobServiceSasSignatureValues(
             OffsetDateTime.parse("2030-01-01T00:00Z"), new BlobSasPermission().setReadPermission(true));

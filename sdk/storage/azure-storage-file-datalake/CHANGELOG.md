@@ -6,6 +6,9 @@
 - Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- Shared key SAS generation now throws `IllegalArgumentException` if `requestHeaders` (`srh`) or
+  `requestQueryParameters` (`srq`) contains entries. Use a user delegation SAS to require these headers or query
+  parameters. Shared key SAS tokens generated previously did not enforce them.
 - SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
   This includes resource paths and the names and values of signed request headers and query parameters.
 

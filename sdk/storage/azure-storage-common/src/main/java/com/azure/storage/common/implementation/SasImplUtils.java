@@ -29,6 +29,25 @@ public class SasImplUtils {
     private static final String REQUEST_QUERY_PARAMETERS_FIELD_NAME = "requestQueryParameters";
 
     /**
+     * Checks that a shared key SAS does not specify fields that only a user delegation SAS can sign.
+     *
+     * @param requestHeaders The custom request headers.
+     * @param requestQueryParameters The custom request query parameters.
+     * @throws IllegalArgumentException If either map contains entries.
+     */
+    public static void validateSharedKeySasRequestFields(Map<String, String> requestHeaders,
+        Map<String, String> requestQueryParameters) {
+        if (!CoreUtils.isNullOrEmpty(requestHeaders)) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                "SAS field '" + REQUEST_HEADERS_FIELD_NAME + "' (srh) is only supported for user delegation SAS."));
+        }
+        if (!CoreUtils.isNullOrEmpty(requestQueryParameters)) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException("SAS field '"
+                + REQUEST_QUERY_PARAMETERS_FIELD_NAME + "' (srq) is only supported for user delegation SAS."));
+        }
+    }
+
+    /**
      * Validates a single-line SAS field, since line feeds are reserved for separating string-to-sign fields. The
      * error message names the field but never includes its value, which may be sensitive.
      *

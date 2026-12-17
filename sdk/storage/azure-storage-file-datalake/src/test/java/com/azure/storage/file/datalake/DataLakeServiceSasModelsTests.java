@@ -26,6 +26,41 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DataLakeServiceSasModelsTests {
     @Test
+    public void sharedKeySasRejectsSignedRequestFields() {
+        DataLakeFileSystemClientBuilder builder
+            = new DataLakeFileSystemClientBuilder().endpoint("https://account.dfs.core.windows.net/filesystem")
+                .credential(new StorageSharedKeyCredential("account", "dGVzdA=="));
+        DataLakeFileSystemClient fileSystem = builder.buildClient();
+        DataLakeFileClient file = fileSystem.getFileClient("file");
+        DataLakeDirectoryAsyncClient directory = builder.buildAsyncClient().getDirectoryAsyncClient("directory");
+        DataLakeServiceSasSignatureValues values
+            = new DataLakeServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
+                new PathSasPermission().setReadPermission(true))
+                    .setRequestHeaders(Collections.singletonMap("header", "value"));
+
+        IllegalArgumentException headerError
+            = assertThrows(IllegalArgumentException.class, () -> file.generateSas(values));
+        assertTrue(headerError.getMessage().contains("'requestHeaders'"), headerError.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> fileSystem.generateSas(values));
+
+        values.setRequestHeaders(null).setRequestQueryParameters(Collections.singletonMap("param", "value"));
+        IllegalArgumentException queryError
+            = assertThrows(IllegalArgumentException.class, () -> directory.generateSas(values));
+        assertTrue(queryError.getMessage().contains("'requestQueryParameters'"), queryError.getMessage());
+    }
+
+    @Test
+    public void sharedKeySasAllowsEmptySignedRequestFields() {
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account", "dGVzdA==");
+        DataLakeServiceSasSignatureValues values = new DataLakeServiceSasSignatureValues(
+            OffsetDateTime.parse("2030-01-01T00:00Z"), new FileSystemSasPermission().setReadPermission(true));
+        String expected = new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, Context.NONE);
+
+        values.setRequestHeaders(Collections.emptyMap()).setRequestQueryParameters(Collections.emptyMap());
+        assertEquals(expected, new DataLakeSasImplUtil(values, "filesystem").generateSas(credential, Context.NONE));
+    }
+
+    @Test
     public void rejectLineFeedInCacheControl() {
         DataLakeServiceSasSignatureValues values
             = new DataLakeServiceSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
