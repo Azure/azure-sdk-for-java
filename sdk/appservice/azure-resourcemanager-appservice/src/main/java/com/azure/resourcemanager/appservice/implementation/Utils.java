@@ -4,10 +4,13 @@
 package com.azure.resourcemanager.appservice.implementation;
 
 import com.azure.core.exception.HttpResponseException;
+import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpMethod;
 import com.azure.core.http.HttpPipeline;
+import com.azure.core.http.HttpPipelineBuilder;
 import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
+import com.azure.core.http.policy.RetryPolicy;
 import reactor.core.publisher.Mono;
 
 import java.net.MalformedURLException;
@@ -97,22 +100,24 @@ class Utils {
         return s.substring(0, index + 1);
     }
 
-    /**
-     * Download a file asynchronously.
-     *
-     * @param url the URL pointing to the file
-     * @param httpPipeline the http pipeline
-     * @return an Observable pointing to the content of the file
-     */
-    static Mono<byte[]> downloadFileAsync(String url, HttpPipeline httpPipeline) {
-        HttpRequest request = new HttpRequest(HttpMethod.GET, url);
-        return httpPipeline.send(request).flatMap(response1 -> {
-            int code = response1.getStatusCode();
-            if (code == 200) {
-                return Mono.just(response1);
-            } else {
-                return Mono.error(new HttpResponseException(response1));
+    static final class FileDownloader {
+        private final HttpPipeline httpPipeline;
+
+        FileDownloader(HttpClient httpClient) {
+            httpPipeline = new HttpPipelineBuilder().httpClient(httpClient).policies(new RetryPolicy()).build();
+        }
+
+        Mono<byte[]> downloadFileAsync(String url) {
+            HttpRequest request = new HttpRequest(HttpMethod.GET, url);
+            URL requestUrl = request.getUrl();
+            if (!"https".equalsIgnoreCase(requestUrl.getProtocol()) || requestUrl.getHost().isEmpty()) {
+                return Mono.error(new IllegalArgumentException("The file URL must be an absolute HTTPS URL."));
             }
-        }).flatMap(HttpResponse::getBodyAsByteArray);
+
+            return httpPipeline.send(request)
+                .flatMap(response -> response.getStatusCode() == 200
+                    ? response.getBodyAsByteArray()
+                    : Mono.error(new HttpResponseException(response)));
+        }
     }
 }
