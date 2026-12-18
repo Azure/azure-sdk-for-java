@@ -1,9 +1,9 @@
-# Feature-branch validation only. No release, signing or remote Maven deployment.
+# Validation only. No release, signing or remote Maven deployment.
 # NOTE: Please refer to https://aka.ms/azsdk/engsys/ci-yaml before editing this file.
 trigger:
   branches:
     include:
-      - feature/cosmos/vnext
+      - main
   paths:
     include:
       - sdk/cosmos-v5/
@@ -19,7 +19,7 @@ trigger:
 pr:
   branches:
     include:
-      - feature/cosmos/vnext
+      - main
   paths:
     include:
       - sdk/cosmos-v5/
