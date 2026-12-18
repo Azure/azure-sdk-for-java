@@ -75,11 +75,6 @@ following environment variables:
     - The connection string to the Azure Event Hub instance. This is required when running tests in RECORD mode. It must
       contain the name of the Event Hub instance (the `EntityPath=` component must be in the connection string).
 
-The batch tracing test uses a dedicated `tracing-batch` event hub, provisioned by the Event Hubs service's
-`test-resources.bicep`, to avoid sharing receivers or events with other tests. The optional proxy integration tests
-accept `HTTP_PROXY` as `host:port` or `http://host:port`; set `PROXY_USERNAME`, `PROXY_PASSWORD`, and
-`PROXY_AUTHENTICATION_TYPE` separately when authentication is needed.
-
 ## Logging output
 
 Log messages can be seen in the output window by:
