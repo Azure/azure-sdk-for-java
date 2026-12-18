@@ -932,9 +932,11 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         assertEquals(0, actual.toSpanData().getLinks().size());
         assertEquals("process", actual.getAttribute(AttributeKey.stringKey("messaging.operation")));
         String messageTraceparent = (String) message.getApplicationProperties().get("traceparent");
-        String parent
-            = "00-" + actual.getSpanContext().getTraceId() + "-" + actual.getParentSpanContext().getSpanId() + "-01";
-        assertEquals(messageTraceparent, parent);
+        SpanContext parent = actual.getParentSpanContext();
+        assertEquals(parent.getTraceId(), actual.getSpanContext().getTraceId());
+        String parentTraceparent
+            = "00-" + parent.getTraceId() + "-" + parent.getSpanId() + "-" + parent.getTraceFlags().asHex();
+        assertEquals(messageTraceparent, parentTraceparent);
     }
 
     private void assertParent(ReadableSpan child, ReadableSpan parent) {

@@ -642,10 +642,9 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         assertEquals(StatusCode.UNSET, actual.toSpanData().getStatus().getStatusCode());
         assertEquals("event", actual.getAttribute(OPERATION_NAME_ATTRIBUTE));
         assertNull(actual.getAttribute(OPERATION_TYPE_ATTRIBUTE));
-        String traceparent
-            = "00-" + actual.getSpanContext().getTraceId() + "-" + actual.getSpanContext().getSpanId() + "-01";
-        assertEquals(message.getProperties().get("Diagnostic-Id"), traceparent);
-        assertEquals(message.getProperties().get("traceparent"), traceparent);
+        String traceparent = toTraceparent(actual.getSpanContext());
+        assertEquals(traceparent, message.getProperties().get("Diagnostic-Id"));
+        assertEquals(traceparent, message.getProperties().get("traceparent"));
     }
 
     private void assertSendSpan(ReadableSpan actual, List<EventData> messages) {
@@ -661,8 +660,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         for (int i = 0; i < links.size(); i++) {
             String messageTraceparent = (String) messages.get(i).getProperties().get("traceparent");
             SpanContext linkContext = links.get(i).getSpanContext();
-            String linkTraceparent = "00-" + linkContext.getTraceId() + "-" + linkContext.getSpanId() + "-01";
-            assertEquals(messageTraceparent, linkTraceparent);
+            assertEquals(messageTraceparent, toTraceparent(linkContext));
         }
     }
 
@@ -679,8 +677,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         for (int i = 0; i < links.size(); i++) {
             String messageTraceparent = (String) messages.get(i).getData().getProperties().get("traceparent");
             SpanContext linkContext = links.get(i).getSpanContext();
-            String linkTraceparent = "00-" + linkContext.getTraceId() + "-" + linkContext.getSpanId() + "-01";
-            assertEquals(messageTraceparent, linkTraceparent);
+            assertEquals(messageTraceparent, toTraceparent(linkContext));
             assertNotNull(
                 links.get(i).getAttributes().get(AttributeKey.longKey("messaging.eventhubs.message.enqueued_time")));
         }
@@ -701,11 +698,10 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         } else {
             assertEquals(1, spanData.getLinks().size());
             LinkData link = spanData.getLinks().get(0);
-            assertEquals(actual.getSpanContext().getTraceId(), link.getSpanContext().getTraceId());
-            assertEquals(actual.getParentSpanContext().getSpanId(), link.getSpanContext().getSpanId());
-            String parent = "00-" + actual.getSpanContext().getTraceId() + "-"
-                + actual.getParentSpanContext().getSpanId() + "-01";
-            assertEquals(messageTraceparent, parent);
+            SpanContext parent = actual.getParentSpanContext();
+            assertEquals(parent.getTraceId(), actual.getSpanContext().getTraceId());
+            assertEquals(messageTraceparent, toTraceparent(parent));
+            assertEquals(messageTraceparent, toTraceparent(link.getSpanContext()));
         }
     }
 
@@ -732,15 +728,17 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         List<LinkData> links = actual.toSpanData().getLinks();
         for (EventData data : receivedMessagesWithTraceContext) {
             String messageTraceparent = (String) data.getProperties().get("traceparent");
-            List<LinkData> link = links.stream().filter(l -> {
-                String linkedContext
-                    = "00-" + l.getSpanContext().getTraceId() + "-" + l.getSpanContext().getSpanId() + "-01";
-                return linkedContext.equals(messageTraceparent);
-            }).collect(toList());
+            List<LinkData> link = links.stream()
+                .filter(l -> toTraceparent(l.getSpanContext()).equals(messageTraceparent))
+                .collect(toList());
             assertEquals(1, link.size());
             assertNotNull(
                 link.get(0).getAttributes().get(AttributeKey.longKey("messaging.eventhubs.message.enqueued_time")));
         }
+    }
+
+    private static String toTraceparent(SpanContext context) {
+        return "00-" + context.getTraceId() + "-" + context.getSpanId() + "-" + context.getTraceFlags().asHex();
     }
 
     private void assertCheckpointSpan(ReadableSpan actual, SpanContext parent) {
