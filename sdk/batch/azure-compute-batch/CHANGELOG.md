@@ -25,7 +25,7 @@
 - Renamed `UserAccount` to `TaskUserAccount` and `UserIdentity` to `TaskUserIdentity`.
 - Renamed `BatchPoolEnableAutoScaleOptions` and `BatchPoolEnableAutoScaleParameters` to
   `BatchPoolAutoScaleEnableOptions` and `BatchPoolAutoScaleEnableParameters`, respectively.
-- Renamed `CreateTasksErrorException.failureTaskList()` and `pendingTaskList()` to `getFailureTasks()` and
+- Renamed `CreateTasksErrorException.getFailureTaskList()` and `getPendingTaskList()` to `getFailureTasks()` and
   `getPendingTasks()`.
 - Renamed `BatchFileProperties.isOcpBatchFileIsDirectory()` to `isDirectory()`.
 - Removed `AuthenticationTokenSettings` and `BatchAccessScope`, including task authentication token accessors on
