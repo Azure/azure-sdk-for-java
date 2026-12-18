@@ -3,10 +3,11 @@
 
 <#
 .SYNOPSIS
-Collects test logs and heap dumps for pipeline troubleshooting.
+Collects test logs, heap dumps, and failed test-proxy logs for pipeline troubleshooting.
 
 .DESCRIPTION
-Runs both collectors even if one fails, and fails the task after reporting any collection errors.
+Runs all collectors even if one fails, and fails the task after reporting any collection errors.
+On failed jobs, prints test-proxy logs and copies them into troubleshooting for durable artifact publishing.
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -16,11 +17,30 @@ param(
     [string]$TestLogsArtifactName,
 
     [Parameter(Mandatory = $true)]
-    [string]$OomArtifactName
+    [string]$OomArtifactName,
+
+    [string]$LogFileDirectory = (Get-Location).Path,
+
+    [string]$TestProxyLogsDirectory = 'test-proxy',
+
+    [bool]$CaptureTestProxyLogs = ($env:AGENT_JOBSTATUS -eq 'Failed'),
+
+    # Set when the proxy is still running and its logs are collected by a later step.
+    [switch]$SkipTestProxyLogs
 )
 
 $ErrorActionPreference = 'Stop'
 $failures = @()
+
+if ($CaptureTestProxyLogs -and -not $SkipTestProxyLogs) {
+    try {
+        & (Join-Path $PSScriptRoot 'Write-TestProxyLogs.ps1') `
+            -LogFileDirectory $LogFileDirectory `
+            -OutputDirectory (Join-Path $StagingDirectory 'troubleshooting' $TestProxyLogsDirectory)
+    } catch {
+        $failures += "Test-proxy log collection failed: $($_.Exception.Message)"
+    }
+}
 
 try {
     & (Join-Path $PSScriptRoot 'Get-Test-Logs.ps1') `

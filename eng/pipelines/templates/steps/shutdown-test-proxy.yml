@@ -1,0 +1,22 @@
+parameters:
+  - name: TimeoutSeconds
+    type: number
+    default: 30
+
+steps:
+  # The shared shutdown template only runs on success. Release log file locks on failure too.
+  # Stop-Process -Force is SIGKILL on Linux/macOS, matching the shared template's 'kill -9'.
+  - pwsh: |
+      $proxyProcess = Get-Process -Id $env:PROXY_PID -ErrorAction SilentlyContinue
+      if ($proxyProcess) {
+        $proxyProcess | Stop-Process -Force
+        # Containers without an init process may never reap the killed proxy, leaving a zombie
+        # that Wait-Process treats as running. Its log files are already closed, so only warn.
+        $proxyProcess | Wait-Process -Timeout ${{ parameters.TimeoutSeconds }} -ErrorAction SilentlyContinue -ErrorVariable waitErrors
+        if ($waitErrors) {
+          Write-Host "##vso[task.logissue type=warning]Test proxy process $env:PROXY_PID did not exit within ${{ parameters.TimeoutSeconds }} seconds after being killed."
+        }
+      }
+      Write-Host "##vso[task.setvariable variable=PROXY_PID]"
+    displayName: 'Shut down the test proxy'
+    condition: and(always(), ne(variables['PROXY_PID'], ''))

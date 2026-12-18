@@ -174,18 +174,12 @@ jobs:
           BuildOptions: ${{ parameters.BuildOptions }}
           TestEnvVars: ${{ parameters.EnvVars }}
           VersionOverride: ${{ parameters.VersionOverride }}
-
-      - template: /eng/pipelines/templates/steps/post-job-cleanup.yml
+          CollectTroubleshootingArtifacts: false
 
       # Shut down proxy to prevent file locks on the log file for auto-injected CredScan
       # steps on Windows
-      - template: /eng/common/testproxy/test-proxy-tool-shutdown.yml
+      - template: /eng/pipelines/templates/steps/shutdown-test-proxy.yml
 
-      - task: PowerShell@2
-        inputs:
-          pwsh: true
-          filePath: eng/pipelines/scripts/Write-TestProxyLogs.ps1
-          arguments: >
-            -LogFileDirectory $(Build.SourcesDirectory)
-        displayName: Dump Test-Proxy Logs
-        condition: succeededOrFailed()
+      - template: /eng/pipelines/templates/steps/retain-troubleshooting-artifacts.yml
+
+      - template: /eng/pipelines/templates/steps/post-job-cleanup.yml
