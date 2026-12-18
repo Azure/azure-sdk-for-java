@@ -865,17 +865,16 @@ public class ServiceBusReceiverAsyncClientIntegrationTest extends IntegrationTes
         if (isSessionEnabled) {
             messages.forEach(m -> m.setSessionId(sessionId));
         }
-        sender.sendMessages(messages).block();
+        sender.sendMessages(messages).block(TIMEOUT);
         logMessages(messages, sender.getEntityPath(), "sent messages");
         setReceiver(entityType, TestUtils.USE_CASE_DEFAULT, isSessionEnabled, clientCreationOptions);
 
         // Assert & Act
         StepVerifier.create(receiver.receiveMessages()
             .filter(receivedMessage -> messageId.equals(receivedMessage.getMessageId()))
-            .map(receivedMessage -> Mono.delay(lockRenewTimeout.plusSeconds(2))
+            .flatMap(receivedMessage -> Mono.delay(lockRenewTimeout.plusSeconds(2))
                 .then(receiver.complete(receivedMessage))
-                .thenReturn(receivedMessage)
-                .block())
+                .thenReturn(receivedMessage), totalMessages)
             .take(totalMessages)).expectNextCount(totalMessages).expectComplete().verify(TIMEOUT);
     }
 
