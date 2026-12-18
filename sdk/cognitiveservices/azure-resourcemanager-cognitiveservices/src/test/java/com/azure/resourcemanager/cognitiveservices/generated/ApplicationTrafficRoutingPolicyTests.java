@@ -15,13 +15,13 @@ public final class ApplicationTrafficRoutingPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationTrafficRoutingPolicy model = BinaryData.fromString(
-            "{\"protocol\":\"FixedRatio\",\"rules\":[{\"ruleId\":\"otpu\",\"description\":\"nohmmzngocfrj\",\"deploymentId\":\"pwyiulayno\",\"trafficPercentage\":946012017},{\"ruleId\":\"fhaxttpf\",\"description\":\"wgsghqucumldd\",\"deploymentId\":\"qm\",\"trafficPercentage\":1650398695},{\"ruleId\":\"othxuarigrjd\",\"description\":\"lkqhvkrbzkua\",\"deploymentId\":\"axklpruulh\",\"trafficPercentage\":208213223}]}")
+            "{\"protocol\":\"FixedRatio\",\"rules\":[{\"ruleId\":\"uensn\",\"description\":\"jphmpoejnglpws\",\"deploymentId\":\"axj\",\"trafficPercentage\":1866548204},{\"ruleId\":\"pezco\",\"description\":\"yjrmfqzwqd\",\"deploymentId\":\"keedcnw\",\"trafficPercentage\":787760425}]}")
             .toObject(ApplicationTrafficRoutingPolicy.class);
         Assertions.assertEquals(TrafficRoutingProtocol.FIXED_RATIO, model.protocol());
-        Assertions.assertEquals("otpu", model.rules().get(0).ruleId());
-        Assertions.assertEquals("nohmmzngocfrj", model.rules().get(0).description());
-        Assertions.assertEquals("pwyiulayno", model.rules().get(0).deploymentId());
-        Assertions.assertEquals(946012017, model.rules().get(0).trafficPercentage());
+        Assertions.assertEquals("uensn", model.rules().get(0).ruleId());
+        Assertions.assertEquals("jphmpoejnglpws", model.rules().get(0).description());
+        Assertions.assertEquals("axj", model.rules().get(0).deploymentId());
+        Assertions.assertEquals(1866548204, model.rules().get(0).trafficPercentage());
     }
 
     @org.junit.jupiter.api.Test
@@ -29,23 +29,19 @@ public final class ApplicationTrafficRoutingPolicyTests {
         ApplicationTrafficRoutingPolicy model
             = new ApplicationTrafficRoutingPolicy().withProtocol(TrafficRoutingProtocol.FIXED_RATIO)
                 .withRules(Arrays.asList(
-                    new TrafficRoutingRule().withRuleId("otpu")
-                        .withDescription("nohmmzngocfrj")
-                        .withDeploymentId("pwyiulayno")
-                        .withTrafficPercentage(946012017),
-                    new TrafficRoutingRule().withRuleId("fhaxttpf")
-                        .withDescription("wgsghqucumldd")
-                        .withDeploymentId("qm")
-                        .withTrafficPercentage(1650398695),
-                    new TrafficRoutingRule().withRuleId("othxuarigrjd")
-                        .withDescription("lkqhvkrbzkua")
-                        .withDeploymentId("axklpruulh")
-                        .withTrafficPercentage(208213223)));
+                    new TrafficRoutingRule().withRuleId("uensn")
+                        .withDescription("jphmpoejnglpws")
+                        .withDeploymentId("axj")
+                        .withTrafficPercentage(1866548204),
+                    new TrafficRoutingRule().withRuleId("pezco")
+                        .withDescription("yjrmfqzwqd")
+                        .withDeploymentId("keedcnw")
+                        .withTrafficPercentage(787760425)));
         model = BinaryData.fromObject(model).toObject(ApplicationTrafficRoutingPolicy.class);
         Assertions.assertEquals(TrafficRoutingProtocol.FIXED_RATIO, model.protocol());
-        Assertions.assertEquals("otpu", model.rules().get(0).ruleId());
-        Assertions.assertEquals("nohmmzngocfrj", model.rules().get(0).description());
-        Assertions.assertEquals("pwyiulayno", model.rules().get(0).deploymentId());
-        Assertions.assertEquals(946012017, model.rules().get(0).trafficPercentage());
+        Assertions.assertEquals("uensn", model.rules().get(0).ruleId());
+        Assertions.assertEquals("jphmpoejnglpws", model.rules().get(0).description());
+        Assertions.assertEquals("axj", model.rules().get(0).deploymentId());
+        Assertions.assertEquals(1866548204, model.rules().get(0).trafficPercentage());
     }
 }

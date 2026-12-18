@@ -12,8 +12,8 @@ public final class PrivateLinkResourcePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkResourceProperties model = BinaryData.fromString(
-            "{\"groupId\":\"ezb\",\"requiredMembers\":[\"ylslurb\",\"fygpnyhgd\",\"uqs\",\"a\"],\"requiredZoneNames\":[\"voupr\",\"y\",\"qzssl\"],\"displayName\":\"gwfnivrxpfduio\"}")
+            "{\"groupId\":\"pcha\",\"requiredMembers\":[\"eplrajubowuywevt\"],\"requiredZoneNames\":[\"eikmwlaoklfni\",\"yxgucbmtredsc\",\"nstjcyyuvtz\",\"xzhclec\"],\"displayName\":\"tzqzcloy\"}")
             .toObject(PrivateLinkResourceProperties.class);
-        Assertions.assertEquals("voupr", model.requiredZoneNames().get(0));
+        Assertions.assertEquals("eikmwlaoklfni", model.requiredZoneNames().get(0));
     }
 }

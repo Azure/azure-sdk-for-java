@@ -24,48 +24,65 @@ public final class RaiAcsToolInterventionPointTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsToolInterventionPoint model = BinaryData.fromString(
-            "{\"policy_target\":\"$snap.input\",\"policy_target_kind\":\"messages\",\"policy\":{\"id\":\"fhbzffovwmbjlzq\",\"query\":\"zpgvdwnapfd\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"Violence\",\"harm_config_id\":\"ptnuwjtkschgc\"}]}},\"annotations\":{\"qaqkuea\":{\"from\":\"hleseyqrh\",\"ukjtasbvwispkxk\":\"\\\"dataldotjvdkwisws\\\"\",\"knvgmmbugtywat\":\"\\\"datatxfkndlqvt\\\"\"}},\"tool_name_from\":\"$.tool_call.name\"}")
+            "{\"policy_target\":\"$snap.output\",\"policy_target_kind\":\"tool_result\",\"policy\":{\"id\":\"ijkgqxnhm\",\"query\":\"eznjaujv\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"Violence\",\"harm_config_id\":\"iycwkdta\"},{\"category\":\"Sexual\",\"harm_config_id\":\"wfekaumrrqmb\"},{\"category\":\"Violence\",\"harm_config_id\":\"kratbnxwbj\"}]}},\"annotations\":{\"oohguabzoghkt\":{\"from\":\"birkfpksokdg\",\"bguzozky\":\"\\\"datawijymr\\\"\",\"zhhh\":\"\\\"datawnf\\\"\",\"mffjkutycyarn\":\"\\\"datao\\\"\"},\"h\":{\"from\":\"pyc\",\"zcfyjzptwrl\":\"\\\"dataoeocnhzqrott\\\"\"},\"zusjsz\":{\"from\":\"pqinf\",\"xpjb\":\"\\\"datayglqdhmrjzral\\\"\",\"jenkyh\":\"\\\"dataypsjoq\\\"\",\"xfxjelgcmpzqj\":\"\\\"dataqzvs\\\"\",\"s\":\"\\\"datahhqxuwyvcacoyviv\\\"\"},\"nbbklqpxzucafed\":{\"from\":\"bscm\",\"yvqkxr\":\"\\\"dataijiufehgmvfln\\\"\",\"lyfwxzutg\":\"\\\"datarlniyl\\\"\",\"yjtcdxabbujftab\":\"\\\"dataztwhghmupg\\\"\"}},\"tool_name_from\":\"$.tool_call.name\"}")
             .toObject(RaiAcsToolInterventionPoint.class);
-        Assertions.assertEquals(RaiAcsPolicyTarget.INPUT, model.policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_MESSAGES, model.policyTargetKind());
-        Assertions.assertEquals("fhbzffovwmbjlzq", model.policy().id());
-        Assertions.assertEquals("zpgvdwnapfd", model.policy().query());
+        Assertions.assertEquals(RaiAcsPolicyTarget.OUTPUT, model.policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT, model.policyTargetKind());
+        Assertions.assertEquals("ijkgqxnhm", model.policy().id());
+        Assertions.assertEquals("eznjaujv", model.policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.policy().aacsModeration().subjectFormat());
         Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE,
             model.policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("ptnuwjtkschgc", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("hleseyqrh", model.annotations().get("qaqkuea").from());
+        Assertions.assertEquals("iycwkdta", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("birkfpksokdg", model.annotations().get("oohguabzoghkt").from());
         Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME_ALIAS, model.toolNameFrom());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiAcsToolInterventionPoint model = new RaiAcsToolInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.INPUT)
-            .withPolicyTargetKind(RaiAcsPolicyTargetKind.MODEL_MESSAGES)
-            .withPolicy(new RaiAcsPolicyBinding().withId("fhbzffovwmbjlzq")
-                .withQuery("zpgvdwnapfd")
-                .withAacsModeration(new RaiAcsModerationBindingExtension()
-                    .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
-                    .withHarmConfigs(
-                        Arrays.asList(new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
-                            .withHarmConfigId("ptnuwjtkschgc")))))
-            .withAnnotations(mapOf("qaqkuea",
-                new RaiAcsAnnotationBinding().withFrom("hleseyqrh")
-                    .withAdditionalProperties(
-                        mapOf("ukjtasbvwispkxk", "\"dataldotjvdkwisws\"", "knvgmmbugtywat", "\"datatxfkndlqvt\""))))
-            .withToolNameFrom(RaiAcsToolNameSelector.TOOL_CALL_NAME_ALIAS);
+        RaiAcsToolInterventionPoint model
+            = new RaiAcsToolInterventionPoint().withPolicyTarget(RaiAcsPolicyTarget.OUTPUT)
+                .withPolicyTargetKind(RaiAcsPolicyTargetKind.TOOL_RESULT)
+                .withPolicy(new RaiAcsPolicyBinding().withId("ijkgqxnhm")
+                    .withQuery("eznjaujv")
+                    .withAacsModeration(new RaiAcsModerationBindingExtension()
+                        .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
+                        .withHarmConfigs(Arrays.asList(
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
+                                .withHarmConfigId("iycwkdta"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.SEXUAL)
+                                .withHarmConfigId("wfekaumrrqmb"),
+                            new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
+                                .withHarmConfigId("kratbnxwbj")))))
+                .withAnnotations(
+                    mapOf("oohguabzoghkt",
+                        new RaiAcsAnnotationBinding().withFrom("birkfpksokdg")
+                            .withAdditionalProperties(mapOf(
+                                "bguzozky", "\"datawijymr\"", "zhhh", "\"datawnf\"", "mffjkutycyarn", "\"datao\"")),
+                        "h",
+                        new RaiAcsAnnotationBinding().withFrom("pyc")
+                            .withAdditionalProperties(mapOf("zcfyjzptwrl", "\"dataoeocnhzqrott\"")),
+                        "zusjsz",
+                        new RaiAcsAnnotationBinding().withFrom("pqinf")
+                            .withAdditionalProperties(mapOf("jenkyh", "\"dataypsjoq\"", "s", "\"datahhqxuwyvcacoyviv\"",
+                                "xpjb", "\"datayglqdhmrjzral\"", "xfxjelgcmpzqj", "\"dataqzvs\"")),
+                        "nbbklqpxzucafed",
+                        new RaiAcsAnnotationBinding().withFrom("bscm")
+                            .withAdditionalProperties(mapOf("yjtcdxabbujftab", "\"dataztwhghmupg\"", "lyfwxzutg",
+                                "\"datarlniyl\"", "yvqkxr", "\"dataijiufehgmvfln\""))))
+                .withToolNameFrom(RaiAcsToolNameSelector.TOOL_CALL_NAME_ALIAS);
         model = BinaryData.fromObject(model).toObject(RaiAcsToolInterventionPoint.class);
-        Assertions.assertEquals(RaiAcsPolicyTarget.INPUT, model.policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_MESSAGES, model.policyTargetKind());
-        Assertions.assertEquals("fhbzffovwmbjlzq", model.policy().id());
-        Assertions.assertEquals("zpgvdwnapfd", model.policy().query());
+        Assertions.assertEquals(RaiAcsPolicyTarget.OUTPUT, model.policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT, model.policyTargetKind());
+        Assertions.assertEquals("ijkgqxnhm", model.policy().id());
+        Assertions.assertEquals("eznjaujv", model.policy().query());
         Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON,
             model.policy().aacsModeration().subjectFormat());
         Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE,
             model.policy().aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("ptnuwjtkschgc", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
-        Assertions.assertEquals("hleseyqrh", model.annotations().get("qaqkuea").from());
+        Assertions.assertEquals("iycwkdta", model.policy().aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("birkfpksokdg", model.annotations().get("oohguabzoghkt").from());
         Assertions.assertEquals(RaiAcsToolNameSelector.TOOL_CALL_NAME_ALIAS, model.toolNameFrom());
     }
 

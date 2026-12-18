@@ -15,24 +15,24 @@ public final class CostControlActionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlActionPatch model = BinaryData.fromString(
-            "{\"type\":\"Block\",\"thresholdType\":\"Absolute\",\"threshold\":99.68101214665495,\"operator\":\"GreaterThanOrEqualTo\"}")
+            "{\"type\":\"Block\",\"thresholdType\":\"Percentage\",\"threshold\":29.93336415830693,\"operator\":\"GreaterThanOrEqualTo\"}")
             .toObject(CostControlActionPatch.class);
         Assertions.assertEquals(CostControlActionType1.BLOCK, model.type());
-        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.thresholdType());
-        Assertions.assertEquals(99.68101214665495D, model.threshold());
+        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.thresholdType());
+        Assertions.assertEquals(29.93336415830693D, model.threshold());
         Assertions.assertEquals(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO, model.operator());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CostControlActionPatch model = new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
-            .withThresholdType(CostControlThresholdType.ABSOLUTE)
-            .withThreshold(99.68101214665495D)
+            .withThresholdType(CostControlThresholdType.PERCENTAGE)
+            .withThreshold(29.93336415830693D)
             .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO);
         model = BinaryData.fromObject(model).toObject(CostControlActionPatch.class);
         Assertions.assertEquals(CostControlActionType1.BLOCK, model.type());
-        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.thresholdType());
-        Assertions.assertEquals(99.68101214665495D, model.threshold());
+        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.thresholdType());
+        Assertions.assertEquals(29.93336415830693D, model.threshold());
         Assertions.assertEquals(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO, model.operator());
     }
 }

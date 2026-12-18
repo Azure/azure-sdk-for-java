@@ -12,14 +12,14 @@ public final class ConnectionPersonalAccessTokenTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectionPersonalAccessToken model
-            = BinaryData.fromString("{\"pat\":\"ffisjmrkkhmwdmd\"}").toObject(ConnectionPersonalAccessToken.class);
-        Assertions.assertEquals("ffisjmrkkhmwdmd", model.pat());
+            = BinaryData.fromString("{\"pat\":\"jzmicuydocc\"}").toObject(ConnectionPersonalAccessToken.class);
+        Assertions.assertEquals("jzmicuydocc", model.pat());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConnectionPersonalAccessToken model = new ConnectionPersonalAccessToken().withPat("ffisjmrkkhmwdmd");
+        ConnectionPersonalAccessToken model = new ConnectionPersonalAccessToken().withPat("jzmicuydocc");
         model = BinaryData.fromObject(model).toObject(ConnectionPersonalAccessToken.class);
-        Assertions.assertEquals("ffisjmrkkhmwdmd", model.pat());
+        Assertions.assertEquals("jzmicuydocc", model.pat());
     }
 }

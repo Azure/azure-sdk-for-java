@@ -24,65 +24,53 @@ public final class ProjectInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProjectInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Failed\",\"displayName\":\"yilbvz\",\"description\":\"xcjzlquze\",\"endpoints\":{\"b\":\"jxebj\",\"v\":\"inzabwmvoglj\"},\"isDefault\":false,\"capabilitySettings\":{\"documentStore\":\"nwcehaqidoyzl\",\"vectorStore\":\"iomqoqpepiaea\",\"blobStore\":\"sergdtpe\"},\"toolControls\":{\"defaultAction\":\"Deny\",\"allowedTools\":[{\"type\":\"function\",\"serverUrl\":\"wbpqqncjubkhjoz\",\"connectorId\":\"mcwmbup\"},{\"type\":\"browser_automation\",\"serverUrl\":\"yvliq\",\"connectorId\":\"psejbsvsiaies\"},{\"type\":\"function\",\"serverUrl\":\"dzydisnuep\",\"connectorId\":\"yjln\"},{\"type\":\"apply_patch\",\"serverUrl\":\"xottdiia\",\"connectorId\":\"qibzji\"}]}},\"tags\":{\"ratjhdhzybspij\":\"ebiphryvcjwqwoq\"},\"location\":\"rzgdkkagvw\",\"etag\":\"hsusmmor\",\"identity\":{\"type\":\"SystemAssigned\",\"tenantId\":\"ilz\",\"principalId\":\"nijmriprlkdne\",\"userAssignedIdentities\":{\"ywauyqnjckhm\":{\"principalId\":\"rcxivcbkut\",\"clientId\":\"mltwjfluxynbpvzl\"},\"bsjrclrv\":{\"principalId\":\"gjs\",\"clientId\":\"ouarhwvixqqggljk\"},\"dnyeita\":{\"principalId\":\"qnrbc\",\"clientId\":\"hpjhxpcv\"},\"iceevsaaxwspca\":{\"principalId\":\"qady\",\"clientId\":\"jahwriuomzczf\"}}},\"id\":\"khfjqebglcxkx\",\"name\":\"zzromvygysemtmes\",\"type\":\"fsvpink\"}")
+            "{\"properties\":{\"provisioningState\":\"Creating\",\"displayName\":\"hci\",\"description\":\"wdv\",\"endpoints\":{\"hsqhtf\":\"rek\",\"yejuwyqwdqigmghg\":\"wpq\",\"jcmrnkfm\":\"nztxlujkh\"},\"isDefault\":true,\"capabilitySettings\":{\"documentStore\":\"wmlmh\",\"vectorStore\":\"qtqea\",\"blobStore\":\"e\"},\"toolControls\":{\"defaultAction\":\"Deny\",\"allowedTools\":[{\"type\":\"image_generation\",\"serverUrl\":\"ddxejhhkvguavt\",\"connectorId\":\"bkew\"}]}},\"tags\":{\"pgb\":\"n\"},\"location\":\"ffbkkwvdxaexqo\",\"etag\":\"yrlji\",\"identity\":{\"type\":\"None\",\"tenantId\":\"obrqlp\",\"principalId\":\"jtrpzuyud\",\"userAssignedIdentities\":{\"huruz\":{\"principalId\":\"nhsqeaeo\",\"clientId\":\"elwg\"},\"mpinmzvfkneerzzt\":{\"principalId\":\"za\",\"clientId\":\"gatmoljiy\"},\"dmiwjekpty\":{\"principalId\":\"nsjulugdybnh\",\"clientId\":\"lelfjhkeizcpih\"}}},\"id\":\"ydbjzcqymlcf\",\"name\":\"zhmhsur\",\"type\":\"gwqkpmmzpstau\"}")
             .toObject(ProjectInner.class);
-        Assertions.assertEquals("yilbvz", model.properties().displayName());
-        Assertions.assertEquals("xcjzlquze", model.properties().description());
-        Assertions.assertEquals("nwcehaqidoyzl", model.properties().capabilitySettings().documentStore());
-        Assertions.assertEquals("iomqoqpepiaea", model.properties().capabilitySettings().vectorStore());
-        Assertions.assertEquals("sergdtpe", model.properties().capabilitySettings().blobStore());
+        Assertions.assertEquals("hci", model.properties().displayName());
+        Assertions.assertEquals("wdv", model.properties().description());
+        Assertions.assertEquals("wmlmh", model.properties().capabilitySettings().documentStore());
+        Assertions.assertEquals("qtqea", model.properties().capabilitySettings().vectorStore());
+        Assertions.assertEquals("e", model.properties().capabilitySettings().blobStore());
         Assertions.assertEquals(ToolControlsDefaultAction.DENY, model.properties().toolControls().defaultAction());
-        Assertions.assertEquals(ToolControlType.FUNCTION,
+        Assertions.assertEquals(ToolControlType.IMAGE_GENERATION,
             model.properties().toolControls().allowedTools().get(0).type());
-        Assertions.assertEquals("wbpqqncjubkhjoz", model.properties().toolControls().allowedTools().get(0).serverUrl());
-        Assertions.assertEquals("mcwmbup", model.properties().toolControls().allowedTools().get(0).connectorId());
-        Assertions.assertEquals("ebiphryvcjwqwoq", model.tags().get("ratjhdhzybspij"));
-        Assertions.assertEquals("rzgdkkagvw", model.location());
-        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("ddxejhhkvguavt", model.properties().toolControls().allowedTools().get(0).serverUrl());
+        Assertions.assertEquals("bkew", model.properties().toolControls().allowedTools().get(0).connectorId());
+        Assertions.assertEquals("n", model.tags().get("pgb"));
+        Assertions.assertEquals("ffbkkwvdxaexqo", model.location());
+        Assertions.assertEquals(ResourceIdentityType.NONE, model.identity().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ProjectInner model = new ProjectInner()
-            .withProperties(new ProjectProperties().withDisplayName("yilbvz")
-                .withDescription("xcjzlquze")
-                .withCapabilitySettings(new CapabilitySettings().withDocumentStore("nwcehaqidoyzl")
-                    .withVectorStore("iomqoqpepiaea")
-                    .withBlobStore("sergdtpe"))
+            .withProperties(new ProjectProperties().withDisplayName("hci")
+                .withDescription("wdv")
+                .withCapabilitySettings(
+                    new CapabilitySettings().withDocumentStore("wmlmh").withVectorStore("qtqea").withBlobStore("e"))
                 .withToolControls(new ToolControls().withDefaultAction(ToolControlsDefaultAction.DENY)
-                    .withAllowedTools(Arrays.asList(
-                        new ToolControlEntry().withType(ToolControlType.FUNCTION)
-                            .withServerUrl("wbpqqncjubkhjoz")
-                            .withConnectorId("mcwmbup"),
-                        new ToolControlEntry().withType(ToolControlType.BROWSER_AUTOMATION)
-                            .withServerUrl("yvliq")
-                            .withConnectorId("psejbsvsiaies"),
-                        new ToolControlEntry().withType(ToolControlType.FUNCTION)
-                            .withServerUrl("dzydisnuep")
-                            .withConnectorId("yjln"),
-                        new ToolControlEntry().withType(ToolControlType.APPLY_PATCH)
-                            .withServerUrl("xottdiia")
-                            .withConnectorId("qibzji")))))
-            .withTags(mapOf("ratjhdhzybspij", "ebiphryvcjwqwoq"))
-            .withLocation("rzgdkkagvw")
-            .withIdentity(new Identity().withType(ResourceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentities(
-                    mapOf("ywauyqnjckhm", new UserAssignedIdentity(), "bsjrclrv", new UserAssignedIdentity(), "dnyeita",
-                        new UserAssignedIdentity(), "iceevsaaxwspca", new UserAssignedIdentity())));
+                    .withAllowedTools(Arrays.asList(new ToolControlEntry().withType(ToolControlType.IMAGE_GENERATION)
+                        .withServerUrl("ddxejhhkvguavt")
+                        .withConnectorId("bkew")))))
+            .withTags(mapOf("pgb", "n"))
+            .withLocation("ffbkkwvdxaexqo")
+            .withIdentity(new Identity().withType(ResourceIdentityType.NONE)
+                .withUserAssignedIdentities(mapOf("huruz", new UserAssignedIdentity(), "mpinmzvfkneerzzt",
+                    new UserAssignedIdentity(), "dmiwjekpty", new UserAssignedIdentity())));
         model = BinaryData.fromObject(model).toObject(ProjectInner.class);
-        Assertions.assertEquals("yilbvz", model.properties().displayName());
-        Assertions.assertEquals("xcjzlquze", model.properties().description());
-        Assertions.assertEquals("nwcehaqidoyzl", model.properties().capabilitySettings().documentStore());
-        Assertions.assertEquals("iomqoqpepiaea", model.properties().capabilitySettings().vectorStore());
-        Assertions.assertEquals("sergdtpe", model.properties().capabilitySettings().blobStore());
+        Assertions.assertEquals("hci", model.properties().displayName());
+        Assertions.assertEquals("wdv", model.properties().description());
+        Assertions.assertEquals("wmlmh", model.properties().capabilitySettings().documentStore());
+        Assertions.assertEquals("qtqea", model.properties().capabilitySettings().vectorStore());
+        Assertions.assertEquals("e", model.properties().capabilitySettings().blobStore());
         Assertions.assertEquals(ToolControlsDefaultAction.DENY, model.properties().toolControls().defaultAction());
-        Assertions.assertEquals(ToolControlType.FUNCTION,
+        Assertions.assertEquals(ToolControlType.IMAGE_GENERATION,
             model.properties().toolControls().allowedTools().get(0).type());
-        Assertions.assertEquals("wbpqqncjubkhjoz", model.properties().toolControls().allowedTools().get(0).serverUrl());
-        Assertions.assertEquals("mcwmbup", model.properties().toolControls().allowedTools().get(0).connectorId());
-        Assertions.assertEquals("ebiphryvcjwqwoq", model.tags().get("ratjhdhzybspij"));
-        Assertions.assertEquals("rzgdkkagvw", model.location());
-        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("ddxejhhkvguavt", model.properties().toolControls().allowedTools().get(0).serverUrl());
+        Assertions.assertEquals("bkew", model.properties().toolControls().allowedTools().get(0).connectorId());
+        Assertions.assertEquals("n", model.tags().get("pgb"));
+        Assertions.assertEquals("ffbkkwvdxaexqo", model.location());
+        Assertions.assertEquals(ResourceIdentityType.NONE, model.identity().type());
     }
 
     // Use "Map.of" if available

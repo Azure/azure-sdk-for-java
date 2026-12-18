@@ -23,7 +23,7 @@ public final class DeploymentsListSkusMockTests {
     @Test
     public void testListSkus() throws Exception {
         String responseStr
-            = "{\"value\":[{\"resourceType\":\"xheeocnqo\",\"sku\":{\"name\":\"vepvlryszfhdxyf\",\"tier\":\"Premium\",\"size\":\"z\",\"family\":\"hhavzfuxnvk\",\"capacity\":159501536},\"capacity\":{\"minimum\":608119125,\"maximum\":726492924,\"step\":1367672399,\"default\":1218000460,\"allowedValues\":[1864952080,74407180]}}]}";
+            = "{\"value\":[{\"resourceType\":\"ylkvck\",\"sku\":{\"name\":\"fnwqhawvc\",\"tier\":\"Basic\",\"size\":\"lbylmgjzrycwpbgu\",\"family\":\"hmxpucknsastl\",\"capacity\":932157525},\"capacity\":{\"minimum\":1953407640,\"maximum\":102672769,\"step\":1223484327,\"default\":285444911,\"allowedValues\":[616053119,46602807,2063494466]}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,18 +33,18 @@ public final class DeploymentsListSkusMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SkuResource> response
-            = manager.deployments().listSkus("sbgmlamoaxcaytnp", "vbpbl", "cw", com.azure.core.util.Context.NONE);
+            = manager.deployments().listSkus("voortcl", "h", "jcyuzlybqsci", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("xheeocnqo", response.iterator().next().resourceType());
-        Assertions.assertEquals("vepvlryszfhdxyf", response.iterator().next().sku().name());
-        Assertions.assertEquals(SkuTier.PREMIUM, response.iterator().next().sku().tier());
-        Assertions.assertEquals("z", response.iterator().next().sku().size());
-        Assertions.assertEquals("hhavzfuxnvk", response.iterator().next().sku().family());
-        Assertions.assertEquals(159501536, response.iterator().next().sku().capacity());
-        Assertions.assertEquals(608119125, response.iterator().next().capacity().minimum());
-        Assertions.assertEquals(726492924, response.iterator().next().capacity().maximum());
-        Assertions.assertEquals(1367672399, response.iterator().next().capacity().step());
-        Assertions.assertEquals(1218000460, response.iterator().next().capacity().defaultProperty());
-        Assertions.assertEquals(1864952080, response.iterator().next().capacity().allowedValues().get(0));
+        Assertions.assertEquals("ylkvck", response.iterator().next().resourceType());
+        Assertions.assertEquals("fnwqhawvc", response.iterator().next().sku().name());
+        Assertions.assertEquals(SkuTier.BASIC, response.iterator().next().sku().tier());
+        Assertions.assertEquals("lbylmgjzrycwpbgu", response.iterator().next().sku().size());
+        Assertions.assertEquals("hmxpucknsastl", response.iterator().next().sku().family());
+        Assertions.assertEquals(932157525, response.iterator().next().sku().capacity());
+        Assertions.assertEquals(1953407640, response.iterator().next().capacity().minimum());
+        Assertions.assertEquals(102672769, response.iterator().next().capacity().maximum());
+        Assertions.assertEquals(1223484327, response.iterator().next().capacity().step());
+        Assertions.assertEquals(285444911, response.iterator().next().capacity().defaultProperty());
+        Assertions.assertEquals(616053119, response.iterator().next().capacity().allowedValues().get(0));
     }
 }

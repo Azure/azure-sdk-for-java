@@ -13,18 +13,18 @@ public final class ManagedComputeUsageListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeUsageListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"bfzdqekiv\",\"value\":[{\"id\":\"cv\",\"name\":{\"value\":\"ulrqtbht\",\"localizedValue\":\"zpzlpryf\"},\"type\":\"mdutzfk\",\"unit\":\"Bytes\",\"limit\":56.99455267117901,\"currentValue\":74.19376888185347,\"offerScope\":\"nd\",\"scopeId\":\"dpriggqq\",\"deployments\":[{\"deploymentId\":\"cbuulpyufl\",\"projectId\":\"fsh\",\"modelId\":\"jcyohigimw\",\"acceleratorCount\":5286103897171629701,\"instanceCount\":1412920858},{\"deploymentId\":\"nqvkixnmbzme\",\"projectId\":\"yrzwim\",\"modelId\":\"ayspzvriet\",\"acceleratorCount\":3280637663904886410,\"instanceCount\":1948776985}]}]}")
+            "{\"nextLink\":\"fdmfdvbbaexxjfwt\",\"value\":[{\"id\":\"kauigvm\",\"name\":{\"value\":\"mczfedyuepsvplt\",\"localizedValue\":\"ajjvywe\"},\"type\":\"fkumcfjxoky\",\"unit\":\"Percent\",\"limit\":50.31516018772084,\"currentValue\":90.67475866228409,\"offerScope\":\"w\",\"scopeId\":\"gjjekrkn\",\"deployments\":[{\"deploymentId\":\"gjqyckgtxkrdtulc\",\"projectId\":\"jdkl\",\"modelId\":\"csubmzoonsvobc\",\"acceleratorCount\":5851656275949939430,\"instanceCount\":811479714},{\"deploymentId\":\"dyslbklglmnn\",\"projectId\":\"wayqshwyqxrid\",\"modelId\":\"bsaqjm\",\"acceleratorCount\":7971111909358691443,\"instanceCount\":1018656644},{\"deploymentId\":\"euu\",\"projectId\":\"ztpziizevjykof\",\"modelId\":\"zefkhkqtwqlepjj\",\"acceleratorCount\":544345207717319761,\"instanceCount\":1556092213}]},{\"id\":\"zcntogffjwajnrtw\",\"name\":{\"value\":\"qkifmxawostfz\",\"localizedValue\":\"hrkmjqncfv\"},\"type\":\"cnhemvwfnq\",\"unit\":\"Bytes\",\"limit\":63.30897842930964,\"currentValue\":5.345497583119274,\"offerScope\":\"godtggrs\",\"scopeId\":\"wjfkainjmuym\",\"deployments\":[{\"deploymentId\":\"ztscbgmusaictds\",\"projectId\":\"kzzohnrddc\",\"modelId\":\"eqozrehlbz\",\"acceleratorCount\":5842887224929430178,\"instanceCount\":1273129106}]},{\"id\":\"qvzyuexozonyn\",\"name\":{\"value\":\"eudpab\",\"localizedValue\":\"euwzosgyjxvc\"},\"type\":\"sormrex\",\"unit\":\"BytesPerSecond\",\"limit\":3.7000429649670985,\"currentValue\":69.62649712158013,\"offerScope\":\"gbaduve\",\"scopeId\":\"vsdqhzrtdbak\",\"deployments\":[{\"deploymentId\":\"zfvppkeq\",\"projectId\":\"fjmclngygnhrkomb\",\"modelId\":\"tajdopggorwjoqtr\",\"acceleratorCount\":1288931615175092438,\"instanceCount\":1628522380},{\"deploymentId\":\"ofy\",\"projectId\":\"m\",\"modelId\":\"ptskwxjgvhxccb\",\"acceleratorCount\":3372386641252382693,\"instanceCount\":1917578053}]}]}")
             .toObject(ManagedComputeUsageListResult.class);
-        Assertions.assertEquals("bfzdqekiv", model.nextLink());
-        Assertions.assertEquals(UnitType.BYTES, model.value().get(0).unit());
-        Assertions.assertEquals(56.99455267117901D, model.value().get(0).limit());
-        Assertions.assertEquals(74.19376888185347D, model.value().get(0).currentValue());
-        Assertions.assertEquals("nd", model.value().get(0).offerScope());
-        Assertions.assertEquals("dpriggqq", model.value().get(0).scopeId());
-        Assertions.assertEquals("cbuulpyufl", model.value().get(0).deployments().get(0).deploymentId());
-        Assertions.assertEquals("fsh", model.value().get(0).deployments().get(0).projectId());
-        Assertions.assertEquals("jcyohigimw", model.value().get(0).deployments().get(0).modelId());
-        Assertions.assertEquals(5286103897171629701L, model.value().get(0).deployments().get(0).acceleratorCount());
-        Assertions.assertEquals(1412920858, model.value().get(0).deployments().get(0).instanceCount());
+        Assertions.assertEquals("fdmfdvbbaexxjfwt", model.nextLink());
+        Assertions.assertEquals(UnitType.PERCENT, model.value().get(0).unit());
+        Assertions.assertEquals(50.31516018772084D, model.value().get(0).limit());
+        Assertions.assertEquals(90.67475866228409D, model.value().get(0).currentValue());
+        Assertions.assertEquals("w", model.value().get(0).offerScope());
+        Assertions.assertEquals("gjjekrkn", model.value().get(0).scopeId());
+        Assertions.assertEquals("gjqyckgtxkrdtulc", model.value().get(0).deployments().get(0).deploymentId());
+        Assertions.assertEquals("jdkl", model.value().get(0).deployments().get(0).projectId());
+        Assertions.assertEquals("csubmzoonsvobc", model.value().get(0).deployments().get(0).modelId());
+        Assertions.assertEquals(5851656275949939430L, model.value().get(0).deployments().get(0).acceleratorCount());
+        Assertions.assertEquals(811479714, model.value().get(0).deployments().get(0).instanceCount());
     }
 }

@@ -18,30 +18,30 @@ public final class WorkbenchUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WorkbenchUpdate model = BinaryData.fromString(
-            "{\"properties\":{\"targetClusterId\":\"dtoakatpryt\",\"idleTimeBeforeShutdown\":\"hzbqfdpfawrptvcs\",\"instanceType\":\"kutzct\",\"gpuCount\":1875266590},\"identity\":{\"type\":\"None\",\"tenantId\":\"d\",\"principalId\":\"m\",\"userAssignedIdentities\":{\"gftt\":{\"principalId\":\"cfjfxtbwjj\",\"clientId\":\"muy\"}}}}")
+            "{\"properties\":{\"targetClusterId\":\"bkuwpzqxlc\",\"idleTimeBeforeShutdown\":\"akfe\",\"instanceType\":\"vxfaqufqizj\",\"gpuCount\":345450514},\"identity\":{\"type\":\"SystemAssigned, UserAssigned\",\"tenantId\":\"jeyyjmjjxizxp\",\"principalId\":\"nzlslekc\",\"userAssignedIdentities\":{\"ghztldsvc\":{\"principalId\":\"kj\",\"clientId\":\"qpdwad\"}}}}")
             .toObject(WorkbenchUpdate.class);
-        Assertions.assertEquals("dtoakatpryt", model.properties().targetClusterId());
-        Assertions.assertEquals("hzbqfdpfawrptvcs", model.properties().idleTimeBeforeShutdown());
-        Assertions.assertEquals("kutzct", model.properties().instanceType());
-        Assertions.assertEquals(1875266590, model.properties().gpuCount());
-        Assertions.assertEquals(ResourceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("bkuwpzqxlc", model.properties().targetClusterId());
+        Assertions.assertEquals("akfe", model.properties().idleTimeBeforeShutdown());
+        Assertions.assertEquals("vxfaqufqizj", model.properties().instanceType());
+        Assertions.assertEquals(345450514, model.properties().gpuCount());
+        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         WorkbenchUpdate model = new WorkbenchUpdate()
-            .withProperties(new WorkbenchUpdateProperties().withTargetClusterId("dtoakatpryt")
-                .withIdleTimeBeforeShutdown("hzbqfdpfawrptvcs")
-                .withInstanceType("kutzct")
-                .withGpuCount(1875266590))
-            .withIdentity(new Identity().withType(ResourceIdentityType.NONE)
-                .withUserAssignedIdentities(mapOf("gftt", new UserAssignedIdentity())));
+            .withProperties(new WorkbenchUpdateProperties().withTargetClusterId("bkuwpzqxlc")
+                .withIdleTimeBeforeShutdown("akfe")
+                .withInstanceType("vxfaqufqizj")
+                .withGpuCount(345450514))
+            .withIdentity(new Identity().withType(ResourceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("ghztldsvc", new UserAssignedIdentity())));
         model = BinaryData.fromObject(model).toObject(WorkbenchUpdate.class);
-        Assertions.assertEquals("dtoakatpryt", model.properties().targetClusterId());
-        Assertions.assertEquals("hzbqfdpfawrptvcs", model.properties().idleTimeBeforeShutdown());
-        Assertions.assertEquals("kutzct", model.properties().instanceType());
-        Assertions.assertEquals(1875266590, model.properties().gpuCount());
-        Assertions.assertEquals(ResourceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("bkuwpzqxlc", model.properties().targetClusterId());
+        Assertions.assertEquals("akfe", model.properties().idleTimeBeforeShutdown());
+        Assertions.assertEquals("vxfaqufqizj", model.properties().instanceType());
+        Assertions.assertEquals(345450514, model.properties().gpuCount());
+        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 
     // Use "Map.of" if available

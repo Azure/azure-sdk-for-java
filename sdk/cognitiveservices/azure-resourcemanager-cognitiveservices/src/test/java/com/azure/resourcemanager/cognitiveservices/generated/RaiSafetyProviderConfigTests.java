@@ -12,18 +12,18 @@ public final class RaiSafetyProviderConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiSafetyProviderConfig model
-            = BinaryData.fromString("{\"safetyProviderName\":\"kupnqrmgjfbpk\",\"blocking\":false}")
+            = BinaryData.fromString("{\"safetyProviderName\":\"vzrrryveimi\",\"blocking\":true}")
                 .toObject(RaiSafetyProviderConfig.class);
-        Assertions.assertEquals("kupnqrmgjfbpk", model.safetyProviderName());
-        Assertions.assertFalse(model.blocking());
+        Assertions.assertEquals("vzrrryveimi", model.safetyProviderName());
+        Assertions.assertTrue(model.blocking());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiSafetyProviderConfig model
-            = new RaiSafetyProviderConfig().withSafetyProviderName("kupnqrmgjfbpk").withBlocking(false);
+            = new RaiSafetyProviderConfig().withSafetyProviderName("vzrrryveimi").withBlocking(true);
         model = BinaryData.fromObject(model).toObject(RaiSafetyProviderConfig.class);
-        Assertions.assertEquals("kupnqrmgjfbpk", model.safetyProviderName());
-        Assertions.assertFalse(model.blocking());
+        Assertions.assertEquals("vzrrryveimi", model.safetyProviderName());
+        Assertions.assertTrue(model.blocking());
     }
 }

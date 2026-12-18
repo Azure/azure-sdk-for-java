@@ -12,11 +12,10 @@ public final class AttachedAksClusterRoleAssignmentStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterRoleAssignmentStatus model = BinaryData
-            .fromString(
-                "{\"contributorId\":\"foakgg\",\"inferenceOperatorId\":\"pagao\",\"status\":\"ulpqblylsyxkqjn\"}")
+            .fromString("{\"contributorId\":\"glrvimjwosytxi\",\"inferenceOperatorId\":\"skfc\",\"status\":\"qumiek\"}")
             .toObject(AttachedAksClusterRoleAssignmentStatus.class);
-        Assertions.assertEquals("foakgg", model.contributorId());
-        Assertions.assertEquals("pagao", model.inferenceOperatorId());
-        Assertions.assertEquals("ulpqblylsyxkqjn", model.status());
+        Assertions.assertEquals("glrvimjwosytxi", model.contributorId());
+        Assertions.assertEquals("skfc", model.inferenceOperatorId());
+        Assertions.assertEquals("qumiek", model.status());
     }
 }

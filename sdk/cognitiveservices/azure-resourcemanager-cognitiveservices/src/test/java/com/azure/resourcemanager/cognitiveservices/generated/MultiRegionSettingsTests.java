@@ -15,23 +15,24 @@ public final class MultiRegionSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MultiRegionSettings model = BinaryData.fromString(
-            "{\"routingMethod\":\"Performance\",\"regions\":[{\"name\":\"c\",\"value\":3.4862816,\"customsubdomain\":\"aierhhb\"}]}")
+            "{\"routingMethod\":\"Performance\",\"regions\":[{\"name\":\"aajrm\",\"value\":30.404997,\"customsubdomain\":\"zrlovmclwhijcoej\"},{\"name\":\"bzaqsqsycbkbfk\",\"value\":37.7001,\"customsubdomain\":\"kexxppof\"}]}")
             .toObject(MultiRegionSettings.class);
         Assertions.assertEquals(RoutingMethods.PERFORMANCE, model.routingMethod());
-        Assertions.assertEquals("c", model.regions().get(0).name());
-        Assertions.assertEquals(3.4862816F, model.regions().get(0).value());
-        Assertions.assertEquals("aierhhb", model.regions().get(0).customsubdomain());
+        Assertions.assertEquals("aajrm", model.regions().get(0).name());
+        Assertions.assertEquals(30.404997F, model.regions().get(0).value());
+        Assertions.assertEquals("zrlovmclwhijcoej", model.regions().get(0).customsubdomain());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MultiRegionSettings model = new MultiRegionSettings().withRoutingMethod(RoutingMethods.PERFORMANCE)
-            .withRegions(
-                Arrays.asList(new RegionSetting().withName("c").withValue(3.4862816F).withCustomsubdomain("aierhhb")));
+            .withRegions(Arrays.asList(
+                new RegionSetting().withName("aajrm").withValue(30.404997F).withCustomsubdomain("zrlovmclwhijcoej"),
+                new RegionSetting().withName("bzaqsqsycbkbfk").withValue(37.7001F).withCustomsubdomain("kexxppof")));
         model = BinaryData.fromObject(model).toObject(MultiRegionSettings.class);
         Assertions.assertEquals(RoutingMethods.PERFORMANCE, model.routingMethod());
-        Assertions.assertEquals("c", model.regions().get(0).name());
-        Assertions.assertEquals(3.4862816F, model.regions().get(0).value());
-        Assertions.assertEquals("aierhhb", model.regions().get(0).customsubdomain());
+        Assertions.assertEquals("aajrm", model.regions().get(0).name());
+        Assertions.assertEquals(30.404997F, model.regions().get(0).value());
+        Assertions.assertEquals("zrlovmclwhijcoej", model.regions().get(0).customsubdomain());
     }
 }

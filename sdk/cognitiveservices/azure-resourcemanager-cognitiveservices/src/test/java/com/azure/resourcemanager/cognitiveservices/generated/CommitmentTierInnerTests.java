@@ -13,17 +13,17 @@ public final class CommitmentTierInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitmentTierInner model = BinaryData.fromString(
-            "{\"kind\":\"lxqk\",\"skuName\":\"qjvzvc\",\"hostingModel\":\"ProvisionedWeb\",\"planType\":\"pzesfkqqx\",\"tier\":\"vzflbrous\",\"maxCount\":724678754,\"quota\":{\"quantity\":2106890361991205032,\"unit\":\"okgoojjf\"},\"cost\":{\"commitmentMeterId\":\"ubcmun\",\"overageMeterId\":\"btzvxxv\"}}")
+            "{\"kind\":\"dizcrj\",\"skuName\":\"iujz\",\"hostingModel\":\"ProvisionedWeb\",\"planType\":\"xgkrswksykkbxk\",\"tier\":\"b\",\"maxCount\":2076453309,\"quota\":{\"quantity\":7117511875719396360,\"unit\":\"knv\"},\"cost\":{\"commitmentMeterId\":\"d\",\"overageMeterId\":\"gbq\"}}")
             .toObject(CommitmentTierInner.class);
-        Assertions.assertEquals("lxqk", model.kind());
-        Assertions.assertEquals("qjvzvc", model.skuName());
+        Assertions.assertEquals("dizcrj", model.kind());
+        Assertions.assertEquals("iujz", model.skuName());
         Assertions.assertEquals(HostingModel.PROVISIONED_WEB, model.hostingModel());
-        Assertions.assertEquals("pzesfkqqx", model.planType());
-        Assertions.assertEquals("vzflbrous", model.tier());
-        Assertions.assertEquals(724678754, model.maxCount());
-        Assertions.assertEquals(2106890361991205032L, model.quota().quantity());
-        Assertions.assertEquals("okgoojjf", model.quota().unit());
-        Assertions.assertEquals("ubcmun", model.cost().commitmentMeterId());
-        Assertions.assertEquals("btzvxxv", model.cost().overageMeterId());
+        Assertions.assertEquals("xgkrswksykkbxk", model.planType());
+        Assertions.assertEquals("b", model.tier());
+        Assertions.assertEquals(2076453309, model.maxCount());
+        Assertions.assertEquals(7117511875719396360L, model.quota().quantity());
+        Assertions.assertEquals("knv", model.quota().unit());
+        Assertions.assertEquals("d", model.cost().commitmentMeterId());
+        Assertions.assertEquals("gbq", model.cost().overageMeterId());
     }
 }

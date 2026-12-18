@@ -13,13 +13,13 @@ public final class AccountSkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccountSku model = BinaryData.fromString(
-            "{\"resourceType\":\"alhbx\",\"sku\":{\"name\":\"e\",\"tier\":\"Enterprise\",\"size\":\"v\",\"family\":\"dgwdslfhot\",\"capacity\":470013493}}")
+            "{\"resourceType\":\"b\",\"sku\":{\"name\":\"ofqweykhmenevfye\",\"tier\":\"Premium\",\"size\":\"ybcibvyvdcsit\",\"family\":\"naamde\",\"capacity\":282747126}}")
             .toObject(AccountSku.class);
-        Assertions.assertEquals("alhbx", model.resourceType());
-        Assertions.assertEquals("e", model.sku().name());
-        Assertions.assertEquals(SkuTier.ENTERPRISE, model.sku().tier());
-        Assertions.assertEquals("v", model.sku().size());
-        Assertions.assertEquals("dgwdslfhot", model.sku().family());
-        Assertions.assertEquals(470013493, model.sku().capacity());
+        Assertions.assertEquals("b", model.resourceType());
+        Assertions.assertEquals("ofqweykhmenevfye", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("ybcibvyvdcsit", model.sku().size());
+        Assertions.assertEquals("naamde", model.sku().family());
+        Assertions.assertEquals(282747126, model.sku().capacity());
     }
 }

@@ -11,7 +11,7 @@ public final class DeploymentSizeCapacityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSizeCapacity model = BinaryData.fromString(
-            "{\"modelInstanceAcceleratorCount\":996510214,\"totalAvailableCapacity\":229427154,\"largestDeploymentCapacity\":1231300665}")
+            "{\"modelInstanceAcceleratorCount\":1404538062,\"totalAvailableCapacity\":1597521868,\"largestDeploymentCapacity\":236093900}")
             .toObject(DeploymentSizeCapacity.class);
     }
 }

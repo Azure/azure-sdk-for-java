@@ -12,14 +12,14 @@ public final class GatedModelAccessPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GatedModelAccessProperties model
-            = BinaryData.fromString("{\"connectionId\":\"qqwypvn\"}").toObject(GatedModelAccessProperties.class);
-        Assertions.assertEquals("qqwypvn", model.connectionId());
+            = BinaryData.fromString("{\"connectionId\":\"jgpjeuxs\"}").toObject(GatedModelAccessProperties.class);
+        Assertions.assertEquals("jgpjeuxs", model.connectionId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        GatedModelAccessProperties model = new GatedModelAccessProperties().withConnectionId("qqwypvn");
+        GatedModelAccessProperties model = new GatedModelAccessProperties().withConnectionId("jgpjeuxs");
         model = BinaryData.fromObject(model).toObject(GatedModelAccessProperties.class);
-        Assertions.assertEquals("qqwypvn", model.connectionId());
+        Assertions.assertEquals("jgpjeuxs", model.connectionId());
     }
 }

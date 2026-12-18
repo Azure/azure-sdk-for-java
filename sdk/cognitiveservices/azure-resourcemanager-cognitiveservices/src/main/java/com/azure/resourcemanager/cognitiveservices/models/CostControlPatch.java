@@ -11,16 +11,17 @@ import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * A partial budget update. Omitting properties preserves all existing budget properties.
- * Setting properties to null or an empty object ({}) clears all existing budget properties.
+ * A partial budget update. The properties member is required; omitting it returns HTTP 400.
+ * Setting properties to null or an empty object ({}) resets optional settings while preserving required budget
+ * properties.
  * A non-empty properties object updates the supplied fields according to their merge semantics; omitted fields retain
  * their existing values.
  */
 @Fluent
 public final class CostControlPatch implements JsonSerializable<CostControlPatch> {
     /*
-     * The budget properties to update. Omission preserves existing properties.
-     * Null or an empty object ({}) clears all existing properties.
+     * The budget properties to update. This member is required; omitting it returns HTTP 400.
+     * Null or an empty object ({}) resets optional settings while preserving required budget properties.
      */
     private CostControlPatchProperties properties;
 
@@ -31,8 +32,9 @@ public final class CostControlPatch implements JsonSerializable<CostControlPatch
     }
 
     /**
-     * Get the properties property: The budget properties to update. Omission preserves existing properties.
-     * Null or an empty object ({}) clears all existing properties.
+     * Get the properties property: The budget properties to update. This member is required; omitting it returns HTTP
+     * 400.
+     * Null or an empty object ({}) resets optional settings while preserving required budget properties.
      * 
      * @return the properties value.
      */
@@ -41,8 +43,9 @@ public final class CostControlPatch implements JsonSerializable<CostControlPatch
     }
 
     /**
-     * Set the properties property: The budget properties to update. Omission preserves existing properties.
-     * Null or an empty object ({}) clears all existing properties.
+     * Set the properties property: The budget properties to update. This member is required; omitting it returns HTTP
+     * 400.
+     * Null or an empty object ({}) resets optional settings while preserving required budget properties.
      * 
      * @param properties the properties value to set.
      * @return the CostControlPatch object itself.

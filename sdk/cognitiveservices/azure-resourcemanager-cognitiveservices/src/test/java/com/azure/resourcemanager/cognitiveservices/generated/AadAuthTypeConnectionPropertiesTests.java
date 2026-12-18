@@ -19,43 +19,43 @@ public final class AadAuthTypeConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AadAuthTypeConnectionProperties model = BinaryData.fromString(
-            "{\"authType\":\"AAD\",\"category\":\"Drill\",\"createdByWorkspaceArmId\":\"eihtpmnoejh\",\"error\":\"fmsibzoyrfgxkyd\",\"expiryTime\":\"2021-06-22T07:15:46Z\",\"group\":\"AzureAI\",\"isSharedToAll\":true,\"metadata\":{\"lakxpejpewp\":\"tyw\",\"b\":\"jlfxampqcrzgeuq\"},\"peRequirement\":\"NotApplicable\",\"peStatus\":\"Active\",\"sharedUserList\":[\"ujegqdtadra\",\"gddhjkrukizyhgs\",\"tnqsktx\"],\"target\":\"p\",\"useWorkspaceManagedIdentity\":true}")
+            "{\"authType\":\"AAD\",\"category\":\"OracleServiceCloud\",\"createdByWorkspaceArmId\":\"ejgaaokct\",\"error\":\"ppgkqzkc\",\"expiryTime\":\"2021-03-15T13:38:13Z\",\"group\":\"Azure\",\"isSharedToAll\":true,\"metadata\":{\"cqvhoejgoiutgwrm\":\"fcixrh\"},\"peRequirement\":\"NotRequired\",\"peStatus\":\"Active\",\"sharedUserList\":[\"zynta\",\"ihnco\",\"mip\",\"mliqmvlb\"],\"target\":\"ke\",\"useWorkspaceManagedIdentity\":true}")
             .toObject(AadAuthTypeConnectionProperties.class);
-        Assertions.assertEquals(ConnectionCategory.DRILL, model.category());
-        Assertions.assertEquals("fmsibzoyrfgxkyd", model.error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-22T07:15:46Z"), model.expiryTime());
+        Assertions.assertEquals(ConnectionCategory.ORACLE_SERVICE_CLOUD, model.category());
+        Assertions.assertEquals("ppgkqzkc", model.error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-15T13:38:13Z"), model.expiryTime());
         Assertions.assertTrue(model.isSharedToAll());
-        Assertions.assertEquals("tyw", model.metadata().get("lakxpejpewp"));
-        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, model.peRequirement());
+        Assertions.assertEquals("fcixrh", model.metadata().get("cqvhoejgoiutgwrm"));
+        Assertions.assertEquals(ManagedPERequirement.NOT_REQUIRED, model.peRequirement());
         Assertions.assertEquals(ManagedPEStatus.ACTIVE, model.peStatus());
-        Assertions.assertEquals("ujegqdtadra", model.sharedUserList().get(0));
-        Assertions.assertEquals("p", model.target());
+        Assertions.assertEquals("zynta", model.sharedUserList().get(0));
+        Assertions.assertEquals("ke", model.target());
         Assertions.assertTrue(model.useWorkspaceManagedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AadAuthTypeConnectionProperties model
-            = new AadAuthTypeConnectionProperties().withCategory(ConnectionCategory.DRILL)
-                .withError("fmsibzoyrfgxkyd")
-                .withExpiryTime(OffsetDateTime.parse("2021-06-22T07:15:46Z"))
+            = new AadAuthTypeConnectionProperties().withCategory(ConnectionCategory.ORACLE_SERVICE_CLOUD)
+                .withError("ppgkqzkc")
+                .withExpiryTime(OffsetDateTime.parse("2021-03-15T13:38:13Z"))
                 .withIsSharedToAll(true)
-                .withMetadata(mapOf("lakxpejpewp", "tyw", "b", "jlfxampqcrzgeuq"))
-                .withPeRequirement(ManagedPERequirement.NOT_APPLICABLE)
+                .withMetadata(mapOf("cqvhoejgoiutgwrm", "fcixrh"))
+                .withPeRequirement(ManagedPERequirement.NOT_REQUIRED)
                 .withPeStatus(ManagedPEStatus.ACTIVE)
-                .withSharedUserList(Arrays.asList("ujegqdtadra", "gddhjkrukizyhgs", "tnqsktx"))
-                .withTarget("p")
+                .withSharedUserList(Arrays.asList("zynta", "ihnco", "mip", "mliqmvlb"))
+                .withTarget("ke")
                 .withUseWorkspaceManagedIdentity(true);
         model = BinaryData.fromObject(model).toObject(AadAuthTypeConnectionProperties.class);
-        Assertions.assertEquals(ConnectionCategory.DRILL, model.category());
-        Assertions.assertEquals("fmsibzoyrfgxkyd", model.error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-22T07:15:46Z"), model.expiryTime());
+        Assertions.assertEquals(ConnectionCategory.ORACLE_SERVICE_CLOUD, model.category());
+        Assertions.assertEquals("ppgkqzkc", model.error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-15T13:38:13Z"), model.expiryTime());
         Assertions.assertTrue(model.isSharedToAll());
-        Assertions.assertEquals("tyw", model.metadata().get("lakxpejpewp"));
-        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, model.peRequirement());
+        Assertions.assertEquals("fcixrh", model.metadata().get("cqvhoejgoiutgwrm"));
+        Assertions.assertEquals(ManagedPERequirement.NOT_REQUIRED, model.peRequirement());
         Assertions.assertEquals(ManagedPEStatus.ACTIVE, model.peStatus());
-        Assertions.assertEquals("ujegqdtadra", model.sharedUserList().get(0));
-        Assertions.assertEquals("p", model.target());
+        Assertions.assertEquals("zynta", model.sharedUserList().get(0));
+        Assertions.assertEquals("ke", model.target());
         Assertions.assertTrue(model.useWorkspaceManagedIdentity());
     }
 

@@ -14,11 +14,11 @@ public final class AttachedAksClusterHealthComponentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterHealthComponent model = BinaryData.fromString(
-            "{\"name\":\"cwsobqwcs\",\"state\":\"Healthy\",\"message\":\"dcfhucqdpf\",\"lastObservedAtUtc\":\"2021-04-24T11:58:07Z\"}")
+            "{\"name\":\"vfdnwnwmewzsyyce\",\"state\":\"Degraded\",\"message\":\"i\",\"lastObservedAtUtc\":\"2021-09-06T23:25:45Z\"}")
             .toObject(AttachedAksClusterHealthComponent.class);
-        Assertions.assertEquals("cwsobqwcs", model.name());
-        Assertions.assertEquals(AttachedAksClusterHealthState.HEALTHY, model.state());
-        Assertions.assertEquals("dcfhucqdpf", model.message());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-24T11:58:07Z"), model.lastObservedAtUtc());
+        Assertions.assertEquals("vfdnwnwmewzsyyce", model.name());
+        Assertions.assertEquals(AttachedAksClusterHealthState.DEGRADED, model.state());
+        Assertions.assertEquals("i", model.message());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-06T23:25:45Z"), model.lastObservedAtUtc());
     }
 }

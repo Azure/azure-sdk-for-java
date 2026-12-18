@@ -14,18 +14,18 @@ public final class RaiAcsAnnotationBindingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsAnnotationBinding model = BinaryData.fromString(
-            "{\"from\":\"zgwldoychillcec\",\"stacsjvhrweftkwq\":\"\\\"datauwaoaguhicqlli\\\"\",\"vssehaepw\":\"\\\"datajp\\\"\",\"euknijduyyes\":\"\\\"datamcxtczhu\\\"\"}")
+            "{\"from\":\"rpmey\",\"fhfv\":\"\\\"datakpatlbijpzgsks\\\"\",\"pvfqawz\":\"\\\"datalmknbnxwcdom\\\"\",\"uiaclkiexhajlfn\":\"\\\"datagbrt\\\"\",\"b\":\"\\\"datahiqfyuttdiy\\\"\"}")
             .toObject(RaiAcsAnnotationBinding.class);
-        Assertions.assertEquals("zgwldoychillcec", model.from());
+        Assertions.assertEquals("rpmey", model.from());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiAcsAnnotationBinding model = new RaiAcsAnnotationBinding().withFrom("zgwldoychillcec")
-            .withAdditionalProperties(mapOf("stacsjvhrweftkwq", "\"datauwaoaguhicqlli\"", "euknijduyyes",
-                "\"datamcxtczhu\"", "vssehaepw", "\"datajp\""));
+        RaiAcsAnnotationBinding model = new RaiAcsAnnotationBinding().withFrom("rpmey")
+            .withAdditionalProperties(mapOf("uiaclkiexhajlfn", "\"datagbrt\"", "b", "\"datahiqfyuttdiy\"", "pvfqawz",
+                "\"datalmknbnxwcdom\"", "fhfv", "\"datakpatlbijpzgsks\""));
         model = BinaryData.fromObject(model).toObject(RaiAcsAnnotationBinding.class);
-        Assertions.assertEquals("zgwldoychillcec", model.from());
+        Assertions.assertEquals("rpmey", model.from());
     }
 
     // Use "Map.of" if available

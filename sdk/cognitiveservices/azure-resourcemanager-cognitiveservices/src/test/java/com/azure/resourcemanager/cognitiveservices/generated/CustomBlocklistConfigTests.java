@@ -12,22 +12,22 @@ import org.junit.jupiter.api.Assertions;
 public final class CustomBlocklistConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CustomBlocklistConfig model = BinaryData
-            .fromString("{\"source\":\"AgentShutdown\",\"blocklistName\":\"jjjkxybwfdbk\",\"blocking\":true}")
-            .toObject(CustomBlocklistConfig.class);
-        Assertions.assertEquals("jjjkxybwfdbk", model.blocklistName());
+        CustomBlocklistConfig model
+            = BinaryData.fromString("{\"source\":\"PostModelCall\",\"blocklistName\":\"alblhtjqvq\",\"blocking\":true}")
+                .toObject(CustomBlocklistConfig.class);
+        Assertions.assertEquals("alblhtjqvq", model.blocklistName());
         Assertions.assertTrue(model.blocking());
-        Assertions.assertEquals(RaiPolicyContentSource.AGENT_SHUTDOWN, model.source());
+        Assertions.assertEquals(RaiPolicyContentSource.POST_MODEL_CALL, model.source());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CustomBlocklistConfig model = new CustomBlocklistConfig().withBlocklistName("jjjkxybwfdbk")
+        CustomBlocklistConfig model = new CustomBlocklistConfig().withBlocklistName("alblhtjqvq")
             .withBlocking(true)
-            .withSource(RaiPolicyContentSource.AGENT_SHUTDOWN);
+            .withSource(RaiPolicyContentSource.POST_MODEL_CALL);
         model = BinaryData.fromObject(model).toObject(CustomBlocklistConfig.class);
-        Assertions.assertEquals("jjjkxybwfdbk", model.blocklistName());
+        Assertions.assertEquals("alblhtjqvq", model.blocklistName());
         Assertions.assertTrue(model.blocking());
-        Assertions.assertEquals(RaiPolicyContentSource.AGENT_SHUTDOWN, model.source());
+        Assertions.assertEquals(RaiPolicyContentSource.POST_MODEL_CALL, model.source());
     }
 }

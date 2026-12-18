@@ -15,20 +15,20 @@ public final class DefenderForAISettingInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DefenderForAISettingInner model = BinaryData.fromString(
-            "{\"properties\":{\"state\":\"Disabled\"},\"etag\":\"tmbozomtzamicbig\",\"tags\":{\"raabmdlqjb\":\"gzseznuxkeua\",\"ixlhupm\":\"dp\"},\"id\":\"ihzbdnpxpk\",\"name\":\"dpr\",\"type\":\"yxelyicghflr\"}")
+            "{\"properties\":{\"state\":\"Enabled\"},\"etag\":\"db\",\"tags\":{\"clyzgs\":\"outbaaqgzeka\",\"nzjotvmr\":\"orbjg\"},\"id\":\"hlobvvjbhv\",\"name\":\"diqayfl\",\"type\":\"iyu\"}")
             .toObject(DefenderForAISettingInner.class);
-        Assertions.assertEquals("gzseznuxkeua", model.tags().get("raabmdlqjb"));
-        Assertions.assertEquals(DefenderForAISettingState.DISABLED, model.state());
+        Assertions.assertEquals("outbaaqgzeka", model.tags().get("clyzgs"));
+        Assertions.assertEquals(DefenderForAISettingState.ENABLED, model.state());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DefenderForAISettingInner model
-            = new DefenderForAISettingInner().withTags(mapOf("raabmdlqjb", "gzseznuxkeua", "ixlhupm", "dp"))
-                .withState(DefenderForAISettingState.DISABLED);
+            = new DefenderForAISettingInner().withTags(mapOf("clyzgs", "outbaaqgzeka", "nzjotvmr", "orbjg"))
+                .withState(DefenderForAISettingState.ENABLED);
         model = BinaryData.fromObject(model).toObject(DefenderForAISettingInner.class);
-        Assertions.assertEquals("gzseznuxkeua", model.tags().get("raabmdlqjb"));
-        Assertions.assertEquals(DefenderForAISettingState.DISABLED, model.state());
+        Assertions.assertEquals("outbaaqgzeka", model.tags().get("clyzgs"));
+        Assertions.assertEquals(DefenderForAISettingState.ENABLED, model.state());
     }
 
     // Use "Map.of" if available

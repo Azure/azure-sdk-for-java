@@ -14,21 +14,21 @@ public final class FqdnOutboundRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnOutboundRule model = BinaryData.fromString(
-            "{\"type\":\"FQDN\",\"destination\":\"ifjua\",\"category\":\"Required\",\"status\":\"Failed\",\"errorInformation\":\"mmp\",\"parentRuleNames\":[\"y\",\"qvcml\",\"exbzbqufpnezsjza\"]}")
+            "{\"type\":\"FQDN\",\"destination\":\"pdz\",\"category\":\"Required\",\"status\":\"Provisioning\",\"errorInformation\":\"awoxcgzbe\",\"parentRuleNames\":[\"bifopf\",\"xdwdrpazqjkrfm\",\"wotfcuu\",\"gtji\"]}")
             .toObject(FqdnOutboundRule.class);
         Assertions.assertEquals(RuleCategory.REQUIRED, model.category());
-        Assertions.assertEquals(RuleStatus.FAILED, model.status());
-        Assertions.assertEquals("ifjua", model.destination());
+        Assertions.assertEquals(RuleStatus.PROVISIONING, model.status());
+        Assertions.assertEquals("pdz", model.destination());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FqdnOutboundRule model = new FqdnOutboundRule().withCategory(RuleCategory.REQUIRED)
-            .withStatus(RuleStatus.FAILED)
-            .withDestination("ifjua");
+            .withStatus(RuleStatus.PROVISIONING)
+            .withDestination("pdz");
         model = BinaryData.fromObject(model).toObject(FqdnOutboundRule.class);
         Assertions.assertEquals(RuleCategory.REQUIRED, model.category());
-        Assertions.assertEquals(RuleStatus.FAILED, model.status());
-        Assertions.assertEquals("ifjua", model.destination());
+        Assertions.assertEquals(RuleStatus.PROVISIONING, model.status());
+        Assertions.assertEquals("pdz", model.destination());
     }
 }

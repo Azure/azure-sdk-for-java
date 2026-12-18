@@ -12,9 +12,9 @@ public final class AgentReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AgentReference model = BinaryData.fromString(
-            "{\"properties\":{\"agentId\":\"c\",\"agentName\":\"za\"},\"id\":\"nbxqaeht\",\"name\":\"bjmbnvynfaooeac\",\"type\":\"edcgl\"}")
+            "{\"properties\":{\"agentId\":\"p\",\"agentName\":\"rryklleynqan\"},\"id\":\"igglclwalhvub\",\"name\":\"gzphetxd\",\"type\":\"cmyc\"}")
             .toObject(AgentReference.class);
-        Assertions.assertEquals("c", model.properties().agentId());
-        Assertions.assertEquals("za", model.properties().agentName());
+        Assertions.assertEquals("p", model.properties().agentId());
+        Assertions.assertEquals("rryklleynqan", model.properties().agentName());
     }
 }

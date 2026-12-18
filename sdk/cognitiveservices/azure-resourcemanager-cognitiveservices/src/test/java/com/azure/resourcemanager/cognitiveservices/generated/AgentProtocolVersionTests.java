@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class AgentProtocolVersionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AgentProtocolVersion model = BinaryData.fromString("{\"protocol\":\"A2A\",\"version\":\"dhedbfobdczvoth\"}")
+        AgentProtocolVersion model = BinaryData.fromString("{\"protocol\":\"Agent\",\"version\":\"rzfwkyluob\"}")
             .toObject(AgentProtocolVersion.class);
-        Assertions.assertEquals(AgentProtocol.A2A, model.protocol());
-        Assertions.assertEquals("dhedbfobdczvoth", model.version());
+        Assertions.assertEquals(AgentProtocol.AGENT, model.protocol());
+        Assertions.assertEquals("rzfwkyluob", model.version());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AgentProtocolVersion model
-            = new AgentProtocolVersion().withProtocol(AgentProtocol.A2A).withVersion("dhedbfobdczvoth");
+            = new AgentProtocolVersion().withProtocol(AgentProtocol.AGENT).withVersion("rzfwkyluob");
         model = BinaryData.fromObject(model).toObject(AgentProtocolVersion.class);
-        Assertions.assertEquals(AgentProtocol.A2A, model.protocol());
-        Assertions.assertEquals("dhedbfobdczvoth", model.version());
+        Assertions.assertEquals(AgentProtocol.AGENT, model.protocol());
+        Assertions.assertEquals("rzfwkyluob", model.version());
     }
 }

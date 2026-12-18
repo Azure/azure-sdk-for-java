@@ -13,27 +13,27 @@ public final class SkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Sku model = BinaryData.fromString(
-            "{\"name\":\"u\",\"tier\":\"Free\",\"size\":\"hrzayvvtpgvdf\",\"family\":\"otkftutqxlngx\",\"capacity\":1542158785}")
+            "{\"name\":\"ynhz\",\"tier\":\"Basic\",\"size\":\"rcgyn\",\"family\":\"cpecfvmmcoofs\",\"capacity\":1165207027}")
             .toObject(Sku.class);
-        Assertions.assertEquals("u", model.name());
-        Assertions.assertEquals(SkuTier.FREE, model.tier());
-        Assertions.assertEquals("hrzayvvtpgvdf", model.size());
-        Assertions.assertEquals("otkftutqxlngx", model.family());
-        Assertions.assertEquals(1542158785, model.capacity());
+        Assertions.assertEquals("ynhz", model.name());
+        Assertions.assertEquals(SkuTier.BASIC, model.tier());
+        Assertions.assertEquals("rcgyn", model.size());
+        Assertions.assertEquals("cpecfvmmcoofs", model.family());
+        Assertions.assertEquals(1165207027, model.capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Sku model = new Sku().withName("u")
-            .withTier(SkuTier.FREE)
-            .withSize("hrzayvvtpgvdf")
-            .withFamily("otkftutqxlngx")
-            .withCapacity(1542158785);
+        Sku model = new Sku().withName("ynhz")
+            .withTier(SkuTier.BASIC)
+            .withSize("rcgyn")
+            .withFamily("cpecfvmmcoofs")
+            .withCapacity(1165207027);
         model = BinaryData.fromObject(model).toObject(Sku.class);
-        Assertions.assertEquals("u", model.name());
-        Assertions.assertEquals(SkuTier.FREE, model.tier());
-        Assertions.assertEquals("hrzayvvtpgvdf", model.size());
-        Assertions.assertEquals("otkftutqxlngx", model.family());
-        Assertions.assertEquals(1542158785, model.capacity());
+        Assertions.assertEquals("ynhz", model.name());
+        Assertions.assertEquals(SkuTier.BASIC, model.tier());
+        Assertions.assertEquals("rcgyn", model.size());
+        Assertions.assertEquals("cpecfvmmcoofs", model.family());
+        Assertions.assertEquals(1165207027, model.capacity());
     }
 }

@@ -15,21 +15,29 @@ import org.junit.jupiter.api.Assertions;
 public final class CostControlProviderPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CostControlProviderProperties model = BinaryData
-            .fromString("{\"actions\":{\"epr\":{\"thresholdType\":\"Percentage\",\"threshold\":12.773538421670827}}}")
+        CostControlProviderProperties model = BinaryData.fromString(
+            "{\"actions\":{\"ejidbdqzsq\":{\"thresholdType\":\"Absolute\",\"threshold\":54.127785261037964},\"wztlvvwsnmrkky\":{\"thresholdType\":\"Percentage\",\"threshold\":3.3164256064301956},\"pwpwfkcauxuva\":{\"thresholdType\":\"Percentage\",\"threshold\":73.21379838989102},\"pdo\":{\"thresholdType\":\"Absolute\",\"threshold\":36.006677169625334}}}")
             .toObject(CostControlProviderProperties.class);
-        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.actions().get("epr").thresholdType());
-        Assertions.assertEquals(12.773538421670827, model.actions().get("epr").threshold());
+        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.actions().get("ejidbdqzsq").thresholdType());
+        Assertions.assertEquals(54.127785261037964, model.actions().get("ejidbdqzsq").threshold());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlProviderProperties model = new CostControlProviderProperties()
-            .withActions(mapOf("epr", new CostControlAction().withThresholdType(CostControlThresholdType.PERCENTAGE)
-                .withThreshold(12.773538421670827)));
+        CostControlProviderProperties model = new CostControlProviderProperties().withActions(mapOf("ejidbdqzsq",
+            new CostControlAction().withThresholdType(CostControlThresholdType.ABSOLUTE)
+                .withThreshold(54.127785261037964),
+            "wztlvvwsnmrkky",
+            new CostControlAction().withThresholdType(CostControlThresholdType.PERCENTAGE)
+                .withThreshold(3.3164256064301956),
+            "pwpwfkcauxuva",
+            new CostControlAction().withThresholdType(CostControlThresholdType.PERCENTAGE)
+                .withThreshold(73.21379838989102),
+            "pdo", new CostControlAction().withThresholdType(CostControlThresholdType.ABSOLUTE)
+                .withThreshold(36.006677169625334)));
         model = BinaryData.fromObject(model).toObject(CostControlProviderProperties.class);
-        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.actions().get("epr").thresholdType());
-        Assertions.assertEquals(12.773538421670827, model.actions().get("epr").threshold());
+        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.actions().get("ejidbdqzsq").thresholdType());
+        Assertions.assertEquals(54.127785261037964, model.actions().get("ejidbdqzsq").threshold());
     }
 
     // Use "Map.of" if available

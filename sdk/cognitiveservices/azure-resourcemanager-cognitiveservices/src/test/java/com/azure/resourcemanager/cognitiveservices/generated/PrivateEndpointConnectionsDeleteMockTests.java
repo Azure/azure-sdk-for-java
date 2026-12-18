@@ -28,7 +28,7 @@ public final class PrivateEndpointConnectionsDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.privateEndpointConnections()
-            .delete("bcbkgnrfr", "schjxncqzah", "tvbgdobi", com.azure.core.util.Context.NONE);
+            .delete("lh", "zhrcqdfwbif", "nhlsforsimtfcqm", com.azure.core.util.Context.NONE);
 
     }
 }

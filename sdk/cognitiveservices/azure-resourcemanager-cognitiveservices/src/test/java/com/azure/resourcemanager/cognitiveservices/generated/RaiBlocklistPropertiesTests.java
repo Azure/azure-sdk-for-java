@@ -12,14 +12,14 @@ public final class RaiBlocklistPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiBlocklistProperties model
-            = BinaryData.fromString("{\"description\":\"xkxbhxvu\"}").toObject(RaiBlocklistProperties.class);
-        Assertions.assertEquals("xkxbhxvu", model.description());
+            = BinaryData.fromString("{\"description\":\"jczjnciuiyqv\"}").toObject(RaiBlocklistProperties.class);
+        Assertions.assertEquals("jczjnciuiyqv", model.description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiBlocklistProperties model = new RaiBlocklistProperties().withDescription("xkxbhxvu");
+        RaiBlocklistProperties model = new RaiBlocklistProperties().withDescription("jczjnciuiyqv");
         model = BinaryData.fromObject(model).toObject(RaiBlocklistProperties.class);
-        Assertions.assertEquals("xkxbhxvu", model.description());
+        Assertions.assertEquals("jczjnciuiyqv", model.description());
     }
 }

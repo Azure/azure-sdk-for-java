@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class CommitmentPlanAssociationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CommitmentPlanAssociation model
-            = BinaryData.fromString("{\"commitmentPlanId\":\"k\",\"commitmentPlanLocation\":\"xo\"}")
-                .toObject(CommitmentPlanAssociation.class);
-        Assertions.assertEquals("k", model.commitmentPlanId());
-        Assertions.assertEquals("xo", model.commitmentPlanLocation());
+        CommitmentPlanAssociation model = BinaryData
+            .fromString("{\"commitmentPlanId\":\"xhdzxibqeojnx\",\"commitmentPlanLocation\":\"zvddntwndeicbtwn\"}")
+            .toObject(CommitmentPlanAssociation.class);
+        Assertions.assertEquals("xhdzxibqeojnx", model.commitmentPlanId());
+        Assertions.assertEquals("zvddntwndeicbtwn", model.commitmentPlanLocation());
     }
 }

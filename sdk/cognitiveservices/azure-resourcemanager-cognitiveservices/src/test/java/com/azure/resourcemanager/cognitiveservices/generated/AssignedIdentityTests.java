@@ -14,30 +14,30 @@ public final class AssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AssignedIdentity model = BinaryData.fromString(
-            "{\"kind\":\"AgentBlueprint\",\"type\":\"System\",\"clientId\":\"tuxvzfqayopbt\",\"principalId\":\"ixhg\",\"tenantId\":\"bhxmndztgsqjayq\",\"subject\":\"rxneibpgbrhbj\",\"provisioningState\":\"Creating\"}")
+            "{\"kind\":\"AgentInstance\",\"type\":\"System\",\"clientId\":\"rikeejdpdfht\",\"principalId\":\"mmkfq\",\"tenantId\":\"r\",\"subject\":\"ulwwtrjmeqkvyhz\",\"provisioningState\":\"Succeeded\"}")
             .toObject(AssignedIdentity.class);
-        Assertions.assertEquals(IdentityKind.AGENT_BLUEPRINT, model.kind());
+        Assertions.assertEquals(IdentityKind.AGENT_INSTANCE, model.kind());
         Assertions.assertEquals(IdentityManagementType.SYSTEM, model.type());
-        Assertions.assertEquals("tuxvzfqayopbt", model.clientId());
-        Assertions.assertEquals("ixhg", model.principalId());
-        Assertions.assertEquals("bhxmndztgsqjayq", model.tenantId());
-        Assertions.assertEquals("rxneibpgbrhbj", model.subject());
+        Assertions.assertEquals("rikeejdpdfht", model.clientId());
+        Assertions.assertEquals("mmkfq", model.principalId());
+        Assertions.assertEquals("r", model.tenantId());
+        Assertions.assertEquals("ulwwtrjmeqkvyhz", model.subject());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AssignedIdentity model = new AssignedIdentity().withKind(IdentityKind.AGENT_BLUEPRINT)
+        AssignedIdentity model = new AssignedIdentity().withKind(IdentityKind.AGENT_INSTANCE)
             .withType(IdentityManagementType.SYSTEM)
-            .withClientId("tuxvzfqayopbt")
-            .withPrincipalId("ixhg")
-            .withTenantId("bhxmndztgsqjayq")
-            .withSubject("rxneibpgbrhbj");
+            .withClientId("rikeejdpdfht")
+            .withPrincipalId("mmkfq")
+            .withTenantId("r")
+            .withSubject("ulwwtrjmeqkvyhz");
         model = BinaryData.fromObject(model).toObject(AssignedIdentity.class);
-        Assertions.assertEquals(IdentityKind.AGENT_BLUEPRINT, model.kind());
+        Assertions.assertEquals(IdentityKind.AGENT_INSTANCE, model.kind());
         Assertions.assertEquals(IdentityManagementType.SYSTEM, model.type());
-        Assertions.assertEquals("tuxvzfqayopbt", model.clientId());
-        Assertions.assertEquals("ixhg", model.principalId());
-        Assertions.assertEquals("bhxmndztgsqjayq", model.tenantId());
-        Assertions.assertEquals("rxneibpgbrhbj", model.subject());
+        Assertions.assertEquals("rikeejdpdfht", model.clientId());
+        Assertions.assertEquals("mmkfq", model.principalId());
+        Assertions.assertEquals("r", model.tenantId());
+        Assertions.assertEquals("ulwwtrjmeqkvyhz", model.subject());
     }
 }

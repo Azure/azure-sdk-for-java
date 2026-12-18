@@ -15,20 +15,20 @@ public final class RaiBlocklistInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiBlocklistInner model = BinaryData.fromString(
-            "{\"properties\":{\"description\":\"qdcadwvps\"},\"etag\":\"j\",\"tags\":{\"rz\":\"jriyb\",\"wnjkgvfn\":\"epnxwd\"},\"id\":\"aursqftibtyi\",\"name\":\"uyvpirf\",\"type\":\"jpnqnoowsbeden\"}")
+            "{\"properties\":{\"description\":\"pfoh\"},\"etag\":\"fkx\",\"tags\":{\"ewoi\":\"brwjiutgnjizb\",\"juyrsrziuctixg\":\"mrvz\",\"uifr\":\"d\",\"pezkis\":\"vka\"},\"id\":\"jm\",\"name\":\"g\",\"type\":\"syparybjufp\"}")
             .toObject(RaiBlocklistInner.class);
-        Assertions.assertEquals("qdcadwvps", model.properties().description());
-        Assertions.assertEquals("jriyb", model.tags().get("rz"));
+        Assertions.assertEquals("pfoh", model.properties().description());
+        Assertions.assertEquals("brwjiutgnjizb", model.tags().get("ewoi"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiBlocklistInner model
-            = new RaiBlocklistInner().withProperties(new RaiBlocklistProperties().withDescription("qdcadwvps"))
-                .withTags(mapOf("rz", "jriyb", "wnjkgvfn", "epnxwd"));
+            = new RaiBlocklistInner().withProperties(new RaiBlocklistProperties().withDescription("pfoh"))
+                .withTags(mapOf("ewoi", "brwjiutgnjizb", "juyrsrziuctixg", "mrvz", "uifr", "d", "pezkis", "vka"));
         model = BinaryData.fromObject(model).toObject(RaiBlocklistInner.class);
-        Assertions.assertEquals("qdcadwvps", model.properties().description());
-        Assertions.assertEquals("jriyb", model.tags().get("rz"));
+        Assertions.assertEquals("pfoh", model.properties().description());
+        Assertions.assertEquals("brwjiutgnjizb", model.tags().get("ewoi"));
     }
 
     // Use "Map.of" if available

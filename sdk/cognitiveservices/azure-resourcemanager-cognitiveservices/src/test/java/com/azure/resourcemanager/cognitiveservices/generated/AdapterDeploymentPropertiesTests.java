@@ -12,18 +12,18 @@ public final class AdapterDeploymentPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdapterDeploymentProperties model = BinaryData.fromString(
-            "{\"sourceModelId\":\"imrljdp\",\"targetDeploymentName\":\"qfxy\",\"activeTargetDeploymentName\":\"hkftbaewh\",\"provisioningState\":\"ExtensionUnreachable\",\"lastOperation\":{\"type\":\"Create\",\"status\":\"Succeeded\",\"requestedTargetDeploymentName\":\"fmxtllf\",\"startedAt\":\"2021-05-28T19:56:57Z\",\"completedAt\":\"2021-03-07T18:22:38Z\"}}")
+            "{\"sourceModelId\":\"mezyo\",\"targetDeploymentName\":\"xpthceopvkvt\",\"activeTargetDeploymentName\":\"vesob\",\"provisioningState\":\"Accepted\",\"lastOperation\":{\"type\":\"Delete\",\"status\":\"Succeeded\",\"requestedTargetDeploymentName\":\"lc\",\"startedAt\":\"2021-09-30T07:15:33Z\",\"completedAt\":\"2021-10-16T01:31:26Z\"}}")
             .toObject(AdapterDeploymentProperties.class);
-        Assertions.assertEquals("imrljdp", model.sourceModelId());
-        Assertions.assertEquals("qfxy", model.targetDeploymentName());
+        Assertions.assertEquals("mezyo", model.sourceModelId());
+        Assertions.assertEquals("xpthceopvkvt", model.targetDeploymentName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AdapterDeploymentProperties model
-            = new AdapterDeploymentProperties().withSourceModelId("imrljdp").withTargetDeploymentName("qfxy");
+            = new AdapterDeploymentProperties().withSourceModelId("mezyo").withTargetDeploymentName("xpthceopvkvt");
         model = BinaryData.fromObject(model).toObject(AdapterDeploymentProperties.class);
-        Assertions.assertEquals("imrljdp", model.sourceModelId());
-        Assertions.assertEquals("qfxy", model.targetDeploymentName());
+        Assertions.assertEquals("mezyo", model.sourceModelId());
+        Assertions.assertEquals("xpthceopvkvt", model.targetDeploymentName());
     }
 }

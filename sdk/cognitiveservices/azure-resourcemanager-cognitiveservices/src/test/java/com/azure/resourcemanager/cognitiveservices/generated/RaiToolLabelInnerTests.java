@@ -18,37 +18,43 @@ public final class RaiToolLabelInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiToolLabelInner model = BinaryData.fromString(
-            "{\"properties\":{\"toolConnectionName\":\"wuit\",\"accountScope\":{\"labelValues\":{\"fninbdbzs\":\"yion\"}},\"projectScopes\":[{\"project\":\"qqrsmpcbbprtugav\",\"labelValues\":{\"tbfcm\":\"bcyksivmfogd\",\"mb\":\"rftsjcwjjxs\"}},{\"project\":\"wvif\",\"labelValues\":{\"zrvtx\":\"kecifhocjxwklo\",\"ryeyngjgv\":\"cmufunlcpxxv\",\"ygg\":\"quv\"}},{\"project\":\"pmcrdcuelj\",\"labelValues\":{\"q\":\"ahxm\",\"yspthzod\":\"yarvsxzqbglcjk\",\"jtgblios\":\"btl\",\"qvjcteoe\":\"kfmkmfdjxyxgbk\"}},{\"project\":\"l\",\"labelValues\":{\"zdpv\":\"lskkzpxvj\",\"fsnggytexvzilm\":\"cojhpcnabx\"}}]},\"etag\":\"vzkwwwncknr\",\"tags\":{\"yrth\":\"jlskzptjxulweu\",\"hokamvfej\":\"qlehmcgcjeinu\",\"abzfivf\":\"qnttmbq\"},\"id\":\"pysthhz\",\"name\":\"gjfwyyrlhgenuz\",\"type\":\"jgvkvebaqszllr\"}")
+            "{\"properties\":{\"toolConnectionName\":\"upobehdmljz\",\"accountScope\":{\"labelValues\":{\"jpbi\":\"me\",\"leqirccjclykcgxv\":\"nzpphepife\",\"punettepdjxq\":\"pjlvczuoda\"}},\"projectScopes\":[{\"project\":\"oy\",\"labelValues\":{\"ewsedveskwxe\":\"iylpck\",\"fn\":\"qphr\"}},{\"project\":\"hctmjtsgh\",\"labelValues\":{\"cp\":\"c\",\"ypefcpczshnuqnda\":\"arpzeqacdldtzm\"}},{\"project\":\"zupfkhuytuszxhm\",\"labelValues\":{\"wtthaokgksk\":\"tvegwqiukvzwy\",\"bs\":\"i\",\"eexpgeumi\":\"hajqfuk\",\"trdexyionofnin\":\"hwu\"}},{\"project\":\"dbzsx\",\"labelValues\":{\"zbcyksiv\":\"qqrsmpcbbprtugav\",\"rftsjcwjjxs\":\"fogdrtbfcm\",\"wvif\":\"mb\",\"wkloozr\":\"xkecifhocj\"}}]},\"etag\":\"xvcmufunlcp\",\"tags\":{\"eyngjg\":\"ir\"},\"id\":\"quv\",\"name\":\"ygg\",\"type\":\"pmcrdcuelj\"}")
             .toObject(RaiToolLabelInner.class);
-        Assertions.assertEquals("wuit", model.properties().toolConnectionName());
-        Assertions.assertEquals("yion", model.properties().accountScope().labelValues().get("fninbdbzs"));
-        Assertions.assertEquals("qqrsmpcbbprtugav", model.properties().projectScopes().get(0).project());
-        Assertions.assertEquals("bcyksivmfogd", model.properties().projectScopes().get(0).labelValues().get("tbfcm"));
-        Assertions.assertEquals("jlskzptjxulweu", model.tags().get("yrth"));
+        Assertions.assertEquals("upobehdmljz", model.properties().toolConnectionName());
+        Assertions.assertEquals("me", model.properties().accountScope().labelValues().get("jpbi"));
+        Assertions.assertEquals("oy", model.properties().projectScopes().get(0).project());
+        Assertions.assertEquals("iylpck", model.properties().projectScopes().get(0).labelValues().get("ewsedveskwxe"));
+        Assertions.assertEquals("ir", model.tags().get("eyngjg"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiToolLabelInner model = new RaiToolLabelInner()
-            .withProperties(new RaiToolLabelProperties().withToolConnectionName("wuit")
-                .withAccountScope(new RaiToolLabelPropertiesAccountScope().withLabelValues(mapOf("fninbdbzs", "yion")))
-                .withProjectScopes(Arrays.asList(
-                    new RaiToolLabelPropertiesProjectScopesItem().withProject("qqrsmpcbbprtugav")
-                        .withLabelValues(mapOf("tbfcm", "bcyksivmfogd", "mb", "rftsjcwjjxs")),
-                    new RaiToolLabelPropertiesProjectScopesItem().withProject("wvif")
-                        .withLabelValues(mapOf("zrvtx", "kecifhocjxwklo", "ryeyngjgv", "cmufunlcpxxv", "ygg", "quv")),
-                    new RaiToolLabelPropertiesProjectScopesItem().withProject("pmcrdcuelj")
-                        .withLabelValues(mapOf("q", "ahxm", "yspthzod", "yarvsxzqbglcjk", "jtgblios", "btl", "qvjcteoe",
-                            "kfmkmfdjxyxgbk")),
-                    new RaiToolLabelPropertiesProjectScopesItem().withProject("l")
-                        .withLabelValues(mapOf("zdpv", "lskkzpxvj", "fsnggytexvzilm", "cojhpcnabx")))))
-            .withTags(mapOf("yrth", "jlskzptjxulweu", "hokamvfej", "qlehmcgcjeinu", "abzfivf", "qnttmbq"));
+        RaiToolLabelInner model
+            = new RaiToolLabelInner()
+                .withProperties(
+                    new RaiToolLabelProperties().withToolConnectionName("upobehdmljz")
+                        .withAccountScope(new RaiToolLabelPropertiesAccountScope().withLabelValues(
+                            mapOf("jpbi", "me", "leqirccjclykcgxv", "nzpphepife", "punettepdjxq", "pjlvczuoda")))
+                        .withProjectScopes(
+                            Arrays
+                                .asList(
+                                    new RaiToolLabelPropertiesProjectScopesItem().withProject("oy")
+                                        .withLabelValues(mapOf("ewsedveskwxe", "iylpck", "fn", "qphr")),
+                                    new RaiToolLabelPropertiesProjectScopesItem().withProject("hctmjtsgh")
+                                        .withLabelValues(mapOf("cp", "c", "ypefcpczshnuqnda", "arpzeqacdldtzm")),
+                                    new RaiToolLabelPropertiesProjectScopesItem().withProject("zupfkhuytuszxhm")
+                                        .withLabelValues(mapOf("wtthaokgksk", "tvegwqiukvzwy", "bs", "i", "eexpgeumi",
+                                            "hajqfuk", "trdexyionofnin", "hwu")),
+                                    new RaiToolLabelPropertiesProjectScopesItem().withProject("dbzsx")
+                                        .withLabelValues(mapOf("zbcyksiv", "qqrsmpcbbprtugav", "rftsjcwjjxs",
+                                            "fogdrtbfcm", "wvif", "mb", "wkloozr", "xkecifhocj")))))
+                .withTags(mapOf("eyngjg", "ir"));
         model = BinaryData.fromObject(model).toObject(RaiToolLabelInner.class);
-        Assertions.assertEquals("wuit", model.properties().toolConnectionName());
-        Assertions.assertEquals("yion", model.properties().accountScope().labelValues().get("fninbdbzs"));
-        Assertions.assertEquals("qqrsmpcbbprtugav", model.properties().projectScopes().get(0).project());
-        Assertions.assertEquals("bcyksivmfogd", model.properties().projectScopes().get(0).labelValues().get("tbfcm"));
-        Assertions.assertEquals("jlskzptjxulweu", model.tags().get("yrth"));
+        Assertions.assertEquals("upobehdmljz", model.properties().toolConnectionName());
+        Assertions.assertEquals("me", model.properties().accountScope().labelValues().get("jpbi"));
+        Assertions.assertEquals("oy", model.properties().projectScopes().get(0).project());
+        Assertions.assertEquals("iylpck", model.properties().projectScopes().get(0).labelValues().get("ewsedveskwxe"));
+        Assertions.assertEquals("ir", model.tags().get("eyngjg"));
     }
 
     // Use "Map.of" if available

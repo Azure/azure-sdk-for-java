@@ -14,26 +14,26 @@ public final class CostControlNotificationPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlNotificationPatch model = BinaryData.fromString(
-            "{\"eventGridConnectionId\":\"imqvdruoz\",\"thresholdType\":\"Absolute\",\"threshold\":33.53438075015429,\"enabled\":false,\"operator\":\"GreaterThanOrEqualTo\"}")
+            "{\"eventGridConnectionId\":\"vvh\",\"thresholdType\":\"Absolute\",\"threshold\":1.2784319215707662,\"enabled\":false,\"operator\":\"GreaterThanOrEqualTo\"}")
             .toObject(CostControlNotificationPatch.class);
-        Assertions.assertEquals("imqvdruoz", model.eventGridConnectionId());
+        Assertions.assertEquals("vvh", model.eventGridConnectionId());
         Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.thresholdType());
-        Assertions.assertEquals(33.53438075015429D, model.threshold());
+        Assertions.assertEquals(1.2784319215707662D, model.threshold());
         Assertions.assertFalse(model.enabled());
         Assertions.assertEquals(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO, model.operator());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlNotificationPatch model = new CostControlNotificationPatch().withEventGridConnectionId("imqvdruoz")
+        CostControlNotificationPatch model = new CostControlNotificationPatch().withEventGridConnectionId("vvh")
             .withThresholdType(CostControlThresholdType.ABSOLUTE)
-            .withThreshold(33.53438075015429D)
+            .withThreshold(1.2784319215707662D)
             .withEnabled(false)
             .withOperator(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO);
         model = BinaryData.fromObject(model).toObject(CostControlNotificationPatch.class);
-        Assertions.assertEquals("imqvdruoz", model.eventGridConnectionId());
+        Assertions.assertEquals("vvh", model.eventGridConnectionId());
         Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.thresholdType());
-        Assertions.assertEquals(33.53438075015429D, model.threshold());
+        Assertions.assertEquals(1.2784319215707662D, model.threshold());
         Assertions.assertFalse(model.enabled());
         Assertions.assertEquals(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO, model.operator());
     }
