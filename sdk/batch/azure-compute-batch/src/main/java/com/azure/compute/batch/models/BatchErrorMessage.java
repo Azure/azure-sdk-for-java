@@ -17,12 +17,6 @@ import java.io.IOException;
 public final class BatchErrorMessage implements JsonSerializable<BatchErrorMessage> {
 
     /*
-     * The language code of the error message.
-     */
-    @Generated
-    private String lang;
-
-    /*
      * The text of the message.
      */
     @Generated
@@ -36,13 +30,13 @@ public final class BatchErrorMessage implements JsonSerializable<BatchErrorMessa
     }
 
     /**
-     * Get the lang property: The language code of the error message.
+     * Get the language property: The language code of the error message.
      *
-     * @return the lang value.
+     * @return the language value.
      */
     @Generated
-    public String getLang() {
-        return this.lang;
+    public String getLanguage() {
+        return this.language;
     }
 
     /**
@@ -62,7 +56,7 @@ public final class BatchErrorMessage implements JsonSerializable<BatchErrorMessa
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("lang", this.lang);
+        jsonWriter.writeStringField("lang", this.language);
         jsonWriter.writeStringField("value", this.value);
         return jsonWriter.writeEndObject();
     }
@@ -80,7 +74,7 @@ public final class BatchErrorMessage implements JsonSerializable<BatchErrorMessa
         return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchErrorMessage::new,
             (deserializedBatchErrorMessage, fieldName, reader) -> {
                 if ("lang".equals(fieldName)) {
-                    deserializedBatchErrorMessage.lang = reader.getString();
+                    deserializedBatchErrorMessage.language = reader.getString();
                 } else if ("value".equals(fieldName)) {
                     deserializedBatchErrorMessage.value = reader.getString();
                 } else {
@@ -88,4 +82,10 @@ public final class BatchErrorMessage implements JsonSerializable<BatchErrorMessa
                 }
             });
     }
+
+    /*
+     * The language code of the error message.
+     */
+    @Generated
+    private String language;
 }

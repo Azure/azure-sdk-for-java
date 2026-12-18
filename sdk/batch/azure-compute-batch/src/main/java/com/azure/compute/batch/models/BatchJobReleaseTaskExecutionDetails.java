@@ -23,20 +23,6 @@ public final class BatchJobReleaseTaskExecutionDetails
     implements JsonSerializable<BatchJobReleaseTaskExecutionDetails> {
 
     /*
-     * The time at which the Task started running. If the Task has been restarted or retried, this is the most recent
-     * time at which the Task started running.
-     */
-    @Generated
-    private final OffsetDateTime startTime;
-
-    /*
-     * The time at which the Job Release Task completed. This property is set only if the Task is in the Completed
-     * state.
-     */
-    @Generated
-    private OffsetDateTime endTime;
-
-    /*
      * The current state of the Job Release Task on the Compute Node.
      */
     @Generated
@@ -73,13 +59,6 @@ public final class BatchJobReleaseTaskExecutionDetails
     private BatchTaskContainerExecutionDetails containerInfo;
 
     /*
-     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
-     * and encountered a failure.
-     */
-    @Generated
-    private BatchTaskFailureDetails failureInfo;
-
-    /*
      * The result of the Task execution. If the value is 'failed', then the details of the failure can be found in the
      * failureInfo property.
      */
@@ -89,35 +68,35 @@ public final class BatchJobReleaseTaskExecutionDetails
     /**
      * Creates an instance of BatchJobReleaseTaskExecutionDetails class.
      *
-     * @param startTime the startTime value to set.
+     * @param startedAt the startedAt value to set.
      * @param state the state value to set.
      */
     @Generated
-    private BatchJobReleaseTaskExecutionDetails(OffsetDateTime startTime, BatchJobReleaseTaskState state) {
-        this.startTime = startTime;
+    private BatchJobReleaseTaskExecutionDetails(OffsetDateTime startedAt, BatchJobReleaseTaskState state) {
+        this.startedAt = startedAt;
         this.state = state;
     }
 
     /**
-     * Get the startTime property: The time at which the Task started running. If the Task has been restarted or
+     * Get the startedAt property: The time at which the Task started running. If the Task has been restarted or
      * retried, this is the most recent time at which the Task started running.
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
-     * Get the endTime property: The time at which the Job Release Task completed. This property is set only if the Task
+     * Get the endedAt property: The time at which the Job Release Task completed. This property is set only if the Task
      * is in the Completed state.
      *
-     * @return the endTime value.
+     * @return the endedAt value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
-        return this.endTime;
+    public OffsetDateTime getEndedAt() {
+        return this.endedAt;
     }
 
     /**
@@ -166,25 +145,14 @@ public final class BatchJobReleaseTaskExecutionDetails
     }
 
     /**
-     * Get the containerInfo property: Information about the container under which the Task is executing. This property
-     * is set only if the Task runs in a container context.
+     * Get the failureDetails property: Information describing the Task failure, if any. This property is set only if
+     * the Task is in the completed state and encountered a failure.
      *
-     * @return the containerInfo value.
+     * @return the failureDetails value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
-        return this.containerInfo;
-    }
-
-    /**
-     * Get the failureInfo property: Information describing the Task failure, if any. This property is set only if the
-     * Task is in the completed state and encountered a failure.
-     *
-     * @return the failureInfo value.
-     */
-    @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
-        return this.failureInfo;
+    public BatchTaskFailureDetails getFailureDetails() {
+        return this.failureDetails;
     }
 
     /**
@@ -206,15 +174,15 @@ public final class BatchJobReleaseTaskExecutionDetails
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("state", this.state == null ? null : this.state.toString());
         jsonWriter.writeStringField("endTime",
-            this.endTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endTime));
+            this.endedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endedAt));
         jsonWriter.writeStringField("taskRootDirectory", this.taskRootDirectory);
         jsonWriter.writeStringField("taskRootDirectoryUrl", this.taskRootDirectoryUrl);
         jsonWriter.writeNumberField("exitCode", this.exitCode);
         jsonWriter.writeJsonField("containerInfo", this.containerInfo);
-        jsonWriter.writeJsonField("failureInfo", this.failureInfo);
+        jsonWriter.writeJsonField("failureInfo", this.failureDetails);
         jsonWriter.writeStringField("result", this.result == null ? null : this.result.toString());
         return jsonWriter.writeEndObject();
     }
@@ -231,25 +199,25 @@ public final class BatchJobReleaseTaskExecutionDetails
     @Generated
     public static BatchJobReleaseTaskExecutionDetails fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            OffsetDateTime startTime = null;
+            OffsetDateTime startedAt = null;
             BatchJobReleaseTaskState state = null;
-            OffsetDateTime endTime = null;
+            OffsetDateTime endedAt = null;
             String taskRootDirectory = null;
             String taskRootDirectoryUrl = null;
             Integer exitCode = null;
             BatchTaskContainerExecutionDetails containerInfo = null;
-            BatchTaskFailureDetails failureInfo = null;
+            BatchTaskFailureDetails failureDetails = null;
             BatchTaskExecutionResult result = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("startTime".equals(fieldName)) {
-                    startTime = reader
+                    startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("state".equals(fieldName)) {
                     state = BatchJobReleaseTaskState.fromString(reader.getString());
                 } else if ("endTime".equals(fieldName)) {
-                    endTime = reader
+                    endedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("taskRootDirectory".equals(fieldName)) {
                     taskRootDirectory = reader.getString();
@@ -260,7 +228,7 @@ public final class BatchJobReleaseTaskExecutionDetails
                 } else if ("containerInfo".equals(fieldName)) {
                     containerInfo = BatchTaskContainerExecutionDetails.fromJson(reader);
                 } else if ("failureInfo".equals(fieldName)) {
-                    failureInfo = BatchTaskFailureDetails.fromJson(reader);
+                    failureDetails = BatchTaskFailureDetails.fromJson(reader);
                 } else if ("result".equals(fieldName)) {
                     result = BatchTaskExecutionResult.fromString(reader.getString());
                 } else {
@@ -268,15 +236,47 @@ public final class BatchJobReleaseTaskExecutionDetails
                 }
             }
             BatchJobReleaseTaskExecutionDetails deserializedBatchJobReleaseTaskExecutionDetails
-                = new BatchJobReleaseTaskExecutionDetails(startTime, state);
-            deserializedBatchJobReleaseTaskExecutionDetails.endTime = endTime;
+                = new BatchJobReleaseTaskExecutionDetails(startedAt, state);
+            deserializedBatchJobReleaseTaskExecutionDetails.endedAt = endedAt;
             deserializedBatchJobReleaseTaskExecutionDetails.taskRootDirectory = taskRootDirectory;
             deserializedBatchJobReleaseTaskExecutionDetails.taskRootDirectoryUrl = taskRootDirectoryUrl;
             deserializedBatchJobReleaseTaskExecutionDetails.exitCode = exitCode;
             deserializedBatchJobReleaseTaskExecutionDetails.containerInfo = containerInfo;
-            deserializedBatchJobReleaseTaskExecutionDetails.failureInfo = failureInfo;
+            deserializedBatchJobReleaseTaskExecutionDetails.failureDetails = failureDetails;
             deserializedBatchJobReleaseTaskExecutionDetails.result = result;
             return deserializedBatchJobReleaseTaskExecutionDetails;
         });
+    }
+
+    /*
+     * The time at which the Task started running. If the Task has been restarted or retried, this is the most recent
+     * time at which the Task started running.
+     */
+    @Generated
+    private final OffsetDateTime startedAt;
+
+    /*
+     * The time at which the Job Release Task completed. This property is set only if the Task is in the Completed
+     * state.
+     */
+    @Generated
+    private OffsetDateTime endedAt;
+
+    /*
+     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
+     * and encountered a failure.
+     */
+    @Generated
+    private BatchTaskFailureDetails failureDetails;
+
+    /**
+     * Get the containerInfo property: Information about the container under which the Task is executing. This property
+     * is set only if the Task runs in a container context.
+     *
+     * @return the containerInfo value.
+     */
+    @Generated
+    public BatchTaskContainerExecutionDetails getContainerInfo() {
+        return this.containerInfo;
     }
 }

@@ -27,21 +27,6 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
     private final BatchStartTaskState state;
 
     /*
-     * The time at which the StartTask started running. This value is reset every time the Task is restarted or retried
-     * (that is, this is the most recent time at which the StartTask started running).
-     */
-    @Generated
-    private final OffsetDateTime startTime;
-
-    /*
-     * The time at which the StartTask stopped running. This is the end time of the most recent run of the StartTask, if
-     * that run has completed (even if that run failed and a retry is pending). This element is not present if the
-     * StartTask is currently running.
-     */
-    @Generated
-    private OffsetDateTime endTime;
-
-    /*
      * The exit code of the program specified on the StartTask command line. This property is set only if the StartTask
      * is in the completed state. In general, the exit code for a process reflects the specific convention implemented
      * by the application developer for that process. If you use the exit code value to make decisions in your code, be
@@ -53,35 +38,12 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
     private Integer exitCode;
 
     /*
-     * Information about the container under which the Task is executing. This property is set only if the Task runs in
-     * a container context.
-     */
-    @Generated
-    private BatchTaskContainerExecutionDetails containerInfo;
-
-    /*
-     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
-     * and encountered a failure.
-     */
-    @Generated
-    private BatchTaskFailureDetails failureInfo;
-
-    /*
      * The number of times the Task has been retried by the Batch service. Task application failures (non-zero exit
      * code) are retried, pre-processing errors (the Task could not be run) and file upload errors are not retried. The
      * Batch service will retry the Task up to the limit specified by the constraints.
      */
     @Generated
     private final int retryCount;
-
-    /*
-     * The most recent time at which a retry of the Task started running. This element is present only if the Task was
-     * retried (i.e. retryCount is nonzero). If present, this is typically the same as startTime, but may be different
-     * if the Task has been restarted for reasons other than retry; for example, if the Compute Node was rebooted during
-     * a retry, then the startTime is updated but the lastRetryTime is not.
-     */
-    @Generated
-    private OffsetDateTime lastRetryTime;
 
     /*
      * The result of the Task execution. If the value is 'failed', then the details of the failure can be found in the
@@ -94,13 +56,13 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
      * Creates an instance of BatchStartTaskDetails class.
      *
      * @param state the state value to set.
-     * @param startTime the startTime value to set.
+     * @param startedAt the startedAt value to set.
      * @param retryCount the retryCount value to set.
      */
     @Generated
-    private BatchStartTaskDetails(BatchStartTaskState state, OffsetDateTime startTime, int retryCount) {
+    private BatchStartTaskDetails(BatchStartTaskState state, OffsetDateTime startedAt, int retryCount) {
         this.state = state;
-        this.startTime = startTime;
+        this.startedAt = startedAt;
         this.retryCount = retryCount;
     }
 
@@ -115,26 +77,26 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
     }
 
     /**
-     * Get the startTime property: The time at which the StartTask started running. This value is reset every time the
+     * Get the startedAt property: The time at which the StartTask started running. This value is reset every time the
      * Task is restarted or retried (that is, this is the most recent time at which the StartTask started running).
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
-     * Get the endTime property: The time at which the StartTask stopped running. This is the end time of the most
+     * Get the endedAt property: The time at which the StartTask stopped running. This is the end time of the most
      * recent run of the StartTask, if that run has completed (even if that run failed and a retry is pending). This
      * element is not present if the StartTask is currently running.
      *
-     * @return the endTime value.
+     * @return the endedAt value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
-        return this.endTime;
+    public OffsetDateTime getEndedAt() {
+        return this.endedAt;
     }
 
     /**
@@ -153,25 +115,25 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
     }
 
     /**
-     * Get the containerInfo property: Information about the container under which the Task is executing. This property
-     * is set only if the Task runs in a container context.
+     * Get the containerDetails property: Information about the container under which the Task is executing. This
+     * property is set only if the Task runs in a container context.
      *
-     * @return the containerInfo value.
+     * @return the containerDetails value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
-        return this.containerInfo;
+    public BatchTaskContainerExecutionDetails getContainerDetails() {
+        return this.containerDetails;
     }
 
     /**
-     * Get the failureInfo property: Information describing the Task failure, if any. This property is set only if the
-     * Task is in the completed state and encountered a failure.
+     * Get the failureDetails property: Information describing the Task failure, if any. This property is set only if
+     * the Task is in the completed state and encountered a failure.
      *
-     * @return the failureInfo value.
+     * @return the failureDetails value.
      */
     @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
-        return this.failureInfo;
+    public BatchTaskFailureDetails getFailureDetails() {
+        return this.failureDetails;
     }
 
     /**
@@ -187,16 +149,16 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
     }
 
     /**
-     * Get the lastRetryTime property: The most recent time at which a retry of the Task started running. This element
+     * Get the lastRetriedAt property: The most recent time at which a retry of the Task started running. This element
      * is present only if the Task was retried (i.e. retryCount is nonzero). If present, this is typically the same as
      * startTime, but may be different if the Task has been restarted for reasons other than retry; for example, if the
      * Compute Node was rebooted during a retry, then the startTime is updated but the lastRetryTime is not.
      *
-     * @return the lastRetryTime value.
+     * @return the lastRetriedAt value.
      */
     @Generated
-    public OffsetDateTime getLastRetryTime() {
-        return this.lastRetryTime;
+    public OffsetDateTime getLastRetriedAt() {
+        return this.lastRetriedAt;
     }
 
     /**
@@ -219,15 +181,15 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("state", this.state == null ? null : this.state.toString());
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeIntField("retryCount", this.retryCount);
         jsonWriter.writeStringField("endTime",
-            this.endTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endTime));
+            this.endedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endedAt));
         jsonWriter.writeNumberField("exitCode", this.exitCode);
-        jsonWriter.writeJsonField("containerInfo", this.containerInfo);
-        jsonWriter.writeJsonField("failureInfo", this.failureInfo);
+        jsonWriter.writeJsonField("containerInfo", this.containerDetails);
+        jsonWriter.writeJsonField("failureInfo", this.failureDetails);
         jsonWriter.writeStringField("lastRetryTime",
-            this.lastRetryTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastRetryTime));
+            this.lastRetriedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastRetriedAt));
         jsonWriter.writeStringField("result", this.result == null ? null : this.result.toString());
         return jsonWriter.writeEndObject();
     }
@@ -245,13 +207,13 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
     public static BatchStartTaskDetails fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             BatchStartTaskState state = null;
-            OffsetDateTime startTime = null;
+            OffsetDateTime startedAt = null;
             int retryCount = 0;
-            OffsetDateTime endTime = null;
+            OffsetDateTime endedAt = null;
             Integer exitCode = null;
-            BatchTaskContainerExecutionDetails containerInfo = null;
-            BatchTaskFailureDetails failureInfo = null;
-            OffsetDateTime lastRetryTime = null;
+            BatchTaskContainerExecutionDetails containerDetails = null;
+            BatchTaskFailureDetails failureDetails = null;
+            OffsetDateTime lastRetriedAt = null;
             BatchTaskExecutionResult result = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -259,21 +221,21 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
                 if ("state".equals(fieldName)) {
                     state = BatchStartTaskState.fromString(reader.getString());
                 } else if ("startTime".equals(fieldName)) {
-                    startTime = reader
+                    startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("retryCount".equals(fieldName)) {
                     retryCount = reader.getInt();
                 } else if ("endTime".equals(fieldName)) {
-                    endTime = reader
+                    endedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("exitCode".equals(fieldName)) {
                     exitCode = reader.getNullable(JsonReader::getInt);
                 } else if ("containerInfo".equals(fieldName)) {
-                    containerInfo = BatchTaskContainerExecutionDetails.fromJson(reader);
+                    containerDetails = BatchTaskContainerExecutionDetails.fromJson(reader);
                 } else if ("failureInfo".equals(fieldName)) {
-                    failureInfo = BatchTaskFailureDetails.fromJson(reader);
+                    failureDetails = BatchTaskFailureDetails.fromJson(reader);
                 } else if ("lastRetryTime".equals(fieldName)) {
-                    lastRetryTime = reader
+                    lastRetriedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("result".equals(fieldName)) {
                     result = BatchTaskExecutionResult.fromString(reader.getString());
@@ -282,14 +244,52 @@ public final class BatchStartTaskDetails implements JsonSerializable<BatchStartT
                 }
             }
             BatchStartTaskDetails deserializedBatchStartTaskDetails
-                = new BatchStartTaskDetails(state, startTime, retryCount);
-            deserializedBatchStartTaskDetails.endTime = endTime;
+                = new BatchStartTaskDetails(state, startedAt, retryCount);
+            deserializedBatchStartTaskDetails.endedAt = endedAt;
             deserializedBatchStartTaskDetails.exitCode = exitCode;
-            deserializedBatchStartTaskDetails.containerInfo = containerInfo;
-            deserializedBatchStartTaskDetails.failureInfo = failureInfo;
-            deserializedBatchStartTaskDetails.lastRetryTime = lastRetryTime;
+            deserializedBatchStartTaskDetails.containerDetails = containerDetails;
+            deserializedBatchStartTaskDetails.failureDetails = failureDetails;
+            deserializedBatchStartTaskDetails.lastRetriedAt = lastRetriedAt;
             deserializedBatchStartTaskDetails.result = result;
             return deserializedBatchStartTaskDetails;
         });
     }
+
+    /*
+     * The time at which the StartTask started running. This value is reset every time the Task is restarted or retried
+     * (that is, this is the most recent time at which the StartTask started running).
+     */
+    @Generated
+    private final OffsetDateTime startedAt;
+
+    /*
+     * The time at which the StartTask stopped running. This is the end time of the most recent run of the StartTask, if
+     * that run has completed (even if that run failed and a retry is pending). This element is not present if the
+     * StartTask is currently running.
+     */
+    @Generated
+    private OffsetDateTime endedAt;
+
+    /*
+     * Information about the container under which the Task is executing. This property is set only if the Task runs in
+     * a container context.
+     */
+    @Generated
+    private BatchTaskContainerExecutionDetails containerDetails;
+
+    /*
+     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
+     * and encountered a failure.
+     */
+    @Generated
+    private BatchTaskFailureDetails failureDetails;
+
+    /*
+     * The most recent time at which a retry of the Task started running. This element is present only if the Task was
+     * retried (i.e. retryCount is nonzero). If present, this is typically the same as startTime, but may be different
+     * if the Task has been restarted for reasons other than retry; for example, if the Compute Node was rebooted during
+     * a retry, then the startTime is updated but the lastRetryTime is not.
+     */
+    @Generated
+    private OffsetDateTime lastRetriedAt;
 }

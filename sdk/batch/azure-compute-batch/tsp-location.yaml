@@ -1,4 +1,4 @@
 directory: specification/batch/data-plane/Batch
-commit: 0b01059c3d95a84bc84ff16a4bb0fd10f66f3abd
+commit: 0a8333657afdb0c2fc2769c4ce91bf613e6d0ce6
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 
