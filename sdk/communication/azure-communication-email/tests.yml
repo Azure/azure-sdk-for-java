@@ -7,9 +7,3 @@ extends:
       SafeName: azurecommunicationemail
       TestResourceDirectories:
         - communication/azure-communication-email/
-      # The test resource uses an Azure-managed email domain, which is limited per subscription to
-      # 5 sends per minute, 10 per hour and 20 status polls per hour. Running every matrix leg
-      # exceeds these limits, so live tests run on a single representative leg.
-      MatrixFilters:
-        - JavaTestVersion=^1\.21$
-        - AZURE_TEST_HTTP_CLIENTS=^netty$

@@ -3,6 +3,8 @@
 
 package com.azure.communication.email;
 
+import com.azure.communication.email.models.EmailAttachment;
+import com.azure.communication.email.models.EmailMessage;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.core.test.TestMode;
@@ -12,13 +14,12 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Configuration;
 import org.junit.jupiter.params.provider.Arguments;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.stream.Stream;
-
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 public class EmailTestBase extends TestProxyTestBase {
 
@@ -37,24 +38,37 @@ public class EmailTestBase extends TestProxyTestBase {
 
     @Override
     protected void beforeTest() {
-        // The live Email resource uses an Azure-managed domain with a low per-subscription send quota. Only
-        // EmailLiveTests sends real email, in one message covering every scenario; the per-scenario tests run in
-        // playback and record modes only.
-        assumeFalse(interceptorManager.isLiveMode() && !sendsLiveEmail(),
-            "Per-scenario Email tests are skipped in LIVE mode to stay within the send quota.");
-
         if (!interceptorManager.isLiveMode()) {
             interceptorManager.removeSanitizers("AZSDK3493", "AZSDK3430");
         }
     }
 
     /**
-     * Whether the test class sends real email in LIVE mode.
-     *
-     * @return true if the test class sends real email in LIVE mode.
+     * Creates one message covering every tested scenario: multiple To recipients, CC and BCC recipients, plain-text and
+     * HTML bodies, a file attachment and an inline image. A single message keeps live runs within the Azure-managed
+     * domain's per-subscription send quota.
      */
-    protected boolean sendsLiveEmail() {
-        return false;
+    protected static EmailMessage createMessageCoveringAllScenarios(String subject) {
+        EmailAttachment attachment = new EmailAttachment("attachment.txt", "text/plain", BinaryData.fromString("test"));
+        EmailAttachment inlineAttachment
+            = new EmailAttachment("inlineimage.jpg", "image/png", getRedPngImageData()).setContentId("inline_image");
+
+        return new EmailMessage().setSenderAddress(SENDER_ADDRESS)
+            .setToRecipients(RECIPIENT_ADDRESS, SECOND_RECIPIENT_ADDRESS)
+            .setCcRecipients(RECIPIENT_ADDRESS)
+            .setBccRecipients(RECIPIENT_ADDRESS)
+            .setSubject(subject)
+            .setBodyPlainText("test message")
+            .setBodyHtml("<h1>test message<img src=\"cid:inline_image\"></h1>")
+            .setAttachments(attachment, inlineAttachment);
+    }
+
+    /**
+     * Gets the status poll interval. The Azure-managed domain limits status polls, so poll less often than the
+     * 1-second SDK default when calling the service; playback replays immediately.
+     */
+    protected Duration getPollInterval() {
+        return interceptorManager.isPlaybackMode() ? Duration.ofMillis(1) : Duration.ofSeconds(15);
     }
 
     protected static BinaryData getRedPngImageData() {
