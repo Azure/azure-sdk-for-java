@@ -100,13 +100,13 @@ public final class TestUtils {
 
         while (true) {
             long remaining = deadline - System.nanoTime();
-            if (remaining <= 0) {
+            if (remaining < TimeUnit.MILLISECONDS.toNanos(1)) {
                 throw new IllegalStateException("Timed out waiting for Storage Table entity access.",
                     lastAuthorizationException);
             }
 
             try {
-                Duration attemptTimeout = Duration.ofNanos(Math.max(1, remaining));
+                Duration attemptTimeout = Duration.ofNanos(remaining);
                 probe.apply(attemptTimeout).block(attemptTimeout);
                 return;
             } catch (TableServiceException exception) {
@@ -129,7 +129,7 @@ public final class TestUtils {
             }
 
             remaining = deadline - System.nanoTime();
-            if (remaining <= 0) {
+            if (remaining < TimeUnit.MILLISECONDS.toNanos(1)) {
                 throw new IllegalStateException("Timed out waiting for Storage Table entity access.",
                     lastAuthorizationException);
             }

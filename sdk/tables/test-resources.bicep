@@ -64,6 +64,9 @@ resource primaryAccount 'Microsoft.Storage/storageAccounts@2026-09-01' = if (end
   }
 }
 
+// Existing provisioned-throughput Cosmos test accounts cannot be converted to serverless. For local resources, run
+// Remove-TestResources.ps1 tables -Force, wait for the resource group deletion to complete, then run
+// New-TestResources.ps1 tables before redeploying this template.
 resource Microsoft_DocumentDB_databaseAccounts_primaryAccount 'Microsoft.DocumentDB/databaseAccounts@2026-07-15' = if (endpointType == 'cosmos') {
   name: primaryAccountName
   location: location
