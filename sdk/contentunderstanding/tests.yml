@@ -6,8 +6,6 @@ extends:
     ServiceDirectory: contentunderstanding
     # Run model deployment and UpdateDefaults in the authenticated Azure CLI post-deployment task.
     PersistOidcToken: true
-    # Each matrix job provisions two Foundry accounts and two sets of model deployments in the same region.
-    MaxParallel: 1
     timeoutInMinutes: 150 # how long to run the job before automatically cancelling
     Artifacts:
       - name: azure-ai-contentunderstanding

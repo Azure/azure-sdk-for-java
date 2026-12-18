@@ -73,7 +73,8 @@ class ContentUnderstandingClientTestBase extends TestProxyTestBase {
             contentUnderstandingClientbuilder.addPolicy(interceptorManager.getRecordPolicy())
                 .credential(ContentUnderstandingLiveTestSetup.createCredential());
         } else if (getTestMode() == TestMode.LIVE) {
-            contentUnderstandingClientbuilder.credential(ContentUnderstandingLiveTestSetup.createCredential());
+            contentUnderstandingClientbuilder.credential(ContentUnderstandingLiveTestSetup.createCredential())
+                .addPolicy(new DeploymentPropagationRetryPolicy());
         }
         contentUnderstandingClient = contentUnderstandingClientbuilder.buildClient();
         contentUnderstandingAsyncClient = contentUnderstandingClientbuilder.buildAsyncClient();

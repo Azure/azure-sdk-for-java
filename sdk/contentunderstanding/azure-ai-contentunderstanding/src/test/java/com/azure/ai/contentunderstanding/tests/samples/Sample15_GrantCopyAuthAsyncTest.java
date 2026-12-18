@@ -83,6 +83,8 @@ public class Sample15_GrantCopyAuthAsyncTest extends ContentUnderstandingClientT
         } else {
             if (getTestMode() == TestMode.RECORD) {
                 targetBuilder.addPolicy(interceptorManager.getRecordPolicy());
+            } else {
+                targetBuilder.addPolicy(new DeploymentPropagationRetryPolicy());
             }
             String targetKey = configuration.getTargetKey();
             if (targetKey != null && !targetKey.trim().isEmpty()) {

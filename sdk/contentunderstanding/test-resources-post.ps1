@@ -65,7 +65,7 @@ $modelConfigs = @(
         Format = 'OpenAI'
         Version = '1'
         SkuName = 'GlobalStandard'
-        SkuCapacity = 100  # Rate limit: 100,000 tokens per minute
+        SkuCapacity = 10  # 10,000 tokens per minute; the full live suite uses under 8,000 embedding tokens.
     }
 )
 
@@ -217,6 +217,30 @@ function Update-ContentUnderstandingDefaults {
         modelDeployments = $modelDeploymentsJson
     } | ConvertTo-Json -Depth 10 -Compress
 
+    # Pass the body as a file; Windows Azure CLI argument parsing strips the quotes from inline JSON.
+    $requestBodyFile = [System.IO.Path]::GetTempFileName()
+    [System.IO.File]::WriteAllText($requestBodyFile, $requestBody, [System.Text.UTF8Encoding]::new($false))
+
+    try {
+        return Invoke-UpdateDefaultsWithRetry -Endpoint $Endpoint -AccountName $AccountName `
+            -RequestBody $requestBody -RequestBodyFile $requestBodyFile `
+            -MaxRetries $MaxRetries -RetryDelaySeconds $RetryDelaySeconds
+    }
+    finally {
+        Remove-Item -LiteralPath $requestBodyFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Invoke-UpdateDefaultsWithRetry {
+    param (
+        [string] $Endpoint,
+        [string] $AccountName,
+        [string] $RequestBody,
+        [string] $RequestBodyFile,
+        [int] $MaxRetries,
+        [int] $RetryDelaySeconds
+    )
+
     # Call UpdateDefaults API using az rest
     # Endpoint: {endpoint}/contentunderstanding/defaults?api-version=2025-11-01
     # Method: PATCH
@@ -246,7 +270,7 @@ function Update-ContentUnderstandingDefaults {
                 --url $apiUrl `
                 --resource $resourceUrl `
                 --headers "Content-Type=application/merge-patch+json" `
-                --body $requestBody `
+                --body "@$requestBodyFile" `
                 --output json 2>&1
 
             if ($LASTEXITCODE -eq 0) {

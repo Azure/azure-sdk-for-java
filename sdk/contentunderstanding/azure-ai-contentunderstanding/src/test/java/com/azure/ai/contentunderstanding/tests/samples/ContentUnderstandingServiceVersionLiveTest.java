@@ -85,7 +85,8 @@ public class ContentUnderstandingServiceVersionLiveTest extends ContentUnderstan
         };
         ContentUnderstandingClientBuilder builder = new ContentUnderstandingClientBuilder().endpoint(endpoint)
             .credential(ContentUnderstandingLiveTestSetup.createCredential())
-            .addPolicy(capturePolicy);
+            .addPolicy(capturePolicy)
+            .addPolicy(new DeploymentPropagationRetryPolicy());
         return builder.buildClient();
     }
 
