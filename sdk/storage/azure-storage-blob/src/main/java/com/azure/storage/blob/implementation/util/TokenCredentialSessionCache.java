@@ -4,13 +4,10 @@
 package com.azure.storage.blob.implementation.util;
 
 import com.azure.core.exception.HttpResponseException;
-import com.azure.core.http.HttpMethod;
-import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.rest.Response;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.storage.blob.BlobUrlParts;
 import com.azure.storage.blob.implementation.models.CreateSessionResponse;
 import com.azure.storage.blob.implementation.models.SessionCredentials;
 import com.azure.storage.common.implementation.util.AutoRefreshingCache;
@@ -29,50 +26,31 @@ import java.util.concurrent.locks.ReentrantLock;
 import static com.azure.storage.common.implementation.Constants.HeaderConstants.ERROR_CODE_HEADER_NAME;
 
 /**
- * An SDK-managed, thread-safe session provider that caches credentials per container.
+ * An SDK-managed, thread-safe session cache that acquires session credentials with the requesting client's
+ * {@link com.azure.core.credential.TokenCredential} and caches them per container.
  * <p>
- * The provider owns only the shared session cache. It never owns a pipeline: CreateSession requests are sent by the
- * {@link SessionAcquirer} carried in each {@link SessionRequestContext}, which is bound to the pipeline of the client
- * that made the request. Background and forced refreshes use the acquirer of the most recent caller for that
- * container.
+ * The cache never owns a pipeline: CreateSession requests are sent by the {@link SessionAcquirer} carried in each
+ * {@link SessionRequestContext}, which is bound to the pipeline of the client that made the request. Background and
+ * forced refreshes use the acquirer of the most recent caller for that container.
+ * <p>
+ * If CreateSession fails with HTTP 403, 5xx, or HTTP 400 with the {@code FeatureNotEnabled} error code, the container
+ * is placed in a five minute cooldown during which {@link #getSessionAsync(SessionRequestContext)} completes empty.
+ * Any other acquisition failure is emitted as an error and does not start a cooldown.
  */
-final class ContainerSessionProvider extends SessionProvider {
+final class TokenCredentialSessionCache extends SessionCache {
 
-    private static final ClientLogger LOGGER = new ClientLogger(ContainerSessionProvider.class);
+    private static final ClientLogger LOGGER = new ClientLogger(TokenCredentialSessionCache.class);
     private static final Duration EVICTION_SWEEP_INTERVAL = Duration.ofMinutes(1);
     private static final Duration DEFAULT_EXPIRATION_OFFSET = Duration.ofMinutes(5L);
     private static final String FEATURE_NOT_ENABLED = "FeatureNotEnabled";
 
     private final Clock clock;
-    private final ConcurrentHashMap<String, ContainerSessionCache> containerSessionCaches = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, ContainerEntry> containerEntries = new ConcurrentHashMap<>();
     private final Lock evictionSweepLock = new ReentrantLock();
     private volatile OffsetDateTime nextEvictionSweep;
 
-    ContainerSessionProvider(Clock clock) {
+    TokenCredentialSessionCache(Clock clock) {
         this.clock = Objects.requireNonNull(clock, "'clock' cannot be null.");
-    }
-
-    @Override
-    BlobUrlParts getEligibleRequestParts(HttpRequest request) {
-        if (request == null || request.getHttpMethod() != HttpMethod.GET) {
-            return null;
-        }
-
-        BlobUrlParts parts;
-        try {
-            parts = BlobUrlParts.parse(request.getUrl());
-        } catch (RuntimeException ex) {
-            return null;
-        }
-
-        if (CoreUtils.isNullOrEmpty(parts.getBlobContainerName())
-            || CoreUtils.isNullOrEmpty(parts.getBlobName())
-            || parts.getUnparsedParameters().containsKey("comp")
-            || parts.getUnparsedParameters().containsKey("restype")) {
-            return null;
-        }
-
-        return parts;
     }
 
     @Override
@@ -86,7 +64,7 @@ final class ContainerSessionProvider extends SessionProvider {
             // race with a release still pending on the emitting thread.
             return Mono
                 .using(() -> reserveCache(container, acquirer.getAccountName(), context),
-                    ContainerSessionCache::getSessionAsync, ContainerSessionCache::release, true)
+                    ContainerEntry::getSessionAsync, ContainerEntry::release, true)
                 .cache();
         });
     }
@@ -96,8 +74,8 @@ final class ContainerSessionProvider extends SessionProvider {
         if (context == null) {
             return false;
         }
-        ContainerSessionCache containerSessionCache = containerSessionCaches.get(cacheKey(context));
-        return containerSessionCache != null && containerSessionCache.cache.invalidateValue(rejectedCredential);
+        ContainerEntry entry = containerEntries.get(cacheKey(context));
+        return entry != null && entry.cache.invalidateValue(rejectedCredential);
     }
 
     @Override
@@ -106,13 +84,12 @@ final class ContainerSessionProvider extends SessionProvider {
             return;
         }
         String key = cacheKey(context);
-        ContainerSessionCache containerSessionCache
-            = containerSessionCaches.computeIfPresent(key, (ignored, cache) -> cache.retain());
-        if (containerSessionCache != null) {
+        ContainerEntry entry = containerEntries.computeIfPresent(key, (ignored, cache) -> cache.retain());
+        if (entry != null) {
             try {
-                containerSessionCache.cache.forceRefreshValueInBackground();
+                entry.cache.forceRefreshValueInBackground();
             } finally {
-                containerSessionCache.release();
+                entry.release();
             }
         }
     }
@@ -134,14 +111,14 @@ final class ContainerSessionProvider extends SessionProvider {
         return acquirer;
     }
 
-    private ContainerSessionCache reserveCache(String containerName, String resolvedAccountName,
+    private ContainerEntry reserveCache(String containerName, String resolvedAccountName,
         SessionRequestContext requestContext) {
         String key = normalize(resolvedAccountName) + "/" + normalize(containerName);
         OffsetDateTime now = OffsetDateTime.now(clock);
         evictExpiredCaches(now);
-        return containerSessionCaches.compute(key, (k, existing) -> {
+        return containerEntries.compute(key, (k, existing) -> {
             if (existing == null) {
-                existing = new ContainerSessionCache(this, clock, containerName, resolvedAccountName, requestContext);
+                existing = new ContainerEntry(this, clock, containerName, resolvedAccountName, requestContext);
             }
             existing.latestRequestContext = requestContext;
             return existing.retain();
@@ -164,8 +141,8 @@ final class ContainerSessionProvider extends SessionProvider {
                 return;
             }
             nextEvictionSweep = now.plus(EVICTION_SWEEP_INTERVAL);
-            containerSessionCaches.keySet()
-                .forEach(key -> containerSessionCaches.computeIfPresent(key,
+            containerEntries.keySet()
+                .forEach(key -> containerEntries.computeIfPresent(key,
                     (ignored, cache) -> cache.isExpired(now) ? null : cache));
         } finally {
             evictionSweepLock.unlock();
@@ -223,7 +200,7 @@ final class ContainerSessionProvider extends SessionProvider {
         return normalize(context.getAcquirer().getAccountName()) + "/" + normalize(context.getContainerName());
     }
 
-    private static final class ContainerSessionCache {
+    private static final class ContainerEntry {
         final AutoRefreshingCache<SessionCredential> cache;
         // The most recent caller's acquirer and Context are retained together so refreshes use one client's pipeline
         // and request data. The sweep removes entries with no active references and no unexpired session/cooldown.
@@ -233,7 +210,7 @@ final class ContainerSessionProvider extends SessionProvider {
         private volatile SessionCredential fallback;
         private volatile OffsetDateTime expiration;
 
-        private ContainerSessionCache(ContainerSessionProvider provider, Clock clock, String containerName,
+        private ContainerEntry(TokenCredentialSessionCache owner, Clock clock, String containerName,
             String resolvedAccountName, SessionRequestContext requestContext) {
             this.clock = clock;
             this.latestRequestContext = requestContext;
@@ -245,7 +222,7 @@ final class ContainerSessionProvider extends SessionProvider {
                     acquisition = Mono.just(currentFallback);
                 } else {
                     SessionRequestContext latestContext = latestRequestContext;
-                    acquisition = provider.createSessionAsync(latestContext, containerName, resolvedAccountName)
+                    acquisition = owner.createSessionAsync(latestContext, containerName, resolvedAccountName)
                         .doOnNext(credential -> fallback = null)
                         .onErrorResume(error -> {
                             if (!shouldFallback(error)) {
@@ -254,14 +231,19 @@ final class ContainerSessionProvider extends SessionProvider {
                             SessionCredential newFallback
                                 = SessionCredential.fallback(OffsetDateTime.now(clock).plus(DEFAULT_EXPIRATION_OFFSET));
                             fallback = newFallback;
+                            LOGGER.atWarning()
+                                .addKeyValue("containerName", containerName)
+                                .addKeyValue("cooldownUntil", newFallback.getExpiresAt())
+                                .log("Unable to obtain a session credential. Using bearer token for the container "
+                                    + "until the cooldown ends.", error);
                             return Mono.just(newFallback);
                         });
                 }
                 return acquisition.doOnNext(value -> expiration = value.getExpiresAt());
-            }, ContainerSessionCache::release, true), SessionCredential::getExpiresAt, clock);
+            }, ContainerEntry::release, true), SessionCredential::getExpiresAt, clock);
         }
 
-        private ContainerSessionCache retain() {
+        private ContainerEntry retain() {
             references.incrementAndGet();
             return this;
         }

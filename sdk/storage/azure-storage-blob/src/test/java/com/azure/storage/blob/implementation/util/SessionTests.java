@@ -33,7 +33,6 @@ import com.azure.storage.blob.BlobServiceAsyncClient;
 import com.azure.storage.blob.BlobServiceClient;
 import com.azure.storage.blob.BlobServiceClientBuilder;
 import com.azure.storage.blob.BlobServiceVersion;
-import com.azure.storage.blob.BlobUrlParts;
 import com.azure.storage.blob.SessionContext;
 import com.azure.storage.blob.implementation.accesshelpers.SessionContextAccessor;
 import com.azure.storage.blob.models.BlobStorageException;
@@ -62,6 +61,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -101,6 +102,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 public class SessionTests {
@@ -111,7 +113,7 @@ public class SessionTests {
     private static final String ENDPOINT = "https://account.blob.core.windows.net";
     private static final HttpHeaderName CONSUMER_HEADER = HttpHeaderName.fromString("x-test-consumer");
 
-    private SessionProvider sessionProvider;
+    private SessionCache sessionCache;
     private StorageBearerTokenChallengeAuthorizationPolicy bearerPolicy;
     private SessionAuthenticationPolicy policy;
 
@@ -120,10 +122,8 @@ public class SessionTests {
         if (testInfo.getTestClass().orElse(null) != SessionTests.class) {
             return;
         }
-        sessionProvider = mock(SessionProvider.class);
+        sessionCache = mock(SessionCache.class);
         bearerPolicy = mock(StorageBearerTokenChallengeAuthorizationPolicy.class);
-        when(sessionProvider.getEligibleRequestParts(any()))
-            .thenReturn(BlobUrlParts.parse("https://testaccount.blob.core.windows.net/mycontainer/myblob"));
 
         // Default mock behavior: bearer policy delegates to next policy in the pipeline.
         when(bearerPolicy.process(any(), any())).thenAnswer(invocation -> {
@@ -154,28 +154,27 @@ public class SessionTests {
     @ParameterizedTest
     @EnumSource(value = SessionMode.class, names = { "DISABLED", "ENABLED" })
     public void policyRespectsSessionModeAsync(SessionMode mode) {
-        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionProvider, testAcquirer(), mode);
+        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionCache, testAcquirer(), mode);
         boolean sessionsEnabled = mode == SessionMode.ENABLED;
         if (sessionsEnabled) {
-            when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+            when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
         }
 
         StepVerifier.create(buildPipeline(successTransport()).send(blobGetRequest()))
             .assertNext(response -> assertEquals(200, response.getStatusCode()))
             .verifyComplete();
 
-        verify(sessionProvider, times(sessionsEnabled ? 1 : 0)).getEligibleRequestParts(any());
-        verify(sessionProvider, times(sessionsEnabled ? 1 : 0)).getSessionAsync(any());
+        verify(sessionCache, times(sessionsEnabled ? 1 : 0)).getSessionAsync(any());
         verify(bearerPolicy, times(sessionsEnabled ? 0 : 1)).process(any(), any());
     }
 
     @ParameterizedTest
     @EnumSource(value = SessionMode.class, names = { "DISABLED", "ENABLED" })
     public void policyRespectsSessionModeSync(SessionMode mode) {
-        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionProvider, testAcquirer(), mode);
+        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionCache, testAcquirer(), mode);
         boolean sessionsEnabled = mode == SessionMode.ENABLED;
         if (sessionsEnabled) {
-            when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+            when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
         }
         HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
         when(next.processSync()).thenReturn(new MockHttpResponse(null, 200));
@@ -185,31 +184,30 @@ public class SessionTests {
             assertEquals(200, response.getStatusCode());
         }
 
-        verify(sessionProvider, times(sessionsEnabled ? 1 : 0)).getEligibleRequestParts(any());
-        verify(sessionProvider, times(sessionsEnabled ? 1 : 0)).getSession(any());
+        verify(sessionCache, times(sessionsEnabled ? 1 : 0)).getSession(any());
         verify(bearerPolicy, times(sessionsEnabled ? 0 : 1)).processSync(any(), any());
     }
 
     @Test
     public void policyPassesAcquirerWithoutResolvingAccountNameAsync() {
         SessionAcquirer acquirer = testAcquirer();
-        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionProvider, acquirer, SessionMode.ENABLED);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionCache, acquirer, SessionMode.ENABLED);
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(successTransport()).send(blobGetRequest())).assertNext(response -> {
             assertEquals(200, response.getStatusCode());
             response.close();
         }).verifyComplete();
 
-        verify(sessionProvider).getSessionAsync(argThat(context -> context.getAcquirer() == acquirer));
+        verify(sessionCache).getSessionAsync(argThat(context -> context.getAcquirer() == acquirer));
         verify(bearerPolicy, never()).process(any(), any());
     }
 
     @Test
     public void policyPassesAcquirerWithoutResolvingAccountNameSync() {
         SessionAcquirer acquirer = testAcquirer();
-        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionProvider, acquirer, SessionMode.ENABLED);
-        when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionCache, acquirer, SessionMode.ENABLED);
+        when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
         HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
         when(next.processSync()).thenReturn(new MockHttpResponse(null, 200));
         when(next.clone()).thenReturn(next);
@@ -218,72 +216,58 @@ public class SessionTests {
             assertEquals(200, response.getStatusCode());
         }
 
-        verify(sessionProvider).getSession(argThat(context -> context.getAcquirer() == acquirer));
+        verify(sessionCache).getSession(argThat(context -> context.getAcquirer() == acquirer));
         verify(bearerPolicy, never()).processSync(any(), any());
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 400, 401, 403, 404, 429, 500, 503, 599, 600 })
-    public void uncachedAcquisitionFailureFallsBackForCurrentRequestAsync(int statusCode) {
-        BlobStorageException serverFailure
+    public void sessionCacheErrorIsPropagatedAsync(int statusCode) {
+        BlobStorageException failure
             = new BlobStorageException("CreateSession failed.", new MockHttpResponse(null, statusCode), null);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.error(serverFailure));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.error(failure));
+        AtomicInteger sends = new AtomicInteger();
+        HttpPipeline pipeline = buildPipeline(request -> {
+            sends.incrementAndGet();
+            return Mono.just(new MockHttpResponse(request, 200));
+        });
 
-        HttpClient transport = successTransport();
-        HttpPipeline pipeline = buildPipeline(transport);
+        StepVerifier.create(pipeline.send(blobGetRequest())).verifyErrorSatisfies(error -> assertSame(failure, error));
 
-        StepVerifier.create(pipeline.send(blobGetRequest()))
-            .assertNext(r -> assertEquals(200, r.getStatusCode()))
-            .verifyComplete();
-        StepVerifier.create(pipeline.send(blobGetRequest()))
-            .assertNext(r -> assertEquals(200, r.getStatusCode()))
-            .verifyComplete();
-
-        verify(sessionProvider, times(2)).getSessionAsync(any());
-        verify(bearerPolicy, times(2)).process(any(), any());
+        assertEquals(0, sends.get());
+        verify(sessionCache).getSessionAsync(any());
+        verify(bearerPolicy, never()).process(any(), any());
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 400, 401, 403, 404, 429, 500, 503, 599, 600 })
-    public void uncachedAcquisitionFailureFallsBackForCurrentRequestSync(int statusCode) {
+    public void sessionCacheErrorIsPropagatedSync(int statusCode) {
         BlobStorageException failure
             = new BlobStorageException("CreateSession failed.", new MockHttpResponse(null, statusCode), null);
-        when(sessionProvider.getSession(any())).thenThrow(failure);
+        when(sessionCache.getSession(any())).thenThrow(failure);
         HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
-        when(next.processSync()).thenAnswer(invocation -> new MockHttpResponse(null, 200));
 
-        for (int i = 0; i < 2; i++) {
-            try (HttpResponse response = policy.processSync(createContext(), next)) {
-                assertEquals(200, response.getStatusCode());
-            }
-        }
+        assertSame(failure, assertThrows(BlobStorageException.class, () -> policy.processSync(createContext(), next)));
 
-        verify(sessionProvider, times(2)).getSession(any());
-        verify(bearerPolicy, times(2)).processSync(any(), any());
+        verify(next, never()).processSync();
+        verify(sessionCache).getSession(any());
+        verify(bearerPolicy, never()).processSync(any(), any());
     }
 
     @Test
-    public void policyDoesNotCacheFeatureNotEnabledFailures() {
-        HttpHeaders headers
-            = new HttpHeaders().set(Constants.HeaderConstants.ERROR_CODE_HEADER_NAME, "FeatureNotEnabled");
-        BlobStorageException failure
-            = new BlobStorageException("CreateSession failed.", new MockHttpResponse(null, 400, headers), null);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.error(failure));
+    public void sessionCacheThrowingInsteadOfReturningErrorIsPropagatedAsync() {
+        IllegalStateException failure = new IllegalStateException("Session acquisition failed.");
+        when(sessionCache.getSessionAsync(any())).thenThrow(failure);
 
-        HttpPipeline pipeline = buildPipeline(successTransport());
-        for (int i = 0; i < 2; i++) {
-            StepVerifier.create(pipeline.send(blobGetRequest()))
-                .assertNext(r -> assertEquals(200, r.getStatusCode()))
-                .verifyComplete();
-        }
+        StepVerifier.create(buildPipeline(successTransport()).send(blobGetRequest()))
+            .verifyErrorSatisfies(error -> assertSame(failure, error));
 
-        verify(sessionProvider, times(2)).getSessionAsync(any());
-        verify(bearerPolicy, times(2)).process(any(), any());
+        verify(bearerPolicy, never()).process(any(), any());
     }
 
     @Test
-    public void providerFallbackIsRespectedAsync() {
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.empty())
+    public void sessionCacheFallbackIsRespectedAsync() {
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.empty())
             .thenReturn(Mono.empty())
             .thenReturn(Mono.just(credentialWithToken()));
         HttpPipeline pipeline = buildPipeline(successTransport());
@@ -301,13 +285,13 @@ public class SessionTests {
             .verifyComplete();
 
         assertTrue(isSessionAuthenticated(otherContainerRequest));
-        verify(sessionProvider, times(3)).getSessionAsync(any());
+        verify(sessionCache, times(3)).getSessionAsync(any());
         verify(bearerPolicy, times(2)).process(any(), any());
     }
 
     @Test
-    public void providerFallbackIsRespectedSync() {
-        when(sessionProvider.getSession(any())).thenReturn(null, null, credentialWithToken());
+    public void sessionCacheFallbackIsRespectedSync() {
+        when(sessionCache.getSession(any())).thenReturn(null, null, credentialWithToken());
         HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
         when(next.processSync()).thenAnswer(invocation -> new MockHttpResponse(null, 200));
 
@@ -317,7 +301,7 @@ public class SessionTests {
         sendSessionResponseSync(otherContainerRequest, 200, next);
 
         assertTrue(isSessionAuthenticated(otherContainerRequest));
-        verify(sessionProvider, times(3)).getSession(any());
+        verify(sessionCache, times(3)).getSession(any());
         verify(bearerPolicy, times(2)).processSync(any(), any());
     }
 
@@ -325,7 +309,7 @@ public class SessionTests {
     public void policySignsRequestWithSessionCredential() {
         HttpRequest request = blobGetRequest();
         HttpClient transport = successTransport();
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(transport).send(request))
             .assertNext(r -> assertEquals(200, r.getStatusCode()))
@@ -338,14 +322,14 @@ public class SessionTests {
     @Test
     public void routedRequestIsEvaluatedAgainstAccountAddressAsync() {
         HttpRequest request = routedBlobGetRequest(ACCOUNT_AUTHORITY);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(successTransport()).send(request, routedContext(LAYOUT_ENDPOINT)))
             .assertNext(r -> assertEquals(200, r.getStatusCode()))
             .verifyComplete();
 
         assertTrue(isSessionAuthenticated(request), "Expected the routed request to be session-authenticated.");
-        verify(sessionProvider).getEligibleRequestParts(argThat(this::isAddressedToAccount));
+        verify(sessionCache).getSessionAsync(argThat(SessionTests::isAddressedToAccount));
         verify(bearerPolicy, never()).process(any(), any());
         assertRoutedRequestUnchanged(request);
     }
@@ -353,7 +337,7 @@ public class SessionTests {
     @Test
     public void routedRequestIsEvaluatedAgainstAccountAddressSync() {
         HttpRequest request = routedBlobGetRequest(ACCOUNT_AUTHORITY);
-        when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+        when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
         HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
         when(next.processSync()).thenReturn(new MockHttpResponse(null, 200));
         when(next.clone()).thenReturn(next);
@@ -365,7 +349,7 @@ public class SessionTests {
         }
 
         assertTrue(isSessionAuthenticated(request), "Expected the routed request to be session-authenticated.");
-        verify(sessionProvider).getEligibleRequestParts(argThat(this::isAddressedToAccount));
+        verify(sessionCache).getSession(argThat(SessionTests::isAddressedToAccount));
         verify(bearerPolicy, never()).processSync(any(), any());
         assertRoutedRequestUnchanged(request);
     }
@@ -379,7 +363,7 @@ public class SessionTests {
             .verifyComplete();
 
         assertFalse(isSessionAuthenticated(request));
-        verify(sessionProvider, never()).getSessionAsync(any());
+        verify(sessionCache, never()).getSessionAsync(any());
         verify(bearerPolicy).process(any(), any());
     }
 
@@ -394,7 +378,57 @@ public class SessionTests {
             .verifyComplete();
 
         assertFalse(isSessionAuthenticated(request));
-        verify(sessionProvider, never()).getSessionAsync(any());
+        verify(sessionCache, never()).getSessionAsync(any());
+        verify(bearerPolicy).process(any(), any());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "GET,https://testaccount.blob.core.windows.net/mycontainer/myblob,true",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer/dir/myblob?snapshot=2026-01-01,true",
+        "HEAD,https://testaccount.blob.core.windows.net/mycontainer/myblob,false",
+        "PUT,https://testaccount.blob.core.windows.net/mycontainer/myblob,false",
+        "GET,https://testaccount.blob.core.windows.net,false",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer,false",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer/myblob?comp=tags,false",
+        "GET,https://testaccount.blob.core.windows.net/mycontainer?restype=container&comp=list,false" })
+    public void policyDecidesRequestEligibility(String method, String url, boolean eligible) {
+        assertEquals(eligible,
+            SessionAuthenticationPolicy.isEligibleRequest(new HttpRequest(HttpMethod.valueOf(method), url)));
+    }
+
+    @Test
+    public void ineligibleRequestNeverReachesSessionCache() {
+        HttpRequest request
+            = new HttpRequest(HttpMethod.GET, "https://testaccount.blob.core.windows.net/mycontainer?comp=metadata");
+
+        StepVerifier.create(buildPipeline(successTransport()).send(request))
+            .assertNext(r -> assertEquals(200, r.getStatusCode()))
+            .verifyComplete();
+
+        assertFalse(isSessionAuthenticated(request));
+        verifyNoInteractions(sessionCache);
+        verify(bearerPolicy).process(any(), any());
+    }
+
+    @Test
+    public void ineligibleRequestThenEligibleRequestForSameContainerUsesSession() {
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        HttpPipeline pipeline = buildPipeline(successTransport());
+        HttpRequest ineligible
+            = new HttpRequest(HttpMethod.GET, "https://testaccount.blob.core.windows.net/mycontainer/myblob?comp=tags");
+        HttpRequest eligible = blobGetRequest();
+
+        StepVerifier.create(pipeline.send(ineligible))
+            .assertNext(r -> assertEquals(200, r.getStatusCode()))
+            .verifyComplete();
+        StepVerifier.create(pipeline.send(eligible))
+            .assertNext(r -> assertEquals(200, r.getStatusCode()))
+            .verifyComplete();
+
+        assertFalse(isSessionAuthenticated(ineligible));
+        assertTrue(isSessionAuthenticated(eligible));
+        verify(sessionCache).getSessionAsync(argThat(SessionTests::isForBlob));
         verify(bearerPolicy).process(any(), any());
     }
 
@@ -426,7 +460,7 @@ public class SessionTests {
         request.setHeader(HttpHeaderName.DATE, date);
         WireTapHttpClient transport = bearerFallbackTransport(401);
 
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
         doAnswer(invocation -> {
             assertNull(request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION));
             assertNull(request.getHeaders().getValue(HttpHeaderName.fromString("x-ms-date")));
@@ -443,8 +477,8 @@ public class SessionTests {
         assertNull(request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION));
         // Transport received two dispatches: one for session auth, one for bearer retry.
         assertEquals(2, transport.getRequestCount());
-        verify(sessionProvider, times(1)).getSessionAsync(any());
-        verify(sessionProvider, times(1)).invalidateSession(any(), any());
+        verify(sessionCache, times(1)).getSessionAsync(any());
+        verify(sessionCache, times(1)).invalidateSession(any(), any());
         verify(bearerPolicy, times(1)).process(any(), any());
     }
 
@@ -454,7 +488,7 @@ public class SessionTests {
      */
     @Test
     public void repeatedSessionRejectionsDoNotStartCooldownAsync() {
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         WireTapHttpClient transport = bearerFallbackTransport(401);
         HttpPipeline pipeline = buildPipeline(transport);
@@ -465,13 +499,13 @@ public class SessionTests {
                 .verifyComplete();
         }
 
-        verify(sessionProvider, times(4)).getSessionAsync(any());
+        verify(sessionCache, times(4)).getSessionAsync(any());
         assertEquals(8, transport.getRequestCount());
     }
 
     @Test
     public void sessionAcquisitionContinuesAcrossAcceptedAndRejectedResponses() {
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         WireTapHttpClient transport = sessionRejectionTransportWithAcceptedSecondRequest();
         HttpPipeline pipeline = buildPipeline(transport);
@@ -483,14 +517,14 @@ public class SessionTests {
         }
 
         // Every request attempts session authentication, regardless of the preceding response.
-        verify(sessionProvider, times(5)).getSessionAsync(any());
+        verify(sessionCache, times(5)).getSessionAsync(any());
     }
 
     @Test
     public void sessionRejectionsDoNotSuppressAcquisitionAfterTimeAdvances() {
         MutableClock clock = new MutableClock(Instant.parse("2026-06-19T00:00:00Z"));
         policy = createPolicy(clock);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         WireTapHttpClient transport = bearerFallbackTransport(401);
         HttpPipeline pipeline = buildPipeline(transport);
@@ -500,7 +534,7 @@ public class SessionTests {
                 .assertNext(r -> assertEquals(200, r.getStatusCode()))
                 .verifyComplete();
         }
-        verify(sessionProvider, times(4)).getSessionAsync(any());
+        verify(sessionCache, times(4)).getSessionAsync(any());
 
         clock.advance(Duration.ofMinutes(5));
 
@@ -508,7 +542,7 @@ public class SessionTests {
             .assertNext(r -> assertEquals(200, r.getStatusCode()))
             .verifyComplete();
 
-        verify(sessionProvider, times(5)).getSessionAsync(any());
+        verify(sessionCache, times(5)).getSessionAsync(any());
     }
 
     @ParameterizedTest
@@ -516,7 +550,7 @@ public class SessionTests {
     public void policyReturnsNonFallbackStatusWithoutRetryAsync(int statusCode) {
         HttpRequest request = blobGetRequest();
         WireTapHttpClient transport = new WireTapHttpClient(statusCodeTransport(statusCode));
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(transport).send(request))
             .assertNext(r -> assertEquals(statusCode, r.getStatusCode()))
@@ -531,7 +565,7 @@ public class SessionTests {
     public void policyReturnsBearerFailureWithoutFurtherFallbackAsync(int statusCode) {
         HttpRequest request = blobGetRequest();
         WireTapHttpClient transport = new WireTapHttpClient(statusCodeTransport(statusCode));
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(transport).send(request))
             .assertNext(r -> assertEquals(statusCode, r.getStatusCode()))
@@ -543,35 +577,35 @@ public class SessionTests {
     }
 
     @Test
-    public void sessionExpiringHintRequestsProviderRefresh() {
+    public void sessionExpiringHintRequestsCacheRefresh() {
         HttpRequest request = blobGetRequest();
         HttpHeaders responseHeaders
             = new HttpHeaders().set(HttpHeaderName.fromString("x-ms-auth-info"), "session_expiring");
         HttpClient transport = responseTransport(200, responseHeaders);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(transport).send(request))
             .assertNext(r -> assertEquals(200, r.getStatusCode()))
             .verifyComplete();
 
-        // The policy delegates the hint to refreshSession; the provider owns refresh timing and backoff.
-        verify(sessionProvider, times(1)).getSessionAsync(any());
-        verify(sessionProvider, times(1)).refreshSession(any());
+        // The policy delegates the hint to refreshSession; the cache owns refresh timing and backoff.
+        verify(sessionCache, times(1)).getSessionAsync(any());
+        verify(sessionCache, times(1)).refreshSession(any());
     }
 
     @Test
     public void noSessionExpiringHintDoesNotForceBackgroundRefresh() {
         HttpRequest request = blobGetRequest();
         HttpClient transport = successTransport();
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(transport).send(request))
             .assertNext(r -> assertEquals(200, r.getStatusCode()))
             .verifyComplete();
 
-        // Without the hint, the policy does not explicitly request a refresh from the provider.
-        verify(sessionProvider, times(1)).getSessionAsync(any());
-        verify(sessionProvider, never()).refreshSession(any());
+        // Without the hint, the policy does not explicitly request a refresh from the cache.
+        verify(sessionCache, times(1)).getSessionAsync(any());
+        verify(sessionCache, never()).refreshSession(any());
     }
 
     @Test
@@ -585,7 +619,7 @@ public class SessionTests {
             .set(HttpHeaderName.RANGE, "bytes=0-1023");
 
         HttpClient transport = successTransport();
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(cred));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(cred));
 
         StepVerifier.create(buildPipeline(transport).send(request))
             .assertNext(r -> assertEquals(200, r.getStatusCode()))
@@ -606,7 +640,7 @@ public class SessionTests {
         HttpHeaderName dateHeader = HttpHeaderName.fromString("x-ms-date");
         String staleDate = "Thu, 24 Sep 2026 00:00:00 GMT";
         request.setHeader(dateHeader, staleDate);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(successTransport()).send(request)).assertNext(response -> {
             assertEquals(200, response.getStatusCode());
@@ -626,7 +660,7 @@ public class SessionTests {
         HttpHeaderName dateHeader = HttpHeaderName.fromString("x-ms-date");
         String staleDate = "Thu, 24 Sep 2026 00:00:00 GMT";
         request.setHeader(dateHeader, staleDate);
-        when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+        when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
 
         sendSessionResponseSync(request, 200);
 
@@ -645,7 +679,7 @@ public class SessionTests {
         HttpResponse initialResponse = mock(HttpResponse.class);
         HttpResponse retriedResponse = mock(HttpResponse.class);
 
-        when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+        when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
         when(next.clone()).thenReturn(retryNext);
         when(next.processSync()).thenReturn(initialResponse);
         when(retryNext.processSync()).thenReturn(retriedResponse);
@@ -665,7 +699,7 @@ public class SessionTests {
             verify(initialResponse, times(1)).close();
             verify(next, times(1)).processSync();
             verify(retryNext, times(1)).processSync();
-            verify(sessionProvider, times(1)).invalidateSession(any(), any());
+            verify(sessionCache, times(1)).invalidateSession(any(), any());
         }
     }
 
@@ -677,7 +711,7 @@ public class SessionTests {
         HttpPipelineNextSyncPolicy retryNext = mock(HttpPipelineNextSyncPolicy.class);
         HttpResponse unavailableResponse = mock(HttpResponse.class);
 
-        when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+        when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
         when(next.clone()).thenReturn(retryNext);
         when(next.processSync()).thenReturn(unavailableResponse);
         when(unavailableResponse.getStatusCode()).thenReturn(statusCode);
@@ -692,7 +726,7 @@ public class SessionTests {
 
     @Test
     public void repeatedSessionRejectionsDoNotStartCooldownSync() {
-        when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+        when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
 
         for (int i = 0; i < 4; i++) {
             HttpPipelineCallContext context = createContext();
@@ -710,54 +744,54 @@ public class SessionTests {
             policy.processSync(context, next).close();
         }
 
-        verify(sessionProvider, times(4)).getSession(any());
+        verify(sessionCache, times(4)).getSession(any());
     }
 
     @Test
     public void syncPolicyUsesGetSessionOverride() {
-        when(sessionProvider.getSession(any())).thenReturn(credentialWithToken());
+        when(sessionCache.getSession(any())).thenReturn(credentialWithToken());
         HttpRequest request = blobGetRequest();
 
         sendSessionResponseSync(request, 200);
 
         assertTrue(isSessionAuthenticated(request));
-        verify(sessionProvider)
-            .getSession(argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName())
-                && "mycontainer".equals(context.getContainerName())));
-        verify(sessionProvider, never()).getSessionAsync(any());
+        verify(sessionCache).getSession(
+            argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName()) && isForBlob(context)));
+        verify(sessionCache, never()).getSessionAsync(any());
         verify(bearerPolicy, never()).processSync(any(), any());
     }
 
     @Test
     public void syncPolicyUsesDefaultGetSession() {
-        when(sessionProvider.getSession(any())).thenCallRealMethod();
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSession(any())).thenCallRealMethod();
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
         HttpRequest request = blobGetRequest();
 
         sendSessionResponseSync(request, 200);
 
         assertTrue(isSessionAuthenticated(request));
-        verify(sessionProvider).getSession(any());
-        verify(sessionProvider).getSessionAsync(any());
+        verify(sessionCache).getSession(any());
+        verify(sessionCache).getSessionAsync(any());
         verify(bearerPolicy, never()).processSync(any(), any());
     }
 
     @Test
-    public void syncPolicyFallsBackWhenDefaultGetSessionFails() {
-        when(sessionProvider.getSession(any())).thenCallRealMethod();
-        when(sessionProvider.getSessionAsync(any()))
-            .thenReturn(Mono.error(new IllegalStateException("Session acquisition failed.")));
+    public void syncPolicyPropagatesDefaultGetSessionFailure() {
+        IllegalStateException failure = new IllegalStateException("Session acquisition failed.");
+        when(sessionCache.getSession(any())).thenCallRealMethod();
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.error(failure));
+        HttpPipelineNextSyncPolicy next = mock(HttpPipelineNextSyncPolicy.class);
 
-        sendSessionResponseSync(blobGetRequest(), 200);
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> policy.processSync(createContext(), next)));
 
-        verify(sessionProvider).getSession(any());
-        verify(sessionProvider).getSessionAsync(any());
-        verify(bearerPolicy).processSync(any(), any());
+        verify(sessionCache).getSession(any());
+        verify(sessionCache).getSessionAsync(any());
+        verify(bearerPolicy, never()).processSync(any(), any());
     }
 
     @Test
     public void asyncPolicyUsesGetSessionAsync() {
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
         HttpRequest request = blobGetRequest();
 
         StepVerifier.create(buildPipeline(successTransport()).send(request)).assertNext(response -> {
@@ -766,18 +800,17 @@ public class SessionTests {
         }).verifyComplete();
 
         assertTrue(isSessionAuthenticated(request));
-        verify(sessionProvider)
-            .getSessionAsync(argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName())
-                && "mycontainer".equals(context.getContainerName())));
-        verify(sessionProvider, never()).getSession(any());
+        verify(sessionCache).getSessionAsync(
+            argThat(context -> "testaccount".equals(context.getAcquirer().getAccountName()) && isForBlob(context)));
+        verify(sessionCache, never()).getSession(any());
         verify(bearerPolicy, never()).process(any(), any());
     }
 
     @Test
     public void asyncPolicyGetsContainerNameFromCustomEndpoint() {
-        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionProvider,
+        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionCache,
             testAcquirer("https://custom.endpoint.example"), SessionMode.ENABLED);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
         HttpRequest request = new HttpRequest(HttpMethod.GET, "https://custom.endpoint.example/mycontainer/myblob");
 
         StepVerifier.create(buildPipeline(successTransport()).send(request)).assertNext(response -> {
@@ -785,7 +818,7 @@ public class SessionTests {
             response.close();
         }).verifyComplete();
 
-        verify(sessionProvider).getSessionAsync(argThat(context -> "mycontainer".equals(context.getContainerName())));
+        verify(sessionCache).getSessionAsync(argThat(SessionTests::isForBlob));
     }
 
     @Test
@@ -798,7 +831,7 @@ public class SessionTests {
         }).verifyComplete();
 
         assertFalse(isSessionAuthenticated(request));
-        verify(sessionProvider, never()).getSessionAsync(any());
+        verify(sessionCache, never()).getSessionAsync(any());
         verify(bearerPolicy).process(any(), any());
     }
 
@@ -813,21 +846,21 @@ public class SessionTests {
     @Test
     public void sessionRequestContextCarriesPolicyAcquirer() {
         SessionAcquirer acquirer = testAcquirer();
-        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionProvider, acquirer, SessionMode.ENABLED);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionCache, acquirer, SessionMode.ENABLED);
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(successTransport()).send(blobGetRequest())).assertNext(response -> {
             assertEquals(200, response.getStatusCode());
             response.close();
         }).verifyComplete();
 
-        verify(sessionProvider).getSessionAsync(argThat(context -> context.getAcquirer() == acquirer));
+        verify(sessionCache).getSessionAsync(argThat(context -> context.getAcquirer() == acquirer));
     }
 
     @Test
     public void sessionRequestContextCarriesOriginatingContext() {
         Context originatingContext = new Context("test-key", "test-value");
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credentialWithToken()));
 
         StepVerifier.create(buildPipeline(successTransport()).send(blobGetRequest(), originatingContext))
             .assertNext(response -> {
@@ -836,7 +869,7 @@ public class SessionTests {
             })
             .verifyComplete();
 
-        verify(sessionProvider).getSessionAsync(argThat(context -> context.getContext() == originatingContext));
+        verify(sessionCache).getSessionAsync(argThat(context -> context.getContext() == originatingContext));
     }
 
     @ParameterizedTest
@@ -852,7 +885,7 @@ public class SessionTests {
             HttpPipelineNextSyncPolicy nextPolicy = invocation.getArgument(1);
             return nextPolicy.processSync();
         });
-        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionProvider,
+        policy = new SessionAuthenticationPolicy(bearerPolicy, sessionCache,
             new SessionAcquirer("https://testaccount.blob.core.windows.net", null, "testaccount",
                 acquisitionBearerPolicy),
             SessionMode.ENABLED);
@@ -862,7 +895,6 @@ public class SessionTests {
         for (Context context : new Context[] { acquisition, Context.NONE }) {
             HttpRequest request = new HttpRequest(HttpMethod.POST,
                 "https://testaccount.blob.core.windows.net/mycontainer?restype=container&comp=session");
-            when(sessionProvider.getEligibleRequestParts(any())).thenReturn(null);
             if (sync) {
                 try (HttpResponse response = pipeline.sendSync(request, context)) {
                     assertEquals(200, response.getStatusCode());
@@ -882,16 +914,16 @@ public class SessionTests {
             verify(acquisitionBearerPolicy, times(1)).process(any(), any());
             verify(bearerPolicy, times(1)).process(any(), any());
         }
-        verify(sessionProvider, never()).getSessionAsync(any());
-        verify(sessionProvider, never()).getSession(any());
+        verify(sessionCache, never()).getSessionAsync(any());
+        verify(sessionCache, never()).getSession(any());
     }
 
     @ParameterizedTest
     @CsvSource({ "true,200", "false,200", "true,401", "false,401" })
     public void sessionRejectionFallsBackOnEachTransportAttempt(boolean sync, int finalStatusCode) {
         SessionCredential credential = credentialWithToken();
-        when(sessionProvider.getSession(any())).thenReturn(credential);
-        when(sessionProvider.getSessionAsync(any())).thenReturn(Mono.just(credential));
+        when(sessionCache.getSession(any())).thenReturn(credential);
+        when(sessionCache.getSessionAsync(any())).thenReturn(Mono.just(credential));
         AtomicInteger sends = new AtomicInteger();
         HttpClient transport = request -> {
             int attempt = sends.incrementAndGet();
@@ -908,18 +940,18 @@ public class SessionTests {
             try (HttpResponse response = pipeline.sendSync(blobGetRequest(), Context.NONE)) {
                 assertEquals(finalStatusCode, response.getStatusCode());
             }
-            verify(sessionProvider, times(2)).getSession(any());
+            verify(sessionCache, times(2)).getSession(any());
             verify(bearerPolicy, times(2)).processSync(any(), any());
         } else {
             StepVerifier.create(pipeline.send(blobGetRequest())).assertNext(response -> {
                 assertEquals(finalStatusCode, response.getStatusCode());
                 response.close();
             }).verifyComplete();
-            verify(sessionProvider, times(2)).getSessionAsync(any());
+            verify(sessionCache, times(2)).getSessionAsync(any());
             verify(bearerPolicy, times(2)).process(any(), any());
         }
         assertEquals(4, sends.get());
-        verify(sessionProvider, times(2)).invalidateSession(any(), org.mockito.ArgumentMatchers.same(credential));
+        verify(sessionCache, times(2)).invalidateSession(any(), org.mockito.ArgumentMatchers.same(credential));
     }
 
     @Nested
@@ -945,12 +977,12 @@ public class SessionTests {
 
         @ParameterizedTest
         @ValueSource(booleans = { true, false })
-        public void sharedOptionsReuseProviderAcrossIndependentClients(boolean customOptions) {
+        public void sharedOptionsReuseCacheAcrossIndependentClients(boolean customOptions) {
             SessionContext options
                 = (customOptions ? new SessionContext(ENDPOINT, new MockTokenCredential()) : new SessionContext())
                     .setSessionMode(SessionMode.ENABLED);
             BlobServiceClient first = serviceClientBuilder().sessionContext(options).buildClient();
-            SessionProvider provider = existingProvider(options);
+            SessionCache cache = existingCache(options);
             BlobServiceClient second = serviceClientBuilder().sessionContext(options).buildClient();
             serviceClientBuilder().sessionContext(options).buildAsyncClient();
 
@@ -958,33 +990,33 @@ public class SessionTests {
             assertSame(first.getHttpPipeline(),
                 first.getBlobContainerClient("container").getBlobClient("blob").getHttpPipeline());
             assertNotSame(first.getHttpPipeline(), second.getHttpPipeline());
-            assertSame(provider, existingProvider(options));
+            assertSame(cache, existingCache(options));
 
             SessionContext separate
                 = (customOptions ? new SessionContext(ENDPOINT, new MockTokenCredential()) : new SessionContext())
                     .setSessionMode(SessionMode.ENABLED);
             serviceClientBuilder().sessionContext(separate).buildClient();
-            assertNotSame(provider, existingProvider(separate));
+            assertNotSame(cache, existingCache(separate));
         }
 
         @Test
-        public void concurrentBuildersInitializeOnlyOneProvider() throws Exception {
+        public void concurrentBuildersInitializeOnlyOneCache() throws Exception {
             SessionContext options = new SessionContext().setSessionMode(SessionMode.ENABLED);
             ExecutorService executor = Executors.newFixedThreadPool(4);
             CountDownLatch start = new CountDownLatch(1);
-            List<Future<SessionProvider>> results = new ArrayList<>();
+            List<Future<SessionCache>> results = new ArrayList<>();
             try {
                 for (int i = 0; i < 4; i++) {
                     results.add(executor.submit(() -> {
                         assertTrue(start.await(10, TimeUnit.SECONDS));
                         serviceClientBuilder().sessionContext(options).buildClient();
-                        return existingProvider(options);
+                        return existingCache(options);
                     }));
                 }
                 start.countDown();
-                SessionProvider provider = results.get(0).get(30, TimeUnit.SECONDS);
-                for (Future<SessionProvider> result : results) {
-                    assertSame(provider, result.get(30, TimeUnit.SECONDS));
+                SessionCache cache = results.get(0).get(30, TimeUnit.SECONDS);
+                for (Future<SessionCache> result : results) {
+                    assertSame(cache, result.get(30, TimeUnit.SECONDS));
                 }
             } finally {
                 start.countDown();
@@ -1016,7 +1048,7 @@ public class SessionTests {
             "false,true,false",
             "false,false,true",
             "false,false,false" })
-        public void sharedProviderAcquiresThroughCallingClientsPipeline(boolean customOptions, boolean asyncFirst,
+        public void sharedCacheAcquiresThroughCallingClientsPipeline(boolean customOptions, boolean asyncFirst,
             boolean sameTransport) {
             ConcurrentHashMap<String, AtomicInteger> acquisitions = new ConcurrentHashMap<>();
             ConcurrentHashMap<String, AtomicInteger> downloads = new ConcurrentHashMap<>();
@@ -1278,17 +1310,21 @@ public class SessionTests {
         }
 
         @Test
-        public void requestContextRequiresContainerAndAcquirer() {
+        public void requestContextRequiresUrlAndAcquirer() throws MalformedURLException {
             SessionAcquirer acquirer
                 = new SessionAcquirer("https://testaccount.blob.core.windows.net", null, "testaccount", null);
+            URL url = new URL("https://testaccount.blob.core.windows.net/container/blob");
 
-            assertThrows(IllegalArgumentException.class, () -> new SessionRequestContext(null, acquirer, Context.NONE));
-            assertThrows(IllegalArgumentException.class, () -> new SessionRequestContext("", acquirer, Context.NONE));
-            assertThrows(NullPointerException.class, () -> new SessionRequestContext("container", null, Context.NONE));
-            assertThrows(NullPointerException.class, () -> new SessionRequestContext("container", acquirer, null));
+            assertThrows(NullPointerException.class, () -> new SessionRequestContext(null, acquirer, Context.NONE));
+            assertThrows(IllegalArgumentException.class,
+                () -> new SessionRequestContext(new URL("https://testaccount.blob.core.windows.net"), acquirer,
+                    Context.NONE));
+            assertThrows(NullPointerException.class, () -> new SessionRequestContext(url, null, Context.NONE));
+            assertThrows(NullPointerException.class, () -> new SessionRequestContext(url, acquirer, null));
 
             Context originatingContext = new Context("test-key", "test-value");
-            SessionRequestContext context = new SessionRequestContext("container", acquirer, originatingContext);
+            SessionRequestContext context = new SessionRequestContext(url, acquirer, originatingContext);
+            assertSame(url, context.getUrl());
             assertEquals("container", context.getContainerName());
             assertSame(acquirer, context.getAcquirer());
             assertSame(originatingContext, context.getContext());
@@ -1305,9 +1341,9 @@ public class SessionTests {
 
     // Helpers
 
-    private static SessionProvider existingProvider(SessionContext options) {
-        return SessionContextAccessor.getOrCreateSessionProvider(options, SessionProvider.class, () -> {
-            throw new AssertionError("The builder must initialize the provider.");
+    private static SessionCache existingCache(SessionContext options) {
+        return SessionContextAccessor.getOrCreateSessionCache(options, SessionCache.class, () -> {
+            throw new AssertionError("The builder must initialize the session cache.");
         });
     }
 
@@ -1484,8 +1520,7 @@ public class SessionTests {
     }
 
     private SessionAuthenticationPolicy createPolicy(Clock clock) {
-        return new SessionAuthenticationPolicy(bearerPolicy, sessionProvider, testAcquirer(), SessionMode.ENABLED,
-            clock);
+        return new SessionAuthenticationPolicy(bearerPolicy, sessionCache, testAcquirer(), SessionMode.ENABLED, clock);
     }
 
     private static SessionAcquirer testAcquirer() {
@@ -1558,8 +1593,13 @@ public class SessionTests {
         }
     }
 
-    private boolean isAddressedToAccount(HttpRequest request) {
-        return ACCOUNT_AUTHORITY.equals(request.getUrl().getAuthority());
+    private static boolean isForBlob(SessionRequestContext context) {
+        return "/mycontainer/myblob".equals(context.getUrl().getPath())
+            && "mycontainer".equals(context.getContainerName());
+    }
+
+    private static boolean isAddressedToAccount(SessionRequestContext context) {
+        return ACCOUNT_AUTHORITY.equals(context.getUrl().getAuthority()) && isForBlob(context);
     }
 
     private static void assertRoutedRequestUnchanged(HttpRequest request) {

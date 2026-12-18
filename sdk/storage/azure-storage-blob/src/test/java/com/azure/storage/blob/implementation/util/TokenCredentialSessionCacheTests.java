@@ -19,6 +19,7 @@ import com.azure.storage.blob.BlobServiceVersion;
 import com.azure.storage.blob.BlobServiceClientBuilder;
 import com.azure.storage.blob.implementation.accesshelpers.SessionContextAccessor;
 import com.azure.storage.blob.SessionContext;
+import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.common.policy.RequestRetryOptions;
 import com.azure.storage.common.policy.RetryPolicyType;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +37,8 @@ import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
 
 import java.lang.reflect.Field;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -66,23 +69,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Deterministic, network-free tests for {@link ContainerSessionProvider}'s time-based, per-container caching
+ * Deterministic, network-free tests for {@link TokenCredentialSessionCache}'s time-based, per-container caching
  * behavior.
  * <p>
- * These tests drive {@link ContainerSessionProvider} with an injectable {@link Clock} and a fake HTTP transport
+ * These tests drive {@link TokenCredentialSessionCache} with an injectable {@link Clock} and a fake HTTP transport
  * ({@link CreateSessionTransport}) so the expiry, proactive-refresh, and per-container independence logic
  * can be exercised without waiting for real credential expiration or hitting the service.
- * {@link ContainerSessionApiTests} covers session acquisition through the service client; these tests
+ * {@link TokenCredentialSessionCacheApiTests} covers session acquisition through the service client; these tests
  * focus on cache timing, returned credentials, and CreateSession call counts. Per-container acquisition
- * cooldown is shared across clients using the same options. Tests inject a clock-controlled provider into options;
- * {@link SessionTests} covers provider creation and sharing through the public builders.
+ * cooldown is shared across clients using the same options. Tests inject a clock-controlled cache into options;
+ * {@link SessionTests} covers cache creation and sharing through the public builders.
  */
 @Isolated("Virtual-time tests temporarily replace Reactor schedulers.")
 @Execution(ExecutionMode.SAME_THREAD)
-public class ContainerSessionProviderCacheTests {
+public class TokenCredentialSessionCacheTests {
 
     private static final String ACCOUNT_NAME = "testaccount";
     private static final String CONTAINER_A = "container-a";
@@ -100,7 +104,7 @@ public class ContainerSessionProviderCacheTests {
 
     private MutableClock clock;
     private CreateSessionTransport httpClient;
-    private ContainerSessionProvider provider;
+    private TokenCredentialSessionCache sessionCache;
     private SessionAcquirer acquirer;
     private SessionContext sessionContext;
 
@@ -109,12 +113,12 @@ public class ContainerSessionProviderCacheTests {
         clock = new MutableClock(TEST_START);
         httpClient = new CreateSessionTransport();
 
-        configureProvider();
+        configureCache();
     }
 
     @Test
-    public void policiesUsingSameProviderShareSessionsAndInvalidationSync() {
-        configureTestProvider();
+    public void policiesUsingSameCacheShareSessionsAndInvalidationSync() {
+        configureTestCache();
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_B, "container-b-token", now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plusMinutes(20));
@@ -137,8 +141,8 @@ public class ContainerSessionProviderCacheTests {
     }
 
     @Test
-    public void policiesUsingSameProviderShareSessionsAndInvalidationAsync() {
-        configureTestProvider();
+    public void policiesUsingSameCacheShareSessionsAndInvalidationAsync() {
+        configureTestCache();
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_B, "container-b-token", now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plusMinutes(20));
@@ -160,8 +164,8 @@ public class ContainerSessionProviderCacheTests {
     }
 
     @Test
-    public void providerSharesSessionsBetweenSyncAndAsyncClients() {
-        configureTestProvider();
+    public void cacheSharesSessionsBetweenSyncAndAsyncClients() {
+        configureTestCache();
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plusMinutes(20));
         HttpPipeline sync = independentClientPipeline();
@@ -183,7 +187,7 @@ public class ContainerSessionProviderCacheTests {
      */
     @Test
     public void acquisitionAndRefreshUseTheCallingClientsPipeline() {
-        configureTestProvider();
+        configureTestCache();
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plusMinutes(20));
         HttpPipeline first = namedClientPipeline("first");
@@ -193,7 +197,7 @@ public class ContainerSessionProviderCacheTests {
         assertAsyncToken(second, CONTAINER_A, FIRST_TOKEN);
         assertEquals(Collections.singletonList("first"), httpClient.getAcquiringClients());
 
-        provider.refreshSession(contextFor(CONTAINER_A));
+        sessionCache.refreshSession(contextFor(CONTAINER_A));
         waitForRequestCount(CONTAINER_A, 2);
 
         assertEquals(Arrays.asList("first", "second"), httpClient.getAcquiringClients());
@@ -238,14 +242,14 @@ public class ContainerSessionProviderCacheTests {
 
     @ParameterizedTest
     @CsvSource({ "403,", "500,", "503,", "599,", "400,FeatureNotEnabled", "400,featurenotenabled" })
-    public void policiesUsingSameProviderShareCooldownAndExpirationSync(int status, String errorCode) {
+    public void policiesUsingSameCacheShareCooldownAndExpirationSync(int status, String errorCode) {
         enqueueCooldown(status, errorCode);
         HttpPipeline first = independentClientPipeline();
         assertSyncToken(first, CONTAINER_A, null);
         assertSyncToken(independentClientPipeline(), CONTAINER_A, null);
         assertSyncToken(first, CONTAINER_B, "container-b-token");
         clock.advance(Duration.ofMinutes(5).minusSeconds(1));
-        provider.refreshSession(contextFor(CONTAINER_A));
+        sessionCache.refreshSession(contextFor(CONTAINER_A));
         assertSyncToken(independentClientPipeline(), CONTAINER_A, null);
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
         clock.advance(Duration.ofSeconds(1));
@@ -256,14 +260,14 @@ public class ContainerSessionProviderCacheTests {
 
     @ParameterizedTest
     @CsvSource({ "403,", "500,", "503,", "599,", "400,FeatureNotEnabled", "400,featurenotenabled" })
-    public void policiesUsingSameProviderShareCooldownAndExpirationAsync(int status, String errorCode) {
+    public void policiesUsingSameCacheShareCooldownAndExpirationAsync(int status, String errorCode) {
         enqueueCooldown(status, errorCode);
         HttpPipeline first = independentAsyncClientPipeline();
         assertAsyncToken(first, CONTAINER_A, null);
         assertAsyncToken(independentAsyncClientPipeline(), CONTAINER_A, null);
         assertAsyncToken(first, CONTAINER_B, "container-b-token");
         clock.advance(Duration.ofMinutes(5).minusSeconds(1));
-        provider.refreshSession(contextFor(CONTAINER_A));
+        sessionCache.refreshSession(contextFor(CONTAINER_A));
         assertAsyncToken(independentAsyncClientPipeline(), CONTAINER_A, null);
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
         clock.advance(Duration.ofSeconds(1));
@@ -274,49 +278,52 @@ public class ContainerSessionProviderCacheTests {
 
     @ParameterizedTest
     @CsvSource({ "400,", "401,", "404,", "429,", "600,", "400,OtherError" })
-    public void otherAcquisitionFailuresDoNotStartCooldownSync(int status, String errorCode) {
+    public void otherAcquisitionFailuresArePropagatedWithoutCooldownSync(int status, String errorCode) {
         enqueueCooldown(status, errorCode);
-        assertSyncToken(independentClientPipeline(), CONTAINER_A, null);
+        BlobStorageException error = assertThrows(BlobStorageException.class,
+            () -> independentClientPipeline().sendSync(dataRequest(CONTAINER_A), Context.NONE));
+        assertEquals(status, error.getStatusCode());
         assertSyncToken(independentClientPipeline(), CONTAINER_A, SECOND_TOKEN);
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
     }
 
     @ParameterizedTest
     @CsvSource({ "400,", "401,", "404,", "429,", "600,", "400,OtherError" })
-    public void otherAcquisitionFailuresDoNotStartCooldownAsync(int status, String errorCode) {
+    public void otherAcquisitionFailuresArePropagatedWithoutCooldownAsync(int status, String errorCode) {
         enqueueCooldown(status, errorCode);
-        assertAsyncToken(independentAsyncClientPipeline(), CONTAINER_A, null);
+        StepVerifier.create(independentAsyncClientPipeline().send(dataRequest(CONTAINER_A)))
+            .verifyErrorSatisfies(error -> assertEquals(status, ((BlobStorageException) error).getStatusCode()));
         assertAsyncToken(independentAsyncClientPipeline(), CONTAINER_A, SECOND_TOKEN);
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
     }
 
     @Test
-    public void suppliedProviderHonorsAccountOverrideAndSeparatesSigningAccountsSync() {
+    public void suppliedCacheHonorsAccountOverrideAndSeparatesSigningAccountsSync() {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plusMinutes(20));
         HttpPipeline original = overrideAccountBuilder().buildClient().getHttpPipeline();
         assertSyncToken(original, CONTAINER_A, FIRST_TOKEN);
         sessionContext.setAccountName(null);
         assertEquals("override-account",
-            provider.getSession(contextFor(CONTAINER_A, "override-account")).getAccountName());
+            sessionCache.getSession(contextFor(CONTAINER_A, "override-account")).getAccountName());
         assertSyncToken(independentClientPipeline(), CONTAINER_A, SECOND_TOKEN);
-        assertEquals(ACCOUNT_NAME, provider.getSession(contextFor(CONTAINER_A)).getAccountName());
+        assertEquals(ACCOUNT_NAME, sessionCache.getSession(contextFor(CONTAINER_A)).getAccountName());
         assertSyncToken(original, CONTAINER_A, FIRST_TOKEN);
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
     }
 
     @Test
-    public void suppliedProviderHonorsAccountOverrideAndSeparatesSigningAccountsAsync() {
+    public void suppliedCacheHonorsAccountOverrideAndSeparatesSigningAccountsAsync() {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plusMinutes(20));
         HttpPipeline original = overrideAccountBuilder().buildAsyncClient().getHttpPipeline();
         assertAsyncToken(original, CONTAINER_A, FIRST_TOKEN);
         sessionContext.setAccountName(null);
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A, "override-account")))
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A, "override-account")))
             .assertNext(credential -> assertEquals("override-account", credential.getAccountName()))
             .verifyComplete();
         assertAsyncToken(independentAsyncClientPipeline(), CONTAINER_A, SECOND_TOKEN);
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A)))
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A)))
             .assertNext(credential -> assertEquals(ACCOUNT_NAME, credential.getAccountName()))
             .verifyComplete();
         assertAsyncToken(original, CONTAINER_A, FIRST_TOKEN);
@@ -341,7 +348,7 @@ public class ContainerSessionProviderCacheTests {
             assertEquals(200, response.getStatusCode());
             assertAuthorization(response.getRequest(), FIRST_TOKEN);
         }
-        SessionCredential credential = provider.getSession(contextFor(CONTAINER_A, expectedAccountName));
+        SessionCredential credential = sessionCache.getSession(contextFor(CONTAINER_A, expectedAccountName));
         assertEquals(expectedAccountName, credential.getAccountName());
         assertEquals(FIRST_TOKEN, credential.getSessionToken());
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
@@ -366,7 +373,7 @@ public class ContainerSessionProviderCacheTests {
             assertAuthorization(response.getRequest(), FIRST_TOKEN);
             response.close();
         }).verifyComplete();
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A, expectedAccountName)))
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A, expectedAccountName)))
             .assertNext(credential -> {
                 assertEquals(expectedAccountName, credential.getAccountName());
                 assertEquals(FIRST_TOKEN, credential.getSessionToken());
@@ -386,7 +393,7 @@ public class ContainerSessionProviderCacheTests {
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plus(SESSION_LIFETIME.multipliedBy(2)));
 
         // First request: cold cache mints a good token and uses it.
-        SessionCredential firstRequest = provider.getSession(contextFor(CONTAINER_A));
+        SessionCredential firstRequest = sessionCache.getSession(contextFor(CONTAINER_A));
         assertEquals(FIRST_TOKEN, firstRequest.getSessionToken());
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
 
@@ -394,7 +401,7 @@ public class ContainerSessionProviderCacheTests {
         clock.advance(SESSION_LIFETIME.plusSeconds(1));
 
         // Second request: the cached token is expired by time, so a new session is created instead of reused.
-        SessionCredential secondRequest = provider.getSession(contextFor(CONTAINER_A));
+        SessionCredential secondRequest = sessionCache.getSession(contextFor(CONTAINER_A));
         assertEquals(SECOND_TOKEN, secondRequest.getSessionToken());
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
     }
@@ -404,11 +411,11 @@ public class ContainerSessionProviderCacheTests {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         enqueueSessionResponse(CONTAINER_B, "container-b-token", now().plusMinutes(20));
 
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
         clock.advance(Duration.ofMinutes(1));
 
-        assertEquals("container-b-token", provider.getSession(contextFor(CONTAINER_B)).getSessionToken());
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals("container-b-token", sessionCache.getSession(contextFor(CONTAINER_B)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
     }
 
@@ -416,13 +423,13 @@ public class ContainerSessionProviderCacheTests {
     public void evictionSweepRemovesExpiredEntries() {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(1));
         enqueueSessionResponse(CONTAINER_B, SECOND_TOKEN, now().plusMinutes(1));
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
-        assertEquals(SECOND_TOKEN, provider.getSession(contextFor(CONTAINER_B)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(SECOND_TOKEN, sessionCache.getSession(contextFor(CONTAINER_B)).getSessionToken());
         assertEquals(2, sessionCaches().size());
         clock.advance(Duration.ofMinutes(1));
 
         enqueueSessionResponse("trigger", "trigger-token", now().plusMinutes(20));
-        assertEquals("trigger-token", provider.getSession(contextFor("trigger")).getSessionToken());
+        assertEquals("trigger-token", sessionCache.getSession(contextFor("trigger")).getSessionToken());
 
         assertEquals(1, sessionCaches().size());
         assertTrue(sessionCaches().containsKey(ACCOUNT_NAME + "/trigger"));
@@ -436,12 +443,12 @@ public class ContainerSessionProviderCacheTests {
         httpClient.enqueueResponse(CONTAINER_B,
             request -> Mono.just(buildResponse(request, SECOND_TOKEN, now().plusMinutes(1)))
                 .publishOn(Schedulers.boundedElastic()));
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
-        assertEquals(SECOND_TOKEN, provider.getSession(contextFor(CONTAINER_B)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(SECOND_TOKEN, sessionCache.getSession(contextFor(CONTAINER_B)).getSessionToken());
         clock.advance(Duration.ofMinutes(1));
 
         enqueueSessionResponse("trigger", "trigger-token", now().plusMinutes(20));
-        assertEquals("trigger-token", provider.getSession(contextFor("trigger")).getSessionToken());
+        assertEquals("trigger-token", sessionCache.getSession(contextFor("trigger")).getSessionToken());
 
         assertEquals(1, sessionCaches().size());
     }
@@ -454,7 +461,7 @@ public class ContainerSessionProviderCacheTests {
         } else {
             httpClient.enqueueResponse(CONTAINER_A, request -> Mono.just(new MockHttpResponse(request, 404)));
         }
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
         assertEquals(1, sessionCaches().size());
         assertTrue(sessionCaches().containsKey(ACCOUNT_NAME + "/" + CONTAINER_A));
 
@@ -470,7 +477,7 @@ public class ContainerSessionProviderCacheTests {
     public void pendingAcquisitionSurvivesSweepAfterCallerCancellation(boolean retry) {
         if (retry) {
             enqueueFailure(CONTAINER_A);
-            StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
+            StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
         }
         Sinks.One<HttpResponse> pending = Sinks.one();
         AtomicReference<HttpRequest> request = new AtomicReference<>();
@@ -480,7 +487,7 @@ public class ContainerSessionProviderCacheTests {
             return pending.asMono().doOnCancel(cancellations::incrementAndGet);
         });
 
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A)))
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A)))
             .then(() -> assertEquals(retry ? 2 : 1, httpClient.getRequestCount(CONTAINER_A)))
             .thenCancel()
             .verify();
@@ -491,7 +498,7 @@ public class ContainerSessionProviderCacheTests {
             sweepWithAnotherContainer();
             assertSame(entry, sessionCaches().get(ACCOUNT_NAME + "/" + CONTAINER_A));
             assertEquals(0, cancellations.get());
-            StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A))).then(() -> {
+            StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A))).then(() -> {
                 assertEquals(retry ? 2 : 1, httpClient.getRequestCount(CONTAINER_A));
                 assertEquals(Sinks.EmitResult.OK,
                     pending.tryEmitValue(buildResponse(request.get(), FIRST_TOKEN, now().plusMinutes(20))));
@@ -505,7 +512,7 @@ public class ContainerSessionProviderCacheTests {
     public void cancelledCallersFailedAcquisitionIsEvicted() {
         Sinks.One<HttpResponse> pending = Sinks.one();
         httpClient.enqueueResponse(CONTAINER_A, request -> pending.asMono());
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A))).thenCancel().verify();
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A))).thenCancel().verify();
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
 
         assertEquals(Sinks.EmitResult.OK, pending.tryEmitError(new IllegalStateException("CreateSession failed.")));
@@ -519,7 +526,7 @@ public class ContainerSessionProviderCacheTests {
     @ValueSource(booleans = { false, true })
     public void pendingRefreshSurvivesSweepAfterCredentialExpiration(boolean forced) {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
         Object entry = sessionCaches().get(ACCOUNT_NAME + "/" + CONTAINER_A);
         Sinks.One<HttpResponse> pending = Sinks.one();
         AtomicReference<HttpRequest> request = new AtomicReference<>();
@@ -528,17 +535,17 @@ public class ContainerSessionProviderCacheTests {
             return pending.asMono();
         });
         if (forced) {
-            provider.refreshSession(contextFor(CONTAINER_A));
+            sessionCache.refreshSession(contextFor(CONTAINER_A));
         } else {
             clock.advance(SESSION_LIFETIME.minusSeconds(2));
-            assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+            assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
         }
         try {
             assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
             clock.advance(SESSION_LIFETIME);
             sweepWithAnotherContainer();
             assertSame(entry, sessionCaches().get(ACCOUNT_NAME + "/" + CONTAINER_A));
-            StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A))).then(() -> {
+            StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A))).then(() -> {
                 assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
                 assertEquals(Sinks.EmitResult.OK,
                     pending.tryEmitValue(buildResponse(request.get(), SECOND_TOKEN, now().plusMinutes(20))));
@@ -554,10 +561,10 @@ public class ContainerSessionProviderCacheTests {
         StepVerifier.withVirtualTime(() -> {
             // Construct the entry only after virtual time installs the timeout scheduler.
             enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
-            assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+            assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
             httpClient.enqueueResponse(CONTAINER_A,
                 request -> Mono.<HttpResponse>never().doOnCancel(cancellations::incrementAndGet));
-            provider.refreshSession(contextFor(CONTAINER_A));
+            sessionCache.refreshSession(contextFor(CONTAINER_A));
             clock.advance(SESSION_LIFETIME);
             sweepWithAnotherContainer();
             assertTrue(sessionCaches().containsKey(ACCOUNT_NAME + "/" + CONTAINER_A));
@@ -574,7 +581,7 @@ public class ContainerSessionProviderCacheTests {
     @ValueSource(booleans = { false, true })
     public void lookupReservationSurvivesSweepBeforeAcquisitionSubscription(boolean cancel) throws Exception {
         enqueueFailure(CONTAINER_A);
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
         Object entry = sessionCaches().get(ACCOUNT_NAME + "/" + CONTAINER_A);
         Sinks.One<HttpResponse> pending = Sinks.one();
         AtomicReference<HttpRequest> request = new AtomicReference<>();
@@ -596,7 +603,7 @@ public class ContainerSessionProviderCacheTests {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         AtomicReference<Subscription> subscription = new AtomicReference<>();
         Future<CompletableFuture<SessionCredential>> first = executor.submit(
-            () -> provider.getSessionAsync(contextFor(CONTAINER_A)).doOnSubscribe(subscription::set).toFuture());
+            () -> sessionCache.getSessionAsync(contextFor(CONTAINER_A)).doOnSubscribe(subscription::set).toFuture());
         try {
             awaitLatch(lookupReserved);
             if (cancel) {
@@ -604,7 +611,8 @@ public class ContainerSessionProviderCacheTests {
             }
             sweepWithAnotherContainer();
             assertSame(entry, sessionCaches().get(ACCOUNT_NAME + "/" + CONTAINER_A));
-            CompletableFuture<SessionCredential> second = provider.getSessionAsync(contextFor(CONTAINER_A)).toFuture();
+            CompletableFuture<SessionCredential> second
+                = sessionCache.getSessionAsync(contextFor(CONTAINER_A)).toFuture();
             resume.countDown();
             CompletableFuture<SessionCredential> firstResult = first.get(5, TimeUnit.SECONDS);
             assertFalse(firstResult.isDone());
@@ -637,11 +645,11 @@ public class ContainerSessionProviderCacheTests {
         });
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plusMinutes(20));
 
-        assertEquals(null, provider.getSession(contextFor(CONTAINER_A)));
+        assertEquals(null, sessionCache.getSession(contextFor(CONTAINER_A)));
         clock.advance(Duration.ofMinutes(1));
         enqueueSessionResponse(CONTAINER_B, "container-b-token", now().plusMinutes(20));
-        assertEquals("container-b-token", provider.getSession(contextFor(CONTAINER_B)).getSessionToken());
-        assertEquals(null, provider.getSession(contextFor(CONTAINER_A)));
+        assertEquals("container-b-token", sessionCache.getSession(contextFor(CONTAINER_B)).getSessionToken());
+        assertEquals(null, sessionCache.getSession(contextFor(CONTAINER_A)));
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
     }
 
@@ -649,7 +657,7 @@ public class ContainerSessionProviderCacheTests {
     public void concurrentAccessAtSweepBoundaryRetainsValidCache() throws Exception {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plusMinutes(20));
         SessionRequestContext context = contextFor(CONTAINER_A);
-        assertEquals(FIRST_TOKEN, provider.getSession(context).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(context).getSessionToken());
         clock.advance(Duration.ofMinutes(1));
 
         int callerCount = 16;
@@ -662,7 +670,7 @@ public class ContainerSessionProviderCacheTests {
                 results.add(executor.submit(() -> {
                     ready.countDown();
                     start.await();
-                    return provider.getSession(context);
+                    return sessionCache.getSession(context);
                 }));
             }
             awaitLatch(ready);
@@ -678,10 +686,10 @@ public class ContainerSessionProviderCacheTests {
     }
 
     @Test
-    public void absentExpirationUsesProviderClock() {
+    public void absentExpirationUsesCacheClock() {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, null);
 
-        SessionCredential credential = provider.getSession(contextFor(CONTAINER_A));
+        SessionCredential credential = sessionCache.getSession(contextFor(CONTAINER_A));
 
         assertEquals(now().plus(SESSION_LIFETIME), credential.getExpiresAt());
     }
@@ -695,17 +703,17 @@ public class ContainerSessionProviderCacheTests {
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plus(SESSION_LIFETIME.multipliedBy(2)));
         SessionRequestContext context = contextFor(CONTAINER_A);
 
-        SessionCredential firstCredential = provider.getSession(context);
+        SessionCredential firstCredential = sessionCache.getSession(context);
 
         // Replace the cached credential before reporting a rejection of the original one.
         clock.advance(SESSION_LIFETIME.minusSeconds(2));
-        assertEquals(FIRST_TOKEN, provider.getSession(context).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(context).getSessionToken());
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
-        assertEquals(SECOND_TOKEN, waitForToken(() -> provider.getSession(context)).getSessionToken());
+        assertEquals(SECOND_TOKEN, waitForToken(() -> sessionCache.getSession(context)).getSessionToken());
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
 
-        assertFalse(provider.invalidateSession(context, firstCredential));
-        assertEquals(SECOND_TOKEN, provider.getSession(context).getSessionToken());
+        assertFalse(sessionCache.invalidateSession(context, firstCredential));
+        assertEquals(SECOND_TOKEN, sessionCache.getSession(context).getSessionToken());
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
     }
 
@@ -721,8 +729,8 @@ public class ContainerSessionProviderCacheTests {
         enqueueSessionResponse(CONTAINER_B, SECOND_TOKEN, now().plus(SESSION_LIFETIME));
 
         // Mint an initial session for each container.
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
-        assertEquals(SECOND_TOKEN, provider.getSession(contextFor(CONTAINER_B)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(SECOND_TOKEN, sessionCache.getSession(contextFor(CONTAINER_B)).getSessionToken());
 
         // Advance past container A's jittered refresh window (both containers were minted at the same time,
         // so this is also past B's refresh window by clock time - but B must only refresh once *it* is
@@ -731,7 +739,7 @@ public class ContainerSessionProviderCacheTests {
 
         // Touching container A triggers its background refresh. The refresh runs on a background
         // subscription, so poll briefly rather than asserting the call count immediately.
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
         waitForRequestCount(CONTAINER_A, 2);
         assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
 
@@ -750,14 +758,14 @@ public class ContainerSessionProviderCacheTests {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
 
         // First request mints the token.
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
 
         // Advance only slightly - well before 80% of (lifetime minus the safety buffer).
         clock.advance(Duration.ofSeconds(30));
 
         // Several more requests reuse the same token; no refresh is triggered.
         for (int i = 0; i < 3; i++) {
-            assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+            assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
         }
 
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
@@ -771,14 +779,14 @@ public class ContainerSessionProviderCacheTests {
     public void cachedValueIsReusedOnLaterAsyncRequests() {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
 
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A)))
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A)))
             .assertNext(credential -> assertEquals(FIRST_TOKEN, credential.getSessionToken()))
             .verifyComplete();
 
         // Advance well short of 80% of (lifetime minus the safety buffer).
         clock.advance(Duration.ofSeconds(30));
 
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A)))
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A)))
             .assertNext(credential -> assertEquals(FIRST_TOKEN, credential.getSessionToken()))
             .verifyComplete();
 
@@ -794,10 +802,10 @@ public class ContainerSessionProviderCacheTests {
         enqueueFailure(CONTAINER_A);
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
 
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A))).verifyError();
 
         // The failure left no cached value behind, so the retry mints a fresh one.
-        StepVerifier.create(provider.getSessionAsync(contextFor(CONTAINER_A)))
+        StepVerifier.create(sessionCache.getSessionAsync(contextFor(CONTAINER_A)))
             .assertNext(credential -> assertEquals(FIRST_TOKEN, credential.getSessionToken()))
             .verifyComplete();
 
@@ -812,28 +820,28 @@ public class ContainerSessionProviderCacheTests {
     public void containerNameLookupIsCaseInsensitive() {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
 
-        assertEquals(FIRST_TOKEN, provider.getSession(contextFor(CONTAINER_A)).getSessionToken());
+        assertEquals(FIRST_TOKEN, sessionCache.getSession(contextFor(CONTAINER_A)).getSessionToken());
         assertEquals(FIRST_TOKEN,
-            provider.getSession(contextFor(CONTAINER_A.toUpperCase(Locale.ROOT))).getSessionToken());
+            sessionCache.getSession(contextFor(CONTAINER_A.toUpperCase(Locale.ROOT))).getSessionToken());
 
         assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
     }
 
     @Test
-    public void refreshAndInvalidationAreOwnedByProvider() {
+    public void refreshAndInvalidationAreOwnedByCache() {
         enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
         enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plus(SESSION_LIFETIME));
         enqueueSessionResponse(CONTAINER_A, "third-session-token", now().plus(SESSION_LIFETIME));
         SessionRequestContext context = contextFor(CONTAINER_A);
 
-        SessionCredential first = provider.getSession(context);
-        provider.refreshSession(context);
-        SessionCredential second = waitForToken(() -> provider.getSession(context));
+        SessionCredential first = sessionCache.getSession(context);
+        sessionCache.refreshSession(context);
+        SessionCredential second = waitForToken(() -> sessionCache.getSession(context));
 
-        assertFalse(provider.invalidateSession(context, first));
-        assertTrue(provider.invalidateSession(context, second));
-        assertFalse(provider.invalidateSession(context, second));
-        assertEquals("third-session-token", provider.getSession(context).getSessionToken());
+        assertFalse(sessionCache.invalidateSession(context, first));
+        assertTrue(sessionCache.invalidateSession(context, second));
+        assertFalse(sessionCache.invalidateSession(context, second));
+        assertEquals("third-session-token", sessionCache.getSession(context).getSessionToken());
         assertEquals(3, httpClient.getRequestCount(CONTAINER_A));
     }
 
@@ -849,10 +857,10 @@ public class ContainerSessionProviderCacheTests {
         });
         SessionRequestContext context = contextFor(CONTAINER_A);
         ExecutorService executor = Executors.newSingleThreadExecutor();
-        Future<SessionCredential> syncResult = executor.submit(() -> provider.getSession(context));
+        Future<SessionCredential> syncResult = executor.submit(() -> sessionCache.getSession(context));
         try {
             awaitLatch(requestStarted);
-            CompletableFuture<SessionCredential> asyncResult = provider.getSessionAsync(context).toFuture();
+            CompletableFuture<SessionCredential> asyncResult = sessionCache.getSessionAsync(context).toFuture();
             assertFalse(syncResult.isDone());
             assertFalse(asyncResult.isDone());
             assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
@@ -863,8 +871,8 @@ public class ContainerSessionProviderCacheTests {
             SessionCredential credential = syncResult.get(5, TimeUnit.SECONDS);
             assertEquals(FIRST_TOKEN, credential.getSessionToken());
             assertSame(credential, asyncResult.get(5, TimeUnit.SECONDS));
-            assertSame(credential, provider.getSession(context));
-            StepVerifier.create(provider.getSessionAsync(context))
+            assertSame(credential, sessionCache.getSession(context));
+            StepVerifier.create(sessionCache.getSessionAsync(context))
                 .assertNext(value -> assertSame(credential, value))
                 .verifyComplete();
             assertEquals(1, httpClient.getRequestCount(CONTAINER_A));
@@ -875,17 +883,17 @@ public class ContainerSessionProviderCacheTests {
         }
     }
 
-    private void configureProvider() {
+    private void configureCache() {
         HttpPipeline pipeline = new HttpPipelineBuilder().httpClient(httpClient).build();
-        provider = new ContainerSessionProvider(clock);
+        sessionCache = new TokenCredentialSessionCache(clock);
         acquirer = new SessionAcquirer("https://" + ACCOUNT_NAME + ".blob.core.windows.net",
             BlobServiceVersion.getLatest(), ACCOUNT_NAME, null).bind(pipeline);
         initializeSessionContext();
     }
 
-    private void configureTestProvider() {
+    private void configureTestCache() {
         clock = new MutableClock(Instant.now());
-        configureProvider();
+        configureCache();
     }
 
     private void enqueueContextAwareSessionResponse() {
@@ -932,7 +940,7 @@ public class ContainerSessionProviderCacheTests {
     private BlobServiceClientBuilder accountResolutionBuilder(String endpoint, String accountName) {
         sessionContext
             = new SessionContext().setSessionMode(SessionContext.SessionMode.ENABLED).setAccountName(accountName);
-        SessionContextAccessor.getOrCreateSessionProvider(sessionContext, SessionProvider.class, () -> provider);
+        SessionContextAccessor.getOrCreateSessionCache(sessionContext, SessionCache.class, () -> sessionCache);
         return independentClientBuilder().endpoint(endpoint);
     }
 
@@ -954,7 +962,7 @@ public class ContainerSessionProviderCacheTests {
         sessionContext
             = new SessionContext("https://" + ACCOUNT_NAME + ".blob.core.windows.net", new MockTokenCredential())
                 .setSessionMode(SessionContext.SessionMode.ENABLED);
-        SessionContextAccessor.getOrCreateSessionProvider(sessionContext, SessionProvider.class, () -> provider);
+        SessionContextAccessor.getOrCreateSessionCache(sessionContext, SessionCache.class, () -> sessionCache);
     }
 
     private HttpPipeline independentClientPipeline() {
@@ -994,9 +1002,9 @@ public class ContainerSessionProviderCacheTests {
 
     private Map<?, ?> sessionCaches() {
         try {
-            Field field = ContainerSessionProvider.class.getDeclaredField("containerSessionCaches");
+            Field field = TokenCredentialSessionCache.class.getDeclaredField("containerEntries");
             field.setAccessible(true);
-            return (Map<?, ?>) field.get(provider);
+            return (Map<?, ?>) field.get(sessionCache);
         } catch (ReflectiveOperationException ex) {
             throw new AssertionError(ex);
         }
@@ -1005,7 +1013,7 @@ public class ContainerSessionProviderCacheTests {
     private void sweepWithAnotherContainer() {
         clock.advance(Duration.ofMinutes(1));
         enqueueSessionResponse(CONTAINER_B, "container-b-token", now().plusMinutes(20));
-        assertEquals("container-b-token", provider.getSession(contextFor(CONTAINER_B)).getSessionToken());
+        assertEquals("container-b-token", sessionCache.getSession(contextFor(CONTAINER_B)).getSessionToken());
     }
 
     private static void awaitLatch(CountDownLatch latch) {
@@ -1053,14 +1061,22 @@ public class ContainerSessionProviderCacheTests {
     }
 
     private SessionRequestContext contextFor(String containerName) {
-        return new SessionRequestContext(containerName, acquirer, Context.NONE);
+        return new SessionRequestContext(blobUrl(containerName), acquirer, Context.NONE);
     }
 
     private SessionRequestContext contextFor(String containerName, String accountName) {
         SessionAcquirer accountAcquirer
             = new SessionAcquirer("https://" + ACCOUNT_NAME + ".blob.core.windows.net", BlobServiceVersion.getLatest(),
                 accountName, null).bind(new HttpPipelineBuilder().httpClient(httpClient).build());
-        return new SessionRequestContext(containerName, accountAcquirer, Context.NONE);
+        return new SessionRequestContext(blobUrl(containerName), accountAcquirer, Context.NONE);
+    }
+
+    private static URL blobUrl(String containerName) {
+        try {
+            return new URL("https://" + ACCOUNT_NAME + ".blob.core.windows.net/" + containerName + "/blob");
+        } catch (MalformedURLException ex) {
+            throw new IllegalArgumentException(ex);
+        }
     }
 
     private OffsetDateTime now() {

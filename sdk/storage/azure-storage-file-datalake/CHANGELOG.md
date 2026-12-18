@@ -6,6 +6,9 @@
 - Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- When session authentication is enabled, session acquisition failures other than HTTP 403, 5xx, or HTTP 400 with the
+  `FeatureNotEnabled` error code are now thrown to the caller. Previously, the request silently fell back to bearer
+  token authentication.
 - Shared key SAS generation now throws `IllegalArgumentException` if `requestHeaders` (`srh`) or
   `requestQueryParameters` (`srq`) contains entries. Use a user delegation SAS to require these headers or query
   parameters. Shared key SAS tokens generated previously did not enforce them.
