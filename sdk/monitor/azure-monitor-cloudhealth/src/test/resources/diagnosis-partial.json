@@ -1,0 +1,27 @@
+{
+  "value": [
+    {
+      "entityName": "backend-api",
+      "nonContributingDependencyNames": [],
+      "evidence": {
+        "healthState": "Unknown",
+        "outcome": "HealthUnknown",
+        "determiningInputCategories": [],
+        "signals": [
+          {
+            "kind": "Signal",
+            "signalName": "cpu-utilization",
+            "healthState": "Unknown",
+            "history": {
+              "status": "Unavailable",
+              "truncated": false,
+              "value": []
+            }
+          }
+        ],
+        "dependencies": [],
+        "signalGroupAggregations": []
+      }
+    }
+  ]
+}
