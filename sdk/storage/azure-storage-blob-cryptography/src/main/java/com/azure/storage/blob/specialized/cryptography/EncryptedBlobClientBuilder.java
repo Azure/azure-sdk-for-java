@@ -45,6 +45,7 @@ import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobContainerAsyncClient;
 import com.azure.storage.blob.BlobServiceVersion;
 import com.azure.storage.blob.BlobUrlParts;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.implementation.models.EncryptionScope;
 import com.azure.storage.blob.implementation.util.BlobUserAgentModificationPolicy;
 import com.azure.storage.blob.implementation.util.BuilderHelper;
@@ -151,6 +152,7 @@ public final class EncryptedBlobClientBuilder implements TokenCredentialTrait<En
     private BlobServiceVersion version;
     private CpkInfo customerProvidedKey;
     private EncryptionScope encryptionScope;
+    private Integer defaultRequestPriority;
     private BlobClientSideEncryptionOptions clientSideEncryptionOptions;
 
     /**
@@ -254,8 +256,8 @@ public final class EncryptedBlobClientBuilder implements TokenCredentialTrait<En
 
         return new EncryptedBlobAsyncClient(addBlobUserAgentModificationPolicy(getHttpPipeline()), endpoint,
             serviceVersion, accountName, containerName, blobName, snapshot, customerProvidedKey, encryptionScope,
-            keyWrapper, keyWrapAlgorithm, versionId, encryptionVersion, requiresEncryption,
-            clientSideEncryptionOptions);
+            keyWrapper, keyWrapAlgorithm, versionId, encryptionVersion, requiresEncryption, clientSideEncryptionOptions,
+            defaultRequestPriority);
     }
 
     private HttpPipeline addBlobUserAgentModificationPolicy(HttpPipeline pipeline) {
@@ -871,6 +873,22 @@ public final class EncryptedBlobClientBuilder implements TokenCredentialTrait<En
     }
 
     /**
+     * Sets the default priority, from 0 through 7, that the service applies to every request sent by clients created
+     * from this builder. Priority 0 is the highest priority, 3 is the service default, and 7 is the lowest priority.
+     * <p>
+     * Values outside this range do not cause requests to fail; the service uses a priority of 3 instead. If not set, no
+     * priority is sent and the service default applies. To send requests with different priorities, create separate
+     * clients.
+     *
+     * @param defaultRequestPriority The default request priority, or {@code null} to send no priority.
+     * @return the updated EncryptedBlobClientBuilder object
+     */
+    public EncryptedBlobClientBuilder defaultRequestPriority(Integer defaultRequestPriority) {
+        this.defaultRequestPriority = defaultRequestPriority;
+        return this;
+    }
+
+    /**
      * Configures the builder based on the passed {@link BlobClient}. This will set the {@link HttpPipeline},
      * {@link URL} and {@link BlobServiceVersion} that are used to interact with the service. Note that the underlying
      * pipeline should not already be configured for encryption/decryption.
@@ -888,6 +906,7 @@ public final class EncryptedBlobClientBuilder implements TokenCredentialTrait<En
      */
     public EncryptedBlobClientBuilder blobClient(BlobClient blobClient) {
         Objects.requireNonNull(blobClient);
+        this.defaultRequestPriority = RequestPriorityAccessHelper.getRequestPriority(blobClient);
         return client(blobClient.getHttpPipeline(), blobClient.getBlobUrl(), blobClient.getServiceVersion());
     }
 
@@ -909,6 +928,7 @@ public final class EncryptedBlobClientBuilder implements TokenCredentialTrait<En
      */
     public EncryptedBlobClientBuilder blobAsyncClient(BlobAsyncClient blobAsyncClient) {
         Objects.requireNonNull(blobAsyncClient);
+        this.defaultRequestPriority = RequestPriorityAccessHelper.getRequestPriority(blobAsyncClient);
         return client(blobAsyncClient.getHttpPipeline(), blobAsyncClient.getBlobUrl(),
             blobAsyncClient.getServiceVersion());
     }

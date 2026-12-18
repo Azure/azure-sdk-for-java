@@ -31,6 +31,7 @@ import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceVersion;
 import com.azure.storage.blob.BlobUrlParts;
 import com.azure.storage.blob.implementation.models.EncryptionScope;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.implementation.util.BuilderHelper;
 import com.azure.storage.blob.models.BlobAudience;
 import com.azure.storage.blob.models.CpkInfo;
@@ -88,6 +89,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
 
     private CpkInfo customerProvidedKey;
     private EncryptionScope encryptionScope;
+    private Integer defaultRequestPriority;
     private StorageSharedKeyCredential storageSharedKeyCredential;
     private TokenCredential tokenCredential;
     private AzureSasCredential azureSasCredential;
@@ -159,7 +161,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
         String containerName = getContainerName();
 
         return new AppendBlobAsyncClient(getHttpPipeline(), endpoint, getServiceVersion(), accountName, containerName,
-            blobName, snapshot, customerProvidedKey, encryptionScope, versionId);
+            blobName, snapshot, customerProvidedKey, encryptionScope, versionId, defaultRequestPriority);
     }
 
     /**
@@ -194,7 +196,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
         String containerName = getContainerName();
 
         return new BlockBlobAsyncClient(getHttpPipeline(), endpoint, getServiceVersion(), accountName, containerName,
-            blobName, snapshot, customerProvidedKey, encryptionScope, versionId);
+            blobName, snapshot, customerProvidedKey, encryptionScope, versionId, defaultRequestPriority);
     }
 
     /**
@@ -228,7 +230,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
         String containerName = getContainerName();
 
         return new PageBlobAsyncClient(getHttpPipeline(), endpoint, getServiceVersion(), accountName, containerName,
-            blobName, snapshot, customerProvidedKey, encryptionScope, versionId);
+            blobName, snapshot, customerProvidedKey, encryptionScope, versionId, defaultRequestPriority);
     }
 
     /*
@@ -263,7 +265,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
             : BuilderHelper.buildPipeline(storageSharedKeyCredential, tokenCredential, azureSasCredential, sasToken,
                 endpoint, retryOptions, coreRetryOptions, logOptions, clientOptions, httpClient, perCallPolicies,
                 perRetryPolicies, configuration, audience, expectContinueOptions, LOGGER, sessionContext,
-                getServiceVersion());
+                getServiceVersion(), defaultRequestPriority);
     }
 
     private BlobServiceVersion getServiceVersion() {
@@ -286,6 +288,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
         if (blobClient.getEncryptionScope() != null) {
             this.encryptionScope = new EncryptionScope().setEncryptionScope(blobClient.getEncryptionScope());
         }
+        this.defaultRequestPriority = blobClient.azureBlobStorage.getRequestPriority();
         return this;
     }
 
@@ -305,6 +308,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
         if (blobAsyncClient.getEncryptionScope() != null) {
             this.encryptionScope = new EncryptionScope().setEncryptionScope(blobAsyncClient.getEncryptionScope());
         }
+        this.defaultRequestPriority = blobAsyncClient.azureBlobStorage.getRequestPriority();
         return this;
     }
 
@@ -324,6 +328,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
         if (blobContainerClient.getEncryptionScope() != null) {
             this.encryptionScope = new EncryptionScope().setEncryptionScope(blobContainerClient.getEncryptionScope());
         }
+        this.defaultRequestPriority = RequestPriorityAccessHelper.getRequestPriority(blobContainerClient);
         return this;
     }
 
@@ -346,6 +351,7 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
             this.encryptionScope
                 = new EncryptionScope().setEncryptionScope(blobContainerAsyncClient.getEncryptionScope());
         }
+        this.defaultRequestPriority = RequestPriorityAccessHelper.getRequestPriority(blobContainerAsyncClient);
         return this;
     }
 
@@ -412,6 +418,22 @@ public final class SpecializedBlobClientBuilder implements TokenCredentialTrait<
             this.encryptionScope = new EncryptionScope().setEncryptionScope(encryptionScope);
         }
 
+        return this;
+    }
+
+    /**
+     * Sets the default priority, from 0 through 7, that the service applies to every request sent by clients created
+     * from this builder. Priority 0 is the highest priority, 3 is the service default, and 7 is the lowest priority.
+     * <p>
+     * Values outside this range do not cause requests to fail; the service uses a priority of 3 instead. If not set, no
+     * priority is sent and the service default applies. To send requests with different priorities, create separate
+     * clients.
+     *
+     * @param defaultRequestPriority The default request priority, or {@code null} to send no priority.
+     * @return the updated SpecializedBlobClientBuilder object
+     */
+    public SpecializedBlobClientBuilder defaultRequestPriority(Integer defaultRequestPriority) {
+        this.defaultRequestPriority = defaultRequestPriority;
         return this;
     }
 

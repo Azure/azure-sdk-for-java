@@ -11,6 +11,7 @@ import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobContainerAsyncClient;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceVersion;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 
 import java.net.URL;
 import java.util.Objects;
@@ -79,6 +80,7 @@ public final class BlobLeaseClientBuilder {
     private boolean isBlob;
     private String accountName;
     private BlobServiceVersion serviceVersion;
+    private Integer requestPriority;
 
     /**
      * Creates a {@link BlobLeaseClientBuilder}.
@@ -94,7 +96,7 @@ public final class BlobLeaseClientBuilder {
     public BlobLeaseClient buildClient() {
         BlobServiceVersion version = (serviceVersion == null) ? BlobServiceVersion.getLatest() : serviceVersion;
         return new BlobLeaseClient(pipeline, url, containerName, blobName, getLeaseId(), isBlob, accountName,
-            version.getVersion());
+            version.getVersion(), requestPriority);
     }
 
     /**
@@ -105,7 +107,7 @@ public final class BlobLeaseClientBuilder {
     public BlobLeaseAsyncClient buildAsyncClient() {
         BlobServiceVersion version = (serviceVersion == null) ? BlobServiceVersion.getLatest() : serviceVersion;
         return new BlobLeaseAsyncClient(pipeline, url, containerName, blobName, getLeaseId(), isBlob, accountName,
-            version.getVersion());
+            version.getVersion(), requestPriority);
     }
 
     /**
@@ -125,6 +127,7 @@ public final class BlobLeaseClientBuilder {
         this.isBlob = true;
         this.accountName = blobClient.getAccountName();
         this.serviceVersion = blobClient.getServiceVersion();
+        this.requestPriority = blobClient.azureBlobStorage.getRequestPriority();
         return this;
     }
 
@@ -145,6 +148,7 @@ public final class BlobLeaseClientBuilder {
         this.isBlob = true;
         this.accountName = blobAsyncClient.getAccountName();
         this.serviceVersion = blobAsyncClient.getServiceVersion();
+        this.requestPriority = blobAsyncClient.azureBlobStorage.getRequestPriority();
         return this;
     }
 
@@ -164,6 +168,7 @@ public final class BlobLeaseClientBuilder {
         this.isBlob = false;
         this.accountName = blobContainerClient.getAccountName();
         this.serviceVersion = blobContainerClient.getServiceVersion();
+        this.requestPriority = RequestPriorityAccessHelper.getRequestPriority(blobContainerClient);
         return this;
     }
 
@@ -183,6 +188,7 @@ public final class BlobLeaseClientBuilder {
         this.isBlob = false;
         this.accountName = blobContainerAsyncClient.getAccountName();
         this.serviceVersion = blobContainerAsyncClient.getServiceVersion();
+        this.requestPriority = RequestPriorityAccessHelper.getRequestPriority(blobContainerAsyncClient);
         return this;
     }
 

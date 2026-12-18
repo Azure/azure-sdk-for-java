@@ -515,6 +515,23 @@ public class DataLakeServiceClientBuilder implements TokenCredentialTrait<DataLa
     }
 
     /**
+     * Sets the default priority, from 0 through 7, that the service applies to every request sent by clients created
+     * from this builder, including requests sent to the Blob endpoint. Priority 0 is the highest priority, 3 is the
+     * service default, and 7 is the lowest priority.
+     * <p>
+     * Values outside this range do not cause requests to fail; the service uses a priority of 3 instead. If not set, no
+     * priority is sent and the service default applies. To send requests with different priorities, create separate
+     * clients.
+     *
+     * @param defaultRequestPriority The default request priority, or {@code null} to send no priority.
+     * @return the updated DataLakeServiceClientBuilder object
+     */
+    public DataLakeServiceClientBuilder defaultRequestPriority(Integer defaultRequestPriority) {
+        blobServiceClientBuilder.defaultRequestPriority(defaultRequestPriority);
+        return this;
+    }
+
+    /**
      * Sets the {@link FileSystemEncryptionScopeOptions encryption scope} that is used to determine how path contents are
      * encrypted on the server.
      *

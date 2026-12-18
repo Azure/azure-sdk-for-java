@@ -136,6 +136,8 @@ public class BlobStorageCustomization extends Customization {
         customizeQueryFormat(implementationModels.getClass("QueryFormat"));
 
         updateImplToMapInternalException(customization.getPackage("com.azure.storage.blob.implementation"));
+        makeRequestPriorityNullable(customization.getPackage("com.azure.storage.blob.implementation"),
+            "AzureBlobStorageImpl");
 
         implementationModels.getClass("QueryRequest").customizeAst(ast -> ast.getClassByName("QueryRequest").ifPresent(clazz -> {
             clazz.getFieldByName("queryType").ifPresent(field -> field.removeModifier(Modifier.Keyword.FINAL));
@@ -228,6 +230,22 @@ public class BlobStorageCustomization extends Customization {
      *
      * @param implPackage The implementation package.
      */
+    /**
+     * The generator emits optional client-level integer parameters as primitives, which would send priority 0 (the
+     * highest) when no priority was configured. Use {@code Integer} so an unset priority omits the header.
+     *
+     * @param implPackage The implementation package.
+     * @param className The generated service client class.
+     */
+    private static void makeRequestPriorityNullable(PackageCustomization implPackage, String className) {
+        implPackage.getClass(className).customizeAst(ast -> ast.getClassByName(className).ifPresent(clazz -> {
+            clazz.getFieldByName("requestPriority").ifPresent(field -> field.getVariable(0).setType("Integer"));
+            clazz.getMethodsByName("getRequestPriority").forEach(method -> method.setType("Integer"));
+            clazz.getConstructors().forEach(constructor -> constructor.getParameterByName("requestPriority")
+                .ifPresent(parameter -> parameter.setType("Integer")));
+        }));
+    }
+
     private static void updateImplToMapInternalException(PackageCustomization implPackage) {
         List<String> implsToUpdate = Arrays.asList("AppendBlobsImpl", "BlobsImpl", "BlockBlobsImpl", "ContainersImpl",
             "PageBlobsImpl", "ServicesImpl");

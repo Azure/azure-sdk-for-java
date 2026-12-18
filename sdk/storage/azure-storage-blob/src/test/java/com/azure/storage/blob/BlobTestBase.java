@@ -142,6 +142,8 @@ public class BlobTestBase extends TestProxyTestBase {
     protected static final HttpHeaderName X_MS_REQUEST_ID = HttpHeaderName.fromString("x-ms-request-id");
     protected static final HttpHeaderName LAST_MODIFIED = HttpHeaderName.fromString("last-modified");
     protected static final HttpHeaderName X_MS_VERSION = HttpHeaderName.fromString("x-ms-version");
+    protected static final HttpHeaderName REQUEST_PRIORITY = HttpHeaderName.fromString("x-ms-request-priority");
+    private static final int DEFAULT_SERVICE_PRIORITY = 3;
     protected static final HttpHeaderName X_MS_VERSION_ID = HttpHeaderName.fromString("x-ms-version-id");
     protected static final HttpHeaderName X_MS_CONTENT_CRC64 = HttpHeaderName.fromString("x-ms-content-crc64");
     protected static final HttpHeaderName X_MS_REQUEST_SERVER_ENCRYPTED
@@ -2184,6 +2186,32 @@ public class BlobTestBase extends TestProxyTestBase {
             result.addAll(page.getValue());
         }
         return result;
+    }
+
+    protected static Stream<Arguments> requestPrioritySupplier() {
+        return Stream.of(Arguments.of((Integer) null), Arguments.of(-1), Arguments.of(0), Arguments.of(5),
+            Arguments.of(7), Arguments.of(8));
+    }
+
+    protected static void assertRequestPriorities(List<HttpRequest> requests, Integer requestPriority,
+        int minimumRequests) {
+        assertTrue(requests.size() >= minimumRequests,
+            "Expected at least " + minimumRequests + " requests but observed " + requests.size());
+        String expected = requestPriority == null ? null : requestPriority.toString();
+        for (HttpRequest request : requests) {
+            assertEquals(expected, request.getHeaders().getValue(REQUEST_PRIORITY),
+                "Unexpected " + REQUEST_PRIORITY + " on " + request.getHttpMethod() + " " + request.getUrl());
+        }
+    }
+
+    protected static void assertResponsePriority(Response<?> response, Integer requestPriority) {
+        String effectivePriority
+            = String.valueOf(requestPriority != null && requestPriority >= 0 && requestPriority <= 7
+                ? requestPriority
+                : DEFAULT_SERVICE_PRIORITY);
+        assertEquals(effectivePriority, response.getHeaders().getValue(REQUEST_PRIORITY),
+            "Unexpected effective priority on " + response.getRequest().getHttpMethod() + " "
+                + response.getRequest().getUrl());
     }
 
 }

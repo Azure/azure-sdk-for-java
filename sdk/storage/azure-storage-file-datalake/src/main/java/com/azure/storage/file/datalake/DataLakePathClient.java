@@ -16,6 +16,7 @@ import com.azure.core.util.Context;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.DateTimeRfc1123;
 import com.azure.core.util.logging.ClientLogger;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.options.BlobGetTagsOptions;
 import com.azure.storage.blob.options.BlobSetTagsOptions;
@@ -105,6 +106,8 @@ public class DataLakePathClient {
         HttpPipeline pipeline, String url, DataLakeServiceVersion serviceVersion, String accountName,
         String fileSystemName, String pathName, PathResourceType pathResourceType, AzureSasCredential sasToken,
         CpkInfo customerProvidedKey, boolean isTokenCredentialAuthenticated) {
+        Integer requestPriority
+            = blockBlobClient == null ? null : RequestPriorityAccessHelper.getRequestPriority(blockBlobClient);
         this.dataLakePathAsyncClient = dataLakePathAsyncClient;
         this.blockBlobClient = blockBlobClient;
         this.accountName = accountName;
@@ -117,6 +120,7 @@ public class DataLakePathClient {
             .fileSystem(fileSystemName)
             .path(this.pathName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
         this.serviceVersion = serviceVersion;
 
@@ -126,12 +130,14 @@ public class DataLakePathClient {
             .fileSystem(fileSystemName)
             .path(this.pathName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
 
         this.fileSystemDataLakeStorage = new AzureDataLakeStorageRestAPIImplBuilder().pipeline(pipeline)
             .url(url)
             .fileSystem(fileSystemName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
 
         this.customerProvidedKey = customerProvidedKey;

@@ -45,6 +45,7 @@ final class SessionAcquirer {
     private final BlobServiceVersion serviceVersion;
     private final String accountName;
     private final StorageBearerTokenChallengeAuthorizationPolicy acquisitionBearerPolicy;
+    private final Integer requestPriority;
     private volatile AzureBlobStorageImpl azureBlobStorage;
 
     /**
@@ -57,6 +58,20 @@ final class SessionAcquirer {
      */
     SessionAcquirer(String endpoint, BlobServiceVersion serviceVersion, String accountName,
         StorageBearerTokenChallengeAuthorizationPolicy acquisitionBearerPolicy) {
+        this(endpoint, serviceVersion, accountName, acquisitionBearerPolicy, null);
+    }
+
+    /**
+     * Creates an acquirer that is not yet bound to a pipeline.
+     *
+     * @param endpoint The account endpoint used for CreateSession and to decide which requests may use sessions.
+     * @param serviceVersion The service version used for CreateSession.
+     * @param accountName The account name resolved at client construction, used for signing and cache identity.
+     * @param acquisitionBearerPolicy Optional bearer policy that overrides the client's credential for CreateSession.
+     * @param requestPriority The client's default request priority sent with CreateSession, or {@code null} for none.
+     */
+    SessionAcquirer(String endpoint, BlobServiceVersion serviceVersion, String accountName,
+        StorageBearerTokenChallengeAuthorizationPolicy acquisitionBearerPolicy, Integer requestPriority) {
         if (CoreUtils.isNullOrEmpty(accountName)) {
             throw LOGGER.logExceptionAsError(new IllegalArgumentException("'accountName' cannot be null or empty."));
         }
@@ -65,6 +80,7 @@ final class SessionAcquirer {
         this.serviceVersion = serviceVersion != null ? serviceVersion : BlobServiceVersion.getLatest();
         this.accountName = accountName;
         this.acquisitionBearerPolicy = acquisitionBearerPolicy;
+        this.requestPriority = requestPriority;
     }
 
     /**
@@ -79,6 +95,7 @@ final class SessionAcquirer {
             = new AzureBlobStorageImplBuilder().pipeline(Objects.requireNonNull(pipeline, "'pipeline' cannot be null."))
                 .url(endpoint)
                 .version(serviceVersion.getVersion())
+                .requestPriority(requestPriority)
                 .buildClient();
         return this;
     }
@@ -125,7 +142,7 @@ final class SessionAcquirer {
         Context acquisitionContext = context.addData(SESSION_ACQUISITION_CONTEXT_KEY, true)
             .addData(DataLocalityPolicy.LAYOUT_ENDPOINT_KEY, "");
         return client.getContainers()
-            .createSessionWithResponseAsync(containerName, config, null, null, acquisitionContext);
+            .createSessionNoCustomHeadersWithResponseAsync(containerName, config, null, null, acquisitionContext);
     }
 
     /**

@@ -36,6 +36,7 @@ import com.azure.storage.blob.implementation.AzureBlobStorageImplBuilder;
 import com.azure.storage.blob.implementation.accesshelpers.BlobDownloadAsyncResponseConstructorProxy;
 import com.azure.storage.blob.implementation.accesshelpers.BlobLayoutPagingAccessHelper;
 import com.azure.storage.blob.implementation.accesshelpers.BlobPropertiesConstructorProxy;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.implementation.models.BlobLayoutInternal;
 import com.azure.storage.blob.implementation.models.BlobPropertiesInternalGetProperties;
 import com.azure.storage.blob.implementation.models.BlobTag;
@@ -153,6 +154,17 @@ public class BlobAsyncClientBase {
     static {
         BlobLayoutPagingAccessHelper
             .setAccessor((client, options) -> client.layoutPageRetrieverProvider(options, null));
+        RequestPriorityAccessHelper.setBlobClientAccessor(new RequestPriorityAccessHelper.BlobClientAccessor() {
+            @Override
+            public Integer getRequestPriority(BlobClientBase client) {
+                return client.azureBlobStorage.getRequestPriority();
+            }
+
+            @Override
+            public Integer getRequestPriority(BlobAsyncClientBase client) {
+                return client.azureBlobStorage.getRequestPriority();
+            }
+        });
     }
 
     private static final Set<OpenOption> DEFAULT_OPEN_OPTIONS_SET = Collections.unmodifiableSet(
@@ -251,6 +263,31 @@ public class BlobAsyncClientBase {
     protected BlobAsyncClientBase(HttpPipeline pipeline, String url, BlobServiceVersion serviceVersion,
         String accountName, String containerName, String blobName, String snapshot, CpkInfo customerProvidedKey,
         EncryptionScope encryptionScope, String versionId) {
+        this(pipeline, url, serviceVersion, accountName, containerName, blobName, snapshot, customerProvidedKey,
+            encryptionScope, versionId, null);
+    }
+
+    /**
+     * Protected constructor for use by {@link SpecializedBlobClientBuilder}.
+     *
+     * @param pipeline The pipeline used to send and receive service requests.
+     * @param url The endpoint where to send service requests.
+     * @param serviceVersion The version of the service to receive requests.
+     * @param accountName The storage account name.
+     * @param containerName The container name.
+     * @param blobName The blob name.
+     * @param snapshot The snapshot identifier for the blob, pass {@code null} to interact with the blob directly.
+     * @param customerProvidedKey Customer provided key used during encryption of the blob's data on the server, pass
+     * {@code null} to allow the service to use its own encryption.
+     * @param encryptionScope Encryption scope used during encryption of the blob's data on the server, pass
+     * {@code null} to allow the service to use its own encryption.
+     * @param versionId The version identifier for the blob, pass {@code null} to interact with the latest blob version.
+     * @param requestPriority The priority, from 0 through 7, sent with every request, pass {@code null} to send no
+     * priority and use the service default.
+     */
+    protected BlobAsyncClientBase(HttpPipeline pipeline, String url, BlobServiceVersion serviceVersion,
+        String accountName, String containerName, String blobName, String snapshot, CpkInfo customerProvidedKey,
+        EncryptionScope encryptionScope, String versionId, Integer requestPriority) {
         if (snapshot != null && versionId != null) {
             throw LOGGER.logExceptionAsError(
                 new IllegalArgumentException("'snapshot' and 'versionId' cannot be used at the same time."));
@@ -261,6 +298,7 @@ public class BlobAsyncClientBase {
         this.azureBlobStorage = new AzureBlobStorageImplBuilder().pipeline(pipeline)
             .url(url)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
         this.serviceVersion = serviceVersion;
 
@@ -300,7 +338,8 @@ public class BlobAsyncClientBase {
      */
     public BlobAsyncClientBase getSnapshotClient(String snapshot) {
         return new BlobAsyncClientBase(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
-            getContainerName(), getBlobName(), snapshot, getCustomerProvidedKey(), encryptionScope, getVersionId());
+            getContainerName(), getBlobName(), snapshot, getCustomerProvidedKey(), encryptionScope, getVersionId(),
+            azureBlobStorage.getRequestPriority());
     }
 
     /**
@@ -312,7 +351,8 @@ public class BlobAsyncClientBase {
      */
     public BlobAsyncClientBase getVersionClient(String versionId) {
         return new BlobAsyncClientBase(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
-            getContainerName(), getBlobName(), getSnapshotId(), getCustomerProvidedKey(), encryptionScope, versionId);
+            getContainerName(), getBlobName(), getSnapshotId(), getCustomerProvidedKey(), encryptionScope, versionId,
+            azureBlobStorage.getRequestPriority());
     }
 
     /**
@@ -327,8 +367,8 @@ public class BlobAsyncClientBase {
             finalEncryptionScope = new EncryptionScope().setEncryptionScope(encryptionScope);
         }
         return new BlobAsyncClientBase(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
-            getContainerName(), getBlobName(), snapshot, getCustomerProvidedKey(), finalEncryptionScope,
-            getVersionId());
+            getContainerName(), getBlobName(), snapshot, getCustomerProvidedKey(), finalEncryptionScope, getVersionId(),
+            azureBlobStorage.getRequestPriority());
     }
 
     /**
@@ -346,7 +386,8 @@ public class BlobAsyncClientBase {
                 .setEncryptionAlgorithm(customerProvidedKey.getEncryptionAlgorithm());
         }
         return new BlobAsyncClientBase(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
-            getContainerName(), getBlobName(), snapshot, finalCustomerProvidedKey, encryptionScope, getVersionId());
+            getContainerName(), getBlobName(), snapshot, finalCustomerProvidedKey, encryptionScope, getVersionId(),
+            azureBlobStorage.getRequestPriority());
     }
 
     /**
@@ -419,7 +460,8 @@ public class BlobAsyncClientBase {
             .pipeline(this.getHttpPipeline())
             .serviceVersion(this.serviceVersion)
             .customerProvidedKey(encryptionKey)
-            .encryptionScope(this.getEncryptionScope());
+            .encryptionScope(this.getEncryptionScope())
+            .defaultRequestPriority(azureBlobStorage.getRequestPriority());
     }
 
     /**

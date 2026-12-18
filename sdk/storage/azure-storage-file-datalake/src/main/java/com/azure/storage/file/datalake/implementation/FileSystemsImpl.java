@@ -82,7 +82,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<FileSystemsCreateHeaders, Void>> create(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -91,7 +92,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> createNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -100,7 +102,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<FileSystemsCreateHeaders, Void> createSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -109,7 +112,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> createNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -118,7 +122,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<FileSystemsSetPropertiesHeaders, Void>> setProperties(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -129,7 +134,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> setPropertiesNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -140,7 +146,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<FileSystemsSetPropertiesHeaders, Void> setPropertiesSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -151,7 +158,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> setPropertiesNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-properties") String properties,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -162,7 +170,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<FileSystemsGetPropertiesHeaders, Void>> getProperties(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Head("/{filesystem}")
@@ -170,7 +179,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> getPropertiesNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Head("/{filesystem}")
@@ -178,7 +188,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<FileSystemsGetPropertiesHeaders, Void> getPropertiesSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Head("/{filesystem}")
@@ -186,7 +197,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> getPropertiesNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("Accept") String accept, Context context);
 
         @Delete("/{filesystem}")
@@ -194,7 +206,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<FileSystemsDeleteHeaders, Void>> delete(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -205,7 +218,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<Void>> deleteNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -216,7 +230,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<FileSystemsDeleteHeaders, Void> deleteSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -227,7 +242,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<Void> deleteNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version,
             @HeaderParam("If-Modified-Since") DateTimeRfc1123 ifModifiedSince,
             @HeaderParam("If-Unmodified-Since") DateTimeRfc1123 ifUnmodifiedSince, @HeaderParam("Accept") String accept,
@@ -238,7 +254,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<ResponseBase<FileSystemsListPathsHeaders, PathList>> listPaths(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("continuation") String continuation,
             @QueryParam("directory") String path, @QueryParam("recursive") boolean recursive,
             @QueryParam("maxResults") Integer maxResults, @QueryParam("upn") Boolean upn,
@@ -249,7 +266,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Mono<Response<PathList>> listPathsNoCustomHeaders(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("continuation") String continuation,
             @QueryParam("directory") String path, @QueryParam("recursive") boolean recursive,
             @QueryParam("maxResults") Integer maxResults, @QueryParam("upn") Boolean upn,
@@ -260,7 +278,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         ResponseBase<FileSystemsListPathsHeaders, PathList> listPathsSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("continuation") String continuation,
             @QueryParam("directory") String path, @QueryParam("recursive") boolean recursive,
             @QueryParam("maxResults") Integer maxResults, @QueryParam("upn") Boolean upn,
@@ -271,7 +290,8 @@ public final class FileSystemsImpl {
         @UnexpectedResponseExceptionType(DataLakeStorageExceptionInternal.class)
         Response<PathList> listPathsNoCustomHeadersSync(@HostParam("url") String url,
             @PathParam("filesystem") String fileSystem, @QueryParam("resource") String resource,
-            @HeaderParam("x-ms-client-request-id") String requestId, @QueryParam("timeout") Integer timeout,
+            @HeaderParam("x-ms-client-request-id") String requestId,
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @QueryParam("continuation") String continuation,
             @QueryParam("directory") String path, @QueryParam("recursive") boolean recursive,
             @QueryParam("maxResults") Integer maxResults, @QueryParam("upn") Boolean upn,
@@ -287,7 +307,8 @@ public final class FileSystemsImpl {
                 @QueryParam("marker") String marker, @QueryParam("maxResults") Integer maxResults,
                 @QueryParam("include") String include, @QueryParam("showonly") ListBlobsShowOnly showonly,
                 @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-                @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+                @HeaderParam("x-ms-client-request-id") String requestId,
+                @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
                 Context context);
 
         @Get("/{filesystem}")
@@ -300,7 +321,8 @@ public final class FileSystemsImpl {
             @QueryParam("maxResults") Integer maxResults, @QueryParam("include") String include,
             @QueryParam("showonly") ListBlobsShowOnly showonly, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
 
         @Get("/{filesystem}")
         @ExpectedResponses({ 200 })
@@ -312,7 +334,8 @@ public final class FileSystemsImpl {
                 @QueryParam("marker") String marker, @QueryParam("maxResults") Integer maxResults,
                 @QueryParam("include") String include, @QueryParam("showonly") ListBlobsShowOnly showonly,
                 @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
-                @HeaderParam("x-ms-client-request-id") String requestId, @HeaderParam("Accept") String accept,
+                @HeaderParam("x-ms-client-request-id") String requestId,
+                @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
                 Context context);
 
         @Get("/{filesystem}")
@@ -325,7 +348,8 @@ public final class FileSystemsImpl {
             @QueryParam("maxResults") Integer maxResults, @QueryParam("include") String include,
             @QueryParam("showonly") ListBlobsShowOnly showonly, @QueryParam("timeout") Integer timeout,
             @HeaderParam("x-ms-version") String version, @HeaderParam("x-ms-client-request-id") String requestId,
-            @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-request-priority") Integer requestPriority, @HeaderParam("Accept") String accept,
+            Context context);
     }
 
     /**
@@ -385,8 +409,8 @@ public final class FileSystemsImpl {
         String properties, Context context) {
         final String accept = "application/json";
         return service
-            .create(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId, timeout,
-                this.client.getVersion(), properties, accept, context)
+            .create(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), properties, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -508,7 +532,8 @@ public final class FileSystemsImpl {
         final String accept = "application/json";
         return service
             .createNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), properties, accept, context)
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), properties, accept,
+                context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -541,7 +566,8 @@ public final class FileSystemsImpl {
         try {
             final String accept = "application/json";
             return service.createSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), properties, accept, context);
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), properties, accept,
+                context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -602,7 +628,8 @@ public final class FileSystemsImpl {
         try {
             final String accept = "application/json";
             return service.createNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getResource(), requestId, timeout, this.client.getVersion(), properties, accept, context);
+                this.client.getResource(), requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), properties, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -686,8 +713,8 @@ public final class FileSystemsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .setProperties(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId,
-                timeout, this.client.getVersion(), properties, ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), properties,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -834,8 +861,8 @@ public final class FileSystemsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .setPropertiesNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), properties, ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, accept, context)
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), properties,
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -884,8 +911,9 @@ public final class FileSystemsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.setPropertiesSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getResource(), requestId, timeout, this.client.getVersion(), properties,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
+                this.client.getResource(), requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), properties, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept,
+                context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -965,8 +993,9 @@ public final class FileSystemsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.setPropertiesNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getResource(), requestId, timeout, this.client.getVersion(), properties,
-                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
+                this.client.getResource(), requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), properties, ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept,
+                context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -1016,7 +1045,7 @@ public final class FileSystemsImpl {
         final String accept = "application/json";
         return service
             .getProperties(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId,
-                timeout, this.client.getVersion(), accept, context)
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1109,7 +1138,7 @@ public final class FileSystemsImpl {
         final String accept = "application/json";
         return service
             .getPropertiesNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), accept, context)
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1135,7 +1164,8 @@ public final class FileSystemsImpl {
         try {
             final String accept = "application/json";
             return service.getPropertiesSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getResource(), requestId, timeout, this.client.getVersion(), accept, context);
+                this.client.getResource(), requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -1181,7 +1211,8 @@ public final class FileSystemsImpl {
         try {
             final String accept = "application/json";
             return service.getPropertiesNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getResource(), requestId, timeout, this.client.getVersion(), accept, context);
+                this.client.getResource(), requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -1261,8 +1292,9 @@ public final class FileSystemsImpl {
         DateTimeRfc1123 ifUnmodifiedSinceConverted
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
-            .delete(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId, timeout,
-                this.client.getVersion(), ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
+            .delete(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), ifModifiedSinceConverted,
+                ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1404,8 +1436,8 @@ public final class FileSystemsImpl {
             = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
         return service
             .deleteNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                accept, context)
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1453,8 +1485,8 @@ public final class FileSystemsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.deleteSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), ifModifiedSinceConverted, ifUnmodifiedSinceConverted,
-                accept, context);
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(),
+                ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -1531,8 +1563,8 @@ public final class FileSystemsImpl {
             DateTimeRfc1123 ifUnmodifiedSinceConverted
                 = ifUnmodifiedSince == null ? null : new DateTimeRfc1123(ifUnmodifiedSince);
             return service.deleteNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getResource(), requestId, timeout, this.client.getVersion(), ifModifiedSinceConverted,
-                ifUnmodifiedSinceConverted, accept, context);
+                this.client.getResource(), requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), ifModifiedSinceConverted, ifUnmodifiedSinceConverted, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -1623,8 +1655,9 @@ public final class FileSystemsImpl {
         String beginFrom, Context context) {
         final String accept = "application/json";
         return service
-            .listPaths(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId, timeout,
-                this.client.getVersion(), continuation, path, recursive, maxResults, upn, beginFrom, accept, context)
+            .listPaths(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(), requestId,
+                this.client.getRequestPriority(), timeout, this.client.getVersion(), continuation, path, recursive,
+                maxResults, upn, beginFrom, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1798,8 +1831,8 @@ public final class FileSystemsImpl {
         final String accept = "application/json";
         return service
             .listPathsNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), continuation, path, recursive, maxResults, upn, beginFrom,
-                accept, context)
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), continuation, path,
+                recursive, maxResults, upn, beginFrom, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -1845,8 +1878,8 @@ public final class FileSystemsImpl {
         try {
             final String accept = "application/json";
             return service.listPathsSync(this.client.getUrl(), this.client.getFileSystem(), this.client.getResource(),
-                requestId, timeout, this.client.getVersion(), continuation, path, recursive, maxResults, upn, beginFrom,
-                accept, context);
+                requestId, this.client.getRequestPriority(), timeout, this.client.getVersion(), continuation, path,
+                recursive, maxResults, upn, beginFrom, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -1938,8 +1971,8 @@ public final class FileSystemsImpl {
         try {
             final String accept = "application/json";
             return service.listPathsNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
-                this.client.getResource(), requestId, timeout, this.client.getVersion(), continuation, path, recursive,
-                maxResults, upn, beginFrom, accept, context);
+                this.client.getResource(), requestId, this.client.getRequestPriority(), timeout,
+                this.client.getVersion(), continuation, path, recursive, maxResults, upn, beginFrom, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -2024,7 +2057,7 @@ public final class FileSystemsImpl {
         return service
             .listBlobHierarchySegment(this.client.getUrl(), this.client.getFileSystem(), restype, comp, prefix,
                 delimiter, marker, maxResults, includeConverted, showonly, timeout, this.client.getVersion(), requestId,
-                accept, context)
+                this.client.getRequestPriority(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -2179,7 +2212,7 @@ public final class FileSystemsImpl {
         return service
             .listBlobHierarchySegmentNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), restype, comp,
                 prefix, delimiter, marker, maxResults, includeConverted, showonly, timeout, this.client.getVersion(),
-                requestId, accept, context)
+                requestId, this.client.getRequestPriority(), accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -2226,7 +2259,7 @@ public final class FileSystemsImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobHierarchySegmentSync(this.client.getUrl(), this.client.getFileSystem(), restype,
                 comp, prefix, delimiter, marker, maxResults, includeConverted, showonly, timeout,
-                this.client.getVersion(), requestId, accept, context);
+                this.client.getVersion(), requestId, this.client.getRequestPriority(), accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -2312,7 +2345,8 @@ public final class FileSystemsImpl {
                     .collect(Collectors.joining(","));
             return service.listBlobHierarchySegmentNoCustomHeadersSync(this.client.getUrl(),
                 this.client.getFileSystem(), restype, comp, prefix, delimiter, marker, maxResults, includeConverted,
-                showonly, timeout, this.client.getVersion(), requestId, accept, context);
+                showonly, timeout, this.client.getVersion(), requestId, this.client.getRequestPriority(), accept,
+                context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }

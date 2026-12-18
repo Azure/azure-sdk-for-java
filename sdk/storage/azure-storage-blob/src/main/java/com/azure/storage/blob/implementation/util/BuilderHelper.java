@@ -107,6 +107,45 @@ public final class BuilderHelper {
         List<HttpPipelinePolicy> perRetryPolicies, Configuration configuration, BlobAudience audience,
         ExpectContinueOptions expectContinueOptions, ClientLogger logger, SessionContext sessionContext,
         BlobServiceVersion serviceVersion) {
+        return buildPipeline(storageSharedKeyCredential, tokenCredential, azureSasCredential, sasToken, endpoint,
+            retryOptions, coreRetryOptions, logOptions, clientOptions, httpClient, perCallPolicies, perRetryPolicies,
+            configuration, audience, expectContinueOptions, logger, sessionContext, serviceVersion, null);
+    }
+
+    /**
+     * Constructs a {@link HttpPipeline} from values passed from a builder, with optional session-based
+     * authentication support.
+     *
+     * @param storageSharedKeyCredential {@link StorageSharedKeyCredential} if present.
+     * @param tokenCredential {@link TokenCredential} if present.
+     * @param azureSasCredential {@link AzureSasCredential} if present.
+     * @param sasToken SAS token if present.
+     * @param endpoint The endpoint for the client.
+     * @param retryOptions Storage's retry options to set in the retry policy.
+     * @param coreRetryOptions Core's retry options to set in the retry policy.
+     * @param logOptions Logging options to set in the logging policy.
+     * @param clientOptions Client options.
+     * @param httpClient HttpClient to use in the builder.
+     * @param perCallPolicies Additional {@link HttpPipelinePolicy policies} to set in the pipeline per call.
+     * @param perRetryPolicies Additional {@link HttpPipelinePolicy policies} to set in the pipeline per retry.
+     * @param configuration Configuration store contain environment settings.
+     * @param audience {@link BlobAudience} used to determine the audience of the blob.
+     * @param expectContinueOptions {@link ExpectContinueOptions} used to determine when the HTTP header
+     * {@code Expect: 100-continue} is applied to requests.
+     * @param logger {@link ClientLogger} used to log any exception.
+     * @param sessionContext {@link SessionContext} containing the session mode and optional acquisition configuration.
+     * @param serviceVersion The service version for session creation; defaults to the latest version when null.
+     * @param requestPriority The client's default request priority, sent with CreateSession requests; {@code null}
+     * sends no priority.
+     * @return A new {@link HttpPipeline} from the passed values.
+     */
+    public static HttpPipeline buildPipeline(StorageSharedKeyCredential storageSharedKeyCredential,
+        TokenCredential tokenCredential, AzureSasCredential azureSasCredential, String sasToken, String endpoint,
+        RequestRetryOptions retryOptions, RetryOptions coreRetryOptions, HttpLogOptions logOptions,
+        ClientOptions clientOptions, HttpClient httpClient, List<HttpPipelinePolicy> perCallPolicies,
+        List<HttpPipelinePolicy> perRetryPolicies, Configuration configuration, BlobAudience audience,
+        ExpectContinueOptions expectContinueOptions, ClientLogger logger, SessionContext sessionContext,
+        BlobServiceVersion serviceVersion, Integer requestPriority) {
 
         CredentialValidator.validateCredentialsNotAmbiguous(storageSharedKeyCredential, tokenCredential,
             azureSasCredential, sasToken, logger);
@@ -166,7 +205,8 @@ public final class BuilderHelper {
             if (!sessionsEnabled) {
                 policies.add(bearerPolicy);
             } else {
-                sessionAcquirer = createSessionAcquirer(sessionContext, endpoint, serviceVersion, scope, logger);
+                sessionAcquirer
+                    = createSessionAcquirer(sessionContext, endpoint, serviceVersion, scope, logger, requestPriority);
                 // The provider owns only the session cache, so every client sharing these options shares sessions.
                 SessionProvider sessionProvider = SessionContextAccessor.getOrCreateSessionProvider(sessionContext,
                     SessionProvider.class, () -> new ContainerSessionProvider(Clock.systemUTC()));
@@ -229,7 +269,7 @@ public final class BuilderHelper {
      * Resolves the signing account once, preferring the configured account name over endpoint inference.
      */
     private static SessionAcquirer createSessionAcquirer(SessionContext sessionContext, String endpoint,
-        BlobServiceVersion serviceVersion, String scope, ClientLogger logger) {
+        BlobServiceVersion serviceVersion, String scope, ClientLogger logger, Integer requestPriority) {
         String acquisitionEndpoint = SessionContextAccessor.getEndpoint(sessionContext);
         StorageBearerTokenChallengeAuthorizationPolicy acquisitionBearerPolicy = null;
         if (acquisitionEndpoint == null) {
@@ -242,7 +282,8 @@ public final class BuilderHelper {
 
         String sessionEndpoint = getSessionEndpoint(acquisitionEndpoint);
         String accountName = resolveSessionAccountName(sessionEndpoint, sessionContext.getAccountName());
-        return new SessionAcquirer(sessionEndpoint, serviceVersion, accountName, acquisitionBearerPolicy);
+        return new SessionAcquirer(sessionEndpoint, serviceVersion, accountName, acquisitionBearerPolicy,
+            requestPriority);
     }
 
     /**

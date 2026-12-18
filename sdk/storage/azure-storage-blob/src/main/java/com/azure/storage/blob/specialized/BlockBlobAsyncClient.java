@@ -121,12 +121,14 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
      * @param encryptionScope Encryption scope used during encryption of the blob's data on the server, pass
      * {@code null} to allow the service to use its own encryption.
      * @param versionId The version identifier for the blob, pass {@code null} to interact with the latest blob version.
+     * @param requestPriority The priority, from 0 through 7, sent with every request, pass {@code null} to send
+     * no priority and use the service default.
      */
     BlockBlobAsyncClient(HttpPipeline pipeline, String url, BlobServiceVersion serviceVersion, String accountName,
         String containerName, String blobName, String snapshot, CpkInfo customerProvidedKey,
-        EncryptionScope encryptionScope, String versionId) {
+        EncryptionScope encryptionScope, String versionId, Integer requestPriority) {
         super(pipeline, url, serviceVersion, accountName, containerName, blobName, snapshot, customerProvidedKey,
-            encryptionScope, versionId);
+            encryptionScope, versionId, requestPriority);
     }
 
     /**
@@ -143,7 +145,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
         }
         return new BlockBlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
             getContainerName(), getBlobName(), getSnapshotId(), getCustomerProvidedKey(), finalEncryptionScope,
-            getVersionId());
+            getVersionId(), azureBlobStorage.getRequestPriority());
     }
 
     /**
@@ -163,7 +165,7 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
         }
         return new BlockBlobAsyncClient(getHttpPipeline(), getAccountUrl(), getServiceVersion(), getAccountName(),
             getContainerName(), getBlobName(), getSnapshotId(), finalCustomerProvidedKey, encryptionScope,
-            getVersionId());
+            getVersionId(), azureBlobStorage.getRequestPriority());
     }
 
     /**

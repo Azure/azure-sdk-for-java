@@ -16,6 +16,7 @@ import com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient;
 import com.azure.storage.file.datalake.DataLakeFileSystemClient;
 import com.azure.storage.file.datalake.DataLakeServiceVersion;
 import com.azure.storage.file.datalake.implementation.util.DataLakeImplUtils;
+import com.azure.storage.file.datalake.implementation.util.DataLakeRequestPriorityAccessHelper;
 import com.azure.storage.file.datalake.implementation.util.TransformUtils;
 
 import java.net.URL;
@@ -134,7 +135,8 @@ public final class DataLakeLeaseClientBuilder {
     public DataLakeLeaseClientBuilder fileClient(DataLakeFileClient dataLakeFileClient) {
         Objects.requireNonNull(dataLakeFileClient);
         blobLeaseClientBuilder.blobClient(getSpecializedBlobClientBuilder(dataLakeFileClient.getFileUrl(),
-            dataLakeFileClient.getHttpPipeline(), dataLakeFileClient.getServiceVersion()).buildBlockBlobClient());
+            dataLakeFileClient.getHttpPipeline(), dataLakeFileClient.getServiceVersion(),
+            DataLakeRequestPriorityAccessHelper.getRequestPriority(dataLakeFileClient)).buildBlockBlobClient());
         return this;
     }
 
@@ -149,7 +151,8 @@ public final class DataLakeLeaseClientBuilder {
     public DataLakeLeaseClientBuilder fileAsyncClient(DataLakeFileAsyncClient dataLakeFileAsyncClient) {
         Objects.requireNonNull(dataLakeFileAsyncClient);
         blobLeaseClientBuilder.blobAsyncClient(getSpecializedBlobClientBuilder(dataLakeFileAsyncClient.getFileUrl(),
-            dataLakeFileAsyncClient.getHttpPipeline(), dataLakeFileAsyncClient.getServiceVersion())
+            dataLakeFileAsyncClient.getHttpPipeline(), dataLakeFileAsyncClient.getServiceVersion(),
+            DataLakeRequestPriorityAccessHelper.getRequestPriority(dataLakeFileAsyncClient))
                 .buildBlockBlobAsyncClient());
         return this;
     }
@@ -165,8 +168,8 @@ public final class DataLakeLeaseClientBuilder {
     public DataLakeLeaseClientBuilder directoryClient(DataLakeDirectoryClient dataLakeDirectoryClient) {
         Objects.requireNonNull(dataLakeDirectoryClient);
         blobLeaseClientBuilder.blobClient(getSpecializedBlobClientBuilder(dataLakeDirectoryClient.getDirectoryUrl(),
-            dataLakeDirectoryClient.getHttpPipeline(), dataLakeDirectoryClient.getServiceVersion())
-                .buildBlockBlobClient());
+            dataLakeDirectoryClient.getHttpPipeline(), dataLakeDirectoryClient.getServiceVersion(),
+            DataLakeRequestPriorityAccessHelper.getRequestPriority(dataLakeDirectoryClient)).buildBlockBlobClient());
         return this;
     }
 
@@ -182,7 +185,8 @@ public final class DataLakeLeaseClientBuilder {
         Objects.requireNonNull(dataLakeDirectoryAsyncClient);
         blobLeaseClientBuilder
             .blobAsyncClient(getSpecializedBlobClientBuilder(dataLakeDirectoryAsyncClient.getDirectoryUrl(),
-                dataLakeDirectoryAsyncClient.getHttpPipeline(), dataLakeDirectoryAsyncClient.getServiceVersion())
+                dataLakeDirectoryAsyncClient.getHttpPipeline(), dataLakeDirectoryAsyncClient.getServiceVersion(),
+                DataLakeRequestPriorityAccessHelper.getRequestPriority(dataLakeDirectoryAsyncClient))
                     .buildBlockBlobAsyncClient());
         return this;
     }
@@ -199,8 +203,8 @@ public final class DataLakeLeaseClientBuilder {
         Objects.requireNonNull(dataLakeFileSystemClient);
         blobLeaseClientBuilder
             .containerClient(getBlobContainerClientBuilder(dataLakeFileSystemClient.getFileSystemUrl(),
-                dataLakeFileSystemClient.getHttpPipeline(), dataLakeFileSystemClient.getServiceVersion())
-                    .buildClient());
+                dataLakeFileSystemClient.getHttpPipeline(), dataLakeFileSystemClient.getServiceVersion(),
+                DataLakeRequestPriorityAccessHelper.getRequestPriority(dataLakeFileSystemClient)).buildClient());
         return this;
     }
 
@@ -218,8 +222,8 @@ public final class DataLakeLeaseClientBuilder {
 
         blobLeaseClientBuilder
             .containerClient(getBlobContainerClientBuilder(dataLakeFileSystemAsyncClient.getFileSystemUrl(),
-                dataLakeFileSystemAsyncClient.getHttpPipeline(), dataLakeFileSystemAsyncClient.getServiceVersion())
-                    .buildClient());
+                dataLakeFileSystemAsyncClient.getHttpPipeline(), dataLakeFileSystemAsyncClient.getServiceVersion(),
+                DataLakeRequestPriorityAccessHelper.getRequestPriority(dataLakeFileSystemAsyncClient)).buildClient());
         return this;
     }
 
@@ -240,27 +244,33 @@ public final class DataLakeLeaseClientBuilder {
      * Initializes a {@link SpecializedBlobClientBuilder}
      * @param dfsEndpoint The endpoint for the {@link SpecializedBlobClientBuilder}
      * @param pipeline The {@link HttpPipeline} for the {@link SpecializedBlobClientBuilder}
+     * @param version The service version for the {@link SpecializedBlobClientBuilder}
+     * @param requestPriority The default request priority of the Data Lake client, or {@code null} for none
      * @return the {@link SpecializedBlobClientBuilder}
      */
     private SpecializedBlobClientBuilder getSpecializedBlobClientBuilder(String dfsEndpoint, HttpPipeline pipeline,
-        DataLakeServiceVersion version) {
+        DataLakeServiceVersion version, Integer requestPriority) {
         String blobEndpoint = DataLakeImplUtils.endpointToDesiredEndpoint(dfsEndpoint, "blob", "dfs");
         return new SpecializedBlobClientBuilder().pipeline(pipeline)
             .endpoint(blobEndpoint)
-            .serviceVersion(TransformUtils.toBlobServiceVersion(version));
+            .serviceVersion(TransformUtils.toBlobServiceVersion(version))
+            .defaultRequestPriority(requestPriority);
     }
 
     /**
      * Initializes a {@link BlobContainerClientBuilder}
      * @param dfsEndpoint The endpoint for the {@link BlobContainerClientBuilder}
      * @param pipeline The {@link HttpPipeline} for the {@link BlobContainerClientBuilder}
+     * @param version The service version for the {@link BlobContainerClientBuilder}
+     * @param requestPriority The default request priority of the Data Lake client, or {@code null} for none
      * @return the {@link BlobContainerClientBuilder}
      */
     private BlobContainerClientBuilder getBlobContainerClientBuilder(String dfsEndpoint, HttpPipeline pipeline,
-        DataLakeServiceVersion version) {
+        DataLakeServiceVersion version, Integer requestPriority) {
         String blobEndpoint = DataLakeImplUtils.endpointToDesiredEndpoint(dfsEndpoint, "blob", "dfs");
         return new BlobContainerClientBuilder().pipeline(pipeline)
             .endpoint(blobEndpoint)
-            .serviceVersion(TransformUtils.toBlobServiceVersion(version));
+            .serviceVersion(TransformUtils.toBlobServiceVersion(version))
+            .defaultRequestPriority(requestPriority);
     }
 }

@@ -189,6 +189,28 @@ public final class AzureBlobStorageImplBuilder
     }
 
     /*
+     * Specifies the request priority from 0 through 7. Priority 0 is the highest priority, 3 is the default priority,
+     * and 7 is the lowest priority. Integers outside this range do not cause the request to fail; the service uses
+     * priority 3 instead.
+     */
+    @Generated
+    private Integer requestPriority;
+
+    /**
+     * Sets Specifies the request priority from 0 through 7. Priority 0 is the highest priority, 3 is the default
+     * priority, and 7 is the lowest priority. Integers outside this range do not cause the request to fail; the service
+     * uses priority 3 instead.
+     *
+     * @param requestPriority the requestPriority value.
+     * @return the AzureBlobStorageImplBuilder.
+     */
+    @Generated
+    public AzureBlobStorageImplBuilder requestPriority(Integer requestPriority) {
+        this.requestPriority = requestPriority;
+        return this;
+    }
+
+    /*
      * The serializer to serialize an object into a string
      */
     @Generated
@@ -236,7 +258,7 @@ public final class AzureBlobStorageImplBuilder
         SerializerAdapter localSerializerAdapter
             = (serializerAdapter != null) ? serializerAdapter : JacksonAdapter.createDefaultSerializerAdapter();
         AzureBlobStorageImpl client
-            = new AzureBlobStorageImpl(localPipeline, localSerializerAdapter, url, localVersion);
+            = new AzureBlobStorageImpl(localPipeline, localSerializerAdapter, url, localVersion, requestPriority);
         return client;
     }
 

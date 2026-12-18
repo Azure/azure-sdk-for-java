@@ -1322,6 +1322,7 @@ public final class DataLakeDirectoryAsyncClient extends DataLakePathAsyncClient 
         return new SpecializedBlobClientBuilder().pipeline(getHttpPipeline())
             .serviceVersion(TransformUtils.toBlobServiceVersion(getServiceVersion()))
             .endpoint(blobUrl)
-            .blobName(pathName);
+            .blobName(pathName)
+            .defaultRequestPriority(dataLakeStorage.getRequestPriority());
     }
 }

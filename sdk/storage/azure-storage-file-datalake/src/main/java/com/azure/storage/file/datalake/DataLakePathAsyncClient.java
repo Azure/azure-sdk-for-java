@@ -19,6 +19,7 @@ import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.blob.BlobContainerAsyncClient;
 import com.azure.storage.blob.BlobUrlParts;
+import com.azure.storage.blob.implementation.accesshelpers.RequestPriorityAccessHelper;
 import com.azure.storage.blob.options.BlobGetTagsOptions;
 import com.azure.storage.blob.options.BlobSetTagsOptions;
 import com.azure.storage.blob.specialized.BlockBlobAsyncClient;
@@ -43,6 +44,7 @@ import com.azure.storage.file.datalake.implementation.models.SetAccessControlRec
 import com.azure.storage.file.datalake.implementation.models.SourceModifiedAccessConditions;
 import com.azure.storage.file.datalake.implementation.util.BuilderHelper;
 import com.azure.storage.file.datalake.implementation.util.DataLakeImplUtils;
+import com.azure.storage.file.datalake.implementation.util.DataLakeRequestPriorityAccessHelper;
 import com.azure.storage.file.datalake.implementation.util.DataLakeSasImplUtil;
 import com.azure.storage.file.datalake.implementation.util.ModelHelper;
 import com.azure.storage.file.datalake.implementation.util.TransformUtils;
@@ -94,6 +96,31 @@ public class DataLakePathAsyncClient {
 
     private static final ClientLogger LOGGER = new ClientLogger(DataLakePathAsyncClient.class);
 
+    static {
+        DataLakeRequestPriorityAccessHelper
+            .setAccessor(new DataLakeRequestPriorityAccessHelper.DataLakeRequestPriorityAccessor() {
+                @Override
+                public Integer getRequestPriority(DataLakePathClient client) {
+                    return client.dataLakeStorage.getRequestPriority();
+                }
+
+                @Override
+                public Integer getRequestPriority(DataLakePathAsyncClient client) {
+                    return client.dataLakeStorage.getRequestPriority();
+                }
+
+                @Override
+                public Integer getRequestPriority(DataLakeFileSystemClient client) {
+                    return RequestPriorityAccessHelper.getRequestPriority(client.getBlobContainerClient());
+                }
+
+                @Override
+                public Integer getRequestPriority(DataLakeFileSystemAsyncClient client) {
+                    return RequestPriorityAccessHelper.getRequestPriority(client.getBlobContainerAsyncClient());
+                }
+            });
+    }
+
     final AzureDataLakeStorageRestAPIImpl dataLakeStorage;
     final AzureDataLakeStorageRestAPIImpl fileSystemDataLakeStorage;
     /**
@@ -131,6 +158,9 @@ public class DataLakePathAsyncClient {
         String accountName, String fileSystemName, String pathName, PathResourceType pathResourceType,
         BlockBlobAsyncClient blockBlobAsyncClient, AzureSasCredential sasToken, CpkInfo customerProvidedKey,
         boolean isTokenCredentialAuthenticated) {
+        Integer requestPriority = blockBlobAsyncClient == null
+            ? null
+            : RequestPriorityAccessHelper.getRequestPriority(blockBlobAsyncClient);
         this.accountName = accountName;
         this.fileSystemName = fileSystemName;
         this.pathName = pathName;
@@ -142,6 +172,7 @@ public class DataLakePathAsyncClient {
             .fileSystem(fileSystemName)
             .path(this.pathName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
         this.serviceVersion = serviceVersion;
 
@@ -151,12 +182,14 @@ public class DataLakePathAsyncClient {
             .fileSystem(fileSystemName)
             .path(this.pathName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
 
         this.fileSystemDataLakeStorage = new AzureDataLakeStorageRestAPIImplBuilder().pipeline(pipeline)
             .url(url)
             .fileSystem(fileSystemName)
             .version(serviceVersion.getVersion())
+            .requestPriority(requestPriority)
             .buildClient();
 
         this.customerProvidedKey = customerProvidedKey;
@@ -1791,7 +1824,8 @@ public class DataLakePathAsyncClient {
         return new SpecializedBlobClientBuilder().pipeline(getHttpPipeline())
             .endpoint(newBlobEndpoint)
             .blobName(destinationPath)
-            .serviceVersion(TransformUtils.toBlobServiceVersion(getServiceVersion()));
+            .serviceVersion(TransformUtils.toBlobServiceVersion(getServiceVersion()))
+            .defaultRequestPriority(dataLakeStorage.getRequestPriority());
     }
 
     BlockBlobAsyncClient getBlockBlobAsyncClient() {

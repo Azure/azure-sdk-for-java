@@ -77,11 +77,14 @@ public final class BlobLeaseAsyncClient {
     private volatile String leaseId;
 
     BlobLeaseAsyncClient(HttpPipeline pipeline, String url, String containerName, String blobName, String leaseId,
-        boolean isBlob, String accountName, String serviceVersion) {
+        boolean isBlob, String accountName, String serviceVersion, Integer requestPriority) {
         this.isBlob = isBlob;
         this.leaseId = leaseId;
-        this.client
-            = new AzureBlobStorageImplBuilder().pipeline(pipeline).url(url).version(serviceVersion).buildClient();
+        this.client = new AzureBlobStorageImplBuilder().pipeline(pipeline)
+            .url(url)
+            .version(serviceVersion)
+            .requestPriority(requestPriority)
+            .buildClient();
         this.accountName = accountName;
         this.containerName = containerName;
         this.blobName = blobName;

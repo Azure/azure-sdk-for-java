@@ -225,6 +225,26 @@ public final class AzureDataLakeStorageRestAPIImplBuilder implements HttpTrait<A
     }
 
     /*
+     * Specifies the requested priority from 0 through 7. Integers outside this range do not cause the request to fail;
+     * the service uses priority 3 instead.
+     */
+    @Generated
+    private Integer requestPriority;
+
+    /**
+     * Sets Specifies the requested priority from 0 through 7. Integers outside this range do not cause the request to
+     * fail; the service uses priority 3 instead.
+     * 
+     * @param requestPriority the requestPriority value.
+     * @return the AzureDataLakeStorageRestAPIImplBuilder.
+     */
+    @Generated
+    public AzureDataLakeStorageRestAPIImplBuilder requestPriority(Integer requestPriority) {
+        this.requestPriority = requestPriority;
+        return this;
+    }
+
+    /*
      * The lease duration is required to acquire a lease, and specifies the duration of the lease in seconds. The
      * lease duration must be between 15 and 60 seconds or -1 for infinite lease.
      */
@@ -330,7 +350,7 @@ public final class AzureDataLakeStorageRestAPIImplBuilder implements HttpTrait<A
             = (serializerAdapter != null) ? serializerAdapter : JacksonAdapter.createDefaultSerializerAdapter();
         AzureDataLakeStorageRestAPIImpl client
             = new AzureDataLakeStorageRestAPIImpl(localPipeline, localSerializerAdapter, this.url, localResource,
-                localVersion, this.xMsLeaseDuration, this.fileSystem, this.path);
+                localVersion, this.requestPriority, this.xMsLeaseDuration, this.fileSystem, this.path);
         return client;
     }
 
