@@ -81,6 +81,16 @@ public class BlobClientBaseJavaDocCodeSnippets {
     private UserDelegationKey userDelegationKey = new BlobServiceClientBuilder().buildClient().getUserDelegationKey(null, null);
 
     /**
+     * Code snippets for {@link BlobClientBase#getLayout()}.
+     */
+    public void getLayoutCodeSnippet() {
+        // BEGIN: com.azure.storage.blob.specialized.BlobClientBase.getLayout
+        client.getLayout().forEach(layout ->
+            System.out.printf("Range %s is served by %s%n", layout.getRange(), layout.getEndpoint()));
+        // END: com.azure.storage.blob.specialized.BlobClientBase.getLayout
+    }
+
+    /**
      * Code snippets for {@link BlobClientBase#exists()}
      */
     public void existsCodeSnippet() {

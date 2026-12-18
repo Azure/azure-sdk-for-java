@@ -11,11 +11,12 @@ import java.util.Collection;
  * Defines values returned by the service on a download to hint the client towards a more optimal download strategy.
  */
 public final class DownloadHint extends ExpandableStringEnum<DownloadHint> {
-    // TODO: Restore manual getLayout guidance when getLayout is made public.
     /**
      * Indicates that the service has data-locality layout information for this blob. When
      * {@link com.azure.storage.common.LayoutAwareRouting#ENABLED} is set on supported download options, the SDK uses
      * the layout to route range downloads to the optimal endpoint automatically.
+     * Alternatively, call {@link com.azure.storage.blob.specialized.BlobClientBase#getLayout()} and pass the
+     * selected endpoint through the download options for an individual request.
      */
     public static final DownloadHint LAYOUT = fromString("layout");
 

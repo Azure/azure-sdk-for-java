@@ -17,7 +17,6 @@ import com.azure.core.test.TestMode;
 import com.azure.core.util.Context;
 import com.azure.core.util.DateTimeRfc1123;
 import com.azure.core.util.FluxUtil;
-// import com.azure.core.util.FluxUtil;
 import com.azure.storage.blob.BlobAsyncClient;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobClientBuilder;
@@ -26,15 +25,15 @@ import com.azure.storage.blob.BlobTestBase;
 import com.azure.storage.blob.SessionContext;
 import com.azure.storage.blob.SessionContext.SessionMode;
 import com.azure.storage.blob.models.DownloadRetryOptions;
-// import com.azure.storage.blob.models.BlobDownloadAsyncResponse;
-import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.models.BlobDownloadAsyncResponse;
+import com.azure.storage.blob.models.BlobLayoutRange;
 import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.models.BlobRange;
 import com.azure.storage.blob.models.BlobStorageException;
-// import com.azure.storage.blob.options.BlobDownloadContentOptions;
-// import com.azure.storage.blob.options.BlobDownloadStreamOptions;
+import com.azure.storage.blob.options.BlobDownloadContentOptions;
+import com.azure.storage.blob.options.BlobDownloadStreamOptions;
 import com.azure.storage.blob.options.BlobDownloadToFileOptions;
-import com.azure.storage.blob.implementation.util.BlobGetLayoutOptions;
+import com.azure.storage.blob.options.BlobGetLayoutOptions;
 import com.azure.storage.blob.options.BlobInputStreamOptions;
 import com.azure.storage.blob.options.BlobSeekableByteChannelReadOptions;
 import com.azure.storage.common.LayoutAwareRouting;
@@ -56,7 +55,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
-// import reactor.core.publisher.Flux;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -66,12 +64,10 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import reactor.test.StepVerifier;
 
-// import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.nio.ByteBuffer;
-// import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
@@ -79,7 +75,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-// import java.util.Arrays;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -92,7 +88,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-// import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -117,11 +113,12 @@ public class BlobDataLocalityDownloadApiTests extends BlobTestBase {
     private static final int PLAYBACK_DOWNLOAD_BLOCK_SIZE = 2 * Constants.KB;
     private static final int CONTENT_PATTERN_LENGTH = 4 * Constants.KB;
     private static final String ORIGINAL_HOST = "account.blob.core.windows.net";
-    // private static final URI DATA_LOCALITY_ENDPOINT = URI.create("https://host-a:443");
+    private static final HttpHeaderName X_MS_RANGE = HttpHeaderName.fromString("x-ms-range");
+    private static final URI DATA_LOCALITY_ENDPOINT = URI.create("https://host-a:443");
     private static final String DATA_LOCALITY_HOST = "host-a";
     private static final byte[] MOCK_BODY
         = "the quick brown fox jumps over the lazy dog".getBytes(StandardCharsets.UTF_8);
-    // private static final int MOCK_FAILURE_OFFSET = 16;
+    private static final int MOCK_FAILURE_OFFSET = 16;
 
     private BlobClient bc;
     private byte[] contentBytes;
@@ -130,9 +127,9 @@ public class BlobDataLocalityDownloadApiTests extends BlobTestBase {
     @DoNotRecord
     @ParameterizedTest
     @ValueSource(classes = { BlobClientBase.class, BlobAsyncClientBase.class })
-    public void getLayoutIsPackagePrivate(Class<?> clientClass) throws NoSuchMethodException {
-        assertEquals(0, clientClass.getDeclaredMethod("getLayout", BlobGetLayoutOptions.class).getModifiers());
-        assertEquals(0,
+    public void getLayoutContextOverloadsHaveExpectedVisibility(Class<?> clientClass) throws NoSuchMethodException {
+        int expectedModifiers = clientClass == BlobClientBase.class ? java.lang.reflect.Modifier.PUBLIC : 0;
+        assertEquals(expectedModifiers,
             clientClass.getDeclaredMethod("getLayout", BlobGetLayoutOptions.class, Context.class).getModifiers());
     }
 
@@ -148,10 +145,9 @@ public class BlobDataLocalityDownloadApiTests extends BlobTestBase {
             AppendBlobAsyncClient.class,
             PageBlobClient.class,
             PageBlobAsyncClient.class })
-    public void getLayoutIsNotPublic(Class<?> clientClass) {
-        assertThrows(NoSuchMethodException.class, () -> clientClass.getMethod("getLayout", BlobGetLayoutOptions.class));
-        assertThrows(NoSuchMethodException.class,
-            () -> clientClass.getMethod("getLayout", BlobGetLayoutOptions.class, Context.class));
+    public void getLayoutIsPublic(Class<?> clientClass) throws NoSuchMethodException {
+        assertNotNull(clientClass.getMethod("getLayout"));
+        assertNotNull(clientClass.getMethod("getLayout", BlobGetLayoutOptions.class));
     }
 
     @Override
@@ -762,198 +758,197 @@ public class BlobDataLocalityDownloadApiTests extends BlobTestBase {
         }
     }
 
-    // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-    // The mock-backed tests below cover the caller-supplied one-shot endpoint on
-    // BlobDownloadStreamOptions and BlobDownloadContentOptions, which lets a caller who already holds a layout
-    // route a single download without the SDK fetching a layout itself.
-    // @DoNotRecord
-    // @ParameterizedTest
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void downloadStreamWithResponseIgnoresDataLocalityEndpoint(URI endpoint) {
-    //     OneShotHttpClient httpClient = new OneShotHttpClient();
-    //     BlobClient client = mockClient(httpClient);
+    @DoNotRecord
+    @ParameterizedTest
+    @NullSource
+    @MethodSource("manualEndpoints")
+    public void manualEndpointRoutesSyncStream(URI endpoint) {
+        WireTapHttpClient httpClient = oneShotHttpClient();
+        BlobClient client = mockBuilder(httpClient).buildClient();
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
-    //     ByteArrayOutputStream stream = new ByteArrayOutputStream();
-    //     client.downloadStreamWithResponse(stream, new BlobDownloadStreamOptions().setDataLocalityEndpoint(endpoint),
-    //         null, Context.NONE);
-    //     client.downloadStreamWithResponse(new ByteArrayOutputStream(), new BlobDownloadStreamOptions(), null,
-    //         Context.NONE);
+        client.downloadStreamWithResponse(stream,
+            new BlobDownloadStreamOptions().setRange(new BlobRange(4, 10L)).setDataLocalityEndpoint(endpoint), null,
+            Context.NONE);
 
-    //     assertArrayEquals(MOCK_BODY, stream.toByteArray());
-    //     assertUnroutedDownloads(httpClient);
-    // }
+        assertArrayEquals(Arrays.copyOfRange(MOCK_BODY, 4, 14), stream.toByteArray());
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), endpoint);
+        assertEquals("bytes=4-13", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+        assertEquals(1, httpClient.getRequestCount());
 
-    // @DoNotRecord
-    // @Test
-    // public void downloadStreamWithResponseWithRangeIgnoresDataLocalityEndpoint() {
-    //     OneShotHttpClient httpClient = new OneShotHttpClient();
-    //     BlobClient client = mockClient(httpClient);
-    //     ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        client.downloadStreamWithResponse(new ByteArrayOutputStream(), new BlobDownloadStreamOptions(), null,
+            Context.NONE);
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), null);
+        assertEquals(2, httpClient.getRequestCount());
+    }
 
-    //     client.downloadStreamWithResponse(stream, new BlobDownloadStreamOptions().setRange(new BlobRange(4, 10L))
-    //         .setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT), null, Context.NONE);
+    @DoNotRecord
+    @ParameterizedTest
+    @NullSource
+    @MethodSource("manualEndpoints")
+    public void manualEndpointRoutesSyncContent(URI endpoint) {
+        WireTapHttpClient httpClient = oneShotHttpClient();
+        BlobClient client = mockBuilder(httpClient).buildClient();
 
-    //     assertUnroutedRange(httpClient.getCaptured().get(0));
-    //     assertArrayEquals(Arrays.copyOfRange(MOCK_BODY, 4, 14), stream.toByteArray());
-    // }
+        byte[] content
+            = client
+                .downloadContentWithResponse(
+                    new BlobDownloadContentOptions().setRange(new BlobRange(4, 10L)).setDataLocalityEndpoint(endpoint),
+                    null, Context.NONE)
+                .getValue()
+                .toBytes();
 
-    // @DoNotRecord
-    // @ParameterizedTest
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void downloadContentWithResponseIgnoresDataLocalityEndpoint(URI endpoint) {
-    //     OneShotHttpClient httpClient = new OneShotHttpClient();
-    //     BlobClient client = mockClient(httpClient);
+        assertArrayEquals(Arrays.copyOfRange(MOCK_BODY, 4, 14), content);
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), endpoint);
+        assertEquals("bytes=4-13", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+        assertEquals(1, httpClient.getRequestCount());
 
-    //     byte[] content
-    //         = client
-    //             .downloadContentWithResponse(new BlobDownloadContentOptions().setDataLocalityEndpoint(endpoint), null,
-    //                 Context.NONE)
-    //             .getValue()
-    //             .toBytes();
-    //     client.downloadContentWithResponse(new BlobDownloadContentOptions(), null, Context.NONE);
+        client.downloadContentWithResponse(new BlobDownloadContentOptions(), null, Context.NONE);
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), null);
+        assertEquals(2, httpClient.getRequestCount());
+    }
 
-    //     assertArrayEquals(MOCK_BODY, content);
-    //     assertUnroutedDownloads(httpClient);
-    // }
+    @DoNotRecord
+    @ParameterizedTest
+    @NullSource
+    @MethodSource("manualEndpoints")
+    public void manualEndpointRoutesAsyncStream(URI endpoint) {
+        WireTapHttpClient httpClient = oneShotHttpClient();
+        BlobAsyncClient client = mockAsyncClient(httpClient);
 
-    // @DoNotRecord
-    // @Test
-    // public void downloadContentWithResponseWithRangeIgnoresDataLocalityEndpoint() {
-    //     OneShotHttpClient httpClient = new OneShotHttpClient();
-    //     BlobClient client = mockClient(httpClient);
+        byte[] content = FluxUtil.collectBytesInByteBufferStream(client
+            .downloadStreamWithResponse(
+                new BlobDownloadStreamOptions().setRange(new BlobRange(4, 10L)).setDataLocalityEndpoint(endpoint))
+            .flatMapMany(BlobDownloadAsyncResponse::getValue)).block();
 
-    //     byte[] content
-    //         = client.downloadContentWithResponse(new BlobDownloadContentOptions().setRange(new BlobRange(4, 10L))
-    //             .setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT), null, Context.NONE).getValue().toBytes();
+        assertArrayEquals(Arrays.copyOfRange(MOCK_BODY, 4, 14), content);
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), endpoint);
+        assertEquals("bytes=4-13", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+        assertEquals(1, httpClient.getRequestCount());
 
-    //     assertUnroutedRange(httpClient.getCaptured().get(0));
-    //     assertArrayEquals(Arrays.copyOfRange(MOCK_BODY, 4, 14), content);
-    // }
+        FluxUtil.collectBytesInByteBufferStream(client.downloadStreamWithResponse(new BlobDownloadStreamOptions())
+            .flatMapMany(BlobDownloadAsyncResponse::getValue)).block();
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), null);
+        assertEquals(2, httpClient.getRequestCount());
+    }
 
-    // @DoNotRecord
-    // @ParameterizedTest
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void asyncDownloadStreamWithResponseIgnoresDataLocalityEndpoint(URI endpoint) {
-    //     OneShotHttpClient httpClient = new OneShotHttpClient();
-    //     BlobAsyncClient client = mockAsyncClient(httpClient);
+    @DoNotRecord
+    @ParameterizedTest
+    @NullSource
+    @MethodSource("manualEndpoints")
+    public void manualEndpointRoutesAsyncContent(URI endpoint) {
+        WireTapHttpClient httpClient = oneShotHttpClient();
+        BlobAsyncClient client = mockAsyncClient(httpClient);
 
-    //     byte[] content
-    //         = FluxUtil
-    //             .collectBytesInByteBufferStream(
-    //                 client.downloadStreamWithResponse(new BlobDownloadStreamOptions().setDataLocalityEndpoint(endpoint))
-    //                     .flatMapMany(BlobDownloadAsyncResponse::getValue))
-    //             .block();
-    //     drain(client.downloadStreamWithResponse(new BlobDownloadStreamOptions()));
+        byte[] content = client
+            .downloadContentWithResponse(
+                new BlobDownloadContentOptions().setRange(new BlobRange(4, 10L)).setDataLocalityEndpoint(endpoint))
+            .block()
+            .getValue()
+            .toBytes();
 
-    //     assertArrayEquals(MOCK_BODY, content);
-    //     assertUnroutedDownloads(httpClient);
-    // }
+        assertArrayEquals(Arrays.copyOfRange(MOCK_BODY, 4, 14), content);
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), endpoint);
+        assertEquals("bytes=4-13", httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+        assertEquals(1, httpClient.getRequestCount());
 
-    // @DoNotRecord
-    // @ParameterizedTest
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void asyncDownloadContentWithResponseIgnoresDataLocalityEndpoint(URI endpoint) {
-    //     OneShotHttpClient httpClient = new OneShotHttpClient();
-    //     BlobAsyncClient client = mockAsyncClient(httpClient);
+        client.downloadContentWithResponse(new BlobDownloadContentOptions()).block();
+        assertManualDownloadEndpoint(httpClient.getLastRequest(), null);
+        assertEquals(2, httpClient.getRequestCount());
+    }
 
-    //     byte[] content
-    //         = client.downloadContentWithResponse(new BlobDownloadContentOptions().setDataLocalityEndpoint(endpoint))
-    //             .block()
-    //             .getValue()
-    //             .toBytes();
-    //     client.downloadContentWithResponse(new BlobDownloadContentOptions()).block();
+    @DoNotRecord
+    @ParameterizedTest
+    @NullSource
+    @MethodSource("manualEndpoints")
+    public void manualEndpointOptionsRoundTrip(URI endpoint) {
+        BlobDownloadStreamOptions streamOptions = new BlobDownloadStreamOptions();
+        BlobDownloadContentOptions contentOptions = new BlobDownloadContentOptions();
 
-    //     assertArrayEquals(MOCK_BODY, content);
-    //     assertUnroutedDownloads(httpClient);
-    // }
+        assertNull(streamOptions.getDataLocalityEndpoint());
+        assertNull(contentOptions.getDataLocalityEndpoint());
+        assertSame(streamOptions, streamOptions.setDataLocalityEndpoint(endpoint));
+        assertSame(contentOptions, contentOptions.setDataLocalityEndpoint(endpoint));
+        assertSame(endpoint, streamOptions.getDataLocalityEndpoint());
+        assertSame(endpoint, contentOptions.getDataLocalityEndpoint());
+        assertNull(streamOptions.setDataLocalityEndpoint(null).getDataLocalityEndpoint());
+        assertNull(contentOptions.setDataLocalityEndpoint(null).getDataLocalityEndpoint());
+    }
 
-    // @DoNotRecord
-    // @ParameterizedTest
-    // @NullSource
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void downloadOptionsRoundTripDataLocalityEndpoint(URI endpoint) {
-    //     BlobDownloadStreamOptions streamOptions = new BlobDownloadStreamOptions();
-    //     BlobDownloadContentOptions contentOptions = new BlobDownloadContentOptions();
+    @DoNotRecord
+    @Test
+    public void manualEndpointSyncRetryKeepsEndpoint() {
+        WireTapHttpClient httpClient
+            = new WireTapHttpClient(request -> Mono.just(oneShotDownloadResponse(request, true)),
+                request -> assertManualDownloadEndpoint(request, DATA_LOCALITY_ENDPOINT));
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
-    //     assertNull(streamOptions.getDataLocalityEndpoint());
-    //     assertNull(contentOptions.getDataLocalityEndpoint());
-    //     assertSame(streamOptions, streamOptions.setDataLocalityEndpoint(endpoint));
-    //     assertSame(contentOptions, contentOptions.setDataLocalityEndpoint(endpoint));
-    //     assertSame(endpoint, streamOptions.getDataLocalityEndpoint());
-    //     assertSame(endpoint, contentOptions.getDataLocalityEndpoint());
-    //     assertNull(streamOptions.setDataLocalityEndpoint(null).getDataLocalityEndpoint());
-    //     assertNull(contentOptions.setDataLocalityEndpoint(null).getDataLocalityEndpoint());
-    // }
+        mockBuilder(httpClient).buildClient()
+            .downloadStreamWithResponse(stream,
+                new BlobDownloadStreamOptions().setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT), null, Context.NONE);
 
-    // private static Stream<URI> dataLocalityEndpointUris() {
-    //     return Stream.of(DATA_LOCALITY_ENDPOINT, URI.create("//host-a:443"), URI.create(""),
-    //         URI.create("relative-endpoint"));
-    // }
+        assertArrayEquals(MOCK_BODY, stream.toByteArray());
+        assertEquals(2, httpClient.getRequestCount());
+        assertEquals("bytes=" + MOCK_FAILURE_OFFSET + "-" + (MOCK_BODY.length - 1),
+            httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+    }
 
-    // /**
-    //  * A mid-stream failure is resumed by re-requesting the remaining bytes. That resumed request must stay on the
-    //  * endpoint the caller selected, otherwise the tail of the download silently leaves the locality-optimal path.
-    //  */
-    // @DoNotRecord
-    // @Test
-    // public void inStreamRetryIgnoresDataLocalityEndpoint() {
-    //     TruncatedOneShotHttpClient httpClient = new TruncatedOneShotHttpClient();
-    //     BlobAsyncClient client = mockAsyncClient(httpClient);
+    @DoNotRecord
+    @Test
+    public void manualEndpointAsyncRetryKeepsEndpoint() {
+        WireTapHttpClient httpClient
+            = new WireTapHttpClient(request -> Mono.just(oneShotDownloadResponse(request, true)),
+                request -> assertManualDownloadEndpoint(request, DATA_LOCALITY_ENDPOINT));
 
-    //     byte[] content = FluxUtil.collectBytesInByteBufferStream(client
-    //         .downloadStreamWithResponse(new BlobDownloadStreamOptions().setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT))
-    //         .flatMapMany(BlobDownloadAsyncResponse::getValue)).block();
+        byte[] content = FluxUtil.collectBytesInByteBufferStream(mockAsyncClient(httpClient)
+            .downloadStreamWithResponse(new BlobDownloadStreamOptions().setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT))
+            .flatMapMany(BlobDownloadAsyncResponse::getValue)).block();
 
-    //     assertArrayEquals(MOCK_BODY, content);
+        assertArrayEquals(MOCK_BODY, content);
+        assertEquals(2, httpClient.getRequestCount());
+        assertEquals("bytes=" + MOCK_FAILURE_OFFSET + "-" + (MOCK_BODY.length - 1),
+            httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+    }
 
-    //     assertEquals(2, httpClient.getCaptured().size(),
-    //         "Expected the mid-stream failure to trigger exactly one resume.");
-    //     assertUnroutedDownloads(httpClient);
+    private static Stream<URI> manualEndpoints() {
+        return Stream.of(DATA_LOCALITY_ENDPOINT, URI.create("//host-a:443"), URI.create(""));
+    }
 
-    //     // The resumed request asks only for the bytes that were never delivered.
-    //     assertEquals("bytes=" + MOCK_FAILURE_OFFSET + "-" + (MOCK_BODY.length - 1),
-    //         httpClient.getCaptured().get(1).rangeHeader);
-    // }
+    private static WireTapHttpClient oneShotHttpClient() {
+        return new WireTapHttpClient(request -> Mono.just(oneShotDownloadResponse(request, false)));
+    }
 
-    // @DoNotRecord
-    // @Test
-    // public void syncInStreamRetryIgnoresDataLocalityEndpoint() {
-    //     TruncatedOneShotHttpClient httpClient = new TruncatedOneShotHttpClient();
-    //     BlobClient client = mockClient(httpClient);
-    //     ByteArrayOutputStream stream = new ByteArrayOutputStream();
+    private static void assertManualDownloadEndpoint(HttpRequest request, URI endpoint) {
+        boolean routed = endpoint != null && !endpoint.toString().isEmpty();
+        assertEquals(routed ? endpoint.getHost() : ORIGINAL_HOST, request.getUrl().getHost());
+        assertEquals(routed ? ORIGINAL_HOST : null, request.getHeaders().getValue(HttpHeaderName.HOST));
+        assertEquals("https", request.getUrl().getProtocol());
+        assertEquals("/container/blob", request.getUrl().getPath());
+        if (routed) {
+            assertEquals(endpoint.getPort(), request.getUrl().getPort());
+        }
+    }
 
-    //     client.downloadStreamWithResponse(stream,
-    //         new BlobDownloadStreamOptions().setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT), null, Context.NONE);
-
-    //     assertArrayEquals(MOCK_BODY, stream.toByteArray());
-    //     assertUnroutedDownloads(httpClient);
-    //     assertEquals("bytes=" + MOCK_FAILURE_OFFSET + "-" + (MOCK_BODY.length - 1),
-    //         httpClient.getCaptured().get(1).rangeHeader);
-    // }
-
-    // private static void assertUnroutedDownloads(OneShotHttpClient httpClient) {
-    //     assertEquals(2, httpClient.getCaptured().size());
-
-    //     for (OneShotRequestRecord request : httpClient.getCaptured()) {
-    //         assertEquals(ORIGINAL_HOST, request.urlHost);
-    //         assertNull(request.hostHeader);
-    //     }
-    // }
-
-    // private static void assertUnroutedRange(OneShotRequestRecord request) {
-    //     assertEquals(ORIGINAL_HOST, request.urlHost);
-    //     assertNull(request.hostHeader);
-    //     assertEquals("bytes=4-13", request.rangeHeader);
-    // }
-
-    // private static void drain(Mono<BlobDownloadAsyncResponse> response) {
-    //     assertNotNull(
-    //         FluxUtil.collectBytesInByteBufferStream(response.flatMapMany(BlobDownloadAsyncResponse::getValue)).block());
-    // }
-
-    // private static BlobClient mockClient(HttpClient httpClient) {
-    //     return mockBuilder(httpClient).buildClient();
-    // }
+    private static HttpResponse oneShotDownloadResponse(HttpRequest request, boolean truncate) {
+        String rangeHeader = request.getHeaders().getValue(X_MS_RANGE);
+        String[] parts = rangeHeader == null ? new String[0] : rangeHeader.replace("bytes=", "").split("-");
+        int start = parts.length == 0 ? 0 : Integer.parseInt(parts[0]);
+        int end = parts.length < 2 ? MOCK_BODY.length - 1 : Math.min(Integer.parseInt(parts[1]), MOCK_BODY.length - 1);
+        byte[] body = Arrays.copyOfRange(MOCK_BODY, start, end + 1);
+        HttpHeaders headers = new HttpHeaders().set(HttpHeaderName.ETAG, "\"etag\"")
+            .set(HttpHeaderName.CONTENT_LENGTH, Integer.toString(body.length))
+            .set(HttpHeaderName.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + MOCK_BODY.length);
+        if (truncate && start == 0) {
+            return new MockHttpResponse(request, 206, headers, body) {
+                @Override
+                public Flux<ByteBuffer> getBody() {
+                    return Flux.concat(Flux.just(ByteBuffer.wrap(Arrays.copyOfRange(body, 0, MOCK_FAILURE_OFFSET))),
+                        Flux.error(new IOException("Connection reset by peer")));
+                }
+            };
+        }
+        return new MockHttpResponse(request, 206, headers, body);
+    }
 
     private static BlobAsyncClient mockAsyncClient(HttpClient httpClient) {
         return mockBuilder(httpClient).buildAsyncClient();
@@ -977,13 +972,6 @@ public class BlobDataLocalityDownloadApiTests extends BlobTestBase {
             .sessionContext(new SessionContext().setSessionMode(SessionMode.ENABLED))
             .httpClient(httpClient);
     }
-
-    // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-    // private static HttpHeaders mockDownloadHeaders(int start, int end) {
-    //     return new HttpHeaders().set(HttpHeaderName.ETAG, "\"etag\"")
-    //         .set(HttpHeaderName.CONTENT_LENGTH, Integer.toString(end - start + 1))
-    //         .set(HttpHeaderName.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + MOCK_BODY.length);
-    // }
 
     private static byte[] readAll(InputStream is) throws IOException {
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
@@ -1187,102 +1175,4 @@ public class BlobDataLocalityDownloadApiTests extends BlobTestBase {
         return record.url != null && record.url.contains("comp=layout");
     }
 
-    // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-    // private static final class OneShotRequestRecord {
-    //     private final String urlHost;
-    //     private final String hostHeader;
-    //     private final String rangeHeader;
-
-    //     private OneShotRequestRecord(HttpRequest request) {
-    //         this.urlHost = request.getUrl().getHost();
-    //         this.hostHeader = request.getHeaders().getValue(HttpHeaderName.HOST);
-    //         this.rangeHeader = request.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
-    //     }
-    // }
-
-    // /**
-    //  * Serves {@link #MOCK_BODY}, honoring the requested range, and records where each request was sent.
-    //  */
-    // private static class OneShotHttpClient implements HttpClient {
-    //     private final List<OneShotRequestRecord> captured = new ArrayList<>();
-
-    //     List<OneShotRequestRecord> getCaptured() {
-    //         return captured;
-    //     }
-
-    //     @Override
-    //     public Mono<HttpResponse> send(HttpRequest request) {
-    //         OneShotRequestRecord record = new OneShotRequestRecord(request);
-    //         captured.add(record);
-
-    //         int start = 0;
-    //         int end = MOCK_BODY.length - 1;
-    //         if (record.rangeHeader != null) {
-    //             String[] parts = record.rangeHeader.replace("bytes=", "").split("-");
-    //             start = Integer.parseInt(parts[0]);
-    //             end = parts.length > 1 ? Math.min(Integer.parseInt(parts[1]), end) : end;
-    //         }
-
-    //         byte[] body = Arrays.copyOfRange(MOCK_BODY, start, end + 1);
-    //         return Mono.just(new MockHttpResponse(request, 206, mockDownloadHeaders(start, end), body));
-    //     }
-    // }
-
-    // /**
-    //  * Fails the first response body partway through with an {@link IOException}, which is the failure shape the
-    //  * reliable download path resumes from. Subsequent requests are served normally.
-    //  */
-    // private static final class TruncatedOneShotHttpClient extends OneShotHttpClient {
-    //     @Override
-    //     public Mono<HttpResponse> send(HttpRequest request) {
-    //         if (getCaptured().isEmpty()) {
-    //             getCaptured().add(new OneShotRequestRecord(request));
-    //             return Mono.just(new TruncatedBodyResponse(request));
-    //         }
-
-    //         return super.send(request);
-    //     }
-    // }
-
-    // private static final class TruncatedBodyResponse extends HttpResponse {
-    //     private TruncatedBodyResponse(HttpRequest request) {
-    //         super(request);
-    //     }
-
-    //     @Override
-    //     public int getStatusCode() {
-    //         return 206;
-    //     }
-
-    //     @Override
-    //     public String getHeaderValue(String name) {
-    //         return getHeaders().getValue(HttpHeaderName.fromString(name));
-    //     }
-
-    //     @Override
-    //     public HttpHeaders getHeaders() {
-    //         return mockDownloadHeaders(0, MOCK_BODY.length - 1);
-    //     }
-
-    //     @Override
-    //     public Flux<ByteBuffer> getBody() {
-    //         return Flux.concat(Flux.just(ByteBuffer.wrap(Arrays.copyOfRange(MOCK_BODY, 0, MOCK_FAILURE_OFFSET))),
-    //             Flux.error(new IOException("Connection reset by peer")));
-    //     }
-
-    //     @Override
-    //     public Mono<byte[]> getBodyAsByteArray() {
-    //         return FluxUtil.collectBytesInByteBufferStream(getBody());
-    //     }
-
-    //     @Override
-    //     public Mono<String> getBodyAsString() {
-    //         return getBodyAsString(StandardCharsets.UTF_8);
-    //     }
-
-    //     @Override
-    //     public Mono<String> getBodyAsString(Charset charset) {
-    //         return getBodyAsByteArray().map(bytes -> new String(bytes, charset));
-    //     }
-    // }
 }

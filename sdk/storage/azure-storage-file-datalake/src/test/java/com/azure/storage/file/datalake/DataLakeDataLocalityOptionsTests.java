@@ -10,36 +10,39 @@ import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.core.util.Context;
-// import com.azure.core.util.FluxUtil;
+import com.azure.core.util.FluxUtil;
 import com.azure.storage.blob.options.BlobDownloadStreamOptions;
 import com.azure.storage.blob.options.BlobInputStreamOptions;
 import com.azure.storage.common.LayoutAwareRouting;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.DownloadRetryOptions;
 import com.azure.storage.file.datalake.models.FileRange;
-// import com.azure.storage.file.datalake.models.FileReadAsyncResponse;
+import com.azure.storage.file.datalake.models.FileReadAsyncResponse;
 import com.azure.storage.file.datalake.options.DataLakeFileInputStreamOptions;
 import com.azure.storage.file.datalake.options.FileReadOptions;
 import com.azure.storage.file.datalake.options.ReadToFileOptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-// import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-// import java.net.URI;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-// import java.util.stream.Stream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -51,9 +54,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class DataLakeDataLocalityOptionsTests {
     private static final String ORIGINAL_DFS_ENDPOINT = "https://account.dfs.core.windows.net/filesystem/path";
     private static final String ORIGINAL_BLOB_HOST = "account.blob.core.windows.net";
-    // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-    // private static final String DATA_LOCALITY_HOST = "other-host.blob.core.windows.net";
-    // private static final URI DATA_LOCALITY_ENDPOINT = URI.create("https://" + DATA_LOCALITY_HOST);
+    private static final HttpHeaderName X_MS_RANGE = HttpHeaderName.fromString("x-ms-range");
+    private static final String DATA_LOCALITY_HOST = "other-host.blob.core.windows.net";
+    private static final URI DATA_LOCALITY_ENDPOINT = URI.create("https://" + DATA_LOCALITY_HOST);
     private static final byte[] DOWNLOAD_BODY = "test".getBytes(StandardCharsets.UTF_8);
     private static final String LAYOUT_XML = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
         + "<BlobLayout><Ranges><Range Start=\"0\" End=\"3\" EndpointIndex=\"0\" /></Ranges>"
@@ -70,16 +73,14 @@ public class DataLakeDataLocalityOptionsTests {
             .setDownloadRetryOptions(downloadRetryOptions)
             .setRequestConditions(requestConditions)
             .setRetrieveContentRangeMd5(true)
-            // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-            // .setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT)
+            .setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT)
             .setUserPrincipalName(true);
 
         assertSame(range, options.getRange());
         assertSame(downloadRetryOptions, options.getDownloadRetryOptions());
         assertSame(requestConditions, options.getRequestConditions());
         assertTrue(options.isRetrieveContentRangeMd5());
-        // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-        // assertEquals(DATA_LOCALITY_ENDPOINT, options.getDataLocalityEndpoint());
+        assertEquals(DATA_LOCALITY_ENDPOINT, options.getDataLocalityEndpoint());
         assertEquals(Boolean.TRUE, options.isUserPrincipalName());
     }
 
@@ -108,9 +109,8 @@ public class DataLakeDataLocalityOptionsTests {
         FileReadOptions options = new FileReadOptions().setRange(range)
             .setDownloadRetryOptions(downloadRetryOptions)
             .setRequestConditions(requestConditions)
-            .setRetrieveContentRangeMd5(true);
-        // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-        // .setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT);
+            .setRetrieveContentRangeMd5(true)
+            .setDataLocalityEndpoint(DATA_LOCALITY_ENDPOINT);
 
         BlobDownloadStreamOptions blobOptions = Transforms.toBlobDownloadStreamOptions(options);
 
@@ -125,72 +125,85 @@ public class DataLakeDataLocalityOptionsTests {
         assertEquals(requestConditions.getIfUnmodifiedSince(),
             blobOptions.getRequestConditions().getIfUnmodifiedSince());
         assertTrue(blobOptions.isRetrieveContentRangeMd5());
-        // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-        // assertNull(blobOptions.getDataLocalityEndpoint());
+        assertEquals(DATA_LOCALITY_ENDPOINT, blobOptions.getDataLocalityEndpoint());
         assertNull(Transforms.toBlobDownloadStreamOptions(null));
     }
 
-    // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-    // @ParameterizedTest
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void fileReadWithResponseIgnoresDataLocalityEndpoint(URI endpoint) {
-    //     ReadHttpClient httpClient = new ReadHttpClient();
-    //     DataLakeFileClient client = client(httpClient);
+    @ParameterizedTest
+    @ValueSource(ints = { 0, 1 })
+    public void fileReadUsesEndpointFromGetLayout(int offset) {
+        LayoutRoutingHttpClient service = new LayoutRoutingHttpClient();
+        WireTapHttpClient httpClient = new WireTapHttpClient(service);
+        DataLakeFileClient client = client(httpClient);
+        URI endpoint = client.getLayout().iterator().next().getEndpoint();
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
-    //     ByteArrayOutputStream stream = new ByteArrayOutputStream();
-    //     client.readWithResponse(stream, new FileReadOptions().setRange(new FileRange(0, (long) DOWNLOAD_BODY.length))
-    //         .setDataLocalityEndpoint(endpoint), null, Context.NONE);
-    //     client.readWithResponse(new ByteArrayOutputStream(),
-    //         new FileReadOptions().setRange(new FileRange(0, (long) DOWNLOAD_BODY.length)), null, Context.NONE);
+        client.readWithResponse(stream,
+            new FileReadOptions().setRange(new FileRange(offset, 2L)).setDataLocalityEndpoint(endpoint), null,
+            Context.NONE);
 
-    //     assertArrayEquals(DOWNLOAD_BODY, stream.toByteArray());
-    //     assertEquals(2, httpClient.captured.size());
-    //     for (CapturedRequest request : httpClient.captured) {
-    //         assertEquals(ORIGINAL_BLOB_HOST, request.urlHost);
-    //         assertNull(request.hostHeader);
-    //     }
-    // }
+        assertArrayEquals(Arrays.copyOfRange(DOWNLOAD_BODY, offset, offset + 2), stream.toByteArray());
+        assertEquals(endpoint.getHost(), httpClient.getLastRequest().getUrl().getHost());
+        assertEquals(endpoint.getPort(), httpClient.getLastRequest().getUrl().getPort());
+        assertEquals(ORIGINAL_BLOB_HOST, httpClient.getLastRequest().getHeaders().getValue(HttpHeaderName.HOST));
+        assertEquals("bytes=" + offset + "-" + (offset + 1),
+            httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+        assertEquals(1, service.getLayoutRequestCount());
+        assertEquals(2, httpClient.getRequestCount());
 
-    // @ParameterizedTest
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void fileAsyncReadWithResponseIgnoresDataLocalityEndpoint(URI endpoint) {
-    //     ReadHttpClient httpClient = new ReadHttpClient();
-    //     DataLakeFileAsyncClient client = asyncClient(httpClient);
+        client.readWithResponse(new ByteArrayOutputStream(), new FileReadOptions(), null, Context.NONE);
+        assertEquals(ORIGINAL_BLOB_HOST, httpClient.getLastRequest().getUrl().getHost());
+        assertNull(httpClient.getLastRequest().getHeaders().getValue(HttpHeaderName.HOST));
+        assertEquals(3, httpClient.getRequestCount());
+    }
 
-    //     byte[] content
-    //         = FluxUtil
-    //             .collectBytesInByteBufferStream(client
-    //                 .readWithResponse(new FileReadOptions().setRange(new FileRange(0, (long) DOWNLOAD_BODY.length))
-    //                     .setDataLocalityEndpoint(endpoint))
-    //                 .flatMapMany(FileReadAsyncResponse::getValue))
-    //             .block();
-    //     client.readWithResponse(new FileReadOptions().setRange(new FileRange(0, (long) DOWNLOAD_BODY.length))).block();
+    @ParameterizedTest
+    @ValueSource(ints = { 0, 1 })
+    public void fileAsyncReadUsesEndpointFromGetLayout(int offset) {
+        LayoutRoutingHttpClient service = new LayoutRoutingHttpClient();
+        WireTapHttpClient httpClient = new WireTapHttpClient(service);
+        DataLakeFileAsyncClient client = asyncClient(httpClient);
+        URI endpoint = client.getLayout().next().block().getEndpoint();
 
-    //     assertArrayEquals(DOWNLOAD_BODY, content);
-    //     assertEquals(2, httpClient.captured.size());
-    //     for (CapturedRequest request : httpClient.captured) {
-    //         assertEquals(ORIGINAL_BLOB_HOST, request.urlHost);
-    //         assertNull(request.hostHeader);
-    //     }
-    // }
+        byte[] content = FluxUtil.collectBytesInByteBufferStream(client
+            .readWithResponse(
+                new FileReadOptions().setRange(new FileRange(offset, 2L)).setDataLocalityEndpoint(endpoint))
+            .flatMapMany(FileReadAsyncResponse::getValue)).block();
 
-    // @ParameterizedTest
-    // @NullSource
-    // @MethodSource("dataLocalityEndpointUris")
-    // public void fileReadOptionsRoundTripDataLocalityEndpoint(URI endpoint) {
-    //     FileReadOptions options = new FileReadOptions();
+        assertArrayEquals(Arrays.copyOfRange(DOWNLOAD_BODY, offset, offset + 2), content);
+        assertEquals(endpoint.getHost(), httpClient.getLastRequest().getUrl().getHost());
+        assertEquals(endpoint.getPort(), httpClient.getLastRequest().getUrl().getPort());
+        assertEquals(ORIGINAL_BLOB_HOST, httpClient.getLastRequest().getHeaders().getValue(HttpHeaderName.HOST));
+        assertEquals("bytes=" + offset + "-" + (offset + 1),
+            httpClient.getLastRequest().getHeaders().getValue(X_MS_RANGE));
+        assertEquals(1, service.getLayoutRequestCount());
+        assertEquals(2, httpClient.getRequestCount());
 
-    //     assertNull(options.getDataLocalityEndpoint());
-    //     assertSame(options, options.setDataLocalityEndpoint(endpoint));
-    //     assertSame(endpoint, options.getDataLocalityEndpoint());
-    //     assertNull(Transforms.toBlobDownloadStreamOptions(options).getDataLocalityEndpoint());
-    //     assertNull(options.setDataLocalityEndpoint(null).getDataLocalityEndpoint());
-    // }
+        FluxUtil
+            .collectBytesInByteBufferStream(
+                client.readWithResponse(new FileReadOptions()).flatMapMany(FileReadAsyncResponse::getValue))
+            .block();
+        assertEquals(ORIGINAL_BLOB_HOST, httpClient.getLastRequest().getUrl().getHost());
+        assertNull(httpClient.getLastRequest().getHeaders().getValue(HttpHeaderName.HOST));
+        assertEquals(3, httpClient.getRequestCount());
+    }
 
-    // private static Stream<URI> dataLocalityEndpointUris() {
-    //     return Stream.of(DATA_LOCALITY_ENDPOINT, URI.create("//" + DATA_LOCALITY_HOST), URI.create(""),
-    //         URI.create("relative-endpoint"));
-    // }
+    @ParameterizedTest
+    @NullSource
+    @MethodSource("manualEndpoints")
+    public void fileReadOptionsRoundTripDataLocalityEndpoint(URI endpoint) {
+        FileReadOptions options = new FileReadOptions();
+
+        assertNull(options.getDataLocalityEndpoint());
+        assertSame(options, options.setDataLocalityEndpoint(endpoint));
+        assertSame(endpoint, options.getDataLocalityEndpoint());
+        assertSame(endpoint, Transforms.toBlobDownloadStreamOptions(options).getDataLocalityEndpoint());
+        assertNull(options.setDataLocalityEndpoint(null).getDataLocalityEndpoint());
+    }
+
+    private static Stream<URI> manualEndpoints() {
+        return Stream.of(DATA_LOCALITY_ENDPOINT, URI.create("//" + DATA_LOCALITY_HOST), URI.create(""));
+    }
 
     @ParameterizedTest
     @NullSource
@@ -374,23 +387,6 @@ public class DataLakeDataLocalityOptionsTests {
             this.hostHeader = request.getHeaders().getValue(HttpHeaderName.HOST);
         }
     }
-
-    // TODO: Re-enable when getLayout and setDataLocalityEndpoint are made public.
-    // private static final class ReadHttpClient implements HttpClient {
-    //     private final List<CapturedRequest> captured = new ArrayList<>();
-
-    //     @Override
-    //     public Mono<HttpResponse> send(HttpRequest request) {
-    //         captured.add(new CapturedRequest(request));
-
-    //         HttpHeaders headers
-    //             = new HttpHeaders().set(HttpHeaderName.CONTENT_LENGTH, Integer.toString(DOWNLOAD_BODY.length))
-    //                 .set(HttpHeaderName.CONTENT_RANGE,
-    //                     "bytes 0-" + (DOWNLOAD_BODY.length - 1) + "/" + DOWNLOAD_BODY.length)
-    //                 .set(HttpHeaderName.ETAG, "\"etag\"");
-    //         return Mono.just(new MockHttpResponse(request, 206, headers, DOWNLOAD_BODY));
-    //     }
-    // }
 
     private static final class LayoutRoutingHttpClient implements HttpClient {
         private final List<CapturedRequest> captured = new ArrayList<>();

@@ -44,7 +44,7 @@ import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.identity.EnvironmentCredentialBuilder;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
-import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.models.BlobLayoutRange;
 import com.azure.storage.blob.implementation.util.ModelHelper;
 import com.azure.storage.blob.models.BlobContainerItem;
 import com.azure.storage.blob.models.BlobErrorCode;

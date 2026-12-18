@@ -17,21 +17,16 @@ import com.azure.json.JsonProviders;
 import com.azure.json.JsonWriter;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobClientBuilder;
-// TODO: Re-enable when getLayout is made public.
-// import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.models.BlobLayoutRange;
 import com.azure.storage.blob.models.BlobRequestConditions;
-import com.azure.storage.blob.implementation.util.BlobGetLayoutOptions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-// TODO: Re-enable when getLayout is made public.
-// import java.net.URI;
+import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
@@ -40,7 +35,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EncryptedBlobClientTests {
@@ -113,7 +107,6 @@ public class EncryptedBlobClientTests {
         assertArrayEquals(plaintext, encryptedBlobClient.downloadContent().toBytes());
     }
 
-    // TODO: Delete when getLayout is made public; replaced by encryptedClientGetLayoutBypassesDecryption below.
     @Test
     void encryptedClientLayoutRequestBypassesDecryption() {
         EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
@@ -127,7 +120,6 @@ public class EncryptedBlobClientTests {
         assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
     }
 
-    // TODO: Delete when getLayout is made public; replaced by encryptedAsyncClientGetLayoutBypassesDecryption below.
     @Test
     void encryptedAsyncClientLayoutRequestBypassesDecryption() {
         EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
@@ -143,40 +135,29 @@ public class EncryptedBlobClientTests {
         assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
     }
 
-    // TODO: Delete when getLayout is made public.
-    @ParameterizedTest
-    @ValueSource(classes = { EncryptedBlobClient.class, EncryptedBlobAsyncClient.class })
-    void encryptedClientsDoNotExposeGetLayout(Class<?> clientClass) {
-        assertThrows(NoSuchMethodException.class, () -> clientClass.getMethod("getLayout", BlobGetLayoutOptions.class));
-        assertThrows(NoSuchMethodException.class,
-            () -> clientClass.getMethod("getLayout", BlobGetLayoutOptions.class, Context.class));
+    @Test
+    void encryptedClientGetLayoutBypassesDecryption() {
+        EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
+        EncryptedBlobClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobClient();
+
+        BlobLayoutRange layoutRange
+            = encryptedBlobClient.getLayout().stream().findFirst().orElseThrow(AssertionError::new);
+
+        assertEquals(URI.create("https://host-a:443"), layoutRange.getEndpoint());
+        assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
     }
 
-    // TODO: Re-enable when getLayout is made public.
-    // @Test
-    // void encryptedClientGetLayoutBypassesDecryption() {
-    //     EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
-    //     EncryptedBlobClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobClient();
-    //
-    //     BlobLayoutRange layoutRange
-    //         = encryptedBlobClient.getLayout(null).stream().findFirst().orElseThrow(AssertionError::new);
-    //
-    //     assertEquals(URI.create("https://host-a:443"), layoutRange.getEndpoint());
-    //     assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
-    // }
+    @Test
+    void encryptedAsyncClientGetLayoutBypassesDecryption() {
+        EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
+        EncryptedBlobAsyncClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobAsyncClient();
 
-    // TODO: Re-enable when getLayout is made public.
-    // @Test
-    // void encryptedAsyncClientGetLayoutBypassesDecryption() {
-    //     EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
-    //     EncryptedBlobAsyncClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobAsyncClient();
-    //
-    //     StepVerifier.create(encryptedBlobClient.getLayout(null).next())
-    //         .assertNext(layoutRange -> assertEquals(URI.create("https://host-a:443"), layoutRange.getEndpoint()))
-    //         .verifyComplete();
-    //
-    //     assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
-    // }
+        StepVerifier.create(encryptedBlobClient.getLayout().next())
+            .assertNext(layoutRange -> assertEquals(URI.create("https://host-a:443"), layoutRange.getEndpoint()))
+            .verifyComplete();
+
+        assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
+    }
 
     private static EncryptedBlobClientBuilder createBuilder(HttpClient httpClient) {
         return createBuilder(httpClient, new FakeKey("keyId", new byte[256]));

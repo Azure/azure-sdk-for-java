@@ -5,6 +5,7 @@ package com.azure.storage.file.datalake;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.annotation.LiveOnly;
 import com.azure.storage.common.implementation.Constants;
+import com.azure.storage.common.test.shared.extensions.RequiredServiceVersion;
 import com.azure.storage.file.datalake.models.CustomerProvidedKey;
 import com.azure.storage.file.datalake.models.PathInfo;
 import com.azure.storage.file.datalake.models.PathProperties;
@@ -68,6 +69,24 @@ public class CpkTests extends DataLakeTestBase {
         assertEquals(200, response.getStatusCode());
         assertTrue(response.getValue().isServerEncrypted());
         assertEquals(key.getKeySha256(), response.getValue().getEncryptionKeySha256());
+    }
+
+    @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-02-06")
+    public void getLayout() {
+        DataLakeFileClient file
+            = dataLakeFileSystemClient.getFileClient(generatePathName()).getCustomerProvidedKeyClient(key);
+        file.create();
+        file.append(DATA.getDefaultBinaryData(), 0);
+        file.flush(DATA.getDefaultDataSizeLong(), true);
+
+        assertEquals(key.getKeySha256(),
+            file.getLayout()
+                .iterableByPage()
+                .iterator()
+                .next()
+                .getHeaders()
+                .getValue(Constants.HeaderConstants.ENCRYPTION_KEY_SHA256_HEADER_NAME));
     }
 
     @Test

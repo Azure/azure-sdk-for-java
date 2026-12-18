@@ -57,6 +57,16 @@ public class DataLakeFileAsyncClientJavaDocSamples {
     private String file = "file";
 
     /**
+     * Code snippets for {@link DataLakeFileAsyncClient#getLayout()}.
+     */
+    public void getLayoutCodeSnippet() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeFileAsyncClient.getLayout
+        client.getLayout().subscribe(layout ->
+            System.out.printf("Range %s is served by %s%n", layout.getRange(), layout.getEndpoint()));
+        // END: com.azure.storage.file.datalake.DataLakeFileAsyncClient.getLayout
+    }
+
+    /**
      * Code snippets for {@link DataLakeFileAsyncClient#delete()} and
      * {@link DataLakeFileAsyncClient#deleteWithResponse(DataLakeRequestConditions)}
      */
