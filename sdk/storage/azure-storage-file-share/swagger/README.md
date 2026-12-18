@@ -13,10 +13,13 @@ cd <swagger-folder>
 autorest
 ```
 
+The input is provisionally pinned to [the change feed header Swagger PR](https://github.com/Azure/azure-rest-api-specs/pull/48967).
+After that PR is merged, restore the input URL to specs `main` and verify regeneration before release.
+
 ### Code generation settings
 ``` yaml
 use: '@autorest/java@4.1.63'
-input-file: https://raw.githubusercontent.com/Azure/azure-rest-api-specs/refs/heads/main/specification/storage/data-plane/FileStorage/stable/2027-03-07/file.json
+input-file: https://raw.githubusercontent.com/browndav-msft/azure-rest-api-specs/a6d7e2f774e307db4533d87be6d40e90b35496a9/specification/storage/data-plane/FileStorage/stable/2027-03-07/file.json
 java: true
 output-folder: ../
 namespace: com.azure.storage.file.share

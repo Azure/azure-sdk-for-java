@@ -4,6 +4,8 @@
 
 ### Features Added
 - Added support for service version 2026-12-06.
+- Added `ShareProperties.getChangeFeedEnabledOn()`, the most recent time change feed was enabled on the share. If change
+  feed has been enabled more than once, this is the time it was last enabled.
 
 ### Breaking Changes
 
