@@ -100,6 +100,9 @@ resource Microsoft_DocumentDB_databaseAccounts_primaryAccount 'Microsoft.Documen
       {
         name: 'EnableTable'
       }
+      {
+        name: 'EnableServerless'
+      }
     ]
     ipRules: []
   }

@@ -66,7 +66,7 @@ public class TableAsyncClientTest extends TableClientTestBase {
     }
 
     protected void beforeTest() {
-        final String tableName = testResourceNamer.randomName("tableName", 20);
+        final String tableName = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
         tableClient = getClientBuilder(tableName, false).buildAsyncClient();
 
         tableClient.createTable().block(DEFAULT_TIMEOUT);
@@ -74,10 +74,15 @@ public class TableAsyncClientTest extends TableClientTestBase {
             timeout -> tableClient.getEntity("readinessPartition", "readinessRow").timeout(timeout));
     }
 
+    @Override
+    protected void deleteTableForCleanup(String tableName) {
+        getClientBuilder(tableName, false).buildAsyncClient().deleteTable().block(DEFAULT_TIMEOUT);
+    }
+
     @Test
     public void createTable() {
         // Arrange
-        final String tableName2 = testResourceNamer.randomName("tableName", 20);
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
         final TableAsyncClient tableClient2 = getClientBuilder(tableName2, false).buildAsyncClient();
 
         // Act & Assert
@@ -98,7 +103,7 @@ public class TableAsyncClientTest extends TableClientTestBase {
             && tableClient.getServiceVersion() == TableServiceVersion.V2020_12_06);
 
         // Arrange
-        final String tableName2 = testResourceNamer.randomName("tableName", 20);
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
         final TableAsyncClient tableClient2 = getClientBuilder(tableName2, true).buildAsyncClient();
 
         // Act & Assert
@@ -119,7 +124,7 @@ public class TableAsyncClientTest extends TableClientTestBase {
     @Test
     public void createTableWithResponse() {
         // Arrange
-        final String tableName2 = testResourceNamer.randomName("tableName", 20);
+        final String tableName2 = trackTableForCleanup(testResourceNamer.randomName("tableName", 20));
         final TableAsyncClient tableClient2 = getClientBuilder(tableName2, false).buildAsyncClient();
         final int expectedStatusCode = 204;
 
