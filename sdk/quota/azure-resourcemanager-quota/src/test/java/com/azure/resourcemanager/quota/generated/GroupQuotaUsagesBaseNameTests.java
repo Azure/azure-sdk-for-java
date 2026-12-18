@@ -11,9 +11,8 @@ import org.junit.jupiter.api.Assertions;
 public final class GroupQuotaUsagesBaseNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        GroupQuotaUsagesBaseName model
-            = BinaryData.fromString("{\"value\":\"pnvjtoqnermclf\",\"localizedValue\":\"phoxus\"}")
-                .toObject(GroupQuotaUsagesBaseName.class);
-        Assertions.assertEquals("pnvjtoqnermclf", model.value());
+        GroupQuotaUsagesBaseName model = BinaryData.fromString("{\"value\":\"dhmdua\",\"localizedValue\":\"exq\"}")
+            .toObject(GroupQuotaUsagesBaseName.class);
+        Assertions.assertEquals("dhmdua", model.value());
     }
 }

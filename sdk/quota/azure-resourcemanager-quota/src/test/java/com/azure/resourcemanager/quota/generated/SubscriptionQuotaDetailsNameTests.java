@@ -11,7 +11,7 @@ public final class SubscriptionQuotaDetailsNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SubscriptionQuotaDetailsName model
-            = BinaryData.fromString("{\"value\":\"aalnjixi\",\"localizedValue\":\"yaw\"}")
+            = BinaryData.fromString("{\"value\":\"j\",\"localizedValue\":\"gudivkrtswbxqz\"}")
                 .toObject(SubscriptionQuotaDetailsName.class);
     }
 }

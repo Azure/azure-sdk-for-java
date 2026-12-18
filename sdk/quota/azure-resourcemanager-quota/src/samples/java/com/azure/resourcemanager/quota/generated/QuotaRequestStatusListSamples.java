@@ -9,7 +9,7 @@ package com.azure.resourcemanager.quota.generated;
  */
 public final class QuotaRequestStatusListSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getQuotaRequestsHistory.json
+     * x-ms-original-file: 2026-12-01-preview/getQuotaRequestsHistory.json
      */
     /**
      * Sample code: QuotaRequestHistory.

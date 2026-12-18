@@ -12,9 +12,9 @@ public final class GroupQuotaSubscriptionIdListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaSubscriptionIdList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"subscriptionId\":\"lmoyrx\",\"provisioningState\":\"Succeeded\"},\"id\":\"dw\",\"name\":\"zntxhdz\",\"type\":\"lrqjbhckfr\"}],\"nextLink\":\"rxsbkyvp\"}")
+            "{\"value\":[{\"properties\":{\"subscriptionId\":\"vo\",\"provisioningState\":\"Succeeded\"},\"id\":\"euecivyhzceuoj\",\"name\":\"jrwjueiotwm\",\"type\":\"dytdxwitx\"},{\"properties\":{\"subscriptionId\":\"awgqwgxhni\",\"provisioningState\":\"Accepted\"},\"id\":\"bkpyc\",\"name\":\"klwndnhjdauwhv\",\"type\":\"l\"}],\"nextLink\":\"btdhxujznbm\"}")
             .toObject(GroupQuotaSubscriptionIdList.class);
-        Assertions.assertEquals("lmoyrx", model.value().get(0).properties().subscriptionId());
-        Assertions.assertEquals("rxsbkyvp", model.nextLink());
+        Assertions.assertEquals("vo", model.value().get(0).properties().subscriptionId());
+        Assertions.assertEquals("btdhxujznbm", model.nextLink());
     }
 }

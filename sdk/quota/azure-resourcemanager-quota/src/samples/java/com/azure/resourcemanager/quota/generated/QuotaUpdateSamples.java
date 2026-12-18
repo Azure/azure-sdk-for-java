@@ -14,7 +14,7 @@ import com.azure.resourcemanager.quota.models.ResourceName;
  */
 public final class QuotaUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/patchComputeQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/patchComputeQuotaRequest.json
      */
     /**
      * Sample code: Quotas_Request_PatchForCompute.
@@ -29,12 +29,13 @@ public final class QuotaUpdateSamples {
             .getValue();
         resource.update()
             .withProperties(new QuotaProperties().withLimit(new LimitObject().withValue(10))
-                .withName(new ResourceName().withValue("standardFSv2Family")))
+                .withName(new ResourceName().withValue("standardFSv2Family"))
+                .withComment("Needed for a new production deployment in East US."))
             .apply();
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/patchNetworkOneSkuQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/patchNetworkOneSkuQuotaRequest.json
      */
     /**
      * Sample code: Quotas_Request_PatchForNetwork.

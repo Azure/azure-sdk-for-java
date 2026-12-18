@@ -12,18 +12,18 @@ public final class SubscriptionQuotaDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SubscriptionQuotaDetails model = BinaryData.fromString(
-            "{\"resourceName\":\"uusdttouwa\",\"limit\":8365704524222172400,\"shareableQuota\":108645290116886503,\"name\":{\"value\":\"nsmvbxwyj\",\"localizedValue\":\"lh\"}}")
+            "{\"resourceName\":\"zjf\",\"limit\":5609959872592066147,\"shareableQuota\":5651552711145690194,\"name\":{\"value\":\"vetvt\",\"localizedValue\":\"aqtdoqmcbx\"}}")
             .toObject(SubscriptionQuotaDetails.class);
-        Assertions.assertEquals("uusdttouwa", model.resourceName());
-        Assertions.assertEquals(8365704524222172400L, model.limit());
+        Assertions.assertEquals("zjf", model.resourceName());
+        Assertions.assertEquals(5609959872592066147L, model.limit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SubscriptionQuotaDetails model
-            = new SubscriptionQuotaDetails().withResourceName("uusdttouwa").withLimit(8365704524222172400L);
+            = new SubscriptionQuotaDetails().withResourceName("zjf").withLimit(5609959872592066147L);
         model = BinaryData.fromObject(model).toObject(SubscriptionQuotaDetails.class);
-        Assertions.assertEquals("uusdttouwa", model.resourceName());
-        Assertions.assertEquals(8365704524222172400L, model.limit());
+        Assertions.assertEquals("zjf", model.resourceName());
+        Assertions.assertEquals(5609959872592066147L, model.limit());
     }
 }

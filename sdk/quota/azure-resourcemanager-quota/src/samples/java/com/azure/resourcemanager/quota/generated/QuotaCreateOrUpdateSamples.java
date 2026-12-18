@@ -13,7 +13,7 @@ import com.azure.resourcemanager.quota.models.ResourceName;
  */
 public final class QuotaCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/putMachineLearningServicesQuotaRequestLowPriority.json
+     * x-ms-original-file: 2026-12-01-preview/putMachineLearningServicesQuotaRequestLowPriority.json
      */
     /**
      * Sample code: Quotas_Request_ForMachineLearningServices_LowPriorityResource.
@@ -33,7 +33,7 @@ public final class QuotaCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/putComputeOneSkuQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/putComputeOneSkuQuotaRequest.json
      */
     /**
      * Sample code: Quotas_Put_Request_ForCompute.
@@ -46,12 +46,13 @@ public final class QuotaCreateOrUpdateSamples {
             .withExistingScope(
                 "subscriptions/D7EC67B3-7657-4966-BFFC-41EFD36BAAB3/providers/Microsoft.Compute/locations/eastus")
             .withProperties(new QuotaProperties().withLimit(new LimitObject().withValue(10))
-                .withName(new ResourceName().withValue("standardFSv2Family")))
+                .withName(new ResourceName().withValue("standardFSv2Family"))
+                .withComment("Needed for a new production deployment in East US."))
             .create();
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/putNetworkOneSkuQuotaRequestStandardSkuPublicIpAddresses.json
+     * x-ms-original-file: 2026-12-01-preview/putNetworkOneSkuQuotaRequestStandardSkuPublicIpAddresses.json
      */
     /**
      * Sample code: Quotas_PutRequest_ForNetwork_StandardSkuPublicIpAddressesResource.
@@ -71,7 +72,7 @@ public final class QuotaCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/putNetworkOneSkuQuotaRequest.json
+     * x-ms-original-file: 2026-12-01-preview/putNetworkOneSkuQuotaRequest.json
      */
     /**
      * Sample code: Quotas_PutRequest_ForNetwork.

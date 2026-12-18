@@ -12,10 +12,10 @@ public final class ResourceUsagesInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceUsagesInner model = BinaryData.fromString(
-            "{\"properties\":{\"name\":{\"value\":\"qupedeojnab\",\"localizedValue\":\"hsmtxpsiebtfhvp\"},\"limit\":8197357733931810453,\"usages\":6828337730937778205,\"unit\":\"qmhjjdhtld\"},\"id\":\"yzxuutkncw\",\"name\":\"cwsvlxotog\",\"type\":\"wrupqsxvnmicykvc\"}")
+            "{\"properties\":{\"name\":{\"value\":\"afkuwb\",\"localizedValue\":\"nwbmeh\"},\"limit\":8624869790262964589,\"usages\":2958870513291350994,\"unit\":\"rts\"},\"id\":\"spkdee\",\"name\":\"aofmxagkvtme\",\"type\":\"mqkrhahvljuahaqu\"}")
             .toObject(ResourceUsagesInner.class);
-        Assertions.assertEquals(8197357733931810453L, model.properties().limit());
-        Assertions.assertEquals(6828337730937778205L, model.properties().usages());
-        Assertions.assertEquals("qupedeojnab", model.properties().value());
+        Assertions.assertEquals(8624869790262964589L, model.properties().limit());
+        Assertions.assertEquals(2958870513291350994L, model.properties().usages());
+        Assertions.assertEquals("afkuwb", model.properties().value());
     }
 }
