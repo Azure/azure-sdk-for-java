@@ -8,6 +8,9 @@
 
 ### Bugs Fixed
 
+- Fixed logs query result conversion taking quadratic time in the number of rows, which made queries returning
+  large result sets take minutes to complete.
+
 ### Other Changes
 
 ## 1.1.2 (2026-12-11)
