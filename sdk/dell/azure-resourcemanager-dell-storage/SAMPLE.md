@@ -6,6 +6,7 @@
 - [CreateOrUpdate](#filesystems_createorupdate)
 - [Delete](#filesystems_delete)
 - [GetByResourceGroup](#filesystems_getbyresourcegroup)
+- [LatestLinkedSaaS](#filesystems_latestlinkedsaas)
 - [List](#filesystems_list)
 - [ListByResourceGroup](#filesystems_listbyresourcegroup)
 - [Update](#filesystems_update)
@@ -34,7 +35,7 @@ import java.util.Map;
  */
 public final class FileSystemsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_CreateOrUpdate_MaximumSet_Gen.
@@ -48,14 +49,16 @@ public final class FileSystemsCreateOrUpdateSamples {
             .withRegion("cvbmsqftppe")
             .withExistingResourceGroup("rgDell")
             .withTags(mapOf("key7594", "fakeTokenPlaceholder"))
-            .withProperties(new FileSystemResourceProperties()
-                .withMarketplace(new MarketplaceDetails().withMarketplaceSubscriptionId("mvjcxwndudbylynme")
-                    .withPlanId("eekvwfndjoxijeasksnt")
-                    .withOfferId("bcganbkmvznyqfnvhjuag")
-                    .withPublisherId("trdzykoeskmcwpo")
-                    .withPrivateOfferId("privateOfferId")
-                    .withPlanName("planeName"))
-                .withDelegatedSubnetId("rqkpvczbtqcxiaivtbuixblb")
+            .withProperties(new FileSystemResourceProperties().withMarketplace(new MarketplaceDetails()
+                .withMarketplaceSubscriptionId("mvjcxwndudbylynme")
+                .withPlanId("eekvwfndjoxijeasksnt")
+                .withOfferId("bcganbkmvznyqfnvhjuag")
+                .withPublisherId("trdzykoeskmcwpo")
+                .withPrivateOfferId("privateOfferId")
+                .withPlanName("planeName")
+                .withSaasResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/saas-rg/providers/Microsoft.SaaS/resources/contoso-saas-resource"))
+                .withDelegatedSubnetId("rqkpvczbtqcxiaivtbquixblb")
                 .withDelegatedSubnetCidr("10.0.0.1/24")
                 .withUser(new UserDetails().withEmail("jwogfgznmjabdbcjcljjlkxdpc"))
                 .withSmartConnectFqdn("fqdn")
@@ -74,7 +77,7 @@ public final class FileSystemsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_CreateOrUpdate_MinimumSet_Gen.
@@ -89,10 +92,7 @@ public final class FileSystemsCreateOrUpdateSamples {
             .withExistingResourceGroup("rgDell")
             .withProperties(
                 new FileSystemResourceProperties()
-                    .withMarketplace(new MarketplaceDetails().withPlanId("lgozf")
-                        .withOfferId("pzhjvibxqgeqkndqnjlduwnxqbr")
-                        .withPrivateOfferId("privateOfferId")
-                        .withPlanName("planeName"))
+                    .withMarketplace(new MarketplaceDetails().withPrivateOfferId("privateOfferId"))
                     .withDelegatedSubnetId("yp")
                     .withDelegatedSubnetCidr("10.0.0.1/24")
                     .withUser(new UserDetails().withEmail("hoznewwtzmyjzctzosfuh"))
@@ -124,7 +124,7 @@ public final class FileSystemsCreateOrUpdateSamples {
  */
 public final class FileSystemsDeleteSamples {
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_Delete_MaximumSet_Gen.
@@ -137,7 +137,7 @@ public final class FileSystemsDeleteSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_Delete_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_Delete_MinimumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_Delete_MinimumSet_Gen.
@@ -159,7 +159,7 @@ public final class FileSystemsDeleteSamples {
  */
 public final class FileSystemsGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_Get_MaximumSet_Gen.
@@ -171,7 +171,7 @@ public final class FileSystemsGetByResourceGroupSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_Get_MinimumSet_Gen.
@@ -184,6 +184,40 @@ public final class FileSystemsGetByResourceGroupSamples {
 }
 ```
 
+### FileSystems_LatestLinkedSaaS
+
+```java
+/**
+ * Samples for FileSystems LatestLinkedSaaS.
+ */
+public final class FileSystemsLatestLinkedSaaSSamples {
+    /*
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_LatestLinkedSaaS_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: FileSystems_LatestLinkedSaaS_MinimumSet_Gen.
+     * 
+     * @param manager Entry point to DellStorageManager.
+     */
+    public static void
+        fileSystemsLatestLinkedSaaSMinimumSetGen(com.azure.resourcemanager.dell.storage.DellStorageManager manager) {
+        manager.fileSystems().latestLinkedSaaSWithResponse("rgDell", "abcd", com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_LatestLinkedSaaS_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: FileSystems_LatestLinkedSaaS.
+     * 
+     * @param manager Entry point to DellStorageManager.
+     */
+    public static void fileSystemsLatestLinkedSaaS(com.azure.resourcemanager.dell.storage.DellStorageManager manager) {
+        manager.fileSystems().latestLinkedSaaSWithResponse("rgDell", "abcd", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### FileSystems_List
 
 ```java
@@ -192,7 +226,7 @@ public final class FileSystemsGetByResourceGroupSamples {
  */
 public final class FileSystemsListSamples {
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_ListBySubscription_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_ListBySubscription_MinimumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_ListBySubscription_MinimumSet_Gen.
@@ -205,7 +239,7 @@ public final class FileSystemsListSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_ListBySubscription_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_ListBySubscription_MaximumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_ListBySubscription_MaximumSet_Gen.
@@ -227,7 +261,7 @@ public final class FileSystemsListSamples {
  */
 public final class FileSystemsListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_ListByResourceGroup_MaximumSet_Gen.
@@ -240,7 +274,7 @@ public final class FileSystemsListByResourceGroupSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_ListByResourceGroup_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_ListByResourceGroup_MinimumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_ListByResourceGroup_MinimumSet_Gen.
@@ -275,7 +309,7 @@ import java.util.Map;
  */
 public final class FileSystemsUpdateSamples {
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_Update_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_Update_MinimumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_Update_MinimumSet_Gen.
@@ -295,7 +329,7 @@ public final class FileSystemsUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_Update_MaximumSet_Gen.
@@ -346,7 +380,7 @@ public final class FileSystemsUpdateSamples {
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2025-03-21/Operations_List_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/Operations_List_MinimumSet_Gen.json
      */
     /**
      * Sample code: Operations_List_MinimumSet_Gen.
@@ -358,7 +392,7 @@ public final class OperationsListSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/Operations_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/Operations_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: Operations_List_MaximumSet_Gen.

@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class UserDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UserDetails model = BinaryData.fromString("{\"email\":\"xwrljdouskcqvkoc\"}").toObject(UserDetails.class);
-        Assertions.assertEquals("xwrljdouskcqvkoc", model.email());
+        UserDetails model = BinaryData.fromString("{\"email\":\"fmppe\"}").toObject(UserDetails.class);
+        Assertions.assertEquals("fmppe", model.email());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UserDetails model = new UserDetails().withEmail("xwrljdouskcqvkoc");
+        UserDetails model = new UserDetails().withEmail("fmppe");
         model = BinaryData.fromObject(model).toObject(UserDetails.class);
-        Assertions.assertEquals("xwrljdouskcqvkoc", model.email());
+        Assertions.assertEquals("fmppe", model.email());
     }
 }
