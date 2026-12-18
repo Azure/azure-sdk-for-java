@@ -80,6 +80,11 @@ public class AppConfigurationCustomizations extends Customization {
         addKeyValueSetKey(editor, logger);
         addDefensiveAllocationCopies(editor, logger);
         preserveConfigurationSettingsFilterKeyValidation(editor, logger);
+        promoteSettingLabelConstructor(editor, logger);
+        preserveSettingLabelSerialization(editor, logger);
+        addSettingFieldsToStringMapper(editor, logger);
+        preserveConfigurationSnapshotApi(editor, logger);
+        preserveFeatureFlagApi(editor, logger);
     }
 
     // typespec-java emits implementation/AzureAppConfigurationImpl.java with class AzureAppConfigurationImpl
@@ -223,6 +228,256 @@ public class AppConfigurationCustomizations extends Customization {
             + constructor);
         editor.replaceFile(path, content);
         logger.info("Preserved required-key validation in {}.", path);
+    }
+
+    private static void promoteSettingLabelConstructor(Editor editor, Logger logger) {
+        String path = ROOT_FILE_PATH + "models/SettingLabel.java";
+        String original = getGeneratedModel(editor, path);
+        if (original.contains("    public SettingLabel()")) {
+            return;
+        }
+
+        String updated = replaceOnce(original, path, "    private SettingLabel() {", "    public SettingLabel() {");
+        replaceGeneratedModel(editor, path, updated);
+        logger.info("Made the SettingLabel constructor public.");
+    }
+
+    private static void preserveSettingLabelSerialization(Editor editor, Logger logger) {
+        String path = ROOT_FILE_PATH + "models/SettingLabel.java";
+        String original = getGeneratedModel(editor, path);
+        String field = "        jsonWriter.writeStringField(\"name\", this.name);\n";
+        if (!original.contains(field)) {
+            return;
+        }
+
+        String updated = replaceOnce(original, path, field, "");
+        replaceGeneratedModel(editor, path, updated);
+        logger.info("Preserved empty-object SettingLabel serialization.");
+    }
+
+    private static void addSettingFieldsToStringMapper(Editor editor, Logger logger) {
+        String path = ROOT_FILE_PATH + "models/SettingFields.java";
+        String original = getGeneratedModel(editor, path);
+        if (original.contains("public static String toStringMapper(SettingFields field)")) {
+            return;
+        }
+
+        String importAnchor = "import java.util.Collection;\n";
+        String updated = replaceOnce(original, path, importAnchor,
+            importAnchor + "import java.util.Locale;\n");
+        String method = "\n    /**\n"
+            + "     * Converts the SettingFields to a string that is usable for HTTP requests and logging.\n"
+            + "     *\n"
+            + "     * @param field SettingFields to map.\n"
+            + "     * @return SettingFields as a lowercase string in the US locale.\n"
+            + "     * @deprecated This method is no longer needed. SettingFields is using lower case enum value for the "
+            + "HTTP requests.\n"
+            + "     */\n"
+            + "    @Deprecated\n"
+            + "    public static String toStringMapper(SettingFields field) {\n"
+            + "        return field.toString().toLowerCase(Locale.US);\n"
+            + "    }\n";
+        updated = replaceOnce(updated, path, "\n}", method + "\n}");
+        replaceGeneratedModel(editor, path, updated);
+        logger.info("Restored deprecated SettingFields.toStringMapper.");
+    }
+
+    private static void preserveConfigurationSnapshotApi(Editor editor, Logger logger) {
+        String path = ROOT_FILE_PATH + "models/ConfigurationSnapshot.java";
+        String original = getGeneratedModel(editor, path);
+        String updated = original;
+
+        if (!updated.contains("private Duration retentionPeriod;")) {
+            updated = replaceOnce(updated, path, "import java.time.OffsetDateTime;\n",
+                "import java.time.Duration;\nimport java.time.OffsetDateTime;\n");
+            updated = replaceOnce(updated, path, "private Long retentionPeriod;", "private Duration retentionPeriod;");
+            updated = replaceOnce(updated, path, "public Long getRetentionPeriod()",
+                "public Duration getRetentionPeriod()");
+            updated = replaceOnce(updated, path, "public ConfigurationSnapshot setRetentionPeriod(Long retentionPeriod)",
+                "public ConfigurationSnapshot setRetentionPeriod(Duration retentionPeriod)");
+            updated = replaceOnce(updated, path,
+                "        this.retentionPeriod = retentionPeriod;",
+                "        this.retentionPeriod = retentionPeriod == null ? null"
+                    + " : Duration.ofSeconds(retentionPeriod.getSeconds());");
+            updated = replaceOnce(updated, path,
+                "jsonWriter.writeNumberField(\"retention_period\", this.retentionPeriod);",
+                "jsonWriter.writeNumberField(\"retention_period\",\n"
+                    + "            this.retentionPeriod == null ? null : this.retentionPeriod.getSeconds());");
+            updated = replaceOnce(updated, path,
+                "deserializedConfigurationSnapshot.retentionPeriod = retentionPeriod;",
+                "deserializedConfigurationSnapshot.retentionPeriod\n"
+                    + "                    = retentionPeriod == null ? null : Duration.ofSeconds(retentionPeriod);");
+        }
+
+        if (!updated.contains("boolean filtersFound = false;")) {
+            updated = replaceOnce(updated, path,
+                "            List<ConfigurationSettingsFilter> filters = null;",
+                "            boolean filtersFound = false;\n"
+                    + "            List<ConfigurationSettingsFilter> filters = null;");
+            updated = appendLineAfterStatementContaining(updated, path, "filters = reader.readArray(", ";",
+                "filtersFound = true;");
+            String constructor = "            ConfigurationSnapshot deserializedConfigurationSnapshot"
+                + " = new ConfigurationSnapshot(filters);";
+            updated = replaceOnce(updated, path, constructor,
+                "            if (!filtersFound) {\n"
+                    + "                throw new IllegalStateException(\"Missing required property: filters\");\n"
+                    + "            }\n"
+                    + constructor);
+        }
+
+        if (!updated.equals(original)) {
+            replaceGeneratedModel(editor, path, updated);
+            logger.info("Preserved ConfigurationSnapshot Duration and required filters behavior.");
+        }
+    }
+
+    private static void preserveFeatureFlagApi(Editor editor, Logger logger) {
+        String path = ROOT_FILE_PATH + "models/FeatureFlag.java";
+        String original = getGeneratedModel(editor, path);
+        String updated = original;
+
+        if (!updated.contains("public FeatureFlag(String name, boolean enabled)")) {
+            updated = replaceOnce(updated, path, "import java.util.Map;\n",
+                "import java.util.Map;\nimport java.util.Objects;\n");
+            updated = replaceOnce(updated, path, "private final boolean enabled;", "private boolean enabled;");
+            updated = replaceOnce(updated, path, "     * @param enabled the enabled value to set.\n",
+                "     * @param name the name of the feature flag.\n"
+                    + "     * @param enabled whether the feature flag is enabled.\n"
+                    + "     * @throws NullPointerException If {@code name} is null.\n");
+            updated = replaceOnce(updated, path,
+                "    public FeatureFlag(boolean enabled) {\n"
+                    + "        this.enabled = enabled;\n"
+                    + "    }",
+                "    public FeatureFlag(String name, boolean enabled) {\n"
+                    + "        this.name = Objects.requireNonNull(name, \"'name' cannot be null.\");\n"
+                    + "        this.enabled = enabled;\n"
+                    + "    }\n\n"
+                    + "    private FeatureFlag() {\n"
+                    + "    }");
+
+            updated = addMethodAfter(updated, path,
+                "    public String getName() {\n        return this.name;\n    }",
+                "    /**\n"
+                    + "     * Sets the name.\n"
+                    + "     * @param name The name.\n"
+                    + "     * @return The updated feature flag.\n"
+                    + "     * @throws NullPointerException If {@code name} is null.\n"
+                    + "     */\n"
+                    + "    public FeatureFlag setName(String name) {\n"
+                    + "        this.name = Objects.requireNonNull(name, \"'name' cannot be null.\");\n"
+                    + "        return this;\n"
+                    + "    }");
+            updated = addMethodAfter(updated, path,
+                "    public boolean isEnabled() {\n        return this.enabled;\n    }",
+                "    /**\n"
+                    + "     * Sets whether the feature flag is enabled.\n"
+                    + "     * @param enabled Whether the feature flag is enabled.\n"
+                    + "     * @return The updated feature flag.\n"
+                    + "     */\n"
+                    + "    public FeatureFlag setEnabled(boolean enabled) {\n"
+                    + "        this.enabled = enabled;\n"
+                    + "        return this;\n"
+                    + "    }");
+            updated = addMethodAfter(updated, path,
+                "    public String getLabel() {\n        return this.label;\n    }",
+                "    /**\n"
+                    + "     * Sets the label.\n"
+                    + "     * @param label The label, or null for an unlabeled feature flag.\n"
+                    + "     * @return The updated feature flag.\n"
+                    + "     */\n"
+                    + "    public FeatureFlag setLabel(String label) {\n"
+                    + "        this.label = label;\n"
+                    + "        return this;\n"
+                    + "    }");
+            updated = addMethodAfter(updated, path,
+                "    public String getETag() {\n        return this.eTag;\n    }",
+                "    /**\n"
+                    + "     * Sets the entity tag representing the resource state.\n"
+                    + "     * @param eTag The entity tag.\n"
+                    + "     * @return The updated feature flag.\n"
+                    + "     */\n"
+                    + "    public FeatureFlag setETag(String eTag) {\n"
+                    + "        this.eTag = eTag;\n"
+                    + "        return this;\n"
+                    + "    }");
+            updated = replaceOnce(updated, path,
+                "        jsonWriter.writeBooleanField(\"enabled\", this.enabled);",
+                "        jsonWriter.writeStringField(\"name\", this.name);\n"
+                    + "        jsonWriter.writeBooleanField(\"enabled\", this.enabled);\n"
+                    + "        jsonWriter.writeStringField(\"label\", this.label);");
+            updated = appendLineAfterStatementContaining(updated, path, "jsonWriter.writeMapField(\"tags\"", ";",
+                "jsonWriter.writeStringField(\"last_modified\",\n"
+                    + "this.lastModified == null ? null : this.lastModified.toString());\n"
+                    + "jsonWriter.writeStringField(\"etag\", this.eTag);");
+            updated = replaceOnce(updated, path,
+                "            FeatureFlag deserializedFeatureFlag = new FeatureFlag(enabled);",
+                "            FeatureFlag deserializedFeatureFlag = new FeatureFlag();\n"
+                    + "            deserializedFeatureFlag.enabled = enabled;");
+        }
+
+        if (!updated.equals(original)) {
+            replaceGeneratedModel(editor, path, updated);
+            logger.info("Restored the existing FeatureFlag public API and JSON behavior.");
+        }
+    }
+
+    private static String addMethodAfter(String content, String path, String anchor, String method) {
+        String insertion = anchor + "\n\n" + method;
+        if (content.contains(method)) {
+            return content;
+        }
+        return replaceOnce(content, path, anchor, insertion);
+    }
+
+    private static String appendLineAfterStatementContaining(String content, String path, String anchor,
+        String statementEnd, String line) {
+        int index = content.indexOf(anchor);
+        if (index < 0 || content.indexOf(anchor, index + anchor.length()) >= 0) {
+            throw new IllegalStateException("Expected one line containing [" + anchor + "] in " + path);
+        }
+        int lineStart = content.lastIndexOf('\n', index) + 1;
+        int statementEndIndex = content.indexOf(statementEnd, index);
+        if (statementEndIndex < 0) {
+            throw new IllegalStateException("Expected statement terminator [" + statementEnd + "] after [" + anchor
+                + "] in " + path);
+        }
+        int lineEnd = content.indexOf('\n', statementEndIndex);
+        if (lineEnd < 0) {
+            lineEnd = content.length();
+        }
+        int indentEnd = lineStart;
+        while (indentEnd < content.length() && content.charAt(indentEnd) == ' ') {
+            indentEnd++;
+        }
+        String indent = content.substring(lineStart, indentEnd);
+        return content.substring(0, lineEnd) + "\n" + indent + line.replace("\n", "\n" + indent)
+            + content.substring(lineEnd);
+    }
+
+    private static String getGeneratedModel(Editor editor, String path) {
+        String content = editor.getContents().get(path);
+        if (content == null) {
+            throw new IllegalStateException("Expected generated model was not found: " + path);
+        }
+        return content.replace("\r\n", "\n");
+    }
+
+    private static void replaceGeneratedModel(Editor editor, String path, String updated) {
+        String current = editor.getContents().get(path);
+        if (current != null && current.contains("\r\n")) {
+            updated = updated.replace("\n", "\r\n");
+        }
+        editor.replaceFile(path, updated);
+    }
+
+    private static String replaceOnce(String content, String path, String expected, String replacement) {
+        int index = content.indexOf(expected);
+        int nextIndex = index < 0 ? -1 : content.indexOf(expected, index + expected.length());
+        if (index < 0 || nextIndex >= 0) {
+            throw new IllegalStateException("Expected one occurrence of [" + expected.replace("\n", "\\n")
+                + "] in " + path + ", found " + (index < 0 ? "none" : "multiple"));
+        }
+        return content.substring(0, index) + replacement + content.substring(index + expected.length());
     }
 
     private static void patchModuleInfo(Editor editor, Logger logger) {

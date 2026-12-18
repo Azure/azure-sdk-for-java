@@ -12,7 +12,7 @@
 
 ### Other Changes
 
-- Promoted API-compatible feature flag, snapshot, and label models to generated public models without changing the existing public API.
+- Promoted `SettingFields`, `SettingLabel`, `SnapshotFields`, `ConfigurationSnapshot`, and `FeatureFlag` to TypeSpec-generated public models while preserving the existing Java API and JSON behavior.
 
 ## 1.13.0-beta.1 (2026-11-25)
 
