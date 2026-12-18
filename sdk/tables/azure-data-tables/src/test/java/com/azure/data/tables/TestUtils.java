@@ -23,6 +23,9 @@ import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.DateTimeRfc1123;
+import com.azure.data.tables.models.TableErrorCode;
+import com.azure.data.tables.models.TableServiceError;
+import com.azure.data.tables.models.TableServiceException;
 import com.azure.data.tables.models.TableServiceProperties;
 import com.azure.identity.AzurePowerShellCredentialBuilder;
 import com.azure.identity.DefaultAzureCredentialBuilder;
@@ -32,8 +35,11 @@ import reactor.core.publisher.Mono;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -42,6 +48,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * Common test utilities.
  */
 public final class TestUtils {
+    private static final Duration STORAGE_TABLE_DATA_PLANE_READINESS_TIMEOUT = Duration.ofMinutes(2);
+    private static final Duration STORAGE_TABLE_DATA_PLANE_POLL_INTERVAL = Duration.ofSeconds(5);
+
     /**
      * Private constructor so this class cannot be instantiated.
      */
@@ -76,6 +85,62 @@ public final class TestUtils {
             return new DefaultAzureCredentialBuilder().build();
         } else {
             return new MockTokenCredential();
+        }
+    }
+
+    static void waitForStorageTableEntityAccess(Function<Duration, ? extends Mono<?>> probe) {
+        waitForStorageTableEntityAccess(probe, STORAGE_TABLE_DATA_PLANE_READINESS_TIMEOUT,
+            STORAGE_TABLE_DATA_PLANE_POLL_INTERVAL);
+    }
+
+    static void waitForStorageTableEntityAccess(Function<Duration, ? extends Mono<?>> probe, Duration timeout,
+        Duration pollInterval) {
+        final long deadline = System.nanoTime() + timeout.toNanos();
+        TableServiceException lastAuthorizationException = null;
+
+        while (true) {
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) {
+                throw new IllegalStateException("Timed out waiting for Storage Table entity access.",
+                    lastAuthorizationException);
+            }
+
+            try {
+                Duration attemptTimeout = Duration.ofNanos(Math.max(1, remaining));
+                probe.apply(attemptTimeout).block(attemptTimeout);
+                return;
+            } catch (TableServiceException exception) {
+                int statusCode = exception.getResponse().getStatusCode();
+                TableServiceError error = exception.getValue();
+                if (statusCode == 404
+                    && error != null
+                    && (TableErrorCode.RESOURCE_NOT_FOUND.equals(error.getErrorCode())
+                        || TableErrorCode.ENTITY_NOT_FOUND.equals(error.getErrorCode()))) {
+                    return;
+                }
+
+                if (statusCode != 403
+                    || error == null
+                    || !TableErrorCode.AUTHORIZATION_PERMISSION_MISMATCH.equals(error.getErrorCode())) {
+                    throw exception;
+                }
+
+                lastAuthorizationException = exception;
+            }
+
+            remaining = deadline - System.nanoTime();
+            if (remaining <= 0) {
+                throw new IllegalStateException("Timed out waiting for Storage Table entity access.",
+                    lastAuthorizationException);
+            }
+
+            try {
+                TimeUnit.NANOSECONDS.sleep(Math.min(pollInterval.toNanos(), remaining));
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while waiting for Storage Table entity access.",
+                    exception);
+            }
         }
     }
 

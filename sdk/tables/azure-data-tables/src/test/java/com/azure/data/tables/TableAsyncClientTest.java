@@ -70,6 +70,8 @@ public class TableAsyncClientTest extends TableClientTestBase {
         tableClient = getClientBuilder(tableName, false).buildAsyncClient();
 
         tableClient.createTable().block(DEFAULT_TIMEOUT);
+        waitForStorageTableEntityAccess(
+            timeout -> tableClient.getEntity("readinessPartition", "readinessRow").timeout(timeout));
     }
 
     @Test

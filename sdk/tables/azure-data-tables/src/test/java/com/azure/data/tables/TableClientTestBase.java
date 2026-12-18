@@ -9,15 +9,45 @@ import com.azure.core.http.policy.HttpLogOptions;
 import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.core.test.TestProxyTestBase;
 import org.junit.jupiter.api.Test;
+import reactor.core.publisher.Mono;
+
+import java.time.Duration;
+import java.util.function.Function;
 
 public abstract class TableClientTestBase extends TestProxyTestBase {
     protected static final HttpClient DEFAULT_HTTP_CLIENT = HttpClient.createDefault();
     protected static final boolean IS_COSMOS_TEST = TestUtils.isCosmosTest();
+    private static boolean storageTableEntityAccessReady;
+    private static RuntimeException storageTableEntityAccessFailure;
 
     protected HttpPipelinePolicy recordPolicy;
     protected HttpClient playbackClient;
 
     protected abstract HttpClient buildAssertingClient(HttpClient httpClient);
+
+    protected void waitForStorageTableEntityAccess(Function<Duration, ? extends Mono<?>> probe) {
+        if (!interceptorManager.isLiveMode() || IS_COSMOS_TEST) {
+            return;
+        }
+
+        synchronized (TableClientTestBase.class) {
+            if (storageTableEntityAccessFailure != null) {
+                throw storageTableEntityAccessFailure;
+            }
+
+            if (storageTableEntityAccessReady) {
+                return;
+            }
+
+            try {
+                TestUtils.waitForStorageTableEntityAccess(probe);
+                storageTableEntityAccessReady = true;
+            } catch (RuntimeException exception) {
+                storageTableEntityAccessFailure = exception;
+                throw exception;
+            }
+        }
+    }
 
     protected TableClientBuilder getClientBuilder(String tableName, boolean enableTenantDiscovery) {
         return getClientBuilderUsingEntra(tableName, enableTenantDiscovery);

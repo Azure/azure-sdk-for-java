@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -67,6 +68,8 @@ public class TableClientTest extends TableClientTestBase {
         tableClient = getClientBuilder(tableName, false).buildClient();
 
         tableClient.createTable();
+        waitForStorageTableEntityAccess(timeout -> Mono.fromCallable(
+            () -> tableClient.getEntityWithResponse("readinessPartition", "readinessRow", null, timeout, null)));
     }
 
     protected void afterTest() {
