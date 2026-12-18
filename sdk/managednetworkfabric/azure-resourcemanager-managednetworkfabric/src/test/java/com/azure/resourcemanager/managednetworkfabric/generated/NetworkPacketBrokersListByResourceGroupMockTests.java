@@ -23,7 +23,7 @@ public final class NetworkPacketBrokersListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"networkFabricId\":\"rcazcc\",\"networkDeviceIds\":[\"wc\",\"azztvotf\"],\"sourceInterfaceIds\":[\"yfxkfgxxefzliguw\",\"oszcmfmynljigj\"],\"networkTapIds\":[\"a\",\"m\",\"tivsknewpnp\"],\"neighborGroupIds\":[\"vjbnhbxvvuf\",\"ukjuo\",\"ajqnsrcqd\",\"hmlqamdlcukdm\"],\"lastOperation\":{\"details\":\"ya\"},\"provisioningState\":\"Updating\",\"configurationState\":\"PendingCommit\"},\"identity\":{\"principalId\":\"r\",\"tenantId\":\"r\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"whbmujlsztp\":{\"principalId\":\"bxexacgmtpkxbwo\",\"clientId\":\"vexsnm\"},\"mkc\":{\"principalId\":\"q\",\"clientId\":\"dlxsn\"},\"nb\":{\"principalId\":\"ksfejzmyv\",\"clientId\":\"zmngxzp\"},\"imyizdglzzaufin\":{\"principalId\":\"vhddvtnbtv\",\"clientId\":\"kjfkaoe\"}}},\"location\":\"yxy\",\"tags\":{\"nhwbbhwrncxw\":\"ngntjgpyvjgsjy\",\"piniopbfkmfbru\":\"uerrvpam\"},\"id\":\"hylqgeovnlb\",\"name\":\"fsol\",\"type\":\"rqu\"}]}";
+            = "{\"value\":[{\"properties\":{\"networkFabricId\":\"t\",\"networkDeviceIds\":[\"xmd\",\"dlbocecmnqcgbi\",\"ypcwbyrkx\"],\"sourceInterfaceIds\":[\"vxuzchegeog\",\"kcrc\",\"wzzeumadl\",\"xirewhuqk\"],\"networkTapIds\":[\"myykmk\",\"lbq\",\"nrmgefxkattpkkw\"],\"neighborGroupIds\":[\"ksigxakg\",\"ptbjooq\",\"bpnkvnuwjrxb\"],\"sourceNetworkTapRuleId\":\"khveqbxv\",\"lastOperation\":{\"details\":\"oifmlbh\"},\"provisioningState\":\"Updating\",\"configurationState\":\"CommitRollbackFailed\"},\"identity\":{\"principalId\":\"t\",\"tenantId\":\"yjhyieyxrw\",\"type\":\"None\",\"userAssignedIdentities\":{\"xrpstypxidqnv\":{\"principalId\":\"lvd\",\"clientId\":\"umsmnubc\"},\"ntaaftdysev\":{\"principalId\":\"bfe\",\"clientId\":\"wr\"},\"gtx\":{\"principalId\":\"pxthsfuxhlgoexu\",\"clientId\":\"bfoo\"},\"omwfopfhatpazlja\":{\"principalId\":\"ewhbxvriplgk\",\"clientId\":\"ommqvzz\"}}},\"location\":\"qggwarbvbl\",\"tags\":{\"jsipewifuj\":\"bjkqytodgisf\"},\"id\":\"nfjwktiyhiykatva\",\"name\":\"difupdaf\",\"type\":\"ftwopsjr\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class NetworkPacketBrokersListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<NetworkPacketBroker> response
-            = manager.networkPacketBrokers().listByResourceGroup("vvsaatyyp", com.azure.core.util.Context.NONE);
+            = manager.networkPacketBrokers().listByResourceGroup("mrav", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("yxy", response.iterator().next().location());
-        Assertions.assertEquals("ngntjgpyvjgsjy", response.iterator().next().tags().get("nhwbbhwrncxw"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
-            response.iterator().next().identity().type());
-        Assertions.assertEquals("rcazcc", response.iterator().next().networkFabricId());
+        Assertions.assertEquals("qggwarbvbl", response.iterator().next().location());
+        Assertions.assertEquals("bjkqytodgisf", response.iterator().next().tags().get("jsipewifuj"));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.iterator().next().identity().type());
+        Assertions.assertEquals("t", response.iterator().next().networkFabricId());
+        Assertions.assertEquals("khveqbxv", response.iterator().next().sourceNetworkTapRuleId());
     }
 }

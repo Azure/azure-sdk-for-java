@@ -12,24 +12,24 @@ public final class Layer3IpPrefixPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Layer3IpPrefixPatchProperties model = BinaryData.fromString(
-            "{\"primaryIpv4Prefix\":\"mi\",\"primaryIpv6Prefix\":\"ewzlscgsmepnqv\",\"secondaryIpv4Prefix\":\"voh\",\"secondaryIpv6Prefix\":\"thhx\"}")
+            "{\"primaryIpv4Prefix\":\"bvzpkodngvnqd\",\"primaryIpv6Prefix\":\"sbtwgnldxuc\",\"secondaryIpv4Prefix\":\"hvb\",\"secondaryIpv6Prefix\":\"cznrirpiiuvcqo\"}")
             .toObject(Layer3IpPrefixPatchProperties.class);
-        Assertions.assertEquals("mi", model.primaryIpv4Prefix());
-        Assertions.assertEquals("ewzlscgsmepnqv", model.primaryIpv6Prefix());
-        Assertions.assertEquals("voh", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("thhx", model.secondaryIpv6Prefix());
+        Assertions.assertEquals("bvzpkodngvnqd", model.primaryIpv4Prefix());
+        Assertions.assertEquals("sbtwgnldxuc", model.primaryIpv6Prefix());
+        Assertions.assertEquals("hvb", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("cznrirpiiuvcqo", model.secondaryIpv6Prefix());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Layer3IpPrefixPatchProperties model = new Layer3IpPrefixPatchProperties().withPrimaryIpv4Prefix("mi")
-            .withPrimaryIpv6Prefix("ewzlscgsmepnqv")
-            .withSecondaryIpv4Prefix("voh")
-            .withSecondaryIpv6Prefix("thhx");
+        Layer3IpPrefixPatchProperties model = new Layer3IpPrefixPatchProperties().withPrimaryIpv4Prefix("bvzpkodngvnqd")
+            .withPrimaryIpv6Prefix("sbtwgnldxuc")
+            .withSecondaryIpv4Prefix("hvb")
+            .withSecondaryIpv6Prefix("cznrirpiiuvcqo");
         model = BinaryData.fromObject(model).toObject(Layer3IpPrefixPatchProperties.class);
-        Assertions.assertEquals("mi", model.primaryIpv4Prefix());
-        Assertions.assertEquals("ewzlscgsmepnqv", model.primaryIpv6Prefix());
-        Assertions.assertEquals("voh", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("thhx", model.secondaryIpv6Prefix());
+        Assertions.assertEquals("bvzpkodngvnqd", model.primaryIpv4Prefix());
+        Assertions.assertEquals("sbtwgnldxuc", model.primaryIpv6Prefix());
+        Assertions.assertEquals("hvb", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("cznrirpiiuvcqo", model.secondaryIpv6Prefix());
     }
 }

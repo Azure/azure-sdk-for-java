@@ -14,17 +14,17 @@ public final class NetworkRackPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkRackPatch model = BinaryData.fromString(
-            "{\"tags\":{\"jogcphivfhrmte\":\"edogzougxbxx\",\"usrjzhdtrsyfezf\":\"fdvdoeary\",\"jdzyyrwnmwtq\":\"my\",\"fphfxaqjyihjcww\":\"ljknnkynkstdtfwh\"}}")
+            "{\"tags\":{\"hmbglmnlbn\":\"lknshgwakpt\",\"zcdkxo\":\"tlnch\",\"p\":\"tdzzvhbujkah\",\"cqt\":\"qwojdz\"}}")
             .toObject(NetworkRackPatch.class);
-        Assertions.assertEquals("edogzougxbxx", model.tags().get("jogcphivfhrmte"));
+        Assertions.assertEquals("lknshgwakpt", model.tags().get("hmbglmnlbn"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkRackPatch model = new NetworkRackPatch().withTags(mapOf("jogcphivfhrmte", "edogzougxbxx",
-            "usrjzhdtrsyfezf", "fdvdoeary", "jdzyyrwnmwtq", "my", "fphfxaqjyihjcww", "ljknnkynkstdtfwh"));
+        NetworkRackPatch model = new NetworkRackPatch()
+            .withTags(mapOf("hmbglmnlbn", "lknshgwakpt", "zcdkxo", "tlnch", "p", "tdzzvhbujkah", "cqt", "qwojdz"));
         model = BinaryData.fromObject(model).toObject(NetworkRackPatch.class);
-        Assertions.assertEquals("edogzougxbxx", model.tags().get("jogcphivfhrmte"));
+        Assertions.assertEquals("lknshgwakpt", model.tags().get("hmbglmnlbn"));
     }
 
     // Use "Map.of" if available

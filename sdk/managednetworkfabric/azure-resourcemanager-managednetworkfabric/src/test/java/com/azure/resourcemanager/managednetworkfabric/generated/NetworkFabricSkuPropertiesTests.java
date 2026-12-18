@@ -12,9 +12,9 @@ public final class NetworkFabricSkuPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkFabricSkuProperties model = BinaryData.fromString(
-            "{\"type\":\"SingleRack\",\"maxComputeRacks\":91394578,\"maximumServerCount\":223502884,\"supportedVersions\":[\"xzduvxdmxexat\",\"dmnrsenxoirx\",\"ddmiploisjkzso\"],\"details\":\"nntwg\",\"provisioningState\":\"Deleting\"}")
+            "{\"type\":\"SingleRack\",\"maxComputeRacks\":1563097599,\"maximumServerCount\":1745389896,\"supportedVersions\":[\"gseb\",\"uymtevaeb\",\"mwywhrjkejva\",\"dogzougxbxxgj\"],\"details\":\"cph\",\"provisioningState\":\"Canceled\"}")
             .toObject(NetworkFabricSkuProperties.class);
-        Assertions.assertEquals(91394578, model.maxComputeRacks());
-        Assertions.assertEquals(223502884, model.maximumServerCount());
+        Assertions.assertEquals(1563097599, model.maxComputeRacks());
+        Assertions.assertEquals(1745389896, model.maximumServerCount());
     }
 }

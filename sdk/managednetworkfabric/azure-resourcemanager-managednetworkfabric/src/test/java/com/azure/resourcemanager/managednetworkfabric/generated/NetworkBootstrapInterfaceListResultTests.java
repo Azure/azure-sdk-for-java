@@ -12,11 +12,11 @@ public final class NetworkBootstrapInterfaceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkBootstrapInterfaceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"administrativeState\":\"UnderMaintenance\",\"configurationState\":\"ErrorDeprovisioning\",\"physicalIdentifier\":\"umaplpdz\",\"connectedTo\":\"ettnmiufpbfqml\",\"interfaceType\":\"Management\",\"description\":\"yekuwwdxzpegumyd\",\"additionalDescription\":\"rt\",\"ipv4Address\":\"zecgbxrcs\",\"ipv6Address\":\"qjdxiiqwqbvanvg\",\"serialNumber\":\"naaiitnkruy\",\"annotation\":\"xnksmae\"},\"id\":\"rxjsmrseauxeovb\",\"name\":\"rqwfuxntuegy\",\"type\":\"leketk\"},{\"properties\":{\"provisioningState\":\"Failed\",\"administrativeState\":\"RMA\",\"configurationState\":\"Deprovisioned\",\"physicalIdentifier\":\"fg\",\"connectedTo\":\"hbxgfhgkdms\",\"interfaceType\":\"Management\",\"description\":\"bupqov\",\"additionalDescription\":\"hvqihmqhqjdcbg\",\"ipv4Address\":\"mjtiljxagcalyqz\",\"ipv6Address\":\"axilzdxcmpdmd\",\"serialNumber\":\"pksfrhiehxjoupx\",\"annotation\":\"sbecxuvkba\"},\"id\":\"v\",\"name\":\"yhgpgjd\",\"type\":\"n\"},{\"properties\":{\"provisioningState\":\"Failed\",\"administrativeState\":\"RMA\",\"configurationState\":\"Provisioned\",\"physicalIdentifier\":\"kuofzw\",\"connectedTo\":\"tvucyackgkavpmgt\",\"interfaceType\":\"Data\",\"description\":\"fksixvw\",\"additionalDescription\":\"cesmurjabpnxo\",\"ipv4Address\":\"gcojgmyzjdgmqeh\",\"ipv6Address\":\"tg\",\"serialNumber\":\"pbnjiweyuig\",\"annotation\":\"sebkbfykgm\"},\"id\":\"rcxxjyxyunypf\",\"name\":\"vjgovbbn\",\"type\":\"jxr\"}],\"nextLink\":\"qgmztlrubn\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Failed\",\"administrativeState\":\"EnabledDegraded\",\"configurationState\":\"CommitStageFailed\",\"physicalIdentifier\":\"ipldzipheifefz\",\"connectedTo\":\"cleyam\",\"interfaceType\":\"Data\",\"description\":\"jjhqvypqgncg\",\"additionalDescription\":\"vbtkafcnfitpu\",\"ipv4Address\":\"ykdwyjd\",\"ipv6Address\":\"xxbawjgyngoudcl\",\"serialNumber\":\"dqlynxbdisjeo\",\"operationalState\":\"Degraded\",\"annotation\":\"hchgjonrhdi\"},\"id\":\"vpdjytme\",\"name\":\"uiuvkcnqonj\",\"type\":\"b\"}],\"nextLink\":\"sfllzykzpjjdslpb\"}")
             .toObject(NetworkBootstrapInterfaceListResult.class);
-        Assertions.assertEquals("rt", model.value().get(0).additionalDescription());
-        Assertions.assertEquals("naaiitnkruy", model.value().get(0).serialNumber());
-        Assertions.assertEquals("xnksmae", model.value().get(0).annotation());
-        Assertions.assertEquals("qgmztlrubn", model.nextLink());
+        Assertions.assertEquals("vbtkafcnfitpu", model.value().get(0).additionalDescription());
+        Assertions.assertEquals("dqlynxbdisjeo", model.value().get(0).serialNumber());
+        Assertions.assertEquals("hchgjonrhdi", model.value().get(0).annotation());
+        Assertions.assertEquals("sfllzykzpjjdslpb", model.nextLink());
     }
 }

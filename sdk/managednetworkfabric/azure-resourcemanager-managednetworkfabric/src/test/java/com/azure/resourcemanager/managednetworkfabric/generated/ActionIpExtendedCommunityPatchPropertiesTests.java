@@ -14,24 +14,22 @@ public final class ActionIpExtendedCommunityPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ActionIpExtendedCommunityPatchProperties model = BinaryData.fromString(
-            "{\"add\":{\"ipExtendedCommunityIds\":[\"byzz\",\"xsygaoymyckd\"]},\"delete\":{\"ipExtendedCommunityIds\":[\"xbmljrjyfjleuxix\",\"psjldgnimqoac\",\"qzxjziqcsotwqtk\",\"dcdefqoe\"]},\"set\":{\"ipExtendedCommunityIds\":[\"gnddaxaogskhc\",\"m\",\"bipyse\",\"yyb\"]}}")
+            "{\"add\":{\"ipExtendedCommunityIds\":[\"bqrqbpiqfstkdlyj\"]},\"delete\":{\"ipExtendedCommunityIds\":[\"ef\"]},\"set\":{\"ipExtendedCommunityIds\":[\"ffkzlchrkiwp\"]}}")
             .toObject(ActionIpExtendedCommunityPatchProperties.class);
-        Assertions.assertEquals("byzz", model.add().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("xbmljrjyfjleuxix", model.delete().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("gnddaxaogskhc", model.set().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("bqrqbpiqfstkdlyj", model.add().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("ef", model.delete().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("ffkzlchrkiwp", model.set().ipExtendedCommunityIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ActionIpExtendedCommunityPatchProperties model = new ActionIpExtendedCommunityPatchProperties()
-            .withAdd(new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("byzz", "xsygaoymyckd")))
-            .withDelete(new IpExtendedCommunityIdList().withIpExtendedCommunityIds(
-                Arrays.asList("xbmljrjyfjleuxix", "psjldgnimqoac", "qzxjziqcsotwqtk", "dcdefqoe")))
-            .withSet(new IpExtendedCommunityIdList()
-                .withIpExtendedCommunityIds(Arrays.asList("gnddaxaogskhc", "m", "bipyse", "yyb")));
+            .withAdd(new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("bqrqbpiqfstkdlyj")))
+            .withDelete(new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("ef")))
+            .withSet(new IpExtendedCommunityIdList().withIpExtendedCommunityIds(Arrays.asList("ffkzlchrkiwp")));
         model = BinaryData.fromObject(model).toObject(ActionIpExtendedCommunityPatchProperties.class);
-        Assertions.assertEquals("byzz", model.add().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("xbmljrjyfjleuxix", model.delete().ipExtendedCommunityIds().get(0));
-        Assertions.assertEquals("gnddaxaogskhc", model.set().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("bqrqbpiqfstkdlyj", model.add().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("ef", model.delete().ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("ffkzlchrkiwp", model.set().ipExtendedCommunityIds().get(0));
     }
 }

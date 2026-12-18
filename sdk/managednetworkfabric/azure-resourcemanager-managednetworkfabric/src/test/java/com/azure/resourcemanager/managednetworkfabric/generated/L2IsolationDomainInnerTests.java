@@ -18,41 +18,42 @@ public final class L2IsolationDomainInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L2IsolationDomainInner model = BinaryData.fromString(
-            "{\"properties\":{\"networkFabricId\":\"tfnnxrk\",\"vlanId\":330841837,\"mtu\":846889023,\"extendedVlan\":\"Enabled\",\"networkToNetworkInterconnectId\":\"fmu\",\"lastOperation\":{\"details\":\"ri\"},\"configurationState\":\"ErrorProvisioning\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"UnderMaintenance\",\"annotation\":\"xbbcbrw\"},\"identity\":{\"principalId\":\"tgnjizbeewoiymrv\",\"tenantId\":\"juyrsrziuctixg\",\"type\":\"None\",\"userAssignedIdentities\":{\"syparybjufp\":{\"principalId\":\"frevkaapezkiswqj\",\"clientId\":\"g\"}}},\"location\":\"jczjnciuiyqv\",\"tags\":{\"ppisqqzlgcndhzx\":\"sw\",\"srhkhgsnxuwwkpph\":\"rfc\"},\"id\":\"fsbzxlbzxo\",\"name\":\"eikjclwza\",\"type\":\"nmwpf\"}")
+            "{\"properties\":{\"networkFabricId\":\"gkfh\",\"vlanId\":1536026440,\"mtu\":1019765359,\"extendedVlan\":\"Enabled\",\"networkToNetworkInterconnectId\":\"mwgsghq\",\"lastOperation\":{\"details\":\"mlddauqmllfe\"},\"configurationState\":\"Deprovisioning\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"MAT\",\"annotation\":\"grjdlj\"},\"identity\":{\"principalId\":\"hvkr\",\"tenantId\":\"kuastaxklpr\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"ksgfyyskyekg\":{\"principalId\":\"l\",\"clientId\":\"izwxvs\"},\"nctaczcn\":{\"principalId\":\"xczvfcckwrtwle\",\"clientId\":\"veszrtlhpdhw\"},\"iklsmni\":{\"principalId\":\"mbbfnv\",\"clientId\":\"itzovnkr\"}}},\"location\":\"lcoqksyiib\",\"tags\":{\"d\":\"wbgbudav\",\"ojvlirknucosaw\":\"rbccqcdht\",\"hzqjjtsmuydqfttk\":\"dtnagzlgpyaix\"},\"id\":\"cybdueurgm\",\"name\":\"dcpks\",\"type\":\"lojermhzicsbfd\"}")
             .toObject(L2IsolationDomainInner.class);
-        Assertions.assertEquals("jczjnciuiyqv", model.location());
-        Assertions.assertEquals("sw", model.tags().get("ppisqqzlgcndhzx"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("tfnnxrk", model.networkFabricId());
-        Assertions.assertEquals(330841837, model.vlanId());
-        Assertions.assertEquals(846889023, model.mtu());
+        Assertions.assertEquals("lcoqksyiib", model.location());
+        Assertions.assertEquals("wbgbudav", model.tags().get("d"));
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("gkfh", model.networkFabricId());
+        Assertions.assertEquals(1536026440, model.vlanId());
+        Assertions.assertEquals(1019765359, model.mtu());
         Assertions.assertEquals(ExtendedVlan.ENABLED, model.extendedVlan());
-        Assertions.assertEquals("fmu", model.networkToNetworkInterconnectId());
-        Assertions.assertEquals("xbbcbrw", model.annotation());
+        Assertions.assertEquals("mwgsghq", model.networkToNetworkInterconnectId());
+        Assertions.assertEquals("grjdlj", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        L2IsolationDomainInner model = new L2IsolationDomainInner().withLocation("jczjnciuiyqv")
-            .withTags(mapOf("ppisqqzlgcndhzx", "sw", "srhkhgsnxuwwkpph", "rfc"))
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
-                .withUserAssignedIdentities(mapOf("syparybjufp", new UserAssignedIdentity())))
-            .withNetworkFabricId("tfnnxrk")
-            .withVlanId(330841837)
-            .withMtu(846889023)
+        L2IsolationDomainInner model = new L2IsolationDomainInner().withLocation("lcoqksyiib")
+            .withTags(mapOf("d", "wbgbudav", "ojvlirknucosaw", "rbccqcdht", "hzqjjtsmuydqfttk", "dtnagzlgpyaix"))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("ksgfyyskyekg", new UserAssignedIdentity(), "nctaczcn",
+                    new UserAssignedIdentity(), "iklsmni", new UserAssignedIdentity())))
+            .withNetworkFabricId("gkfh")
+            .withVlanId(1536026440)
+            .withMtu(1019765359)
             .withExtendedVlan(ExtendedVlan.ENABLED)
-            .withNetworkToNetworkInterconnectId("fmu")
-            .withAnnotation("xbbcbrw");
+            .withNetworkToNetworkInterconnectId("mwgsghq")
+            .withAnnotation("grjdlj");
         model = BinaryData.fromObject(model).toObject(L2IsolationDomainInner.class);
-        Assertions.assertEquals("jczjnciuiyqv", model.location());
-        Assertions.assertEquals("sw", model.tags().get("ppisqqzlgcndhzx"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
-        Assertions.assertEquals("tfnnxrk", model.networkFabricId());
-        Assertions.assertEquals(330841837, model.vlanId());
-        Assertions.assertEquals(846889023, model.mtu());
+        Assertions.assertEquals("lcoqksyiib", model.location());
+        Assertions.assertEquals("wbgbudav", model.tags().get("d"));
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("gkfh", model.networkFabricId());
+        Assertions.assertEquals(1536026440, model.vlanId());
+        Assertions.assertEquals(1019765359, model.mtu());
         Assertions.assertEquals(ExtendedVlan.ENABLED, model.extendedVlan());
-        Assertions.assertEquals("fmu", model.networkToNetworkInterconnectId());
-        Assertions.assertEquals("xbbcbrw", model.annotation());
+        Assertions.assertEquals("mwgsghq", model.networkToNetworkInterconnectId());
+        Assertions.assertEquals("grjdlj", model.annotation());
     }
 
     // Use "Map.of" if available

@@ -14,20 +14,20 @@ public final class InternetGatewayPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternetGatewayPatch model = BinaryData.fromString(
-            "{\"properties\":{\"internetGatewayRuleId\":\"vqqugdrftbcv\"},\"tags\":{\"quowtljvfwhrea\":\"e\",\"ulmdgglm\":\"khyxvrqtvbcz\",\"ngpszngafpg\":\"pjpfseykgs\"}}")
+            "{\"properties\":{\"internetGatewayRuleId\":\"tgvgzp\"},\"tags\":{\"xfzzzwyjafitlhgu\":\"kolawjmjsmwrokc\",\"us\":\"nuchlgmltxdwhmo\"}}")
             .toObject(InternetGatewayPatch.class);
-        Assertions.assertEquals("e", model.tags().get("quowtljvfwhrea"));
-        Assertions.assertEquals("vqqugdrftbcv", model.internetGatewayRuleId());
+        Assertions.assertEquals("kolawjmjsmwrokc", model.tags().get("xfzzzwyjafitlhgu"));
+        Assertions.assertEquals("tgvgzp", model.internetGatewayRuleId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InternetGatewayPatch model = new InternetGatewayPatch()
-            .withTags(mapOf("quowtljvfwhrea", "e", "ulmdgglm", "khyxvrqtvbcz", "ngpszngafpg", "pjpfseykgs"))
-            .withInternetGatewayRuleId("vqqugdrftbcv");
+        InternetGatewayPatch model
+            = new InternetGatewayPatch().withTags(mapOf("xfzzzwyjafitlhgu", "kolawjmjsmwrokc", "us", "nuchlgmltxdwhmo"))
+                .withInternetGatewayRuleId("tgvgzp");
         model = BinaryData.fromObject(model).toObject(InternetGatewayPatch.class);
-        Assertions.assertEquals("e", model.tags().get("quowtljvfwhrea"));
-        Assertions.assertEquals("vqqugdrftbcv", model.internetGatewayRuleId());
+        Assertions.assertEquals("kolawjmjsmwrokc", model.tags().get("xfzzzwyjafitlhgu"));
+        Assertions.assertEquals("tgvgzp", model.internetGatewayRuleId());
     }
 
     // Use "Map.of" if available

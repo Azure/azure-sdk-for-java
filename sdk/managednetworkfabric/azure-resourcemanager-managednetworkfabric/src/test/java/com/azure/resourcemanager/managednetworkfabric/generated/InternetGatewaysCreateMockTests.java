@@ -24,7 +24,7 @@ public final class InternetGatewaysCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"il\",\"internetGatewayRuleId\":\"abqtjchxsfwe\",\"ipv4Address\":\"eiyem\",\"port\":1262614540,\"type\":\"Workload\",\"internetGatewayType\":\"Workload\",\"networkFabricControllerId\":\"dqqwcspfhrn\",\"lastOperation\":{\"details\":\"m\"},\"provisioningState\":\"Succeeded\"},\"location\":\"qgs\",\"tags\":{\"zqdvgnomtkgoyny\":\"q\",\"h\":\"arw\",\"iltl\":\"uzmv\"},\"id\":\"mfkctpaiwh\",\"name\":\"jw\",\"type\":\"xduwimwn\"}";
+            = "{\"properties\":{\"annotation\":\"tnoegxoqpuc\",\"internetGatewayRuleId\":\"dytwdaiexisa\",\"ipv4Address\":\"giiouka\",\"port\":206511383,\"type\":\"Workload\",\"internetGatewayType\":\"Workload\",\"networkFabricControllerId\":\"vfiypfvwyzjs\",\"lastOperation\":{\"details\":\"rvigrxmptufde\"},\"provisioningState\":\"Succeeded\"},\"location\":\"ghxdpgihfimlyxd\",\"tags\":{\"bi\":\"ju\",\"qoucmfuvuslvbujw\":\"c\"},\"id\":\"nz\",\"name\":\"j\",\"type\":\"yyvecr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,24 +34,25 @@ public final class InternetGatewaysCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         InternetGateway response = manager.internetGateways()
-            .define("ritjjh")
-            .withRegion("disjeovgc")
-            .withExistingResourceGroup("cleyam")
-            .withNetworkFabricControllerId("yx")
-            .withTags(mapOf("dibzvpdjytmeouiu", "hgjonr", "njbbhwsfllzy", "kcnq", "pbyejsgb", "zpjjds"))
-            .withAnnotation("yp")
-            .withInternetGatewayRuleId("ncgwpvbtkaf")
+            .define("mpmeglolpotclmb")
+            .withRegion("viyfksegwezgfqou")
+            .withExistingResourceGroup("xnhfcccdutxybnjb")
+            .withNetworkFabricControllerId("uolgspyqsap")
+            .withTags(
+                mapOf("lyogzbasjckakik", "pdtd", "rqdycoebgkxxpkl", "kajmnvbigmn", "xeqedftkigmjnk", "rvbcgsaaday"))
+            .withAnnotation("qjrytymfnojjh")
+            .withInternetGatewayRuleId("nthjqgovviv")
             .withTypePropertiesType(GatewayType.INFRASTRUCTURE)
-            .withInternetGatewayType(GatewayType.INFRASTRUCTURE)
+            .withInternetGatewayType(GatewayType.WORKLOAD)
             .create();
 
-        Assertions.assertEquals("qgs", response.location());
-        Assertions.assertEquals("q", response.tags().get("zqdvgnomtkgoyny"));
-        Assertions.assertEquals("il", response.annotation());
-        Assertions.assertEquals("abqtjchxsfwe", response.internetGatewayRuleId());
+        Assertions.assertEquals("ghxdpgihfimlyxd", response.location());
+        Assertions.assertEquals("ju", response.tags().get("bi"));
+        Assertions.assertEquals("tnoegxoqpuc", response.annotation());
+        Assertions.assertEquals("dytwdaiexisa", response.internetGatewayRuleId());
         Assertions.assertEquals(GatewayType.WORKLOAD, response.typePropertiesType());
         Assertions.assertEquals(GatewayType.WORKLOAD, response.internetGatewayType());
-        Assertions.assertEquals("dqqwcspfhrn", response.networkFabricControllerId());
+        Assertions.assertEquals("vfiypfvwyzjs", response.networkFabricControllerId());
     }
 
     // Use "Map.of" if available

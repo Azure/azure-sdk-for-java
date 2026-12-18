@@ -14,27 +14,27 @@ public final class IpPrefixRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpPrefixRule model = BinaryData.fromString(
-            "{\"action\":\"Deny\",\"sequenceNumber\":7455281713674658212,\"networkPrefix\":\"xrtuicds\",\"condition\":\"LesserThanOrEqualTo\",\"subnetMaskLength\":\"m\"}")
+            "{\"action\":\"Deny\",\"sequenceNumber\":2968812576928674753,\"networkPrefix\":\"zflyacagae\",\"condition\":\"Range\",\"subnetMaskLength\":\"qclmgdtwgabd\"}")
             .toObject(IpPrefixRule.class);
         Assertions.assertEquals(CommunityActionTypes.DENY, model.action());
-        Assertions.assertEquals(7455281713674658212L, model.sequenceNumber());
-        Assertions.assertEquals("xrtuicds", model.networkPrefix());
-        Assertions.assertEquals(Condition.LESSER_THAN_OR_EQUAL_TO, model.condition());
-        Assertions.assertEquals("m", model.subnetMaskLength());
+        Assertions.assertEquals(2968812576928674753L, model.sequenceNumber());
+        Assertions.assertEquals("zflyacagae", model.networkPrefix());
+        Assertions.assertEquals(Condition.RANGE, model.condition());
+        Assertions.assertEquals("qclmgdtwgabd", model.subnetMaskLength());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         IpPrefixRule model = new IpPrefixRule().withAction(CommunityActionTypes.DENY)
-            .withSequenceNumber(7455281713674658212L)
-            .withNetworkPrefix("xrtuicds")
-            .withCondition(Condition.LESSER_THAN_OR_EQUAL_TO)
-            .withSubnetMaskLength("m");
+            .withSequenceNumber(2968812576928674753L)
+            .withNetworkPrefix("zflyacagae")
+            .withCondition(Condition.RANGE)
+            .withSubnetMaskLength("qclmgdtwgabd");
         model = BinaryData.fromObject(model).toObject(IpPrefixRule.class);
         Assertions.assertEquals(CommunityActionTypes.DENY, model.action());
-        Assertions.assertEquals(7455281713674658212L, model.sequenceNumber());
-        Assertions.assertEquals("xrtuicds", model.networkPrefix());
-        Assertions.assertEquals(Condition.LESSER_THAN_OR_EQUAL_TO, model.condition());
-        Assertions.assertEquals("m", model.subnetMaskLength());
+        Assertions.assertEquals(2968812576928674753L, model.sequenceNumber());
+        Assertions.assertEquals("zflyacagae", model.networkPrefix());
+        Assertions.assertEquals(Condition.RANGE, model.condition());
+        Assertions.assertEquals("qclmgdtwgabd", model.subnetMaskLength());
     }
 }

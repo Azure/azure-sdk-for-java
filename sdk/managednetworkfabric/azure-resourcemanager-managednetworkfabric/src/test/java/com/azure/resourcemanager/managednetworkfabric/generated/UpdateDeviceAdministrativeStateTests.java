@@ -13,20 +13,20 @@ import org.junit.jupiter.api.Assertions;
 public final class UpdateDeviceAdministrativeStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UpdateDeviceAdministrativeState model = BinaryData.fromString(
-            "{\"state\":\"Quarantine\",\"resourceIds\":[\"u\",\"qkotauratn\",\"cppfzsclefyrle\",\"ndqlmfdggnbbuy\"]}")
-            .toObject(UpdateDeviceAdministrativeState.class);
-        Assertions.assertEquals("u", model.resourceIds().get(0));
-        Assertions.assertEquals(DeviceAdministrativeState.QUARANTINE, model.state());
+        UpdateDeviceAdministrativeState model
+            = BinaryData.fromString("{\"state\":\"Disable\",\"resourceIds\":[\"eyxel\",\"icghfl\",\"ufssjyghsfxr\"]}")
+                .toObject(UpdateDeviceAdministrativeState.class);
+        Assertions.assertEquals("eyxel", model.resourceIds().get(0));
+        Assertions.assertEquals(DeviceAdministrativeState.DISABLE, model.state());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UpdateDeviceAdministrativeState model = new UpdateDeviceAdministrativeState()
-            .withResourceIds(Arrays.asList("u", "qkotauratn", "cppfzsclefyrle", "ndqlmfdggnbbuy"))
-            .withState(DeviceAdministrativeState.QUARANTINE);
+        UpdateDeviceAdministrativeState model
+            = new UpdateDeviceAdministrativeState().withResourceIds(Arrays.asList("eyxel", "icghfl", "ufssjyghsfxr"))
+                .withState(DeviceAdministrativeState.DISABLE);
         model = BinaryData.fromObject(model).toObject(UpdateDeviceAdministrativeState.class);
-        Assertions.assertEquals("u", model.resourceIds().get(0));
-        Assertions.assertEquals(DeviceAdministrativeState.QUARANTINE, model.state());
+        Assertions.assertEquals("eyxel", model.resourceIds().get(0));
+        Assertions.assertEquals(DeviceAdministrativeState.DISABLE, model.state());
     }
 }

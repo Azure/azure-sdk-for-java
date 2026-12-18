@@ -23,7 +23,7 @@ public final class L2IsolationDomainsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"networkFabricId\":\"pgrmwdwlraeplpf\",\"vlanId\":1919071191,\"mtu\":1182594900,\"extendedVlan\":\"Enabled\",\"networkToNetworkInterconnectId\":\"aba\",\"lastOperation\":{\"details\":\"sizao\"},\"configurationState\":\"ErrorProvisioning\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"EnabledDegraded\",\"annotation\":\"dxsjsox\"},\"identity\":{\"principalId\":\"uungdv\",\"tenantId\":\"drcpqu\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"mitmtkcqixgqxs\":{\"principalId\":\"ttvo\",\"clientId\":\"rpeli\"},\"umecqyia\":{\"principalId\":\"ev\",\"clientId\":\"uvupdsafqaghw\"},\"mtbpnhjo\":{\"principalId\":\"mvvkodkqffhu\",\"clientId\":\"xqtgzvzcfmwfogjr\"}}},\"location\":\"vfz\",\"tags\":{\"apyq\":\"rmp\",\"lmw\":\"esginpixhulf\",\"kwrvtflotjizvi\":\"vj\"},\"id\":\"wixlvnwznfxap\",\"name\":\"lsl\",\"type\":\"bdtrwkpely\"}";
+            = "{\"properties\":{\"networkFabricId\":\"lie\",\"vlanId\":16958328,\"mtu\":539353573,\"extendedVlan\":\"Disabled\",\"networkToNetworkInterconnectId\":\"sfzgcscoot\",\"lastOperation\":{\"details\":\"ilwisqxzpzitust\"},\"configurationState\":\"Provisioning\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"Enabled\",\"annotation\":\"no\"},\"identity\":{\"principalId\":\"mpcjqtuzbi\",\"tenantId\":\"rvzhfjqpxydpamc\",\"type\":\"None\",\"userAssignedIdentities\":{\"ojs\":{\"principalId\":\"h\",\"clientId\":\"dgunsjssr\"},\"gg\":{\"principalId\":\"oue\",\"clientId\":\"gkxyrsppbghye\"},\"sqmwqsgyrz\":{\"principalId\":\"w\",\"clientId\":\"vu\"}}},\"location\":\"stngxvrpkiz\",\"tags\":{\"umbcirkbkqpsvo\":\"gdsur\",\"u\":\"shxumuuyblol\",\"bqxlsam\":\"vmgb\",\"gvmowyzxqhuhmldh\":\"yjqhwsojnbb\"},\"id\":\"zsckfu\",\"name\":\"uchotdztqhq\",\"type\":\"wpuaermawwlnsdaz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,17 +33,17 @@ public final class L2IsolationDomainsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         L2IsolationDomain response = manager.l2IsolationDomains()
-            .getByResourceGroupWithResponse("cnvgzshfafbeh", "aeiuex", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("hbzetss", "wwexbotbrepef", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("vfz", response.location());
-        Assertions.assertEquals("rmp", response.tags().get("apyq"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("pgrmwdwlraeplpf", response.networkFabricId());
-        Assertions.assertEquals(1919071191, response.vlanId());
-        Assertions.assertEquals(1182594900, response.mtu());
-        Assertions.assertEquals(ExtendedVlan.ENABLED, response.extendedVlan());
-        Assertions.assertEquals("aba", response.networkToNetworkInterconnectId());
-        Assertions.assertEquals("dxsjsox", response.annotation());
+        Assertions.assertEquals("stngxvrpkiz", response.location());
+        Assertions.assertEquals("gdsur", response.tags().get("umbcirkbkqpsvo"));
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
+        Assertions.assertEquals("lie", response.networkFabricId());
+        Assertions.assertEquals(16958328, response.vlanId());
+        Assertions.assertEquals(539353573, response.mtu());
+        Assertions.assertEquals(ExtendedVlan.DISABLED, response.extendedVlan());
+        Assertions.assertEquals("sfzgcscoot", response.networkToNetworkInterconnectId());
+        Assertions.assertEquals("no", response.annotation());
     }
 }

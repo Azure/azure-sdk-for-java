@@ -12,23 +12,22 @@ public final class NetworkBootstrapInterfacePatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkBootstrapInterfacePatchProperties model = BinaryData
-            .fromString(
-                "{\"serialNumber\":\"gzx\",\"additionalDescription\":\"safvflyqauuohsk\",\"annotation\":\"ntxdvlqmn\"}")
+            .fromString("{\"serialNumber\":\"smusuaawj\",\"additionalDescription\":\"xwjnfcz\",\"annotation\":\"nii\"}")
             .toObject(NetworkBootstrapInterfacePatchProperties.class);
-        Assertions.assertEquals("ntxdvlqmn", model.annotation());
-        Assertions.assertEquals("gzx", model.serialNumber());
-        Assertions.assertEquals("safvflyqauuohsk", model.additionalDescription());
+        Assertions.assertEquals("nii", model.annotation());
+        Assertions.assertEquals("smusuaawj", model.serialNumber());
+        Assertions.assertEquals("xwjnfcz", model.additionalDescription());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkBootstrapInterfacePatchProperties model
-            = new NetworkBootstrapInterfacePatchProperties().withAnnotation("ntxdvlqmn")
-                .withSerialNumber("gzx")
-                .withAdditionalDescription("safvflyqauuohsk");
+            = new NetworkBootstrapInterfacePatchProperties().withAnnotation("nii")
+                .withSerialNumber("smusuaawj")
+                .withAdditionalDescription("xwjnfcz");
         model = BinaryData.fromObject(model).toObject(NetworkBootstrapInterfacePatchProperties.class);
-        Assertions.assertEquals("ntxdvlqmn", model.annotation());
-        Assertions.assertEquals("gzx", model.serialNumber());
-        Assertions.assertEquals("safvflyqauuohsk", model.additionalDescription());
+        Assertions.assertEquals("nii", model.annotation());
+        Assertions.assertEquals("smusuaawj", model.serialNumber());
+        Assertions.assertEquals("xwjnfcz", model.additionalDescription());
     }
 }

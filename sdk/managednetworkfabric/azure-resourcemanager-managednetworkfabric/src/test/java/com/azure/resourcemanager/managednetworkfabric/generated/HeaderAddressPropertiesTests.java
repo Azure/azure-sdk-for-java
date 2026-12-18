@@ -12,18 +12,20 @@ import org.junit.jupiter.api.Assertions;
 public final class HeaderAddressPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        HeaderAddressProperties model = BinaryData.fromString("{\"headerName\":\"ysh\",\"addressList\":[\"kvb\"]}")
+        HeaderAddressProperties model = BinaryData
+            .fromString(
+                "{\"headerName\":\"unxcqrrihufoih\",\"addressList\":[\"ybxvgn\",\"uzpbgkzcscpi\",\"zvkunhdi\"]}")
             .toObject(HeaderAddressProperties.class);
-        Assertions.assertEquals("ysh", model.headerName());
-        Assertions.assertEquals("kvb", model.addressList().get(0));
+        Assertions.assertEquals("unxcqrrihufoih", model.headerName());
+        Assertions.assertEquals("ybxvgn", model.addressList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        HeaderAddressProperties model
-            = new HeaderAddressProperties().withHeaderName("ysh").withAddressList(Arrays.asList("kvb"));
+        HeaderAddressProperties model = new HeaderAddressProperties().withHeaderName("unxcqrrihufoih")
+            .withAddressList(Arrays.asList("ybxvgn", "uzpbgkzcscpi", "zvkunhdi"));
         model = BinaryData.fromObject(model).toObject(HeaderAddressProperties.class);
-        Assertions.assertEquals("ysh", model.headerName());
-        Assertions.assertEquals("kvb", model.addressList().get(0));
+        Assertions.assertEquals("unxcqrrihufoih", model.headerName());
+        Assertions.assertEquals("ybxvgn", model.addressList().get(0));
     }
 }

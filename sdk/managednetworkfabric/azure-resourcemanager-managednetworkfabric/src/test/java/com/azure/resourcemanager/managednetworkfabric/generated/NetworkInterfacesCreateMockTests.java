@@ -26,7 +26,7 @@ public final class NetworkInterfacesCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"physicalIdentifier\":\"muwl\",\"connectedTo\":\"jwkpznsfbi\",\"interfaceType\":\"Management\",\"ipv4Address\":\"gpvdl\",\"ipv6Address\":\"yo\",\"description\":\"lcuxzlln\",\"additionalDescription\":\"gqcfggje\",\"lastOperation\":{\"details\":\"xmpgfspwhfhdgu\"},\"networkFabricId\":\"gav\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"RMA\",\"configurationState\":\"PendingCommit\",\"annotation\":\"zxemqnwpwrf\"},\"identity\":{\"principalId\":\"ggrm\",\"tenantId\":\"fhkoe\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"vrjhtpxydiuviup\":{\"principalId\":\"ichasaenta\",\"clientId\":\"vddei\"},\"qdjw\":{\"principalId\":\"tnsyrrybdyqiv\",\"clientId\":\"suhozihd\"},\"vzbdhrcepanhy\":{\"principalId\":\"wcpijga\",\"clientId\":\"afdjinwgirnjgs\"},\"ehzxzazo\":{\"principalId\":\"ahijbjjlx\",\"clientId\":\"jzbggsnanojty\"}}},\"id\":\"ons\",\"name\":\"jdga\",\"type\":\"mktnsowszbeflhxi\"}";
+            = "{\"properties\":{\"physicalIdentifier\":\"qpimbchiskwa\",\"connectedTo\":\"s\",\"interfaceType\":\"Data\",\"ipv4Address\":\"pcybugojzcar\",\"ipv6Address\":\"xmawlvaaga\",\"description\":\"yyjjwggpcd\",\"additionalDescription\":\"wddobp\",\"lastOperation\":{\"details\":\"we\"},\"networkFabricId\":\"dzmmcgqifhy\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"MAT\",\"configurationState\":\"PendingCommit\",\"operationalState\":\"Unknown\",\"annotation\":\"fmllorvhthxc\"},\"identity\":{\"principalId\":\"eqkdmpfmcrc\",\"tenantId\":\"snjftnfdcjtveibn\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"mdgrzke\":{\"principalId\":\"gwxysut\",\"clientId\":\"fdhrifekstrms\"},\"cbzyhtbjyycac\":{\"principalId\":\"lorntnssma\",\"clientId\":\"zcdlnvupi\"}}},\"id\":\"lvoyltmxqalq\",\"name\":\"ry\",\"type\":\"jwwoxanefellhdsg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,17 +36,17 @@ public final class NetworkInterfacesCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkInterface response = manager.networkInterfaces()
-            .define("aceoaboozxkdz")
-            .withExistingNetworkDevice("jxphwynimcp", "rakucgjre")
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("jgmfyernckg", new UserAssignedIdentity())))
-            .withAdditionalDescription("wcveqge")
-            .withAnnotation("jdonufqhqsniobe")
+            .define("rwyffute")
+            .withExistingNetworkDevice("qjfoujeiagnyeefj", "sa")
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("hjm", new UserAssignedIdentity())))
+            .withAdditionalDescription("mgqlshglympe")
+            .withAnnotation("wdsnpuoaorfpi")
             .create();
 
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("gqcfggje", response.additionalDescription());
-        Assertions.assertEquals("zxemqnwpwrf", response.annotation());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("wddobp", response.additionalDescription());
+        Assertions.assertEquals("fmllorvhthxc", response.annotation());
     }
 
     // Use "Map.of" if available

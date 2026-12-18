@@ -23,66 +23,66 @@ public final class ControlPlaneAclMatchConfigurationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ControlPlaneAclMatchConfigurationProperties model = BinaryData.fromString(
-            "{\"matchConfigurationName\":\"ypefojyqdhcupl\",\"sequenceNumber\":4155214005504319467,\"matchCondition\":{\"protocolTypes\":\"hihihlhzdsqtzbsr\",\"ipCondition\":{\"sourceIpPrefix\":\"wcjhfgmv\",\"destinationIpPrefix\":\"actxmwoteyowc\"},\"ttlMatchCondition\":{\"ttlValue\":\"ovekqvgqouwi\",\"ttlMatchType\":\"eq\"},\"portCondition\":{\"sourcePorts\":{\"ports\":[\"ivqikfxcvhr\",\"sphuagrttikteus\",\"c\",\"kvyklxubyjaffmm\"],\"portMatchType\":\"eq\"},\"destinationPorts\":{\"ports\":[\"u\",\"bgq\"],\"portMatchType\":\"gt\"}},\"flags\":[\"lmetttwgdslqxi\"],\"icmpConfiguration\":{\"icmpTypes\":[\"ooizqseyp\"]}},\"action\":{\"type\":\"Remark\",\"remarkComment\":\"xapzhyrpet\"}}")
+            "{\"matchConfigurationName\":\"qfbumlkxtrqjf\",\"sequenceNumber\":5506661723605735803,\"matchCondition\":{\"protocolTypes\":\"xhwgfwsrtaw\",\"ipCondition\":{\"sourceIpPrefix\":\"zbrhubskhudyg\",\"destinationIpPrefix\":\"okkqfqjbvleo\"},\"ttlMatchCondition\":{\"ttlValue\":\"luiqtqzfavyvnqq\",\"ttlMatchType\":\"neq\"},\"portCondition\":{\"sourcePorts\":{\"ports\":[\"ayjkqa\",\"qgzsles\"],\"portMatchType\":\"eq\"},\"destinationPorts\":{\"ports\":[\"n\",\"tiewdj\",\"vbquwr\"],\"portMatchType\":\"eq\"}},\"flags\":[\"gohbuffkmrq\",\"mvvhmxtdrjfuta\"],\"icmpConfiguration\":{\"icmpTypes\":[\"jvewzcjznmwcp\"]}},\"action\":{\"type\":\"Deny\",\"remarkComment\":\"draufactkah\"}}")
             .toObject(ControlPlaneAclMatchConfigurationProperties.class);
-        Assertions.assertEquals("ypefojyqdhcupl", model.matchConfigurationName());
-        Assertions.assertEquals(4155214005504319467L, model.sequenceNumber());
-        Assertions.assertEquals("hihihlhzdsqtzbsr", model.matchCondition().protocolTypes());
-        Assertions.assertEquals("wcjhfgmv", model.matchCondition().ipCondition().sourceIpPrefix());
-        Assertions.assertEquals("actxmwoteyowc", model.matchCondition().ipCondition().destinationIpPrefix());
-        Assertions.assertEquals("ovekqvgqouwi", model.matchCondition().ttlMatchCondition().ttlValue());
-        Assertions.assertEquals(ControlPlaneAclTtlMatchType.EQUALS,
+        Assertions.assertEquals("qfbumlkxtrqjf", model.matchConfigurationName());
+        Assertions.assertEquals(5506661723605735803L, model.sequenceNumber());
+        Assertions.assertEquals("xhwgfwsrtaw", model.matchCondition().protocolTypes());
+        Assertions.assertEquals("zbrhubskhudyg", model.matchCondition().ipCondition().sourceIpPrefix());
+        Assertions.assertEquals("okkqfqjbvleo", model.matchCondition().ipCondition().destinationIpPrefix());
+        Assertions.assertEquals("luiqtqzfavyvnqq", model.matchCondition().ttlMatchCondition().ttlValue());
+        Assertions.assertEquals(ControlPlaneAclTtlMatchType.NOT_EQUALS,
             model.matchCondition().ttlMatchCondition().ttlMatchType());
-        Assertions.assertEquals("ivqikfxcvhr", model.matchCondition().portCondition().sourcePorts().ports().get(0));
+        Assertions.assertEquals("ayjkqa", model.matchCondition().portCondition().sourcePorts().ports().get(0));
         Assertions.assertEquals(ControlPlaneAclPortMatchType.EQUALS,
             model.matchCondition().portCondition().sourcePorts().portMatchType());
-        Assertions.assertEquals("u", model.matchCondition().portCondition().destinationPorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.GREATER_THAN,
+        Assertions.assertEquals("n", model.matchCondition().portCondition().destinationPorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.EQUALS,
             model.matchCondition().portCondition().destinationPorts().portMatchType());
-        Assertions.assertEquals("lmetttwgdslqxi", model.matchCondition().flags().get(0));
-        Assertions.assertEquals("ooizqseyp", model.matchCondition().icmpConfiguration().icmpTypes().get(0));
-        Assertions.assertEquals(ControlPlaneAclActionType.REMARK, model.action().type());
-        Assertions.assertEquals("xapzhyrpet", model.action().remarkComment());
+        Assertions.assertEquals("gohbuffkmrq", model.matchCondition().flags().get(0));
+        Assertions.assertEquals("jvewzcjznmwcp", model.matchCondition().icmpConfiguration().icmpTypes().get(0));
+        Assertions.assertEquals(ControlPlaneAclActionType.DENY, model.action().type());
+        Assertions.assertEquals("draufactkah", model.action().remarkComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ControlPlaneAclMatchConfigurationProperties model
-            = new ControlPlaneAclMatchConfigurationProperties().withMatchConfigurationName("ypefojyqdhcupl")
-                .withSequenceNumber(4155214005504319467L)
-                .withMatchCondition(new ControlPlaneAclMatchCondition().withProtocolTypes("hihihlhzdsqtzbsr")
-                    .withIpCondition(new ControlPlanAclIpMatchCondition().withSourceIpPrefix("wcjhfgmv")
-                        .withDestinationIpPrefix("actxmwoteyowc"))
-                    .withTtlMatchCondition(new ControlPlaneAclTtlMatchCondition().withTtlValue("ovekqvgqouwi")
-                        .withTtlMatchType(ControlPlaneAclTtlMatchType.EQUALS))
-                    .withPortCondition(new ControlPlaneAclPortMatchCondition()
-                        .withSourcePorts(new ControlPlaneAclPortCondition()
-                            .withPorts(Arrays.asList("ivqikfxcvhr", "sphuagrttikteus", "c", "kvyklxubyjaffmm"))
-                            .withPortMatchType(ControlPlaneAclPortMatchType.EQUALS))
-                        .withDestinationPorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("u", "bgq"))
-                            .withPortMatchType(ControlPlaneAclPortMatchType.GREATER_THAN)))
-                    .withFlags(Arrays.asList("lmetttwgdslqxi"))
-                    .withIcmpConfiguration(new IcmpConfigurationProperties().withIcmpTypes(Arrays.asList("ooizqseyp"))))
-                .withAction(new ControlPlaneAclAction().withType(ControlPlaneAclActionType.REMARK)
-                    .withRemarkComment("xapzhyrpet"));
+        ControlPlaneAclMatchConfigurationProperties model = new ControlPlaneAclMatchConfigurationProperties()
+            .withMatchConfigurationName("qfbumlkxtrqjf")
+            .withSequenceNumber(5506661723605735803L)
+            .withMatchCondition(new ControlPlaneAclMatchCondition().withProtocolTypes("xhwgfwsrtaw")
+                .withIpCondition(new ControlPlanAclIpMatchCondition().withSourceIpPrefix("zbrhubskhudyg")
+                    .withDestinationIpPrefix("okkqfqjbvleo"))
+                .withTtlMatchCondition(new ControlPlaneAclTtlMatchCondition().withTtlValue("luiqtqzfavyvnqq")
+                    .withTtlMatchType(ControlPlaneAclTtlMatchType.NOT_EQUALS))
+                .withPortCondition(new ControlPlaneAclPortMatchCondition()
+                    .withSourcePorts(new ControlPlaneAclPortCondition().withPorts(Arrays.asList("ayjkqa", "qgzsles"))
+                        .withPortMatchType(ControlPlaneAclPortMatchType.EQUALS))
+                    .withDestinationPorts(
+                        new ControlPlaneAclPortCondition().withPorts(Arrays.asList("n", "tiewdj", "vbquwr"))
+                            .withPortMatchType(ControlPlaneAclPortMatchType.EQUALS)))
+                .withFlags(Arrays.asList("gohbuffkmrq", "mvvhmxtdrjfuta"))
+                .withIcmpConfiguration(new IcmpConfigurationProperties().withIcmpTypes(Arrays.asList("jvewzcjznmwcp"))))
+            .withAction(
+                new ControlPlaneAclAction().withType(ControlPlaneAclActionType.DENY).withRemarkComment("draufactkah"));
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclMatchConfigurationProperties.class);
-        Assertions.assertEquals("ypefojyqdhcupl", model.matchConfigurationName());
-        Assertions.assertEquals(4155214005504319467L, model.sequenceNumber());
-        Assertions.assertEquals("hihihlhzdsqtzbsr", model.matchCondition().protocolTypes());
-        Assertions.assertEquals("wcjhfgmv", model.matchCondition().ipCondition().sourceIpPrefix());
-        Assertions.assertEquals("actxmwoteyowc", model.matchCondition().ipCondition().destinationIpPrefix());
-        Assertions.assertEquals("ovekqvgqouwi", model.matchCondition().ttlMatchCondition().ttlValue());
-        Assertions.assertEquals(ControlPlaneAclTtlMatchType.EQUALS,
+        Assertions.assertEquals("qfbumlkxtrqjf", model.matchConfigurationName());
+        Assertions.assertEquals(5506661723605735803L, model.sequenceNumber());
+        Assertions.assertEquals("xhwgfwsrtaw", model.matchCondition().protocolTypes());
+        Assertions.assertEquals("zbrhubskhudyg", model.matchCondition().ipCondition().sourceIpPrefix());
+        Assertions.assertEquals("okkqfqjbvleo", model.matchCondition().ipCondition().destinationIpPrefix());
+        Assertions.assertEquals("luiqtqzfavyvnqq", model.matchCondition().ttlMatchCondition().ttlValue());
+        Assertions.assertEquals(ControlPlaneAclTtlMatchType.NOT_EQUALS,
             model.matchCondition().ttlMatchCondition().ttlMatchType());
-        Assertions.assertEquals("ivqikfxcvhr", model.matchCondition().portCondition().sourcePorts().ports().get(0));
+        Assertions.assertEquals("ayjkqa", model.matchCondition().portCondition().sourcePorts().ports().get(0));
         Assertions.assertEquals(ControlPlaneAclPortMatchType.EQUALS,
             model.matchCondition().portCondition().sourcePorts().portMatchType());
-        Assertions.assertEquals("u", model.matchCondition().portCondition().destinationPorts().ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.GREATER_THAN,
+        Assertions.assertEquals("n", model.matchCondition().portCondition().destinationPorts().ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.EQUALS,
             model.matchCondition().portCondition().destinationPorts().portMatchType());
-        Assertions.assertEquals("lmetttwgdslqxi", model.matchCondition().flags().get(0));
-        Assertions.assertEquals("ooizqseyp", model.matchCondition().icmpConfiguration().icmpTypes().get(0));
-        Assertions.assertEquals(ControlPlaneAclActionType.REMARK, model.action().type());
-        Assertions.assertEquals("xapzhyrpet", model.action().remarkComment());
+        Assertions.assertEquals("gohbuffkmrq", model.matchCondition().flags().get(0));
+        Assertions.assertEquals("jvewzcjznmwcp", model.matchCondition().icmpConfiguration().icmpTypes().get(0));
+        Assertions.assertEquals(ControlPlaneAclActionType.DENY, model.action().type());
+        Assertions.assertEquals("draufactkah", model.action().remarkComment());
     }
 }

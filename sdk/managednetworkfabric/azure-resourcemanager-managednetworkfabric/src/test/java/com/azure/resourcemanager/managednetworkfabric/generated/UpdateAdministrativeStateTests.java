@@ -13,20 +13,20 @@ import org.junit.jupiter.api.Assertions;
 public final class UpdateAdministrativeStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UpdateAdministrativeState model
-            = BinaryData.fromString("{\"state\":\"Enable\",\"resourceIds\":[\"oe\",\"dogiyetesyp\",\"idbz\",\"jhqt\"]}")
-                .toObject(UpdateAdministrativeState.class);
-        Assertions.assertEquals("oe", model.resourceIds().get(0));
-        Assertions.assertEquals(EnableDisableState.ENABLE, model.state());
+        UpdateAdministrativeState model = BinaryData
+            .fromString("{\"state\":\"Disable\",\"resourceIds\":[\"uairaabmdlqjb\",\"dp\",\"ixlhupm\",\"mihzbdnpxp\"]}")
+            .toObject(UpdateAdministrativeState.class);
+        Assertions.assertEquals("uairaabmdlqjb", model.resourceIds().get(0));
+        Assertions.assertEquals(EnableDisableState.DISABLE, model.state());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UpdateAdministrativeState model
-            = new UpdateAdministrativeState().withResourceIds(Arrays.asList("oe", "dogiyetesyp", "idbz", "jhqt"))
-                .withState(EnableDisableState.ENABLE);
+        UpdateAdministrativeState model = new UpdateAdministrativeState()
+            .withResourceIds(Arrays.asList("uairaabmdlqjb", "dp", "ixlhupm", "mihzbdnpxp"))
+            .withState(EnableDisableState.DISABLE);
         model = BinaryData.fromObject(model).toObject(UpdateAdministrativeState.class);
-        Assertions.assertEquals("oe", model.resourceIds().get(0));
-        Assertions.assertEquals(EnableDisableState.ENABLE, model.state());
+        Assertions.assertEquals("uairaabmdlqjb", model.resourceIds().get(0));
+        Assertions.assertEquals(EnableDisableState.DISABLE, model.state());
     }
 }

@@ -13,22 +13,23 @@ import org.junit.jupiter.api.Assertions;
 public final class IpGroupPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpGroupPatchProperties model
-            = BinaryData.fromString("{\"name\":\"ddei\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"vgkk\"]}")
-                .toObject(IpGroupPatchProperties.class);
-        Assertions.assertEquals("ddei", model.name());
+        IpGroupPatchProperties model = BinaryData
+            .fromString(
+                "{\"name\":\"nuvwcgasgomtmjzw\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"vs\",\"pwwztjfmkkhtgf\"]}")
+            .toObject(IpGroupPatchProperties.class);
+        Assertions.assertEquals("nuvwcgasgomtmjzw", model.name());
         Assertions.assertEquals(IpAddressType.IPV4, model.ipAddressType());
-        Assertions.assertEquals("vgkk", model.ipPrefixes().get(0));
+        Assertions.assertEquals("vs", model.ipPrefixes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpGroupPatchProperties model = new IpGroupPatchProperties().withName("ddei")
+        IpGroupPatchProperties model = new IpGroupPatchProperties().withName("nuvwcgasgomtmjzw")
             .withIpAddressType(IpAddressType.IPV4)
-            .withIpPrefixes(Arrays.asList("vgkk"));
+            .withIpPrefixes(Arrays.asList("vs", "pwwztjfmkkhtgf"));
         model = BinaryData.fromObject(model).toObject(IpGroupPatchProperties.class);
-        Assertions.assertEquals("ddei", model.name());
+        Assertions.assertEquals("nuvwcgasgomtmjzw", model.name());
         Assertions.assertEquals(IpAddressType.IPV4, model.ipAddressType());
-        Assertions.assertEquals("vgkk", model.ipPrefixes().get(0));
+        Assertions.assertEquals("vs", model.ipPrefixes().get(0));
     }
 }

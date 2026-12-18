@@ -17,27 +17,29 @@ public final class NetworkPacketBrokerInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkPacketBrokerInner model = BinaryData.fromString(
-            "{\"properties\":{\"networkFabricId\":\"oqwb\",\"networkDeviceIds\":[\"lqbzbwb\",\"wzhbhflj\",\"yodpiovnlhrwy\",\"kzu\"],\"sourceInterfaceIds\":[\"pwxsvdeatjiobni\"],\"networkTapIds\":[\"extqd\",\"wtgntimznupb\",\"tbsetko\",\"sqvhe\"],\"neighborGroupIds\":[\"kghcrzmmmj\",\"vdhdgdiwmlgs\"],\"lastOperation\":{\"details\":\"etqjisjm\"},\"provisioningState\":\"Deleting\",\"configurationState\":\"Rejected\"},\"identity\":{\"principalId\":\"kakhgkrv\",\"tenantId\":\"ycvytv\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"zvoortc\":{\"principalId\":\"wfusqp\",\"clientId\":\"xkczbdypbbimhjb\"},\"lkv\":{\"principalId\":\"h\",\"clientId\":\"cyuzlybqscibv\"},\"viulbyl\":{\"principalId\":\"cafn\",\"clientId\":\"hawvc\"}}},\"location\":\"jzrycwpb\",\"tags\":{\"pucknsastlp\":\"whm\",\"j\":\"mgomicttrvlv\",\"xamqecjrzvlcivqx\":\"xok\"},\"id\":\"emklphx\",\"name\":\"wwlojkbgnf\",\"type\":\"rzjv\"}")
+            "{\"properties\":{\"networkFabricId\":\"bvq\",\"networkDeviceIds\":[\"rgbqau\",\"pck\",\"jnohafwm\"],\"sourceInterfaceIds\":[\"jly\",\"tugpeametsdwxfa\",\"txc\"],\"networkTapIds\":[\"gsavbgho\",\"cvka\"],\"neighborGroupIds\":[\"oo\",\"mazkmqfw\",\"gdmfvybfmpot\",\"lopfigrx\"],\"sourceNetworkTapRuleId\":\"rco\",\"lastOperation\":{\"details\":\"eogldmxxbjhspva\"},\"provisioningState\":\"Updating\",\"configurationState\":\"CommitRollbackFailed\"},\"identity\":{\"principalId\":\"wdflgq\",\"tenantId\":\"lzeqzvdbbof\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"shnugfbpeigkf\":{\"principalId\":\"elxtpfcya\",\"clientId\":\"xdwrvyvtkmxvz\"}}},\"location\":\"ovriqtuzwbkqcgz\",\"tags\":{\"oyyumhzps\":\"djhtbarptxurs\"},\"id\":\"oc\",\"name\":\"acvt\",\"type\":\"yhpbiln\"}")
             .toObject(NetworkPacketBrokerInner.class);
-        Assertions.assertEquals("jzrycwpb", model.location());
-        Assertions.assertEquals("whm", model.tags().get("pucknsastlp"));
+        Assertions.assertEquals("ovriqtuzwbkqcgz", model.location());
+        Assertions.assertEquals("djhtbarptxurs", model.tags().get("oyyumhzps"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("oqwb", model.networkFabricId());
+        Assertions.assertEquals("bvq", model.networkFabricId());
+        Assertions.assertEquals("rco", model.sourceNetworkTapRuleId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkPacketBrokerInner model = new NetworkPacketBrokerInner().withLocation("jzrycwpb")
-            .withTags(mapOf("pucknsastlp", "whm", "j", "mgomicttrvlv", "xamqecjrzvlcivqx", "xok"))
+        NetworkPacketBrokerInner model = new NetworkPacketBrokerInner().withLocation("ovriqtuzwbkqcgz")
+            .withTags(mapOf("oyyumhzps", "djhtbarptxurs"))
             .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("zvoortc", new UserAssignedIdentity(), "lkv",
-                    new UserAssignedIdentity(), "viulbyl", new UserAssignedIdentity())))
-            .withNetworkFabricId("oqwb");
+                .withUserAssignedIdentities(mapOf("shnugfbpeigkf", new UserAssignedIdentity())))
+            .withNetworkFabricId("bvq")
+            .withSourceNetworkTapRuleId("rco");
         model = BinaryData.fromObject(model).toObject(NetworkPacketBrokerInner.class);
-        Assertions.assertEquals("jzrycwpb", model.location());
-        Assertions.assertEquals("whm", model.tags().get("pucknsastlp"));
+        Assertions.assertEquals("ovriqtuzwbkqcgz", model.location());
+        Assertions.assertEquals("djhtbarptxurs", model.tags().get("oyyumhzps"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("oqwb", model.networkFabricId());
+        Assertions.assertEquals("bvq", model.networkFabricId());
+        Assertions.assertEquals("rco", model.sourceNetworkTapRuleId());
     }
 
     // Use "Map.of" if available

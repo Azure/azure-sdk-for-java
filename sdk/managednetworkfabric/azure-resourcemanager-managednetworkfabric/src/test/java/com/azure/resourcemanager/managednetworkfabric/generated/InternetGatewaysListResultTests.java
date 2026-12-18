@@ -13,15 +13,15 @@ public final class InternetGatewaysListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternetGatewaysListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"annotation\":\"cngoadyedmzrg\",\"internetGatewayRuleId\":\"oknub\",\"ipv4Address\":\"itpkpztrgdg\",\"port\":1339773074,\"type\":\"Workload\",\"internetGatewayType\":\"Workload\",\"networkFabricControllerId\":\"sw\",\"lastOperation\":{\"details\":\"xpqitweialwvs\"},\"provisioningState\":\"Canceled\"},\"location\":\"z\",\"tags\":{\"sxzakuejkm\":\"qtyltcoqcujp\"},\"id\":\"bizt\",\"name\":\"ofqcvovjufycsjm\",\"type\":\"bemyeji\"},{\"properties\":{\"annotation\":\"uxegthortudawlpj\",\"internetGatewayRuleId\":\"lqerpptcbgqnzm\",\"ipv4Address\":\"iilialwc\",\"port\":1452234120,\"type\":\"Infrastructure\",\"internetGatewayType\":\"Infrastructure\",\"networkFabricControllerId\":\"ccgzpraoxnyu\",\"lastOperation\":{\"details\":\"tsgftipwcxbyubh\"},\"provisioningState\":\"Failed\"},\"location\":\"yurnpnuhzafc\",\"tags\":{\"bui\":\"hiigby\",\"vcrk\":\"vxva\"},\"id\":\"lbnb\",\"name\":\"xvhcs\",\"type\":\"hzlwxaea\"}],\"nextLink\":\"ur\"}")
+            "{\"value\":[{\"properties\":{\"annotation\":\"dydkghpcvrwqir\",\"internetGatewayRuleId\":\"ktyhhmvfxl\",\"ipv4Address\":\"jajodmkrr\",\"port\":1586043116,\"type\":\"Infrastructure\",\"internetGatewayType\":\"Workload\",\"networkFabricControllerId\":\"okqlujqgir\",\"lastOperation\":{\"details\":\"lyvxchp\"},\"provisioningState\":\"Succeeded\"},\"location\":\"sf\",\"tags\":{\"tvzuzhasup\":\"hwwskn\",\"zqazvb\":\"lppdpgz\",\"sjqhenigbeqngu\":\"arkptgongruatsyi\"},\"id\":\"aby\",\"name\":\"deayscseydzje\",\"type\":\"exmnv\"},{\"properties\":{\"annotation\":\"muwrx\",\"internetGatewayRuleId\":\"iwm\",\"ipv4Address\":\"m\",\"port\":1383883418,\"type\":\"Infrastructure\",\"internetGatewayType\":\"Infrastructure\",\"networkFabricControllerId\":\"vmi\",\"lastOperation\":{\"details\":\"eaeqjzmhkdclacr\"},\"provisioningState\":\"Updating\"},\"location\":\"munerkeluxz\",\"tags\":{\"udl\":\"zezbzu\",\"cgwfsgqkstyecu\":\"vzske\",\"jparda\":\"yu\",\"pzdqw\":\"sjcfma\"},\"id\":\"zvcmcokxi\",\"name\":\"ekuvfrjwuca\",\"type\":\"nzvajbvbnkrdem\"}],\"nextLink\":\"dack\"}")
             .toObject(InternetGatewaysListResult.class);
-        Assertions.assertEquals("z", model.value().get(0).location());
-        Assertions.assertEquals("qtyltcoqcujp", model.value().get(0).tags().get("sxzakuejkm"));
-        Assertions.assertEquals("cngoadyedmzrg", model.value().get(0).annotation());
-        Assertions.assertEquals("oknub", model.value().get(0).internetGatewayRuleId());
-        Assertions.assertEquals(GatewayType.WORKLOAD, model.value().get(0).typePropertiesType());
+        Assertions.assertEquals("sf", model.value().get(0).location());
+        Assertions.assertEquals("hwwskn", model.value().get(0).tags().get("tvzuzhasup"));
+        Assertions.assertEquals("dydkghpcvrwqir", model.value().get(0).annotation());
+        Assertions.assertEquals("ktyhhmvfxl", model.value().get(0).internetGatewayRuleId());
+        Assertions.assertEquals(GatewayType.INFRASTRUCTURE, model.value().get(0).typePropertiesType());
         Assertions.assertEquals(GatewayType.WORKLOAD, model.value().get(0).internetGatewayType());
-        Assertions.assertEquals("sw", model.value().get(0).networkFabricControllerId());
-        Assertions.assertEquals("ur", model.nextLink());
+        Assertions.assertEquals("okqlujqgir", model.value().get(0).networkFabricControllerId());
+        Assertions.assertEquals("dack", model.nextLink());
     }
 }

@@ -15,35 +15,34 @@ public final class InternetGatewayInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternetGatewayInner model = BinaryData.fromString(
-            "{\"properties\":{\"annotation\":\"s\",\"internetGatewayRuleId\":\"rb\",\"ipv4Address\":\"xsjybvitvqk\",\"port\":308344292,\"type\":\"Infrastructure\",\"internetGatewayType\":\"Infrastructure\",\"networkFabricControllerId\":\"tggmuwdchozfnkfe\",\"lastOperation\":{\"details\":\"xn\"},\"provisioningState\":\"Failed\"},\"location\":\"zvoaikna\",\"tags\":{\"phvxz\":\"uwiguyxlyk\",\"pejtl\":\"wxh\",\"rxhxkn\":\"exaonwivkcq\",\"upijubyqjfkakfq\":\"ccrmmk\"},\"id\":\"rke\",\"name\":\"yildudxjascow\",\"type\":\"f\"}")
+            "{\"properties\":{\"annotation\":\"znhokhoitwhrjsd\",\"internetGatewayRuleId\":\"azdnck\",\"ipv4Address\":\"b\",\"port\":1584900231,\"type\":\"Workload\",\"internetGatewayType\":\"Infrastructure\",\"networkFabricControllerId\":\"pxzbaw\",\"lastOperation\":{\"details\":\"cdg\"},\"provisioningState\":\"Canceled\"},\"location\":\"sd\",\"tags\":{\"surejqrshzzbgu\":\"yoqxdedecfiwhag\"},\"id\":\"lcxiqqzjko\",\"name\":\"dupnamglr\",\"type\":\"uigdmfivjqterdq\"}")
             .toObject(InternetGatewayInner.class);
-        Assertions.assertEquals("zvoaikna", model.location());
-        Assertions.assertEquals("uwiguyxlyk", model.tags().get("phvxz"));
-        Assertions.assertEquals("s", model.annotation());
-        Assertions.assertEquals("rb", model.internetGatewayRuleId());
-        Assertions.assertEquals(GatewayType.INFRASTRUCTURE, model.typePropertiesType());
+        Assertions.assertEquals("sd", model.location());
+        Assertions.assertEquals("yoqxdedecfiwhag", model.tags().get("surejqrshzzbgu"));
+        Assertions.assertEquals("znhokhoitwhrjsd", model.annotation());
+        Assertions.assertEquals("azdnck", model.internetGatewayRuleId());
+        Assertions.assertEquals(GatewayType.WORKLOAD, model.typePropertiesType());
         Assertions.assertEquals(GatewayType.INFRASTRUCTURE, model.internetGatewayType());
-        Assertions.assertEquals("tggmuwdchozfnkfe", model.networkFabricControllerId());
+        Assertions.assertEquals("pxzbaw", model.networkFabricControllerId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InternetGatewayInner model = new InternetGatewayInner().withLocation("zvoaikna")
-            .withTags(
-                mapOf("phvxz", "uwiguyxlyk", "pejtl", "wxh", "rxhxkn", "exaonwivkcq", "upijubyqjfkakfq", "ccrmmk"))
-            .withAnnotation("s")
-            .withInternetGatewayRuleId("rb")
-            .withTypePropertiesType(GatewayType.INFRASTRUCTURE)
+        InternetGatewayInner model = new InternetGatewayInner().withLocation("sd")
+            .withTags(mapOf("surejqrshzzbgu", "yoqxdedecfiwhag"))
+            .withAnnotation("znhokhoitwhrjsd")
+            .withInternetGatewayRuleId("azdnck")
+            .withTypePropertiesType(GatewayType.WORKLOAD)
             .withInternetGatewayType(GatewayType.INFRASTRUCTURE)
-            .withNetworkFabricControllerId("tggmuwdchozfnkfe");
+            .withNetworkFabricControllerId("pxzbaw");
         model = BinaryData.fromObject(model).toObject(InternetGatewayInner.class);
-        Assertions.assertEquals("zvoaikna", model.location());
-        Assertions.assertEquals("uwiguyxlyk", model.tags().get("phvxz"));
-        Assertions.assertEquals("s", model.annotation());
-        Assertions.assertEquals("rb", model.internetGatewayRuleId());
-        Assertions.assertEquals(GatewayType.INFRASTRUCTURE, model.typePropertiesType());
+        Assertions.assertEquals("sd", model.location());
+        Assertions.assertEquals("yoqxdedecfiwhag", model.tags().get("surejqrshzzbgu"));
+        Assertions.assertEquals("znhokhoitwhrjsd", model.annotation());
+        Assertions.assertEquals("azdnck", model.internetGatewayRuleId());
+        Assertions.assertEquals(GatewayType.WORKLOAD, model.typePropertiesType());
         Assertions.assertEquals(GatewayType.INFRASTRUCTURE, model.internetGatewayType());
-        Assertions.assertEquals("tggmuwdchozfnkfe", model.networkFabricControllerId());
+        Assertions.assertEquals("pxzbaw", model.networkFabricControllerId());
     }
 
     // Use "Map.of" if available

@@ -23,7 +23,7 @@ public final class IpCommunitiesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"jtk\",\"networkFabricId\":\"myjdbcknsojtmpd\",\"ipCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":5843239366804985563,\"wellKnownCommunities\":[\"LocalAS\"],\"communityMembers\":[\"va\",\"tkcen\"]},{\"action\":\"Permit\",\"sequenceNumber\":1341916419942847465,\"wellKnownCommunities\":[\"NoAdvertise\"],\"communityMembers\":[\"nppxxeysqe\",\"fwugo\",\"ys\",\"munvzmvnbcklssx\"]}],\"lastOperation\":{\"details\":\"svfsuk\"},\"configurationState\":\"Provisioning\",\"provisioningState\":\"Updating\",\"administrativeState\":\"RMA\"},\"location\":\"kpnne\",\"tags\":{\"or\":\"ez\"},\"id\":\"zwk\",\"name\":\"ohjx\",\"type\":\"cmmvuamorhkn\"}";
+            = "{\"properties\":{\"annotation\":\"g\",\"networkFabricId\":\"ko\",\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":7401444842559793288,\"wellKnownCommunities\":[\"LocalAS\",\"NoAdvertise\",\"LocalAS\"],\"communityMembers\":[\"puaxoswqwbhlrzl\"]},{\"action\":\"Permit\",\"sequenceNumber\":6102556979510385392,\"wellKnownCommunities\":[\"LocalAS\"],\"communityMembers\":[\"erxfe\",\"l\",\"z\",\"ekvsuzyowra\"]}],\"lastOperation\":{\"details\":\"fr\"},\"configurationState\":\"Succeeded\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"MAT\"},\"location\":\"tnyyeyjatfpbxnre\",\"tags\":{\"xeyzzynxbuvyglf\":\"qxtohruqtxim\"},\"id\":\"fcsbkjhoxtbsybp\",\"name\":\"fojpnixdgqj\",\"type\":\"fv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,16 +33,16 @@ public final class IpCommunitiesGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         IpCommunity response = manager.ipCommunities()
-            .getByResourceGroupWithResponse("vjdywpfxi", "jfk", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("hqym", "dsthktsaljkhlpg", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("kpnne", response.location());
-        Assertions.assertEquals("ez", response.tags().get("or"));
-        Assertions.assertEquals("jtk", response.annotation());
-        Assertions.assertEquals(CommunityActionTypes.DENY, response.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(5843239366804985563L, response.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("tnyyeyjatfpbxnre", response.location());
+        Assertions.assertEquals("qxtohruqtxim", response.tags().get("xeyzzynxbuvyglf"));
+        Assertions.assertEquals("g", response.annotation());
+        Assertions.assertEquals(CommunityActionTypes.PERMIT, response.ipCommunityRules().get(0).action());
+        Assertions.assertEquals(7401444842559793288L, response.ipCommunityRules().get(0).sequenceNumber());
         Assertions.assertEquals(WellKnownCommunities.LOCAL_AS,
             response.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("va", response.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("puaxoswqwbhlrzl", response.ipCommunityRules().get(0).communityMembers().get(0));
     }
 }

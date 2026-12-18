@@ -13,18 +13,18 @@ public final class StaticRoutePatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StaticRoutePatchProperties model
-            = BinaryData.fromString("{\"prefix\":\"zvdajfwnncf\",\"nextHop\":[\"ciqgjjrlhiqlwixv\"]}")
+            = BinaryData.fromString("{\"prefix\":\"thoivsdwsngk\",\"nextHop\":[\"ihscjvakmhzbhw\"]}")
                 .toObject(StaticRoutePatchProperties.class);
-        Assertions.assertEquals("zvdajfwnncf", model.prefix());
-        Assertions.assertEquals("ciqgjjrlhiqlwixv", model.nextHop().get(0));
+        Assertions.assertEquals("thoivsdwsngk", model.prefix());
+        Assertions.assertEquals("ihscjvakmhzbhw", model.nextHop().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StaticRoutePatchProperties model
-            = new StaticRoutePatchProperties().withPrefix("zvdajfwnncf").withNextHop(Arrays.asList("ciqgjjrlhiqlwixv"));
+            = new StaticRoutePatchProperties().withPrefix("thoivsdwsngk").withNextHop(Arrays.asList("ihscjvakmhzbhw"));
         model = BinaryData.fromObject(model).toObject(StaticRoutePatchProperties.class);
-        Assertions.assertEquals("zvdajfwnncf", model.prefix());
-        Assertions.assertEquals("ciqgjjrlhiqlwixv", model.nextHop().get(0));
+        Assertions.assertEquals("thoivsdwsngk", model.prefix());
+        Assertions.assertEquals("ihscjvakmhzbhw", model.nextHop().get(0));
     }
 }

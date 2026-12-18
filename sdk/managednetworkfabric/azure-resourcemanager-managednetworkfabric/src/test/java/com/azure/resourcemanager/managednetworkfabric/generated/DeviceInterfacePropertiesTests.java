@@ -12,11 +12,11 @@ public final class DeviceInterfacePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeviceInterfaceProperties model = BinaryData.fromString(
-            "{\"identifier\":\"cqeb\",\"interfaceType\":\"rdjomlnwsb\",\"supportedConnectorTypes\":[{\"connectorType\":\"sflxkqesd\",\"maxSpeedInMbps\":1696526892}]}")
+            "{\"identifier\":\"ecwsadsqyuddkh\",\"interfaceType\":\"dmohheuyu\",\"supportedConnectorTypes\":[{\"connectorType\":\"yevyigdeipnfizej\",\"maxSpeedInMbps\":871645942},{\"connectorType\":\"acndjzwhaj\",\"maxSpeedInMbps\":37155283},{\"connectorType\":\"qokhdyncradxs\",\"maxSpeedInMbps\":1339733765},{\"connectorType\":\"m\",\"maxSpeedInMbps\":1991210767}]}")
             .toObject(DeviceInterfaceProperties.class);
-        Assertions.assertEquals("cqeb", model.identifier());
-        Assertions.assertEquals("rdjomlnwsb", model.interfaceType());
-        Assertions.assertEquals("sflxkqesd", model.supportedConnectorTypes().get(0).connectorType());
-        Assertions.assertEquals(1696526892, model.supportedConnectorTypes().get(0).maxSpeedInMbps());
+        Assertions.assertEquals("ecwsadsqyuddkh", model.identifier());
+        Assertions.assertEquals("dmohheuyu", model.interfaceType());
+        Assertions.assertEquals("yevyigdeipnfizej", model.supportedConnectorTypes().get(0).connectorType());
+        Assertions.assertEquals(871645942, model.supportedConnectorTypes().get(0).maxSpeedInMbps());
     }
 }

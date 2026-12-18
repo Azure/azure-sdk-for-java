@@ -13,16 +13,16 @@ public final class BitRateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BitRate model
-            = BinaryData.fromString("{\"rate\":8680354358067705951,\"unit\":\"Mbps\"}").toObject(BitRate.class);
-        Assertions.assertEquals(8680354358067705951L, model.rate());
-        Assertions.assertEquals(BitRateUnit.MBPS, model.unit());
+            = BinaryData.fromString("{\"rate\":1724623473761671606,\"unit\":\"bps\"}").toObject(BitRate.class);
+        Assertions.assertEquals(1724623473761671606L, model.rate());
+        Assertions.assertEquals(BitRateUnit.BPS, model.unit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BitRate model = new BitRate().withRate(8680354358067705951L).withUnit(BitRateUnit.MBPS);
+        BitRate model = new BitRate().withRate(1724623473761671606L).withUnit(BitRateUnit.BPS);
         model = BinaryData.fromObject(model).toObject(BitRate.class);
-        Assertions.assertEquals(8680354358067705951L, model.rate());
-        Assertions.assertEquals(BitRateUnit.MBPS, model.unit());
+        Assertions.assertEquals(1724623473761671606L, model.rate());
+        Assertions.assertEquals(BitRateUnit.BPS, model.unit());
     }
 }

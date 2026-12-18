@@ -24,7 +24,7 @@ public final class IpCommunitiesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"v\",\"networkFabricId\":\"oazarivczez\",\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5419507834765947909,\"wellKnownCommunities\":[\"NoAdvertise\"],\"communityMembers\":[\"ddbdhgvjhoezjik\",\"suxrsoxtxuu\"]},{\"action\":\"Deny\",\"sequenceNumber\":6138323203053091943,\"wellKnownCommunities\":[\"LocalAS\",\"LocalAS\"],\"communityMembers\":[\"wvuw\",\"bzcmpbymsgcl\",\"smrgjfy\"]},{\"action\":\"Deny\",\"sequenceNumber\":3312349306270397191,\"wellKnownCommunities\":[\"Internet\",\"GShut\"],\"communityMembers\":[\"hs\",\"qiumktslmeyonc\"]}],\"lastOperation\":{\"details\":\"vmawxrgwt\"},\"configurationState\":\"Succeeded\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"Disabled\"},\"location\":\"ihwwkhiyubykxzcv\",\"tags\":{\"olqqpa\":\"yihpsrjzpvojwjan\",\"kzdnotgyowis\":\"zpzmojupqlus\",\"zbceimsco\":\"fifmitqvypkiqlou\"},\"id\":\"ynaehllwqm\",\"name\":\"aihescjvzlgcliaj\",\"type\":\"wxvihyi\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"tunll\",\"networkFabricId\":\"t\",\"ipCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":3346636025051729276,\"wellKnownCommunities\":[\"Internet\",\"GShut\",\"NoExport\"],\"communityMembers\":[\"im\"]},{\"action\":\"Permit\",\"sequenceNumber\":135977887580362040,\"wellKnownCommunities\":[\"NoExport\"],\"communityMembers\":[\"y\"]},{\"action\":\"Deny\",\"sequenceNumber\":7099818526288868148,\"wellKnownCommunities\":[\"GShut\"],\"communityMembers\":[\"nxhbttk\",\"icxjxueilixzjvk\",\"jrbblhcm\",\"xxpn\"]}],\"lastOperation\":{\"details\":\"ljnkmsfsquxxqcim\"},\"configurationState\":\"ErrorDeprovisioning\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"RMA\"},\"location\":\"ivagcsmrtepsy\",\"tags\":{\"pqelmszob\":\"tfozysfjdcokbp\",\"mududwecdsybi\":\"neltnbyvbgrdr\",\"byqqon\":\"zfvxdkwvceqly\"},\"id\":\"rekiojusmdodku\",\"name\":\"ycntaov\",\"type\":\"yykx\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,16 +35,15 @@ public final class IpCommunitiesListMockTests {
 
         PagedIterable<IpCommunity> response = manager.ipCommunities().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ihwwkhiyubykxzcv", response.iterator().next().location());
-        Assertions.assertEquals("yihpsrjzpvojwjan", response.iterator().next().tags().get("olqqpa"));
-        Assertions.assertEquals("v", response.iterator().next().annotation());
-        Assertions.assertEquals(CommunityActionTypes.PERMIT,
+        Assertions.assertEquals("ivagcsmrtepsy", response.iterator().next().location());
+        Assertions.assertEquals("tfozysfjdcokbp", response.iterator().next().tags().get("pqelmszob"));
+        Assertions.assertEquals("tunll", response.iterator().next().annotation());
+        Assertions.assertEquals(CommunityActionTypes.DENY,
             response.iterator().next().ipCommunityRules().get(0).action());
-        Assertions.assertEquals(5419507834765947909L,
+        Assertions.assertEquals(3346636025051729276L,
             response.iterator().next().ipCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.NO_ADVERTISE,
+        Assertions.assertEquals(WellKnownCommunities.INTERNET,
             response.iterator().next().ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("ddbdhgvjhoezjik",
-            response.iterator().next().ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("im", response.iterator().next().ipCommunityRules().get(0).communityMembers().get(0));
     }
 }

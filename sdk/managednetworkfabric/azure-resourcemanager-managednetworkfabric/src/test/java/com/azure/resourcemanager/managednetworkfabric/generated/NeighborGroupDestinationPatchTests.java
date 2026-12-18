@@ -13,19 +13,19 @@ public final class NeighborGroupDestinationPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NeighborGroupDestinationPatch model = BinaryData.fromString(
-            "{\"ipv4Addresses\":[\"gelg\",\"ewikfyaqandmym\",\"qoq\"],\"ipv6Addresses\":[\"ovsfb\",\"bvzo\",\"axmfmvsmcwoxfa\"]}")
+            "{\"ipv4Addresses\":[\"zcbivoveomkhfeq\",\"ooplfpohim\",\"ckycjpeebzn\"],\"ipv6Addresses\":[\"xsuloutnpb\",\"xooqohgpncdmwkh\",\"pfhsldqdza\"]}")
             .toObject(NeighborGroupDestinationPatch.class);
-        Assertions.assertEquals("gelg", model.ipv4Addresses().get(0));
-        Assertions.assertEquals("ovsfb", model.ipv6Addresses().get(0));
+        Assertions.assertEquals("zcbivoveomkhfeq", model.ipv4Addresses().get(0));
+        Assertions.assertEquals("xsuloutnpb", model.ipv6Addresses().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NeighborGroupDestinationPatch model
-            = new NeighborGroupDestinationPatch().withIpv4Addresses(Arrays.asList("gelg", "ewikfyaqandmym", "qoq"))
-                .withIpv6Addresses(Arrays.asList("ovsfb", "bvzo", "axmfmvsmcwoxfa"));
+        NeighborGroupDestinationPatch model = new NeighborGroupDestinationPatch()
+            .withIpv4Addresses(Arrays.asList("zcbivoveomkhfeq", "ooplfpohim", "ckycjpeebzn"))
+            .withIpv6Addresses(Arrays.asList("xsuloutnpb", "xooqohgpncdmwkh", "pfhsldqdza"));
         model = BinaryData.fromObject(model).toObject(NeighborGroupDestinationPatch.class);
-        Assertions.assertEquals("gelg", model.ipv4Addresses().get(0));
-        Assertions.assertEquals("ovsfb", model.ipv6Addresses().get(0));
+        Assertions.assertEquals("zcbivoveomkhfeq", model.ipv4Addresses().get(0));
+        Assertions.assertEquals("xsuloutnpb", model.ipv6Addresses().get(0));
     }
 }
