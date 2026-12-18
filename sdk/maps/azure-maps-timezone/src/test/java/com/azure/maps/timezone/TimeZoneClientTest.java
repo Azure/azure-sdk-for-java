@@ -179,8 +179,7 @@ public class TimeZoneClientTest extends TimeZoneClientTestBase {
     public void testGetConvertWindowsTimezoneToIana(HttpClient httpClient, TimeZoneServiceVersion serviceVersion) {
         client = getTimeZoneClient(httpClient, serviceVersion);
         List<IanaId> actualResult = client.convertWindowsTimezoneToIana("pacific standard time", null);
-        List<IanaId> expectedResult = TestUtils.getExpectedConvertWindowsTimezoneToIana();
-        validateConvertWindowsTimezoneToIana(actualResult, expectedResult);
+        validateConvertWindowsTimezoneToIana(actualResult);
     }
 
     // Test convert windows timezone to iana with response
@@ -190,7 +189,7 @@ public class TimeZoneClientTest extends TimeZoneClientTestBase {
     public void testGetConvertWindowsTimezoneToIanaWithResponse(HttpClient httpClient,
         TimeZoneServiceVersion serviceVersion) {
         client = getTimeZoneClient(httpClient, serviceVersion);
-        validateConvertWindowsTimezoneToIanaWithResponse(TestUtils.getExpectedConvertWindowsTimezoneToIana(),
+        validateConvertWindowsTimezoneToIanaWithResponse(
             client.convertWindowsTimezoneToIanaWithResponse("pacific standard time", null, null));
     }
 
