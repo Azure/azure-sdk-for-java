@@ -92,6 +92,9 @@ jobs:
         value: $[coalesce(variables['System.Debug'], 'false')]
       - name: MavenLogLevel
         value: $[coalesce(variables['LogLevel'], 'warn')]
+      - ${{ if and(eq(variables['Build.Reason'], 'PullRequest'), eq(parameters.ServiceDirectory, 'auto')) }}:
+        - name: PrPackageInfoArtifactSuffix
+          value: $[ dependencies.${{ parameters.DependsOn }}.outputs['package_info.ArtifactSuffix'] ]
 
     timeoutInMinutes: ${{ parameters.TimeoutInMinutes }}
 
@@ -130,6 +133,8 @@ jobs:
           CheckoutRecordings: true
           ServiceDirectory: ${{parameters.ServiceDirectory}}
           ExcludePaths: ${{parameters.ExcludePaths}}
+          ${{ if and(eq(variables['Build.Reason'], 'PullRequest'), eq(parameters.ServiceDirectory, 'auto')) }}:
+            PackageInfoArtifact: java-pr-package-info-$(PrPackageInfoArtifactSuffix)
 
       - template: /eng/common/testproxy/test-proxy-tool.yml
         parameters:

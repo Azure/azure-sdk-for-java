@@ -21,13 +21,21 @@ parameters:
   - name: ExcludePaths
     type: object
     default: []
+  - name: PackageInfoArtifact
+    type: string
+    default: ''
 
 steps:
 
-# This is the case for the PullReqest pipeline which has a ServiceDirectory of 'auto'.
-# For the PullRequest pipeline, the packageInfo files generated from the diff end up
-# being the source of truth for the artifacts list.
-- ${{ if and(eq(variables['Build.Reason'], 'PullRequest'), eq(parameters.ServiceDirectory, 'auto')) }}:
+# Auto PR test legs reuse PackageInfo from the matrix job. Build and Analyze still discover it locally.
+- ${{ if ne(parameters.PackageInfoArtifact, '') }}:
+  - task: DownloadPipelineArtifact@2
+    displayName: Download PR PackageInfo
+    inputs:
+      buildType: current
+      artifactName: ${{ parameters.PackageInfoArtifact }}
+      targetPath: $(Build.ArtifactStagingDirectory)/PackageInfo
+- ${{ elseif and(eq(variables['Build.Reason'], 'PullRequest'), eq(parameters.ServiceDirectory, 'auto')) }}:
   - template: /eng/common/pipelines/templates/steps/save-package-properties.yml
     parameters:
       ServiceDirectory: ${{parameters.ServiceDirectory}}
