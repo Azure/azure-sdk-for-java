@@ -1,16 +1,10 @@
 # Release History
 
-## 1.7.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 1.6.3 (2026-12-20)
 
 ### Bugs Fixed
 
 - Added stricter validation for URL path parameters.
-
-### Other Changes
 
 ## 1.6.2 (2026-12-11)
 
