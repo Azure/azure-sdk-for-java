@@ -7,6 +7,7 @@ package com.azure.resourcemanager.compute.recommender.implementation;
 import com.azure.resourcemanager.compute.recommender.fluent.models.SpotPlacementScoresResponseInner;
 import com.azure.resourcemanager.compute.recommender.models.PlacementScore;
 import com.azure.resourcemanager.compute.recommender.models.ResourceSize;
+import com.azure.resourcemanager.compute.recommender.models.SpotPlacementPriority;
 import com.azure.resourcemanager.compute.recommender.models.SpotPlacementScoresResponse;
 import java.util.Collections;
 import java.util.List;
@@ -55,6 +56,10 @@ public final class SpotPlacementScoresResponseImpl implements SpotPlacementScore
         } else {
             return Collections.emptyList();
         }
+    }
+
+    public SpotPlacementPriority priority() {
+        return this.innerModel().priority();
     }
 
     public SpotPlacementScoresResponseInner innerModel() {

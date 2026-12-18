@@ -9,7 +9,7 @@ package com.azure.resourcemanager.compute.recommender.generated;
  */
 public final class ComputePlacementScoresGetSamples {
     /*
-     * x-ms-original-file: 2026-10-05-preview/GetComputePlacementScores.json
+     * x-ms-original-file: 2026-12-05/GetComputePlacementScores.json
      */
     /**
      * Sample code: Gets the metadata of Compute Placement Scores.
