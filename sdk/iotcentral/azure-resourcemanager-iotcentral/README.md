@@ -71,22 +71,9 @@ See [API design][design] for general introduction on design and key concepts on 
 ## Examples
 
 ```java
-app = iotCentralManager.apps()
-    .define(appName)
-    .withRegion(REGION)
-    .withExistingResourceGroup(resourceGroupName)
-    .withSku(new AppSkuInfo().withName(AppSku.ST2))
-    .withIdentity(new SystemAssignedServiceIdentity().withType(SystemAssignedServiceIdentityType.NONE))
-    .withNetworkRuleSets(new NetworkRuleSets()
-        .withApplyToDevices(false)
-        .withApplyToIoTCentral(false)
-        .withDefaultAction(NetworkAction.ALLOW)
-        .withIpRules(Collections.emptyList()))
-    .withTemplate("iotc-condition@1.0.0")
-    .withPublicNetworkAccess(PublicNetworkAccess.ENABLED)
-    .withDisplayName(appName)
-    .withSubdomain(appName)
-    .create();
+List<AppTemplate> templates = iotCentralManager.apps().listTemplates().stream().collect(Collectors.toList());
+AppAvailabilityInfo subdomainAvailability = iotCentralManager.apps()
+    .checkSubdomainAvailability(new OperationInputs().withName(appName).withType("IoTApps"));
 ```
 [Code snippets and samples](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/iotcentral/azure-resourcemanager-iotcentral/SAMPLE.md)
 

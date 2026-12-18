@@ -71,11 +71,12 @@ See [API design][design] for general introduction on design and key concepts on 
 ## Examples
 
 ```java
-server = fluidRelayManager.fluidRelayServers()
-    .define(serverName)
-    .withRegion(REGION)
-    .withExistingResourceGroup(resourceGroupName)
-    .create();
+List<OperationResult> operations
+    = fluidRelayManager.fluidRelayOperations().list().stream().collect(Collectors.toList());
+List<FluidRelayServer> servers = fluidRelayManager.fluidRelayServers()
+    .listByResourceGroup(resourceGroupName)
+    .stream()
+    .collect(Collectors.toList());
 ```
 [Code snippets and samples](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/fluidrelay/azure-resourcemanager-fluidrelay/SAMPLE.md)
 
