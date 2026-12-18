@@ -33,6 +33,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TimeZoneClientTestBase extends TestProxyTestBase {
     private static TokenCredential getLiveCredential(Configuration config) {
@@ -163,21 +164,18 @@ public class TimeZoneClientTestBase extends TestProxyTestBase {
         validateGetIanaVersion(expected, response.getValue());
     }
 
-    static void validateConvertWindowsTimezoneToIana(List<IanaId> actual, List<IanaId> expected) {
+    static void validateConvertWindowsTimezoneToIana(List<IanaId> actual) {
         assertNotNull(actual);
-        assertNotNull(expected);
-        assertEquals(expected.size(), actual.size());
-
-        if (!actual.isEmpty()) {
-            assertEquals(expected.get(0).getAlias(), actual.get(0).getAlias());
-            assertEquals(expected.get(0).getId(), actual.get(0).getId());
-        }
+        // Without a territory filter, the service can return multiple IANA IDs for a Windows time zone.
+        assertTrue(
+            actual.stream()
+                .anyMatch(zone -> "America/Los_Angeles".equals(zone.getId()) && Boolean.FALSE.equals(zone.isAlias())),
+            "Expected a non-alias America/Los_Angeles mapping");
     }
 
-    static void validateConvertWindowsTimezoneToIanaWithResponse(List<IanaId> expected,
-        Response<List<IanaId>> response) {
+    static void validateConvertWindowsTimezoneToIanaWithResponse(Response<List<IanaId>> response) {
         assertNotNull(response);
         assertEquals(200, response.getStatusCode());
-        validateConvertWindowsTimezoneToIana(expected, response.getValue());
+        validateConvertWindowsTimezoneToIana(response.getValue());
     }
 }
