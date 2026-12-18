@@ -6,6 +6,8 @@
 - Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- SAS generation now throws `IllegalArgumentException` if a signed field, such as a stored access policy identifier,
+  contains a line feed (`\n`).
 
 ### Bugs Fixed
 - Fixed a bug where `deleteMessage` (and its `WithResponse` and async variants) with a message ID of `".."` deleted the

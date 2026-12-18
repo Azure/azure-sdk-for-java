@@ -3,6 +3,7 @@
 package com.azure.storage.common.sas;
 
 import com.azure.core.util.Context;
+import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.implementation.AccountSasImplUtil;
 import com.azure.storage.common.implementation.SasImplUtils;
 import org.junit.jupiter.api.Test;
@@ -226,6 +227,17 @@ public class SasModelsTests {
     private static Stream<Arguments> sasProtocolParseSupplier() {
         return Stream.of(Arguments.of("https", SasProtocol.HTTPS_ONLY),
             Arguments.of("https,http", SasProtocol.HTTPS_HTTP));
+    }
+
+    @Test
+    public void accountSasRejectsLineFeedInAccountName() {
+        AccountSasSignatureValues values = new AccountSasSignatureValues(OffsetDateTime.parse("2030-01-01T00:00Z"),
+            AccountSasPermission.parse("r"), AccountSasService.parse("b"), AccountSasResourceType.parse("o"));
+        StorageSharedKeyCredential credential = new StorageSharedKeyCredential("account\nname", "dGVzdA==");
+        AccountSasImplUtil signer = new AccountSasImplUtil(values, null);
+
+        assertThrows(IllegalArgumentException.class, () -> signer.generateSas(credential, Context.NONE));
+        assertThrows(IllegalArgumentException.class, () -> values.generateSasQueryParameters(credential));
     }
 
     @Test

@@ -6,6 +6,8 @@
 - Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
+  This includes resource paths and the names and values of signed request headers and query parameters.
 
 ### Bugs Fixed
 - Fixed `getContentMd5()` on the `PathProperties` returned by `readToFile`, `readToFileWithResponse`, and

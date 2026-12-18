@@ -5,6 +5,7 @@ package com.azure.storage.common.implementation;
 
 import com.azure.core.http.HttpPipeline;
 import com.azure.core.util.CoreUtils;
+import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.policy.StorageSharedKeyCredentialPolicy;
@@ -22,6 +23,37 @@ import java.util.TreeMap;
  * RESERVED FOR INTERNAL USE.
  */
 public class SasImplUtils {
+    private static final ClientLogger LOGGER = new ClientLogger(SasImplUtils.class);
+
+    private static final String REQUEST_HEADERS_FIELD_NAME = "requestHeaders";
+    private static final String REQUEST_QUERY_PARAMETERS_FIELD_NAME = "requestQueryParameters";
+
+    /**
+     * Validates a single-line SAS field, since line feeds are reserved for separating string-to-sign fields. The
+     * error message names the field but never includes its value, which may be sensitive.
+     *
+     * @param fieldName The name of the field.
+     * @param value The value to validate.
+     * @throws IllegalArgumentException If the value contains a line feed.
+     */
+    static void validateSasField(String fieldName, String value) {
+        if (value != null && value.indexOf('\n') >= 0) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                "SAS field '" + fieldName + "' must not contain a line feed (\\n) character."));
+        }
+    }
+
+    private static void validateSasFieldEntry(String fieldName, String entryName, String entryValue) {
+        if (entryName != null && entryName.indexOf('\n') >= 0) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                "SAS field '" + fieldName + "' must not contain an entry name with a line feed (\\n) character."));
+        }
+        if (entryValue != null && entryValue.indexOf('\n') >= 0) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                "SAS field '" + fieldName + "' must not contain an entry value with a line feed (\\n) character."));
+        }
+    }
+
     /**
      * Extracts the {@link StorageSharedKeyCredential} from a {@link HttpPipeline}
      * @param pipeline {@link HttpPipeline}
@@ -144,6 +176,7 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestHeaders.get(key);
+                validateSasFieldEntry(REQUEST_HEADERS_FIELD_NAME, key, value);
                 sb.append(key).append(':').append(value).append('\n');
             }
             return sb.toString();
@@ -177,6 +210,7 @@ public class SasImplUtils {
             StringBuilder sb = new StringBuilder();
             for (String key : sortedKeys) {
                 String value = requestQueryParameters.get(key);
+                validateSasFieldEntry(REQUEST_QUERY_PARAMETERS_FIELD_NAME, key, value);
                 sb.append('\n').append(key).append(':').append(value);
             }
             return sb.toString();

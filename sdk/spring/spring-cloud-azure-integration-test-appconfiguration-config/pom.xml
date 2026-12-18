@@ -42,7 +42,7 @@
       <testResource>
         <directory>${project.basedir}</directory>
         <includes>
-          <include>test-resources.json</include>
+          <include>selection-settings.json</include>
         </includes>
       </testResource>
     </testResources>
