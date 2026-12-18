@@ -64,13 +64,8 @@ public class HttpHeaders implements Iterable<HttpHeader> {
      * @param headers the map of initial headers
      */
     public HttpHeaders(Map<String, String> headers) {
-        this.headers = new HashMap<>(mapCapacity(headers.size()));
+        this.headers = CoreUtils.createHashMap(headers.size());
         headers.forEach(this::set);
-    }
-
-    private static int mapCapacity(int entries) {
-        // Account for HashMap's default load factor when the entry count is known.
-        return (int) Math.ceil(entries / 0.75d);
     }
 
     /**
@@ -86,7 +81,7 @@ public class HttpHeaders implements Iterable<HttpHeader> {
     }
 
     HttpHeaders(HttpHeaders headers) {
-        this.headers = new HashMap<>((int) (headers.headers.size() / 0.75f));
+        this.headers = CoreUtils.createHashMap(headers.headers.size());
         headers.headers
             .forEach((key, value) -> this.headers.put(key, new HttpHeader(value.getName(), value.getValuesList())));
     }
@@ -415,7 +410,7 @@ public class HttpHeaders implements Iterable<HttpHeader> {
      * @return the headers in a copied and unmodifiable form.
      */
     public Map<String, String> toMap() {
-        final Map<String, String> result = new HashMap<>(mapCapacity(headers.size()));
+        final Map<String, String> result = CoreUtils.createHashMap(headers.size());
         for (final HttpHeader header : headers.values()) {
             result.put(header.getName(), header.getValue());
         }
@@ -435,7 +430,7 @@ public class HttpHeaders implements Iterable<HttpHeader> {
      * @return the headers in a copied and unmodifiable form.
      */
     Map<String, String[]> toMultiMap() {
-        final Map<String, String[]> result = new HashMap<>(mapCapacity(headers.size()));
+        final Map<String, String[]> result = CoreUtils.createHashMap(headers.size());
         for (final HttpHeader header : headers.values()) {
             result.put(header.getName(), header.getValues());
         }

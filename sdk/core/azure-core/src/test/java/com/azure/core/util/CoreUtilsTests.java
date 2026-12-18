@@ -63,6 +63,23 @@ public class CoreUtilsTests {
     private static final String TIMEOUT_PROPERTY_NAME = "TIMEOUT_PROPERTY_NAME";
     private static final ConfigurationSource EMPTY_SOURCE = new TestConfigurationSource();
 
+    @ParameterizedTest
+    @ValueSource(ints = { 0, 1, 12, 13, 25 })
+    public void createHashMapAllowsGrowthBeyondExpectedSize(int expectedSize) {
+        HashMap<Integer, String> map = CoreUtils.createHashMap(expectedSize);
+        assertTrue(map.isEmpty());
+        for (int i = 0; i <= expectedSize; i++) {
+            map.put(i, "value-" + i);
+        }
+        assertEquals(expectedSize + 1, map.size());
+        assertEquals("value-0", map.get(0));
+    }
+
+    @Test
+    public void createHashMapRejectsNegativeSize() {
+        assertThrows(IllegalArgumentException.class, () -> CoreUtils.createHashMap(-1));
+    }
+
     @Test
     public void findFirstOfTypeEmptyArgs() {
         assertNull(CoreUtils.findFirstOfType(null, Integer.class));

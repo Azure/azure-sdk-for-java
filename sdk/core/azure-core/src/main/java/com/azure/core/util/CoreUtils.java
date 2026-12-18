@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -134,6 +135,24 @@ public final class CoreUtils {
      */
     public static boolean isNullOrEmpty(Map<?, ?> map) {
         return map == null || map.isEmpty();
+    }
+
+    /**
+     * Creates an empty, mutable {@link HashMap} sized for the expected number of mappings.
+     * Unlike {@link HashMap#HashMap(int)}, this method accounts for the default load factor.
+     * The expected size is a hint, not a limit. Bound estimates from untrusted inputs before calling this method.
+     *
+     * @param expectedSize The expected number of distinct keys.
+     * @param <K> The key type.
+     * @param <V> The value type.
+     * @return A new, empty hash map.
+     * @throws IllegalArgumentException If {@code expectedSize} is negative.
+     */
+    public static <K, V> HashMap<K, V> createHashMap(int expectedSize) {
+        if (expectedSize < 0) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException("expectedSize cannot be negative."));
+        }
+        return new HashMap<>((int) Math.ceil(expectedSize / 0.75d));
     }
 
     /**
