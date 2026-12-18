@@ -14,21 +14,11 @@ import reactor.test.StepVerifier;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 @Timeout(value = 10, unit = TimeUnit.MINUTES)
 public class EmailAsyncClientTests extends EmailTestBase {
 
     private EmailAsyncClient emailAsyncClient;
-
-    @Override
-    protected void beforeTest() {
-        // The live Email resource has a low per-subscription send quota; EmailClientTests covers live sends,
-        // so the async variants run only in playback and record modes.
-        assumeFalse(interceptorManager.isLiveMode(),
-            "Async Email tests are skipped in LIVE mode to stay within the send quota.");
-        super.beforeTest();
-    }
 
     @ParameterizedTest
     @MethodSource("getTestParameters")

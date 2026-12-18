@@ -18,6 +18,8 @@ import java.util.Base64;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+
 public class EmailTestBase extends TestProxyTestBase {
 
     protected static final String CONNECTION_STRING = Configuration.getGlobalConfiguration()
@@ -35,9 +37,24 @@ public class EmailTestBase extends TestProxyTestBase {
 
     @Override
     protected void beforeTest() {
+        // The live Email resource uses an Azure-managed domain with a low per-subscription send quota. Only
+        // EmailLiveTests sends real email, in one message covering every scenario; the per-scenario tests run in
+        // playback and record modes only.
+        assumeFalse(interceptorManager.isLiveMode() && !sendsLiveEmail(),
+            "Per-scenario Email tests are skipped in LIVE mode to stay within the send quota.");
+
         if (!interceptorManager.isLiveMode()) {
             interceptorManager.removeSanitizers("AZSDK3493", "AZSDK3430");
         }
+    }
+
+    /**
+     * Whether the test class sends real email in LIVE mode.
+     *
+     * @return true if the test class sends real email in LIVE mode.
+     */
+    protected boolean sendsLiveEmail() {
+        return false;
     }
 
     protected static BinaryData getRedPngImageData() {
