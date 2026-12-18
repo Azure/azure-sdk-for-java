@@ -187,7 +187,7 @@ public class OrderByResumeFilterTest {
             Collections.singletonList(SortOrder.Ascending),
             true)).isInstanceOfSatisfying(BadRequestException.class, e -> {
                 assertThat(e.getStatusCode()).isEqualTo(400);
-                assertThat(e.getMessage()).contains("INVALID orderByItems in the continuation token for OrderBy~Context.");
+                assertThat(e.getMessage()).contains("INVALID orderByItems in the continuation token for OrderByDocumentQueryExecutionContext.");
             });
     }
 

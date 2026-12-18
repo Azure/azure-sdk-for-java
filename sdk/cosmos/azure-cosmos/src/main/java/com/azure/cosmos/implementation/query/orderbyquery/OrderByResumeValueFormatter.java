@@ -16,7 +16,7 @@ import java.util.Map;
 public final class OrderByResumeValueFormatter {
     // Matches the default Jackson nesting limit; deeper values are rejected instead of recursing further.
     private static final int MAX_DEPTH = 1000;
-    private static final String INVALID_ITEM_MESSAGE = "INVALID orderByItems in the continuation token for OrderBy~Context.";
+    private static final String INVALID_ITEM_MESSAGE = "INVALID orderByItems in the continuation token for OrderByDocumentQueryExecutionContext.";
 
     private OrderByResumeValueFormatter() {
     }
