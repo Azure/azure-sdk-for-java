@@ -14,21 +14,18 @@ import com.azure.core.test.annotation.LiveOnly;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.resourcemanager.test.utils.TestUtilities;
-import com.azure.resourcemanager.iotcentral.models.App;
-import com.azure.resourcemanager.iotcentral.models.AppSku;
-import com.azure.resourcemanager.iotcentral.models.AppSkuInfo;
-import com.azure.resourcemanager.iotcentral.models.NetworkAction;
-import com.azure.resourcemanager.iotcentral.models.NetworkRuleSets;
-import com.azure.resourcemanager.iotcentral.models.PublicNetworkAccess;
-import com.azure.resourcemanager.iotcentral.models.SystemAssignedServiceIdentity;
-import com.azure.resourcemanager.iotcentral.models.SystemAssignedServiceIdentityType;
+import com.azure.resourcemanager.iotcentral.models.AppAvailabilityInfo;
+import com.azure.resourcemanager.iotcentral.models.AppTemplate;
+import com.azure.resourcemanager.iotcentral.models.OperationInputs;
 import com.azure.resourcemanager.resources.ResourceManager;
 import com.azure.resourcemanager.resources.fluentcore.policy.ProviderRegistrationPolicy;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 public class IotCentralManagerTests extends TestProxyTestBase {
     private static final Random RANDOM = new Random();
@@ -72,36 +69,36 @@ public class IotCentralManagerTests extends TestProxyTestBase {
 
     @Test
     @LiveOnly
-    public void testIotCentralApp() {
-        App app = null;
-        try {
-            String appName = "app" + randomPadding();
-            // @embedmeStart
-            app = iotCentralManager.apps()
-                .define(appName)
-                .withRegion(REGION)
-                .withExistingResourceGroup(resourceGroupName)
-                .withSku(new AppSkuInfo().withName(AppSku.ST2))
-                .withIdentity(new SystemAssignedServiceIdentity().withType(SystemAssignedServiceIdentityType.NONE))
-                .withNetworkRuleSets(new NetworkRuleSets().withApplyToDevices(false)
-                    .withApplyToIoTCentral(false)
-                    .withDefaultAction(NetworkAction.ALLOW)
-                    .withIpRules(Collections.emptyList()))
-                .withTemplate("iotc-condition@1.0.0")
-                .withPublicNetworkAccess(PublicNetworkAccess.ENABLED)
-                .withDisplayName(appName)
-                .withSubdomain(appName)
-                .create();
-            // @embedmeEnd
-            app.refresh();
-            Assertions.assertEquals(app.name(), appName);
-            Assertions.assertEquals(app.name(), iotCentralManager.apps().getById(app.id()).name());
-            Assertions.assertTrue(iotCentralManager.apps().list().stream().count() > 0);
-        } finally {
-            if (app != null) {
-                iotCentralManager.apps().deleteById(app.id());
-            }
-        }
+    public void testIotCentralReadOperations() {
+        // Azure IoT Central no longer allows new application creation, so exercise the read-only management
+        // operations instead.
+        String appName = "app" + randomPadding();
+        // @embedmeStart
+        List<AppTemplate> templates = iotCentralManager.apps().listTemplates().stream().collect(Collectors.toList());
+        AppAvailabilityInfo subdomainAvailability = iotCentralManager.apps()
+            .checkSubdomainAvailability(new OperationInputs().withName(appName).withType("IoTApps"));
+        // @embedmeEnd
+        Assertions.assertFalse(templates.isEmpty());
+        Assertions.assertTrue(templates.stream().allMatch(template -> !CoreUtils.isNullOrEmpty(template.manifestId())));
+        Assertions.assertNotNull(subdomainAvailability.nameAvailable());
+
+        AppAvailabilityInfo nameAvailability = iotCentralManager.apps()
+            .checkNameAvailability(new OperationInputs().withName(appName).withType("IoTApps"));
+        Assertions.assertNotNull(nameAvailability.nameAvailable());
+
+        Assertions.assertTrue(iotCentralManager.operations()
+            .list()
+            .stream()
+            .anyMatch(operation -> operation.name() != null
+                && operation.name().toLowerCase(Locale.ROOT).startsWith("microsoft.iotcentral/iotapps/")));
+
+        String resourceGroupSegment = "/resourcegroups/" + resourceGroupName.toLowerCase(Locale.ROOT) + "/";
+        Assertions.assertTrue(iotCentralManager.apps()
+            .listByResourceGroup(resourceGroupName)
+            .stream()
+            .allMatch(app -> app.id().toLowerCase(Locale.ROOT).contains(resourceGroupSegment)));
+        Assertions
+            .assertTrue(iotCentralManager.apps().list().stream().allMatch(app -> !CoreUtils.isNullOrEmpty(app.id())));
     }
 
     private static String randomPadding() {

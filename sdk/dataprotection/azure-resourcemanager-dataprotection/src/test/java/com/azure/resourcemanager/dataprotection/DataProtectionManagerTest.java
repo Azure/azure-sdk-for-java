@@ -22,8 +22,10 @@ import com.azure.resourcemanager.dataprotection.models.CrossSubscriptionRestoreS
 import com.azure.resourcemanager.dataprotection.models.CrossSubscriptionRestoreState;
 import com.azure.resourcemanager.dataprotection.models.DppIdentityDetails;
 import com.azure.resourcemanager.dataprotection.models.FeatureSettings;
+import com.azure.resourcemanager.dataprotection.models.ImmutabilityConfiguration;
 import com.azure.resourcemanager.dataprotection.models.ImmutabilitySettings;
 import com.azure.resourcemanager.dataprotection.models.ImmutabilityState;
+import com.azure.resourcemanager.dataprotection.models.ImmutabilityType;
 import com.azure.resourcemanager.dataprotection.models.MonitoringSettings;
 import com.azure.resourcemanager.dataprotection.models.SecuritySettings;
 import com.azure.resourcemanager.dataprotection.models.SoftDeleteSettings;
@@ -96,7 +98,9 @@ public class DataProtectionManagerTest extends TestProxyTestBase {
                     .withSecuritySettings(new SecuritySettings()
                         .withSoftDeleteSettings(new SoftDeleteSettings().withState(SoftDeleteState.ALWAYS_ON)
                             .withRetentionDurationInDays(14.0D))
-                        .withImmutabilitySettings(new ImmutabilitySettings().withState(ImmutabilityState.LOCKED)))
+                        .withImmutabilitySettings(new ImmutabilitySettings().withState(ImmutabilityState.LOCKED)
+                            .withConfiguration(
+                                new ImmutabilityConfiguration().withType(ImmutabilityType.AS_PER_POLICY))))
                     .withStorageSettings(Collections
                         .singletonList(new StorageSetting().withDatastoreType(StorageSettingStoreTypes.VAULT_STORE)
                             .withType(StorageSettingTypes.LOCALLY_REDUNDANT)))
