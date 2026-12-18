@@ -25,6 +25,9 @@ parameters:
       Path: eng/pipelines/templates/stages/platform-matrix.json
       Selection: sparse
       GenerateVMJobs: true
+- name: MatrixFilters
+  type: object
+  default: []
 - name: UseFederatedAuth
   type: boolean
   default: true
@@ -62,3 +65,4 @@ extends:
           MatrixConfigs:
             - ${{ each config in parameters.MatrixConfigs }}:
               -  ${{ config }}
+          MatrixFilters: ${{ parameters.MatrixFilters }}
