@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -62,6 +64,21 @@ public class HttpHeadersTests {
 
             // HttpHeaders is case-insensitive.
             Arguments.of(new HttpHeaders().set("a", "b"), "A", "c", "c"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, 1, 12, 13, 25 })
+    public void headerMapRoundTrip(int count) {
+        Map<String, String> input = new HashMap<>();
+        for (int i = 0; i < count; i++) {
+            input.put("x-header-" + i, "value-" + i);
+        }
+
+        HttpHeaders headers = new HttpHeaders(input);
+        assertEquals(input, headers.toMap());
+        Map<String, String[]> values = headers.toMultiMap();
+        assertEquals(count, values.size());
+        input.forEach((name, value) -> assertArrayEquals(new String[] { value }, values.get(name)));
     }
 
     @ParameterizedTest

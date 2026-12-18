@@ -18,6 +18,8 @@
 
 ### Other Changes
 
+- Reduced allocations when constructing `HttpHeaders` from a map and copying headers with `toMap()`.
+
 ## 1.62.0 (2026-12-02)
 
 ### Features Added
