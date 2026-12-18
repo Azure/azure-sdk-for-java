@@ -48,6 +48,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -74,6 +75,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 public class TracingIntegrationTests extends IntegrationTestBase {
     private static final byte[] CONTENTS_BYTES = "Some-contents".getBytes(StandardCharsets.UTF_8);
     private static final String PARTITION_ID = "0";
+    private static final String TRACING_BATCH_HUB = "tracing-batch";
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
     private static final AtomicLong OWNER_LEVEL = new AtomicLong();
 
@@ -97,9 +99,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         testStartTime = Instant.now().minusSeconds(1);
         data = new EventData(CONTENTS_BYTES);
         spanProcessor = toClose(new TestSpanProcessor(getFullyQualifiedDomainName(), getEventHubName(), testName));
-        otel = toClose(OpenTelemetrySdk.builder()
-            .setTracerProvider(SdkTracerProvider.builder().addSpanProcessor(spanProcessor).build())
-            .build());
+        otel = createOpenTelemetry(spanProcessor);
     }
 
     @ParameterizedTest
@@ -520,65 +520,78 @@ public class TracingIntegrationTests extends IntegrationTestBase {
     @ParameterizedTest
     @ValueSource(strings = { "true", "false" })
     public void sendAndProcessBatch(String v2) throws InterruptedException {
-        EventHubProducerAsyncClient producer = createProducer(v2);
+        EventHubClientBuilder builder = createBuilder().eventHubName(TRACING_BATCH_HUB);
+        TestSpanProcessor batchSpans
+            = toClose(new TestSpanProcessor(getFullyQualifiedDomainName(), TRACING_BATCH_HUB, testName));
+        ClientOptions batchOptions = new ClientOptions()
+            .setTracingOptions(new OpenTelemetryTracingOptions().setOpenTelemetry(createOpenTelemetry(batchSpans)));
+        EventHubProducerAsyncClient producer = toClose(
+            builder.clientOptions(batchOptions).configuration(getConfiguration(v2)).buildAsyncProducerClient());
 
-        EventData message1 = new EventData(CONTENTS_BYTES);
-        EventData message2 = new EventData(CONTENTS_BYTES);
+        PartitionProperties properties = producer.getPartitionProperties(PARTITION_ID).block(DEFAULT_TIMEOUT);
+        assertNotNull(properties);
+        EventPosition position = properties.isEmpty()
+            ? EventPosition.earliest()
+            : EventPosition.fromSequenceNumber(properties.getLastEnqueuedSequenceNumber());
+        EventData message1 = new EventData(CONTENTS_BYTES).setMessageId(UUID.randomUUID().toString());
+        EventData message2 = new EventData(CONTENTS_BYTES).setMessageId(UUID.randomUUID().toString());
         AtomicReference<Span> currentInProcess = new AtomicReference<>();
         AtomicReference<List<EventData>> received = new AtomicReference<>();
+        AtomicReference<Throwable> processingError = new AtomicReference<>();
         CountDownLatch latch = new CountDownLatch(1);
 
-        spanProcessor.notifyIfCondition(latch, span -> span == currentInProcess.get());
+        batchSpans.notifyIfCondition(latch, span -> span == currentInProcess.get());
         StepVerifier
             .create(producer.send(Arrays.asList(message1, message2), new SendOptions().setPartitionId(PARTITION_ID)))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT);
 
-        EventHubClientBuilder builder = createBuilder();
-
         EventProcessorClient processor = new EventProcessorClientBuilder()
             .credential(builder.getFullyQualifiedNamespace(), builder.getEventHubName(), builder.getCredentials())
-            .clientOptions(getClientOptions())
+            .clientOptions(batchOptions)
             .configuration(getConfiguration(v2))
-            .initialPartitionEventPosition(p -> EventPosition.fromEnqueuedTime(testStartTime))
-            .consumerGroup("$Default")
+            .initialPartitionEventPosition(p -> position)
+            .consumerGroup(EventHubClientBuilder.DEFAULT_CONSUMER_GROUP_NAME)
             .checkpointStore(new SampleCheckpointStore())
             .processEventBatch(eb -> {
                 if (currentInProcess.compareAndSet(null, Span.current())) {
-                    received.compareAndSet(null, eb.getEvents());
-
-                    logger.atInfo()
-                        .addKeyValue("receivedCount", eb.getEvents().size())
-                        .addKeyValue("currentInProcessSpan", currentInProcess.get())
-                        .log("processing events");
-
+                    received.set(eb.getEvents());
                 }
                 eb.updateCheckpoint();
             }, 2)
-            .processError(e -> fail("unexpected error", e.getThrowable()))
+            .processError(e -> {
+                processingError.compareAndSet(null, e.getThrowable());
+                latch.countDown();
+            })
             .buildEventProcessorClient();
         toClose((Closeable) () -> processor.stop());
         processor.start();
-        assertTrue(latch.await(30, TimeUnit.SECONDS));
+        assertTrue(latch.await(30, TimeUnit.SECONDS), "Expected a processing span for the sent batch");
         processor.stop();
+        if (processingError.get() != null) {
+            fail("Unexpected batch processor error", processingError.get());
+        }
+        assertEquals(Arrays.asList(message1.getMessageId(), message2.getMessageId()),
+            received.get().stream().map(EventData::getMessageId).collect(toList()));
 
-        List<ReadableSpan> spans = spanProcessor.getEndedSpans();
+        List<ReadableSpan> spans = batchSpans.getEndedSpans();
 
-        List<ReadableSpan> messages = findSpans(spans, EVENT);
+        List<ReadableSpan> messages = findSpans(spans, EVENT, TRACING_BATCH_HUB);
         assertMessageSpan(messages.get(0), message1);
         assertMessageSpan(messages.get(1), message2);
-        List<ReadableSpan> send = findSpans(spans, SEND);
+        List<ReadableSpan> send = findSpans(spans, SEND, TRACING_BATCH_HUB);
 
         assertSendSpan(send.get(0), Arrays.asList(message1, message2));
 
-        List<ReadableSpan> processed
-            = findSpans(spans, PROCESS).stream().filter(p -> p == currentInProcess.get()).collect(toList());
+        List<ReadableSpan> processed = findSpans(spans, PROCESS, TRACING_BATCH_HUB).stream()
+            .filter(p -> p == currentInProcess.get())
+            .collect(toList());
         assertEquals(1, processed.size());
 
         assertConsumerSpan(processed.get(0), received.get(), StatusCode.UNSET);
 
         SpanContext parentSpanContext = currentInProcess.get().getSpanContext();
-        List<ReadableSpan> checkpointed = findSpans(spans, CHECKPOINT).stream()
+        List<ReadableSpan> checkpointed = findSpans(spans, CHECKPOINT, TRACING_BATCH_HUB).stream()
             .filter(c -> c.getParentSpanContext().getSpanId().equals(parentSpanContext.getSpanId()))
             .collect(toList());
         assertEquals(1, checkpointed.size());
@@ -754,7 +767,11 @@ public class TracingIntegrationTests extends IntegrationTestBase {
     }
 
     private List<ReadableSpan> findSpans(List<ReadableSpan> spans, OperationName operationName) {
-        String spanName = TestUtils.getSpanName(operationName, getEventHubName());
+        return findSpans(spans, operationName, getEventHubName());
+    }
+
+    private List<ReadableSpan> findSpans(List<ReadableSpan> spans, OperationName operationName, String eventHubName) {
+        String spanName = TestUtils.getSpanName(operationName, eventHubName);
         return spans.stream().filter(s -> s.getName().equals(spanName)).collect(toList());
     }
 
@@ -776,6 +793,12 @@ public class TracingIntegrationTests extends IntegrationTestBase {
 
     private ClientOptions getClientOptions() {
         return new ClientOptions().setTracingOptions(new OpenTelemetryTracingOptions().setOpenTelemetry(otel));
+    }
+
+    private OpenTelemetrySdk createOpenTelemetry(TestSpanProcessor processor) {
+        return toClose(OpenTelemetrySdk.builder()
+            .setTracerProvider(SdkTracerProvider.builder().addSpanProcessor(processor).build())
+            .build());
     }
 
     private EventHubProducerAsyncClient createProducer(String v2) {

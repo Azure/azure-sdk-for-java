@@ -40,6 +40,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.time.Duration;
 import java.time.Instant;
@@ -124,27 +125,19 @@ public final class TestUtils {
      * Gets the configured ProxyConfiguration from environment variables.
      */
     public static ProxyOptions getProxyConfiguration() {
-        final String address = GLOBAL_CONFIGURATION.get(Configuration.PROPERTY_HTTP_PROXY);
+        final InetSocketAddress address
+            = parseProxyAddress(GLOBAL_CONFIGURATION.get(Configuration.PROPERTY_HTTP_PROXY));
 
         if (address == null) {
             return null;
         }
 
-        final String[] host = address.split(":");
-        if (host.length < 2) {
-            LOGGER.warning("Environment variable '{}' cannot be parsed into a proxy. Value: {}",
-                Configuration.PROPERTY_HTTP_PROXY, address);
-            return null;
-        }
-
-        final String hostname = host[0];
-        final int port = Integer.parseInt(host[1]);
-        final Proxy proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress(hostname, port));
+        final Proxy proxy = new Proxy(Proxy.Type.HTTP, address);
 
         final String username = GLOBAL_CONFIGURATION.get(PROXY_USERNAME);
 
         if (username == null) {
-            LOGGER.info("Environment variable '{}' is not set. No authentication used.");
+            LOGGER.info("Environment variable '{}' is not set. No authentication used.", PROXY_USERNAME);
             return new ProxyOptions(ProxyAuthenticationType.NONE, proxy, null, null);
         }
 
@@ -156,6 +149,31 @@ public final class TestUtils {
             : ProxyAuthenticationType.valueOf(authentication);
 
         return new ProxyOptions(authenticationType, proxy, username, password);
+    }
+
+    static InetSocketAddress parseProxyAddress(String address) {
+        if (address == null || address.trim().isEmpty()) {
+            return null;
+        }
+        address = address.trim();
+        try {
+            URI uri = new URI(address.contains("://") ? address : "http://" + address);
+            int port = uri.getPort();
+            if ("http".equalsIgnoreCase(uri.getScheme())
+                && uri.getHost() != null
+                && port > 0
+                && port <= 65535
+                && uri.getUserInfo() == null
+                && (uri.getPath().isEmpty() || "/".equals(uri.getPath()))
+                && uri.getQuery() == null
+                && uri.getFragment() == null) {
+                return InetSocketAddress.createUnresolved(uri.getHost(), port);
+            }
+        } catch (URISyntaxException ignored) {
+            // A URI exception can contain credentials from the environment variable.
+        }
+        throw LOGGER.logExceptionAsError(new IllegalArgumentException(Configuration.PROPERTY_HTTP_PROXY
+            + " must be an HTTP proxy address in host:port or http://host:port form."));
     }
 
     public static String getFullyQualifiedDomainName() {

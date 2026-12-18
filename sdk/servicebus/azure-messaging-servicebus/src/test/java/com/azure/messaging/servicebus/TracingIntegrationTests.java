@@ -61,6 +61,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 @Execution(ExecutionMode.SAME_THREAD)
 public class TracingIntegrationTests extends IntegrationTestBase {
+    private static final String FORWARDING_QUEUE = "queue-tracing-forwarding";
+
     private ClientOptions clientOptions;
     private TestSpanProcessor spanProcessor;
     private ServiceBusSenderAsyncClient sender;
@@ -188,31 +190,45 @@ public class TracingIntegrationTests extends IntegrationTestBase {
             String traceparent = (String) message.getApplicationProperties().get("traceparent");
             assertTrue(traceparent.startsWith("00-" + expectedTraceId));
         } finally {
-            ServiceBusReceivedMessage received = receiver.receiveMessages().next().block(TIMEOUT);
-            assertNotNull(received);
-            assertEquals(message.getMessageId(), received.getMessageId());
-            receiver.complete(received).block(TIMEOUT);
+            // Settle before next() cancels the subscription and closes the receive link.
+            ServiceBusReceivedMessage received = receiver.receiveMessages()
+                .filter(candidate -> message.getMessageId().equals(candidate.getMessageId()))
+                .concatMap(candidate -> receiver.complete(candidate).thenReturn(candidate), 1)
+                .next()
+                .block(TIMEOUT);
+            assertNotNull(received, "The sent message must be received and settled");
         }
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "single", "iterable", "batch" })
     public void asyncProcessorForwardingPreservesTraceParent(String sendKind) throws InterruptedException {
+        TestSpanProcessor forwardingSpans
+            = new TestSpanProcessor(TestUtils.getFullyQualifiedDomainName(true), FORWARDING_QUEUE);
+        SdkTracerProvider tracerProvider
+            = toClose(SdkTracerProvider.builder().addSpanProcessor(forwardingSpans).build());
+        ClientOptions forwardingOptions = new ClientOptions().setTracingOptions(new OpenTelemetryTracingOptions()
+            .setOpenTelemetry(OpenTelemetrySdk.builder().setTracerProvider(tracerProvider).build()));
+        ServiceBusSenderAsyncClient forwardingSender
+            = toClose(getAuthenticatedBuilder().clientOptions(forwardingOptions)
+                .sender()
+                .queueName(FORWARDING_QUEUE)
+                .buildAsyncClient());
         final ServiceBusMessage input
             = new ServiceBusMessage(CONTENTS_BYTES).setMessageId(UUID.randomUUID().toString());
         final ServiceBusMessage output
             = new ServiceBusMessage(CONTENTS_BYTES).setMessageId(UUID.randomUUID().toString());
-        sender.sendMessage(input).block(TIMEOUT);
+        forwardingSender.sendMessage(input).block(TIMEOUT);
         final String inputProducerId = input.getApplicationProperties().get("traceparent").toString().split("-")[2];
         final CountDownLatch processed = new CountDownLatch(2);
-        spanProcessor.notifyIfCondition(processed, span -> "ServiceBus.process".equals(span.getName()));
+        forwardingSpans.notifyIfCondition(processed, span -> "ServiceBus.process".equals(span.getName()));
         final AtomicReference<Throwable> error = new AtomicReference<>();
         final AtomicReference<ServiceBusReceivedMessage> forwarded = new AtomicReference<>();
         final AtomicBoolean ambientProcessScope = new AtomicBoolean();
         final ServiceBusProcessorAsyncClient asyncProcessor
-            = toClose(getAuthenticatedBuilder().clientOptions(clientOptions)
+            = toClose(getAuthenticatedBuilder().clientOptions(forwardingOptions)
                 .processorAsync()
-                .queueName(getQueueName(0))
+                .queueName(FORWARDING_QUEUE)
                 .disableAutoComplete()
                 .maxConcurrentCalls(1)
                 .processMessage(context -> {
@@ -227,15 +243,15 @@ public class TracingIntegrationTests extends IntegrationTestBase {
                         ambientProcessScope.set(Span.current().getSpanContext().isValid());
                         final Mono<Void> send;
                         if ("single".equals(sendKind)) {
-                            send = sender.sendMessage(output);
+                            send = forwardingSender.sendMessage(output);
                         } else if ("iterable".equals(sendKind)) {
-                            send = sender.sendMessages(Collections.singletonList(output));
+                            send = forwardingSender.sendMessages(Collections.singletonList(output));
                         } else {
-                            send = sender.createMessageBatch().flatMap(batch -> {
+                            send = forwardingSender.createMessageBatch().flatMap(batch -> {
                                 if (!batch.tryAddMessage(output)) {
                                     return Mono.error(new IllegalStateException("Forwarded message did not fit"));
                                 }
-                                return sender.sendMessages(batch);
+                                return forwardingSender.sendMessages(batch);
                             });
                         }
                         return send.then(context.complete());
@@ -255,7 +271,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         assertNull(error.get());
         assertFalse(ambientProcessScope.get(), "SDK-only processing must not rely on a thread-local process scope");
         assertNotNull(forwarded.get());
-        final List<ReadableSpan> spans = spanProcessor.getEndedSpans();
+        final List<ReadableSpan> spans = forwardingSpans.getEndedSpans();
         final List<ReadableSpan> processes = findSpans(spans, "ServiceBus.process");
         final List<ReadableSpan> messages = findSpans(spans, "ServiceBus.message");
         final List<ReadableSpan> sends = findSpans(spans, "ServiceBus.send");
@@ -279,7 +295,10 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         assertMessageSpan(forwardedMessages.get(0), output);
         assertEquals(output.getApplicationProperties().get("traceparent"),
             forwarded.get().getApplicationProperties().get("traceparent"));
-        assertNull(receiver.peekMessage().block(TIMEOUT), "Both messages must be settled");
+        try (ServiceBusReceiverAsyncClient forwardingReceiver
+            = getAuthenticatedBuilder().receiver().queueName(FORWARDING_QUEUE).buildAsyncClient()) {
+            assertNull(forwardingReceiver.peekMessage().block(TIMEOUT), "Both forwarding messages must be settled");
+        }
     }
 
     @Test
