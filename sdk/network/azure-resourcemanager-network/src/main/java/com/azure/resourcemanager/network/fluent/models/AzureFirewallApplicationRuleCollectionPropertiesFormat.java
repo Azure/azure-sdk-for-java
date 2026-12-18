@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AzureFirewallApplicationRule;
 import com.azure.resourcemanager.network.models.AzureFirewallRCAction;
@@ -152,13 +151,9 @@ public final class AzureFirewallApplicationRuleCollectionPropertiesFormat
      */
     public static AzureFirewallApplicationRuleCollectionPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureFirewallApplicationRuleCollectionPropertiesFormat deserializedAzureFirewallApplicationRuleCollectionPropertiesFormat
-                = new AzureFirewallApplicationRuleCollectionPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureFirewallApplicationRuleCollectionPropertiesFormat::new,
+            (deserializedAzureFirewallApplicationRuleCollectionPropertiesFormat, fieldName, reader) -> {
                 if ("priority".equals(fieldName)) {
                     deserializedAzureFirewallApplicationRuleCollectionPropertiesFormat.priority
                         = reader.getNullable(JsonReader::getInt);
@@ -175,9 +170,6 @@ public final class AzureFirewallApplicationRuleCollectionPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureFirewallApplicationRuleCollectionPropertiesFormat;
-        });
+            });
     }
 }

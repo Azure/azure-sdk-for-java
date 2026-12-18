@@ -25,7 +25,7 @@ public final class ElasticBackupPoliciesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"dailyBackupsToKeep\":741201134,\"weeklyBackupsToKeep\":475625396,\"monthlyBackupsToKeep\":1102100934,\"assignedVolumesCount\":1824623484,\"policyState\":\"Enabled\"},\"eTag\":\"sgbjmlree\",\"location\":\"fwsszvlcwlis\",\"tags\":{\"crqmipfjwfoygi\":\"tfx\",\"zabulnvgsk\":\"mshxxba\",\"jznvhxqqmq\":\"toxjdzj\",\"ocxm\":\"paydhfn\"},\"id\":\"fshksnyzmspamwb\",\"name\":\"m\",\"type\":\"nlslcef\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"dailyBackupsToKeep\":39980223,\"weeklyBackupsToKeep\":615389844,\"monthlyBackupsToKeep\":1837525903,\"assignedVolumesCount\":1192835610,\"policyState\":\"Disabled\"},\"eTag\":\"eigmlil\",\"location\":\"ghjhjvmabzzbwa\",\"tags\":{\"apr\":\"mdafbgymqt\",\"neychbjizq\":\"ojxrjnbsconxavi\",\"rfbo\":\"sgnwdxzedpq\",\"mlnfyz\":\"xi\"},\"id\":\"vfrbypic\",\"name\":\"bkpdjtaqhsmq\",\"type\":\"zpdgonjhxshthmgp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,23 +35,22 @@ public final class ElasticBackupPoliciesCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticBackupPolicy response = manager.elasticBackupPolicies()
-            .define("gcnbhcbmjk")
-            .withRegion("hskb")
-            .withExistingElasticAccount("huosgwqpsqaz", "hqodv")
-            .withTags(
-                mapOf("pfdzxcouzfwofw", "jgrulcfogxhcxnwj", "kzkdtzxsoednlwg", "k", "isnionetbzdrdpue", "ihezomucmq"))
-            .withProperties(new ElasticBackupPolicyProperties().withDailyBackupsToKeep(827235162)
-                .withWeeklyBackupsToKeep(1081448081)
-                .withMonthlyBackupsToKeep(1621808098)
-                .withPolicyState(ElasticBackupPolicyState.ENABLED))
+            .define("dabalfdxaglzfytl")
+            .withRegion("sdbpokszanmh")
+            .withExistingElasticAccount("vydjufbnk", "blaxpegj")
+            .withTags(mapOf("detjygowi", "terdiuwkirkskwzt"))
+            .withProperties(new ElasticBackupPolicyProperties().withDailyBackupsToKeep(576798082)
+                .withWeeklyBackupsToKeep(1801058303)
+                .withMonthlyBackupsToKeep(1184698325)
+                .withPolicyState(ElasticBackupPolicyState.DISABLED))
             .create();
 
-        Assertions.assertEquals("fwsszvlcwlis", response.location());
-        Assertions.assertEquals("tfx", response.tags().get("crqmipfjwfoygi"));
-        Assertions.assertEquals(741201134, response.properties().dailyBackupsToKeep());
-        Assertions.assertEquals(475625396, response.properties().weeklyBackupsToKeep());
-        Assertions.assertEquals(1102100934, response.properties().monthlyBackupsToKeep());
-        Assertions.assertEquals(ElasticBackupPolicyState.ENABLED, response.properties().policyState());
+        Assertions.assertEquals("ghjhjvmabzzbwa", response.location());
+        Assertions.assertEquals("mdafbgymqt", response.tags().get("apr"));
+        Assertions.assertEquals(39980223, response.properties().dailyBackupsToKeep());
+        Assertions.assertEquals(615389844, response.properties().weeklyBackupsToKeep());
+        Assertions.assertEquals(1837525903, response.properties().monthlyBackupsToKeep());
+        Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, response.properties().policyState());
     }
 
     // Use "Map.of" if available

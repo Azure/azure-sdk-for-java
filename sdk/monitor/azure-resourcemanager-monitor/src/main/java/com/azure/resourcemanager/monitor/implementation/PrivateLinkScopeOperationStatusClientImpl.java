@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.PrivateLinkScopeOperationStatusClient;
 import com.azure.resourcemanager.monitor.fluent.models.OperationStatusInner;
 import com.azure.resourcemanager.resources.fluentcore.collection.InnerSupportsGet;
@@ -70,42 +72,35 @@ public final class PrivateLinkScopeOperationStatusClientImpl
             Context context);
     }
 
-    /**
-     * Get the status of an azure asynchronous operation associated with a private link scope operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param asyncOperationId The operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of an azure asynchronous operation associated with a private link scope operation along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW = "2023-06-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<OperationStatusInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String asyncOperationId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(asyncOperationId, "asyncOperationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (asyncOperationId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter asyncOperationId is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, asyncOperationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            asyncOperationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -123,74 +118,36 @@ public final class PrivateLinkScopeOperationStatusClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String asyncOperationId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(asyncOperationId, "asyncOperationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (asyncOperationId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter asyncOperationId is required and cannot be null."));
-        }
-        final String apiVersion = "2023-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, asyncOperationId, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_THREE_ZERO_SIX_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, asyncOperationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the status of an azure asynchronous operation associated with a private link scope operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param asyncOperationId The operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of an azure asynchronous operation associated with a private link scope operation on
-     * successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<OperationStatusInner> getByResourceGroupAsync(String resourceGroupName, String asyncOperationId) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, asyncOperationId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the status of an azure asynchronous operation associated with a private link scope operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param asyncOperationId The operation Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of an azure asynchronous operation associated with a private link scope operation along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusInner> getByResourceGroupWithResponse(String resourceGroupName,
         String asyncOperationId, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, asyncOperationId, context).block();
     }
 
-    /**
-     * Get the status of an azure asynchronous operation associated with a private link scope operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param asyncOperationId The operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of an azure asynchronous operation associated with a private link scope operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusInner getByResourceGroup(String resourceGroupName, String asyncOperationId) {
         return getByResourceGroupWithResponse(resourceGroupName, asyncOperationId, Context.NONE).getValue();

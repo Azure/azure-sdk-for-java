@@ -11,7 +11,7 @@ public final class OutboundEnvironmentEndpointInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OutboundEnvironmentEndpointInner model = BinaryData.fromString(
-            "{\"category\":\"j\",\"endpoints\":[{\"domainName\":\"oq\",\"description\":\"mkljavb\",\"endpointDetails\":[{\"port\":1383996759},{\"port\":1759677036},{\"port\":352301275},{\"port\":234614005}]},{\"domainName\":\"kudjkrlkhb\",\"description\":\"fepgzgq\",\"endpointDetails\":[{\"port\":1678385538}]},{\"domainName\":\"xscpaierhhbc\",\"description\":\"l\",\"endpointDetails\":[{\"port\":1786606148},{\"port\":177005491}]},{\"domainName\":\"odxobnbdxkqpxok\",\"description\":\"ionpimexg\",\"endpointDetails\":[{\"port\":373468277}]}]}")
+            "{\"category\":\"pyqr\",\"endpoints\":[{\"domainName\":\"npvswjdkirso\",\"description\":\"qxhcrmn\",\"endpointDetails\":[{\"port\":1543175438},{\"port\":683362936},{\"port\":442113246}]}]}")
             .toObject(OutboundEnvironmentEndpointInner.class);
     }
 }

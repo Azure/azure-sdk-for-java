@@ -5,6 +5,8 @@
 package com.azure.resourcemanager.compute.workloadmanager.generated;
 
 import com.azure.core.util.BinaryData;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentity;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentityType;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceUpdate;
 import java.util.HashMap;
 import java.util.Map;
@@ -13,16 +15,21 @@ import org.junit.jupiter.api.Assertions;
 public final class WorkloadSpaceUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        WorkloadSpaceUpdate model
-            = BinaryData.fromString("{\"tags\":{\"lrxybqsoq\":\"oizh\"}}").toObject(WorkloadSpaceUpdate.class);
-        Assertions.assertEquals("oizh", model.tags().get("lrxybqsoq"));
+        WorkloadSpaceUpdate model = BinaryData.fromString(
+            "{\"identity\":{\"principalId\":\"f\",\"tenantId\":\"iodjp\",\"type\":\"None\"},\"tags\":{\"psoacctazakljl\":\"jdpvwryo\"}}")
+            .toObject(WorkloadSpaceUpdate.class);
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("jdpvwryo", model.tags().get("psoacctazakljl"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WorkloadSpaceUpdate model = new WorkloadSpaceUpdate().withTags(mapOf("lrxybqsoq", "oizh"));
+        WorkloadSpaceUpdate model = new WorkloadSpaceUpdate()
+            .withIdentity(new SystemAssignedServiceIdentity().withType(SystemAssignedServiceIdentityType.NONE))
+            .withTags(mapOf("psoacctazakljl", "jdpvwryo"));
         model = BinaryData.fromObject(model).toObject(WorkloadSpaceUpdate.class);
-        Assertions.assertEquals("oizh", model.tags().get("lrxybqsoq"));
+        Assertions.assertEquals(SystemAssignedServiceIdentityType.NONE, model.identity().type());
+        Assertions.assertEquals("jdpvwryo", model.tags().get("psoacctazakljl"));
     }
 
     // Use "Map.of" if available

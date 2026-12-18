@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,13 +117,9 @@ public final class GlobalRulestackResourceUpdate implements JsonSerializable<Glo
      * @throws IOException If an error occurs while reading the GlobalRulestackResourceUpdate.
      */
     public static GlobalRulestackResourceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GlobalRulestackResourceUpdate deserializedGlobalRulestackResourceUpdate
-                = new GlobalRulestackResourceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.readObject(
+            jsonReader, GlobalRulestackResourceUpdate::new,
+            (deserializedGlobalRulestackResourceUpdate, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedGlobalRulestackResourceUpdate.location = reader.getString();
                 } else if ("identity".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class GlobalRulestackResourceUpdate implements JsonSerializable<Glo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGlobalRulestackResourceUpdate;
-        });
+            });
     }
 }

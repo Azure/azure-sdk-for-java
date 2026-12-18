@@ -27,7 +27,9 @@ public final class SnapshotsDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.snapshots().delete("aewse", "vesk", "xegqphr", "fn", "hctmjtsgh", com.azure.core.util.Context.NONE);
+        manager.snapshots()
+            .delete("xaurs", "ftibtyibuyvpirfq", "pnqn", "owsbedenrexkxbh", "vucnulgmnh",
+                com.azure.core.util.Context.NONE);
 
     }
 }

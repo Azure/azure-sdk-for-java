@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.newrelicobservability.fluent.models.MonitoredSubscriptionInner;
 import java.io.IOException;
@@ -110,12 +109,8 @@ public final class SubscriptionList implements JsonSerializable<SubscriptionList
      * @throws IOException If an error occurs while reading the SubscriptionList.
      */
     public static SubscriptionList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubscriptionList deserializedSubscriptionList = new SubscriptionList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils
+            .readObject(jsonReader, SubscriptionList::new, (deserializedSubscriptionList, fieldName, reader) -> {
                 if ("patchOperation".equals(fieldName)) {
                     deserializedSubscriptionList.patchOperation = PatchOperation.fromString(reader.getString());
                 } else if ("monitoredSubscriptionList".equals(fieldName)) {
@@ -127,9 +122,6 @@ public final class SubscriptionList implements JsonSerializable<SubscriptionList
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubscriptionList;
-        });
+            });
     }
 }

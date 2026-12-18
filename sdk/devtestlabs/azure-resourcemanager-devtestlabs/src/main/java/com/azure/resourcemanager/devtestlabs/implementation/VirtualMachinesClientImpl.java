@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.devtestlabs.implementation;
 
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.devtestlabs.fluent.VirtualMachinesClient;
@@ -437,6 +438,8 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get virtual machine.
      * 
@@ -453,11 +456,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LabVirtualMachineInner>> getWithResponseAsync(String resourceGroupName, String labName,
         String name, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, expand, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -478,39 +480,15 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get virtual machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param expand Specify the $expand query. Example:
-     * 'properties($expand=artifacts,computeVm,networkInterface,applicableSchedule)'.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtual machine along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LabVirtualMachineInner> getWithResponse(String resourceGroupName, String labName, String name,
         String expand, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, labName, name, expand, accept, context);
+            resourceGroupName, labName, name, expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get virtual machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LabVirtualMachineInner get(String resourceGroupName, String labName, String name) {
         final String expand = null;
@@ -532,13 +510,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String labName,
         String name, LabVirtualMachineInner labVirtualMachine) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept,
-                labVirtualMachine, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            labVirtualMachine, context), () -> this.client.getContext());
     }
 
     /**
@@ -556,11 +530,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String labName, String name,
         LabVirtualMachineInner labVirtualMachine) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, labVirtualMachine,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, labName, name, labVirtualMachine, Context.NONE);
     }
 
     /**
@@ -579,11 +549,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String labName, String name,
         LabVirtualMachineInner labVirtualMachine, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, labVirtualMachine,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            labVirtualMachine, context);
     }
 
     /**
@@ -608,39 +576,14 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Create or replace an existing virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param labVirtualMachine A virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<LabVirtualMachineInner>, LabVirtualMachineInner> beginCreateOrUpdate(
         String resourceGroupName, String labName, String name, LabVirtualMachineInner labVirtualMachine) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, labName, name, labVirtualMachine);
-        return this.client.<LabVirtualMachineInner, LabVirtualMachineInner>getLroResult(response,
-            LabVirtualMachineInner.class, LabVirtualMachineInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, labName, name, labVirtualMachine, Context.NONE);
     }
 
-    /**
-     * Create or replace an existing virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param labVirtualMachine A virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<LabVirtualMachineInner>, LabVirtualMachineInner> beginCreateOrUpdate(
         String resourceGroupName, String labName, String name, LabVirtualMachineInner labVirtualMachine,
@@ -670,41 +613,19 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or replace an existing virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param labVirtualMachine A virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LabVirtualMachineInner createOrUpdate(String resourceGroupName, String labName, String name,
         LabVirtualMachineInner labVirtualMachine) {
-        return beginCreateOrUpdate(resourceGroupName, labName, name, labVirtualMachine).getFinalResult();
+        return createOrUpdate(resourceGroupName, labName, name, labVirtualMachine, Context.NONE);
     }
 
-    /**
-     * Create or replace an existing virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param labVirtualMachine A virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LabVirtualMachineInner createOrUpdate(String resourceGroupName, String labName, String name,
         LabVirtualMachineInner labVirtualMachine, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, labName, name, labVirtualMachine, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, labName, name, labVirtualMachine, context));
     }
 
     /**
@@ -722,13 +643,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LabVirtualMachineInner>> updateWithResponseAsync(String resourceGroupName, String labName,
         String name, LabVirtualMachineFragment labVirtualMachine) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept,
-                labVirtualMachine, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            labVirtualMachine, context), () -> this.client.getContext());
     }
 
     /**
@@ -750,41 +667,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Allows modifying tags of virtual machines. All other properties will be ignored.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param labVirtualMachine A virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LabVirtualMachineInner> updateWithResponse(String resourceGroupName, String labName, String name,
         LabVirtualMachineFragment labVirtualMachine, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, labVirtualMachine,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            labVirtualMachine, context);
     }
 
-    /**
-     * Allows modifying tags of virtual machines. All other properties will be ignored.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param labVirtualMachine A virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LabVirtualMachineInner update(String resourceGroupName, String labName, String name,
         LabVirtualMachineFragment labVirtualMachine) {
@@ -805,10 +697,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -824,8 +716,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String labName, String name) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, Context.NONE);
+        return deleteWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -865,35 +756,13 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String labName, String name) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Delete virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String labName, String name,
         Context context) {
@@ -917,35 +786,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
         return beginDeleteAsync(resourceGroupName, labName, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String labName, String name) {
-        beginDelete(resourceGroupName, labName, name).getFinalResult();
+        delete(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Delete virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String labName, String name, Context context) {
-        beginDelete(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -967,12 +817,12 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LabVirtualMachineInner>> listSinglePageAsync(String resourceGroupName, String labName,
         String expand, String filter, Integer top, String orderby) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, expand, filter, top, orderby, accept, context))
-            .<PagedResponse<LabVirtualMachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, labName, expand, filter, top, orderby, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1027,32 +877,6 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LabVirtualMachineInner> listSinglePage(String resourceGroupName, String labName,
-        String expand, String filter, Integer top, String orderby) {
-        final String accept = "application/json";
-        Response<LabVirtualMachineList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, labName, expand, filter, top, orderby, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List virtual machines in a given lab.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param expand Specify the $expand query. Example:
-     * 'properties($expand=artifacts,computeVm,networkInterface,applicableSchedule)'.
-     * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1062,49 +886,23 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LabVirtualMachineInner> listSinglePage(String resourceGroupName, String labName,
         String expand, String filter, Integer top, String orderby, Context context) {
-        final String accept = "application/json";
-        Response<LabVirtualMachineList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, expand, filter, top, orderby, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<LabVirtualMachineList> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, labName, expand, filter, top, orderby, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List virtual machines in a given lab.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LabVirtualMachineInner> list(String resourceGroupName, String labName) {
         final String expand = null;
         final String filter = null;
         final Integer top = null;
         final String orderby = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, labName, expand, filter, top, orderby),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, labName, expand, filter, top, orderby, Context.NONE);
     }
 
-    /**
-     * List virtual machines in a given lab.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param expand Specify the $expand query. Example:
-     * 'properties($expand=artifacts,computeVm,networkInterface,applicableSchedule)'.
-     * @param filter The filter to apply to the operation. Example: '$filter=contains(name,'myName').
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param orderby The ordering expression for the results, using OData notation. Example: '$orderby=name desc'.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LabVirtualMachineInner> list(String resourceGroupName, String labName, String expand,
         String filter, Integer top, String orderby, Context context) {
@@ -1128,12 +926,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> addDataDiskWithResponseAsync(String resourceGroupName, String labName,
         String name, DataDiskProperties dataDiskProperties) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addDataDisk(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, dataDiskProperties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.addDataDisk(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, dataDiskProperties,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1151,10 +946,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> addDataDiskWithResponse(String resourceGroupName, String labName, String name,
         DataDiskProperties dataDiskProperties) {
-        final String contentType = "application/json";
-        return service.addDataDiskSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, dataDiskProperties,
-            Context.NONE);
+        return addDataDiskWithResponse(resourceGroupName, labName, name, dataDiskProperties, Context.NONE);
     }
 
     /**
@@ -1173,9 +965,8 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> addDataDiskWithResponse(String resourceGroupName, String labName, String name,
         DataDiskProperties dataDiskProperties, Context context) {
-        final String contentType = "application/json";
         return service.addDataDiskSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, dataDiskProperties,
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, dataDiskProperties,
             context);
     }
 
@@ -1200,38 +991,14 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Attach a new or existing data disk to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param dataDiskProperties Request body for adding a new or existing data disk to a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAddDataDisk(String resourceGroupName, String labName, String name,
         DataDiskProperties dataDiskProperties) {
-        Response<BinaryData> response = addDataDiskWithResponse(resourceGroupName, labName, name, dataDiskProperties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginAddDataDisk(resourceGroupName, labName, name, dataDiskProperties, Context.NONE);
     }
 
-    /**
-     * Attach a new or existing data disk to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param dataDiskProperties Request body for adding a new or existing data disk to a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAddDataDisk(String resourceGroupName, String labName, String name,
         DataDiskProperties dataDiskProperties, Context context) {
@@ -1259,39 +1026,19 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Attach a new or existing data disk to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param dataDiskProperties Request body for adding a new or existing data disk to a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void addDataDisk(String resourceGroupName, String labName, String name,
         DataDiskProperties dataDiskProperties) {
-        beginAddDataDisk(resourceGroupName, labName, name, dataDiskProperties).getFinalResult();
+        addDataDisk(resourceGroupName, labName, name, dataDiskProperties, Context.NONE);
     }
 
-    /**
-     * Attach a new or existing data disk to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param dataDiskProperties Request body for adding a new or existing data disk to a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void addDataDisk(String resourceGroupName, String labName, String name,
         DataDiskProperties dataDiskProperties, Context context) {
-        beginAddDataDisk(resourceGroupName, labName, name, dataDiskProperties, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginAddDataDisk(resourceGroupName, labName, name, dataDiskProperties, context));
     }
 
     /**
@@ -1309,12 +1056,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> applyArtifactsWithResponseAsync(String resourceGroupName, String labName,
         String name, ApplyArtifactsRequest applyArtifactsRequest) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.applyArtifacts(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, applyArtifactsRequest,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.applyArtifacts(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, applyArtifactsRequest,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1332,10 +1076,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> applyArtifactsWithResponse(String resourceGroupName, String labName, String name,
         ApplyArtifactsRequest applyArtifactsRequest) {
-        final String contentType = "application/json";
-        return service.applyArtifactsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, applyArtifactsRequest,
-            Context.NONE);
+        return applyArtifactsWithResponse(resourceGroupName, labName, name, applyArtifactsRequest, Context.NONE);
     }
 
     /**
@@ -1354,9 +1095,8 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> applyArtifactsWithResponse(String resourceGroupName, String labName, String name,
         ApplyArtifactsRequest applyArtifactsRequest, Context context) {
-        final String contentType = "application/json";
         return service.applyArtifactsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, applyArtifactsRequest,
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, applyArtifactsRequest,
             context);
     }
 
@@ -1381,39 +1121,14 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Apply artifacts to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param applyArtifactsRequest Request body for applying artifacts to a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginApplyArtifacts(String resourceGroupName, String labName, String name,
         ApplyArtifactsRequest applyArtifactsRequest) {
-        Response<BinaryData> response
-            = applyArtifactsWithResponse(resourceGroupName, labName, name, applyArtifactsRequest);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginApplyArtifacts(resourceGroupName, labName, name, applyArtifactsRequest, Context.NONE);
     }
 
-    /**
-     * Apply artifacts to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param applyArtifactsRequest Request body for applying artifacts to a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginApplyArtifacts(String resourceGroupName, String labName, String name,
         ApplyArtifactsRequest applyArtifactsRequest, Context context) {
@@ -1441,39 +1156,19 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Apply artifacts to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param applyArtifactsRequest Request body for applying artifacts to a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void applyArtifacts(String resourceGroupName, String labName, String name,
         ApplyArtifactsRequest applyArtifactsRequest) {
-        beginApplyArtifacts(resourceGroupName, labName, name, applyArtifactsRequest).getFinalResult();
+        applyArtifacts(resourceGroupName, labName, name, applyArtifactsRequest, Context.NONE);
     }
 
-    /**
-     * Apply artifacts to virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param applyArtifactsRequest Request body for applying artifacts to a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void applyArtifacts(String resourceGroupName, String labName, String name,
         ApplyArtifactsRequest applyArtifactsRequest, Context context) {
-        beginApplyArtifacts(resourceGroupName, labName, name, applyArtifactsRequest, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginApplyArtifacts(resourceGroupName, labName, name, applyArtifactsRequest, context));
     }
 
     /**
@@ -1490,10 +1185,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> claimWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.claim(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.claim(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1509,8 +1204,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> claimWithResponse(String resourceGroupName, String labName, String name) {
-        return service.claimSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, Context.NONE);
+        return claimWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -1550,35 +1244,13 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Take ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginClaim(String resourceGroupName, String labName, String name) {
-        Response<BinaryData> response = claimWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginClaim(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Take ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginClaim(String resourceGroupName, String labName, String name,
         Context context) {
@@ -1602,35 +1274,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
         return beginClaimAsync(resourceGroupName, labName, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Take ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void claim(String resourceGroupName, String labName, String name) {
-        beginClaim(resourceGroupName, labName, name).getFinalResult();
+        claim(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Take ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void claim(String resourceGroupName, String labName, String name, Context context) {
-        beginClaim(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginClaim(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -1648,12 +1301,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> detachDataDiskWithResponseAsync(String resourceGroupName, String labName,
         String name, DetachDataDiskProperties detachDataDiskProperties) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.detachDataDisk(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType,
-                detachDataDiskProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.detachDataDisk(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON,
+            detachDataDiskProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1671,10 +1321,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> detachDataDiskWithResponse(String resourceGroupName, String labName, String name,
         DetachDataDiskProperties detachDataDiskProperties) {
-        final String contentType = "application/json";
-        return service.detachDataDiskSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, detachDataDiskProperties,
-            Context.NONE);
+        return detachDataDiskWithResponse(resourceGroupName, labName, name, detachDataDiskProperties, Context.NONE);
     }
 
     /**
@@ -1693,10 +1340,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> detachDataDiskWithResponse(String resourceGroupName, String labName, String name,
         DetachDataDiskProperties detachDataDiskProperties, Context context) {
-        final String contentType = "application/json";
         return service.detachDataDiskSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, detachDataDiskProperties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON,
+            detachDataDiskProperties, context);
     }
 
     /**
@@ -1720,39 +1366,14 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Detach the specified disk from the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param detachDataDiskProperties Request body for detaching data disk from a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDetachDataDisk(String resourceGroupName, String labName, String name,
         DetachDataDiskProperties detachDataDiskProperties) {
-        Response<BinaryData> response
-            = detachDataDiskWithResponse(resourceGroupName, labName, name, detachDataDiskProperties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDetachDataDisk(resourceGroupName, labName, name, detachDataDiskProperties, Context.NONE);
     }
 
-    /**
-     * Detach the specified disk from the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param detachDataDiskProperties Request body for detaching data disk from a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDetachDataDisk(String resourceGroupName, String labName, String name,
         DetachDataDiskProperties detachDataDiskProperties, Context context) {
@@ -1780,39 +1401,19 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Detach the specified disk from the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param detachDataDiskProperties Request body for detaching data disk from a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void detachDataDisk(String resourceGroupName, String labName, String name,
         DetachDataDiskProperties detachDataDiskProperties) {
-        beginDetachDataDisk(resourceGroupName, labName, name, detachDataDiskProperties).getFinalResult();
+        detachDataDisk(resourceGroupName, labName, name, detachDataDiskProperties, Context.NONE);
     }
 
-    /**
-     * Detach the specified disk from the virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param detachDataDiskProperties Request body for detaching data disk from a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void detachDataDisk(String resourceGroupName, String labName, String name,
         DetachDataDiskProperties detachDataDiskProperties, Context context) {
-        beginDetachDataDisk(resourceGroupName, labName, name, detachDataDiskProperties, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDetachDataDisk(resourceGroupName, labName, name, detachDataDiskProperties, context));
     }
 
     /**
@@ -1830,11 +1431,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RdpConnectionInner>> getRdpFileContentsWithResponseAsync(String resourceGroupName,
         String labName, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getRdpFileContents(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getRdpFileContents(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1855,38 +1455,15 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a string that represents the contents of the RDP file for the virtual machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a string that represents the contents of the RDP file for the virtual machine along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RdpConnectionInner> getRdpFileContentsWithResponse(String resourceGroupName, String labName,
         String name, Context context) {
-        final String accept = "application/json";
         return service.getRdpFileContentsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a string that represents the contents of the RDP file for the virtual machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a string that represents the contents of the RDP file for the virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RdpConnectionInner getRdpFileContents(String resourceGroupName, String labName, String name) {
         return getRdpFileContentsWithResponse(resourceGroupName, labName, name, Context.NONE).getValue();
@@ -1907,12 +1484,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicableScheduleInner>> listApplicableSchedulesWithResponseAsync(String resourceGroupName,
         String labName, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listApplicableSchedules(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, labName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listApplicableSchedules(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1933,37 +1508,15 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists the applicable start/stop schedules, if any.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return schedules applicable to a virtual machine along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicableScheduleInner> listApplicableSchedulesWithResponse(String resourceGroupName,
         String labName, String name, Context context) {
-        final String accept = "application/json";
         return service.listApplicableSchedulesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists the applicable start/stop schedules, if any.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return schedules applicable to a virtual machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicableScheduleInner listApplicableSchedules(String resourceGroupName, String labName, String name) {
         return listApplicableSchedulesWithResponse(resourceGroupName, labName, name, Context.NONE).getValue();
@@ -1983,10 +1536,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> redeployWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.redeploy(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.redeploy(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2002,8 +1555,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> redeployWithResponse(String resourceGroupName, String labName, String name) {
-        return service.redeploySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, Context.NONE);
+        return redeployWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -2044,35 +1596,13 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Redeploy a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRedeploy(String resourceGroupName, String labName, String name) {
-        Response<BinaryData> response = redeployWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRedeploy(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Redeploy a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRedeploy(String resourceGroupName, String labName, String name,
         Context context) {
@@ -2097,35 +1627,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Redeploy a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void redeploy(String resourceGroupName, String labName, String name) {
-        beginRedeploy(resourceGroupName, labName, name).getFinalResult();
+        redeploy(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Redeploy a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void redeploy(String resourceGroupName, String labName, String name, Context context) {
-        beginRedeploy(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginRedeploy(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -2143,12 +1654,9 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resizeWithResponseAsync(String resourceGroupName, String labName,
         String name, ResizeLabVirtualMachineProperties resizeLabVirtualMachineProperties) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resize(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType,
-                resizeLabVirtualMachineProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.resize(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON,
+            resizeLabVirtualMachineProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -2166,10 +1674,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resizeWithResponse(String resourceGroupName, String labName, String name,
         ResizeLabVirtualMachineProperties resizeLabVirtualMachineProperties) {
-        final String contentType = "application/json";
-        return service.resizeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType,
-            resizeLabVirtualMachineProperties, Context.NONE);
+        return resizeWithResponse(resourceGroupName, labName, name, resizeLabVirtualMachineProperties, Context.NONE);
     }
 
     /**
@@ -2188,9 +1693,8 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resizeWithResponse(String resourceGroupName, String labName, String name,
         ResizeLabVirtualMachineProperties resizeLabVirtualMachineProperties, Context context) {
-        final String contentType = "application/json";
         return service.resizeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON,
             resizeLabVirtualMachineProperties, context);
     }
 
@@ -2215,39 +1719,14 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Resize Virtual Machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param resizeLabVirtualMachineProperties Request body for resizing a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResize(String resourceGroupName, String labName, String name,
         ResizeLabVirtualMachineProperties resizeLabVirtualMachineProperties) {
-        Response<BinaryData> response
-            = resizeWithResponse(resourceGroupName, labName, name, resizeLabVirtualMachineProperties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginResize(resourceGroupName, labName, name, resizeLabVirtualMachineProperties, Context.NONE);
     }
 
-    /**
-     * Resize Virtual Machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param resizeLabVirtualMachineProperties Request body for resizing a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResize(String resourceGroupName, String labName, String name,
         ResizeLabVirtualMachineProperties resizeLabVirtualMachineProperties, Context context) {
@@ -2275,39 +1754,19 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Resize Virtual Machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param resizeLabVirtualMachineProperties Request body for resizing a virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resize(String resourceGroupName, String labName, String name,
         ResizeLabVirtualMachineProperties resizeLabVirtualMachineProperties) {
-        beginResize(resourceGroupName, labName, name, resizeLabVirtualMachineProperties).getFinalResult();
+        resize(resourceGroupName, labName, name, resizeLabVirtualMachineProperties, Context.NONE);
     }
 
-    /**
-     * Resize Virtual Machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param resizeLabVirtualMachineProperties Request body for resizing a virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resize(String resourceGroupName, String labName, String name,
         ResizeLabVirtualMachineProperties resizeLabVirtualMachineProperties, Context context) {
-        beginResize(resourceGroupName, labName, name, resizeLabVirtualMachineProperties, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginResize(resourceGroupName, labName, name, resizeLabVirtualMachineProperties, context));
     }
 
     /**
@@ -2324,10 +1783,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restartWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2343,8 +1802,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartWithResponse(String resourceGroupName, String labName, String name) {
-        return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, Context.NONE);
+        return restartWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -2385,35 +1843,13 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Restart a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String labName, String name) {
-        Response<BinaryData> response = restartWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRestart(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Restart a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRestart(String resourceGroupName, String labName, String name,
         Context context) {
@@ -2438,35 +1874,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Restart a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String labName, String name) {
-        beginRestart(resourceGroupName, labName, name).getFinalResult();
+        restart(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Restart a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String labName, String name, Context context) {
-        beginRestart(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginRestart(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -2483,10 +1900,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2502,8 +1919,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String resourceGroupName, String labName, String name) {
-        return service.startSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, Context.NONE);
+        return startWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -2543,35 +1959,13 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Start a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String labName, String name) {
-        Response<BinaryData> response = startWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginStart(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Start a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String resourceGroupName, String labName, String name,
         Context context) {
@@ -2595,35 +1989,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
         return beginStartAsync(resourceGroupName, labName, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Start a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String labName, String name) {
-        beginStart(resourceGroupName, labName, name).getFinalResult();
+        start(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Start a virtual machine. This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String labName, String name, Context context) {
-        beginStart(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginStart(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -2640,10 +2015,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2659,8 +2034,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopWithResponse(String resourceGroupName, String labName, String name) {
-        return service.stopSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, labName, name, Context.NONE);
+        return stopWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -2700,35 +2074,13 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Stop a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStop(String resourceGroupName, String labName, String name) {
-        Response<BinaryData> response = stopWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginStop(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Stop a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStop(String resourceGroupName, String labName, String name,
         Context context) {
@@ -2752,35 +2104,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
         return beginStopAsync(resourceGroupName, labName, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Stop a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String resourceGroupName, String labName, String name) {
-        beginStop(resourceGroupName, labName, name).getFinalResult();
+        stop(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Stop a virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String resourceGroupName, String labName, String name, Context context) {
-        beginStop(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginStop(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -2798,10 +2131,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> transferDisksWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.transferDisks(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.transferDisks(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2818,8 +2151,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> transferDisksWithResponse(String resourceGroupName, String labName, String name) {
-        return service.transferDisksSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, Context.NONE);
+        return transferDisksWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -2862,38 +2194,14 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Transfers all data disks attached to the virtual machine to be owned by the current user. This operation can take
-     * a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginTransferDisks(String resourceGroupName, String labName,
         String name) {
-        Response<BinaryData> response = transferDisksWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginTransferDisks(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Transfers all data disks attached to the virtual machine to be owned by the current user. This operation can take
-     * a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginTransferDisks(String resourceGroupName, String labName, String name,
         Context context) {
@@ -2919,37 +2227,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Transfers all data disks attached to the virtual machine to be owned by the current user. This operation can take
-     * a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void transferDisks(String resourceGroupName, String labName, String name) {
-        beginTransferDisks(resourceGroupName, labName, name).getFinalResult();
+        transferDisks(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Transfers all data disks attached to the virtual machine to be owned by the current user. This operation can take
-     * a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void transferDisks(String resourceGroupName, String labName, String name, Context context) {
-        beginTransferDisks(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginTransferDisks(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -2966,10 +2253,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> unClaimWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.unClaim(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.unClaim(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2985,8 +2272,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> unClaimWithResponse(String resourceGroupName, String labName, String name) {
-        return service.unClaimSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, Context.NONE);
+        return unClaimWithResponse(resourceGroupName, labName, name, Context.NONE);
     }
 
     /**
@@ -3027,35 +2313,13 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Release ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUnClaim(String resourceGroupName, String labName, String name) {
-        Response<BinaryData> response = unClaimWithResponse(resourceGroupName, labName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUnClaim(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Release ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUnClaim(String resourceGroupName, String labName, String name,
         Context context) {
@@ -3080,35 +2344,16 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Release ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void unClaim(String resourceGroupName, String labName, String name) {
-        beginUnClaim(resourceGroupName, labName, name).getFinalResult();
+        unClaim(resourceGroupName, labName, name, Context.NONE);
     }
 
-    /**
-     * Release ownership of an existing virtual machine This operation can take a while to complete.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the virtual machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void unClaim(String resourceGroupName, String labName, String name, Context context) {
-        beginUnClaim(resourceGroupName, labName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginUnClaim(resourceGroupName, labName, name, context));
     }
 
     /**
@@ -3123,11 +2368,10 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LabVirtualMachineInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LabVirtualMachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3141,11 +2385,7 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LabVirtualMachineInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<LabVirtualMachineList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -3160,10 +2400,8 @@ public final class VirtualMachinesClientImpl implements VirtualMachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LabVirtualMachineInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<LabVirtualMachineList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

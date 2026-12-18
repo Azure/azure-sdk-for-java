@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.ConnectedEnvironmentsCertificatesClient;
@@ -194,6 +195,8 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the specified Certificate.
      * 
@@ -208,12 +211,9 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateInner>> getWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String certificateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -234,37 +234,15 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateInner> getWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String certificateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectedEnvironmentName, certificateName, accept, context);
+            resourceGroupName, connectedEnvironmentName, certificateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateInner get(String resourceGroupName, String connectedEnvironmentName, String certificateName) {
         return getWithResponse(resourceGroupName, connectedEnvironmentName, certificateName, Context.NONE).getValue();
@@ -286,12 +264,9 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String certificateName, CertificateInner certificateEnvelope) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, accept,
-                certificateEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName,
+            APPLICATION_JSON, certificateEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -310,9 +285,7 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String certificateName, CertificateInner certificateEnvelope) {
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, accept,
+        return createOrUpdateWithResponse(resourceGroupName, connectedEnvironmentName, certificateName,
             certificateEnvelope, Context.NONE);
     }
 
@@ -333,10 +306,9 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String certificateName, CertificateInner certificateEnvelope, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, accept,
-            certificateEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName,
+            APPLICATION_JSON, certificateEnvelope, context);
     }
 
     /**
@@ -384,64 +356,16 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             CertificateInner.class, CertificateInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or Update a Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param certificateEnvelope Certificate to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of certificate used for Custom Domain bindings of Container Apps in a
-     * Managed Environment.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<CertificateInner>, CertificateInner> beginCreateOrUpdate(String resourceGroupName,
-        String connectedEnvironmentName, String certificateName, CertificateInner certificateEnvelope) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, connectedEnvironmentName,
-            certificateName, certificateEnvelope);
-        return this.client.<CertificateInner, CertificateInner>getLroResult(response, CertificateInner.class,
-            CertificateInner.class, Context.NONE);
-    }
-
-    /**
-     * Create or Update a Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of certificate used for Custom Domain bindings of Container Apps in a
-     * Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CertificateInner>, CertificateInner> beginCreateOrUpdate(String resourceGroupName,
         String connectedEnvironmentName, String certificateName) {
         final CertificateInner certificateEnvelope = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, connectedEnvironmentName,
-            certificateName, certificateEnvelope);
-        return this.client.<CertificateInner, CertificateInner>getLroResult(response, CertificateInner.class,
-            CertificateInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope,
+            Context.NONE);
     }
 
-    /**
-     * Create or Update a Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param certificateEnvelope Certificate to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of certificate used for Custom Domain bindings of Container Apps in a
-     * Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CertificateInner>, CertificateInner> beginCreateOrUpdate(String resourceGroupName,
         String connectedEnvironmentName, String certificateName, CertificateInner certificateEnvelope,
@@ -492,43 +416,21 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             certificateEnvelope).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or Update a Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return certificate used for Custom Domain bindings of Container Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateInner createOrUpdate(String resourceGroupName, String connectedEnvironmentName,
         String certificateName) {
         final CertificateInner certificateEnvelope = null;
-        return beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope,
+            Context.NONE);
     }
 
-    /**
-     * Create or Update a Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param certificateEnvelope Certificate to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return certificate used for Custom Domain bindings of Container Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateInner createOrUpdate(String resourceGroupName, String connectedEnvironmentName,
         String certificateName, CertificateInner certificateEnvelope, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, connectedEnvironmentName,
+            certificateName, certificateEnvelope, context));
     }
 
     /**
@@ -549,13 +451,9 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String certificateName, CertificatePatch certificateEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName,
-                contentType, accept, certificateEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName,
+            APPLICATION_JSON, APPLICATION_JSON, certificateEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -576,11 +474,8 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String certificateName, CertificatePatch certificateEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, contentType,
-            accept, certificateEnvelope, Context.NONE);
+        return updateWithResponse(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope,
+            Context.NONE);
     }
 
     /**
@@ -602,11 +497,9 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String certificateName, CertificatePatch certificateEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, contentType,
-            accept, certificateEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName,
+            APPLICATION_JSON, APPLICATION_JSON, certificateEnvelope, context);
     }
 
     /**
@@ -633,46 +526,15 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             CertificateInner.class, CertificateInner.class, this.client.getContext());
     }
 
-    /**
-     * Update properties of a certificate
-     * 
-     * Patches a certificate. Currently only patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param certificateEnvelope Properties of a certificate that need to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of certificate used for Custom Domain bindings of Container Apps in a
-     * Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CertificateInner>, CertificateInner> beginUpdate(String resourceGroupName,
         String connectedEnvironmentName, String certificateName, CertificatePatch certificateEnvelope) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope);
-        return this.client.<CertificateInner, CertificateInner>getLroResult(response, CertificateInner.class,
-            CertificateInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope,
+            Context.NONE);
     }
 
-    /**
-     * Update properties of a certificate
-     * 
-     * Patches a certificate. Currently only patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param certificateEnvelope Properties of a certificate that need to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of certificate used for Custom Domain bindings of Container Apps in a
-     * Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<CertificateInner>, CertificateInner> beginUpdate(String resourceGroupName,
         String connectedEnvironmentName, String certificateName, CertificatePatch certificateEnvelope,
@@ -706,47 +568,19 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update properties of a certificate
-     * 
-     * Patches a certificate. Currently only patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param certificateEnvelope Properties of a certificate that need to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return certificate used for Custom Domain bindings of Container Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateInner update(String resourceGroupName, String connectedEnvironmentName, String certificateName,
         CertificatePatch certificateEnvelope) {
-        return beginUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope)
-            .getFinalResult();
+        return update(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope, Context.NONE);
     }
 
-    /**
-     * Update properties of a certificate
-     * 
-     * Patches a certificate. Currently only patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param certificateEnvelope Properties of a certificate that need to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return certificate used for Custom Domain bindings of Container Apps in a Managed Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateInner update(String resourceGroupName, String connectedEnvironmentName, String certificateName,
         CertificatePatch certificateEnvelope, Context context) {
-        return beginUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, connectedEnvironmentName, certificateName, certificateEnvelope, context));
     }
 
     /**
@@ -763,10 +597,10 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String certificateName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -783,9 +617,7 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String certificateName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, certificateName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, connectedEnvironmentName, certificateName, Context.NONE);
     }
 
     /**
@@ -827,37 +659,14 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String connectedEnvironmentName,
         String certificateName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, connectedEnvironmentName, certificateName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, connectedEnvironmentName, certificateName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String connectedEnvironmentName,
         String certificateName, Context context) {
@@ -883,36 +692,18 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String connectedEnvironmentName, String certificateName) {
-        beginDelete(resourceGroupName, connectedEnvironmentName, certificateName).getFinalResult();
+        delete(resourceGroupName, connectedEnvironmentName, certificateName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param certificateName Name of the Certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String connectedEnvironmentName, String certificateName,
         Context context) {
-        beginDelete(resourceGroupName, connectedEnvironmentName, certificateName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, connectedEnvironmentName, certificateName, context));
     }
 
     /**
@@ -929,13 +720,12 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CertificateInner>> listSinglePageAsync(String resourceGroupName,
         String connectedEnvironmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, context))
-            .<PagedResponse<CertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -959,25 +749,6 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param connectedEnvironmentName Name of the Connected Environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Certificates in a given connected environment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CertificateInner> listSinglePage(String resourceGroupName, String connectedEnvironmentName) {
-        final String accept = "application/json";
-        Response<CertificateCollection> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get the Certificates in a given connected environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -987,40 +758,18 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateInner> listSinglePage(String resourceGroupName, String connectedEnvironmentName,
         Context context) {
-        final String accept = "application/json";
         Response<CertificateCollection> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get the Certificates in a given connected environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Certificates in a given connected environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CertificateInner> list(String resourceGroupName, String connectedEnvironmentName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, connectedEnvironmentName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, connectedEnvironmentName, Context.NONE);
     }
 
-    /**
-     * Get the Certificates in a given connected environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectedEnvironmentName Name of the Connected Environment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Certificates in a given connected environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CertificateInner> list(String resourceGroupName, String connectedEnvironmentName,
         Context context) {
@@ -1042,11 +791,10 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CertificateInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1062,11 +810,7 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<CertificateCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1083,10 +827,8 @@ public final class ConnectedEnvironmentsCertificatesClientImpl implements Connec
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CertificateCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

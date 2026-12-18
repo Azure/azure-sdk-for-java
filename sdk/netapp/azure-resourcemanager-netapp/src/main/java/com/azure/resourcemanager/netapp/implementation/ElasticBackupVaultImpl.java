@@ -92,10 +92,7 @@ public final class ElasticBackupVaultImpl
     }
 
     public ElasticBackupVault create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupVaults()
-            .createOrUpdate(resourceGroupName, accountName, backupVaultName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticBackupVault create(Context context) {
@@ -117,10 +114,7 @@ public final class ElasticBackupVaultImpl
     }
 
     public ElasticBackupVault apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupVaults()
-            .update(resourceGroupName, accountName, backupVaultName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticBackupVault apply(Context context) {
@@ -146,11 +140,7 @@ public final class ElasticBackupVaultImpl
     }
 
     public ElasticBackupVault refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupVaults()
-            .getWithResponse(resourceGroupName, accountName, backupVaultName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticBackupVault refresh(Context context) {

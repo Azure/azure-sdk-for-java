@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.RecommendationConfigurationProperties;
 import com.azure.resourcemanager.security.models.UserDefinedResourcesProperties;
@@ -113,13 +112,9 @@ public final class UpdateIoTSecuritySolutionProperties
      * @throws IOException If an error occurs while reading the UpdateIoTSecuritySolutionProperties.
      */
     public static UpdateIoTSecuritySolutionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateIoTSecuritySolutionProperties deserializedUpdateIoTSecuritySolutionProperties
-                = new UpdateIoTSecuritySolutionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateIoTSecuritySolutionProperties::new,
+            (deserializedUpdateIoTSecuritySolutionProperties, fieldName, reader) -> {
                 if ("userDefinedResources".equals(fieldName)) {
                     deserializedUpdateIoTSecuritySolutionProperties.userDefinedResources
                         = UserDefinedResourcesProperties.fromJson(reader);
@@ -131,9 +126,6 @@ public final class UpdateIoTSecuritySolutionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateIoTSecuritySolutionProperties;
-        });
+            });
     }
 }

@@ -15,30 +15,30 @@ public final class ClusterPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterPatchProperties model = BinaryData.fromString(
-            "{\"cloudManagementEndpoint\":\"zdnds\",\"aadClientId\":\"nayqi\",\"aadTenantId\":\"nduhavhqlkthum\",\"desiredProperties\":{\"windowsServerSubscription\":\"Disabled\",\"diagnosticLevel\":\"Basic\"}}")
+            "{\"cloudManagementEndpoint\":\"vriuhprwmdyvx\",\"aadClientId\":\"ayriwwroyqbexrm\",\"aadTenantId\":\"ibycno\",\"desiredProperties\":{\"windowsServerSubscription\":\"Enabled\",\"diagnosticLevel\":\"Enhanced\"}}")
             .toObject(ClusterPatchProperties.class);
-        Assertions.assertEquals("zdnds", model.cloudManagementEndpoint());
-        Assertions.assertEquals("nayqi", model.aadClientId());
-        Assertions.assertEquals("nduhavhqlkthum", model.aadTenantId());
-        Assertions.assertEquals(WindowsServerSubscription.DISABLED,
+        Assertions.assertEquals("vriuhprwmdyvx", model.cloudManagementEndpoint());
+        Assertions.assertEquals("ayriwwroyqbexrm", model.aadClientId());
+        Assertions.assertEquals("ibycno", model.aadTenantId());
+        Assertions.assertEquals(WindowsServerSubscription.ENABLED,
             model.desiredProperties().windowsServerSubscription());
-        Assertions.assertEquals(DiagnosticLevel.BASIC, model.desiredProperties().diagnosticLevel());
+        Assertions.assertEquals(DiagnosticLevel.ENHANCED, model.desiredProperties().diagnosticLevel());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClusterPatchProperties model = new ClusterPatchProperties().withCloudManagementEndpoint("zdnds")
-            .withAadClientId("nayqi")
-            .withAadTenantId("nduhavhqlkthum")
+        ClusterPatchProperties model = new ClusterPatchProperties().withCloudManagementEndpoint("vriuhprwmdyvx")
+            .withAadClientId("ayriwwroyqbexrm")
+            .withAadTenantId("ibycno")
             .withDesiredProperties(
-                new ClusterDesiredProperties().withWindowsServerSubscription(WindowsServerSubscription.DISABLED)
-                    .withDiagnosticLevel(DiagnosticLevel.BASIC));
+                new ClusterDesiredProperties().withWindowsServerSubscription(WindowsServerSubscription.ENABLED)
+                    .withDiagnosticLevel(DiagnosticLevel.ENHANCED));
         model = BinaryData.fromObject(model).toObject(ClusterPatchProperties.class);
-        Assertions.assertEquals("zdnds", model.cloudManagementEndpoint());
-        Assertions.assertEquals("nayqi", model.aadClientId());
-        Assertions.assertEquals("nduhavhqlkthum", model.aadTenantId());
-        Assertions.assertEquals(WindowsServerSubscription.DISABLED,
+        Assertions.assertEquals("vriuhprwmdyvx", model.cloudManagementEndpoint());
+        Assertions.assertEquals("ayriwwroyqbexrm", model.aadClientId());
+        Assertions.assertEquals("ibycno", model.aadTenantId());
+        Assertions.assertEquals(WindowsServerSubscription.ENABLED,
             model.desiredProperties().windowsServerSubscription());
-        Assertions.assertEquals(DiagnosticLevel.BASIC, model.desiredProperties().diagnosticLevel());
+        Assertions.assertEquals(DiagnosticLevel.ENHANCED, model.desiredProperties().diagnosticLevel());
     }
 }

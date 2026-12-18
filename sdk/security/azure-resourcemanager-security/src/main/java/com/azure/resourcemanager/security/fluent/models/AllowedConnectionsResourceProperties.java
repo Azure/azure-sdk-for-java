@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.ConnectableResource;
 import java.io.IOException;
@@ -84,13 +83,9 @@ public final class AllowedConnectionsResourceProperties
      * @throws IOException If an error occurs while reading the AllowedConnectionsResourceProperties.
      */
     public static AllowedConnectionsResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AllowedConnectionsResourceProperties deserializedAllowedConnectionsResourceProperties
-                = new AllowedConnectionsResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AllowedConnectionsResourceProperties::new,
+            (deserializedAllowedConnectionsResourceProperties, fieldName, reader) -> {
                 if ("calculatedDateTime".equals(fieldName)) {
                     deserializedAllowedConnectionsResourceProperties.calculatedDateTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -101,9 +96,6 @@ public final class AllowedConnectionsResourceProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAllowedConnectionsResourceProperties;
-        });
+            });
     }
 }

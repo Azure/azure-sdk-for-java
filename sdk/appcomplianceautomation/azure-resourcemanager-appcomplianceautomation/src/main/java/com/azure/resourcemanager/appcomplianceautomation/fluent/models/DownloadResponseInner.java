@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcomplianceautomation.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcomplianceautomation.models.ComplianceReportItem;
 import com.azure.resourcemanager.appcomplianceautomation.models.DownloadResponseComplianceDetailedPdfReport;
@@ -101,12 +100,8 @@ public final class DownloadResponseInner implements JsonSerializable<DownloadRes
      * @throws IOException If an error occurs while reading the DownloadResponseInner.
      */
     public static DownloadResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DownloadResponseInner deserializedDownloadResponseInner = new DownloadResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DownloadResponseInner::new, (deserializedDownloadResponseInner, fieldName, reader) -> {
                 if ("resourceList".equals(fieldName)) {
                     List<ResourceItem> resourceList = reader.readArray(reader1 -> ResourceItem.fromJson(reader1));
                     deserializedDownloadResponseInner.resourceList = resourceList;
@@ -123,9 +118,6 @@ public final class DownloadResponseInner implements JsonSerializable<DownloadRes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDownloadResponseInner;
-        });
+            });
     }
 }

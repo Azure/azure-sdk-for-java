@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.tasks.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.RunInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class RunListResult implements JsonSerializable<RunListResult> {
      * @throws IOException If an error occurs while reading the RunListResult.
      */
     public static RunListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RunListResult deserializedRunListResult = new RunListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils
+            .readObject(jsonReader, RunListResult::new, (deserializedRunListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<RunInner> value = reader.readArray(reader1 -> RunInner.fromJson(reader1));
                     deserializedRunListResult.value = value;
@@ -86,9 +81,6 @@ public final class RunListResult implements JsonSerializable<RunListResult> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRunListResult;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class RequiredPermissions implements JsonSerializable<RequiredPermi
      * @throws IOException If an error occurs while reading the RequiredPermissions.
      */
     public static RequiredPermissions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RequiredPermissions deserializedRequiredPermissions = new RequiredPermissions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RequiredPermissions::new, (deserializedRequiredPermissions, fieldName, reader) -> {
                 if ("action".equals(fieldName)) {
                     deserializedRequiredPermissions.action = reader.getNullable(JsonReader::getBoolean);
                 } else if ("write".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class RequiredPermissions implements JsonSerializable<RequiredPermi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRequiredPermissions;
-        });
+            });
     }
 }

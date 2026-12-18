@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,6 +24,13 @@ public final class NetworkInterfacesUpdateProperties implements JsonSerializable
      * DNS Settings for the interface
      */
     private InterfaceDNSSettings dnsSettings;
+
+    /*
+     * This setting is applicable only when SDN is supported and enabled in the environment. Indicates whether SDN
+     * policies should be bypassed for this network interface. By default, SDN is enabled. Set this value to true only
+     * if you want to disable SDN for the network interface.
+     */
+    private Boolean bypassSdnPolicies;
 
     /**
      * Creates an instance of NetworkInterfacesUpdateProperties class.
@@ -76,6 +82,30 @@ public final class NetworkInterfacesUpdateProperties implements JsonSerializable
     }
 
     /**
+     * Get the bypassSdnPolicies property: This setting is applicable only when SDN is supported and enabled in the
+     * environment. Indicates whether SDN policies should be bypassed for this network interface. By default, SDN is
+     * enabled. Set this value to true only if you want to disable SDN for the network interface.
+     * 
+     * @return the bypassSdnPolicies value.
+     */
+    public Boolean bypassSdnPolicies() {
+        return this.bypassSdnPolicies;
+    }
+
+    /**
+     * Set the bypassSdnPolicies property: This setting is applicable only when SDN is supported and enabled in the
+     * environment. Indicates whether SDN policies should be bypassed for this network interface. By default, SDN is
+     * enabled. Set this value to true only if you want to disable SDN for the network interface.
+     * 
+     * @param bypassSdnPolicies the bypassSdnPolicies value to set.
+     * @return the NetworkInterfacesUpdateProperties object itself.
+     */
+    public NetworkInterfacesUpdateProperties withBypassSdnPolicies(Boolean bypassSdnPolicies) {
+        this.bypassSdnPolicies = bypassSdnPolicies;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -83,6 +113,7 @@ public final class NetworkInterfacesUpdateProperties implements JsonSerializable
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("networkSecurityGroup", this.networkSecurityGroup);
         jsonWriter.writeJsonField("dnsSettings", this.dnsSettings);
+        jsonWriter.writeBooleanField("bypassSdnPolicies", this.bypassSdnPolicies);
         return jsonWriter.writeEndObject();
     }
 
@@ -95,24 +126,20 @@ public final class NetworkInterfacesUpdateProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the NetworkInterfacesUpdateProperties.
      */
     public static NetworkInterfacesUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkInterfacesUpdateProperties deserializedNetworkInterfacesUpdateProperties
-                = new NetworkInterfacesUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkInterfacesUpdateProperties::new,
+            (deserializedNetworkInterfacesUpdateProperties, fieldName, reader) -> {
                 if ("networkSecurityGroup".equals(fieldName)) {
                     deserializedNetworkInterfacesUpdateProperties.networkSecurityGroup
                         = NetworkSecurityGroupArmReference.fromJson(reader);
                 } else if ("dnsSettings".equals(fieldName)) {
                     deserializedNetworkInterfacesUpdateProperties.dnsSettings = InterfaceDNSSettings.fromJson(reader);
+                } else if ("bypassSdnPolicies".equals(fieldName)) {
+                    deserializedNetworkInterfacesUpdateProperties.bypassSdnPolicies
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkInterfacesUpdateProperties;
-        });
+            });
     }
 }

@@ -1,14 +1,13 @@
 # Release History
 
-## 1.0.0-beta.70 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+## 1.0.0-beta.70 (2026-12-02)
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
+- Upgraded `azure-core-experimental` from `1.0.0-beta.72` to `1.0.0-beta.73`.
 
 ## 1.0.0-beta.69 (2026-10-27)
 

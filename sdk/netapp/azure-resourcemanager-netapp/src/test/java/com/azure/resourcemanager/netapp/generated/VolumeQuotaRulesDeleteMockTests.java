@@ -28,8 +28,7 @@ public final class VolumeQuotaRulesDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumeQuotaRules()
-            .delete("vgmfalkzazmgok", "dgjqafkmkro", "zrthqet", "pqrtvaoznqni", "iezeagm",
-                com.azure.core.util.Context.NONE);
+            .delete("xolriy", "h", "beivdlhydwbdbfg", "lpu", "ytjlkesmmpath", com.azure.core.util.Context.NONE);
 
     }
 }

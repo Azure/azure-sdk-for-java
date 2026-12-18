@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class ExternalCachesListByParentSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalCaches_ListByParent.json
+     * x-ms-original-file: 2026-10-15-preview/ExternalCaches_ListByParent.json
      */
     /**
      * Sample code: ExternalCaches_ListByParent.

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.fluent.models.BackupPolicyProperties;
 import java.io.IOException;
@@ -291,12 +290,8 @@ public final class BackupPolicyPatch implements JsonSerializable<BackupPolicyPat
      * @throws IOException If an error occurs while reading the BackupPolicyPatch.
      */
     public static BackupPolicyPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupPolicyPatch deserializedBackupPolicyPatch = new BackupPolicyPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BackupPolicyPatch::new, (deserializedBackupPolicyPatch, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedBackupPolicyPatch.location = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -313,9 +308,6 @@ public final class BackupPolicyPatch implements JsonSerializable<BackupPolicyPat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupPolicyPatch;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resources.deployments.implementation;
 
+import static com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.deployments.fluent.DeploymentOperationsClient;
 import com.azure.resourcemanager.resources.deployments.fluent.models.DeploymentOperationInner;
 import com.azure.resourcemanager.resources.deployments.implementation.models.DeploymentOperationsListResult;
@@ -321,6 +322,8 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a deployments operation.
      * 
@@ -335,11 +338,8 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentOperationInner>> getAtScopeWithResponseAsync(String scope, String deploymentName,
         String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                deploymentName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            deploymentName, operationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -359,37 +359,15 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentOperationInner> getAtScopeWithResponse(String scope, String deploymentName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getAtScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, deploymentName,
-            operationId, accept, context);
+            operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentOperationInner getAtScope(String scope, String deploymentName, String operationId) {
         return getAtScopeWithResponse(scope, deploymentName, operationId, Context.NONE).getValue();
@@ -410,13 +388,12 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listAtScopeSinglePageAsync(String scope,
         String deploymentName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                deploymentName, top, accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, deploymentName, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -459,27 +436,6 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      * @param scope The fully qualified Azure Resource manager identifier of the resource.
      * @param deploymentName The name of the deployment.
      * @param top The number of results to return.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentOperationInner> listAtScopeSinglePage(String scope, String deploymentName,
-        Integer top) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res = service.listAtScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), scope, deploymentName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -489,42 +445,19 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtScopeSinglePage(String scope, String deploymentName,
         Integer top, Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res = service.listAtScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), scope, deploymentName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), scope, deploymentName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param deploymentName The name of the deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtScope(String scope, String deploymentName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listAtScopeSinglePage(scope, deploymentName, top),
-            nextLink -> listAtScopeNextSinglePage(nextLink));
+        return listAtScope(scope, deploymentName, top, Context.NONE);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtScope(String scope, String deploymentName, Integer top,
         Context context) {
@@ -545,11 +478,8 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentOperationInner>> getAtTenantScopeWithResponseAsync(String deploymentName,
         String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                deploymentName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
+            deploymentName, operationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -568,35 +498,15 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentOperationInner> getAtTenantScopeWithResponse(String deploymentName, String operationId,
         Context context) {
-        final String accept = "application/json";
         return service.getAtTenantScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), deploymentName,
-            operationId, accept, context);
+            operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentOperationInner getAtTenantScope(String deploymentName, String operationId) {
         return getAtTenantScopeWithResponse(deploymentName, operationId, Context.NONE).getValue();
@@ -616,13 +526,12 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listAtTenantScopeSinglePageAsync(String deploymentName,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                deploymentName, top, accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(), deploymentName, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -662,25 +571,6 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      * 
      * @param deploymentName The name of the deployment.
      * @param top The number of results to return.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentOperationInner> listAtTenantScopeSinglePage(String deploymentName, Integer top) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res = service.listAtTenantScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), deploymentName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -690,40 +580,19 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtTenantScopeSinglePage(String deploymentName, Integer top,
         Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res = service.listAtTenantScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), deploymentName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), deploymentName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtTenantScope(String deploymentName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listAtTenantScopeSinglePage(deploymentName, top),
-            nextLink -> listAtTenantScopeNextSinglePage(nextLink));
+        return listAtTenantScope(deploymentName, top, Context.NONE);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtTenantScope(String deploymentName, Integer top,
         Context context) {
@@ -745,11 +614,9 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentOperationInner>> getAtManagementGroupScopeWithResponseAsync(String groupId,
         String deploymentName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtManagementGroupScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), groupId, deploymentName, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -770,37 +637,15 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param groupId The management group ID.
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentOperationInner> getAtManagementGroupScopeWithResponse(String groupId,
         String deploymentName, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getAtManagementGroupScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), groupId,
-            deploymentName, operationId, accept, context);
+            deploymentName, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param groupId The management group ID.
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentOperationInner getAtManagementGroupScope(String groupId, String deploymentName,
         String operationId) {
@@ -822,13 +667,12 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listAtManagementGroupScopeSinglePageAsync(String groupId,
         String deploymentName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), groupId, deploymentName, top, accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtManagementGroupScope(this.client.getEndpoint(), this.client.getApiVersion(), groupId,
+                    deploymentName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -872,27 +716,6 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      * @param groupId The management group ID.
      * @param deploymentName The name of the deployment.
      * @param top The number of results to return.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentOperationInner> listAtManagementGroupScopeSinglePage(String groupId,
-        String deploymentName, Integer top) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res = service.listAtManagementGroupScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), groupId, deploymentName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param groupId The management group ID.
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -902,42 +725,19 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtManagementGroupScopeSinglePage(String groupId,
         String deploymentName, Integer top, Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res = service.listAtManagementGroupScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), groupId, deploymentName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), groupId, deploymentName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param groupId The management group ID.
-     * @param deploymentName The name of the deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtManagementGroupScope(String groupId, String deploymentName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listAtManagementGroupScopeSinglePage(groupId, deploymentName, top),
-            nextLink -> listAtManagementGroupScopeNextSinglePage(nextLink));
+        return listAtManagementGroupScope(groupId, deploymentName, top, Context.NONE);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param groupId The management group ID.
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtManagementGroupScope(String groupId, String deploymentName,
         Integer top, Context context) {
@@ -958,12 +758,10 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentOperationInner>> getAtSubscriptionScopeWithResponseAsync(String deploymentName,
         String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getAtSubscriptionScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), deploymentName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAtSubscriptionScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deploymentName, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -982,35 +780,15 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentOperationInner> getAtSubscriptionScopeWithResponse(String deploymentName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getAtSubscriptionScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deploymentName, operationId, accept, context);
+            this.client.getSubscriptionId(), deploymentName, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentOperationInner getAtSubscriptionScope(String deploymentName, String operationId) {
         return getAtSubscriptionScopeWithResponse(deploymentName, operationId, Context.NONE).getValue();
@@ -1030,13 +808,12 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listAtSubscriptionScopeSinglePageAsync(String deploymentName,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtSubscriptionScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, top, accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtSubscriptionScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), deploymentName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1076,26 +853,6 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      * 
      * @param deploymentName The name of the deployment.
      * @param top The number of results to return.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentOperationInner> listAtSubscriptionScopeSinglePage(String deploymentName,
-        Integer top) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res = service.listAtSubscriptionScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1105,40 +862,20 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtSubscriptionScopeSinglePage(String deploymentName,
         Integer top, Context context) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res = service.listAtSubscriptionScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), deploymentName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DeploymentOperationsListResult> res
+            = service.listAtSubscriptionScopeSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deploymentName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtSubscriptionScope(String deploymentName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listAtSubscriptionScopeSinglePage(deploymentName, top),
-            nextLink -> listAtSubscriptionScopeNextSinglePage(nextLink));
+        return listAtSubscriptionScope(deploymentName, top, Context.NONE);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listAtSubscriptionScope(String deploymentName, Integer top,
         Context context) {
@@ -1160,11 +897,10 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentOperationInner>> getWithResponseAsync(String resourceGroupName,
         String deploymentName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceGroupName, deploymentName, operationId, this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceGroupName,
+                deploymentName, operationId, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1185,37 +921,15 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentOperationInner> getWithResponse(String resourceGroupName, String deploymentName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceGroupName,
-            deploymentName, operationId, this.client.getSubscriptionId(), accept, context);
+            deploymentName, operationId, this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a deployments operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of the deployment.
-     * @param operationId The ID of the operation to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a deployments operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentOperationInner get(String resourceGroupName, String deploymentName, String operationId) {
         return getWithResponse(resourceGroupName, deploymentName, operationId, Context.NONE).getValue();
@@ -1236,13 +950,12 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String deploymentName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, top, accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, deploymentName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1279,28 +992,6 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
         final Integer top = null;
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName, deploymentName, top),
             nextLink -> listNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentOperationInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String deploymentName, Integer top) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -1318,44 +1009,21 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listByResourceGroupSinglePage(String resourceGroupName,
         String deploymentName, Integer top, Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of the deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listByResourceGroup(String resourceGroupName,
         String deploymentName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, deploymentName, top),
-            nextLink -> listNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, deploymentName, top, Context.NONE);
     }
 
-    /**
-     * Gets all deployments operations for a deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of the deployment.
-     * @param top The number of results to return.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deployments operations for a deployment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeploymentOperationInner> listByResourceGroup(String resourceGroupName, String deploymentName,
         Integer top, Context context) {
@@ -1375,12 +1043,10 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listAtScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAtScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1394,11 +1060,7 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtScopeNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res
-            = service.listAtScopeNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listAtScopeNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1413,11 +1075,9 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtScopeNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res
-            = service.listAtScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAtScopeNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1432,12 +1092,10 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listAtTenantScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1451,11 +1109,7 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtTenantScopeNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res
-            = service.listAtTenantScopeNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listAtTenantScopeNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1470,11 +1124,9 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtTenantScopeNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res
-            = service.listAtTenantScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAtTenantScopeNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1490,13 +1142,11 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>>
         listAtManagementGroupScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAtManagementGroupScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtManagementGroupScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1510,11 +1160,7 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtManagementGroupScopeNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res
-            = service.listAtManagementGroupScopeNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listAtManagementGroupScopeNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1530,11 +1176,9 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtManagementGroupScopeNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res
-            = service.listAtManagementGroupScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DeploymentOperationsListResult> res = service.listAtManagementGroupScopeNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1549,13 +1193,11 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listAtSubscriptionScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAtSubscriptionScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtSubscriptionScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1569,11 +1211,7 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtSubscriptionScopeNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res
-            = service.listAtSubscriptionScopeNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listAtSubscriptionScopeNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1589,11 +1227,9 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listAtSubscriptionScopeNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res
-            = service.listAtSubscriptionScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAtSubscriptionScopeNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1608,11 +1244,10 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentOperationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentOperationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1626,11 +1261,7 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DeploymentOperationsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1645,10 +1276,8 @@ public final class DeploymentOperationsClientImpl implements DeploymentOperation
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentOperationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentOperationsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

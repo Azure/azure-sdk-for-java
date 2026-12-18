@@ -20,7 +20,7 @@ public final class SvmPeersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Failed\",\"acceptCommand\":\"dueurgmcdcpkshl\",\"anfSvmName\":\"ermhzicsbfdjhyaa\",\"externalSvmResourceId\":\"yukibxigl\",\"status\":\"Error\",\"peerTypes\":[\"Cache\",\"Replication\",\"Replication\"],\"hybridReplicationResourceIds\":[\"piilhvtozy\",\"gjjnxkbylhyyx\"],\"externalCacheConnectionResourceIds\":[\"klvqzrwtrdgscn\",\"q\",\"on\"]},\"id\":\"nwxlwm\",\"name\":\"zyohxpthc\",\"type\":\"opvkvtwfves\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"acceptCommand\":\"otxjqfiafcnlrtbf\",\"anfSvmName\":\"zzcaoijolbuauk\",\"externalSvmResourceId\":\"ieopexelxqdwr\",\"status\":\"Pending\",\"peerTypes\":[\"Replication\",\"Cache\",\"Cache\",\"Replication\"],\"hybridReplicationResourceIds\":[\"xyxyaux\",\"eddobmcnltm\",\"ytkujsq\"],\"externalCacheConnectionResourceIds\":[\"moxfablq\",\"pwbmwhria\",\"iwrycgnwplrrb\",\"hctsbbibti\"]},\"id\":\"hqvumspbfs\",\"name\":\"eqbbewfcuqfpy\",\"type\":\"xmzrmtmvwitu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,7 @@ public final class SvmPeersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SvmPeer response = manager.svmPeers()
-            .getWithResponse("thojvlirknucos", "wrdtnagzlgpy", "ixihzqj", "tsmuydqftt",
-                com.azure.core.util.Context.NONE)
+            .getWithResponse("oikvntwcz", "zwushlcxpblal", "hezpfkissaidqzs", "aoq", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

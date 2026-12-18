@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.ImmutabilityPolicyState;
 import java.io.IOException;
@@ -167,12 +166,8 @@ public final class ImmutabilityPolicyProperty implements JsonSerializable<Immuta
      * @throws IOException If an error occurs while reading the ImmutabilityPolicyProperty.
      */
     public static ImmutabilityPolicyProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImmutabilityPolicyProperty deserializedImmutabilityPolicyProperty = new ImmutabilityPolicyProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImmutabilityPolicyProperty::new, (deserializedImmutabilityPolicyProperty, fieldName, reader) -> {
                 if ("immutabilityPeriodSinceCreationInDays".equals(fieldName)) {
                     deserializedImmutabilityPolicyProperty.immutabilityPeriodSinceCreationInDays
                         = reader.getNullable(JsonReader::getInt);
@@ -188,9 +183,6 @@ public final class ImmutabilityPolicyProperty implements JsonSerializable<Immuta
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImmutabilityPolicyProperty;
-        });
+            });
     }
 }

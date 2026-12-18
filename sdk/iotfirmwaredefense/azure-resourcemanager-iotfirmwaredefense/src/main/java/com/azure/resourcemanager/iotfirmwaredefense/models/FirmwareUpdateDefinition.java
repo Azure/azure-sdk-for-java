@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.models.FirmwareProperties;
 import java.io.IOException;
@@ -250,20 +249,13 @@ public final class FirmwareUpdateDefinition implements JsonSerializable<Firmware
      * @throws IOException If an error occurs while reading the FirmwareUpdateDefinition.
      */
     public static FirmwareUpdateDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FirmwareUpdateDefinition deserializedFirmwareUpdateDefinition = new FirmwareUpdateDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FirmwareUpdateDefinition::new, (deserializedFirmwareUpdateDefinition, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedFirmwareUpdateDefinition.innerProperties = FirmwareProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFirmwareUpdateDefinition;
-        });
+            });
     }
 }

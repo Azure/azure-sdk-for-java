@@ -14,24 +14,24 @@ public final class ElasticSnapshotPolicyListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotPolicyListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1032805283,\"minute\":651205055},\"dailySchedule\":{\"snapshotsToKeep\":1814010794,\"hour\":647288572,\"minute\":1928163279},\"weeklySchedule\":{\"snapshotsToKeep\":1599245989,\"days\":[\"Wednesday\"],\"hour\":1937171303,\"minute\":762506077},\"monthlySchedule\":{\"snapshotsToKeep\":1244000330,\"daysOfMonth\":[2086359092,1766565045],\"hour\":935856484,\"minute\":1659449391},\"policyStatus\":\"Enabled\",\"provisioningState\":\"Updating\"},\"eTag\":\"atutmzlbiojlvfhr\",\"location\":\"pn\",\"tags\":{\"ochpprpr\":\"cwwyyur\",\"bzpcpiljhahzvec\":\"nmokayzejnhlbk\",\"lewjwiuubwef\":\"ndbnwieh\",\"ex\":\"sfapaqtferrq\"},\"id\":\"kmfx\",\"name\":\"pjwogqqno\",\"type\":\"pud\"}],\"nextLink\":\"abtqwpwyawbzasqb\"}")
+            "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1669443889,\"minute\":421768288},\"dailySchedule\":{\"snapshotsToKeep\":1339510924,\"hour\":103329344,\"minute\":1951523520},\"weeklySchedule\":{\"snapshotsToKeep\":688552710,\"days\":[\"Saturday\",\"Sunday\"],\"hour\":1366759744,\"minute\":1135076177},\"monthlySchedule\":{\"snapshotsToKeep\":49415369,\"daysOfMonth\":[1942149440,363300411,544551306],\"hour\":921709774,\"minute\":1170067597},\"policyStatus\":\"Enabled\",\"provisioningState\":\"Failed\"},\"eTag\":\"iljhahz\",\"location\":\"chndbnwie\",\"tags\":{\"fqsfa\":\"ewjwiuubw\",\"wexjkmfxapjwogq\":\"aqtferr\",\"awbzasqb\":\"nobpudcdabtqwpw\"},\"id\":\"clj\",\"name\":\"kyexaoguyaipi\",\"type\":\"sdaultxij\"}],\"nextLink\":\"mfqwa\"}")
             .toObject(ElasticSnapshotPolicyListResult.class);
-        Assertions.assertEquals("pn", model.value().get(0).location());
-        Assertions.assertEquals("cwwyyur", model.value().get(0).tags().get("ochpprpr"));
-        Assertions.assertEquals(1032805283, model.value().get(0).properties().hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(651205055, model.value().get(0).properties().hourlySchedule().minute());
-        Assertions.assertEquals(1814010794, model.value().get(0).properties().dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(647288572, model.value().get(0).properties().dailySchedule().hour());
-        Assertions.assertEquals(1928163279, model.value().get(0).properties().dailySchedule().minute());
-        Assertions.assertEquals(1599245989, model.value().get(0).properties().weeklySchedule().snapshotsToKeep());
-        Assertions.assertEquals(DayOfWeek.WEDNESDAY, model.value().get(0).properties().weeklySchedule().days().get(0));
-        Assertions.assertEquals(1937171303, model.value().get(0).properties().weeklySchedule().hour());
-        Assertions.assertEquals(762506077, model.value().get(0).properties().weeklySchedule().minute());
-        Assertions.assertEquals(1244000330, model.value().get(0).properties().monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(2086359092, model.value().get(0).properties().monthlySchedule().daysOfMonth().get(0));
-        Assertions.assertEquals(935856484, model.value().get(0).properties().monthlySchedule().hour());
-        Assertions.assertEquals(1659449391, model.value().get(0).properties().monthlySchedule().minute());
+        Assertions.assertEquals("chndbnwie", model.value().get(0).location());
+        Assertions.assertEquals("ewjwiuubw", model.value().get(0).tags().get("fqsfa"));
+        Assertions.assertEquals(1669443889, model.value().get(0).properties().hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(421768288, model.value().get(0).properties().hourlySchedule().minute());
+        Assertions.assertEquals(1339510924, model.value().get(0).properties().dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(103329344, model.value().get(0).properties().dailySchedule().hour());
+        Assertions.assertEquals(1951523520, model.value().get(0).properties().dailySchedule().minute());
+        Assertions.assertEquals(688552710, model.value().get(0).properties().weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals(DayOfWeek.SATURDAY, model.value().get(0).properties().weeklySchedule().days().get(0));
+        Assertions.assertEquals(1366759744, model.value().get(0).properties().weeklySchedule().hour());
+        Assertions.assertEquals(1135076177, model.value().get(0).properties().weeklySchedule().minute());
+        Assertions.assertEquals(49415369, model.value().get(0).properties().monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1942149440, model.value().get(0).properties().monthlySchedule().daysOfMonth().get(0));
+        Assertions.assertEquals(921709774, model.value().get(0).properties().monthlySchedule().hour());
+        Assertions.assertEquals(1170067597, model.value().get(0).properties().monthlySchedule().minute());
         Assertions.assertEquals(PolicyStatus.ENABLED, model.value().get(0).properties().policyStatus());
-        Assertions.assertEquals("abtqwpwyawbzasqb", model.nextLink());
+        Assertions.assertEquals("mfqwa", model.nextLink());
     }
 }

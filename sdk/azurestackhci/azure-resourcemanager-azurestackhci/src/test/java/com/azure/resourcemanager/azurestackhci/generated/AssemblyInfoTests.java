@@ -11,7 +11,7 @@ public final class AssemblyInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AssemblyInfo model = BinaryData.fromString(
-            "{\"packageVersion\":\"hjjklff\",\"payload\":[{\"identifier\":\"wqlgzrf\",\"hash\":\"eyebizikayuhql\",\"fileName\":\"bs\",\"url\":\"bqwrvtldgm\"}]}")
+            "{\"packageVersion\":\"auwjuetaebu\",\"payload\":[{\"identifier\":\"movsmzlxwabmqoe\",\"hash\":\"ifrvtpu\",\"fileName\":\"jmqlgkfb\",\"url\":\"doaon\"},{\"identifier\":\"jcntuj\",\"hash\":\"c\",\"fileName\":\"df\",\"url\":\"waezkojvd\"},{\"identifier\":\"zfoqouicybxar\",\"hash\":\"szufoxciqopidoa\",\"fileName\":\"iodhkhazxkhnz\",\"url\":\"nlwntoe\"},{\"identifier\":\"kdwbwhkszz\",\"hash\":\"rvexztvb\",\"fileName\":\"gsfraoyzkoow\",\"url\":\"mnguxawqaldsyu\"}]}")
             .toObject(AssemblyInfo.class);
     }
 

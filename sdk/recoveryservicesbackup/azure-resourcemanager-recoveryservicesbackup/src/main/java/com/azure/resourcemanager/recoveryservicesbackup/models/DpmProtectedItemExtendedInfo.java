@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -419,12 +418,9 @@ public final class DpmProtectedItemExtendedInfo implements JsonSerializable<DpmP
      * @throws IOException If an error occurs while reading the DpmProtectedItemExtendedInfo.
      */
     public static DpmProtectedItemExtendedInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DpmProtectedItemExtendedInfo deserializedDpmProtectedItemExtendedInfo = new DpmProtectedItemExtendedInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DpmProtectedItemExtendedInfo::new,
+            (deserializedDpmProtectedItemExtendedInfo, fieldName, reader) -> {
                 if ("protectableObjectLoadPath".equals(fieldName)) {
                     Map<String, String> protectableObjectLoadPath = reader.readMap(reader1 -> reader1.getString());
                     deserializedDpmProtectedItemExtendedInfo.protectableObjectLoadPath = protectableObjectLoadPath;
@@ -465,9 +461,6 @@ public final class DpmProtectedItemExtendedInfo implements JsonSerializable<DpmP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDpmProtectedItemExtendedInfo;
-        });
+            });
     }
 }

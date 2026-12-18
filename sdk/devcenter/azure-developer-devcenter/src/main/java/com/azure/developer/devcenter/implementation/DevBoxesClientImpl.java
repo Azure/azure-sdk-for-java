@@ -4,6 +4,8 @@
 
 package com.azure.developer.devcenter.implementation;
 
+import static com.azure.developer.devcenter.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -30,7 +32,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -726,6 +727,8 @@ public final class DevBoxesClientImpl {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists available pools.
      * <p><strong>Response Body Schema</strong></p>
@@ -775,12 +778,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listPoolsSinglePageAsync(String projectName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listPools(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                projectName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -886,11 +888,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolsSinglePage(String projectName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listPoolsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            projectName, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -998,9 +999,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getPoolWithResponseAsync(String projectName, String poolName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getPool(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), projectName, poolName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), projectName, poolName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1053,9 +1053,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getPoolWithResponse(String projectName, String poolName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getPoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, poolName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1087,12 +1086,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSchedulesSinglePageAsync(String projectName, String poolName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listSchedules(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, poolName, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                projectName, poolName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1158,11 +1156,10 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSchedulesSinglePage(String projectName, String poolName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listSchedulesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            projectName, poolName, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            projectName, poolName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1228,10 +1225,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getScheduleWithResponseAsync(String projectName, String poolName,
         String scheduleName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getSchedule(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, poolName, scheduleName, accept, requestOptions, context));
+                projectName, poolName, scheduleName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1263,9 +1259,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getScheduleWithResponse(String projectName, String poolName, String scheduleName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, poolName,
-            scheduleName, accept, requestOptions, Context.NONE);
+            scheduleName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1322,12 +1317,11 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listAllDevBoxes(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1443,11 +1437,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listAllDevBoxesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1567,12 +1560,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesByUserSinglePageAsync(String userId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listAllDevBoxesByUser(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), userId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1692,11 +1684,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesByUserSinglePage(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listAllDevBoxesByUserSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), userId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1819,12 +1810,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDevBoxesSinglePageAsync(String projectName, String userId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDevBoxes(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, userId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                projectName, userId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1947,11 +1937,10 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDevBoxesSinglePage(String projectName, String userId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listDevBoxesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            projectName, userId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            projectName, userId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2075,9 +2064,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDevBoxWithResponseAsync(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getDevBox(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), projectName, userId, devBoxName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2138,9 +2127,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
-            devBoxName, accept, requestOptions, Context.NONE);
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2245,11 +2233,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> createDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.createDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, userId, devBoxName, contentType, accept, body, requestOptions, context));
+                projectName, userId, devBoxName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2354,10 +2340,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createDevBoxWithResponse(String projectName, String userId, String devBoxName,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
-            devBoxName, contentType, accept, body, requestOptions, Context.NONE);
+            devBoxName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -2849,9 +2833,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> deleteDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.deleteDevBox(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), projectName, userId, devBoxName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.deleteDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2890,9 +2874,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
-            devBoxName, accept, requestOptions, Context.NONE);
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3120,9 +3103,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> startDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.startDevBox(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), projectName, userId, devBoxName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.startDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3161,9 +3144,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.startDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
-            devBoxName, accept, requestOptions, Context.NONE);
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3398,9 +3380,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> stopDevBoxWithResponseAsync(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.stopDevBox(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), projectName, userId, devBoxName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.stopDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3446,9 +3428,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.stopDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
-            devBoxName, accept, requestOptions, Context.NONE);
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3704,9 +3685,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> restartDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.restartDevBox(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), projectName, userId, devBoxName, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.restartDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3745,9 +3726,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.restartDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
-            devBoxName, accept, requestOptions, Context.NONE);
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3965,9 +3945,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRemoteConnectionWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getRemoteConnection(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), projectName, userId, devBoxName, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getRemoteConnection(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3997,9 +3977,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRemoteConnectionWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRemoteConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
-            userId, devBoxName, accept, requestOptions, Context.NONE);
+            userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4035,12 +4014,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDevBoxActionsSinglePageAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDevBoxActions(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, userId, devBoxName, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4114,12 +4092,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDevBoxActionsSinglePage(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
             = service.listDevBoxActionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
-                userId, devBoxName, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+                userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4194,10 +4171,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDevBoxActionWithResponseAsync(String projectName, String userId,
         String devBoxName, String actionName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getDevBoxAction(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, userId, devBoxName, actionName, accept, requestOptions, context));
+                projectName, userId, devBoxName, actionName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4233,9 +4209,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDevBoxActionWithResponse(String projectName, String userId, String devBoxName,
         String actionName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDevBoxActionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
-            userId, devBoxName, actionName, accept, requestOptions, Context.NONE);
+            userId, devBoxName, actionName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4318,10 +4293,9 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> delayActionWithResponseAsync(String projectName, String userId, String devBoxName,
         String actionName, OffsetDateTime delayUntil, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.delayAction(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, userId, devBoxName, actionName, delayUntil, accept, requestOptions, context));
+                projectName, userId, devBoxName, actionName, delayUntil, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4358,9 +4332,8 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> delayActionWithResponse(String projectName, String userId, String devBoxName,
         String actionName, OffsetDateTime delayUntil, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.delayActionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
-            devBoxName, actionName, delayUntil, accept, requestOptions, Context.NONE);
+            devBoxName, actionName, delayUntil, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4404,12 +4377,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> delayAllActionsSinglePageAsync(String projectName, String userId,
         String devBoxName, OffsetDateTime delayUntil, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.delayAllActions(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                projectName, userId, devBoxName, delayUntil, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                projectName, userId, devBoxName, delayUntil, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4500,12 +4472,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> delayAllActionsSinglePage(String projectName, String userId, String devBoxName,
         OffsetDateTime delayUntil, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
             = service.delayAllActionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
-                userId, devBoxName, delayUntil, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+                userId, devBoxName, delayUntil, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4605,12 +4576,10 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listPoolsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listPoolsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listPoolsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4661,11 +4630,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listPoolsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listPoolsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4696,12 +4664,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSchedulesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listSchedulesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listSchedulesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4730,11 +4697,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSchedulesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listSchedulesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listSchedulesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4793,12 +4759,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listAllDevBoxesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listAllDevBoxesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4855,11 +4820,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listAllDevBoxesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listAllDevBoxesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4918,11 +4882,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesByUserNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listAllDevBoxesByUserNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listAllDevBoxesByUserNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4980,11 +4944,10 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesByUserNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listAllDevBoxesByUserNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listAllDevBoxesByUserNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5043,12 +5006,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDevBoxesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listDevBoxesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listDevBoxesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5105,11 +5067,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDevBoxesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listDevBoxesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listDevBoxesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5142,12 +5103,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDevBoxActionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listDevBoxActionsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listDevBoxActionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5178,11 +5138,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDevBoxActionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listDevBoxActionsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listDevBoxActionsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5222,12 +5181,11 @@ public final class DevBoxesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> delayAllActionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.delayAllActionsNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.delayAllActionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5265,11 +5223,10 @@ public final class DevBoxesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> delayAllActionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.delayAllActionsNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.delayAllActionsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

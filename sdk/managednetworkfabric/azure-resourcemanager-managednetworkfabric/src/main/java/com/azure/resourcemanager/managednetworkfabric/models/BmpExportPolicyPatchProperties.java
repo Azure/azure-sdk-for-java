@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -68,13 +67,8 @@ public final class BmpExportPolicyPatchProperties implements JsonSerializable<Bm
      * @throws IOException If an error occurs while reading the BmpExportPolicyPatchProperties.
      */
     public static BmpExportPolicyPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BmpExportPolicyPatchProperties deserializedBmpExportPolicyPatchProperties
-                = new BmpExportPolicyPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BmpExportPolicyPatchProperties::new, (deserializedBmpExportPolicyPatchProperties, fieldName, reader) -> {
                 if ("exportPolicies".equals(fieldName)) {
                     List<BmpExportPolicy> exportPolicies
                         = reader.readArray(reader1 -> BmpExportPolicy.fromString(reader1.getString()));
@@ -82,9 +76,6 @@ public final class BmpExportPolicyPatchProperties implements JsonSerializable<Bm
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBmpExportPolicyPatchProperties;
-        });
+            });
     }
 }

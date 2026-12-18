@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class ClusterAvailableVersion implements JsonSerializable<ClusterAv
      * @throws IOException If an error occurs while reading the ClusterAvailableVersion.
      */
     public static ClusterAvailableVersion fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterAvailableVersion deserializedClusterAvailableVersion = new ClusterAvailableVersion();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterAvailableVersion::new, (deserializedClusterAvailableVersion, fieldName, reader) -> {
                 if ("supportExpiryDate".equals(fieldName)) {
                     deserializedClusterAvailableVersion.supportExpiryDate = reader.getString();
                 } else if ("targetClusterVersion".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class ClusterAvailableVersion implements JsonSerializable<ClusterAv
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterAvailableVersion;
-        });
+            });
     }
 }

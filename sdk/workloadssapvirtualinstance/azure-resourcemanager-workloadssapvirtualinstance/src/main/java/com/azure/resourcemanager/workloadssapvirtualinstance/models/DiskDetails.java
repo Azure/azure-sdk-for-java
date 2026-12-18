@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -145,12 +144,8 @@ public final class DiskDetails implements JsonSerializable<DiskDetails> {
      * @throws IOException If an error occurs while reading the DiskDetails.
      */
     public static DiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskDetails deserializedDiskDetails = new DiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DiskDetails::new, (deserializedDiskDetails, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedDiskDetails.sku = DiskSku.fromJson(reader);
                 } else if ("sizeGB".equals(fieldName)) {
@@ -168,9 +163,6 @@ public final class DiskDetails implements JsonSerializable<DiskDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskDetails;
-        });
+            });
     }
 }

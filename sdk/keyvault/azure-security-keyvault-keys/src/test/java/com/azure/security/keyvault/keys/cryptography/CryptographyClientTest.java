@@ -6,7 +6,6 @@ package com.azure.security.keyvault.keys.cryptography;
 import com.azure.core.http.HttpClient;
 import com.azure.core.test.TestMode;
 import com.azure.core.util.BinaryData;
-import com.azure.core.util.Configuration;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.logging.LogLevel;
 import com.azure.security.keyvault.keys.KeyClient;
@@ -53,6 +52,7 @@ import java.util.Map;
 import java.util.Random;
 
 import static com.azure.security.keyvault.keys.TestUtils.buildSyncAssertingClient;
+import static com.azure.security.keyvault.keys.TestUtils.getOptionalFixtureEndpoint;
 import static com.azure.security.keyvault.keys.cryptography.TestHelper.DISPLAY_NAME_WITH_ARGUMENTS;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -211,16 +211,15 @@ public class CryptographyClientTest extends CryptographyClientTestBase {
     @MethodSource("com.azure.security.keyvault.keys.cryptography.TestHelper#getTestParameters")
     public void secureWrapUnwrap(HttpClient httpClient, CryptographyServiceVersion serviceVersion) {
         boolean attestationConfigured = getTestMode() == TestMode.PLAYBACK
-            || Configuration.getGlobalConfiguration().get("AZURE_KEYVAULT_ATTESTATION_URL") != null;
+            || getOptionalFixtureEndpoint("AZURE_KEYVAULT_ATTESTATION_URL", null) != null;
 
         Assumptions.assumeTrue(runManagedHsmTest && attestationConfigured);
-        Assumptions.assumeTrue(serviceVersion.ordinal() >= CryptographyServiceVersion.V2026_01_01_PREVIEW.ordinal(),
-            "Secure wrap and unwrap require service version 2026-01-01-preview or newer.");
+        Assumptions.assumeTrue(serviceVersion.ordinal() >= CryptographyServiceVersion.V2026_04_01.ordinal(),
+            "Secure wrap and unwrap require service version 2026-04-01 or newer.");
 
         initializeKeyClient(httpClient);
 
-        String attestationUrl
-            = Configuration.getGlobalConfiguration().get("AZURE_KEYVAULT_ATTESTATION_URL", "https://localhost:8080");
+        String attestationUrl = getOptionalFixtureEndpoint("AZURE_KEYVAULT_ATTESTATION_URL", "https://localhost:8080");
         String releasePolicyContents = "{" + "\"anyOf\": [" + "{" + "\"allOf\": [" + "{" + "\"claim\": \"sdk-test\","
             + "\"equals\": \"true\"" + "}" + "]," + "\"authority\": \"" + attestationUrl + "\"" + "}" + "],"
             + "\"version\": \"1.0.0\"" + "}";
@@ -230,7 +229,7 @@ public class CryptographyClientTest extends CryptographyClientTestBase {
         String keyName = testResourceNamer.randomName("secureWrapKey", 25);
         CreateRsaKeyOptions createRsaKeyOptions = new CreateRsaKeyOptions(keyName).setKeySize(2048)
             .setHardwareProtected(true)
-            .setKeyOperations(KeyOperation.SECURE_WRAP_KEY, KeyOperation.SECURE_UNWRAP_KEY)
+            .setKeyOperations(KeyOperation.fromString("secureWrapKey"), KeyOperation.fromString("secureUnwrapKey"))
             .setReleasePolicy(new KeyReleasePolicy(BinaryData.fromString(releasePolicyContents)));
 
         KeyVaultKey wrappingKey = client.createRsaKey(createRsaKeyOptions);

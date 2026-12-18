@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,21 +54,14 @@ public final class CapabilityTypePropertiesRuntimeProperties
      * @throws IOException If an error occurs while reading the CapabilityTypePropertiesRuntimeProperties.
      */
     public static CapabilityTypePropertiesRuntimeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapabilityTypePropertiesRuntimeProperties deserializedCapabilityTypePropertiesRuntimeProperties
-                = new CapabilityTypePropertiesRuntimeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapabilityTypePropertiesRuntimeProperties::new,
+            (deserializedCapabilityTypePropertiesRuntimeProperties, fieldName, reader) -> {
                 if ("kind".equals(fieldName)) {
                     deserializedCapabilityTypePropertiesRuntimeProperties.kind = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapabilityTypePropertiesRuntimeProperties;
-        });
+            });
     }
 }

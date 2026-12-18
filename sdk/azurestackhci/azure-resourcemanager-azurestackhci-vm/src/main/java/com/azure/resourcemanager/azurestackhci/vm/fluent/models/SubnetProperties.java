@@ -7,11 +7,11 @@ package com.azure.resourcemanager.azurestackhci.vm.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.vm.models.IPPool;
 import com.azure.resourcemanager.azurestackhci.vm.models.IpAllocationMethodEnum;
 import com.azure.resourcemanager.azurestackhci.vm.models.NetworkSecurityGroupArmReference;
+import com.azure.resourcemanager.azurestackhci.vm.models.ProvisioningStateEnum;
 import com.azure.resourcemanager.azurestackhci.vm.models.RouteTable;
 import com.azure.resourcemanager.azurestackhci.vm.models.SubnetIpConfigurationReference;
 import java.io.IOException;
@@ -61,6 +61,11 @@ public final class SubnetProperties implements JsonSerializable<SubnetProperties
      * Vlan to use for the subnet
      */
     private Integer vlan;
+
+    /*
+     * Provisioning state of the subnet resource.
+     */
+    private ProvisioningStateEnum provisioningState;
 
     /**
      * Creates an instance of SubnetProperties class.
@@ -234,6 +239,15 @@ public final class SubnetProperties implements JsonSerializable<SubnetProperties
     }
 
     /**
+     * Get the provisioningState property: Provisioning state of the subnet resource.
+     * 
+     * @return the provisioningState value.
+     */
+    public ProvisioningStateEnum provisioningState() {
+        return this.provisioningState;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -262,12 +276,8 @@ public final class SubnetProperties implements JsonSerializable<SubnetProperties
      * @throws IOException If an error occurs while reading the SubnetProperties.
      */
     public static SubnetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubnetProperties deserializedSubnetProperties = new SubnetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubnetProperties::new, (deserializedSubnetProperties, fieldName, reader) -> {
                 if ("addressPrefix".equals(fieldName)) {
                     deserializedSubnetProperties.addressPrefix = reader.getString();
                 } else if ("addressPrefixes".equals(fieldName)) {
@@ -290,12 +300,12 @@ public final class SubnetProperties implements JsonSerializable<SubnetProperties
                     deserializedSubnetProperties.ipPools = ipPools;
                 } else if ("vlan".equals(fieldName)) {
                     deserializedSubnetProperties.vlan = reader.getNullable(JsonReader::getInt);
+                } else if ("provisioningState".equals(fieldName)) {
+                    deserializedSubnetProperties.provisioningState
+                        = ProvisioningStateEnum.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubnetProperties;
-        });
+            });
     }
 }

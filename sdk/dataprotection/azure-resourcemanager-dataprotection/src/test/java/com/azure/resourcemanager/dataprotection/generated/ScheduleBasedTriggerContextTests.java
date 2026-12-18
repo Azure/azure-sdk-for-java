@@ -17,46 +17,36 @@ public final class ScheduleBasedTriggerContextTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduleBasedTriggerContext model = BinaryData.fromString(
-            "{\"objectType\":\"ScheduleBasedTriggerContext\",\"schedule\":{\"repeatingTimeIntervals\":[\"movsmzlxwabmqoe\",\"kif\"],\"timeZone\":\"tpuqujmq\"},\"taggingCriteria\":[{\"criteria\":[{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":2595329865796026079,\"tagInfo\":{\"eTag\":\"oaongbjc\",\"id\":\"ujitcjedftww\",\"tagName\":\"ezkojvdcp\"}},{\"criteria\":[{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"}],\"isDefault\":true,\"taggingPriority\":6364486515251999629,\"tagInfo\":{\"eTag\":\"cybxa\",\"id\":\"gszufoxciqopid\",\"tagName\":\"amcio\"}},{\"criteria\":[{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":7478138751380304372,\"tagInfo\":{\"eTag\":\"khnzbonlw\",\"id\":\"oegokdwbwh\",\"tagName\":\"szzcmrvexztv\"}}]}")
+            "{\"objectType\":\"ScheduleBasedTriggerContext\",\"schedule\":{\"repeatingTimeIntervals\":[\"h\",\"nk\"],\"timeZone\":\"tkubotppn\"},\"taggingCriteria\":[{\"criteria\":[{\"objectType\":\"BackupCriteria\"}],\"isDefault\":true,\"taggingPriority\":8293741546882547786,\"tagInfo\":{\"eTag\":\"frbbc\",\"id\":\"qagt\",\"tagName\":\"tdhlfkqo\"}},{\"criteria\":[{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"},{\"objectType\":\"BackupCriteria\"}],\"isDefault\":false,\"taggingPriority\":5002482864413981754,\"tagInfo\":{\"eTag\":\"rdcnifmzzsdy\",\"id\":\"rnysux\",\"tagName\":\"prafwgckhoc\"}}]}")
             .toObject(ScheduleBasedTriggerContext.class);
-        Assertions.assertEquals("movsmzlxwabmqoe", model.schedule().repeatingTimeIntervals().get(0));
-        Assertions.assertEquals("tpuqujmq", model.schedule().timeZone());
-        Assertions.assertFalse(model.taggingCriteria().get(0).isDefault());
-        Assertions.assertEquals(2595329865796026079L, model.taggingCriteria().get(0).taggingPriority());
-        Assertions.assertEquals("ezkojvdcp", model.taggingCriteria().get(0).tagInfo().tagName());
+        Assertions.assertEquals("h", model.schedule().repeatingTimeIntervals().get(0));
+        Assertions.assertEquals("tkubotppn", model.schedule().timeZone());
+        Assertions.assertTrue(model.taggingCriteria().get(0).isDefault());
+        Assertions.assertEquals(8293741546882547786L, model.taggingCriteria().get(0).taggingPriority());
+        Assertions.assertEquals("tdhlfkqo", model.taggingCriteria().get(0).tagInfo().tagName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScheduleBasedTriggerContext model
-            = new ScheduleBasedTriggerContext()
-                .withSchedule(new BackupSchedule().withRepeatingTimeIntervals(Arrays.asList("movsmzlxwabmqoe", "kif"))
-                    .withTimeZone("tpuqujmq"))
-                .withTaggingCriteria(
-                    Arrays.asList(
-                        new TaggingCriteria()
-                            .withCriteria(
-                                Arrays.asList(new BackupCriteria(), new BackupCriteria(), new BackupCriteria()))
-                            .withIsDefault(false)
-                            .withTaggingPriority(2595329865796026079L)
-                            .withTagInfo(new RetentionTag().withTagName("ezkojvdcp")),
-                        new TaggingCriteria()
-                            .withCriteria(Arrays.asList(new BackupCriteria(), new BackupCriteria(),
-                                new BackupCriteria(), new BackupCriteria()))
-                            .withIsDefault(true)
-                            .withTaggingPriority(6364486515251999629L)
-                            .withTagInfo(new RetentionTag().withTagName("amcio")),
-                        new TaggingCriteria()
-                            .withCriteria(Arrays.asList(new BackupCriteria(), new BackupCriteria(),
-                                new BackupCriteria(), new BackupCriteria()))
-                            .withIsDefault(false)
-                            .withTaggingPriority(7478138751380304372L)
-                            .withTagInfo(new RetentionTag().withTagName("szzcmrvexztv"))));
+        ScheduleBasedTriggerContext model = new ScheduleBasedTriggerContext()
+            .withSchedule(
+                new BackupSchedule().withRepeatingTimeIntervals(Arrays.asList("h", "nk")).withTimeZone("tkubotppn"))
+            .withTaggingCriteria(Arrays.asList(
+                new TaggingCriteria().withCriteria(Arrays.asList(new BackupCriteria()))
+                    .withIsDefault(true)
+                    .withTaggingPriority(8293741546882547786L)
+                    .withTagInfo(new RetentionTag().withTagName("tdhlfkqo")),
+                new TaggingCriteria()
+                    .withCriteria(Arrays.asList(new BackupCriteria(), new BackupCriteria(), new BackupCriteria(),
+                        new BackupCriteria()))
+                    .withIsDefault(false)
+                    .withTaggingPriority(5002482864413981754L)
+                    .withTagInfo(new RetentionTag().withTagName("prafwgckhoc"))));
         model = BinaryData.fromObject(model).toObject(ScheduleBasedTriggerContext.class);
-        Assertions.assertEquals("movsmzlxwabmqoe", model.schedule().repeatingTimeIntervals().get(0));
-        Assertions.assertEquals("tpuqujmq", model.schedule().timeZone());
-        Assertions.assertFalse(model.taggingCriteria().get(0).isDefault());
-        Assertions.assertEquals(2595329865796026079L, model.taggingCriteria().get(0).taggingPriority());
-        Assertions.assertEquals("ezkojvdcp", model.taggingCriteria().get(0).tagInfo().tagName());
+        Assertions.assertEquals("h", model.schedule().repeatingTimeIntervals().get(0));
+        Assertions.assertEquals("tkubotppn", model.schedule().timeZone());
+        Assertions.assertTrue(model.taggingCriteria().get(0).isDefault());
+        Assertions.assertEquals(8293741546882547786L, model.taggingCriteria().get(0).taggingPriority());
+        Assertions.assertEquals("tdhlfkqo", model.taggingCriteria().get(0).tagInfo().tagName());
     }
 }

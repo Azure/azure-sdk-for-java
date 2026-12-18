@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.AlertsSuppressionRulesClient;
 import com.azure.resourcemanager.security.fluent.models.AlertsSuppressionRuleInner;
 import com.azure.resourcemanager.security.implementation.models.AlertsSuppressionRulesList;
@@ -108,6 +110,22 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW = "2019-01-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get dismiss rule, with name: {alertsSuppressionRuleName}, for the given subscription.
      * 
@@ -120,24 +138,17 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertsSuppressionRuleInner>> getWithResponseAsync(String alertsSuppressionRuleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRuleName, "alertsSuppressionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertsSuppressionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertsSuppressionRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                alertsSuppressionRuleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), alertsSuppressionRuleName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -154,23 +165,16 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertsSuppressionRuleInner>> getWithResponseAsync(String alertsSuppressionRuleName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRuleName, "alertsSuppressionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertsSuppressionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertsSuppressionRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            alertsSuppressionRuleName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), alertsSuppressionRuleName, APPLICATION_JSON, context);
     }
 
     /**
@@ -188,31 +192,13 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
         return getWithResponseAsync(alertsSuppressionRuleName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get dismiss rule, with name: {alertsSuppressionRuleName}, for the given subscription.
-     * 
-     * @param alertsSuppressionRuleName The unique name of the suppression alert rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dismiss rule, with name: {alertsSuppressionRuleName}, for the given subscription along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertsSuppressionRuleInner> getWithResponse(String alertsSuppressionRuleName, Context context) {
         return getWithResponseAsync(alertsSuppressionRuleName, context).block();
     }
 
-    /**
-     * Get dismiss rule, with name: {alertsSuppressionRuleName}, for the given subscription.
-     * 
-     * @param alertsSuppressionRuleName The unique name of the suppression alert rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dismiss rule, with name: {alertsSuppressionRuleName}, for the given subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AlertsSuppressionRuleInner get(String alertsSuppressionRuleName) {
         return getWithResponse(alertsSuppressionRuleName, Context.NONE).getValue();
@@ -231,32 +217,21 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertsSuppressionRuleInner>> updateWithResponseAsync(String alertsSuppressionRuleName,
         AlertsSuppressionRuleInner alertsSuppressionRule) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRuleName, "alertsSuppressionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertsSuppressionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertsSuppressionRuleName is required and cannot be null."));
-        }
-        if (alertsSuppressionRule == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter alertsSuppressionRule is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRule, "alertsSuppressionRule")) != null) {
+            return Mono.error(validationError);
         } else {
             alertsSuppressionRule.validate();
         }
-        final String apiVersion = "2019-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    alertsSuppressionRuleName, contentType, accept, alertsSuppressionRule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), alertsSuppressionRuleName,
+            APPLICATION_JSON, APPLICATION_JSON, alertsSuppressionRule, context), () -> this.client.getContext());
     }
 
     /**
@@ -273,30 +248,22 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertsSuppressionRuleInner>> updateWithResponseAsync(String alertsSuppressionRuleName,
         AlertsSuppressionRuleInner alertsSuppressionRule, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRuleName, "alertsSuppressionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertsSuppressionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertsSuppressionRuleName is required and cannot be null."));
-        }
-        if (alertsSuppressionRule == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter alertsSuppressionRule is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRule, "alertsSuppressionRule")) != null) {
+            return Mono.error(validationError);
         } else {
             alertsSuppressionRule.validate();
         }
-        final String apiVersion = "2019-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            alertsSuppressionRuleName, contentType, accept, alertsSuppressionRule, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), alertsSuppressionRuleName, APPLICATION_JSON, APPLICATION_JSON,
+            alertsSuppressionRule, context);
     }
 
     /**
@@ -316,33 +283,14 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update existing rule or create new rule if it doesn't exist.
-     * 
-     * @param alertsSuppressionRuleName The unique name of the suppression alert rule.
-     * @param alertsSuppressionRule Suppression rule object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes the suppression rule along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertsSuppressionRuleInner> updateWithResponse(String alertsSuppressionRuleName,
         AlertsSuppressionRuleInner alertsSuppressionRule, Context context) {
         return updateWithResponseAsync(alertsSuppressionRuleName, alertsSuppressionRule, context).block();
     }
 
-    /**
-     * Update existing rule or create new rule if it doesn't exist.
-     * 
-     * @param alertsSuppressionRuleName The unique name of the suppression alert rule.
-     * @param alertsSuppressionRule Suppression rule object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes the suppression rule.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AlertsSuppressionRuleInner update(String alertsSuppressionRuleName,
         AlertsSuppressionRuleInner alertsSuppressionRule) {
@@ -360,23 +308,17 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String alertsSuppressionRuleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRuleName, "alertsSuppressionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertsSuppressionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertsSuppressionRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-01-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), alertsSuppressionRuleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), alertsSuppressionRuleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -391,22 +333,16 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String alertsSuppressionRuleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(alertsSuppressionRuleName, "alertsSuppressionRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertsSuppressionRuleName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertsSuppressionRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-01-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            alertsSuppressionRuleName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), alertsSuppressionRuleName, context);
     }
 
     /**
@@ -423,29 +359,13 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
         return deleteWithResponseAsync(alertsSuppressionRuleName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete dismiss alert rule for this subscription.
-     * 
-     * @param alertsSuppressionRuleName The unique name of the suppression alert rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String alertsSuppressionRuleName, Context context) {
         return deleteWithResponseAsync(alertsSuppressionRuleName, context).block();
     }
 
-    /**
-     * Delete dismiss alert rule for this subscription.
-     * 
-     * @param alertsSuppressionRuleName The unique name of the suppression alert rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String alertsSuppressionRuleName) {
         deleteWithResponse(alertsSuppressionRuleName, Context.NONE);
@@ -463,22 +383,16 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertsSuppressionRuleInner>> listSinglePageAsync(String alertType) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2019-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                alertType, accept, context))
-            .<PagedResponse<AlertsSuppressionRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), alertType, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -494,21 +408,15 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertsSuppressionRuleInner>> listSinglePageAsync(String alertType, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2019-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), alertType, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), alertType, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -554,29 +462,14 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List of all the dismiss rules for the given subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return suppression rules list for subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertsSuppressionRuleInner> list() {
         final String alertType = null;
         return new PagedIterable<>(listAsync(alertType));
     }
 
-    /**
-     * List of all the dismiss rules for the given subscription.
-     * 
-     * @param alertType Type of the alert to get rules for.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return suppression rules list for subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertsSuppressionRuleInner> list(String alertType, Context context) {
         return new PagedIterable<>(listAsync(alertType, context));
@@ -594,18 +487,17 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertsSuppressionRuleInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AlertsSuppressionRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -621,17 +513,15 @@ public final class AlertsSuppressionRulesClientImpl implements AlertsSuppression
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertsSuppressionRuleInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

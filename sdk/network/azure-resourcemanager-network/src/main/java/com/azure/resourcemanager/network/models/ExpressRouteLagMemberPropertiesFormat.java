@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -161,13 +160,9 @@ public final class ExpressRouteLagMemberPropertiesFormat
      * @throws IOException If an error occurs while reading the ExpressRouteLagMemberPropertiesFormat.
      */
     public static ExpressRouteLagMemberPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteLagMemberPropertiesFormat deserializedExpressRouteLagMemberPropertiesFormat
-                = new ExpressRouteLagMemberPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteLagMemberPropertiesFormat::new,
+            (deserializedExpressRouteLagMemberPropertiesFormat, fieldName, reader) -> {
                 if ("interfaceName".equals(fieldName)) {
                     deserializedExpressRouteLagMemberPropertiesFormat.interfaceName = reader.getString();
                 } else if ("patchPanelId".equals(fieldName)) {
@@ -188,9 +183,6 @@ public final class ExpressRouteLagMemberPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteLagMemberPropertiesFormat;
-        });
+            });
     }
 }

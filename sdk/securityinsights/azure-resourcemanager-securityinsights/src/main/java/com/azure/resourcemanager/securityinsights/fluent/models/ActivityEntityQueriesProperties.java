@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.ActivityEntityQueriesPropertiesQueryDefinitions;
 import com.azure.resourcemanager.securityinsights.models.EntityType;
@@ -314,13 +313,8 @@ public final class ActivityEntityQueriesProperties implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the ActivityEntityQueriesProperties.
      */
     public static ActivityEntityQueriesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActivityEntityQueriesProperties deserializedActivityEntityQueriesProperties
-                = new ActivityEntityQueriesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActivityEntityQueriesProperties::new, (deserializedActivityEntityQueriesProperties, fieldName, reader) -> {
                 if ("title".equals(fieldName)) {
                     deserializedActivityEntityQueriesProperties.title = reader.getString();
                 } else if ("content".equals(fieldName)) {
@@ -354,9 +348,6 @@ public final class ActivityEntityQueriesProperties implements JsonSerializable<A
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActivityEntityQueriesProperties;
-        });
+            });
     }
 }

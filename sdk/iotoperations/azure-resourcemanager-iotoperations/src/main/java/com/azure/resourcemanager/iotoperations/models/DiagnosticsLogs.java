@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class DiagnosticsLogs implements JsonSerializable<DiagnosticsLogs> 
      * @throws IOException If an error occurs while reading the DiagnosticsLogs.
      */
     public static DiagnosticsLogs fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiagnosticsLogs deserializedDiagnosticsLogs = new DiagnosticsLogs();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiagnosticsLogs::new, (deserializedDiagnosticsLogs, fieldName, reader) -> {
                 if ("level".equals(fieldName)) {
                     deserializedDiagnosticsLogs.level = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiagnosticsLogs;
-        });
+            });
     }
 }

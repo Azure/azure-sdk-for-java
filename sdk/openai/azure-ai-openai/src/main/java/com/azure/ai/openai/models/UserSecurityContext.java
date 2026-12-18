@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -175,11 +174,8 @@ public final class UserSecurityContext implements JsonSerializable<UserSecurityC
      */
     @Generated
     public static UserSecurityContext fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserSecurityContext deserializedUserSecurityContext = new UserSecurityContext();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader, UserSecurityContext::new,
+            (deserializedUserSecurityContext, fieldName, reader) -> {
                 if ("application_name".equals(fieldName)) {
                     deserializedUserSecurityContext.applicationName = reader.getString();
                 } else if ("end_user_id".equals(fieldName)) {
@@ -191,8 +187,6 @@ public final class UserSecurityContext implements JsonSerializable<UserSecurityC
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedUserSecurityContext;
-        });
+            });
     }
 }

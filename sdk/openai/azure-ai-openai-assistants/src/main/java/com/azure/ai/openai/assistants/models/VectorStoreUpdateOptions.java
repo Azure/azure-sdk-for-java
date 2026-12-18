@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -138,11 +137,8 @@ public final class VectorStoreUpdateOptions implements JsonSerializable<VectorSt
      */
     @Generated
     public static VectorStoreUpdateOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VectorStoreUpdateOptions deserializedVectorStoreUpdateOptions = new VectorStoreUpdateOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader,
+            VectorStoreUpdateOptions::new, (deserializedVectorStoreUpdateOptions, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedVectorStoreUpdateOptions.name = reader.getString();
                 } else if ("expires_after".equals(fieldName)) {
@@ -153,8 +149,6 @@ public final class VectorStoreUpdateOptions implements JsonSerializable<VectorSt
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedVectorStoreUpdateOptions;
-        });
+            });
     }
 }

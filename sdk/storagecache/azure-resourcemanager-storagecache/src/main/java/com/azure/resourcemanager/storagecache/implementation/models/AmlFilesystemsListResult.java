@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.fluent.models.AmlFilesystemInner;
 import java.io.IOException;
@@ -73,12 +72,8 @@ public final class AmlFilesystemsListResult implements JsonSerializable<AmlFiles
      * @throws IOException If an error occurs while reading the AmlFilesystemsListResult.
      */
     public static AmlFilesystemsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AmlFilesystemsListResult deserializedAmlFilesystemsListResult = new AmlFilesystemsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AmlFilesystemsListResult::new, (deserializedAmlFilesystemsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AmlFilesystemInner> value = reader.readArray(reader1 -> AmlFilesystemInner.fromJson(reader1));
                     deserializedAmlFilesystemsListResult.value = value;
@@ -87,9 +82,6 @@ public final class AmlFilesystemsListResult implements JsonSerializable<AmlFiles
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAmlFilesystemsListResult;
-        });
+            });
     }
 }

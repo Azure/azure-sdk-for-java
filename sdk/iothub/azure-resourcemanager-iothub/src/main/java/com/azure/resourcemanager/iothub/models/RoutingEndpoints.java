@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -216,12 +215,8 @@ public final class RoutingEndpoints implements JsonSerializable<RoutingEndpoints
      * @throws IOException If an error occurs while reading the RoutingEndpoints.
      */
     public static RoutingEndpoints fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoutingEndpoints deserializedRoutingEndpoints = new RoutingEndpoints();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoutingEndpoints::new, (deserializedRoutingEndpoints, fieldName, reader) -> {
                 if ("serviceBusQueues".equals(fieldName)) {
                     List<RoutingServiceBusQueueEndpointProperties> serviceBusQueues
                         = reader.readArray(reader1 -> RoutingServiceBusQueueEndpointProperties.fromJson(reader1));
@@ -249,9 +244,6 @@ public final class RoutingEndpoints implements JsonSerializable<RoutingEndpoints
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoutingEndpoints;
-        });
+            });
     }
 }

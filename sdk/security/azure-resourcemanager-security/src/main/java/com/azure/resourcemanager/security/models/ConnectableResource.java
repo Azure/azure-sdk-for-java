@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -99,12 +98,8 @@ public final class ConnectableResource implements JsonSerializable<ConnectableRe
      * @throws IOException If an error occurs while reading the ConnectableResource.
      */
     public static ConnectableResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectableResource deserializedConnectableResource = new ConnectableResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectableResource::new, (deserializedConnectableResource, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedConnectableResource.id = reader.getString();
                 } else if ("inboundConnectedResources".equals(fieldName)) {
@@ -118,9 +113,6 @@ public final class ConnectableResource implements JsonSerializable<ConnectableRe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectableResource;
-        });
+            });
     }
 }

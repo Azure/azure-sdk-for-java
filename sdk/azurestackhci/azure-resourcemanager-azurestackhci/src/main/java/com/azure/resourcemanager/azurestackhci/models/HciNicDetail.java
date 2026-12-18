@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -265,12 +264,8 @@ public final class HciNicDetail implements JsonSerializable<HciNicDetail> {
      * @throws IOException If an error occurs while reading the HciNicDetail.
      */
     public static HciNicDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HciNicDetail deserializedHciNicDetail = new HciNicDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HciNicDetail::new, (deserializedHciNicDetail, fieldName, reader) -> {
                 if ("adapterName".equals(fieldName)) {
                     deserializedHciNicDetail.adapterName = reader.getString();
                 } else if ("interfaceDescription".equals(fieldName)) {
@@ -307,9 +302,6 @@ public final class HciNicDetail implements JsonSerializable<HciNicDetail> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHciNicDetail;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.confluent.models.SCMetadataEntity;
 import com.azure.resourcemanager.confluent.models.StreamGovernanceConfig;
@@ -94,12 +93,8 @@ public final class EnvironmentProperties implements JsonSerializable<Environment
      * @throws IOException If an error occurs while reading the EnvironmentProperties.
      */
     public static EnvironmentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnvironmentProperties deserializedEnvironmentProperties = new EnvironmentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnvironmentProperties::new, (deserializedEnvironmentProperties, fieldName, reader) -> {
                 if ("streamGovernanceConfig".equals(fieldName)) {
                     deserializedEnvironmentProperties.streamGovernanceConfig = StreamGovernanceConfig.fromJson(reader);
                 } else if ("metadata".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class EnvironmentProperties implements JsonSerializable<Environment
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnvironmentProperties;
-        });
+            });
     }
 }

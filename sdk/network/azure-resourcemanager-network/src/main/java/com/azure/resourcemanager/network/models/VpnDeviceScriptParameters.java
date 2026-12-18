@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,12 +125,8 @@ public final class VpnDeviceScriptParameters implements JsonSerializable<VpnDevi
      * @throws IOException If an error occurs while reading the VpnDeviceScriptParameters.
      */
     public static VpnDeviceScriptParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VpnDeviceScriptParameters deserializedVpnDeviceScriptParameters = new VpnDeviceScriptParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VpnDeviceScriptParameters::new, (deserializedVpnDeviceScriptParameters, fieldName, reader) -> {
                 if ("vendor".equals(fieldName)) {
                     deserializedVpnDeviceScriptParameters.vendor = reader.getString();
                 } else if ("deviceFamily".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class VpnDeviceScriptParameters implements JsonSerializable<VpnDevi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVpnDeviceScriptParameters;
-        });
+            });
     }
 }

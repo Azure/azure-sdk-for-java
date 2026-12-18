@@ -18,37 +18,49 @@ public final class ElasticExportPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticExportPolicy model = BinaryData.fromString(
-            "{\"rules\":[{\"ruleIndex\":894122283,\"unixAccessRule\":\"NoAccess\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"rfe\"],\"rootAccess\":\"Disabled\"},{\"ruleIndex\":301630864,\"unixAccessRule\":\"ReadOnly\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"ymo\",\"qhlwigdivbkbxgo\"],\"rootAccess\":\"Enabled\"}]}")
+            "{\"rules\":[{\"ruleIndex\":287245464,\"unixAccessRule\":\"ReadOnly\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"zvytnrzvuljraaer\"],\"rootAccess\":\"Disabled\"},{\"ruleIndex\":41917300,\"unixAccessRule\":\"NoAccess\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"broyla\",\"xulcdisdos\",\"jbjsvgjrwh\"],\"rootAccess\":\"Enabled\"},{\"ruleIndex\":1942791369,\"unixAccessRule\":\"NoAccess\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"cknfnwmbtmvpd\",\"jdhttzaefedxi\",\"ch\",\"phkmcrjdqnsdfz\"],\"rootAccess\":\"Disabled\"},{\"ruleIndex\":95470507,\"unixAccessRule\":\"ReadOnly\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Disabled\",\"allowedClients\":[\"jeuut\",\"wxezwzhok\"],\"rootAccess\":\"Disabled\"}]}")
             .toObject(ElasticExportPolicy.class);
-        Assertions.assertEquals(894122283, model.rules().get(0).ruleIndex());
-        Assertions.assertEquals(ElasticUnixAccessRule.NO_ACCESS, model.rules().get(0).unixAccessRule());
+        Assertions.assertEquals(287245464, model.rules().get(0).ruleIndex());
+        Assertions.assertEquals(ElasticUnixAccessRule.READ_ONLY, model.rules().get(0).unixAccessRule());
         Assertions.assertEquals(ElasticNfsv3Access.ENABLED, model.rules().get(0).nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.ENABLED, model.rules().get(0).nfsv4());
-        Assertions.assertEquals("rfe", model.rules().get(0).allowedClients().get(0));
+        Assertions.assertEquals("zvytnrzvuljraaer", model.rules().get(0).allowedClients().get(0));
         Assertions.assertEquals(ElasticRootAccess.DISABLED, model.rules().get(0).rootAccess());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticExportPolicy model = new ElasticExportPolicy().withRules(Arrays.asList(
-            new ElasticExportPolicyRule().withRuleIndex(894122283)
-                .withUnixAccessRule(ElasticUnixAccessRule.NO_ACCESS)
-                .withNfsv3(ElasticNfsv3Access.ENABLED)
-                .withNfsv4(ElasticNfsv4Access.ENABLED)
-                .withAllowedClients(Arrays.asList("rfe"))
-                .withRootAccess(ElasticRootAccess.DISABLED),
-            new ElasticExportPolicyRule().withRuleIndex(301630864)
+            new ElasticExportPolicyRule().withRuleIndex(287245464)
                 .withUnixAccessRule(ElasticUnixAccessRule.READ_ONLY)
                 .withNfsv3(ElasticNfsv3Access.ENABLED)
                 .withNfsv4(ElasticNfsv4Access.ENABLED)
-                .withAllowedClients(Arrays.asList("ymo", "qhlwigdivbkbxgo"))
-                .withRootAccess(ElasticRootAccess.ENABLED)));
+                .withAllowedClients(Arrays.asList("zvytnrzvuljraaer"))
+                .withRootAccess(ElasticRootAccess.DISABLED),
+            new ElasticExportPolicyRule().withRuleIndex(41917300)
+                .withUnixAccessRule(ElasticUnixAccessRule.NO_ACCESS)
+                .withNfsv3(ElasticNfsv3Access.ENABLED)
+                .withNfsv4(ElasticNfsv4Access.ENABLED)
+                .withAllowedClients(Arrays.asList("broyla", "xulcdisdos", "jbjsvgjrwh"))
+                .withRootAccess(ElasticRootAccess.ENABLED),
+            new ElasticExportPolicyRule().withRuleIndex(1942791369)
+                .withUnixAccessRule(ElasticUnixAccessRule.NO_ACCESS)
+                .withNfsv3(ElasticNfsv3Access.ENABLED)
+                .withNfsv4(ElasticNfsv4Access.DISABLED)
+                .withAllowedClients(Arrays.asList("cknfnwmbtmvpd", "jdhttzaefedxi", "ch", "phkmcrjdqnsdfz"))
+                .withRootAccess(ElasticRootAccess.DISABLED),
+            new ElasticExportPolicyRule().withRuleIndex(95470507)
+                .withUnixAccessRule(ElasticUnixAccessRule.READ_ONLY)
+                .withNfsv3(ElasticNfsv3Access.DISABLED)
+                .withNfsv4(ElasticNfsv4Access.DISABLED)
+                .withAllowedClients(Arrays.asList("jeuut", "wxezwzhok"))
+                .withRootAccess(ElasticRootAccess.DISABLED)));
         model = BinaryData.fromObject(model).toObject(ElasticExportPolicy.class);
-        Assertions.assertEquals(894122283, model.rules().get(0).ruleIndex());
-        Assertions.assertEquals(ElasticUnixAccessRule.NO_ACCESS, model.rules().get(0).unixAccessRule());
+        Assertions.assertEquals(287245464, model.rules().get(0).ruleIndex());
+        Assertions.assertEquals(ElasticUnixAccessRule.READ_ONLY, model.rules().get(0).unixAccessRule());
         Assertions.assertEquals(ElasticNfsv3Access.ENABLED, model.rules().get(0).nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.ENABLED, model.rules().get(0).nfsv4());
-        Assertions.assertEquals("rfe", model.rules().get(0).allowedClients().get(0));
+        Assertions.assertEquals("zvytnrzvuljraaer", model.rules().get(0).allowedClients().get(0));
         Assertions.assertEquals(ElasticRootAccess.DISABLED, model.rules().get(0).rootAccess());
     }
 }

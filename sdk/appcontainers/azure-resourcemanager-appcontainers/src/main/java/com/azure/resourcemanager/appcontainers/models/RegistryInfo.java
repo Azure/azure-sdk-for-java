@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class RegistryInfo implements JsonSerializable<RegistryInfo> {
      * @throws IOException If an error occurs while reading the RegistryInfo.
      */
     public static RegistryInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegistryInfo deserializedRegistryInfo = new RegistryInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegistryInfo::new, (deserializedRegistryInfo, fieldName, reader) -> {
                 if ("registryUrl".equals(fieldName)) {
                     deserializedRegistryInfo.registryUrl = reader.getString();
                 } else if ("registryUserName".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class RegistryInfo implements JsonSerializable<RegistryInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegistryInfo;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class WaitStatus implements JsonSerializable<WaitStatus> {
      * @throws IOException If an error occurs while reading the WaitStatus.
      */
     public static WaitStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WaitStatus deserializedWaitStatus = new WaitStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, WaitStatus::new, (deserializedWaitStatus, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedWaitStatus.status = UpdateStatus.fromJson(reader);
                 } else if ("waitDurationInSeconds".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class WaitStatus implements JsonSerializable<WaitStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWaitStatus;
-        });
+            });
     }
 }

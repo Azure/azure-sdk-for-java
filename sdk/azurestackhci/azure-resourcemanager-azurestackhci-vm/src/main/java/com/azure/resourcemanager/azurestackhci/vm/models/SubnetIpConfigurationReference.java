@@ -7,17 +7,16 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * The ARM ID for a Network Interface.
+ * The Azure Resource ID for a Network Interface.
  */
 @Fluent
 public final class SubnetIpConfigurationReference implements JsonSerializable<SubnetIpConfigurationReference> {
     /*
-     * The ARM ID for a Network Interface.
+     * The Azure Resource ID for a Network Interface.
      */
     private String id;
 
@@ -28,7 +27,7 @@ public final class SubnetIpConfigurationReference implements JsonSerializable<Su
     }
 
     /**
-     * Get the id property: The ARM ID for a Network Interface.
+     * Get the id property: The Azure Resource ID for a Network Interface.
      * 
      * @return the id value.
      */
@@ -37,7 +36,7 @@ public final class SubnetIpConfigurationReference implements JsonSerializable<Su
     }
 
     /**
-     * Set the id property: The ARM ID for a Network Interface.
+     * Set the id property: The Azure Resource ID for a Network Interface.
      * 
      * @param id the id value to set.
      * @return the SubnetIpConfigurationReference object itself.
@@ -66,21 +65,13 @@ public final class SubnetIpConfigurationReference implements JsonSerializable<Su
      * @throws IOException If an error occurs while reading the SubnetIpConfigurationReference.
      */
     public static SubnetIpConfigurationReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubnetIpConfigurationReference deserializedSubnetIpConfigurationReference
-                = new SubnetIpConfigurationReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubnetIpConfigurationReference::new, (deserializedSubnetIpConfigurationReference, fieldName, reader) -> {
                 if ("ID".equals(fieldName)) {
                     deserializedSubnetIpConfigurationReference.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubnetIpConfigurationReference;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class HealthDataClassification implements JsonSerializable<HealthDa
      * @throws IOException If an error occurs while reading the HealthDataClassification.
      */
     public static HealthDataClassification fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HealthDataClassification deserializedHealthDataClassification = new HealthDataClassification();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HealthDataClassification::new, (deserializedHealthDataClassification, fieldName, reader) -> {
                 if ("component".equals(fieldName)) {
                     deserializedHealthDataClassification.component = reader.getString();
                 } else if ("scenario".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class HealthDataClassification implements JsonSerializable<HealthDa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHealthDataClassification;
-        });
+            });
     }
 }

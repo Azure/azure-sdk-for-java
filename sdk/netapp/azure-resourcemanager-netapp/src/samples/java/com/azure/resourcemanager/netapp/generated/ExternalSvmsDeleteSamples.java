@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class ExternalSvmsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalSvms_Delete.json
+     * x-ms-original-file: 2026-10-15-preview/ExternalSvms_Delete.json
      */
     /**
      * Sample code: ExternalSvms_Delete.

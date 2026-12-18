@@ -7,7 +7,6 @@ package com.azure.resourcemanager.kubernetesconfiguration.extensions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,20 +68,13 @@ public final class ScopeCluster implements JsonSerializable<ScopeCluster> {
      * @throws IOException If an error occurs while reading the ScopeCluster.
      */
     public static ScopeCluster fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScopeCluster deserializedScopeCluster = new ScopeCluster();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ScopeCluster::new, (deserializedScopeCluster, fieldName, reader) -> {
                 if ("releaseNamespace".equals(fieldName)) {
                     deserializedScopeCluster.releaseNamespace = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScopeCluster;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.tasks.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.tasks.models.ProvisioningState;
 import com.azure.resourcemanager.containerregistry.tasks.models.RunRequest;
@@ -124,12 +123,8 @@ public final class TaskRunPropertiesInner implements JsonSerializable<TaskRunPro
      * @throws IOException If an error occurs while reading the TaskRunPropertiesInner.
      */
     public static TaskRunPropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TaskRunPropertiesInner deserializedTaskRunPropertiesInner = new TaskRunPropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TaskRunPropertiesInner::new, (deserializedTaskRunPropertiesInner, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedTaskRunPropertiesInner.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -142,9 +137,6 @@ public final class TaskRunPropertiesInner implements JsonSerializable<TaskRunPro
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTaskRunPropertiesInner;
-        });
+            });
     }
 }

@@ -45,7 +45,7 @@ public final class ExternalSvmsImpl implements ExternalSvms {
     }
 
     public void delete(String resourceGroupName, String externalClusterName, String externalSvmName) {
-        this.serviceClient().delete(resourceGroupName, externalClusterName, externalSvmName);
+        this.delete(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String externalClusterName, String externalSvmName, Context context) {
@@ -53,9 +53,7 @@ public final class ExternalSvmsImpl implements ExternalSvms {
     }
 
     public PagedIterable<ExternalSvm> listByParent(String resourceGroupName, String externalClusterName) {
-        PagedIterable<ExternalSvmInner> inner
-            = this.serviceClient().listByParent(resourceGroupName, externalClusterName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ExternalSvmImpl(inner1, this.manager()));
+        return this.listByParent(resourceGroupName, externalClusterName, Context.NONE);
     }
 
     public PagedIterable<ExternalSvm> listByParent(String resourceGroupName, String externalClusterName,
@@ -66,102 +64,36 @@ public final class ExternalSvmsImpl implements ExternalSvms {
     }
 
     public ExternalSvm getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String externalClusterName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalClusterName");
-        if (externalClusterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalClusters'.", id)));
-        }
-        String externalSvmName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalSvmName");
-        if (externalSvmName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalSvms'.", id)));
-        }
-        return this.getWithResponse(resourceGroupName, externalClusterName, externalSvmName, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<ExternalSvm> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String externalClusterName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String externalClusterName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalClusterName");
-        if (externalClusterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalClusters'.", id)));
-        }
-        String externalSvmName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "externalClusterName", "externalClusters", LOGGER);
+        String externalSvmName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalSvmName");
-        if (externalSvmName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalSvms'.", id)));
-        }
+            "externalSvmName", "externalSvms", LOGGER);
         return this.getWithResponse(resourceGroupName, externalClusterName, externalSvmName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String externalClusterName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalClusterName");
-        if (externalClusterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalClusters'.", id)));
-        }
-        String externalSvmName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalSvmName");
-        if (externalSvmName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalSvms'.", id)));
-        }
-        this.delete(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String externalClusterName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String externalClusterName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalClusterName");
-        if (externalClusterName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalClusters'.", id)));
-        }
-        String externalSvmName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "externalClusterName", "externalClusters", LOGGER);
+        String externalSvmName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/externalClusters/{externalClusterName}/externalSvms/{externalSvmName}",
-            "externalSvmName");
-        if (externalSvmName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'externalSvms'.", id)));
-        }
+            "externalSvmName", "externalSvms", LOGGER);
         this.delete(resourceGroupName, externalClusterName, externalSvmName, context);
     }
 

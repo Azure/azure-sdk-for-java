@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.EnrichmentDomainWhoisInner;
 import com.azure.resourcemanager.securityinsights.fluent.models.EnrichmentIpGeodataInner;
@@ -102,6 +103,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get geodata for a single IP address.
      * 
@@ -117,13 +120,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnrichmentIpGeodataInner>> listGeodataByIpWithResponseAsync(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentIpAddressBody ipAddressBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listGeodataByIp(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-                ipAddressBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listGeodataByIp(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, ipAddressBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -145,41 +144,16 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get geodata for a single IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param enrichmentType Enrichment type.
-     * @param ipAddressBody IP address (v4 or v6) to be enriched.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return geodata for a single IP address along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnrichmentIpGeodataInner> listGeodataByIpWithResponse(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentIpAddressBody ipAddressBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listGeodataByIpSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-            ipAddressBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, ipAddressBody, context);
     }
 
-    /**
-     * Get geodata for a single IP address.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param enrichmentType Enrichment type.
-     * @param ipAddressBody IP address (v4 or v6) to be enriched.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return geodata for a single IP address.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnrichmentIpGeodataInner listGeodataByIp(String resourceGroupName, String workspaceName,
         EnrichmentType enrichmentType, EnrichmentIpAddressBody ipAddressBody) {
@@ -203,13 +177,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnrichmentDomainWhoisInner>> listWhoisByDomainWithResponseAsync(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentDomainBody domainBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listWhoisByDomain(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-                domainBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listWhoisByDomain(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, domainBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -231,41 +201,16 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get whois information for a single domain name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param enrichmentType Enrichment type.
-     * @param domainBody Domain name to be enriched. Only domain name is accepted.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return whois information for a single domain name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnrichmentDomainWhoisInner> listWhoisByDomainWithResponse(String resourceGroupName,
         String workspaceName, EnrichmentType enrichmentType, EnrichmentDomainBody domainBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listWhoisByDomainSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, contentType, accept,
-            domainBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, enrichmentType, APPLICATION_JSON,
+            APPLICATION_JSON, domainBody, context);
     }
 
-    /**
-     * Get whois information for a single domain name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param enrichmentType Enrichment type.
-     * @param domainBody Domain name to be enriched. Only domain name is accepted.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return whois information for a single domain name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnrichmentDomainWhoisInner listWhoisByDomain(String resourceGroupName, String workspaceName,
         EnrichmentType enrichmentType, EnrichmentDomainBody domainBody) {

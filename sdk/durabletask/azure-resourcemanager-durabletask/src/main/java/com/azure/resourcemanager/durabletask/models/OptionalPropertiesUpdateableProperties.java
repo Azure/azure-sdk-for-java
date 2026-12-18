@@ -7,7 +7,6 @@ package com.azure.resourcemanager.durabletask.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,13 +95,9 @@ public final class OptionalPropertiesUpdateableProperties
      * @throws IOException If an error occurs while reading the OptionalPropertiesUpdateableProperties.
      */
     public static OptionalPropertiesUpdateableProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OptionalPropertiesUpdateableProperties deserializedOptionalPropertiesUpdateableProperties
-                = new OptionalPropertiesUpdateableProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OptionalPropertiesUpdateableProperties::new,
+            (deserializedOptionalPropertiesUpdateableProperties, fieldName, reader) -> {
                 if ("privateEndpoint".equals(fieldName)) {
                     deserializedOptionalPropertiesUpdateableProperties.privateEndpoint
                         = PrivateEndpoint.fromJson(reader);
@@ -112,9 +107,6 @@ public final class OptionalPropertiesUpdateableProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOptionalPropertiesUpdateableProperties;
-        });
+            });
     }
 }

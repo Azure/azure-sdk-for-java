@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -215,13 +214,8 @@ public final class ActivityPolicy implements JsonSerializable<ActivityPolicy> {
      * @throws IOException If an error occurs while reading the ActivityPolicy.
      */
     public static ActivityPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActivityPolicy deserializedActivityPolicy = new ActivityPolicy();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActivityPolicy::new, (deserializedActivityPolicy, fieldName, reader) -> {
                 if ("timeout".equals(fieldName)) {
                     deserializedActivityPolicy.timeout = reader.readUntyped();
                 } else if ("retry".equals(fieldName)) {
@@ -233,16 +227,12 @@ public final class ActivityPolicy implements JsonSerializable<ActivityPolicy> {
                 } else if ("secureOutput".equals(fieldName)) {
                     deserializedActivityPolicy.secureOutput = reader.getNullable(JsonReader::getBoolean);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedActivityPolicy.additionalProperties == null) {
+                        deserializedActivityPolicy.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedActivityPolicy.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedActivityPolicy.additionalProperties = additionalProperties;
-
-            return deserializedActivityPolicy;
-        });
+            });
     }
 }

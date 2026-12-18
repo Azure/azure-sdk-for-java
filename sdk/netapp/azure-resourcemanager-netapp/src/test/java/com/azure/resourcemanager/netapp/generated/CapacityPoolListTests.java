@@ -15,16 +15,16 @@ public final class CapacityPoolListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapacityPoolList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"poolId\":\"nhqs\",\"size\":5052405898386452024,\"serviceLevel\":\"Standard\",\"provisioningState\":\"elpkpbafvafhlbyl\",\"totalThroughputMibps\":50.072384,\"utilizedThroughputMibps\":23.639166,\"customThroughputMibps\":1495868863,\"qosType\":\"Auto\",\"coolAccess\":false,\"encryptionType\":\"Single\"},\"etag\":\"sofpltd\",\"location\":\"airrhvhfnracw\",\"tags\":{\"wouhdawsi\":\"igtuu\",\"bxsjybvitvqkj\":\"rb\",\"umtggmuwdchozfn\":\"az\",\"xn\":\"fexl\"},\"id\":\"akizvoaikna\",\"name\":\"lnuwiguy\",\"type\":\"lykwphvxz\"}],\"nextLink\":\"xhmpejtlkex\"}")
+            "{\"value\":[{\"properties\":{\"poolId\":\"yk\",\"size\":6618759791725565442,\"serviceLevel\":\"Ultra\",\"provisioningState\":\"sxfwushcdp\",\"totalThroughputMibps\":8.457512,\"utilizedThroughputMibps\":65.81288,\"customThroughputMibps\":1578351643,\"qosType\":\"Auto\",\"coolAccess\":true,\"encryptionType\":\"Double\"},\"etag\":\"wxeoiojfizfavkj\",\"location\":\"fbcyaykmm\",\"tags\":{\"rzx\":\"bfw\",\"rsxkr\":\"dew\"},\"id\":\"lbjazejww\",\"name\":\"iyoypsuhbrnnhj\",\"type\":\"sqwjhqkbiwetpozy\"},{\"properties\":{\"poolId\":\"qiqyhgfsetzlexbs\",\"size\":890255881961539470,\"serviceLevel\":\"StandardZRS\",\"provisioningState\":\"no\",\"totalThroughputMibps\":12.89022,\"utilizedThroughputMibps\":85.79457,\"customThroughputMibps\":1263064497,\"qosType\":\"Manual\",\"coolAccess\":true,\"encryptionType\":\"Single\"},\"etag\":\"hqsycljselp\",\"location\":\"bafvafhlbylcc\",\"tags\":{\"bmairrhvhfnracwn\":\"xrhyzdfwrsofplt\"},\"id\":\"qigtuujwouhdaws\",\"name\":\"grbjbxsjybvitvqk\",\"type\":\"y\"}],\"nextLink\":\"nu\"}")
             .toObject(CapacityPoolList.class);
-        Assertions.assertEquals("airrhvhfnracw", model.value().get(0).location());
-        Assertions.assertEquals("igtuu", model.value().get(0).tags().get("wouhdawsi"));
-        Assertions.assertEquals(5052405898386452024L, model.value().get(0).size());
-        Assertions.assertEquals(ServiceLevel.STANDARD, model.value().get(0).serviceLevel());
-        Assertions.assertEquals(1495868863, model.value().get(0).customThroughputMibps());
+        Assertions.assertEquals("fbcyaykmm", model.value().get(0).location());
+        Assertions.assertEquals("bfw", model.value().get(0).tags().get("rzx"));
+        Assertions.assertEquals(6618759791725565442L, model.value().get(0).size());
+        Assertions.assertEquals(ServiceLevel.ULTRA, model.value().get(0).serviceLevel());
+        Assertions.assertEquals(1578351643, model.value().get(0).customThroughputMibps());
         Assertions.assertEquals(QosType.AUTO, model.value().get(0).qosType());
-        Assertions.assertFalse(model.value().get(0).coolAccess());
-        Assertions.assertEquals(EncryptionType.SINGLE, model.value().get(0).encryptionType());
-        Assertions.assertEquals("xhmpejtlkex", model.nextLink());
+        Assertions.assertTrue(model.value().get(0).coolAccess());
+        Assertions.assertEquals(EncryptionType.DOUBLE, model.value().get(0).encryptionType());
+        Assertions.assertEquals("nu", model.nextLink());
     }
 }

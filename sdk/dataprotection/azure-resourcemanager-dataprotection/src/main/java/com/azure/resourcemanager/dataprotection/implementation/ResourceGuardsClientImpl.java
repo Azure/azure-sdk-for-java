@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.ResourceGuardsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.DppBaseResourceInner;
 import com.azure.resourcemanager.dataprotection.fluent.models.ResourceGuardResourceInner;
@@ -568,6 +569,8 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
      * resource.
@@ -584,12 +587,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DppBaseResourceInner>> getDefaultDeleteResourceGuardProxyRequestsObjectWithResponseAsync(
         String resourceGroupName, String resourceGuardsName, String requestName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefaultDeleteResourceGuardProxyRequestsObject(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                requestName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefaultDeleteResourceGuardProxyRequestsObject(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
+            resourceGuardsName, requestName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -611,40 +611,16 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             requestName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DppBaseResourceInner> getDefaultDeleteResourceGuardProxyRequestsObjectWithResponse(
         String resourceGroupName, String resourceGuardsName, String requestName, Context context) {
-        final String accept = "application/json";
         return service.getDefaultDeleteResourceGuardProxyRequestsObjectSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-            requestName, accept, context);
+            requestName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DppBaseResourceInner getDefaultDeleteResourceGuardProxyRequestsObject(String resourceGroupName,
         String resourceGuardsName, String requestName) {
@@ -667,14 +643,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getDeleteResourceGuardProxyRequestsObjectsSinglePageAsync(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeleteResourceGuardProxyRequestsObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getDeleteResourceGuardProxyRequestsObjects(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -702,28 +676,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DppBaseResourceInner>
-        getDeleteResourceGuardProxyRequestsObjectsSinglePage(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getDeleteResourceGuardProxyRequestsObjectsSync(
-            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceGuardsName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -733,45 +685,20 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getDeleteResourceGuardProxyRequestsObjectsSinglePage(
         String resourceGroupName, String resourceGuardsName, Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res = service.getDeleteResourceGuardProxyRequestsObjectsSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceGuardsName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            resourceGuardsName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getDeleteResourceGuardProxyRequestsObjects(String resourceGroupName,
         String resourceGuardsName) {
-        return new PagedIterable<>(
-            () -> getDeleteResourceGuardProxyRequestsObjectsSinglePage(resourceGroupName, resourceGuardsName),
-            nextLink -> getDeleteResourceGuardProxyRequestsObjectsNextSinglePage(nextLink));
+        return getDeleteResourceGuardProxyRequestsObjects(resourceGroupName, resourceGuardsName, Context.NONE);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getDeleteResourceGuardProxyRequestsObjects(String resourceGroupName,
         String resourceGuardsName, Context context) {
@@ -794,11 +721,10 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceGuardResourceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String resourceGuardsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -819,36 +745,15 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns a ResourceGuard belonging to a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceGuardResourceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String resourceGuardsName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns a ResourceGuard belonging to a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceGuardResourceInner getByResourceGroup(String resourceGroupName, String resourceGuardsName) {
         return getByResourceGroupWithResponse(resourceGroupName, resourceGuardsName, Context.NONE).getValue();
@@ -869,13 +774,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceGuardResourceInner>> putWithResponseAsync(String resourceGroupName,
         String resourceGuardsName, ResourceGuardResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -897,39 +798,15 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a ResourceGuard resource belonging to a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @param parameters Request body for operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceGuardResourceInner> putWithResponse(String resourceGroupName, String resourceGuardsName,
         ResourceGuardResourceInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.putSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceGuardsName, contentType, accept, parameters, context);
+            resourceGroupName, resourceGuardsName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Creates or updates a ResourceGuard resource belonging to a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @param parameters Request body for operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceGuardResourceInner put(String resourceGroupName, String resourceGuardsName,
         ResourceGuardResourceInner parameters) {
@@ -951,13 +828,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceGuardResourceInner>> patchWithResponseAsync(String resourceGroupName,
         String resourceGuardsName, PatchResourceGuardInput parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.patch(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -979,40 +852,16 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a ResourceGuard resource belonging to a resource group. For example, updating tags for a resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @param parameters Request body for operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceGuardResourceInner> patchWithResponse(String resourceGroupName, String resourceGuardsName,
         PatchResourceGuardInput parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.patchSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Updates a ResourceGuard resource belonging to a resource group. For example, updating tags for a resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @param parameters Request body for operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceGuardResourceInner patch(String resourceGroupName, String resourceGuardsName,
         PatchResourceGuardInput parameters) {
@@ -1031,10 +880,10 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceGuardsName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1052,32 +901,14 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
         return deleteWithResponseAsync(resourceGroupName, resourceGuardsName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a ResourceGuard resource from the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceGuardsName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, context);
     }
 
-    /**
-     * Deletes a ResourceGuard resource from the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of ResourceGuard.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceGuardsName) {
         deleteWithResponse(resourceGroupName, resourceGuardsName, Context.NONE);
@@ -1096,13 +927,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceGuardResourceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ResourceGuardResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1124,24 +954,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      * Returns ResourceGuards collection belonging to a ResourceGroup.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ResourceGuard resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceGuardResourceInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<ResourceGuardResourceList> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns ResourceGuards collection belonging to a ResourceGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1151,38 +963,18 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardResourceInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ResourceGuardResourceList> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns ResourceGuards collection belonging to a ResourceGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ResourceGuard resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ResourceGuardResourceInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> getResourcesInResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Returns ResourceGuards collection belonging to a ResourceGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ResourceGuard resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ResourceGuardResourceInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1199,13 +991,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceGuardResourceInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ResourceGuardResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1224,22 +1015,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     /**
      * Returns ResourceGuards collection belonging to a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ResourceGuard resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceGuardResourceInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ResourceGuardResourceList> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns ResourceGuards collection belonging to a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1248,35 +1023,18 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardResourceInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ResourceGuardResourceList> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns ResourceGuards collection belonging to a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ResourceGuard resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ResourceGuardResourceInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(),
-            nextLink -> getResourcesInSubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Returns ResourceGuards collection belonging to a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ResourceGuard resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ResourceGuardResourceInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1299,12 +1057,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DppBaseResourceInner>> getDefaultDisableSoftDeleteRequestsObjectWithResponseAsync(
         String resourceGroupName, String resourceGuardsName, String requestName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefaultDisableSoftDeleteRequestsObject(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                requestName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefaultDisableSoftDeleteRequestsObject(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
+            requestName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1326,40 +1081,16 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             requestName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DppBaseResourceInner> getDefaultDisableSoftDeleteRequestsObjectWithResponse(
         String resourceGroupName, String resourceGuardsName, String requestName, Context context) {
-        final String accept = "application/json";
         return service.getDefaultDisableSoftDeleteRequestsObjectSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-            requestName, accept, context);
+            requestName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DppBaseResourceInner getDefaultDisableSoftDeleteRequestsObject(String resourceGroupName,
         String resourceGuardsName, String requestName) {
@@ -1382,14 +1113,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getDisableSoftDeleteRequestsObjectsSinglePageAsync(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDisableSoftDeleteRequestsObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getDisableSoftDeleteRequestsObjects(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1417,28 +1146,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DppBaseResourceInner> getDisableSoftDeleteRequestsObjectsSinglePage(String resourceGroupName,
-        String resourceGuardsName) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res
-            = service.getDisableSoftDeleteRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1448,45 +1155,20 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getDisableSoftDeleteRequestsObjectsSinglePage(String resourceGroupName,
         String resourceGuardsName, Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res
             = service.getDisableSoftDeleteRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getDisableSoftDeleteRequestsObjects(String resourceGroupName,
         String resourceGuardsName) {
-        return new PagedIterable<>(
-            () -> getDisableSoftDeleteRequestsObjectsSinglePage(resourceGroupName, resourceGuardsName),
-            nextLink -> getDisableSoftDeleteRequestsObjectsNextSinglePage(nextLink));
+        return getDisableSoftDeleteRequestsObjects(resourceGroupName, resourceGuardsName, Context.NONE);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getDisableSoftDeleteRequestsObjects(String resourceGroupName,
         String resourceGuardsName, Context context) {
@@ -1511,12 +1193,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DppBaseResourceInner>> getDefaultUpdateProtectedItemRequestsObjectWithResponseAsync(
         String resourceGroupName, String resourceGuardsName, String requestName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefaultUpdateProtectedItemRequestsObject(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                requestName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefaultUpdateProtectedItemRequestsObject(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
+            requestName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1538,40 +1217,16 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             requestName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DppBaseResourceInner> getDefaultUpdateProtectedItemRequestsObjectWithResponse(
         String resourceGroupName, String resourceGuardsName, String requestName, Context context) {
-        final String accept = "application/json";
         return service.getDefaultUpdateProtectedItemRequestsObjectSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-            requestName, accept, context);
+            requestName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DppBaseResourceInner getDefaultUpdateProtectedItemRequestsObject(String resourceGroupName,
         String resourceGuardsName, String requestName) {
@@ -1594,14 +1249,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getUpdateProtectedItemRequestsObjectsSinglePageAsync(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getUpdateProtectedItemRequestsObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getUpdateProtectedItemRequestsObjects(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1629,28 +1282,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DppBaseResourceInner>
-        getUpdateProtectedItemRequestsObjectsSinglePage(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res
-            = service.getUpdateProtectedItemRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1660,45 +1291,20 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getUpdateProtectedItemRequestsObjectsSinglePage(
         String resourceGroupName, String resourceGuardsName, Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res
             = service.getUpdateProtectedItemRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getUpdateProtectedItemRequestsObjects(String resourceGroupName,
         String resourceGuardsName) {
-        return new PagedIterable<>(
-            () -> getUpdateProtectedItemRequestsObjectsSinglePage(resourceGroupName, resourceGuardsName),
-            nextLink -> getUpdateProtectedItemRequestsObjectsNextSinglePage(nextLink));
+        return getUpdateProtectedItemRequestsObjects(resourceGroupName, resourceGuardsName, Context.NONE);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getUpdateProtectedItemRequestsObjects(String resourceGroupName,
         String resourceGuardsName, Context context) {
@@ -1723,12 +1329,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DppBaseResourceInner>> getDefaultUpdateProtectionPolicyRequestsObjectWithResponseAsync(
         String resourceGroupName, String resourceGuardsName, String requestName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefaultUpdateProtectionPolicyRequestsObject(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                requestName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefaultUpdateProtectionPolicyRequestsObject(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
+            requestName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1750,40 +1353,16 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             requestName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DppBaseResourceInner> getDefaultUpdateProtectionPolicyRequestsObjectWithResponse(
         String resourceGroupName, String resourceGuardsName, String requestName, Context context) {
-        final String accept = "application/json";
         return service.getDefaultUpdateProtectionPolicyRequestsObjectSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-            requestName, accept, context);
+            requestName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DppBaseResourceInner getDefaultUpdateProtectionPolicyRequestsObject(String resourceGroupName,
         String resourceGuardsName, String requestName) {
@@ -1806,14 +1385,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getUpdateProtectionPolicyRequestsObjectsSinglePageAsync(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getUpdateProtectionPolicyRequestsObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getUpdateProtectionPolicyRequestsObjects(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1841,28 +1418,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DppBaseResourceInner>
-        getUpdateProtectionPolicyRequestsObjectsSinglePage(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getUpdateProtectionPolicyRequestsObjectsSync(
-            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceGuardsName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1872,45 +1427,20 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getUpdateProtectionPolicyRequestsObjectsSinglePage(
         String resourceGroupName, String resourceGuardsName, Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res = service.getUpdateProtectionPolicyRequestsObjectsSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceGuardsName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            resourceGuardsName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getUpdateProtectionPolicyRequestsObjects(String resourceGroupName,
         String resourceGuardsName) {
-        return new PagedIterable<>(
-            () -> getUpdateProtectionPolicyRequestsObjectsSinglePage(resourceGroupName, resourceGuardsName),
-            nextLink -> getUpdateProtectionPolicyRequestsObjectsNextSinglePage(nextLink));
+        return getUpdateProtectionPolicyRequestsObjects(resourceGroupName, resourceGuardsName, Context.NONE);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getUpdateProtectionPolicyRequestsObjects(String resourceGroupName,
         String resourceGuardsName, Context context) {
@@ -1935,12 +1465,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DppBaseResourceInner>> getDefaultDeleteProtectedItemRequestsObjectWithResponseAsync(
         String resourceGroupName, String resourceGuardsName, String requestName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefaultDeleteProtectedItemRequestsObject(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                requestName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefaultDeleteProtectedItemRequestsObject(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
+            requestName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1962,40 +1489,16 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             requestName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DppBaseResourceInner> getDefaultDeleteProtectedItemRequestsObjectWithResponse(
         String resourceGroupName, String resourceGuardsName, String requestName, Context context) {
-        final String accept = "application/json";
         return service.getDefaultDeleteProtectedItemRequestsObjectSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-            requestName, accept, context);
+            requestName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DppBaseResourceInner getDefaultDeleteProtectedItemRequestsObject(String resourceGroupName,
         String resourceGuardsName, String requestName) {
@@ -2018,14 +1521,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getDeleteProtectedItemRequestsObjectsSinglePageAsync(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeleteProtectedItemRequestsObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getDeleteProtectedItemRequestsObjects(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2053,28 +1554,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DppBaseResourceInner>
-        getDeleteProtectedItemRequestsObjectsSinglePage(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res
-            = service.getDeleteProtectedItemRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2084,45 +1563,20 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getDeleteProtectedItemRequestsObjectsSinglePage(
         String resourceGroupName, String resourceGuardsName, Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res
             = service.getDeleteProtectedItemRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getDeleteProtectedItemRequestsObjects(String resourceGroupName,
         String resourceGuardsName) {
-        return new PagedIterable<>(
-            () -> getDeleteProtectedItemRequestsObjectsSinglePage(resourceGroupName, resourceGuardsName),
-            nextLink -> getDeleteProtectedItemRequestsObjectsNextSinglePage(nextLink));
+        return getDeleteProtectedItemRequestsObjects(resourceGroupName, resourceGuardsName, Context.NONE);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getDeleteProtectedItemRequestsObjects(String resourceGroupName,
         String resourceGuardsName, Context context) {
@@ -2147,12 +1601,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DppBaseResourceInner>> getDefaultBackupSecurityPinRequestsObjectWithResponseAsync(
         String resourceGroupName, String resourceGuardsName, String requestName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDefaultBackupSecurityPinRequestsObject(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                requestName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDefaultBackupSecurityPinRequestsObject(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
+            requestName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2174,40 +1625,16 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
             requestName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DppBaseResourceInner> getDefaultBackupSecurityPinRequestsObjectWithResponse(
         String resourceGroupName, String resourceGuardsName, String requestName, Context context) {
-        final String accept = "application/json";
         return service.getDefaultBackupSecurityPinRequestsObjectSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-            requestName, accept, context);
+            requestName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param requestName The name of the DppBaseResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base resource under Microsoft.DataProtection provider namespace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DppBaseResourceInner getDefaultBackupSecurityPinRequestsObject(String resourceGroupName,
         String resourceGuardsName, String requestName) {
@@ -2230,14 +1657,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getBackupSecurityPinRequestsObjectsSinglePageAsync(String resourceGroupName, String resourceGuardsName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBackupSecurityPinRequestsObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName,
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getBackupSecurityPinRequestsObjects(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2265,28 +1690,6 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DppBaseResourceInner> getBackupSecurityPinRequestsObjectsSinglePage(String resourceGroupName,
-        String resourceGuardsName) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res
-            = service.getBackupSecurityPinRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2296,45 +1699,20 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getBackupSecurityPinRequestsObjectsSinglePage(String resourceGroupName,
         String resourceGuardsName, Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res
             = service.getBackupSecurityPinRequestsObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, resourceGuardsName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getBackupSecurityPinRequestsObjects(String resourceGroupName,
         String resourceGuardsName) {
-        return new PagedIterable<>(
-            () -> getBackupSecurityPinRequestsObjectsSinglePage(resourceGroupName, resourceGuardsName),
-            nextLink -> getBackupSecurityPinRequestsObjectsNextSinglePage(nextLink));
+        return getBackupSecurityPinRequestsObjects(resourceGroupName, resourceGuardsName, Context.NONE);
     }
 
-    /**
-     * Returns collection of operation request objects for a critical operation protected by the given ResourceGuard
-     * resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceGuardsName The name of the ResourceGuardResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return base for all lists of V2 resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DppBaseResourceInner> getBackupSecurityPinRequestsObjects(String resourceGroupName,
         String resourceGuardsName, Context context) {
@@ -2356,13 +1734,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getDeleteResourceGuardProxyRequestsObjectsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeleteResourceGuardProxyRequestsObjectsNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getDeleteResourceGuardProxyRequestsObjectsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2377,11 +1754,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner>
         getDeleteResourceGuardProxyRequestsObjectsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getDeleteResourceGuardProxyRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getDeleteResourceGuardProxyRequestsObjectsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2397,11 +1770,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner>
         getDeleteResourceGuardProxyRequestsObjectsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res = service.getDeleteResourceGuardProxyRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2417,12 +1788,11 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceGuardResourceInner>>
         getResourcesInResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getResourcesInResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResourceGuardResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getResourcesInResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2436,11 +1806,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardResourceInner> getResourcesInResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ResourceGuardResourceList> res
-            = service.getResourcesInResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getResourcesInResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2456,11 +1822,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardResourceInner> getResourcesInResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<ResourceGuardResourceList> res
-            = service.getResourcesInResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ResourceGuardResourceList> res = service.getResourcesInResourceGroupNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2476,13 +1840,11 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceGuardResourceInner>>
         getResourcesInSubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getResourcesInSubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResourceGuardResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getResourcesInSubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2496,11 +1858,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardResourceInner> getResourcesInSubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ResourceGuardResourceList> res
-            = service.getResourcesInSubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getResourcesInSubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2516,11 +1874,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceGuardResourceInner> getResourcesInSubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<ResourceGuardResourceList> res
-            = service.getResourcesInSubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ResourceGuardResourceList> res = service.getResourcesInSubscriptionNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2536,13 +1892,11 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getDisableSoftDeleteRequestsObjectsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDisableSoftDeleteRequestsObjectsNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getDisableSoftDeleteRequestsObjectsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2556,11 +1910,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getDisableSoftDeleteRequestsObjectsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getDisableSoftDeleteRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getDisableSoftDeleteRequestsObjectsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2576,11 +1926,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getDisableSoftDeleteRequestsObjectsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res
-            = service.getDisableSoftDeleteRequestsObjectsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DppBaseResourceList> res = service.getDisableSoftDeleteRequestsObjectsNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2596,13 +1944,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getUpdateProtectedItemRequestsObjectsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getUpdateProtectedItemRequestsObjectsNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getUpdateProtectedItemRequestsObjectsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2616,11 +1963,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getUpdateProtectedItemRequestsObjectsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getUpdateProtectedItemRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getUpdateProtectedItemRequestsObjectsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2636,11 +1979,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getUpdateProtectedItemRequestsObjectsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res = service.getUpdateProtectedItemRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2656,13 +1997,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getUpdateProtectionPolicyRequestsObjectsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getUpdateProtectionPolicyRequestsObjectsNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getUpdateProtectionPolicyRequestsObjectsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2677,11 +2017,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner>
         getUpdateProtectionPolicyRequestsObjectsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getUpdateProtectionPolicyRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getUpdateProtectionPolicyRequestsObjectsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2697,11 +2033,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getUpdateProtectionPolicyRequestsObjectsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res = service.getUpdateProtectionPolicyRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2717,13 +2051,12 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getDeleteProtectedItemRequestsObjectsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeleteProtectedItemRequestsObjectsNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getDeleteProtectedItemRequestsObjectsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2737,11 +2070,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getDeleteProtectedItemRequestsObjectsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getDeleteProtectedItemRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getDeleteProtectedItemRequestsObjectsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2757,11 +2086,9 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getDeleteProtectedItemRequestsObjectsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DppBaseResourceList> res = service.getDeleteProtectedItemRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2777,13 +2104,11 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DppBaseResourceInner>>
         getBackupSecurityPinRequestsObjectsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBackupSecurityPinRequestsObjectsNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<DppBaseResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .getBackupSecurityPinRequestsObjectsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2797,11 +2122,7 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getBackupSecurityPinRequestsObjectsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res = service.getBackupSecurityPinRequestsObjectsNextSync(nextLink,
-            this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return getBackupSecurityPinRequestsObjectsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2817,10 +2138,8 @@ public final class ResourceGuardsClientImpl implements ResourceGuardsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DppBaseResourceInner> getBackupSecurityPinRequestsObjectsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<DppBaseResourceList> res
-            = service.getBackupSecurityPinRequestsObjectsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DppBaseResourceList> res = service.getBackupSecurityPinRequestsObjectsNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

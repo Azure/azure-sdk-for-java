@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -152,12 +151,8 @@ public final class QuotaReportFilterRequest implements JsonSerializable<QuotaRep
      * @throws IOException If an error occurs while reading the QuotaReportFilterRequest.
      */
     public static QuotaReportFilterRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaReportFilterRequest deserializedQuotaReportFilterRequest = new QuotaReportFilterRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuotaReportFilterRequest::new, (deserializedQuotaReportFilterRequest, fieldName, reader) -> {
                 if ("quotaType".equals(fieldName)) {
                     deserializedQuotaReportFilterRequest.quotaType = QuotaType.fromString(reader.getString());
                 } else if ("quotaTarget".equals(fieldName)) {
@@ -168,9 +163,6 @@ public final class QuotaReportFilterRequest implements JsonSerializable<QuotaRep
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaReportFilterRequest;
-        });
+            });
     }
 }

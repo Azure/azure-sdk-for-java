@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -132,12 +131,8 @@ public final class FlowProfilePatchProperties implements JsonSerializable<FlowPr
      * @throws IOException If an error occurs while reading the FlowProfilePatchProperties.
      */
     public static FlowProfilePatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FlowProfilePatchProperties deserializedFlowProfilePatchProperties = new FlowProfilePatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FlowProfilePatchProperties::new, (deserializedFlowProfilePatchProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedFlowProfilePatchProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -150,9 +145,6 @@ public final class FlowProfilePatchProperties implements JsonSerializable<FlowPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFlowProfilePatchProperties;
-        });
+            });
     }
 }

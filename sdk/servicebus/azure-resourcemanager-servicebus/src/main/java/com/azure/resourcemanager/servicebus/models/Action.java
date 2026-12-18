@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -130,12 +129,8 @@ public final class Action implements JsonSerializable<Action> {
      * @throws IOException If an error occurs while reading the Action.
      */
     public static Action fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Action deserializedAction = new Action();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Action::new, (deserializedAction, fieldName, reader) -> {
                 if ("sqlExpression".equals(fieldName)) {
                     deserializedAction.sqlExpression = reader.getString();
                 } else if ("compatibilityLevel".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class Action implements JsonSerializable<Action> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAction;
-        });
+            });
     }
 }

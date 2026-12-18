@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -433,12 +432,8 @@ public final class SearchResultValue implements JsonSerializable<SearchResultVal
      */
     @Generated
     public static SearchResultValue fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SearchResultValue deserializedSearchResultValue = new SearchResultValue();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader,
+            SearchResultValue::new, (deserializedSearchResultValue, fieldName, reader) -> {
                 if ("@search.score".equals(fieldName)) {
                     deserializedSearchResultValue.searchScore = reader.getNullable(JsonReader::getDouble);
                 } else if ("@search.highlights".equals(fieldName)) {
@@ -495,9 +490,6 @@ public final class SearchResultValue implements JsonSerializable<SearchResultVal
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSearchResultValue;
-        });
+            });
     }
 }

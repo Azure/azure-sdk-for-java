@@ -13,28 +13,28 @@ public final class OnboardingConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OnboardingConfiguration model = BinaryData.fromString(
-            "{\"type\":\"HybridComputeMachine\",\"resourceId\":\"gwxfkzsi\",\"location\":\"uvbdujgcwxvec\",\"tenantId\":\"wjtrdxriza\",\"arcVirtualMachineId\":\"bgiark\"}")
+            "{\"type\":\"HybridComputeMachine\",\"resourceId\":\"h\",\"location\":\"ifkwdvbtbrekqhs\",\"tenantId\":\"tfpwpqbyejuw\",\"arcVirtualMachineId\":\"wdqi\"}")
             .toObject(OnboardingConfiguration.class);
         Assertions.assertEquals(OnboardingResourceType.HYBRID_COMPUTE_MACHINE, model.type());
-        Assertions.assertEquals("gwxfkzsi", model.resourceId());
-        Assertions.assertEquals("uvbdujgcwxvec", model.location());
-        Assertions.assertEquals("wjtrdxriza", model.tenantId());
-        Assertions.assertEquals("bgiark", model.arcVirtualMachineId());
+        Assertions.assertEquals("h", model.resourceId());
+        Assertions.assertEquals("ifkwdvbtbrekqhs", model.location());
+        Assertions.assertEquals("tfpwpqbyejuw", model.tenantId());
+        Assertions.assertEquals("wdqi", model.arcVirtualMachineId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         OnboardingConfiguration model
             = new OnboardingConfiguration().withType(OnboardingResourceType.HYBRID_COMPUTE_MACHINE)
-                .withResourceId("gwxfkzsi")
-                .withLocation("uvbdujgcwxvec")
-                .withTenantId("wjtrdxriza")
-                .withArcVirtualMachineId("bgiark");
+                .withResourceId("h")
+                .withLocation("ifkwdvbtbrekqhs")
+                .withTenantId("tfpwpqbyejuw")
+                .withArcVirtualMachineId("wdqi");
         model = BinaryData.fromObject(model).toObject(OnboardingConfiguration.class);
         Assertions.assertEquals(OnboardingResourceType.HYBRID_COMPUTE_MACHINE, model.type());
-        Assertions.assertEquals("gwxfkzsi", model.resourceId());
-        Assertions.assertEquals("uvbdujgcwxvec", model.location());
-        Assertions.assertEquals("wjtrdxriza", model.tenantId());
-        Assertions.assertEquals("bgiark", model.arcVirtualMachineId());
+        Assertions.assertEquals("h", model.resourceId());
+        Assertions.assertEquals("ifkwdvbtbrekqhs", model.location());
+        Assertions.assertEquals("tfpwpqbyejuw", model.tenantId());
+        Assertions.assertEquals("wdqi", model.arcVirtualMachineId());
     }
 }

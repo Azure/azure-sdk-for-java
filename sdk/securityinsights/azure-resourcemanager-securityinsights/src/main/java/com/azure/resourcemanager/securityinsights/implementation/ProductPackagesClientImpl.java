@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.ProductPackagesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.ProductPackageModelInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class ProductPackagesClientImpl implements ProductPackagesClient {
             @PathParam("packageId") String packageId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a package by its identifier from the catalog.
      * 
@@ -91,11 +94,9 @@ public final class ProductPackagesClientImpl implements ProductPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProductPackageModelInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String packageId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, packageId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -115,37 +116,15 @@ public final class ProductPackagesClientImpl implements ProductPackagesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a package by its identifier from the catalog.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param packageId package Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a package by its identifier from the catalog along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProductPackageModelInner> getWithResponse(String resourceGroupName, String workspaceName,
         String packageId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, packageId, accept, context);
+            resourceGroupName, workspaceName, packageId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a package by its identifier from the catalog.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param packageId package Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a package by its identifier from the catalog.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProductPackageModelInner get(String resourceGroupName, String workspaceName, String packageId) {
         return getWithResponse(resourceGroupName, workspaceName, packageId, Context.NONE).getValue();

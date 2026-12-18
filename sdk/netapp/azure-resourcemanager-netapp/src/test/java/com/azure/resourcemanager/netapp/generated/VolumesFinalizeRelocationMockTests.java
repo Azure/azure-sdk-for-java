@@ -27,7 +27,9 @@ public final class VolumesFinalizeRelocationMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.volumes().finalizeRelocation("dfpdqwtygevg", "mseharx", "fv", "n", com.azure.core.util.Context.NONE);
+        manager.volumes()
+            .finalizeRelocation("mvmsxbae", "wjcnkottl", "uhvajmailfemjjza", "zwjiqullq",
+                com.azure.core.util.Context.NONE);
 
     }
 }

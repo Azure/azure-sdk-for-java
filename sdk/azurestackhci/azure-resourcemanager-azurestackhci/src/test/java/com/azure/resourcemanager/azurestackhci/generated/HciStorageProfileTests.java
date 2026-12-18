@@ -11,7 +11,7 @@ public final class HciStorageProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciStorageProfile model = BinaryData.fromString(
-            "{\"poolableDisksCount\":1910453689912487458,\"disks\":[{\"id\":\"wrpqafgfugsnnf\",\"sizeInBytes\":\"et\",\"type\":\"ypococtfjgtixr\",\"model\":\"zuyt\",\"manufacturer\":\"mlmuowol\",\"isSupported\":false},{\"id\":\"iropionszon\",\"sizeInBytes\":\"ngajinnixjawrtmj\",\"type\":\"myccx\",\"model\":\"hcoxov\",\"manufacturer\":\"khenlus\",\"isSupported\":false},{\"id\":\"dtjxtxrdcqt\",\"sizeInBytes\":\"idttgepus\",\"type\":\"yjtcvuwk\",\"model\":\"iziesfuughtuq\",\"manufacturer\":\"cjxeygt\",\"isSupported\":false},{\"id\":\"uicbuewmrsw\",\"sizeInBytes\":\"lx\",\"type\":\"rhwpus\",\"model\":\"baqehgpdoh\",\"manufacturer\":\"qatucoigebxnc\",\"isSupported\":true}]}")
+            "{\"poolableDisksCount\":6075063835872698279,\"disks\":[{\"id\":\"enx\",\"sizeInBytes\":\"l\",\"type\":\"akdkifmjnnawtqab\",\"model\":\"uckpggqoweyir\",\"manufacturer\":\"lisn\",\"isSupported\":false},{\"id\":\"lqqmpiz\",\"sizeInBytes\":\"w\",\"type\":\"qxpxiwfcngjsaa\",\"model\":\"ixtmkzjvkviirhgf\",\"manufacturer\":\"wsdpgratzvzb\",\"isSupported\":false}]}")
             .toObject(HciStorageProfile.class);
     }
 }

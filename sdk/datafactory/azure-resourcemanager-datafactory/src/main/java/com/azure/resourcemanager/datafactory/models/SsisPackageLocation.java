@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.fluent.models.SSISPackageLocationTypeProperties;
 import java.io.IOException;
@@ -299,12 +298,8 @@ public final class SsisPackageLocation implements JsonSerializable<SsisPackageLo
      * @throws IOException If an error occurs while reading the SsisPackageLocation.
      */
     public static SsisPackageLocation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SsisPackageLocation deserializedSsisPackageLocation = new SsisPackageLocation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SsisPackageLocation::new, (deserializedSsisPackageLocation, fieldName, reader) -> {
                 if ("packagePath".equals(fieldName)) {
                     deserializedSsisPackageLocation.packagePath = reader.readUntyped();
                 } else if ("type".equals(fieldName)) {
@@ -315,9 +310,6 @@ public final class SsisPackageLocation implements JsonSerializable<SsisPackageLo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSsisPackageLocation;
-        });
+            });
     }
 }

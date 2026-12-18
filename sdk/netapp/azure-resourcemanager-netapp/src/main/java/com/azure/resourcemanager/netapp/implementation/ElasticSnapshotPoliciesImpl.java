@@ -47,7 +47,7 @@ public final class ElasticSnapshotPoliciesImpl implements ElasticSnapshotPolicie
     }
 
     public void delete(String resourceGroupName, String accountName, String snapshotPolicyName) {
-        this.serviceClient().delete(resourceGroupName, accountName, snapshotPolicyName);
+        this.delete(resourceGroupName, accountName, snapshotPolicyName, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String accountName, String snapshotPolicyName, Context context) {
@@ -55,9 +55,7 @@ public final class ElasticSnapshotPoliciesImpl implements ElasticSnapshotPolicie
     }
 
     public PagedIterable<ElasticSnapshotPolicy> listByElasticAccount(String resourceGroupName, String accountName) {
-        PagedIterable<ElasticSnapshotPolicyInner> inner
-            = this.serviceClient().listByElasticAccount(resourceGroupName, accountName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ElasticSnapshotPolicyImpl(inner1, this.manager()));
+        return this.listByElasticAccount(resourceGroupName, accountName, Context.NONE);
     }
 
     public PagedIterable<ElasticSnapshotPolicy> listByElasticAccount(String resourceGroupName, String accountName,
@@ -69,9 +67,7 @@ public final class ElasticSnapshotPoliciesImpl implements ElasticSnapshotPolicie
 
     public PagedIterable<ElasticVolume> listElasticVolumes(String resourceGroupName, String accountName,
         String snapshotPolicyName) {
-        PagedIterable<ElasticVolumeInner> inner
-            = this.serviceClient().listElasticVolumes(resourceGroupName, accountName, snapshotPolicyName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ElasticVolumeImpl(inner1, this.manager()));
+        return this.listElasticVolumes(resourceGroupName, accountName, snapshotPolicyName, Context.NONE);
     }
 
     public PagedIterable<ElasticVolume> listElasticVolumes(String resourceGroupName, String accountName,
@@ -82,102 +78,36 @@ public final class ElasticSnapshotPoliciesImpl implements ElasticSnapshotPolicie
     }
 
     public ElasticSnapshotPolicy getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "accountName");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String snapshotPolicyName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "snapshotPolicyName");
-        if (snapshotPolicyName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'elasticSnapshotPolicies'.", id)));
-        }
-        return this.getWithResponse(resourceGroupName, accountName, snapshotPolicyName, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<ElasticSnapshotPolicy> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String accountName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "accountName");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String snapshotPolicyName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "accountName", "elasticAccounts", LOGGER);
+        String snapshotPolicyName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "snapshotPolicyName");
-        if (snapshotPolicyName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'elasticSnapshotPolicies'.", id)));
-        }
+            "snapshotPolicyName", "elasticSnapshotPolicies", LOGGER);
         return this.getWithResponse(resourceGroupName, accountName, snapshotPolicyName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "accountName");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String snapshotPolicyName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "snapshotPolicyName");
-        if (snapshotPolicyName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'elasticSnapshotPolicies'.", id)));
-        }
-        this.delete(resourceGroupName, accountName, snapshotPolicyName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String accountName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "accountName");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String snapshotPolicyName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "accountName", "elasticAccounts", LOGGER);
+        String snapshotPolicyName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
-            "snapshotPolicyName");
-        if (snapshotPolicyName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(String
-                .format("The resource ID '%s' is not valid. Missing path segment 'elasticSnapshotPolicies'.", id)));
-        }
+            "snapshotPolicyName", "elasticSnapshotPolicies", LOGGER);
         this.delete(resourceGroupName, accountName, snapshotPolicyName, context);
     }
 

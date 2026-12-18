@@ -14,11 +14,10 @@ public final class BackupAutomaticAndOnDemandPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupAutomaticAndOnDemandProperties model = BinaryData
-            .fromString(
-                "{\"backupType\":\"Full\",\"completedTime\":\"2021-08-03T21:55:22Z\",\"source\":\"npqfrtqlkzmeg\"}")
+            .fromString("{\"backupType\":\"Full\",\"completedTime\":\"2021-05-01T02:19:17Z\",\"source\":\"tzfjltf\"}")
             .toObject(BackupAutomaticAndOnDemandProperties.class);
         Assertions.assertEquals(BackupType.FULL, model.backupType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-03T21:55:22Z"), model.completedTime());
-        Assertions.assertEquals("npqfrtqlkzmeg", model.source());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-01T02:19:17Z"), model.completedTime());
+        Assertions.assertEquals("tzfjltf", model.source());
     }
 }

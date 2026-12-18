@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,12 +107,8 @@ public final class HttpRequestInfo implements JsonSerializable<HttpRequestInfo> 
      * @throws IOException If an error occurs while reading the HttpRequestInfo.
      */
     public static HttpRequestInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HttpRequestInfo deserializedHttpRequestInfo = new HttpRequestInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HttpRequestInfo::new, (deserializedHttpRequestInfo, fieldName, reader) -> {
                 if ("clientRequestId".equals(fieldName)) {
                     deserializedHttpRequestInfo.clientRequestId = reader.getString();
                 } else if ("clientIpAddress".equals(fieldName)) {
@@ -125,9 +120,6 @@ public final class HttpRequestInfo implements JsonSerializable<HttpRequestInfo> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHttpRequestInfo;
-        });
+            });
     }
 }

@@ -156,12 +156,40 @@ function GetVersionInfoForAnArtifactId([String]$GroupId = "com.azure", [String]$
   return $mavenArtifactInfo
 }
 
-# Get patch version for a given release version.
-function GetPatchVersion([String]$ReleaseVersion) {
+function Get-PublishedMavenPom([string]$GroupId, [string]$ArtifactId, [string]$Version) {
+  $groupPath = $GroupId.Replace('.', '/')
+  # The release pipeline also publishes to this feed, which the build agents can reach.
+  $pomUri = "$PackageRepositoryUri/$groupPath/$ArtifactId/$Version/$ArtifactId-$Version.pom"
+  $headers = @{}
+  if ($env:SYSTEM_ACCESSTOKEN -and $PackageRepositoryUri -match "pkgs.dev.azure.com") {
+    $headers["Authorization"] = "Bearer $env:SYSTEM_ACCESSTOKEN"
+  }
+
+  try {
+    $response = Invoke-WebRequest -Uri $pomUri -UserAgent "azure-sdk-for-java" -Headers $headers -ErrorAction Stop
+    $pom = [xml]$response.Content
+  }
+  catch {
+    throw [System.InvalidOperationException]::new("Could not read the published POM for '${GroupId}:${ArtifactId}:${Version}' at '$pomUri'.", $_.Exception)
+  }
+
+  if ($pom.DocumentElement.LocalName -ne 'project') {
+    throw "Invalid published POM for '${GroupId}:${ArtifactId}:${Version}' at '$pomUri': expected a Maven project."
+  }
+
+  return $pom
+}
+
+# Get the next dependency-update release version; patch is the default.
+function GetPatchVersion([String]$ReleaseVersion, [switch]$IncrementMinorVersion) {
   $ParsedSemver = [AzureEngSemanticVersion]::new($ReleaseVersion)
   if (!$ParsedSemver) {
     LogError "Unexpected release version:$($ReleaseVersion).Exiting..."
     exit 1
+  }
+
+  if ($IncrementMinorVersion) {
+    return "$($ParsedSemver.Major).$($ParsedSemver.Minor + 1).0"
   }
 
   return "$($ParsedSemver.Major).$($ParsedSemver.Minor).$($ParsedSemver.Patch + 1)"
@@ -233,11 +261,9 @@ class ArtifactPatchInfo {
   [string]$PipelineName
 }
 
-# Parse dependencies from a given pom file.
-function GetDependencyToVersion($PomFilePath) {
+function GetDependencyToVersion([xml]$Pom) {
   $dependencyNameToVersion = @{}
-  $pomFileContent = [xml](Get-Content -Path $PomFilePath)
-  foreach ($dependency in $pomFileContent.project.dependencies.dependency) {
+  foreach ($dependency in $Pom.project.dependencies.dependency) {
     $scope = $dependency.scope
     if ($scope -ne 'test') {
       $dependencyNameToVersion[$dependency.artifactId] = $dependency.version
@@ -354,6 +380,10 @@ function GetChangeLogEntryForPatch($NewDependencyNameToVersion, $OldDependencyNa
 function GetDependencyUpgradeChangeLogMessage($NewDependencyNameToVersion, $OldDependencyNameToVersion) {
   $content = @()
   foreach ($key in $OldDependencyNameToVersion.Keys) {
+    if (!$NewDependencyNameToVersion.ContainsKey($key)) {
+      continue
+    }
+
     $oldVersion = $($OldDependencyNameToVersion[$key]).Trim()
     $newVersion = $($NewDependencyNameToVersion[$key]).Trim()
     if ($oldVersion -ne $newVersion) {
@@ -396,9 +426,9 @@ function GitCommit($Message) {
 }
 
 # Generate patches for given artifact patch infos.
-function GeneratePatches($ArtifactPatchInfos, [string]$BranchName, [string]$RemoteName, [string]$GroupId = "com.azure", [bool]$UseCurrentBranch = $false, $PatchVersionOverrides = @{}) {
+function GeneratePatches($ArtifactPatchInfos, [string]$BranchName, [string]$RemoteName, [string]$GroupId = "com.azure", [bool]$UseCurrentBranch = $false, $PatchVersionOverrides = @{}, [switch]$IncrementMinorVersion) {
   foreach ($patchInfo in $ArtifactPatchInfos) {
-    GeneratePatch -PatchInfo $patchInfo -BranchName $BranchName -RemoteName $RemoteName -GroupId $GroupId -UseCurrentBranch $UseCurrentBranch -PatchVersionOverrides $PatchVersionOverrides
+    GeneratePatch -PatchInfo $patchInfo -BranchName $BranchName -RemoteName $RemoteName -GroupId $GroupId -UseCurrentBranch $UseCurrentBranch -PatchVersionOverrides $PatchVersionOverrides -IncrementMinorVersion:$IncrementMinorVersion
   }
 
   #TriggerPipeline  -PatchInfos $ArtifactPatchInfos -BranchName $BranchName
@@ -416,7 +446,7 @@ function GetCurrentBranchName() {
    3. Updating the changelog and readme's to update the dependency information.
    4. Committing these changes.
 #>
-function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [string]$GroupId = "com.azure", [bool]$UseCurrentBranch = $false, $PatchVersionOverrides = @{}) {
+function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [string]$GroupId = "com.azure", [bool]$UseCurrentBranch = $false, $PatchVersionOverrides = @{}, [switch]$IncrementMinorVersion) {
   $artifactId = $PatchInfo.ArtifactId
   $releaseVersion = $PatchInfo.LatestGAOrPatchVersion
   $serviceDirectoryName = $PatchInfo.ServiceDirectoryName
@@ -468,15 +498,14 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
     }
 
     $releaseVersion = $mavenArtifactInfo.LatestGAOrPatchVersion
-    Write-Output "Found the latest GA/Patch version $releaseVersion. Using this to prepare the patch."
+    Write-Output "Found the latest stable version $releaseVersion. Using this to prepare the dependency-update release."
   }
 
   if (!$patchVersion) {
-    $patchVersion = GetPatchVersion -ReleaseVersion $releaseVersion
-    Write-Output "PatchVersion is: $patchVersion"
+    $patchVersion = GetPatchVersion -ReleaseVersion $releaseVersion -IncrementMinorVersion:$IncrementMinorVersion
+    Write-Output "Release version is: $patchVersion"
   }
 
-  $releaseTag = "$($GroupId)+$($artifactId)_$($releaseVersion)"
   if (!$currentPomFileVersion -or !$artifactDirPath -or !$changelogPath) {
     $pkgProperties = [PackageProps](Get-PkgProperties -PackageName $artifactId -ServiceDirectory $serviceDirectoryName -GroupId $GroupId)
     # Only fill in fields that weren't supplied by the caller. In particular, do NOT overwrite
@@ -501,9 +530,12 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
     exit 1
   }
 
+  # Release builds can rewrite dependency versions after checkout, so the tag's source POM is not the baseline.
+  $releasePom = Get-PublishedMavenPom -GroupId $GroupId -ArtifactId $artifactId -Version $releaseVersion
+  $oldDependencyNameToVersion = GetDependencyToVersion -Pom $releasePom
+
   if ($currentPomFileVersion -ne $releaseVersion) {
-    Write-Output "Hard resetting the sources for $artifactId to version $releaseVersion using release tag: $releaseTag."
-    Write-Output "Fetching all the tags from $RemoteName"
+    $releaseTag = "$($GroupId)+$($artifactId)_$($releaseVersion)"
     Write-Host "git fetch $RemoteName $releaseTag"
     $cmdOutput = git fetch $RemoteName $releaseTag
 
@@ -515,13 +547,14 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
       $cmdOutput = git fetch $RemoteName $oldReleaseTag
 
       if ($LASTEXITCODE -ne 0) {
-        LogError "Could not restore the tags for release tag $releaseTag or $oldReleaseTag"
+        LogError "Could not fetch either release tag $releaseTag or $oldReleaseTag"
         exit $LASTEXITCODE
       }
 
       $releaseTag = $oldReleaseTag
     }
 
+    Write-Output "Hard resetting the sources for $artifactId to version $releaseVersion using release tag: $releaseTag."
     Write-Host "git restore --source $releaseTag -W -S -- $artifactDirPath"
     $cmdOutput = git restore --source $releaseTag -W -S -- $artifactDirPath
     if ($LASTEXITCODE -ne 0) {
@@ -534,7 +567,6 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
   }
 
   $pomFilePath = Join-Path $artifactDirPath "pom.xml"
-  $oldDependencyNameToVersion = GetDependencyToVersion -PomFilePath $pomFilePath
   $cmdOutput = SetCurrentVersion -GroupId $GroupId -ArtifactId $artifactId -Version $patchVersion
   if ($LASTEXITCODE -ne 0) {
     LogError "Could not set the dependencies for $artifactId"
@@ -554,7 +586,7 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
 
   $content = GetChangeLogEntryForPatch -NewDependencyNameToVersion $newDependenciesToVersion -OldDependencyNameToVersion $oldDependencyNameToVersion
   UpdateChangeLogEntry -ChangeLogPath $changelogPath -PatchVersion $patchVersion -ArtifactId $artifactId -Content $content
-  GitCommit -Message "Prepare $artifactId for $patchVersion patch release."
+  GitCommit -Message "Prepare $artifactId for $patchVersion dependency-update release."
   Write-Output "Pushing changes to the upstream branch: $RemoteName/$BranchName"
 
   if (!$PatchInfo.PipelineName) {
@@ -565,5 +597,5 @@ function GeneratePatch($PatchInfo, [string]$BranchName, [string]$RemoteName, [st
     Write-Output "Could not calculate the pipeline name, will not trigger a run."
   }
 
-  Write-Output "Sources prepared for the patch release for $artifactId."
+  Write-Output "Sources prepared for the dependency-update release for $artifactId."
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,20 +81,13 @@ public final class ManagedClusterCostAnalysis implements JsonSerializable<Manage
      * @throws IOException If an error occurs while reading the ManagedClusterCostAnalysis.
      */
     public static ManagedClusterCostAnalysis fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterCostAnalysis deserializedManagedClusterCostAnalysis = new ManagedClusterCostAnalysis();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterCostAnalysis::new, (deserializedManagedClusterCostAnalysis, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedManagedClusterCostAnalysis.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterCostAnalysis;
-        });
+            });
     }
 }

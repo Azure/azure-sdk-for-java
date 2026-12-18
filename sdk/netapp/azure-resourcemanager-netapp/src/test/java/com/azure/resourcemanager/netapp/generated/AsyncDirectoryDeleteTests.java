@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class AsyncDirectoryDeleteTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AsyncDirectoryDelete model = BinaryData.fromString("{\"status\":\"Enabled\",\"trashBinName\":\"bfs\"}")
+        AsyncDirectoryDelete model = BinaryData.fromString("{\"status\":\"Disabled\",\"trashBinName\":\"wndnhj\"}")
             .toObject(AsyncDirectoryDelete.class);
-        Assertions.assertEquals(AsyncDirectoryDeleteStatus.ENABLED, model.status());
-        Assertions.assertEquals("bfs", model.trashBinName());
+        Assertions.assertEquals(AsyncDirectoryDeleteStatus.DISABLED, model.status());
+        Assertions.assertEquals("wndnhj", model.trashBinName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AsyncDirectoryDelete model
-            = new AsyncDirectoryDelete().withStatus(AsyncDirectoryDeleteStatus.ENABLED).withTrashBinName("bfs");
+            = new AsyncDirectoryDelete().withStatus(AsyncDirectoryDeleteStatus.DISABLED).withTrashBinName("wndnhj");
         model = BinaryData.fromObject(model).toObject(AsyncDirectoryDelete.class);
-        Assertions.assertEquals(AsyncDirectoryDeleteStatus.ENABLED, model.status());
-        Assertions.assertEquals("bfs", model.trashBinName());
+        Assertions.assertEquals(AsyncDirectoryDeleteStatus.DISABLED, model.status());
+        Assertions.assertEquals("wndnhj", model.trashBinName());
     }
 }

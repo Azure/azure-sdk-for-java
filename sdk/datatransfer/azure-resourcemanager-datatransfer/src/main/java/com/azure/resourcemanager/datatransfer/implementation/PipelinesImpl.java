@@ -14,16 +14,22 @@ import com.azure.resourcemanager.datatransfer.fluent.models.ConnectionInner;
 import com.azure.resourcemanager.datatransfer.fluent.models.ListFlowsByPipelineResultInner;
 import com.azure.resourcemanager.datatransfer.fluent.models.PipelineInner;
 import com.azure.resourcemanager.datatransfer.fluent.models.SchemasListResultInner;
+import com.azure.resourcemanager.datatransfer.fluent.models.TransferFlowResponseBodyInner;
+import com.azure.resourcemanager.datatransfer.fluent.models.TransferFlowSummaryInner;
 import com.azure.resourcemanager.datatransfer.models.Action;
 import com.azure.resourcemanager.datatransfer.models.Connection;
 import com.azure.resourcemanager.datatransfer.models.ConnectionIdList;
 import com.azure.resourcemanager.datatransfer.models.ListFlowsByPipelineResult;
+import com.azure.resourcemanager.datatransfer.models.ListTransferFlowsByPipelineRequestBody;
 import com.azure.resourcemanager.datatransfer.models.Pipeline;
 import com.azure.resourcemanager.datatransfer.models.Pipelines;
 import com.azure.resourcemanager.datatransfer.models.PipelinesPatch;
 import com.azure.resourcemanager.datatransfer.models.ResourceBody;
 import com.azure.resourcemanager.datatransfer.models.Schema;
 import com.azure.resourcemanager.datatransfer.models.SchemasListResult;
+import com.azure.resourcemanager.datatransfer.models.TransferFlowRequestBody;
+import com.azure.resourcemanager.datatransfer.models.TransferFlowResponseBody;
+import com.azure.resourcemanager.datatransfer.models.TransferFlowSummary;
 
 public final class PipelinesImpl implements Pipelines {
     private static final ClientLogger LOGGER = new ClientLogger(PipelinesImpl.class);
@@ -56,7 +62,7 @@ public final class PipelinesImpl implements Pipelines {
     }
 
     public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline) {
-        this.serviceClient().update(resourceGroupName, pipelineName, pipeline);
+        this.update(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
     public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline, Context context) {
@@ -64,7 +70,7 @@ public final class PipelinesImpl implements Pipelines {
     }
 
     public void deleteByResourceGroup(String resourceGroupName, String pipelineName) {
-        this.serviceClient().delete(resourceGroupName, pipelineName);
+        this.delete(resourceGroupName, pipelineName, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String pipelineName, Context context) {
@@ -72,8 +78,7 @@ public final class PipelinesImpl implements Pipelines {
     }
 
     public PagedIterable<Pipeline> listByResourceGroup(String resourceGroupName) {
-        PagedIterable<PipelineInner> inner = this.serviceClient().listByResourceGroup(resourceGroupName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new PipelineImpl(inner1, this.manager()));
+        return this.listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
     public PagedIterable<Pipeline> listByResourceGroup(String resourceGroupName, Context context) {
@@ -82,8 +87,7 @@ public final class PipelinesImpl implements Pipelines {
     }
 
     public PagedIterable<Pipeline> listBySubscription() {
-        PagedIterable<PipelineInner> inner = this.serviceClient().listBySubscription();
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new PipelineImpl(inner1, this.manager()));
+        return this.listBySubscription(Context.NONE);
     }
 
     public PagedIterable<Pipeline> listBySubscription(Context context) {
@@ -92,12 +96,7 @@ public final class PipelinesImpl implements Pipelines {
     }
 
     public Connection approveConnection(String resourceGroupName, String pipelineName, ResourceBody connection) {
-        ConnectionInner inner = this.serviceClient().approveConnection(resourceGroupName, pipelineName, connection);
-        if (inner != null) {
-            return new ConnectionImpl(inner, this.manager());
-        } else {
-            return null;
-        }
+        return this.approveConnection(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
     public Connection approveConnection(String resourceGroupName, String pipelineName, ResourceBody connection,
@@ -111,13 +110,24 @@ public final class PipelinesImpl implements Pipelines {
         }
     }
 
-    public Pipeline executeAction(String resourceGroupName, String pipelineName, Action action) {
-        PipelineInner inner = this.serviceClient().executeAction(resourceGroupName, pipelineName, action);
+    public TransferFlowResponseBody approveTransferFlow(String resourceGroupName, String pipelineName,
+        TransferFlowRequestBody body) {
+        return this.approveTransferFlow(resourceGroupName, pipelineName, body, Context.NONE);
+    }
+
+    public TransferFlowResponseBody approveTransferFlow(String resourceGroupName, String pipelineName,
+        TransferFlowRequestBody body, Context context) {
+        TransferFlowResponseBodyInner inner
+            = this.serviceClient().approveTransferFlow(resourceGroupName, pipelineName, body, context);
         if (inner != null) {
-            return new PipelineImpl(inner, this.manager());
+            return new TransferFlowResponseBodyImpl(inner, this.manager());
         } else {
             return null;
         }
+    }
+
+    public Pipeline executeAction(String resourceGroupName, String pipelineName, Action action) {
+        return this.executeAction(resourceGroupName, pipelineName, action, Context.NONE);
     }
 
     public Pipeline executeAction(String resourceGroupName, String pipelineName, Action action, Context context) {
@@ -146,6 +156,19 @@ public final class PipelinesImpl implements Pipelines {
         }
     }
 
+    public PagedIterable<TransferFlowSummary> listTransferFlows(String resourceGroupName, String pipelineName) {
+        PagedIterable<TransferFlowSummaryInner> inner
+            = this.serviceClient().listTransferFlows(resourceGroupName, pipelineName);
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new TransferFlowSummaryImpl(inner1, this.manager()));
+    }
+
+    public PagedIterable<TransferFlowSummary> listTransferFlows(String resourceGroupName, String pipelineName,
+        ListTransferFlowsByPipelineRequestBody body, Context context) {
+        PagedIterable<TransferFlowSummaryInner> inner
+            = this.serviceClient().listTransferFlows(resourceGroupName, pipelineName, body, context);
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new TransferFlowSummaryImpl(inner1, this.manager()));
+    }
+
     public Response<SchemasListResult> listSchemasListWithResponse(String resourceGroupName, String pipelineName,
         Schema schema, Context context) {
         Response<SchemasListResultInner> inner
@@ -164,12 +187,7 @@ public final class PipelinesImpl implements Pipelines {
     }
 
     public Connection rejectConnection(String resourceGroupName, String pipelineName, ResourceBody connection) {
-        ConnectionInner inner = this.serviceClient().rejectConnection(resourceGroupName, pipelineName, connection);
-        if (inner != null) {
-            return new ConnectionImpl(inner, this.manager());
-        } else {
-            return null;
-        }
+        return this.rejectConnection(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
     public Connection rejectConnection(String resourceGroupName, String pipelineName, ResourceBody connection,
@@ -183,75 +201,47 @@ public final class PipelinesImpl implements Pipelines {
         }
     }
 
+    public TransferFlowResponseBody rejectTransferFlow(String resourceGroupName, String pipelineName,
+        TransferFlowRequestBody body) {
+        return this.rejectTransferFlow(resourceGroupName, pipelineName, body, Context.NONE);
+    }
+
+    public TransferFlowResponseBody rejectTransferFlow(String resourceGroupName, String pipelineName,
+        TransferFlowRequestBody body, Context context) {
+        TransferFlowResponseBodyInner inner
+            = this.serviceClient().rejectTransferFlow(resourceGroupName, pipelineName, body, context);
+        if (inner != null) {
+            return new TransferFlowResponseBodyImpl(inner, this.manager());
+        } else {
+            return null;
+        }
+    }
+
     public Pipeline getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String pipelineName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "pipelineName");
-        if (pipelineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'pipelines'.", id)));
-        }
-        return this.getByResourceGroupWithResponse(resourceGroupName, pipelineName, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<Pipeline> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String pipelineName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String pipelineName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "pipelineName");
-        if (pipelineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'pipelines'.", id)));
-        }
+            "pipelineName", "pipelines", LOGGER);
         return this.getByResourceGroupWithResponse(resourceGroupName, pipelineName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String pipelineName = ResourceManagerUtils.getValueFromIdByParameterName(id,
-            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "pipelineName");
-        if (pipelineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'pipelines'.", id)));
-        }
-        this.delete(resourceGroupName, pipelineName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "resourceGroupName");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String pipelineName = ResourceManagerUtils.getValueFromIdByParameterName(id,
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String pipelineName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
-            "pipelineName");
-        if (pipelineName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'pipelines'.", id)));
-        }
+            "pipelineName", "pipelines", LOGGER);
         this.delete(resourceGroupName, pipelineName, context);
     }
 

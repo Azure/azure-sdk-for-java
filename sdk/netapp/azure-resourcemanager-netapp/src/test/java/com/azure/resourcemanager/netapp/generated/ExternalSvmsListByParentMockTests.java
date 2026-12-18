@@ -22,7 +22,7 @@ public final class ExternalSvmsListByParentMockTests {
     @Test
     public void testListByParent() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"ontapSvmName\":\"oyvhtuqbpeln\",\"svmPeerResourceIds\":[\"ncgagdvc\",\"qhftzbpyfaofd\",\"phtnc\",\"mhjobzr\"]},\"location\":\"ri\",\"tags\":{\"tcvbzwgwhgk\":\"qhy\",\"pufdmxuqbdqn\":\"soauoorssatfyb\",\"fqayopbtsix\":\"sttuxv\"},\"id\":\"gvbhxmndztgs\",\"name\":\"jay\",\"type\":\"mar\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Succeeded\",\"ontapSvmName\":\"e\",\"svmPeerResourceIds\":[\"wmywxfqzkvemy\",\"dpczaqpqifd\",\"m\",\"trwtxzuisam\"]},\"location\":\"at\",\"tags\":{\"plwsttxsrgxfqp\":\"exroqsqjghrmth\",\"xyrujmt\":\"niceovxgzwh\",\"hzixyqhfnkvy\":\"kesliky\"},\"id\":\"qqqdseipnquwz\",\"name\":\"hrptyodlhkfktltd\",\"type\":\"sobjop\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class ExternalSvmsListByParentMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ExternalSvm> response
-            = manager.externalSvms().listByParent("oiqclmgdtwgab", "xfkuzbw", com.azure.core.util.Context.NONE);
+            = manager.externalSvms().listByParent("umxpezcoi", "yjrmfqzwqd", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ri", response.iterator().next().location());
-        Assertions.assertEquals("qhy", response.iterator().next().tags().get("tcvbzwgwhgk"));
-        Assertions.assertEquals("oyvhtuqbpeln", response.iterator().next().properties().ontapSvmName());
+        Assertions.assertEquals("at", response.iterator().next().location());
+        Assertions.assertEquals("exroqsqjghrmth", response.iterator().next().tags().get("plwsttxsrgxfqp"));
+        Assertions.assertEquals("e", response.iterator().next().properties().ontapSvmName());
     }
 }

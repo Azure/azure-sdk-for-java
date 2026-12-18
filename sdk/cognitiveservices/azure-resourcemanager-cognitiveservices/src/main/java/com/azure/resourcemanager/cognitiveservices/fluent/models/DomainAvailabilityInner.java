@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,12 +114,8 @@ public final class DomainAvailabilityInner implements JsonSerializable<DomainAva
      * @throws IOException If an error occurs while reading the DomainAvailabilityInner.
      */
     public static DomainAvailabilityInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DomainAvailabilityInner deserializedDomainAvailabilityInner = new DomainAvailabilityInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DomainAvailabilityInner::new, (deserializedDomainAvailabilityInner, fieldName, reader) -> {
                 if ("isSubdomainAvailable".equals(fieldName)) {
                     deserializedDomainAvailabilityInner.isSubdomainAvailable
                         = reader.getNullable(JsonReader::getBoolean);
@@ -135,9 +130,6 @@ public final class DomainAvailabilityInner implements JsonSerializable<DomainAva
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDomainAvailabilityInner;
-        });
+            });
     }
 }

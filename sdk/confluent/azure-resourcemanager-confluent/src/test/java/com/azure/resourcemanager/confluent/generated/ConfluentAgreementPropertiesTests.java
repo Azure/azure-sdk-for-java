@@ -13,36 +13,36 @@ public final class ConfluentAgreementPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfluentAgreementProperties model = BinaryData.fromString(
-            "{\"publisher\":\"lcplc\",\"product\":\"hihihlhzdsqtzbsr\",\"plan\":\"o\",\"licenseTextLink\":\"jhf\",\"privacyPolicyLink\":\"vecactx\",\"retrieveDatetime\":\"2021-09-10T10:36:28Z\",\"signature\":\"e\",\"accepted\":true}")
+            "{\"publisher\":\"umvq\",\"product\":\"lihrraiouaubr\",\"plan\":\"loqxfuojrngif\",\"licenseTextLink\":\"z\",\"privacyPolicyLink\":\"sccbiuimzd\",\"retrieveDatetime\":\"2020-12-26T08:20:52Z\",\"signature\":\"fqwmkyoquf\",\"accepted\":false}")
             .toObject(ConfluentAgreementProperties.class);
-        Assertions.assertEquals("lcplc", model.publisher());
-        Assertions.assertEquals("hihihlhzdsqtzbsr", model.product());
-        Assertions.assertEquals("o", model.plan());
-        Assertions.assertEquals("jhf", model.licenseTextLink());
-        Assertions.assertEquals("vecactx", model.privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-10T10:36:28Z"), model.retrieveDatetime());
-        Assertions.assertEquals("e", model.signature());
-        Assertions.assertTrue(model.accepted());
+        Assertions.assertEquals("umvq", model.publisher());
+        Assertions.assertEquals("lihrraiouaubr", model.product());
+        Assertions.assertEquals("loqxfuojrngif", model.plan());
+        Assertions.assertEquals("z", model.licenseTextLink());
+        Assertions.assertEquals("sccbiuimzd", model.privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2020-12-26T08:20:52Z"), model.retrieveDatetime());
+        Assertions.assertEquals("fqwmkyoquf", model.signature());
+        Assertions.assertFalse(model.accepted());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConfluentAgreementProperties model = new ConfluentAgreementProperties().withPublisher("lcplc")
-            .withProduct("hihihlhzdsqtzbsr")
-            .withPlan("o")
-            .withLicenseTextLink("jhf")
-            .withPrivacyPolicyLink("vecactx")
-            .withRetrieveDatetime(OffsetDateTime.parse("2021-09-10T10:36:28Z"))
-            .withSignature("e")
-            .withAccepted(true);
+        ConfluentAgreementProperties model = new ConfluentAgreementProperties().withPublisher("umvq")
+            .withProduct("lihrraiouaubr")
+            .withPlan("loqxfuojrngif")
+            .withLicenseTextLink("z")
+            .withPrivacyPolicyLink("sccbiuimzd")
+            .withRetrieveDatetime(OffsetDateTime.parse("2020-12-26T08:20:52Z"))
+            .withSignature("fqwmkyoquf")
+            .withAccepted(false);
         model = BinaryData.fromObject(model).toObject(ConfluentAgreementProperties.class);
-        Assertions.assertEquals("lcplc", model.publisher());
-        Assertions.assertEquals("hihihlhzdsqtzbsr", model.product());
-        Assertions.assertEquals("o", model.plan());
-        Assertions.assertEquals("jhf", model.licenseTextLink());
-        Assertions.assertEquals("vecactx", model.privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-10T10:36:28Z"), model.retrieveDatetime());
-        Assertions.assertEquals("e", model.signature());
-        Assertions.assertTrue(model.accepted());
+        Assertions.assertEquals("umvq", model.publisher());
+        Assertions.assertEquals("lihrraiouaubr", model.product());
+        Assertions.assertEquals("loqxfuojrngif", model.plan());
+        Assertions.assertEquals("z", model.licenseTextLink());
+        Assertions.assertEquals("sccbiuimzd", model.privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2020-12-26T08:20:52Z"), model.retrieveDatetime());
+        Assertions.assertEquals("fqwmkyoquf", model.signature());
+        Assertions.assertFalse(model.accepted());
     }
 }

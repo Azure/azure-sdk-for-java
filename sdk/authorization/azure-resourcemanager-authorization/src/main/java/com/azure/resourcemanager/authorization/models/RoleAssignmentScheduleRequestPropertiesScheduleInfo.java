@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -110,13 +109,9 @@ public final class RoleAssignmentScheduleRequestPropertiesScheduleInfo
      */
     public static RoleAssignmentScheduleRequestPropertiesScheduleInfo fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoleAssignmentScheduleRequestPropertiesScheduleInfo deserializedRoleAssignmentScheduleRequestPropertiesScheduleInfo
-                = new RoleAssignmentScheduleRequestPropertiesScheduleInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoleAssignmentScheduleRequestPropertiesScheduleInfo::new,
+            (deserializedRoleAssignmentScheduleRequestPropertiesScheduleInfo, fieldName, reader) -> {
                 if ("startDateTime".equals(fieldName)) {
                     deserializedRoleAssignmentScheduleRequestPropertiesScheduleInfo.startDateTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -126,9 +121,6 @@ public final class RoleAssignmentScheduleRequestPropertiesScheduleInfo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoleAssignmentScheduleRequestPropertiesScheduleInfo;
-        });
+            });
     }
 }

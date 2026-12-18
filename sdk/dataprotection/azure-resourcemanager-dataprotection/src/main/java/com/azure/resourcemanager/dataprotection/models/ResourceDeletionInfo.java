@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -84,12 +83,8 @@ public final class ResourceDeletionInfo implements JsonSerializable<ResourceDele
      * @throws IOException If an error occurs while reading the ResourceDeletionInfo.
      */
     public static ResourceDeletionInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceDeletionInfo deserializedResourceDeletionInfo = new ResourceDeletionInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceDeletionInfo::new, (deserializedResourceDeletionInfo, fieldName, reader) -> {
                 if ("deletionTime".equals(fieldName)) {
                     deserializedResourceDeletionInfo.deletionTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -101,9 +96,6 @@ public final class ResourceDeletionInfo implements JsonSerializable<ResourceDele
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceDeletionInfo;
-        });
+            });
     }
 }

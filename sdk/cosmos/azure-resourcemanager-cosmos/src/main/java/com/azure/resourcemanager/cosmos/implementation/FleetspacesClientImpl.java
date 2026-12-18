@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.cosmos.implementation;
 
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cosmos.fluent.FleetspacesClient;
@@ -127,43 +129,40 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FleetspaceResourceInner>> getWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -181,126 +180,69 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FleetspaceResourceInner>> getWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, fleetName, fleetspaceName, accept, context);
+            resourceGroupName, fleetName, fleetspaceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FleetspaceResourceInner> getAsync(String resourceGroupName, String fleetName, String fleetspaceName) {
         return getWithResponseAsync(resourceGroupName, fleetName, fleetspaceName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FleetspaceResourceInner> getWithResponse(String resourceGroupName, String fleetName,
         String fleetspaceName, Context context) {
         return getWithResponseAsync(resourceGroupName, fleetName, fleetspaceName, context).block();
     }
 
-    /**
-     * Retrieves the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetspaceResourceInner get(String resourceGroupName, String fleetName, String fleetspaceName) {
         return getWithResponse(resourceGroupName, fleetName, fleetspaceName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates an Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName, FleetspaceResourceInner body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -319,48 +261,30 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName, FleetspaceResourceInner body, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, fleetName, fleetspaceName, contentType, accept, body, context);
+            resourceGroupName, fleetName, fleetspaceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Creates an Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<FleetspaceResourceInner>, FleetspaceResourceInner> beginCreateAsync(
         String resourceGroupName, String fleetName, String fleetspaceName, FleetspaceResourceInner body) {
@@ -395,37 +319,14 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             this.client.getHttpPipeline(), FleetspaceResourceInner.class, FleetspaceResourceInner.class, context);
     }
 
-    /**
-     * Creates an Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FleetspaceResourceInner>, FleetspaceResourceInner>
         beginCreate(String resourceGroupName, String fleetName, String fleetspaceName, FleetspaceResourceInner body) {
         return this.beginCreateAsync(resourceGroupName, fleetName, fleetspaceName, body).getSyncPoller();
     }
 
-    /**
-     * Creates an Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FleetspaceResourceInner>, FleetspaceResourceInner> beginCreate(
         String resourceGroupName, String fleetName, String fleetspaceName, FleetspaceResourceInner body,
@@ -433,18 +334,7 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
         return this.beginCreateAsync(resourceGroupName, fleetName, fleetspaceName, body, context).getSyncPoller();
     }
 
-    /**
-     * Creates an Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FleetspaceResourceInner> createAsync(String resourceGroupName, String fleetName, String fleetspaceName,
         FleetspaceResourceInner body) {
@@ -472,84 +362,43 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates an Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetspaceResourceInner create(String resourceGroupName, String fleetName, String fleetspaceName,
         FleetspaceResourceInner body) {
         return createAsync(resourceGroupName, fleetName, fleetspaceName, body).block();
     }
 
-    /**
-     * Creates an Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetspaceResourceInner create(String resourceGroupName, String fleetName, String fleetspaceName,
         FleetspaceResourceInner body, Context context) {
         return createAsync(resourceGroupName, fleetName, fleetspaceName, body, context).block();
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName, FleetspaceUpdate body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
-        }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -568,45 +417,28 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName, FleetspaceUpdate body, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
-        }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, fleetName, fleetspaceName, accept, body, context);
+            resourceGroupName, fleetName, fleetspaceName, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<FleetspaceResourceInner>, FleetspaceResourceInner>
         beginUpdateAsync(String resourceGroupName, String fleetName, String fleetspaceName, FleetspaceUpdate body) {
@@ -617,17 +449,7 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             this.client.getContext());
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<FleetspaceResourceInner>, FleetspaceResourceInner>
         beginUpdateAsync(String resourceGroupName, String fleetName, String fleetspaceName) {
@@ -662,17 +484,7 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             this.client.getHttpPipeline(), FleetspaceResourceInner.class, FleetspaceResourceInner.class, context);
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FleetspaceResourceInner>, FleetspaceResourceInner>
         beginUpdate(String resourceGroupName, String fleetName, String fleetspaceName) {
@@ -680,37 +492,14 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
         return this.beginUpdateAsync(resourceGroupName, fleetName, fleetspaceName, body).getSyncPoller();
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FleetspaceResourceInner>, FleetspaceResourceInner> beginUpdate(
         String resourceGroupName, String fleetName, String fleetspaceName, FleetspaceUpdate body, Context context) {
         return this.beginUpdateAsync(resourceGroupName, fleetName, fleetspaceName, body, context).getSyncPoller();
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FleetspaceResourceInner> updateAsync(String resourceGroupName, String fleetName, String fleetspaceName,
         FleetspaceUpdate body) {
@@ -718,17 +507,7 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FleetspaceResourceInner> updateAsync(String resourceGroupName, String fleetName,
         String fleetspaceName) {
@@ -757,78 +536,41 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetspaceResourceInner update(String resourceGroupName, String fleetName, String fleetspaceName) {
         final FleetspaceUpdate body = null;
         return updateAsync(resourceGroupName, fleetName, fleetspaceName, body).block();
     }
 
-    /**
-     * Update the properties of an existing Azure Cosmos DB fleetspace under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param body The parameters to provide for the current fleetspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Cosmos DB Fleetspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FleetspaceResourceInner update(String resourceGroupName, String fleetName, String fleetspaceName,
         FleetspaceUpdate body, Context context) {
         return updateAsync(resourceGroupName, fleetName, fleetspaceName, body, context).block();
     }
 
-    /**
-     * Deletes an existing Azure Cosmos DB Fleetspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, fleetName, fleetspaceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -846,40 +588,25 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String fleetName,
         String fleetspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
-        }
-        if (fleetspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetspaceName, "fleetspaceName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, fleetName, fleetspaceName, context);
     }
 
-    /**
-     * Deletes an existing Azure Cosmos DB Fleetspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String fleetName,
         String fleetspaceName) {
@@ -910,52 +637,21 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             context);
     }
 
-    /**
-     * Deletes an existing Azure Cosmos DB Fleetspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String fleetspaceName) {
         return this.beginDeleteAsync(resourceGroupName, fleetName, fleetspaceName).getSyncPoller();
     }
 
-    /**
-     * Deletes an existing Azure Cosmos DB Fleetspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String fleetspaceName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, fleetName, fleetspaceName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes an existing Azure Cosmos DB Fleetspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String fleetName, String fleetspaceName) {
         return beginDeleteAsync(resourceGroupName, fleetName, fleetspaceName).last()
@@ -980,32 +676,13 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes an existing Azure Cosmos DB Fleetspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String fleetspaceName) {
         deleteAsync(resourceGroupName, fleetName, fleetspaceName).block();
     }
 
-    /**
-     * Deletes an existing Azure Cosmos DB Fleetspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param fleetspaceName Cosmos DB fleetspace name. Needs to be unique under a fleet.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String fleetspaceName, Context context) {
         deleteAsync(resourceGroupName, fleetName, fleetspaceName, context).block();
@@ -1025,28 +702,22 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FleetspaceResourceInner>> listSinglePageAsync(String resourceGroupName,
         String fleetName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, accept, context))
-            .<PagedResponse<FleetspaceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, fleetName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1064,40 +735,24 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FleetspaceResourceInner>> listSinglePageAsync(String resourceGroupName, String fleetName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(fleetName, "fleetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fleetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fleetName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, fleetName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, fleetName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all the fleetspaces under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FleetspaceResource list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<FleetspaceResourceInner> listAsync(String resourceGroupName, String fleetName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, fleetName),
@@ -1121,32 +776,13 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all the fleetspaces under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FleetspaceResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FleetspaceResourceInner> list(String resourceGroupName, String fleetName) {
         return new PagedIterable<>(listAsync(resourceGroupName, fleetName));
     }
 
-    /**
-     * Lists all the fleetspaces under a fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName Cosmos DB fleet name. Needs to be unique under a subscription.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FleetspaceResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FleetspaceResourceInner> list(String resourceGroupName, String fleetName, Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, fleetName, context));
@@ -1164,18 +800,17 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FleetspaceResourceInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FleetspaceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1191,17 +826,15 @@ public final class FleetspacesClientImpl implements FleetspacesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FleetspaceResourceInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

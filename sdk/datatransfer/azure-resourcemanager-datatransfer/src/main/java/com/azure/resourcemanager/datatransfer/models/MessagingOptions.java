@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,12 +98,8 @@ public final class MessagingOptions implements JsonSerializable<MessagingOptions
      * @throws IOException If an error occurs while reading the MessagingOptions.
      */
     public static MessagingOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MessagingOptions deserializedMessagingOptions = new MessagingOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MessagingOptions::new, (deserializedMessagingOptions, fieldName, reader) -> {
                 if ("billingTier".equals(fieldName)) {
                     deserializedMessagingOptions.billingTier = FlowBillingTier.fromString(reader.getString());
                 } else if ("performancePriority".equals(fieldName)) {
@@ -112,9 +107,6 @@ public final class MessagingOptions implements JsonSerializable<MessagingOptions
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMessagingOptions;
-        });
+            });
     }
 }

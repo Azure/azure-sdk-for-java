@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.playwright.implementation;
 
+import static com.azure.resourcemanager.playwright.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.playwright.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.playwright.fluent.PlaywrightWorkspaceQuotasClient;
 import com.azure.resourcemanager.playwright.fluent.models.PlaywrightWorkspaceQuotaInner;
 import com.azure.resourcemanager.playwright.implementation.models.PlaywrightWorkspaceQuotaListResult;
@@ -122,6 +123,8 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a Playwright workspace quota resource by name.
      * 
@@ -137,10 +140,9 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PlaywrightWorkspaceQuotaInner>> getWithResponseAsync(String resourceGroupName,
         String playwrightWorkspaceName, QuotaName quotaName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, quotaName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, quotaName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -161,37 +163,15 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a Playwright workspace quota resource by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
-     * @param quotaName The name of the PlaywrightWorkspaceQuota.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Playwright workspace quota resource by name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PlaywrightWorkspaceQuotaInner> getWithResponse(String resourceGroupName,
         String playwrightWorkspaceName, QuotaName quotaName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, playwrightWorkspaceName, quotaName, accept, context);
+            resourceGroupName, playwrightWorkspaceName, quotaName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a Playwright workspace quota resource by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
-     * @param quotaName The name of the PlaywrightWorkspaceQuota.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Playwright workspace quota resource by name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PlaywrightWorkspaceQuotaInner get(String resourceGroupName, String playwrightWorkspaceName,
         QuotaName quotaName) {
@@ -212,14 +192,11 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PlaywrightWorkspaceQuotaInner>>
         listByPlaywrightWorkspaceSinglePageAsync(String resourceGroupName, String playwrightWorkspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByPlaywrightWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, accept, context))
-            .<PagedResponse<PlaywrightWorkspaceQuotaInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByPlaywrightWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -245,27 +222,6 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PlaywrightWorkspaceQuota list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PlaywrightWorkspaceQuotaInner> listByPlaywrightWorkspaceSinglePage(String resourceGroupName,
-        String playwrightWorkspaceName) {
-        final String accept = "application/json";
-        Response<PlaywrightWorkspaceQuotaListResult> res
-            = service.listByPlaywrightWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists quota resources for a given Playwright workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -275,45 +231,20 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PlaywrightWorkspaceQuotaInner> listByPlaywrightWorkspaceSinglePage(String resourceGroupName,
         String playwrightWorkspaceName, Context context) {
-        final String accept = "application/json";
         Response<PlaywrightWorkspaceQuotaListResult> res
             = service.listByPlaywrightWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, playwrightWorkspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists quota resources for a given Playwright workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PlaywrightWorkspaceQuota list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PlaywrightWorkspaceQuotaInner> listByPlaywrightWorkspace(String resourceGroupName,
         String playwrightWorkspaceName) {
-        return new PagedIterable<>(
-            () -> listByPlaywrightWorkspaceSinglePage(resourceGroupName, playwrightWorkspaceName),
-            nextLink -> listByPlaywrightWorkspaceNextSinglePage(nextLink));
+        return listByPlaywrightWorkspace(resourceGroupName, playwrightWorkspaceName, Context.NONE);
     }
 
-    /**
-     * Lists quota resources for a given Playwright workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PlaywrightWorkspaceQuota list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PlaywrightWorkspaceQuotaInner> listByPlaywrightWorkspace(String resourceGroupName,
         String playwrightWorkspaceName, Context context) {
@@ -335,13 +266,11 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PlaywrightWorkspaceQuotaInner>>
         listByPlaywrightWorkspaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByPlaywrightWorkspaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PlaywrightWorkspaceQuotaInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByPlaywrightWorkspaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -355,11 +284,7 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PlaywrightWorkspaceQuotaInner> listByPlaywrightWorkspaceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PlaywrightWorkspaceQuotaListResult> res
-            = service.listByPlaywrightWorkspaceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByPlaywrightWorkspaceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -375,10 +300,8 @@ public final class PlaywrightWorkspaceQuotasClientImpl implements PlaywrightWork
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PlaywrightWorkspaceQuotaInner> listByPlaywrightWorkspaceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<PlaywrightWorkspaceQuotaListResult> res
-            = service.listByPlaywrightWorkspaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByPlaywrightWorkspaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

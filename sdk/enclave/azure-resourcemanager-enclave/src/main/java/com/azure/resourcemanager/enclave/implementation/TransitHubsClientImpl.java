@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.enclave.implementation;
 
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.enclave.fluent.TransitHubsClient;
@@ -216,6 +217,8 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a TransitHubResource.
      * 
@@ -230,11 +233,9 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TransitHubResourceInner>> getWithResponseAsync(String resourceGroupName, String communityName,
         String transitHubName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -255,37 +256,15 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a TransitHubResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TransitHubResourceInner> getWithResponse(String resourceGroupName, String communityName,
         String transitHubName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, communityName, transitHubName, accept, context);
+            resourceGroupName, communityName, transitHubName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a TransitHubResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TransitHubResourceInner get(String resourceGroupName, String communityName, String transitHubName) {
         return getWithResponse(resourceGroupName, communityName, transitHubName, Context.NONE).getValue();
@@ -306,13 +285,9 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String communityName, String transitHubName, TransitHubResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -330,11 +305,7 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String communityName,
         String transitHubName, TransitHubResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, communityName, transitHubName, resource, Context.NONE);
     }
 
     /**
@@ -353,11 +324,9 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String communityName,
         String transitHubName, TransitHubResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -382,40 +351,14 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TransitHubResourceInner>, TransitHubResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String communityName, String transitHubName, TransitHubResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, communityName, transitHubName, resource);
-        return this.client.<TransitHubResourceInner, TransitHubResourceInner>getLroResult(response,
-            TransitHubResourceInner.class, TransitHubResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, communityName, transitHubName, resource, Context.NONE);
     }
 
-    /**
-     * Create a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TransitHubResourceInner>, TransitHubResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String communityName, String transitHubName, TransitHubResourceInner resource,
@@ -445,42 +388,19 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TransitHubResourceInner createOrUpdate(String resourceGroupName, String communityName, String transitHubName,
         TransitHubResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, communityName, transitHubName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, communityName, transitHubName, resource, Context.NONE);
     }
 
-    /**
-     * Create a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TransitHubResourceInner createOrUpdate(String resourceGroupName, String communityName, String transitHubName,
         TransitHubResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, communityName, transitHubName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, communityName, transitHubName, resource, context));
     }
 
     /**
@@ -498,13 +418,9 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String communityName,
         String transitHubName, TransitHubPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -522,11 +438,7 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String communityName,
         String transitHubName, TransitHubPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, communityName, transitHubName, properties, Context.NONE);
     }
 
     /**
@@ -545,11 +457,9 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String communityName,
         String transitHubName, TransitHubPatchModel properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -574,40 +484,14 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             this.client.getContext());
     }
 
-    /**
-     * Update a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TransitHubResourceInner>, TransitHubResourceInner> beginUpdate(
         String resourceGroupName, String communityName, String transitHubName, TransitHubPatchModel properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, communityName, transitHubName, properties);
-        return this.client.<TransitHubResourceInner, TransitHubResourceInner>getLroResult(response,
-            TransitHubResourceInner.class, TransitHubResourceInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, communityName, transitHubName, properties, Context.NONE);
     }
 
-    /**
-     * Update a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TransitHubResourceInner>, TransitHubResourceInner> beginUpdate(
         String resourceGroupName, String communityName, String transitHubName, TransitHubPatchModel properties,
@@ -637,41 +521,19 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TransitHubResourceInner update(String resourceGroupName, String communityName, String transitHubName,
         TransitHubPatchModel properties) {
-        return beginUpdate(resourceGroupName, communityName, transitHubName, properties).getFinalResult();
+        return update(resourceGroupName, communityName, transitHubName, properties, Context.NONE);
     }
 
-    /**
-     * Update a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return transitHub Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TransitHubResourceInner update(String resourceGroupName, String communityName, String transitHubName,
         TransitHubPatchModel properties, Context context) {
-        return beginUpdate(resourceGroupName, communityName, transitHubName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, communityName, transitHubName, properties, context));
     }
 
     /**
@@ -688,10 +550,10 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String communityName,
         String transitHubName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -708,8 +570,7 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String communityName,
         String transitHubName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, transitHubName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, communityName, transitHubName, Context.NONE);
     }
 
     /**
@@ -751,36 +612,14 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String communityName,
         String transitHubName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, communityName, transitHubName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, communityName, transitHubName, Context.NONE);
     }
 
-    /**
-     * Delete a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String communityName,
         String transitHubName, Context context) {
@@ -805,35 +644,16 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String communityName, String transitHubName) {
-        beginDelete(resourceGroupName, communityName, transitHubName).getFinalResult();
+        delete(resourceGroupName, communityName, transitHubName, Context.NONE);
     }
 
-    /**
-     * Delete a TransitHubResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param transitHubName The name of the TransitHub Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String communityName, String transitHubName, Context context) {
-        beginDelete(resourceGroupName, communityName, transitHubName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, communityName, transitHubName, context));
     }
 
     /**
@@ -850,14 +670,12 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TransitHubResourceInner>>
         listByCommunityResourceSinglePageAsync(String resourceGroupName, String communityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByCommunityResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, communityName, accept, context))
-            .<PagedResponse<TransitHubResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCommunityResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, communityName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -882,27 +700,6 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param communityName The name of the communityResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TransitHubResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TransitHubResourceInner> listByCommunityResourceSinglePage(String resourceGroupName,
-        String communityName) {
-        final String accept = "application/json";
-        Response<TransitHubResourceListResult> res
-            = service.listByCommunityResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List TransitHubResource resources by CommunityResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -912,42 +709,20 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransitHubResourceInner> listByCommunityResourceSinglePage(String resourceGroupName,
         String communityName, Context context) {
-        final String accept = "application/json";
         Response<TransitHubResourceListResult> res
             = service.listByCommunityResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, communityName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, communityName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List TransitHubResource resources by CommunityResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TransitHubResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TransitHubResourceInner> listByCommunityResource(String resourceGroupName,
         String communityName) {
-        return new PagedIterable<>(() -> listByCommunityResourceSinglePage(resourceGroupName, communityName),
-            nextLink -> listByCommunityResourceNextSinglePage(nextLink));
+        return listByCommunityResource(resourceGroupName, communityName, Context.NONE);
     }
 
-    /**
-     * List TransitHubResource resources by CommunityResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param communityName The name of the communityResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TransitHubResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TransitHubResourceInner> listByCommunityResource(String resourceGroupName,
         String communityName, Context context) {
@@ -967,13 +742,12 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TransitHubResourceInner>> listBySubscriptionSinglePageAsync(String communityName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), communityName, accept, context))
-            .<PagedResponse<TransitHubResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), communityName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -995,24 +769,6 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      * List TransitHubResource resources by subscription ID.
      * 
      * @param communityName The name of the communityResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TransitHubResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TransitHubResourceInner> listBySubscriptionSinglePage(String communityName) {
-        final String accept = "application/json";
-        Response<TransitHubResourceListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), communityName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List TransitHubResource resources by subscription ID.
-     * 
-     * @param communityName The name of the communityResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1021,38 +777,18 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransitHubResourceInner> listBySubscriptionSinglePage(String communityName, Context context) {
-        final String accept = "application/json";
         Response<TransitHubResourceListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), communityName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), communityName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List TransitHubResource resources by subscription ID.
-     * 
-     * @param communityName The name of the communityResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TransitHubResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TransitHubResourceInner> listBySubscription(String communityName) {
-        return new PagedIterable<>(() -> listBySubscriptionSinglePage(communityName),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return listBySubscription(communityName, Context.NONE);
     }
 
-    /**
-     * List TransitHubResource resources by subscription ID.
-     * 
-     * @param communityName The name of the communityResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TransitHubResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TransitHubResourceInner> listBySubscription(String communityName, Context context) {
         return new PagedIterable<>(() -> listBySubscriptionSinglePage(communityName, context),
@@ -1071,13 +807,11 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TransitHubResourceInner>> listByCommunityResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByCommunityResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TransitHubResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCommunityResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1091,11 +825,7 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransitHubResourceInner> listByCommunityResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<TransitHubResourceListResult> res
-            = service.listByCommunityResourceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByCommunityResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1111,11 +841,9 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransitHubResourceInner> listByCommunityResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<TransitHubResourceListResult> res
-            = service.listByCommunityResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByCommunityResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1130,13 +858,10 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TransitHubResourceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TransitHubResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1150,11 +875,7 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransitHubResourceInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<TransitHubResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1169,10 +890,8 @@ public final class TransitHubsClientImpl implements TransitHubsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransitHubResourceInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<TransitHubResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.nginx.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class NginxStorageAccount implements JsonSerializable<NginxStorageA
      * @throws IOException If an error occurs while reading the NginxStorageAccount.
      */
     public static NginxStorageAccount fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxStorageAccount deserializedNginxStorageAccount = new NginxStorageAccount();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxStorageAccount::new, (deserializedNginxStorageAccount, fieldName, reader) -> {
                 if ("accountName".equals(fieldName)) {
                     deserializedNginxStorageAccount.accountName = reader.getString();
                 } else if ("containerName".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class NginxStorageAccount implements JsonSerializable<NginxStorageA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxStorageAccount;
-        });
+            });
     }
 }

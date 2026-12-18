@@ -42,6 +42,11 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
      */
     private String storageAccountKeyReference;
 
+    /*
+     * The client id of the user-assigned managed identity that has access to the Azure File share.
+     */
+    private String userManagedIdentityClientId;
+
     /**
      * Creates an instance of AzureFileVolume class.
      */
@@ -151,6 +156,28 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
     }
 
     /**
+     * Get the userManagedIdentityClientId property: The client id of the user-assigned managed identity that has access
+     * to the Azure File share.
+     * 
+     * @return the userManagedIdentityClientId value.
+     */
+    public String userManagedIdentityClientId() {
+        return this.userManagedIdentityClientId;
+    }
+
+    /**
+     * Set the userManagedIdentityClientId property: The client id of the user-assigned managed identity that has access
+     * to the Azure File share.
+     * 
+     * @param userManagedIdentityClientId the userManagedIdentityClientId value to set.
+     * @return the AzureFileVolume object itself.
+     */
+    public AzureFileVolume withUserManagedIdentityClientId(String userManagedIdentityClientId) {
+        this.userManagedIdentityClientId = userManagedIdentityClientId;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -180,6 +207,7 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
         jsonWriter.writeBooleanField("readOnly", this.readOnly);
         jsonWriter.writeStringField("storageAccountKey", this.storageAccountKey);
         jsonWriter.writeStringField("storageAccountKeyReference", this.storageAccountKeyReference);
+        jsonWriter.writeStringField("userManagedIdentityClientId", this.userManagedIdentityClientId);
         return jsonWriter.writeEndObject();
     }
 
@@ -209,6 +237,8 @@ public final class AzureFileVolume implements JsonSerializable<AzureFileVolume> 
                     deserializedAzureFileVolume.storageAccountKey = reader.getString();
                 } else if ("storageAccountKeyReference".equals(fieldName)) {
                     deserializedAzureFileVolume.storageAccountKeyReference = reader.getString();
+                } else if ("userManagedIdentityClientId".equals(fieldName)) {
+                    deserializedAzureFileVolume.userManagedIdentityClientId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

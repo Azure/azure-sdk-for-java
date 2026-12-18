@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.devtestlabs.implementation;
 
+import static com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.devtestlabs.fluent.ServiceRunnersClient;
 import com.azure.resourcemanager.devtestlabs.fluent.models.ServiceRunnerInner;
 import reactor.core.publisher.Mono;
@@ -117,6 +118,8 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
             @PathParam("name") String name, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get service runner.
      * 
@@ -131,11 +134,10 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceRunnerInner>> getWithResponseAsync(String resourceGroupName, String labName,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -154,37 +156,15 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
         return getWithResponseAsync(resourceGroupName, labName, name).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get service runner.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the service runner.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return service runner along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceRunnerInner> getWithResponse(String resourceGroupName, String labName, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, labName, name, accept, context);
+            resourceGroupName, labName, name, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get service runner.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the service runner.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return service runner.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceRunnerInner get(String resourceGroupName, String labName, String name) {
         return getWithResponse(resourceGroupName, labName, name, Context.NONE).getValue();
@@ -206,13 +186,9 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ServiceRunnerInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String labName,
         String name, ServiceRunnerInner serviceRunner) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, serviceRunner,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            serviceRunner, context), () -> this.client.getContext());
     }
 
     /**
@@ -235,41 +211,16 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or replace an existing service runner.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the service runner.
-     * @param serviceRunner A container for a managed identity to execute DevTest lab services.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container for a managed identity to execute DevTest lab services along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ServiceRunnerInner> createOrUpdateWithResponse(String resourceGroupName, String labName,
         String name, ServiceRunnerInner serviceRunner, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, labName, name, contentType, accept, serviceRunner,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, labName, name, APPLICATION_JSON, APPLICATION_JSON,
+            serviceRunner, context);
     }
 
-    /**
-     * Create or replace an existing service runner.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the service runner.
-     * @param serviceRunner A container for a managed identity to execute DevTest lab services.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container for a managed identity to execute DevTest lab services.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ServiceRunnerInner createOrUpdate(String resourceGroupName, String labName, String name,
         ServiceRunnerInner serviceRunner) {
@@ -289,10 +240,10 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String labName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, labName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, labName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -311,34 +262,14 @@ public final class ServiceRunnersClientImpl implements ServiceRunnersClient {
         return deleteWithResponseAsync(resourceGroupName, labName, name).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete service runner.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the service runner.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String labName, String name, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, labName, name, context);
     }
 
-    /**
-     * Delete service runner.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param labName The name of the lab.
-     * @param name The name of the service runner.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String labName, String name) {
         deleteWithResponse(resourceGroupName, labName, name, Context.NONE);

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,20 +73,13 @@ public final class RegenerateActionParameter implements JsonSerializable<Regener
      * @throws IOException If an error occurs while reading the RegenerateActionParameter.
      */
     public static RegenerateActionParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegenerateActionParameter deserializedRegenerateActionParameter = new RegenerateActionParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegenerateActionParameter::new, (deserializedRegenerateActionParameter, fieldName, reader) -> {
                 if ("keyType".equals(fieldName)) {
                     deserializedRegenerateActionParameter.keyType = KeyType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegenerateActionParameter;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -333,12 +332,8 @@ public final class RaiPolicyProperties implements JsonSerializable<RaiPolicyProp
      * @throws IOException If an error occurs while reading the RaiPolicyProperties.
      */
     public static RaiPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RaiPolicyProperties deserializedRaiPolicyProperties = new RaiPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RaiPolicyProperties::new, (deserializedRaiPolicyProperties, fieldName, reader) -> {
                 if ("format".equals(fieldName)) {
                     deserializedRaiPolicyProperties.format = RaiPolicyFormat.fromString(reader.getString());
                 } else if ("acs".equals(fieldName)) {
@@ -373,9 +368,6 @@ public final class RaiPolicyProperties implements JsonSerializable<RaiPolicyProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRaiPolicyProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -69,12 +68,8 @@ public final class HciStorageProfile implements JsonSerializable<HciStorageProfi
      * @throws IOException If an error occurs while reading the HciStorageProfile.
      */
     public static HciStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HciStorageProfile deserializedHciStorageProfile = new HciStorageProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HciStorageProfile::new, (deserializedHciStorageProfile, fieldName, reader) -> {
                 if ("poolableDisksCount".equals(fieldName)) {
                     deserializedHciStorageProfile.poolableDisksCount = reader.getNullable(JsonReader::getLong);
                 } else if ("disks".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class HciStorageProfile implements JsonSerializable<HciStorageProfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHciStorageProfile;
-        });
+            });
     }
 }

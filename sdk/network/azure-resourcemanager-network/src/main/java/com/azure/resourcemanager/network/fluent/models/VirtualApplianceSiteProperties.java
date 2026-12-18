@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.Office365PolicyProperties;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -119,13 +118,8 @@ public final class VirtualApplianceSiteProperties implements JsonSerializable<Vi
      * @throws IOException If an error occurs while reading the VirtualApplianceSiteProperties.
      */
     public static VirtualApplianceSiteProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualApplianceSiteProperties deserializedVirtualApplianceSiteProperties
-                = new VirtualApplianceSiteProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualApplianceSiteProperties::new, (deserializedVirtualApplianceSiteProperties, fieldName, reader) -> {
                 if ("addressPrefix".equals(fieldName)) {
                     deserializedVirtualApplianceSiteProperties.addressPrefix = reader.getString();
                 } else if ("o365Policy".equals(fieldName)) {
@@ -136,9 +130,6 @@ public final class VirtualApplianceSiteProperties implements JsonSerializable<Vi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualApplianceSiteProperties;
-        });
+            });
     }
 }

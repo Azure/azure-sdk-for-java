@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class ClusterDesiredProperties implements JsonSerializable<ClusterD
      * @throws IOException If an error occurs while reading the ClusterDesiredProperties.
      */
     public static ClusterDesiredProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterDesiredProperties deserializedClusterDesiredProperties = new ClusterDesiredProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterDesiredProperties::new, (deserializedClusterDesiredProperties, fieldName, reader) -> {
                 if ("windowsServerSubscription".equals(fieldName)) {
                     deserializedClusterDesiredProperties.windowsServerSubscription
                         = WindowsServerSubscription.fromString(reader.getString());
@@ -109,9 +104,6 @@ public final class ClusterDesiredProperties implements JsonSerializable<ClusterD
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterDesiredProperties;
-        });
+            });
     }
 }

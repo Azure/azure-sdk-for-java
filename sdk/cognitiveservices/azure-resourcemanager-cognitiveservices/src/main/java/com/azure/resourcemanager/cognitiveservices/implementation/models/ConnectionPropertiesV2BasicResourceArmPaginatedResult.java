@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ConnectionPropertiesV2BasicResourceInner;
 import java.io.IOException;
@@ -74,13 +73,9 @@ public final class ConnectionPropertiesV2BasicResourceArmPaginatedResult
      */
     public static ConnectionPropertiesV2BasicResourceArmPaginatedResult fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionPropertiesV2BasicResourceArmPaginatedResult deserializedConnectionPropertiesV2BasicResourceArmPaginatedResult
-                = new ConnectionPropertiesV2BasicResourceArmPaginatedResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionPropertiesV2BasicResourceArmPaginatedResult::new,
+            (deserializedConnectionPropertiesV2BasicResourceArmPaginatedResult, fieldName, reader) -> {
                 if ("nextLink".equals(fieldName)) {
                     deserializedConnectionPropertiesV2BasicResourceArmPaginatedResult.nextLink = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -90,9 +85,6 @@ public final class ConnectionPropertiesV2BasicResourceArmPaginatedResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionPropertiesV2BasicResourceArmPaginatedResult;
-        });
+            });
     }
 }

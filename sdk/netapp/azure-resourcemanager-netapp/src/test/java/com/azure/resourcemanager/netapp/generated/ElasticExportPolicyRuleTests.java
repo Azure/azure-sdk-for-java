@@ -17,30 +17,30 @@ public final class ElasticExportPolicyRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticExportPolicyRule model = BinaryData.fromString(
-            "{\"ruleIndex\":1845604298,\"unixAccessRule\":\"NoAccess\",\"nfsv3\":\"Disabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"y\"],\"rootAccess\":\"Disabled\"}")
+            "{\"ruleIndex\":278626218,\"unixAccessRule\":\"ReadWrite\",\"nfsv3\":\"Enabled\",\"nfsv4\":\"Enabled\",\"allowedClients\":[\"ppipifhpfeoa\",\"vgcxtx\"],\"rootAccess\":\"Enabled\"}")
             .toObject(ElasticExportPolicyRule.class);
-        Assertions.assertEquals(1845604298, model.ruleIndex());
-        Assertions.assertEquals(ElasticUnixAccessRule.NO_ACCESS, model.unixAccessRule());
-        Assertions.assertEquals(ElasticNfsv3Access.DISABLED, model.nfsv3());
+        Assertions.assertEquals(278626218, model.ruleIndex());
+        Assertions.assertEquals(ElasticUnixAccessRule.READ_WRITE, model.unixAccessRule());
+        Assertions.assertEquals(ElasticNfsv3Access.ENABLED, model.nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.ENABLED, model.nfsv4());
-        Assertions.assertEquals("y", model.allowedClients().get(0));
-        Assertions.assertEquals(ElasticRootAccess.DISABLED, model.rootAccess());
+        Assertions.assertEquals("ppipifhpfeoa", model.allowedClients().get(0));
+        Assertions.assertEquals(ElasticRootAccess.ENABLED, model.rootAccess());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticExportPolicyRule model = new ElasticExportPolicyRule().withRuleIndex(1845604298)
-            .withUnixAccessRule(ElasticUnixAccessRule.NO_ACCESS)
-            .withNfsv3(ElasticNfsv3Access.DISABLED)
+        ElasticExportPolicyRule model = new ElasticExportPolicyRule().withRuleIndex(278626218)
+            .withUnixAccessRule(ElasticUnixAccessRule.READ_WRITE)
+            .withNfsv3(ElasticNfsv3Access.ENABLED)
             .withNfsv4(ElasticNfsv4Access.ENABLED)
-            .withAllowedClients(Arrays.asList("y"))
-            .withRootAccess(ElasticRootAccess.DISABLED);
+            .withAllowedClients(Arrays.asList("ppipifhpfeoa", "vgcxtx"))
+            .withRootAccess(ElasticRootAccess.ENABLED);
         model = BinaryData.fromObject(model).toObject(ElasticExportPolicyRule.class);
-        Assertions.assertEquals(1845604298, model.ruleIndex());
-        Assertions.assertEquals(ElasticUnixAccessRule.NO_ACCESS, model.unixAccessRule());
-        Assertions.assertEquals(ElasticNfsv3Access.DISABLED, model.nfsv3());
+        Assertions.assertEquals(278626218, model.ruleIndex());
+        Assertions.assertEquals(ElasticUnixAccessRule.READ_WRITE, model.unixAccessRule());
+        Assertions.assertEquals(ElasticNfsv3Access.ENABLED, model.nfsv3());
         Assertions.assertEquals(ElasticNfsv4Access.ENABLED, model.nfsv4());
-        Assertions.assertEquals("y", model.allowedClients().get(0));
-        Assertions.assertEquals(ElasticRootAccess.DISABLED, model.rootAccess());
+        Assertions.assertEquals("ppipifhpfeoa", model.allowedClients().get(0));
+        Assertions.assertEquals(ElasticRootAccess.ENABLED, model.rootAccess());
     }
 }

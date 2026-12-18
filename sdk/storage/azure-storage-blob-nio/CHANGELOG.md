@@ -1,14 +1,33 @@
 # Release History
 
-## 12.0.0-beta.42 (Unreleased)
+## 12.0.0-beta.43 (Unreleased)
 
 ### Features Added
 
 ### Breaking Changes
 
 ### Bugs Fixed
+- Fixed a bug where `AzureFileSystemProvider.checkAccess` would throw `AccessDeniedException` when `AccessMode.READ` was
+  specified, which caused `Files.copy` and `Files.move` from an Azure path to a path on a different file system to fail
+  on Java 22 and later.
+- Fixed a bug where `AzureSeekableByteChannel` read into and wrote from the wrong bytes of a `ByteBuffer` created by
+  `ByteBuffer.slice()` (or otherwise backed by an array at a non-zero offset). Writes uploaded the wrong content, and
+  reads overwrote bytes of the backing array outside the buffer.
 
 ### Other Changes
+
+## 12.0.0-beta.42 (2026-11-05)
+
+### Features Added
+- Added support for service version 2027-03-07.
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
+- Upgraded `azure-core-http-netty` from `1.16.8` to version `1.17.0`.
+- Upgraded `azure-storage-blob` from `12.36.0` to version `12.38.0-beta.1`.
 
 ## 12.0.0-beta.41 (2026-10-07)
 

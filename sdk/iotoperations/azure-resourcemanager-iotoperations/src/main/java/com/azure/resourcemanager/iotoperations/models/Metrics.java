@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class Metrics implements JsonSerializable<Metrics> {
      * @throws IOException If an error occurs while reading the Metrics.
      */
     public static Metrics fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Metrics deserializedMetrics = new Metrics();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Metrics::new, (deserializedMetrics, fieldName, reader) -> {
                 if ("prometheusPort".equals(fieldName)) {
                     deserializedMetrics.prometheusPort = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetrics;
-        });
+            });
     }
 }

@@ -21,7 +21,7 @@ public final class RuntimeLinksGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"orchestratorBindingResourceId\":\"cuh\",\"executionBindingResourceId\":\"tcty\",\"integrationProfile\":{\"managedIdentityResourceId\":\"lbbovplw\"},\"capacityProfile\":{\"minimumNodes\":869574502,\"maximumNodes\":2103179015},\"provisioningState\":\"Updating\",\"providerResourceId\":\"gu\"},\"location\":\"vmkfssxqu\",\"tags\":{\"zkd\":\"plgmgsxnk\"},\"id\":\"slpvlop\",\"name\":\"i\",\"type\":\"ighxpk\"}";
+            = "{\"properties\":{\"orchestratorBindingResourceId\":\"od\",\"executionBindingResourceId\":\"zbn\",\"subnetResourceId\":\"lylpstdb\",\"integrationProfile\":{\"managedIdentityResourceId\":\"srzdzucerscdn\"},\"capacityProfile\":{\"minimumNodes\":276976962,\"maximumNodes\":1008975068},\"provisioningState\":\"Provisioning\",\"providerResourceId\":\"jmygtdsslswtmwer\",\"state\":\"Pending\",\"message\":\"pyqs\"},\"id\":\"wab\",\"name\":\"ets\",\"type\":\"hszhedplvwiwu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,15 +31,15 @@ public final class RuntimeLinksGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RuntimeLink response = manager.runtimeLinks()
-            .getWithResponse("bavxbniwdjswzt", "dbpgnxytxhp", "xbzpfzab", com.azure.core.util.Context.NONE)
+            .getWithResponse("d", "cwyhzdxssa", "bzmnvdfznud", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("vmkfssxqu", response.location());
-        Assertions.assertEquals("plgmgsxnk", response.tags().get("zkd"));
-        Assertions.assertEquals("cuh", response.properties().orchestratorBindingResourceId());
-        Assertions.assertEquals("tcty", response.properties().executionBindingResourceId());
-        Assertions.assertEquals("lbbovplw", response.properties().integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(869574502, response.properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(2103179015, response.properties().capacityProfile().maximumNodes());
+        Assertions.assertEquals("od", response.properties().orchestratorBindingResourceId());
+        Assertions.assertEquals("zbn", response.properties().executionBindingResourceId());
+        Assertions.assertEquals("lylpstdb", response.properties().subnetResourceId());
+        Assertions.assertEquals("srzdzucerscdn",
+            response.properties().integrationProfile().managedIdentityResourceId());
+        Assertions.assertEquals(276976962, response.properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(1008975068, response.properties().capacityProfile().maximumNodes());
     }
 }

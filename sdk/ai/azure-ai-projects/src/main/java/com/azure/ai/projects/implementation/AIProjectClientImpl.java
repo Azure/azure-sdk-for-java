@@ -81,20 +81,6 @@ public final class AIProjectClientImpl {
     }
 
     /**
-     * The BetaAgentInsightMonitorsImpl object to access its operations.
-     */
-    private final BetaAgentInsightMonitorsImpl betaAgentInsightMonitors;
-
-    /**
-     * Gets the BetaAgentInsightMonitorsImpl object to access its operations.
-     *
-     * @return the BetaAgentInsightMonitorsImpl object.
-     */
-    public BetaAgentInsightMonitorsImpl getBetaAgentInsightMonitors() {
-        return this.betaAgentInsightMonitors;
-    }
-
-    /**
      * The BetaModelsImpl object to access its operations.
      */
     private final BetaModelsImpl betaModels;
@@ -193,17 +179,17 @@ public final class AIProjectClientImpl {
     }
 
     /**
-     * The BetaSkillsImpl object to access its operations.
+     * The AgentInsightMonitorsImpl object to access its operations.
      */
-    private final BetaSkillsImpl betaSkills;
+    private final AgentInsightMonitorsImpl agentInsightMonitors;
 
     /**
-     * Gets the BetaSkillsImpl object to access its operations.
+     * Gets the AgentInsightMonitorsImpl object to access its operations.
      *
-     * @return the BetaSkillsImpl object.
+     * @return the AgentInsightMonitorsImpl object.
      */
-    public BetaSkillsImpl getBetaSkills() {
-        return this.betaSkills;
+    public AgentInsightMonitorsImpl getAgentInsightMonitors() {
+        return this.agentInsightMonitors;
     }
 
     /**
@@ -291,6 +277,20 @@ public final class AIProjectClientImpl {
     }
 
     /**
+     * The SkillsImpl object to access its operations.
+     */
+    private final SkillsImpl skills;
+
+    /**
+     * Gets the SkillsImpl object to access its operations.
+     *
+     * @return the SkillsImpl object.
+     */
+    public SkillsImpl getSkills() {
+        return this.skills;
+    }
+
+    /**
      * Initializes an instance of AIProjectClient client.
      *
      * @param endpoint Foundry Project endpoint in the form
@@ -338,7 +338,6 @@ public final class AIProjectClientImpl {
         this.serializerAdapter = serializerAdapter;
         this.endpoint = endpoint;
         this.serviceVersion = serviceVersion;
-        this.betaAgentInsightMonitors = new BetaAgentInsightMonitorsImpl(this);
         this.betaModels = new BetaModelsImpl(this);
         this.betaRedTeams = new BetaRedTeamsImpl(this);
         this.betaEvaluationTaxonomies = new BetaEvaluationTaxonomiesImpl(this);
@@ -346,12 +345,13 @@ public final class AIProjectClientImpl {
         this.betaInsights = new BetaInsightsImpl(this);
         this.betaSchedules = new BetaSchedulesImpl(this);
         this.betaRoutines = new BetaRoutinesImpl(this);
-        this.betaSkills = new BetaSkillsImpl(this);
+        this.agentInsightMonitors = new AgentInsightMonitorsImpl(this);
         this.connections = new ConnectionsImpl(this);
         this.datasets = new DatasetsImpl(this);
         this.indexes = new IndexesImpl(this);
         this.deployments = new DeploymentsImpl(this);
         this.evaluationRules = new EvaluationRulesImpl(this);
         this.evaluators = new EvaluatorsImpl(this);
+        this.skills = new SkillsImpl(this);
     }
 }

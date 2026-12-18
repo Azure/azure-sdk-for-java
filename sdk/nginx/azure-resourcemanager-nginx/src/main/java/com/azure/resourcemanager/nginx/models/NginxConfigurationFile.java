@@ -7,7 +7,6 @@ package com.azure.resourcemanager.nginx.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class NginxConfigurationFile implements JsonSerializable<NginxConfi
      * @throws IOException If an error occurs while reading the NginxConfigurationFile.
      */
     public static NginxConfigurationFile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxConfigurationFile deserializedNginxConfigurationFile = new NginxConfigurationFile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxConfigurationFile::new, (deserializedNginxConfigurationFile, fieldName, reader) -> {
                 if ("content".equals(fieldName)) {
                     deserializedNginxConfigurationFile.content = reader.getString();
                 } else if ("virtualPath".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class NginxConfigurationFile implements JsonSerializable<NginxConfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxConfigurationFile;
-        });
+            });
     }
 }

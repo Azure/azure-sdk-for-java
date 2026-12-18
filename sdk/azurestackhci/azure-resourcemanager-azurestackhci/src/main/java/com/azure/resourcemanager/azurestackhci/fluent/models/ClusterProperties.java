@@ -8,13 +8,13 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.models.ClusterBillingProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterDesiredProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterPattern;
 import com.azure.resourcemanager.azurestackhci.models.ClusterReportedProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterSdnProperties;
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmProperties;
 import com.azure.resourcemanager.azurestackhci.models.ConnectivityStatus;
 import com.azure.resourcemanager.azurestackhci.models.IdentityProvider;
 import com.azure.resourcemanager.azurestackhci.models.IsolatedVmAttestationConfiguration;
@@ -169,6 +169,11 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     private ClusterPattern clusterPattern;
 
     /*
+     * Represents the Confidential Virtual Machine (CVM) support intent and current status for the cluster resource.
+     */
+    private ConfidentialVmProperties confidentialVmProperties;
+
+    /*
      * Software Defined Networking Properties of the cluster
      */
     private ClusterSdnProperties sdnProperties;
@@ -187,6 +192,12 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      * Storage type of the cluster. Indicates whether the cluster uses S2D, SAN, or a combination.
      */
     private StorageType storageType;
+
+    /*
+     * Indicates this cluster uses a managed identity (MSI / passwordless) cloud witness rather than a storage account
+     * access key.
+     */
+    private Boolean useManagedIdentityForWitness;
 
     /**
      * Creates an instance of ClusterProperties class.
@@ -544,6 +555,16 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     }
 
     /**
+     * Get the confidentialVmProperties property: Represents the Confidential Virtual Machine (CVM) support intent and
+     * current status for the cluster resource.
+     * 
+     * @return the confidentialVmProperties value.
+     */
+    public ConfidentialVmProperties confidentialVmProperties() {
+        return this.confidentialVmProperties;
+    }
+
+    /**
      * Get the sdnProperties property: Software Defined Networking Properties of the cluster.
      * 
      * @return the sdnProperties value.
@@ -592,6 +613,16 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     }
 
     /**
+     * Get the useManagedIdentityForWitness property: Indicates this cluster uses a managed identity (MSI /
+     * passwordless) cloud witness rather than a storage account access key.
+     * 
+     * @return the useManagedIdentityForWitness value.
+     */
+    public Boolean useManagedIdentityForWitness() {
+        return this.useManagedIdentityForWitness;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -622,12 +653,8 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      * @throws IOException If an error occurs while reading the ClusterProperties.
      */
     public static ClusterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterProperties deserializedClusterProperties = new ClusterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterProperties::new, (deserializedClusterProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedClusterProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("status".equals(fieldName)) {
@@ -688,6 +715,8 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                     deserializedClusterProperties.secretsLocations = secretsLocations;
                 } else if ("clusterPattern".equals(fieldName)) {
                     deserializedClusterProperties.clusterPattern = ClusterPattern.fromString(reader.getString());
+                } else if ("confidentialVmProperties".equals(fieldName)) {
+                    deserializedClusterProperties.confidentialVmProperties = ConfidentialVmProperties.fromJson(reader);
                 } else if ("sdnProperties".equals(fieldName)) {
                     deserializedClusterProperties.sdnProperties = ClusterSdnProperties.fromJson(reader);
                 } else if ("localAvailabilityZones".equals(fieldName)) {
@@ -698,12 +727,12 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                     deserializedClusterProperties.identityProvider = IdentityProvider.fromString(reader.getString());
                 } else if ("storageType".equals(fieldName)) {
                     deserializedClusterProperties.storageType = StorageType.fromString(reader.getString());
+                } else if ("useManagedIdentityForWitness".equals(fieldName)) {
+                    deserializedClusterProperties.useManagedIdentityForWitness
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterProperties;
-        });
+            });
     }
 }

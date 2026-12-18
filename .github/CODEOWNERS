@@ -460,9 +460,9 @@
 # ServiceOwners:                                                   @amber-yujueWang @rhurey @xitzhang @pankopon @emilyjiji
 
 # PRLabel: %Storage
-/sdk/storage/                                                      @alzimmermsft @browndav-msft @gunjansingh-msft @ibrandes @kyleknap @seanmcc-msft @Azure/azure-java-sdk
+/sdk/storage/                                                      @alzimmermsft @browndav-msft @ibrandes @kyleknap @seanmcc-msft @Azure/azure-java-sdk
 
-# AzureSdkOwners:                                                  @browndav-msft @gunjansingh-msft @ibrandes @kyleknap @seanmcc-msft
+# AzureSdkOwners:                                                  @browndav-msft @ibrandes @kyleknap @seanmcc-msft
 # ServiceLabel: %Storage
 # ServiceOwners:                                                   @xgithubtriage
 
@@ -481,6 +481,9 @@
 
 # PRLabel: %Voice Live
 /sdk/voicelive/                                                    @amber-yujueWang @emilyjiji @pankopon @rhurey @xitzhang @Azure/azure-java-sdk
+
+# PRLabel: %WebPubSub
+/sdk/webpubsub/azure-messaging-webpubsub-chat/                     @chenkennt @JialinXin @vicancy @Y-Sindo @Azure/azure-java-sdk
 
 # PRLabel: %WebPubSub
 /sdk/webpubsub/azure-messaging-webpubsub-client/                   @chenkennt @vicancy @zackliu @Azure/azure-java-sdk
@@ -744,7 +747,7 @@
 # ServiceOwners:                                                   @Lighthouse-Azure
 
 # ServiceLabel: %Maps
-# ServiceOwners:                                                   @andykao1213 @dubiety
+# ServiceOwners:                                                   @dubiety
 
 # ServiceLabel: %MariaDB
 # ServiceOwners:                                                   @ambhatna @savjani
@@ -955,14 +958,14 @@
 /eng/code-quality-reports/                                         @JonathanGiles @alzimmermsft @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /eng/lintingconfigs/                                               @JonathanGiles @alzimmermsft @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /eng/common/                                                       @Azure/azure-sdk-eng @Azure/azure-sdk-sync-approvers
+/eng/scripts/docs/                                                 @XiaofeiCao @live1206
 /eng/versioning/                                                   @alzimmermsft @g2vinay @Azure/azure-java-sdk
 /eng/versioning/external_dependencies.txt                          @alzimmermsft @g2vinay @jonathangiles @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /.github/                                                          @Azure/azure-java-sdk
 /.github/CODEOWNERS                                                @Azure/azure-sdk-eng @Azure/azure-java-sdk
-/.github/workflows/                                                @Azure/azure-sdk-eng
-/.github/copilot-instructions.md                                   @praveenkuttappan
-/.github/skills/                                                   @Azure/azsdk-cli
-/eng/tools/mcp/                                                    @weidongxu-microsoft @haolingdong-msft @XiaofeiCao @praveenkuttappan @Azure/azure-sdk-eng
+/.github/workflows/                                                @Azure/azure-sdk-eng @Azure/azure-java-sdk
+/.github/copilot-instructions.md                                   @praveenkuttappan @Azure/azure-java-sdk
+/.github/skills/                                                   @Azure/azsdk-cli @Azure/azure-java-sdk
 
 # Removing owners for this file to not require codeowner approval for changes to them given they are shared with project
 /eng/versioning/version_client.txt

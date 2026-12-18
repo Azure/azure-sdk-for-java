@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.tasks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -158,12 +157,8 @@ public final class AgentPoolProperties implements JsonSerializable<AgentPoolProp
      * @throws IOException If an error occurs while reading the AgentPoolProperties.
      */
     public static AgentPoolProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPoolProperties deserializedAgentPoolProperties = new AgentPoolProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils
+            .readObject(jsonReader, AgentPoolProperties::new, (deserializedAgentPoolProperties, fieldName, reader) -> {
                 if ("count".equals(fieldName)) {
                     deserializedAgentPoolProperties.count = reader.getNullable(JsonReader::getInt);
                 } else if ("tier".equals(fieldName)) {
@@ -178,9 +173,6 @@ public final class AgentPoolProperties implements JsonSerializable<AgentPoolProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPoolProperties;
-        });
+            });
     }
 }

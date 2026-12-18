@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -145,12 +144,8 @@ public final class StaticRouteConfiguration implements JsonSerializable<StaticRo
      * @throws IOException If an error occurs while reading the StaticRouteConfiguration.
      */
     public static StaticRouteConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StaticRouteConfiguration deserializedStaticRouteConfiguration = new StaticRouteConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StaticRouteConfiguration::new, (deserializedStaticRouteConfiguration, fieldName, reader) -> {
                 if ("bfdConfiguration".equals(fieldName)) {
                     deserializedStaticRouteConfiguration.bfdConfiguration = BfdConfiguration.fromJson(reader);
                 } else if ("ipv4Routes".equals(fieldName)) {
@@ -166,9 +161,6 @@ public final class StaticRouteConfiguration implements JsonSerializable<StaticRo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStaticRouteConfiguration;
-        });
+            });
     }
 }

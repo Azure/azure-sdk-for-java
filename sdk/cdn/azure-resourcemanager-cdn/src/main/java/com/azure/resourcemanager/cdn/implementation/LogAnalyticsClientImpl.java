@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cdn.fluent.LogAnalyticsClient;
 import com.azure.resourcemanager.cdn.fluent.models.ContinentsResponseInner;
 import com.azure.resourcemanager.cdn.fluent.models.MetricsResponseInner;
@@ -160,65 +162,50 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get log report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @param customDomains The customDomains parameter.
-     * @param protocols The protocols parameter.
-     * @param groupBy The groupBy parameter.
-     * @param continents The continents parameter.
-     * @param countryOrRegions The countryOrRegions parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log report for AFD profile along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MetricsResponseInner>> getLogAnalyticsMetricsWithResponseAsync(String resourceGroupName,
         String profileName, List<LogMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         LogMetricsGranularity granularity, List<String> customDomains, List<String> protocols,
         List<LogMetricsGroupBy> groupBy, List<String> continents, List<String> countryOrRegions) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomains, "customDomains")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomains == null) {
-            return Mono.error(new IllegalArgumentException("Parameter customDomains is required and cannot be null."));
+        if ((validationError = validateNotNull(protocols, "protocols")) != null) {
+            return Mono.error(validationError);
         }
-        if (protocols == null) {
-            return Mono.error(new IllegalArgumentException("Parameter protocols is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> groupByConverted = (groupBy == null)
@@ -234,12 +221,11 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             = customDomains.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> protocolsConverted
             = protocols.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(context -> service.getLogAnalyticsMetrics(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
-                metricsConverted, dateTimeBegin, dateTimeEnd, granularity, groupByConverted, continentsConverted,
-                countryOrRegionsConverted, customDomainsConverted, protocolsConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getLogAnalyticsMetrics(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
+            metricsConverted, dateTimeBegin, dateTimeEnd, granularity, groupByConverted, continentsConverted,
+            countryOrRegionsConverted, customDomainsConverted, protocolsConverted, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -268,40 +254,34 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String profileName, List<LogMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         LogMetricsGranularity granularity, List<String> customDomains, List<String> protocols,
         List<LogMetricsGroupBy> groupBy, List<String> continents, List<String> countryOrRegions, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomains, "customDomains")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomains == null) {
-            return Mono.error(new IllegalArgumentException("Parameter customDomains is required and cannot be null."));
+        if ((validationError = validateNotNull(protocols, "protocols")) != null) {
+            return Mono.error(validationError);
         }
-        if (protocols == null) {
-            return Mono.error(new IllegalArgumentException("Parameter protocols is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> groupByConverted = (groupBy == null)
@@ -321,26 +301,10 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         return service.getLogAnalyticsMetrics(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
             dateTimeEnd, granularity, groupByConverted, continentsConverted, countryOrRegionsConverted,
-            customDomainsConverted, protocolsConverted, accept, context);
+            customDomainsConverted, protocolsConverted, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get log report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @param customDomains The customDomains parameter.
-     * @param protocols The protocols parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log report for AFD profile on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<MetricsResponseInner> getLogAnalyticsMetricsAsync(String resourceGroupName, String profileName,
         List<LogMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
@@ -353,27 +317,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
                 .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get log report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @param customDomains The customDomains parameter.
-     * @param protocols The protocols parameter.
-     * @param groupBy The groupBy parameter.
-     * @param continents The continents parameter.
-     * @param countryOrRegions The countryOrRegions parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log report for AFD profile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetricsResponseInner> getLogAnalyticsMetricsWithResponse(String resourceGroupName,
         String profileName, List<LogMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
@@ -383,23 +327,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeEnd, granularity, customDomains, protocols, groupBy, continents, countryOrRegions, context).block();
     }
 
-    /**
-     * Get log report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @param customDomains The customDomains parameter.
-     * @param protocols The protocols parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log report for AFD profile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MetricsResponseInner getLogAnalyticsMetrics(String resourceGroupName, String profileName,
         List<LogMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
@@ -411,56 +339,33 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             granularity, customDomains, protocols, groupBy, continents, countryOrRegions, Context.NONE).getValue();
     }
 
-    /**
-     * Get log analytics ranking report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param rankings The rankings parameter.
-     * @param metrics The metrics parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param customDomains The customDomains parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log analytics ranking report for AFD profile along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RankingsResponseInner>> getLogAnalyticsRankingsWithResponseAsync(String resourceGroupName,
         String profileName, List<LogRanking> rankings, List<LogRankingMetric> metrics, int maxRanking,
         OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, List<String> customDomains) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> rankingsConverted
             = rankings.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> metricsConverted
@@ -468,12 +373,11 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         List<String> customDomainsConverted = (customDomains == null)
             ? new ArrayList<>()
             : customDomains.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(
-                context -> service.getLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, rankingsConverted,
-                    metricsConverted, maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, rankingsConverted, metricsConverted,
+                maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -499,34 +403,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     private Mono<Response<RankingsResponseInner>> getLogAnalyticsRankingsWithResponseAsync(String resourceGroupName,
         String profileName, List<LogRanking> rankings, List<LogRankingMetric> metrics, int maxRanking,
         OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, List<String> customDomains, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> rankingsConverted
             = rankings.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> metricsConverted
@@ -537,25 +435,10 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         context = this.client.mergeContext(context);
         return service.getLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, rankingsConverted, metricsConverted,
-            maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, accept, context);
+            maxRanking, dateTimeBegin, dateTimeEnd, customDomainsConverted, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get log analytics ranking report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param rankings The rankings parameter.
-     * @param metrics The metrics parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log analytics ranking report for AFD profile on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RankingsResponseInner> getLogAnalyticsRankingsAsync(String resourceGroupName, String profileName,
         List<LogRanking> rankings, List<LogRankingMetric> metrics, int maxRanking, OffsetDateTime dateTimeBegin,
@@ -565,24 +448,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeBegin, dateTimeEnd, customDomains).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get log analytics ranking report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param rankings The rankings parameter.
-     * @param metrics The metrics parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param customDomains The customDomains parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log analytics ranking report for AFD profile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RankingsResponseInner> getLogAnalyticsRankingsWithResponse(String resourceGroupName,
         String profileName, List<LogRanking> rankings, List<LogRankingMetric> metrics, int maxRanking,
@@ -591,22 +457,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeBegin, dateTimeEnd, customDomains, context).block();
     }
 
-    /**
-     * Get log analytics ranking report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param rankings The rankings parameter.
-     * @param metrics The metrics parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return log analytics ranking report for AFD profile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RankingsResponseInner getLogAnalyticsRankings(String resourceGroupName, String profileName,
         List<LogRanking> rankings, List<LogRankingMetric> metrics, int maxRanking, OffsetDateTime dateTimeBegin,
@@ -616,42 +467,24 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeBegin, dateTimeEnd, customDomains, Context.NONE).getValue();
     }
 
-    /**
-     * Get all available location names for AFD log analytics report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all available location names for AFD log analytics report along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContinentsResponseInner>> getLogAnalyticsLocationsWithResponseAsync(String resourceGroupName,
         String profileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getLogAnalyticsLocations(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getLogAnalyticsLocations(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -670,114 +503,59 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContinentsResponseInner>> getLogAnalyticsLocationsWithResponseAsync(String resourceGroupName,
         String profileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getLogAnalyticsLocations(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get all available location names for AFD log analytics report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all available location names for AFD log analytics report on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContinentsResponseInner> getLogAnalyticsLocationsAsync(String resourceGroupName, String profileName) {
         return getLogAnalyticsLocationsWithResponseAsync(resourceGroupName, profileName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get all available location names for AFD log analytics report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all available location names for AFD log analytics report along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContinentsResponseInner> getLogAnalyticsLocationsWithResponse(String resourceGroupName,
         String profileName, Context context) {
         return getLogAnalyticsLocationsWithResponseAsync(resourceGroupName, profileName, context).block();
     }
 
-    /**
-     * Get all available location names for AFD log analytics report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all available location names for AFD log analytics report.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContinentsResponseInner getLogAnalyticsLocations(String resourceGroupName, String profileName) {
         return getLogAnalyticsLocationsWithResponse(resourceGroupName, profileName, Context.NONE).getValue();
     }
 
-    /**
-     * Get all endpoints and custom domains available for AFD log report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all endpoints and custom domains available for AFD log report along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ResourcesResponseInner>> getLogAnalyticsResourcesWithResponseAsync(String resourceGroupName,
         String profileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getLogAnalyticsResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getLogAnalyticsResources(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -796,130 +574,69 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourcesResponseInner>> getLogAnalyticsResourcesWithResponseAsync(String resourceGroupName,
         String profileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getLogAnalyticsResources(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get all endpoints and custom domains available for AFD log report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all endpoints and custom domains available for AFD log report on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ResourcesResponseInner> getLogAnalyticsResourcesAsync(String resourceGroupName, String profileName) {
         return getLogAnalyticsResourcesWithResponseAsync(resourceGroupName, profileName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get all endpoints and custom domains available for AFD log report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all endpoints and custom domains available for AFD log report along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourcesResponseInner> getLogAnalyticsResourcesWithResponse(String resourceGroupName,
         String profileName, Context context) {
         return getLogAnalyticsResourcesWithResponseAsync(resourceGroupName, profileName, context).block();
     }
 
-    /**
-     * Get all endpoints and custom domains available for AFD log report.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all endpoints and custom domains available for AFD log report.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourcesResponseInner getLogAnalyticsResources(String resourceGroupName, String profileName) {
         return getLogAnalyticsResourcesWithResponse(resourceGroupName, profileName, Context.NONE).getValue();
     }
 
-    /**
-     * Get Waf related log analytics report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @param actions The actions parameter.
-     * @param groupBy The groupBy parameter.
-     * @param ruleTypes The ruleTypes parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return waf related log analytics report for AFD profile along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<WafMetricsResponseInner>> getWafLogAnalyticsMetricsWithResponseAsync(String resourceGroupName,
         String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         WafGranularity granularity, List<WafAction> actions, List<WafRankingGroupBy> groupBy,
         List<WafRuleType> ruleTypes) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> actionsConverted = (actions == null)
@@ -931,12 +648,10 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         List<String> ruleTypesConverted = (ruleTypes == null)
             ? new ArrayList<>()
             : ruleTypes.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(
-                context -> service.getWafLogAnalyticsMetrics(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-                    dateTimeEnd, granularity, actionsConverted, groupByConverted, ruleTypesConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getWafLogAnalyticsMetrics(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
+            metricsConverted, dateTimeBegin, dateTimeEnd, granularity, actionsConverted, groupByConverted,
+            ruleTypesConverted, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -964,34 +679,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
         WafGranularity granularity, List<WafAction> actions, List<WafRankingGroupBy> groupBy,
         List<WafRuleType> ruleTypes, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(granularity, "granularity")) != null) {
+            return Mono.error(validationError);
         }
-        if (granularity == null) {
-            return Mono.error(new IllegalArgumentException("Parameter granularity is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> actionsConverted = (actions == null)
@@ -1006,24 +715,11 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         context = this.client.mergeContext(context);
         return service.getWafLogAnalyticsMetrics(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-            dateTimeEnd, granularity, actionsConverted, groupByConverted, ruleTypesConverted, accept, context);
+            dateTimeEnd, granularity, actionsConverted, groupByConverted, ruleTypesConverted, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get Waf related log analytics report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return waf related log analytics report for AFD profile on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<WafMetricsResponseInner> getWafLogAnalyticsMetricsAsync(String resourceGroupName, String profileName,
         List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, WafGranularity granularity) {
@@ -1034,25 +730,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeEnd, granularity, actions, groupBy, ruleTypes).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Waf related log analytics report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @param actions The actions parameter.
-     * @param groupBy The groupBy parameter.
-     * @param ruleTypes The ruleTypes parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return waf related log analytics report for AFD profile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WafMetricsResponseInner> getWafLogAnalyticsMetricsWithResponse(String resourceGroupName,
         String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
@@ -1062,21 +740,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeEnd, granularity, actions, groupBy, ruleTypes, context).block();
     }
 
-    /**
-     * Get Waf related log analytics report for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param granularity The granularity parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return waf related log analytics report for AFD profile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WafMetricsResponseInner getWafLogAnalyticsMetrics(String resourceGroupName, String profileName,
         List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, WafGranularity granularity) {
@@ -1087,58 +751,34 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeEnd, granularity, actions, groupBy, ruleTypes, Context.NONE).getValue();
     }
 
-    /**
-     * Get WAF log analytics charts for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param rankings The rankings parameter.
-     * @param actions The actions parameter.
-     * @param ruleTypes The ruleTypes parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return wAF log analytics charts for AFD profile along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<WafRankingsResponseInner>> getWafLogAnalyticsRankingsWithResponseAsync(
         String resourceGroupName, String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin,
         OffsetDateTime dateTimeEnd, int maxRanking, List<WafRankingType> rankings, List<WafAction> actions,
         List<WafRuleType> ruleTypes) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> rankingsConverted
@@ -1149,12 +789,10 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         List<String> ruleTypesConverted = (ruleTypes == null)
             ? new ArrayList<>()
             : ruleTypes.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(
-                context -> service.getWafLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-                    dateTimeEnd, maxRanking, rankingsConverted, actionsConverted, ruleTypesConverted, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getWafLogAnalyticsRankings(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
+            metricsConverted, dateTimeBegin, dateTimeEnd, maxRanking, rankingsConverted, actionsConverted,
+            ruleTypesConverted, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1182,34 +820,28 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         String resourceGroupName, String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin,
         OffsetDateTime dateTimeEnd, int maxRanking, List<WafRankingType> rankings, List<WafAction> actions,
         List<WafRuleType> ruleTypes, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(metrics, "metrics")) != null) {
+            return Mono.error(validationError);
         }
-        if (metrics == null) {
-            return Mono.error(new IllegalArgumentException("Parameter metrics is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeBegin, "dateTimeBegin")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeBegin == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeBegin is required and cannot be null."));
+        if ((validationError = validateNotNull(dateTimeEnd, "dateTimeEnd")) != null) {
+            return Mono.error(validationError);
         }
-        if (dateTimeEnd == null) {
-            return Mono.error(new IllegalArgumentException("Parameter dateTimeEnd is required and cannot be null."));
+        if ((validationError = validateNotNull(rankings, "rankings")) != null) {
+            return Mono.error(validationError);
         }
-        if (rankings == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rankings is required and cannot be null."));
-        }
-        final String accept = "application/json";
         List<String> metricsConverted
             = metrics.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         List<String> rankingsConverted
@@ -1223,25 +855,11 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
         context = this.client.mergeContext(context);
         return service.getWafLogAnalyticsRankings(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, metricsConverted, dateTimeBegin,
-            dateTimeEnd, maxRanking, rankingsConverted, actionsConverted, ruleTypesConverted, accept, context);
+            dateTimeEnd, maxRanking, rankingsConverted, actionsConverted, ruleTypesConverted, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get WAF log analytics charts for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param rankings The rankings parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return wAF log analytics charts for AFD profile on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<WafRankingsResponseInner> getWafLogAnalyticsRankingsAsync(String resourceGroupName, String profileName,
         List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, int maxRanking,
@@ -1252,25 +870,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeEnd, maxRanking, rankings, actions, ruleTypes).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get WAF log analytics charts for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param rankings The rankings parameter.
-     * @param actions The actions parameter.
-     * @param ruleTypes The ruleTypes parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return wAF log analytics charts for AFD profile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WafRankingsResponseInner> getWafLogAnalyticsRankingsWithResponse(String resourceGroupName,
         String profileName, List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd,
@@ -1280,22 +880,7 @@ public final class LogAnalyticsClientImpl implements LogAnalyticsClient {
             dateTimeEnd, maxRanking, rankings, actions, ruleTypes, context).block();
     }
 
-    /**
-     * Get WAF log analytics charts for AFD profile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param profileName Name of the Azure Front Door Standard or Azure Front Door Premium or CDN profile which is
-     * unique within the resource group.
-     * @param metrics The metrics parameter.
-     * @param dateTimeBegin The dateTimeBegin parameter.
-     * @param dateTimeEnd The dateTimeEnd parameter.
-     * @param maxRanking The maxRanking parameter.
-     * @param rankings The rankings parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return wAF log analytics charts for AFD profile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WafRankingsResponseInner getWafLogAnalyticsRankings(String resourceGroupName, String profileName,
         List<WafMetric> metrics, OffsetDateTime dateTimeBegin, OffsetDateTime dateTimeEnd, int maxRanking,

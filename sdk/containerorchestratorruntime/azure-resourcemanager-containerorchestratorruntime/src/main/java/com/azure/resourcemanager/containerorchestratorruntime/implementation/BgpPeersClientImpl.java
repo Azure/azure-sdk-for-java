@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerorchestratorruntime.implementation;
 
+import static com.azure.resourcemanager.containerorchestratorruntime.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerorchestratorruntime.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerorchestratorruntime.fluent.BgpPeersClient;
@@ -158,6 +159,8 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a BgpPeer.
      * 
@@ -170,11 +173,8 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BgpPeerInner>> getWithResponseAsync(String resourceUri, String bgpPeerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                bgpPeerName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            bgpPeerName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -192,34 +192,14 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
         return getWithResponseAsync(resourceUri, bgpPeerName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a BgpPeer along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BgpPeerInner> getWithResponse(String resourceUri, String bgpPeerName, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, bgpPeerName, accept,
-            context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, bgpPeerName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a BgpPeer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BgpPeerInner get(String resourceUri, String bgpPeerName) {
         return getWithResponse(resourceUri, bgpPeerName, Context.NONE).getValue();
@@ -240,12 +220,9 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri, String bgpPeerName,
         BgpPeerInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, bgpPeerName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, bgpPeerName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -263,10 +240,7 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String bgpPeerName,
         BgpPeerInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            bgpPeerName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceUri, bgpPeerName, resource, Context.NONE);
     }
 
     /**
@@ -285,10 +259,8 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String bgpPeerName,
         BgpPeerInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            bgpPeerName, contentType, accept, resource, context);
+            bgpPeerName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -311,39 +283,14 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
             BgpPeerInner.class, BgpPeerInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a BgpPeer resource for an Arc connected cluster
-     * (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BgpPeerInner>, BgpPeerInner> beginCreateOrUpdate(String resourceUri,
         String bgpPeerName, BgpPeerInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceUri, bgpPeerName, resource);
-        return this.client.<BgpPeerInner, BgpPeerInner>getLroResult(response, BgpPeerInner.class, BgpPeerInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceUri, bgpPeerName, resource, Context.NONE);
     }
 
-    /**
-     * Create a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a BgpPeer resource for an Arc connected cluster
-     * (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<BgpPeerInner>, BgpPeerInner> beginCreateOrUpdate(String resourceUri,
         String bgpPeerName, BgpPeerInner resource, Context context) {
@@ -370,37 +317,16 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a BgpPeer resource for an Arc connected cluster (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BgpPeerInner createOrUpdate(String resourceUri, String bgpPeerName, BgpPeerInner resource) {
-        return beginCreateOrUpdate(resourceUri, bgpPeerName, resource).getFinalResult();
+        return createOrUpdate(resourceUri, bgpPeerName, resource, Context.NONE);
     }
 
-    /**
-     * Create a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a BgpPeer resource for an Arc connected cluster (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BgpPeerInner createOrUpdate(String resourceUri, String bgpPeerName, BgpPeerInner resource, Context context) {
-        return beginCreateOrUpdate(resourceUri, bgpPeerName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceUri, bgpPeerName, resource, context));
     }
 
     /**
@@ -415,10 +341,8 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceUri, String bgpPeerName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                bgpPeerName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, bgpPeerName, context), () -> this.client.getContext());
     }
 
     /**
@@ -436,32 +360,14 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
         return deleteWithResponseAsync(resourceUri, bgpPeerName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceUri, String bgpPeerName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, bgpPeerName,
             context);
     }
 
-    /**
-     * Delete a BgpPeer.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param bgpPeerName The name of the BgpPeer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String bgpPeerName) {
         deleteWithResponse(resourceUri, bgpPeerName, Context.NONE);
@@ -479,13 +385,11 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BgpPeerInner>> listSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .<PagedResponse<BgpPeerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -506,24 +410,6 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      * List BgpPeer resources by parent.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a BgpPeer list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BgpPeerInner> listSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<BgpPeerListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List BgpPeer resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -532,37 +418,18 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BgpPeerInner> listSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
-        Response<BgpPeerListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<BgpPeerListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List BgpPeer resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a BgpPeer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BgpPeerInner> list(String resourceUri) {
-        return new PagedIterable<>(() -> listSinglePage(resourceUri), nextLink -> listNextSinglePage(nextLink));
+        return list(resourceUri, Context.NONE);
     }
 
-    /**
-     * List BgpPeer resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a BgpPeer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<BgpPeerInner> list(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceUri, context),
@@ -581,11 +448,10 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BgpPeerInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BgpPeerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -599,11 +465,7 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BgpPeerInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<BgpPeerListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -618,9 +480,8 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BgpPeerInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<BgpPeerListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<BgpPeerListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -20,7 +20,7 @@ public final class ClusterPeersGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"anfClusterName\":\"yil\",\"ontapClusterName\":\"ibkgxyxyau\",\"ontapVersion\":\"eddobmcnltm\",\"status\":\"Pending\",\"hybridReplicationResourceIds\":[\"jsqy\",\"mmoxfablqgpwbmwh\"],\"externalCacheConnectionResourceIds\":[\"li\"],\"command\":\"ycgnwplrrbphc\",\"networkInterfaces\":[{\"networkInterfaceResourceId\":\"bibticuhqvum\",\"peerIpAddress\":\"pbfs\"}],\"clusterPeerSubnetResourceId\":\"qbbewfcuqfpyyxm\"},\"id\":\"mtmvwituwey\",\"name\":\"jshcybwf\",\"type\":\"ppoxprcmv\"}";
+            = "{\"properties\":{\"provisioningState\":\"Moving\",\"anfClusterName\":\"ajodmkrrwepgqvqo\",\"ontapClusterName\":\"lujqgi\",\"ontapVersion\":\"bwlyvxc\",\"status\":\"Error\",\"hybridReplicationResourceIds\":[\"tsfaeuh\",\"wsknstvzuzhasup\",\"lppdpgz\",\"zqazvb\"],\"externalCacheConnectionResourceIds\":[\"kptgongruat\",\"yiysjqheni\",\"beqngubabyjde\",\"ysc\"],\"command\":\"ydzjemexm\",\"networkInterfaces\":[{\"networkInterfaceResourceId\":\"vmuw\",\"peerIpAddress\":\"xlniwmcpm\"},{\"networkInterfaceResourceId\":\"rdlhvdvmiphbe\",\"peerIpAddress\":\"eqjzm\"},{\"networkInterfaceResourceId\":\"kdclacroczf\",\"peerIpAddress\":\"unerke\"},{\"networkInterfaceResourceId\":\"uxzshxz\",\"peerIpAddress\":\"zbzuzudlev\"}],\"clusterPeerSubnetResourceId\":\"kejcgwfsgqksty\"},\"id\":\"upyuijp\",\"name\":\"rdavsjcfmazpzdq\",\"type\":\"uzvcmcok\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class ClusterPeersGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ClusterPeer response = manager.clusterPeers()
-            .getWithResponse("ktwieope", "e", "xq", com.azure.core.util.Context.NONE)
+            .getWithResponse("rouigdmfivjqte", "dqqigdydkghpc", "rwqirvtktyhhmvf", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

@@ -522,14 +522,6 @@ public interface Volume {
     List<PlacementKeyValuePairs> placementRules();
 
     /**
-     * Gets the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @return the enableSubvolumes value.
-     */
-    EnableSubvolumes enableSubvolumes();
-
-    /**
      * Gets the provisionedAvailabilityZone property: The availability zone where the volume is provisioned. This refers
      * to the logical availability zone where the volume resides.
      * 
@@ -589,6 +581,13 @@ public interface Volume {
      * @return the geoNamespaceProperties value.
      */
     VolumeNamespaceProperties geoNamespaceProperties();
+
+    /**
+     * Gets the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @return the workloadApplicationType value.
+     */
+    WorkloadApplicationType workloadApplicationType();
 
     /**
      * Gets the region of the resource.
@@ -746,9 +745,9 @@ public interface Volume {
             DefinitionStages.WithDefaultUserQuotaInKiBs, DefinitionStages.WithDefaultGroupQuotaInKiBs,
             DefinitionStages.WithCapacityPoolResourceId, DefinitionStages.WithProximityPlacementGroup,
             DefinitionStages.WithVolumeSpecName, DefinitionStages.WithPlacementRules,
-            DefinitionStages.WithEnableSubvolumes, DefinitionStages.WithIsLargeVolume,
-            DefinitionStages.WithLargeVolumeType, DefinitionStages.WithLanguage, DefinitionStages.WithBreakthroughMode,
-            DefinitionStages.WithGeoNamespaceProperties {
+            DefinitionStages.WithIsLargeVolume, DefinitionStages.WithLargeVolumeType, DefinitionStages.WithLanguage,
+            DefinitionStages.WithBreakthroughMode, DefinitionStages.WithGeoNamespaceProperties,
+            DefinitionStages.WithWorkloadApplicationType {
             /**
              * Executes the create request.
              * 
@@ -1358,22 +1357,6 @@ public interface Volume {
         }
 
         /**
-         * The stage of the Volume definition allowing to specify enableSubvolumes.
-         */
-        interface WithEnableSubvolumes {
-            /**
-             * Specifies the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the
-             * volume
-             * Deprecated. Subvolume operations and this flag will be removed in a future API version..
-             * 
-             * @param enableSubvolumes Flag indicating whether subvolume operations are enabled on the volume
-             * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-             * @return the next definition stage.
-             */
-            WithCreate withEnableSubvolumes(EnableSubvolumes enableSubvolumes);
-        }
-
-        /**
          * The stage of the Volume definition allowing to specify isLargeVolume.
          */
         interface WithIsLargeVolume {
@@ -1444,6 +1427,19 @@ public interface Volume {
              * @return the next definition stage.
              */
             WithCreate withGeoNamespaceProperties(VolumeNamespaceProperties geoNamespaceProperties);
+        }
+
+        /**
+         * The stage of the Volume definition allowing to specify workloadApplicationType.
+         */
+        interface WithWorkloadApplicationType {
+            /**
+             * Specifies the workloadApplicationType property: Specifies the workload application type..
+             * 
+             * @param workloadApplicationType Specifies the workload application type.
+             * @return the next definition stage.
+             */
+            WithCreate withWorkloadApplicationType(WorkloadApplicationType workloadApplicationType);
         }
     }
 

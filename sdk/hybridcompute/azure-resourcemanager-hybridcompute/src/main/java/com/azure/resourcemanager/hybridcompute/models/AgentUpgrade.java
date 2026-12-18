@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -176,12 +175,8 @@ public final class AgentUpgrade implements JsonSerializable<AgentUpgrade> {
      * @throws IOException If an error occurs while reading the AgentUpgrade.
      */
     public static AgentUpgrade fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentUpgrade deserializedAgentUpgrade = new AgentUpgrade();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentUpgrade::new, (deserializedAgentUpgrade, fieldName, reader) -> {
                 if ("desiredVersion".equals(fieldName)) {
                     deserializedAgentUpgrade.desiredVersion = reader.getString();
                 } else if ("correlationId".equals(fieldName)) {
@@ -200,9 +195,6 @@ public final class AgentUpgrade implements JsonSerializable<AgentUpgrade> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentUpgrade;
-        });
+            });
     }
 }

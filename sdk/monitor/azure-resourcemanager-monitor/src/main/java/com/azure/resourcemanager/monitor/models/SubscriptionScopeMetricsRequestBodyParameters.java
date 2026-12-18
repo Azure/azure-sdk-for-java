@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -417,13 +416,9 @@ public final class SubscriptionScopeMetricsRequestBodyParameters
      * @throws IOException If an error occurs while reading the SubscriptionScopeMetricsRequestBodyParameters.
      */
     public static SubscriptionScopeMetricsRequestBodyParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubscriptionScopeMetricsRequestBodyParameters deserializedSubscriptionScopeMetricsRequestBodyParameters
-                = new SubscriptionScopeMetricsRequestBodyParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubscriptionScopeMetricsRequestBodyParameters::new,
+            (deserializedSubscriptionScopeMetricsRequestBodyParameters, fieldName, reader) -> {
                 if ("timespan".equals(fieldName)) {
                     deserializedSubscriptionScopeMetricsRequestBodyParameters.timespan = reader.getString();
                 } else if ("interval".equals(fieldName)) {
@@ -455,9 +450,6 @@ public final class SubscriptionScopeMetricsRequestBodyParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubscriptionScopeMetricsRequestBodyParameters;
-        });
+            });
     }
 }

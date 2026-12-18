@@ -21,7 +21,7 @@ public final class ElasticBackupVaultsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"eTag\":\"musuaawja\",\"location\":\"wj\",\"tags\":{\"nniixyxvqba\":\"z\",\"tgirnb\":\"os\",\"dorgmynltw\":\"mgm\"},\"id\":\"p\",\"name\":\"tmfoeajogsyxwet\",\"type\":\"mfd\"}";
+            = "{\"properties\":{\"provisioningState\":\"Creating\"},\"eTag\":\"maanea\",\"location\":\"t\",\"tags\":{\"gvoogxkfna\":\"bcyanrfvqtvk\",\"skbyhquhczygx\":\"aqymhcctopuowyr\",\"zawmvgxsmp\":\"hajpxecxqnwhsc\",\"wxqouoxudnmc\":\"npwirfljf\"},\"id\":\"aprhknqiijgencdg\",\"name\":\"oqueqihkkyowltj\",\"type\":\"uwhldxwhieproqks\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class ElasticBackupVaultsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticBackupVault response = manager.elasticBackupVaults()
-            .getWithResponse("zqulptkbv", "pxtzhigqqbtimpk", "blornsih", com.azure.core.util.Context.NONE)
+            .getWithResponse("vsnvlaq", "nzyzawatuwqko", "bczothymgobllms", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wj", response.location());
-        Assertions.assertEquals("z", response.tags().get("nniixyxvqba"));
+        Assertions.assertEquals("t", response.location());
+        Assertions.assertEquals("bcyanrfvqtvk", response.tags().get("gvoogxkfna"));
     }
 }

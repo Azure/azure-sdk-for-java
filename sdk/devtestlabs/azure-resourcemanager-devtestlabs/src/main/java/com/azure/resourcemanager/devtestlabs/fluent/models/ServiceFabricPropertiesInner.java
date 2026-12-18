@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -136,12 +135,8 @@ public final class ServiceFabricPropertiesInner implements JsonSerializable<Serv
      * @throws IOException If an error occurs while reading the ServiceFabricPropertiesInner.
      */
     public static ServiceFabricPropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceFabricPropertiesInner deserializedServiceFabricPropertiesInner = new ServiceFabricPropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceFabricPropertiesInner::new, (deserializedServiceFabricPropertiesInner, fieldName, reader) -> {
                 if ("externalServiceFabricId".equals(fieldName)) {
                     deserializedServiceFabricPropertiesInner.externalServiceFabricId = reader.getString();
                 } else if ("environmentId".equals(fieldName)) {
@@ -156,9 +151,6 @@ public final class ServiceFabricPropertiesInner implements JsonSerializable<Serv
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceFabricPropertiesInner;
-        });
+            });
     }
 }

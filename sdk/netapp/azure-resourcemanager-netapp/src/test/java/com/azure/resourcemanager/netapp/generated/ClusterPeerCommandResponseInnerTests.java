@@ -12,9 +12,9 @@ public final class ClusterPeerCommandResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterPeerCommandResponseInner model = BinaryData
-            .fromString("{\"properties\":{\"clusterPeeringCommand\":\"orppxebmnzbtb\",\"passphrase\":\"pglkf\"}}")
+            .fromString("{\"properties\":{\"clusterPeeringCommand\":\"mfmtdaaygdvw\",\"passphrase\":\"piohgwxrtfu\"}}")
             .toObject(ClusterPeerCommandResponseInner.class);
-        Assertions.assertEquals("orppxebmnzbtb", model.properties().clusterPeeringCommand());
-        Assertions.assertEquals("pglkf", model.properties().passphrase());
+        Assertions.assertEquals("mfmtdaaygdvw", model.properties().clusterPeeringCommand());
+        Assertions.assertEquals("piohgwxrtfu", model.properties().passphrase());
     }
 }

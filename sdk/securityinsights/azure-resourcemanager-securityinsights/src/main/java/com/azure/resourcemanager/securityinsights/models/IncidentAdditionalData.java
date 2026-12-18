@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -168,12 +167,8 @@ public final class IncidentAdditionalData implements JsonSerializable<IncidentAd
      * @throws IOException If an error occurs while reading the IncidentAdditionalData.
      */
     public static IncidentAdditionalData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IncidentAdditionalData deserializedIncidentAdditionalData = new IncidentAdditionalData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IncidentAdditionalData::new, (deserializedIncidentAdditionalData, fieldName, reader) -> {
                 if ("alertsCount".equals(fieldName)) {
                     deserializedIncidentAdditionalData.alertsCount = reader.getNullable(JsonReader::getInt);
                 } else if ("bookmarksCount".equals(fieldName)) {
@@ -199,9 +194,6 @@ public final class IncidentAdditionalData implements JsonSerializable<IncidentAd
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIncidentAdditionalData;
-        });
+            });
     }
 }

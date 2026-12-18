@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,12 +88,8 @@ public final class SdnProperties implements JsonSerializable<SdnProperties> {
      * @throws IOException If an error occurs while reading the SdnProperties.
      */
     public static SdnProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SdnProperties deserializedSdnProperties = new SdnProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SdnProperties::new, (deserializedSdnProperties, fieldName, reader) -> {
                 if ("sdnStatus".equals(fieldName)) {
                     deserializedSdnProperties.sdnStatus = SdnStatus.fromString(reader.getString());
                 } else if ("sdnDomainName".equals(fieldName)) {
@@ -104,9 +99,6 @@ public final class SdnProperties implements JsonSerializable<SdnProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSdnProperties;
-        });
+            });
     }
 }

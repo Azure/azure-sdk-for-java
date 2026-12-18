@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -191,12 +190,8 @@ public final class SubjectAlternativeNames implements JsonSerializable<SubjectAl
      */
     @Generated
     public static SubjectAlternativeNames fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubjectAlternativeNames deserializedSubjectAlternativeNames = new SubjectAlternativeNames();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
+            SubjectAlternativeNames::new, (deserializedSubjectAlternativeNames, fieldName, reader) -> {
                 if ("emails".equals(fieldName)) {
                     List<String> emails = reader.readArray(reader1 -> reader1.getString());
                     deserializedSubjectAlternativeNames.emails = emails;
@@ -215,9 +210,6 @@ public final class SubjectAlternativeNames implements JsonSerializable<SubjectAl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubjectAlternativeNames;
-        });
+            });
     }
 }

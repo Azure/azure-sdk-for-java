@@ -21,7 +21,7 @@ public final class DatabasesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"charset\":\"lu\",\"collation\":\"otangcfhnykzc\"},\"id\":\"swvxwlmzqwmv\",\"name\":\"xnjmxm\",\"type\":\"uqudtcvclxyn\"}";
+            = "{\"properties\":{\"charset\":\"afolpymwamxqzrag\",\"collation\":\"dphtv\"},\"id\":\"lajv\",\"name\":\"ejchcsrlz\",\"type\":\"nmzlanru\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class DatabasesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Database response = manager.databases()
-            .getWithResponse("wohqfzizvu", "mmkjsvthnwpztek", "vmribiat", com.azure.core.util.Context.NONE)
+            .getWithResponse("chl", "mltx", "whmozusgzvlnsnnj", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("lu", response.charset());
-        Assertions.assertEquals("otangcfhnykzc", response.collation());
+        Assertions.assertEquals("afolpymwamxqzrag", response.charset());
+        Assertions.assertEquals("dphtv", response.collation());
     }
 }

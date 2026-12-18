@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class BucketServerPatchProperties implements JsonSerializable<Bucke
      * @throws IOException If an error occurs while reading the BucketServerPatchProperties.
      */
     public static BucketServerPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BucketServerPatchProperties deserializedBucketServerPatchProperties = new BucketServerPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BucketServerPatchProperties::new, (deserializedBucketServerPatchProperties, fieldName, reader) -> {
                 if ("fqdn".equals(fieldName)) {
                     deserializedBucketServerPatchProperties.fqdn = reader.getString();
                 } else if ("certificateObject".equals(fieldName)) {
@@ -160,9 +155,6 @@ public final class BucketServerPatchProperties implements JsonSerializable<Bucke
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBucketServerPatchProperties;
-        });
+            });
     }
 }

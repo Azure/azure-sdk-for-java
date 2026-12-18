@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,12 +81,8 @@ public final class ElasticCloudUser implements JsonSerializable<ElasticCloudUser
      * @throws IOException If an error occurs while reading the ElasticCloudUser.
      */
     public static ElasticCloudUser fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticCloudUser deserializedElasticCloudUser = new ElasticCloudUser();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticCloudUser::new, (deserializedElasticCloudUser, fieldName, reader) -> {
                 if ("emailAddress".equals(fieldName)) {
                     deserializedElasticCloudUser.emailAddress = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -97,9 +92,6 @@ public final class ElasticCloudUser implements JsonSerializable<ElasticCloudUser
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticCloudUser;
-        });
+            });
     }
 }

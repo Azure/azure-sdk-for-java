@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.ApplicationGatewayBackendHealthServerInner;
 import java.io.IOException;
@@ -87,13 +86,9 @@ public final class ApplicationGatewayBackendHealthHttpSettings
      * @throws IOException If an error occurs while reading the ApplicationGatewayBackendHealthHttpSettings.
      */
     public static ApplicationGatewayBackendHealthHttpSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayBackendHealthHttpSettings deserializedApplicationGatewayBackendHealthHttpSettings
-                = new ApplicationGatewayBackendHealthHttpSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayBackendHealthHttpSettings::new,
+            (deserializedApplicationGatewayBackendHealthHttpSettings, fieldName, reader) -> {
                 if ("backendHttpSettings".equals(fieldName)) {
                     deserializedApplicationGatewayBackendHealthHttpSettings.backendHttpSettings
                         = ApplicationGatewayBackendHttpSettings.fromJson(reader);
@@ -104,9 +99,6 @@ public final class ApplicationGatewayBackendHealthHttpSettings
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayBackendHealthHttpSettings;
-        });
+            });
     }
 }

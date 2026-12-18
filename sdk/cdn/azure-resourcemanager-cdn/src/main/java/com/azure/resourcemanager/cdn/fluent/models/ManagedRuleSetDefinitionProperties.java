@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cdn.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cdn.models.ManagedRuleGroupDefinition;
 import java.io.IOException;
@@ -109,13 +108,9 @@ public final class ManagedRuleSetDefinitionProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ManagedRuleSetDefinitionProperties.
      */
     public static ManagedRuleSetDefinitionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedRuleSetDefinitionProperties deserializedManagedRuleSetDefinitionProperties
-                = new ManagedRuleSetDefinitionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedRuleSetDefinitionProperties::new,
+            (deserializedManagedRuleSetDefinitionProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedManagedRuleSetDefinitionProperties.provisioningState = reader.getString();
                 } else if ("ruleSetType".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class ManagedRuleSetDefinitionProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedRuleSetDefinitionProperties;
-        });
+            });
     }
 }

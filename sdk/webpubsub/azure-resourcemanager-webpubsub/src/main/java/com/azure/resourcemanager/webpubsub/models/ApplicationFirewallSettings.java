@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -126,12 +125,8 @@ public final class ApplicationFirewallSettings implements JsonSerializable<Appli
      * @throws IOException If an error occurs while reading the ApplicationFirewallSettings.
      */
     public static ApplicationFirewallSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationFirewallSettings deserializedApplicationFirewallSettings = new ApplicationFirewallSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationFirewallSettings::new, (deserializedApplicationFirewallSettings, fieldName, reader) -> {
                 if ("clientConnectionCountRules".equals(fieldName)) {
                     List<ClientConnectionCountRule> clientConnectionCountRules
                         = reader.readArray(reader1 -> ClientConnectionCountRule.fromJson(reader1));
@@ -146,9 +141,6 @@ public final class ApplicationFirewallSettings implements JsonSerializable<Appli
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationFirewallSettings;
-        });
+            });
     }
 }

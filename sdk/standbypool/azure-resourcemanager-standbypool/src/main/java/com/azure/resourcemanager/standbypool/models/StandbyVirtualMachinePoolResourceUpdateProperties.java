@@ -7,7 +7,6 @@ package com.azure.resourcemanager.standbypool.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -125,13 +124,9 @@ public final class StandbyVirtualMachinePoolResourceUpdateProperties
      * @throws IOException If an error occurs while reading the StandbyVirtualMachinePoolResourceUpdateProperties.
      */
     public static StandbyVirtualMachinePoolResourceUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StandbyVirtualMachinePoolResourceUpdateProperties deserializedStandbyVirtualMachinePoolResourceUpdateProperties
-                = new StandbyVirtualMachinePoolResourceUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.standbypool.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StandbyVirtualMachinePoolResourceUpdateProperties::new,
+            (deserializedStandbyVirtualMachinePoolResourceUpdateProperties, fieldName, reader) -> {
                 if ("elasticityProfile".equals(fieldName)) {
                     deserializedStandbyVirtualMachinePoolResourceUpdateProperties.elasticityProfile
                         = StandbyVirtualMachinePoolElasticityProfile.fromJson(reader);
@@ -144,9 +139,6 @@ public final class StandbyVirtualMachinePoolResourceUpdateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStandbyVirtualMachinePoolResourceUpdateProperties;
-        });
+            });
     }
 }

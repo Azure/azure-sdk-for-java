@@ -16,30 +16,30 @@ public final class ElasticBackupPolicyInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticBackupPolicyInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Creating\",\"dailyBackupsToKeep\":798117524,\"weeklyBackupsToKeep\":2102626781,\"monthlyBackupsToKeep\":461847321,\"assignedVolumesCount\":1374457315,\"policyState\":\"Disabled\"},\"eTag\":\"fujg\",\"location\":\"gaao\",\"tags\":{\"swvr\":\"taqutdewem\",\"kimrt\":\"unzzjgehk\",\"jqepqwhi\":\"xokffqyin\"},\"id\":\"monstshiyxgve\",\"name\":\"fclduccbirdsv\",\"type\":\"wcobie\"}")
+            "{\"properties\":{\"provisioningState\":\"Canceled\",\"dailyBackupsToKeep\":139843072,\"weeklyBackupsToKeep\":184999250,\"monthlyBackupsToKeep\":156341242,\"assignedVolumesCount\":1790440808,\"policyState\":\"Disabled\"},\"eTag\":\"hndvnoamldsehao\",\"location\":\"jhhflzokxcoxpel\",\"tags\":{\"tsxoatftgz\":\"tag\"},\"id\":\"npbs\",\"name\":\"vefloccsrmozihmi\",\"type\":\"g\"}")
             .toObject(ElasticBackupPolicyInner.class);
-        Assertions.assertEquals("gaao", model.location());
-        Assertions.assertEquals("taqutdewem", model.tags().get("swvr"));
-        Assertions.assertEquals(798117524, model.properties().dailyBackupsToKeep());
-        Assertions.assertEquals(2102626781, model.properties().weeklyBackupsToKeep());
-        Assertions.assertEquals(461847321, model.properties().monthlyBackupsToKeep());
+        Assertions.assertEquals("jhhflzokxcoxpel", model.location());
+        Assertions.assertEquals("tag", model.tags().get("tsxoatftgz"));
+        Assertions.assertEquals(139843072, model.properties().dailyBackupsToKeep());
+        Assertions.assertEquals(184999250, model.properties().weeklyBackupsToKeep());
+        Assertions.assertEquals(156341242, model.properties().monthlyBackupsToKeep());
         Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.properties().policyState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticBackupPolicyInner model = new ElasticBackupPolicyInner().withLocation("gaao")
-            .withTags(mapOf("swvr", "taqutdewem", "kimrt", "unzzjgehk", "jqepqwhi", "xokffqyin"))
-            .withProperties(new ElasticBackupPolicyProperties().withDailyBackupsToKeep(798117524)
-                .withWeeklyBackupsToKeep(2102626781)
-                .withMonthlyBackupsToKeep(461847321)
+        ElasticBackupPolicyInner model = new ElasticBackupPolicyInner().withLocation("jhhflzokxcoxpel")
+            .withTags(mapOf("tsxoatftgz", "tag"))
+            .withProperties(new ElasticBackupPolicyProperties().withDailyBackupsToKeep(139843072)
+                .withWeeklyBackupsToKeep(184999250)
+                .withMonthlyBackupsToKeep(156341242)
                 .withPolicyState(ElasticBackupPolicyState.DISABLED));
         model = BinaryData.fromObject(model).toObject(ElasticBackupPolicyInner.class);
-        Assertions.assertEquals("gaao", model.location());
-        Assertions.assertEquals("taqutdewem", model.tags().get("swvr"));
-        Assertions.assertEquals(798117524, model.properties().dailyBackupsToKeep());
-        Assertions.assertEquals(2102626781, model.properties().weeklyBackupsToKeep());
-        Assertions.assertEquals(461847321, model.properties().monthlyBackupsToKeep());
+        Assertions.assertEquals("jhhflzokxcoxpel", model.location());
+        Assertions.assertEquals("tag", model.tags().get("tsxoatftgz"));
+        Assertions.assertEquals(139843072, model.properties().dailyBackupsToKeep());
+        Assertions.assertEquals(184999250, model.properties().weeklyBackupsToKeep());
+        Assertions.assertEquals(156341242, model.properties().monthlyBackupsToKeep());
         Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.properties().policyState());
     }
 

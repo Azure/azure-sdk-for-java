@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.compute.implementation;
 
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.fluent.DiskEncryptionSetsClient;
@@ -167,44 +169,40 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets information about a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a disk encryption set along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO = "2026-03-02";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DiskEncryptionSetInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -224,41 +222,22 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiskEncryptionSetInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, diskEncryptionSetName, accept, context);
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets information about a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a disk encryption set on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiskEncryptionSetInner> getByResourceGroupAsync(String resourceGroupName,
         String diskEncryptionSetName) {
@@ -266,89 +245,42 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets information about a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a disk encryption set along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiskEncryptionSetInner> getByResourceGroupWithResponse(String resourceGroupName,
         String diskEncryptionSetName, Context context) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, diskEncryptionSetName, context).block();
     }
 
-    /**
-     * Gets information about a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about a disk encryption set.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskEncryptionSetInner getByResourceGroup(String resourceGroupName, String diskEncryptionSetName) {
         return getByResourceGroupWithResponse(resourceGroupName, diskEncryptionSetName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Put disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName, DiskEncryptionSetInner diskEncryptionSet) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        if (diskEncryptionSet == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSet is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSet, "diskEncryptionSet")) != null) {
+            return Mono.error(validationError);
         } else {
             diskEncryptionSet.validate();
         }
-        final String apiVersion = "2026-03-02";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, contentType, accept,
-                diskEncryptionSet, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO, this.client.getSubscriptionId(), resourceGroupName,
+            diskEncryptionSetName, APPLICATION_JSON, APPLICATION_JSON, diskEncryptionSet, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -369,50 +301,28 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName, DiskEncryptionSetInner diskEncryptionSet, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        if (diskEncryptionSet == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSet is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSet, "diskEncryptionSet")) != null) {
+            return Mono.error(validationError);
         } else {
             diskEncryptionSet.validate();
         }
-        final String apiVersion = "2026-03-02";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, diskEncryptionSetName, contentType, accept, diskEncryptionSet, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, APPLICATION_JSON,
+            APPLICATION_JSON, diskEncryptionSet, context);
     }
 
-    /**
-     * Creates or updates a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Put disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DiskEncryptionSetInner>, DiskEncryptionSetInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String diskEncryptionSetName, DiskEncryptionSetInner diskEncryptionSet) {
@@ -449,20 +359,7 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             this.client.getHttpPipeline(), DiskEncryptionSetInner.class, DiskEncryptionSetInner.class, context);
     }
 
-    /**
-     * Creates or updates a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Put disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiskEncryptionSetInner>, DiskEncryptionSetInner> beginCreateOrUpdate(
         String resourceGroupName, String diskEncryptionSetName, DiskEncryptionSetInner diskEncryptionSet) {
@@ -470,21 +367,7 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Put disk encryption set
-     * operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiskEncryptionSetInner>, DiskEncryptionSetInner> beginCreateOrUpdate(
         String resourceGroupName, String diskEncryptionSetName, DiskEncryptionSetInner diskEncryptionSet,
@@ -493,20 +376,7 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Put disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiskEncryptionSetInner> createOrUpdateAsync(String resourceGroupName, String diskEncryptionSetName,
         DiskEncryptionSetInner diskEncryptionSet) {
@@ -536,94 +406,42 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Put disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskEncryptionSetInner createOrUpdate(String resourceGroupName, String diskEncryptionSetName,
         DiskEncryptionSetInner diskEncryptionSet) {
         return createOrUpdateAsync(resourceGroupName, diskEncryptionSetName, diskEncryptionSet).block();
     }
 
-    /**
-     * Creates or updates a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Put disk encryption set
-     * operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskEncryptionSetInner createOrUpdate(String resourceGroupName, String diskEncryptionSetName,
         DiskEncryptionSetInner diskEncryptionSet, Context context) {
         return createOrUpdateAsync(resourceGroupName, diskEncryptionSetName, diskEncryptionSet, context).block();
     }
 
-    /**
-     * Updates (patches) a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Patch disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName, DiskEncryptionSetUpdate diskEncryptionSet) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        if (diskEncryptionSet == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSet is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSet, "diskEncryptionSet")) != null) {
+            return Mono.error(validationError);
         } else {
             diskEncryptionSet.validate();
         }
-        final String apiVersion = "2026-03-02";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, diskEncryptionSetName, contentType, accept, diskEncryptionSet, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, APPLICATION_JSON,
+            APPLICATION_JSON, diskEncryptionSet, context), () -> this.client.getContext());
     }
 
     /**
@@ -644,50 +462,28 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName, DiskEncryptionSetUpdate diskEncryptionSet, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        if (diskEncryptionSet == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSet is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSet, "diskEncryptionSet")) != null) {
+            return Mono.error(validationError);
         } else {
             diskEncryptionSet.validate();
         }
-        final String apiVersion = "2026-03-02";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            diskEncryptionSetName, contentType, accept, diskEncryptionSet, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, APPLICATION_JSON,
+            APPLICATION_JSON, diskEncryptionSet, context);
     }
 
-    /**
-     * Updates (patches) a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Patch disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<DiskEncryptionSetInner>, DiskEncryptionSetInner> beginUpdateAsync(
         String resourceGroupName, String diskEncryptionSetName, DiskEncryptionSetUpdate diskEncryptionSet) {
@@ -724,41 +520,14 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             this.client.getHttpPipeline(), DiskEncryptionSetInner.class, DiskEncryptionSetInner.class, context);
     }
 
-    /**
-     * Updates (patches) a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Patch disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiskEncryptionSetInner>, DiskEncryptionSetInner> beginUpdate(String resourceGroupName,
         String diskEncryptionSetName, DiskEncryptionSetUpdate diskEncryptionSet) {
         return this.beginUpdateAsync(resourceGroupName, diskEncryptionSetName, diskEncryptionSet).getSyncPoller();
     }
 
-    /**
-     * Updates (patches) a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Patch disk encryption set
-     * operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiskEncryptionSetInner>, DiskEncryptionSetInner> beginUpdate(String resourceGroupName,
         String diskEncryptionSetName, DiskEncryptionSetUpdate diskEncryptionSet, Context context) {
@@ -766,20 +535,7 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             .getSyncPoller();
     }
 
-    /**
-     * Updates (patches) a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Patch disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiskEncryptionSetInner> updateAsync(String resourceGroupName, String diskEncryptionSetName,
         DiskEncryptionSetUpdate diskEncryptionSet) {
@@ -809,83 +565,38 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates (patches) a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Patch disk encryption set
-     * operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskEncryptionSetInner update(String resourceGroupName, String diskEncryptionSetName,
         DiskEncryptionSetUpdate diskEncryptionSet) {
         return updateAsync(resourceGroupName, diskEncryptionSetName, diskEncryptionSet).block();
     }
 
-    /**
-     * Updates (patches) a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param diskEncryptionSet disk encryption set object supplied in the body of the Patch disk encryption set
-     * operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return disk encryption set resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiskEncryptionSetInner update(String resourceGroupName, String diskEncryptionSetName,
         DiskEncryptionSetUpdate diskEncryptionSet, Context context) {
         return updateAsync(resourceGroupName, diskEncryptionSetName, diskEncryptionSet, context).block();
     }
 
-    /**
-     * Deletes a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -904,40 +615,22 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String diskEncryptionSetName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            diskEncryptionSetName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+            this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, context);
     }
 
-    /**
-     * Deletes a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String diskEncryptionSetName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, diskEncryptionSetName);
@@ -968,54 +661,20 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             context);
     }
 
-    /**
-     * Deletes a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String diskEncryptionSetName) {
         return this.beginDeleteAsync(resourceGroupName, diskEncryptionSetName).getSyncPoller();
     }
 
-    /**
-     * Deletes a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String diskEncryptionSetName,
         Context context) {
         return this.beginDeleteAsync(resourceGroupName, diskEncryptionSetName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String diskEncryptionSetName) {
         return beginDeleteAsync(resourceGroupName, diskEncryptionSetName).last()
@@ -1041,34 +700,13 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String diskEncryptionSetName) {
         deleteAsync(resourceGroupName, diskEncryptionSetName).block();
     }
 
-    /**
-     * Deletes a disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String diskEncryptionSetName, Context context) {
         deleteAsync(resourceGroupName, diskEncryptionSetName, context).block();
@@ -1086,26 +724,19 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<DiskEncryptionSetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1122,37 +753,21 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all the disk encryption sets under a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List disk encryption set operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DiskEncryptionSetInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
@@ -1175,30 +790,13 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all the disk encryption sets under a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List disk encryption set operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskEncryptionSetInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * Lists all the disk encryption sets under a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List disk encryption set operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskEncryptionSetInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -1214,22 +812,16 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<DiskEncryptionSetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1244,29 +836,18 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO, this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all the disk encryption sets under a subscription.
-     * 
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List disk encryption set operation response as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DiskEncryptionSetInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listNextSinglePageAsync(nextLink));
@@ -1287,27 +868,13 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all the disk encryption sets under a subscription.
-     * 
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List disk encryption set operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskEncryptionSetInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Lists all the disk encryption sets under a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List disk encryption set operation response as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiskEncryptionSetInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -1329,30 +896,21 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAssociatedResourcesSinglePageAsync(String resourceGroupName,
         String diskEncryptionSetName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAssociatedResources(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, accept, context))
-            .<PagedResponse<String>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAssociatedResources(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1372,45 +930,24 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAssociatedResourcesSinglePageAsync(String resourceGroupName,
         String diskEncryptionSetName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(diskEncryptionSetName, "diskEncryptionSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (diskEncryptionSetName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter diskEncryptionSetName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-02";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listAssociatedResources(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, diskEncryptionSetName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listAssociatedResources(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_THREE_ZERO_TWO,
+                this.client.getSubscriptionId(), resourceGroupName, diskEncryptionSetName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all resources that are encrypted with this disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List resources which are encrypted with the disk encryption set as paginated response with
-     * {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<String> listAssociatedResourcesAsync(String resourceGroupName, String diskEncryptionSetName) {
         return new PagedFlux<>(() -> listAssociatedResourcesSinglePageAsync(resourceGroupName, diskEncryptionSetName),
@@ -1439,38 +976,13 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
             nextLink -> listAssociatedResourcesNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all resources that are encrypted with this disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List resources which are encrypted with the disk encryption set as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<String> listAssociatedResources(String resourceGroupName, String diskEncryptionSetName) {
         return new PagedIterable<>(listAssociatedResourcesAsync(resourceGroupName, diskEncryptionSetName));
     }
 
-    /**
-     * Lists all resources that are encrypted with this disk encryption set.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param diskEncryptionSetName The name of the disk encryption set that is being created. The name can't be changed
-     * after the disk encryption set is created. Supported characters for the name are a-z, A-Z, 0-9, _ and -. The
-     * maximum name length is 80 characters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List resources which are encrypted with the disk encryption set as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<String> listAssociatedResources(String resourceGroupName, String diskEncryptionSetName,
         Context context) {
@@ -1489,20 +1001,17 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DiskEncryptionSetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1519,18 +1028,16 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1545,18 +1052,17 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DiskEncryptionSetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1572,18 +1078,16 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiskEncryptionSetInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1598,20 +1102,18 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAssociatedResourcesNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listAssociatedResourcesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<String>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAssociatedResourcesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1627,17 +1129,15 @@ public final class DiskEncryptionSetsClientImpl implements InnerSupportsGet<Disk
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<String>> listAssociatedResourcesNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAssociatedResourcesNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listAssociatedResourcesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

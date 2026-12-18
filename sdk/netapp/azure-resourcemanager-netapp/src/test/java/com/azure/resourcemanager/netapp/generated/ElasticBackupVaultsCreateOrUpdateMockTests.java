@@ -24,7 +24,7 @@ public final class ElasticBackupVaultsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"eTag\":\"d\",\"location\":\"brdvce\",\"tags\":{\"gnmguz\":\"hitxnm\",\"kbd\":\"uwvorbalkjn\",\"gxiynecovagzk\":\"lltqstqkqs\",\"qiawzl\":\"eubanlxunpqcc\"},\"id\":\"klaslga\",\"name\":\"izuxlrarwpewsaud\",\"type\":\"ejtig\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"eTag\":\"gwecywnfysz\",\"location\":\"czs\",\"tags\":{\"bbozsyvr\":\"bdnd\"},\"id\":\"kjmyitrchwudlx\",\"name\":\"eihtpmnoejh\",\"type\":\"lfmsibzoyrfg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,16 +34,15 @@ public final class ElasticBackupVaultsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticBackupVault response = manager.elasticBackupVaults()
-            .define("yjtkakvlb")
-            .withRegion("izjixwfgcd")
-            .withExistingElasticAccount("wgofmhx", "rjlvzklkvbgi")
-            .withTags(mapOf("mdmuqoh", "kcxwnujvqynvavi", "wjc", "ihraxqudd", "nnin", "jbrhlhpvzadbw",
-                "vztiucwviqllukh", "fhxrzfr"))
+            .define("d")
+            .withRegion("l")
+            .withExistingElasticAccount("moil", "nwemhdeeljslkyo")
+            .withTags(mapOf("jbfiobpnjo", "vxjnxv"))
             .withProperties(new ElasticBackupVaultProperties())
             .create();
 
-        Assertions.assertEquals("brdvce", response.location());
-        Assertions.assertEquals("hitxnm", response.tags().get("gnmguz"));
+        Assertions.assertEquals("czs", response.location());
+        Assertions.assertEquals("bdnd", response.tags().get("bbozsyvr"));
     }
 
     // Use "Map.of" if available

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.fluent.models.SecurityRuleInner;
 import java.io.IOException;
@@ -82,12 +81,8 @@ public final class SubnetAssociation implements JsonSerializable<SubnetAssociati
      * @throws IOException If an error occurs while reading the SubnetAssociation.
      */
     public static SubnetAssociation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubnetAssociation deserializedSubnetAssociation = new SubnetAssociation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubnetAssociation::new, (deserializedSubnetAssociation, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedSubnetAssociation.id = reader.getString();
                 } else if ("securityRules".equals(fieldName)) {
@@ -97,9 +92,6 @@ public final class SubnetAssociation implements JsonSerializable<SubnetAssociati
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubnetAssociation;
-        });
+            });
     }
 }

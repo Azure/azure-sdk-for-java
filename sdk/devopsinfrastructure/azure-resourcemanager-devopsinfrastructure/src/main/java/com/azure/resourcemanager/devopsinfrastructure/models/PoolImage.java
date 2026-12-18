@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devopsinfrastructure.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -173,12 +172,8 @@ public final class PoolImage implements JsonSerializable<PoolImage> {
      * @throws IOException If an error occurs while reading the PoolImage.
      */
     public static PoolImage fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolImage deserializedPoolImage = new PoolImage();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devopsinfrastructure.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolImage::new, (deserializedPoolImage, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedPoolImage.resourceId = reader.getString();
                 } else if ("wellKnownImageName".equals(fieldName)) {
@@ -193,9 +188,6 @@ public final class PoolImage implements JsonSerializable<PoolImage> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolImage;
-        });
+            });
     }
 }

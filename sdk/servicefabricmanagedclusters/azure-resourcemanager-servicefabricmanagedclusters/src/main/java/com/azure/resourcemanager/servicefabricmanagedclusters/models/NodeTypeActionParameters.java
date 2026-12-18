@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabricmanagedclusters.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -120,12 +119,8 @@ public final class NodeTypeActionParameters implements JsonSerializable<NodeType
      * @throws IOException If an error occurs while reading the NodeTypeActionParameters.
      */
     public static NodeTypeActionParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NodeTypeActionParameters deserializedNodeTypeActionParameters = new NodeTypeActionParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.readObject(
+            jsonReader, NodeTypeActionParameters::new, (deserializedNodeTypeActionParameters, fieldName, reader) -> {
                 if ("nodes".equals(fieldName)) {
                     List<String> nodes = reader.readArray(reader1 -> reader1.getString());
                     deserializedNodeTypeActionParameters.nodes = nodes;
@@ -136,9 +131,6 @@ public final class NodeTypeActionParameters implements JsonSerializable<NodeType
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNodeTypeActionParameters;
-        });
+            });
     }
 }

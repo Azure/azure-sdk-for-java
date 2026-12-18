@@ -23,7 +23,7 @@ public final class AccessInviteUserWithResponseMockTests {
     @Test
     public void testInviteUserWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"s\",\"id\":\"gvriibakclac\",\"metadata\":{\"self\":\"nxo\",\"resource_name\":\"xauzlwvsgmwohqfz\",\"created_at\":\"vux\",\"updated_at\":\"kjsvthnwpzteko\",\"deleted_at\":\"ribi\"},\"email\":\"tgplucfota\",\"auth_type\":\"c\",\"status\":\"nykzcugswvxwlm\",\"accepted_at\":\"wmvtxnjm\",\"expires_at\":\"cuqudtcvclxy\"}";
+            = "{\"kind\":\"uabzoghkt\",\"id\":\"yczhco\",\"metadata\":{\"self\":\"nhzqrottjzcfy\",\"resource_name\":\"pt\",\"created_at\":\"lohap\",\"updated_at\":\"nfszpyglqdhmrjz\",\"deleted_at\":\"l\"},\"email\":\"pjby\",\"auth_type\":\"sjoqcjenkyhfqzvs\",\"status\":\"fxjelg\",\"accepted_at\":\"pzqjhhhq\",\"expires_at\":\"w\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,26 +33,26 @@ public final class AccessInviteUserWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         InvitationRecord response = manager.access()
-            .inviteUserWithResponse("fvxcnqmxqpswo", "mvkhlggd",
-                new AccessInviteUserAccountModel().withOrganizationId("em")
-                    .withEmail("kzsz")
-                    .withUpn("iwtglxxhljfpg")
+            .inviteUserWithResponse("aumrrqmbzmqkrat", "nxwbjsidbirkfp",
+                new AccessInviteUserAccountModel().withOrganizationId("okdgoge")
+                    .withEmail("jymrhbg")
+                    .withUpn("ozkyewnfnzh")
                     .withInvitedUserDetails(
-                        new AccessInvitedUserDetails().withInvitedEmail("rmnzhr").withAuthType("qgjsxvpqcbfrmbod")),
+                        new AccessInvitedUserDetails().withInvitedEmail("o").withAuthType("ffjkutycyarnroo")),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("s", response.kind());
-        Assertions.assertEquals("gvriibakclac", response.id());
-        Assertions.assertEquals("nxo", response.metadata().self());
-        Assertions.assertEquals("xauzlwvsgmwohqfz", response.metadata().resourceName());
-        Assertions.assertEquals("vux", response.metadata().createdAt());
-        Assertions.assertEquals("kjsvthnwpzteko", response.metadata().updatedAt());
-        Assertions.assertEquals("ribi", response.metadata().deletedAt());
-        Assertions.assertEquals("tgplucfota", response.email());
-        Assertions.assertEquals("c", response.authType());
-        Assertions.assertEquals("nykzcugswvxwlm", response.status());
-        Assertions.assertEquals("wmvtxnjm", response.acceptedAt());
-        Assertions.assertEquals("cuqudtcvclxy", response.expiresAt());
+        Assertions.assertEquals("uabzoghkt", response.kind());
+        Assertions.assertEquals("yczhco", response.id());
+        Assertions.assertEquals("nhzqrottjzcfy", response.metadata().self());
+        Assertions.assertEquals("pt", response.metadata().resourceName());
+        Assertions.assertEquals("lohap", response.metadata().createdAt());
+        Assertions.assertEquals("nfszpyglqdhmrjz", response.metadata().updatedAt());
+        Assertions.assertEquals("l", response.metadata().deletedAt());
+        Assertions.assertEquals("pjby", response.email());
+        Assertions.assertEquals("sjoqcjenkyhfqzvs", response.authType());
+        Assertions.assertEquals("fxjelg", response.status());
+        Assertions.assertEquals("pzqjhhhq", response.acceptedAt());
+        Assertions.assertEquals("w", response.expiresAt());
     }
 }

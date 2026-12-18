@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservicefleet.models.FleetHubProfile;
 import com.azure.resourcemanager.containerservicefleet.models.FleetProvisioningState;
@@ -97,12 +96,8 @@ public final class FleetProperties implements JsonSerializable<FleetProperties> 
      * @throws IOException If an error occurs while reading the FleetProperties.
      */
     public static FleetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetProperties deserializedFleetProperties = new FleetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, FleetProperties::new, (deserializedFleetProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedFleetProperties.provisioningState
                         = FleetProvisioningState.fromString(reader.getString());
@@ -113,9 +108,6 @@ public final class FleetProperties implements JsonSerializable<FleetProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetProperties;
-        });
+            });
     }
 }

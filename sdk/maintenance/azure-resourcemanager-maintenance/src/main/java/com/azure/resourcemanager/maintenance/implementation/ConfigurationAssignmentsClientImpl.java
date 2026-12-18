@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.maintenance.implementation;
 
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.maintenance.fluent.ConfigurationAssignmentsClient;
 import com.azure.resourcemanager.maintenance.fluent.models.ConfigurationAssignmentInner;
 import com.azure.resourcemanager.maintenance.implementation.models.ListConfigurationAssignmentsResult;
@@ -284,6 +285,8 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get configuration assignment for resource..
      * 
@@ -304,12 +307,11 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     private Mono<Response<ConfigurationAssignmentInner>> getParentWithResponseAsync(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName, String configurationAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getParent(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.getParent(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType,
-                resourceParentName, resourceType, resourceName, configurationAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                resourceParentName, resourceType, resourceName, configurationAssignmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -335,47 +337,17 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
             resourceType, resourceName, configurationAssignmentName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get configuration assignment for resource..
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration assignment for resource. along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> getParentWithResponse(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
         String configurationAssignmentName, Context context) {
-        final String accept = "application/json";
         return service.getParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType, resourceParentName,
-            resourceType, resourceName, configurationAssignmentName, accept, context);
+            resourceType, resourceName, configurationAssignmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get configuration assignment for resource..
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration assignment for resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner getParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
@@ -404,14 +376,10 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     private Mono<Response<ConfigurationAssignmentInner>> createOrUpdateParentWithResponseAsync(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName, String configurationAssignmentName, ConfigurationAssignmentInner configurationAssignment) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType,
-                resourceParentName, resourceType, resourceName, configurationAssignmentName, contentType, accept,
-                configurationAssignment, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateParent(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, providerName,
+            resourceParentType, resourceParentName, resourceType, resourceName, configurationAssignmentName,
+            APPLICATION_JSON, APPLICATION_JSON, configurationAssignment, context), () -> this.client.getContext());
     }
 
     /**
@@ -439,52 +407,19 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
                 .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> createOrUpdateParentWithResponse(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName, String configurationAssignmentName, ConfigurationAssignmentInner configurationAssignment,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType, resourceParentName,
-            resourceType, resourceName, configurationAssignmentName, contentType, accept, configurationAssignment,
-            context);
+            resourceType, resourceName, configurationAssignmentName, APPLICATION_JSON, APPLICATION_JSON,
+            configurationAssignment, context);
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner createOrUpdateParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
@@ -512,12 +447,11 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     private Mono<Response<ConfigurationAssignmentInner>> deleteParentWithResponseAsync(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName, String configurationAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.deleteParent(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.deleteParent(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType,
-                resourceParentName, resourceType, resourceName, configurationAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                resourceParentName, resourceType, resourceName, configurationAssignmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -543,47 +477,17 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
             resourceType, resourceName, configurationAssignmentName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Unregister configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> deleteParentWithResponse(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName, String configurationAssignmentName, Context context) {
-        final String accept = "application/json";
         return service.deleteParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType, resourceParentName,
-            resourceType, resourceName, configurationAssignmentName, accept, context);
+            resourceType, resourceName, configurationAssignmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Unregister configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner deleteParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
@@ -611,14 +515,13 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     private Mono<PagedResponse<ConfigurationAssignmentInner>> listParentSinglePageAsync(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType,
-                resourceParentName, resourceType, resourceName, accept, context))
-            .<PagedResponse<ConfigurationAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, providerName, resourceParentType, resourceParentName, resourceType, resourceName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -651,32 +554,6 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      * @param resourceParentName Resource parent name.
      * @param resourceType Resource type.
      * @param resourceName Resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for ConfigurationAssignments list along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConfigurationAssignmentInner> listParentSinglePage(String resourceGroupName,
-        String providerName, String resourceParentType, String resourceParentName, String resourceType,
-        String resourceName) {
-        final String accept = "application/json";
-        Response<ListConfigurationAssignmentsResult> res = service.listParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, providerName,
-            resourceParentType, resourceParentName, resourceType, resourceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List configurationAssignments for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -687,50 +564,21 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     private PagedResponse<ConfigurationAssignmentInner> listParentSinglePage(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName, Context context) {
-        final String accept = "application/json";
         Response<ListConfigurationAssignmentsResult> res = service.listParentSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, providerName,
-            resourceParentType, resourceParentName, resourceType, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            resourceParentType, resourceParentName, resourceType, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List configurationAssignments for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for ConfigurationAssignments list as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConfigurationAssignmentInner> listParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName) {
-        return new PagedIterable<>(() -> listParentSinglePage(resourceGroupName, providerName, resourceParentType,
-            resourceParentName, resourceType, resourceName), nextLink -> listParentNextSinglePage(nextLink));
+        return listParent(resourceGroupName, providerName, resourceParentType, resourceParentName, resourceType,
+            resourceName, Context.NONE);
     }
 
-    /**
-     * List configurationAssignments for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for ConfigurationAssignments list as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConfigurationAssignmentInner> listParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
@@ -757,12 +605,9 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigurationAssignmentInner>> getWithResponseAsync(String resourceGroupName,
         String providerName, String resourceType, String resourceName, String configurationAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
-                configurationAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
+            configurationAssignmentName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -785,41 +630,16 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
             configurationAssignmentName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get configuration assignment for resource..
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration assignment for resource. along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> getWithResponse(String resourceGroupName, String providerName,
         String resourceType, String resourceName, String configurationAssignmentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, providerName, resourceType, resourceName, configurationAssignmentName, accept, context);
+            resourceGroupName, providerName, resourceType, resourceName, configurationAssignmentName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get configuration assignment for resource..
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration assignment for resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner get(String resourceGroupName, String providerName, String resourceType,
         String resourceName, String configurationAssignmentName) {
@@ -845,13 +665,11 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     private Mono<Response<ConfigurationAssignmentInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String providerName, String resourceType, String resourceName, String configurationAssignmentName,
         ConfigurationAssignmentInner configurationAssignment) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
-                configurationAssignmentName, contentType, accept, configurationAssignment, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                configurationAssignmentName, APPLICATION_JSON, APPLICATION_JSON, configurationAssignment, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -876,46 +694,17 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
             configurationAssignmentName, configurationAssignment).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> createOrUpdateWithResponse(String resourceGroupName,
         String providerName, String resourceType, String resourceName, String configurationAssignmentName,
         ConfigurationAssignmentInner configurationAssignment, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
-            configurationAssignmentName, contentType, accept, configurationAssignment, context);
+            configurationAssignmentName, APPLICATION_JSON, APPLICATION_JSON, configurationAssignment, context);
     }
 
-    /**
-     * Register configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param configurationAssignment The configurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner createOrUpdate(String resourceGroupName, String providerName,
         String resourceType, String resourceName, String configurationAssignmentName,
@@ -940,12 +729,9 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConfigurationAssignmentInner>> deleteWithResponseAsync(String resourceGroupName,
         String providerName, String resourceType, String resourceName, String configurationAssignmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
-                configurationAssignmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
+            configurationAssignmentName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -968,42 +754,16 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
             configurationAssignmentName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Unregister configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConfigurationAssignmentInner> deleteWithResponse(String resourceGroupName, String providerName,
         String resourceType, String resourceName, String configurationAssignmentName, Context context) {
-        final String accept = "application/json";
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
-            configurationAssignmentName, accept, context);
+            configurationAssignmentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Unregister configuration for resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param configurationAssignmentName The name of the ConfigurationAssignment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration Assignment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConfigurationAssignmentInner delete(String resourceGroupName, String providerName, String resourceType,
         String resourceName, String configurationAssignmentName) {
@@ -1027,14 +787,12 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigurationAssignmentInner>> listSinglePageAsync(String resourceGroupName,
         String providerName, String resourceType, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName, accept,
-                context))
-            .<PagedResponse<ConfigurationAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, providerName, resourceType, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1064,29 +822,6 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      * @param providerName Resource provider name.
      * @param resourceType Resource type.
      * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration records within a subscription and resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConfigurationAssignmentInner> listSinglePage(String resourceGroupName, String providerName,
-        String resourceType, String resourceName) {
-        final String accept = "application/json";
-        Response<ListConfigurationAssignmentsResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, providerName, resourceType, resourceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get Configuration records within a subscription and resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1096,48 +831,20 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationAssignmentInner> listSinglePage(String resourceGroupName, String providerName,
         String resourceType, String resourceName, Context context) {
-        final String accept = "application/json";
         Response<ListConfigurationAssignmentsResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, providerName, resourceType, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, providerName, resourceType, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get Configuration records within a subscription and resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration records within a subscription and resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConfigurationAssignmentInner> list(String resourceGroupName, String providerName,
         String resourceType, String resourceName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, providerName, resourceType, resourceName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, providerName, resourceType, resourceName, Context.NONE);
     }
 
-    /**
-     * Get Configuration records within a subscription and resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration records within a subscription and resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ConfigurationAssignmentInner> list(String resourceGroupName, String providerName,
         String resourceType, String resourceName, Context context) {
@@ -1158,12 +865,10 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigurationAssignmentInner>> listParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConfigurationAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1177,11 +882,7 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationAssignmentInner> listParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ListConfigurationAssignmentsResult> res
-            = service.listParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1196,11 +897,9 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationAssignmentInner> listParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ListConfigurationAssignmentsResult> res
-            = service.listParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1217,11 +916,10 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConfigurationAssignmentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConfigurationAssignmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1237,11 +935,7 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationAssignmentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ListConfigurationAssignmentsResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1258,10 +952,8 @@ public final class ConfigurationAssignmentsClientImpl implements ConfigurationAs
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConfigurationAssignmentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ListConfigurationAssignmentsResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

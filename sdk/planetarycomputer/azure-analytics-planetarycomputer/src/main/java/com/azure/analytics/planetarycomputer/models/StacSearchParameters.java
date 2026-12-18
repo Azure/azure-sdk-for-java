@@ -9,7 +9,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -545,12 +544,8 @@ public final class StacSearchParameters implements JsonSerializable<StacSearchPa
      */
     @Generated
     public static StacSearchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StacSearchParameters deserializedStacSearchParameters = new StacSearchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.planetarycomputer.implementation.ClientUtils.readObject(jsonReader,
+            StacSearchParameters::new, (deserializedStacSearchParameters, fieldName, reader) -> {
                 if ("collections".equals(fieldName)) {
                     List<String> collections = reader.readArray(reader1 -> reader1.getString());
                     deserializedStacSearchParameters.collections = collections;
@@ -594,9 +589,6 @@ public final class StacSearchParameters implements JsonSerializable<StacSearchPa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStacSearchParameters;
-        });
+            });
     }
 }

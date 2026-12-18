@@ -28,7 +28,7 @@ public final class VolumesDeleteReplicationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .deleteReplication("jrliiz", "ixlqfhefkwabsolr", "nqqlmgnl", "xsjxtelexhvuqboz",
+            .deleteReplication("wdfmmpzhzzwvywr", "yngydgrpxncaki", "aondjrkclamgg", "vlmfej",
                 com.azure.core.util.Context.NONE);
 
     }

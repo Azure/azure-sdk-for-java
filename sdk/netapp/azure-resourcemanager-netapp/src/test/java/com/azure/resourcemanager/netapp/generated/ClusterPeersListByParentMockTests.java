@@ -21,7 +21,7 @@ public final class ClusterPeersListByParentMockTests {
     @Test
     public void testListByParent() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"anfClusterName\":\"wlunpipcwybs\",\"ontapClusterName\":\"ncnpat\",\"ontapVersion\":\"tsaebwfwhxorpwa\",\"status\":\"Error\",\"hybridReplicationResourceIds\":[\"gexojfccylhtrht\",\"vazjpwexcd\",\"zp\",\"o\"],\"externalCacheConnectionResourceIds\":[\"xezm\",\"rkjg\"],\"command\":\"euxsphlokfpmijp\",\"networkInterfaces\":[{\"networkInterfaceResourceId\":\"vfbhwb\",\"peerIpAddress\":\"qufv\"},{\"networkInterfaceResourceId\":\"gnrglaqrwyamb\",\"peerIpAddress\":\"bafeb\"},{\"networkInterfaceResourceId\":\"xfkjqutibh\",\"peerIpAddress\":\"enntrvrkpsabdux\"}],\"clusterPeerSubnetResourceId\":\"m\"},\"id\":\"hnysvlpyeu\",\"name\":\"kppdi\",\"type\":\"qb\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"anfClusterName\":\"bnkrdemdidack\",\"ontapClusterName\":\"dgzwdyd\",\"ontapVersion\":\"isvpztdivykpxkqe\",\"status\":\"Active\",\"hybridReplicationResourceIds\":[\"ojiunrlshxuknsyk\",\"toiboancdr\",\"o\"],\"externalCacheConnectionResourceIds\":[\"xu\"],\"command\":\"xonckbnlblfxlup\",\"networkInterfaces\":[{\"networkInterfaceResourceId\":\"q\",\"peerIpAddress\":\"izxzpzweghl\"},{\"networkInterfaceResourceId\":\"wbogvgfklqiy\",\"peerIpAddress\":\"dve\"}],\"clusterPeerSubnetResourceId\":\"lsb\"},\"id\":\"dstrkzxsgtz\",\"name\":\"svlrdsmovpimynd\",\"type\":\"oxaxnrqaqotn\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,7 +31,7 @@ public final class ClusterPeersListByParentMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ClusterPeer> response
-            = manager.clusterPeers().listByParent("uujxdii", "moxrezsvavlrxi", com.azure.core.util.Context.NONE);
+            = manager.clusterPeers().listByParent("izekuvfrj", "ucaonz", com.azure.core.util.Context.NONE);
 
     }
 }

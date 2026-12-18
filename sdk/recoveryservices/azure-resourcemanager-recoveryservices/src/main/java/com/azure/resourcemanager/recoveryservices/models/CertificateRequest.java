@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class CertificateRequest implements JsonSerializable<CertificateReq
      * @throws IOException If an error occurs while reading the CertificateRequest.
      */
     public static CertificateRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CertificateRequest deserializedCertificateRequest = new CertificateRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CertificateRequest::new, (deserializedCertificateRequest, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedCertificateRequest.properties = RawCertificateData.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCertificateRequest;
-        });
+            });
     }
 }

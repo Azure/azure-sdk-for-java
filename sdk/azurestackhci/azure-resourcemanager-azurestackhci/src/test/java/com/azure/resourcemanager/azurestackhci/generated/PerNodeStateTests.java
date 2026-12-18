@@ -11,7 +11,7 @@ public final class PerNodeStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PerNodeState model = BinaryData.fromString(
-            "{\"name\":\"wgcu\",\"arcInstance\":\"tumkdosvqwhbm\",\"arcNodeServicePrincipalObjectId\":\"bbjfddgmbmbexp\",\"state\":\"Connected\"}")
+            "{\"name\":\"yqkgfg\",\"arcInstance\":\"madgakeqsrxyb\",\"arcNodeServicePrincipalObjectId\":\"qedqytbciqfoufl\",\"state\":\"Failed\"}")
             .toObject(PerNodeState.class);
     }
 }

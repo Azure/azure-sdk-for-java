@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -80,12 +79,8 @@ public final class AtlasRelationshipWithExtInfo implements JsonSerializable<Atla
      */
     @Generated
     public static AtlasRelationshipWithExtInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasRelationshipWithExtInfo deserializedAtlasRelationshipWithExtInfo = new AtlasRelationshipWithExtInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader,
+            AtlasRelationshipWithExtInfo::new, (deserializedAtlasRelationshipWithExtInfo, fieldName, reader) -> {
                 if ("referredEntities".equals(fieldName)) {
                     Map<String, AtlasEntityHeader> referredEntities
                         = reader.readMap(reader1 -> AtlasEntityHeader.fromJson(reader1));
@@ -95,9 +90,6 @@ public final class AtlasRelationshipWithExtInfo implements JsonSerializable<Atla
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasRelationshipWithExtInfo;
-        });
+            });
     }
 }

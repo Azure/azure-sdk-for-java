@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerserviceaimanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -107,12 +106,9 @@ public final class AIManagerNamespaceProperties implements JsonSerializable<AIMa
      * @throws IOException If an error occurs while reading the AIManagerNamespaceProperties.
      */
     public static AIManagerNamespaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AIManagerNamespaceProperties deserializedAIManagerNamespaceProperties = new AIManagerNamespaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AIManagerNamespaceProperties::new,
+            (deserializedAIManagerNamespaceProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedAIManagerNamespaceProperties.provisioningState
                         = AIManagerNamespaceProvisioningState.fromString(reader.getString());
@@ -125,9 +121,6 @@ public final class AIManagerNamespaceProperties implements JsonSerializable<AIMa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAIManagerNamespaceProperties;
-        });
+            });
     }
 }

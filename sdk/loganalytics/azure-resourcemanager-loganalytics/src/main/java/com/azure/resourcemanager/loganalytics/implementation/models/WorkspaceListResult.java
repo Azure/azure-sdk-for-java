@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.loganalytics.fluent.models.WorkspaceInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class WorkspaceListResult implements JsonSerializable<WorkspaceList
      * @throws IOException If an error occurs while reading the WorkspaceListResult.
      */
     public static WorkspaceListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceListResult deserializedWorkspaceListResult = new WorkspaceListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceListResult::new, (deserializedWorkspaceListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<WorkspaceInner> value = reader.readArray(reader1 -> WorkspaceInner.fromJson(reader1));
                     deserializedWorkspaceListResult.value = value;
@@ -86,9 +81,6 @@ public final class WorkspaceListResult implements JsonSerializable<WorkspaceList
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceListResult;
-        });
+            });
     }
 }

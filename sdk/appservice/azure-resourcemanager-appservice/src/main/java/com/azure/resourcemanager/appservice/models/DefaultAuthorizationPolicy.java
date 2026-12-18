@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -107,12 +106,8 @@ public final class DefaultAuthorizationPolicy implements JsonSerializable<Defaul
      * @throws IOException If an error occurs while reading the DefaultAuthorizationPolicy.
      */
     public static DefaultAuthorizationPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefaultAuthorizationPolicy deserializedDefaultAuthorizationPolicy = new DefaultAuthorizationPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefaultAuthorizationPolicy::new, (deserializedDefaultAuthorizationPolicy, fieldName, reader) -> {
                 if ("allowedPrincipals".equals(fieldName)) {
                     deserializedDefaultAuthorizationPolicy.allowedPrincipals = AllowedPrincipals.fromJson(reader);
                 } else if ("allowedApplications".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class DefaultAuthorizationPolicy implements JsonSerializable<Defaul
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefaultAuthorizationPolicy;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -174,12 +173,8 @@ public final class NotificationSettings implements JsonSerializable<Notification
      * @throws IOException If an error occurs while reading the NotificationSettings.
      */
     public static NotificationSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NotificationSettings deserializedNotificationSettings = new NotificationSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NotificationSettings::new, (deserializedNotificationSettings, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedNotificationSettings.status = EnableStatus.fromString(reader.getString());
                 } else if ("timeInMinutes".equals(fieldName)) {
@@ -193,9 +188,6 @@ public final class NotificationSettings implements JsonSerializable<Notification
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNotificationSettings;
-        });
+            });
     }
 }

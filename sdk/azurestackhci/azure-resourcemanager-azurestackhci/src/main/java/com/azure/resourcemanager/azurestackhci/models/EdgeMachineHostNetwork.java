@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -103,12 +102,8 @@ public final class EdgeMachineHostNetwork implements JsonSerializable<EdgeMachin
      * @throws IOException If an error occurs while reading the EdgeMachineHostNetwork.
      */
     public static EdgeMachineHostNetwork fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EdgeMachineHostNetwork deserializedEdgeMachineHostNetwork = new EdgeMachineHostNetwork();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EdgeMachineHostNetwork::new, (deserializedEdgeMachineHostNetwork, fieldName, reader) -> {
                 if ("intents".equals(fieldName)) {
                     List<EdgeMachineHostNetworkIntent> intents
                         = reader.readArray(reader1 -> EdgeMachineHostNetworkIntent.fromJson(reader1));
@@ -125,9 +120,6 @@ public final class EdgeMachineHostNetwork implements JsonSerializable<EdgeMachin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEdgeMachineHostNetwork;
-        });
+            });
     }
 }

@@ -18,16 +18,19 @@ public final class AadRestTemplateCreator {
     private AadRestTemplateCreator() {
     }
 
+    @SuppressWarnings("removal")
     public static RestTemplate createRestTemplate(RestTemplateBuilder builder) {
         Assert.notNull(builder, "RestTemplateBuilder cannot be null");
         return builder.build();
     }
 
+    @SuppressWarnings("removal")
     public static RestTemplate createOAuth2ErrorResponseHandledRestTemplate(RestTemplateBuilder builder) {
         builder = builder.errorHandler(new OAuth2ErrorResponseErrorHandler());
         return createRestTemplate(builder);
     }
 
+    @SuppressWarnings("removal")
     public static RestTemplate createOAuth2AccessTokenResponseClientRestTemplate(RestTemplateBuilder builder) {
         builder = builder.messageConverters(
                 new FormHttpMessageConverter(), new OAuth2AccessTokenResponseHttpMessageConverter());

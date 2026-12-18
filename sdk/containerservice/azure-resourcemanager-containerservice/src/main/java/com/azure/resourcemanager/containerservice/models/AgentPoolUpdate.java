@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class AgentPoolUpdate implements JsonSerializable<AgentPoolUpdate> 
      * @throws IOException If an error occurs while reading the AgentPoolUpdate.
      */
     public static AgentPoolUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPoolUpdate deserializedAgentPoolUpdate = new AgentPoolUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentPoolUpdate::new, (deserializedAgentPoolUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedAgentPoolUpdate.properties = AgentPoolUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPoolUpdate;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridconnectivity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,20 +67,13 @@ public final class ListCredentialsRequest implements JsonSerializable<ListCreden
      * @throws IOException If an error occurs while reading the ListCredentialsRequest.
      */
     public static ListCredentialsRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListCredentialsRequest deserializedListCredentialsRequest = new ListCredentialsRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListCredentialsRequest::new, (deserializedListCredentialsRequest, fieldName, reader) -> {
                 if ("serviceName".equals(fieldName)) {
                     deserializedListCredentialsRequest.serviceName = ServiceName.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListCredentialsRequest;
-        });
+            });
     }
 }

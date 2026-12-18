@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,21 +77,14 @@ public final class NetworkInterfaceResourceNames implements JsonSerializable<Net
      * @throws IOException If an error occurs while reading the NetworkInterfaceResourceNames.
      */
     public static NetworkInterfaceResourceNames fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkInterfaceResourceNames deserializedNetworkInterfaceResourceNames
-                = new NetworkInterfaceResourceNames();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
+            jsonReader, NetworkInterfaceResourceNames::new,
+            (deserializedNetworkInterfaceResourceNames, fieldName, reader) -> {
                 if ("networkInterfaceName".equals(fieldName)) {
                     deserializedNetworkInterfaceResourceNames.networkInterfaceName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkInterfaceResourceNames;
-        });
+            });
     }
 }

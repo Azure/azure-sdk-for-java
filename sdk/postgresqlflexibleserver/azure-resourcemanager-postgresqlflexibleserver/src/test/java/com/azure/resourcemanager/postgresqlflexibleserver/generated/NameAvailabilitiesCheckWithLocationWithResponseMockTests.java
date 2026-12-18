@@ -23,7 +23,7 @@ public final class NameAvailabilitiesCheckWithLocationWithResponseMockTests {
     @Test
     public void testCheckWithLocationWithResponse() throws Exception {
         String responseStr
-            = "{\"name\":\"bzkkd\",\"type\":\"hqsycljselp\",\"nameAvailable\":true,\"reason\":\"Invalid\",\"message\":\"afhlbyl\"}";
+            = "{\"name\":\"asc\",\"type\":\"vfdjkpdxp\",\"nameAvailable\":false,\"reason\":\"AlreadyExists\",\"message\":\"mgzvyfi\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,13 +33,13 @@ public final class NameAvailabilitiesCheckWithLocationWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NameAvailabilityModel response = manager.nameAvailabilities()
-            .checkWithLocationWithResponse("jxsqwjhqkbiwetp",
-                new CheckNameAvailabilityRequest().withName("ycyqiqyhgfsetzl").withType("bsfledynojpziu"),
+            .checkWithLocationWithResponse("knlccrmmkyup",
+                new CheckNameAvailabilityRequest().withName("ubyqj").withType("akfqfrkemyildud"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertTrue(response.nameAvailable());
-        Assertions.assertEquals(CheckNameAvailabilityReason.INVALID, response.reason());
-        Assertions.assertEquals("afhlbyl", response.message());
+        Assertions.assertFalse(response.nameAvailable());
+        Assertions.assertEquals(CheckNameAvailabilityReason.ALREADY_EXISTS, response.reason());
+        Assertions.assertEquals("mgzvyfi", response.message());
     }
 }

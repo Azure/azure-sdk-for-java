@@ -12,17 +12,17 @@ public final class ConfigurationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfigurationProperties model = BinaryData.fromString(
-            "{\"value\":\"bogqxndlkzgxhu\",\"description\":\"plbpodxun\",\"defaultValue\":\"ebxmubyynt\",\"dataType\":\"Set\",\"allowedValues\":\"qtkoievs\",\"source\":\"tgqr\",\"isDynamicConfig\":true,\"isReadOnly\":false,\"isConfigPendingRestart\":true,\"unit\":\"uwz\",\"documentationLink\":\"xbmp\"}")
+            "{\"value\":\"tjrybnwjewgdr\",\"description\":\"rvnaenqpeh\",\"defaultValue\":\"doy\",\"dataType\":\"Boolean\",\"allowedValues\":\"thnzd\",\"source\":\"sl\",\"isDynamicConfig\":true,\"isReadOnly\":false,\"isConfigPendingRestart\":false,\"unit\":\"nduhavhqlkthum\",\"documentationLink\":\"olbgycduiertgccy\"}")
             .toObject(ConfigurationProperties.class);
-        Assertions.assertEquals("bogqxndlkzgxhu", model.value());
-        Assertions.assertEquals("tgqr", model.source());
+        Assertions.assertEquals("tjrybnwjewgdr", model.value());
+        Assertions.assertEquals("sl", model.source());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConfigurationProperties model = new ConfigurationProperties().withValue("bogqxndlkzgxhu").withSource("tgqr");
+        ConfigurationProperties model = new ConfigurationProperties().withValue("tjrybnwjewgdr").withSource("sl");
         model = BinaryData.fromObject(model).toObject(ConfigurationProperties.class);
-        Assertions.assertEquals("bogqxndlkzgxhu", model.value());
-        Assertions.assertEquals("tgqr", model.source());
+        Assertions.assertEquals("tjrybnwjewgdr", model.value());
+        Assertions.assertEquals("sl", model.source());
     }
 }

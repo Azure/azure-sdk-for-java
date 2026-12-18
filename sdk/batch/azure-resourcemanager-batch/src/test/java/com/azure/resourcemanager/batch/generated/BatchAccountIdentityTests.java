@@ -16,7 +16,7 @@ public final class BatchAccountIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BatchAccountIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"kvwrwjfeu\",\"tenantId\":\"hutje\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"ozwyiftyhxhuro\":{\"principalId\":\"dhugjzzdatqxhocd\",\"clientId\":\"ablgphuticndvk\"}}}")
+            "{\"principalId\":\"vwrwj\",\"tenantId\":\"usnhutje\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"ozwyiftyhxhuro\":{\"principalId\":\"dhugjzzdatqxhocd\",\"clientId\":\"ablgphuticndvk\"}}}")
             .toObject(BatchAccountIdentity.class);
         Assertions.assertEquals(ResourceIdentityType.USER_ASSIGNED, model.type());
     }

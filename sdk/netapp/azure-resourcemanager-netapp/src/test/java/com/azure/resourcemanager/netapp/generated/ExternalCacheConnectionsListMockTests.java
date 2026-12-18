@@ -22,7 +22,7 @@ public final class ExternalCacheConnectionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"originVolumeResourceId\":\"gbaduve\",\"externalCacheName\":\"ovsdqhzrtdbakrli\",\"externalSvmResourceId\":\"zfvppkeq\",\"clusterPeerSubnetResourceId\":\"fjmclngygnhrkomb\",\"clusterPeerResourceId\":\"tajdopggorwjoqtr\",\"svmPeerResourceId\":\"pvclpofyrl\",\"setupInformation\":{\"setupStatus\":\"NoActionRequired\",\"statusInformation\":\"skwxj\",\"command\":\"hxccbmkakmko\"}},\"location\":\"bputmgvmuyakml\",\"tags\":{\"urxf\":\"fowzkroyr\",\"jtgzj\":\"zqjim\",\"yzivrm\":\"xlfejlzuqloiwya\",\"hwhrktj\":\"tcdqlh\"},\"id\":\"eifibfiplhx\",\"name\":\"nsmy\",\"type\":\"jow\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"originVolumeResourceId\":\"syi\",\"externalCacheName\":\"bhyxw\",\"externalSvmResourceId\":\"gbudav\",\"clusterPeerSubnetResourceId\":\"orbccqcdhth\",\"clusterPeerResourceId\":\"vlirknuc\",\"svmPeerResourceId\":\"awrdt\",\"setupInformation\":{\"setupStatus\":\"VServerPeerRequired\",\"statusInformation\":\"gpyai\",\"command\":\"hzqjjtsmuydqfttk\"}},\"location\":\"ybd\",\"tags\":{\"ermhzicsbfdjhyaa\":\"rgmcdcpkshlo\",\"glhphzwx\":\"nyukibx\"},\"id\":\"tej\",\"name\":\"iilhvtozyagj\",\"type\":\"nxkbylhyyxgf\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,12 +34,11 @@ public final class ExternalCacheConnectionsListMockTests {
         PagedIterable<ExternalCacheConnection> response
             = manager.externalCacheConnections().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bputmgvmuyakml", response.iterator().next().location());
-        Assertions.assertEquals("fowzkroyr", response.iterator().next().tags().get("urxf"));
-        Assertions.assertEquals("gbaduve", response.iterator().next().properties().originVolumeResourceId());
-        Assertions.assertEquals("ovsdqhzrtdbakrli", response.iterator().next().properties().externalCacheName());
-        Assertions.assertEquals("zfvppkeq", response.iterator().next().properties().externalSvmResourceId());
-        Assertions.assertEquals("fjmclngygnhrkomb",
-            response.iterator().next().properties().clusterPeerSubnetResourceId());
+        Assertions.assertEquals("ybd", response.iterator().next().location());
+        Assertions.assertEquals("rgmcdcpkshlo", response.iterator().next().tags().get("ermhzicsbfdjhyaa"));
+        Assertions.assertEquals("syi", response.iterator().next().properties().originVolumeResourceId());
+        Assertions.assertEquals("bhyxw", response.iterator().next().properties().externalCacheName());
+        Assertions.assertEquals("gbudav", response.iterator().next().properties().externalSvmResourceId());
+        Assertions.assertEquals("orbccqcdhth", response.iterator().next().properties().clusterPeerSubnetResourceId());
     }
 }

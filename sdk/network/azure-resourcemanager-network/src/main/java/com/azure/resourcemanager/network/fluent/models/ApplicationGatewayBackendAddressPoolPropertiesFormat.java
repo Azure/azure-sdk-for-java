@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayBackendAddress;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -115,13 +114,9 @@ public final class ApplicationGatewayBackendAddressPoolPropertiesFormat
      */
     public static ApplicationGatewayBackendAddressPoolPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayBackendAddressPoolPropertiesFormat deserializedApplicationGatewayBackendAddressPoolPropertiesFormat
-                = new ApplicationGatewayBackendAddressPoolPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayBackendAddressPoolPropertiesFormat::new,
+            (deserializedApplicationGatewayBackendAddressPoolPropertiesFormat, fieldName, reader) -> {
                 if ("backendIPConfigurations".equals(fieldName)) {
                     List<NetworkInterfaceIpConfigurationInner> backendIpConfigurations
                         = reader.readArray(reader1 -> NetworkInterfaceIpConfigurationInner.fromJson(reader1));
@@ -138,9 +133,6 @@ public final class ApplicationGatewayBackendAddressPoolPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayBackendAddressPoolPropertiesFormat;
-        });
+            });
     }
 }

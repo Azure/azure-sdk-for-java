@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -182,12 +181,8 @@ public final class AzureDevOpsOrgProperties implements JsonSerializable<AzureDev
      * @throws IOException If an error occurs while reading the AzureDevOpsOrgProperties.
      */
     public static AzureDevOpsOrgProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureDevOpsOrgProperties deserializedAzureDevOpsOrgProperties = new AzureDevOpsOrgProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureDevOpsOrgProperties::new, (deserializedAzureDevOpsOrgProperties, fieldName, reader) -> {
                 if ("provisioningStatusMessage".equals(fieldName)) {
                     deserializedAzureDevOpsOrgProperties.provisioningStatusMessage = reader.getString();
                 } else if ("provisioningStatusUpdateTimeUtc".equals(fieldName)) {
@@ -204,9 +199,6 @@ public final class AzureDevOpsOrgProperties implements JsonSerializable<AzureDev
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureDevOpsOrgProperties;
-        });
+            });
     }
 }

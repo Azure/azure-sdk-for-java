@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -18,6 +17,7 @@ import java.io.IOException;
 public final class ToolConfig implements JsonSerializable<ToolConfig> {
 
     /*
+     * 
      * When true, the tool is always included in agent context and visible in `tools/list`.
      * When false (default), the tool is hidden from `tools/list` and only discoverable via `tool_search`.
      */
@@ -25,6 +25,7 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
     private Boolean pin;
 
     /*
+     * 
      * Additional text indexed for tool_search. Supplements the native tool description
      * to improve discoverability. Does not alter `tools/list` output.
      */
@@ -39,7 +40,8 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
     }
 
     /**
-     * Get the pin property: When true, the tool is always included in agent context and visible in `tools/list`.
+     * Get the pin property:
+     * When true, the tool is always included in agent context and visible in `tools/list`.
      * When false (default), the tool is hidden from `tools/list` and only discoverable via `tool_search`.
      *
      * @return the pin value.
@@ -50,7 +52,8 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
     }
 
     /**
-     * Set the pin property: When true, the tool is always included in agent context and visible in `tools/list`.
+     * Set the pin property:
+     * When true, the tool is always included in agent context and visible in `tools/list`.
      * When false (default), the tool is hidden from `tools/list` and only discoverable via `tool_search`.
      *
      * @param pin the pin value to set.
@@ -63,8 +66,8 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
     }
 
     /**
-     * Get the additionalSearchText property: Additional text indexed for tool_search. Supplements the native tool
-     * description
+     * Get the additionalSearchText property:
+     * Additional text indexed for tool_search. Supplements the native tool description
      * to improve discoverability. Does not alter `tools/list` output.
      *
      * @return the additionalSearchText value.
@@ -75,8 +78,8 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
     }
 
     /**
-     * Set the additionalSearchText property: Additional text indexed for tool_search. Supplements the native tool
-     * description
+     * Set the additionalSearchText property:
+     * Additional text indexed for tool_search. Supplements the native tool description
      * to improve discoverability. Does not alter `tools/list` output.
      *
      * @param additionalSearchText the additionalSearchText value to set.
@@ -110,11 +113,8 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
      */
     @Generated
     public static ToolConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ToolConfig deserializedToolConfig = new ToolConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader, ToolConfig::new,
+            (deserializedToolConfig, fieldName, reader) -> {
                 if ("pin".equals(fieldName)) {
                     deserializedToolConfig.pin = reader.getNullable(JsonReader::getBoolean);
                 } else if ("additional_search_text".equals(fieldName)) {
@@ -122,8 +122,6 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedToolConfig;
-        });
+            });
     }
 }

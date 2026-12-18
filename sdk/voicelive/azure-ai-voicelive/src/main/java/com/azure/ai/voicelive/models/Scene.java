@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -267,11 +266,8 @@ public final class Scene implements JsonSerializable<Scene> {
      */
     @Generated
     public static Scene fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Scene deserializedScene = new Scene();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.voicelive.implementation.ClientUtils.readObject(jsonReader, Scene::new,
+            (deserializedScene, fieldName, reader) -> {
                 if ("zoom".equals(fieldName)) {
                     deserializedScene.zoom = reader.getNullable(JsonReader::getDouble);
                 } else if ("position_x".equals(fieldName)) {
@@ -289,8 +285,6 @@ public final class Scene implements JsonSerializable<Scene> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedScene;
-        });
+            });
     }
 }
