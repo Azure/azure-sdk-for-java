@@ -57,7 +57,7 @@ $modelConfigs = @(
         Format = 'OpenAI'
         Version = '2025-12-11'
         SkuName = 'DataZoneStandard'
-        SkuCapacity = 100
+        SkuCapacity = 50  # 50,000 TPM per account; three two-account jobs fit the 333,000-TPM CI quota.
     },
     @{
         Name = 'text-embedding-3-large'
