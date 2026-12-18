@@ -10,6 +10,7 @@ import com.azure.ai.contentunderstanding.models.ContentRange;
 import com.azure.ai.contentunderstanding.models.DocumentContent;
 import com.azure.ai.contentunderstanding.models.UsageDetails;
 import com.azure.core.exception.HttpResponseException;
+import com.azure.core.test.TestMode;
 import com.azure.core.util.BinaryData;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
@@ -51,7 +52,7 @@ public class Sample20_AnalyzeBinaryInlineAsyncTest extends ContentUnderstandingP
                 return Boolean.TRUE;
             }).switchIfEmpty(Mono.error(new AssertionError("Inline binary analysis returned no response.")));
 
-        AnalyzeBinaryOptions overLimit = new AnalyzeBinaryOptions().setContentRange(ContentRange.pagesFrom(3));
+        AnalyzeBinaryOptions overLimit = PreviewSampleTestSupport.overLimitInlineOptions(getTestMode());
         Mono<Boolean> overLimitAnalysis
             = contentUnderstandingAsyncClient.analyzeBinaryInline("prebuilt-layout", input, overLimit)
                 .flatMap(response -> Mono

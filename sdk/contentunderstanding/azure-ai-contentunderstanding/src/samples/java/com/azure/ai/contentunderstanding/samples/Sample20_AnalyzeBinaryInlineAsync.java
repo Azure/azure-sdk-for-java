@@ -36,7 +36,7 @@ import java.nio.file.Paths;
  * <p>Inline analysis supports {@code prebuilt-digitalParse}, {@code prebuilt-read}, {@code prebuilt-layout}, and
  * custom document analyzers without fields. Document input is limited to five pages per request. The sample uses
  * {@link ContentRange#pages(int, int)} for a successful five-page window and demonstrates the error returned when a
- * range exceeds that limit. For current limits, see
+ * range exceeds that limit with input truncation disabled. For current limits, see
  * <a href="https://aka.ms/cu-doc-limits">Content Understanding service limits</a>. For URL input, see
  * {@link Sample19_AnalyzeInlineAsync}.</p>
  *
@@ -101,7 +101,8 @@ public class Sample20_AnalyzeBinaryInlineAsync {
                 .switchIfEmpty(
                     Mono.error(new IllegalStateException("Inline binary range analysis returned no response.")));
 
-        AnalyzeBinaryOptions overLimit = new AnalyzeBinaryOptions().setContentRange(ContentRange.pagesFrom(3));
+        AnalyzeBinaryOptions overLimit
+            = new AnalyzeBinaryOptions().setContentRange(ContentRange.pagesFrom(3)).setInputTruncationAllowed(false);
         Mono<Boolean> overLimitAnalysis
             = client.analyzeBinaryInline("prebuilt-layout", multiPageInput, overLimit)
                 .flatMap(ignored -> Mono.<Boolean>error(
