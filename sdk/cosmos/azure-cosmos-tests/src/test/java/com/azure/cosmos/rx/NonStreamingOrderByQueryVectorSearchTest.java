@@ -56,7 +56,7 @@ public class NonStreamingOrderByQueryVectorSearchTest {
     // Setup creates a database plus three indexed containers sequentially; each create can
     // consume the bounded create/readiness/feed-range retry budget on a loaded live account.
     protected static final int SETUP_TIMEOUT = 1_200_000;
-    protected static final int SHUTDOWN_TIMEOUT = 20000;
+    protected static final int SHUTDOWN_TIMEOUT = TestSuiteBase.SHUTDOWN_TIMEOUT;
 
     protected static Logger logger = LoggerFactory.getLogger(NonStreamingOrderByQueryVectorSearchTest.class.getSimpleName());
 

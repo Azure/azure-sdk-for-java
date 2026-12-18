@@ -67,7 +67,7 @@ import static org.assertj.core.api.Assertions.fail;
 public class HybridSearchQueryTest {
     protected static final int TIMEOUT = 30000;
     protected static final int SETUP_TIMEOUT = 80000;
-    protected static final int SHUTDOWN_TIMEOUT = 20000;
+    protected static final int SHUTDOWN_TIMEOUT = TestSuiteBase.SHUTDOWN_TIMEOUT;
 
     protected static Logger logger = LoggerFactory.getLogger(HybridSearchQueryTest.class);
 

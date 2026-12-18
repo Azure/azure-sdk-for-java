@@ -4,6 +4,7 @@
 package com.azure.cosmos.implementation.directconnectivity.rntbd;
 
 import com.azure.cosmos.ConsistencyLevel;
+import com.azure.cosmos.implementation.CollectionRoutingMapNotFoundException;
 import com.azure.cosmos.implementation.DatabaseAccount;
 import com.azure.cosmos.implementation.DiagnosticsClientContext;
 import com.azure.cosmos.implementation.DocumentCollection;
@@ -15,6 +16,7 @@ import com.azure.cosmos.implementation.PartitionKeyRange;
 import com.azure.cosmos.implementation.ReadFeedKeyType;
 import com.azure.cosmos.implementation.ResourceType;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
+import com.azure.cosmos.implementation.RxDocumentServiceResponse;
 import com.azure.cosmos.implementation.SessionTokenHelper;
 import com.azure.cosmos.implementation.ThinClientStoreModel;
 import com.azure.cosmos.implementation.UserAgentContainer;
@@ -23,6 +25,9 @@ import com.azure.cosmos.implementation.caches.RxClientCollectionCache;
 import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
 import com.azure.cosmos.implementation.directconnectivity.WFConstants;
 import com.azure.cosmos.implementation.http.HttpClient;
+import com.azure.cosmos.implementation.http.HttpHeaders;
+import com.azure.cosmos.implementation.http.HttpRequest;
+import com.azure.cosmos.implementation.http.HttpResponse;
 import com.azure.cosmos.implementation.routing.CollectionRoutingMap;
 import com.azure.cosmos.implementation.routing.HexConvert;
 import com.azure.cosmos.implementation.routing.PartitionKeyInternal;
@@ -39,13 +44,18 @@ import reactor.core.publisher.Mono;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdConstants.RntbdRequestHeader;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ThinClientRangeHeadersTest {
     @DataProvider
@@ -175,20 +185,24 @@ public class ThinClientRangeHeadersTest {
     @DataProvider
     public Object[][] compoundSessionTokenTopologies() {
         return new Object[][] {
-            {true, false, "0:1#10#1=10,1:1#20#1=20", "0", null, true},
-            {true, false, "0:1#10#1=10,9:1#20#1=20", "0", null, true},
-            {true, false, "0:1#999#1=999#2=999,1:1#10#1=10", "1", "0", true},
-            {false, true, "1:1#10#1=10,2:1#20#1=20", "1", "0", true},
-            {false, false, "0:1#10#1=10,1:1#20#1=20", "0", null, false},
-            {true, false, "0:1#10#1=10,9:1#20#1=20", "1", "0", false},
-            {true, false, "0:1#10#1=10,0:1#20#2=20", "0", null, false}
+            // cachedMatch, refreshedMatch, originalToken, targetId, parentId, expectedToken, expectRefresh
+            {true, false, "0:1#10#1=10,1:1#20#1=20", "0", null, "1#10#1=10", false},
+            {true, false, "0:1#10#1=10;1:1#20#1=20", "0", null, "1#10#1=10", false},
+            {true, false, "0:1#10#1=10,9:1#20#1=20", "0", null, "1#10#1=10", false},
+            {true, false, "0:1#999#1=999,1:1#10#1=10", "1", "0", "1#999#1=999", false},
+            {false, true, "1:1#10#1=10,2:1#20#1=20", "1", "0", "1#10#1=10", true},
+            {false, false, "0:1#10#1=10,1:1#20#1=20", "0", null, null, true},
+            {true, false, "0:1#10#1=10,9:1#20#1=20", "1", "0", "1#10#1=10", true},
+            {true, false, "0:1#10#1=10,0:1#20#1=20", "1", "0", "1#20#1=20", true},
+            {true, false, "0:1#10#1=10,0:1#20#1=20", "0", null, "1#20#1=20", false},
+            {true, false, "8:1#10#1=10,9:1#20#1=20", "0", null, null, true}
         };
     }
 
     @Test(groups = "unit", dataProvider = "compoundSessionTokenTopologies")
     public void scopesCompoundSessionTokenWithAtMostOneRefresh(
         boolean cachedMatch, boolean refreshedMatch, String originalToken, String targetId, String parentId,
-        boolean expectToken)
+        String expectedToken, boolean expectRefresh)
         throws Exception {
         HttpClient httpClient = Mockito.mock(HttpClient.class);
         Mockito.when(httpClient.send(Mockito.any(), Mockito.any())).thenReturn(Mono.empty());
@@ -241,18 +255,20 @@ public class ThinClientRangeHeadersTest {
         model.performRequestInternal(request, new URI("https://localhost:10250")).block();
 
         Mockito.verify(httpClient).send(Mockito.any(), Mockito.any());
-        Mockito.verify(rangeCache, Mockito.times(cachedMatch && expectToken ? 0 : 1)).tryLookupAsync(
+        Mockito.verify(collectionCache, Mockito.times(1)).resolveCollectionAsync(Mockito.any(), Mockito.eq(request));
+        assertThat(request.getPartitionKeyDefinition()).isSameAs(definition);
+        Mockito.verify(rangeCache, Mockito.times(expectRefresh ? 1 : 0)).tryLookupAsync(
             Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any());
         Mockito.verify(rangeCache).tryLookupAsync(
             Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any());
         Mockito.verifyNoMoreInteractions(rangeCache);
         assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
-        if (expectToken) {
+        if (expectedToken != null) {
             assertThat(request.requestContext.resolvedPartitionKeyRange).isSameAs(target);
-            assertThat(request.requestContext.sessionToken).isEqualTo(SessionTokenHelper.parse("1#10#1=10"));
+            assertThat(request.requestContext.sessionToken).isEqualTo(SessionTokenHelper.parse(expectedToken));
             assertThat(request.requestContext.getSessionTokenEvaluationResults()).isEmpty();
             assertThat(serialize(model, request).get(RntbdRequestHeader.SessionToken.id()))
-                .containsExactly((targetId + ":1#10#1=10").getBytes(StandardCharsets.UTF_8));
+                .containsExactly((targetId + ":" + expectedToken).getBytes(StandardCharsets.UTF_8));
         } else {
             if (cachedMatch) {
                 assertThat(request.requestContext.resolvedPartitionKeyRange).isSameAs(target);
@@ -301,6 +317,170 @@ public class ThinClientRangeHeadersTest {
         Mockito.verify(request, Mockito.never()).clone();
     }
 
+    @Test(groups = "unit")
+    public void failsFastWhenRefreshReturnsNullRoutingMapForParentOnlyBarrier() throws Exception {
+        HttpClient httpClient = Mockito.mock(HttpClient.class);
+        ThinClientStoreModel model = createModel(httpClient);
+        String originalToken = "0:1#1000000#1=1000000,9:1#20#1=20";
+        RxDocumentServiceRequest request = createRequest(OperationType.Read, "", "FF");
+        request.setPartitionKeyRangeIdentity(new PartitionKeyRangeIdentity("1"));
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/partitionKey"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setPartitionKey(definition);
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.eq(request)))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(collection)));
+        model.setCollectionCache(collectionCache);
+
+        PartitionKeyRange child = new PartitionKeyRange("1", "", "05C1D0", Collections.singletonList("0"));
+        CollectionRoutingMap cached = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(cached.getRangeByPartitionKeyRangeId("1")).thenReturn(child);
+        Mockito.when(cached.tryGetRangeByPartitionKeyRangeId("1")).thenReturn(child);
+
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(cached)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(null)));
+        model.setPartitionKeyRangeCache(rangeCache);
+
+        assertThatThrownBy(() -> model.performRequestInternal(request, new URI("https://localhost:10250")).block())
+            .isInstanceOf(CollectionRoutingMapNotFoundException.class);
+
+        Mockito.verify(httpClient, Mockito.never()).send(Mockito.any(), Mockito.any());
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
+    }
+
+    @Test(groups = "unit")
+    public void omitsCompoundSessionTokenWhenResolvedRangeIsNull() throws Exception {
+        ThinClientStoreModel model = createModel();
+        RxDocumentServiceRequest request = createRequest(OperationType.QueryPlan, "", "FF");
+        request.requestContext.resolvedPartitionKeyRange = null;
+        request.requestContext.sessionToken = SessionTokenHelper.parse("1#10#1=10");
+        String originalToken = "0:1#10#1=10,1:1#20#1=20";
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        Map<Short, byte[]> tokens = serialize(model, request);
+        assertThat(tokens).doesNotContainKey(RntbdRequestHeader.SessionToken.id());
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
+    }
+
+    @Test(groups = "unit")
+    public void step5StaleParentSplitLagging200RetriesOnceWithChildToken() throws Exception {
+        List<Map<Short, byte[]>> sentRntbdTokens = new ArrayList<>();
+        AtomicInteger callIndex = new AtomicInteger();
+
+        RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(
+            Mockito.mock(DiagnosticsClientContext.class),
+            OperationType.Read,
+            "/dbs/db/colls/coll/docs/doc1",
+            ResourceType.Document);
+        request.setResourceId("ccZ1ANCszwk=");
+        request.setResponseTimeout(Duration.ofSeconds(10));
+        request.setPartitionKeyInternal(PartitionKeyInternal.fromObjectArray(Collections.singletonList("pkVal"), true));
+        String originalToken = "0:1#100#1=100,1:1#200#1=200";
+        request.getHeaders().put(HttpConstants.HttpHeaders.SESSION_TOKEN, originalToken);
+
+        Map<String, String> laggingHeaders = new HashMap<>();
+        laggingHeaders.put(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        laggingHeaders.put(HttpConstants.HttpHeaders.SESSION_TOKEN, "1#150#1=150");
+        Map<String, String> freshHeaders = new HashMap<>();
+        freshHeaders.put(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID, "1");
+        freshHeaders.put(HttpConstants.HttpHeaders.SESSION_TOKEN, "1#200#1=200");
+
+        List<ByteBuf> encodedResponses = Arrays.asList(
+            encodeRntbdResponse(request, 200, laggingHeaders),
+            encodeRntbdResponse(request, 200, freshHeaders));
+
+        HttpClient httpClient = Mockito.mock(HttpClient.class);
+        Mockito.when(httpClient.send(Mockito.any(), Mockito.any())).thenAnswer(invocation -> {
+            HttpRequest httpRequest = invocation.getArgument(0);
+            byte[] body = httpRequest.body().single().block();
+            sentRntbdTokens.add(decodeRntbdTokens(body, request));
+            ByteBuf responseBuf = encodedResponses.get(callIndex.getAndIncrement());
+            HttpResponse response = new HttpResponse() {
+                @Override public int statusCode() { return 200; }
+                @Override public String headerValue(String name) { return null; }
+                @Override public HttpHeaders headers() { return new HttpHeaders(); }
+                @Override public Mono<ByteBuf> body() {
+                    return Mono.just(responseBuf).doFinally(signal -> {
+                        if (responseBuf != Unpooled.EMPTY_BUFFER && responseBuf.refCnt() > 0) {
+                            responseBuf.release();
+                        }
+                    });
+                }
+                @Override public Mono<String> bodyAsString() { return Mono.just(""); }
+                @Override public void close() {}
+            };
+            response.withRequest(httpRequest);
+            return Mono.just(response);
+        });
+
+        ThinClientStoreModel model = createModel(httpClient);
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Collections.singletonList("/pk"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setResourceId("ccZ1ANCszwk=");
+        collection.setPartitionKey(definition);
+
+        PartitionKeyRange parent0 = new PartitionKeyRange("0", "", "FF");
+        PartitionKeyRange child1 = new PartitionKeyRange("1", "", "FF", Collections.singletonList("0"));
+        CollectionRoutingMap cached = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(cached.getRangeByEffectivePartitionKey(Mockito.anyString())).thenReturn(parent0);
+        Mockito.when(cached.tryGetRangeByPartitionKeyRangeId("0")).thenReturn(parent0);
+        CollectionRoutingMap refreshed = Mockito.mock(CollectionRoutingMap.class);
+        Mockito.when(refreshed.getRangeByEffectivePartitionKey(Mockito.anyString())).thenReturn(child1);
+        Mockito.when(refreshed.tryGetRangeByPartitionKeyRangeId("1")).thenReturn(child1);
+
+        RxClientCollectionCache collectionCache = Mockito.mock(RxClientCollectionCache.class);
+        RxPartitionKeyRangeCache rangeCache = Mockito.mock(RxPartitionKeyRangeCache.class);
+        Mockito.when(collectionCache.resolveCollectionAsync(Mockito.any(), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(collection)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.isNull(), Mockito.eq(false), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(cached)));
+        Mockito.when(rangeCache.tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any()))
+            .thenReturn(Mono.just(new Utils.ValueHolder<>(refreshed)));
+        model.setCollectionCache(collectionCache);
+        model.setPartitionKeyRangeCache(rangeCache);
+
+        RxDocumentServiceResponse response = model
+            .performRequestInternal(request, new URI("https://localhost:10250"))
+            .block();
+
+        assertThat(sentRntbdTokens).hasSize(2);
+        assertThat(new String(sentRntbdTokens.get(0).get(RntbdRequestHeader.SessionToken.id()), StandardCharsets.UTF_8))
+            .isEqualTo("0:1#100#1=100");
+        assertThat(new String(sentRntbdTokens.get(1).get(RntbdRequestHeader.SessionToken.id()), StandardCharsets.UTF_8))
+            .isEqualTo("1:1#200#1=200");
+        assertThat(response).isNotNull();
+        assertThat(response.getResponseHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN))
+            .isEqualTo("1:1#200#1=200");
+        assertThat(encodedResponses.get(0).refCnt()).isZero();
+        assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
+        Mockito.verify(rangeCache, Mockito.times(1)).tryLookupAsync(
+            Mockito.any(), Mockito.eq(collection.getResourceId()), Mockito.eq(cached), Mockito.eq(true), Mockito.any());
+    }
+
+    private static ByteBuf encodeRntbdResponse(
+        RxDocumentServiceRequest request,
+        int statusCode,
+        Map<String, String> headers) {
+
+        RntbdResponse rntbdResponse = new RntbdResponse(
+            request.getActivityId(), statusCode, headers, Unpooled.EMPTY_BUFFER);
+        ByteBuf out = Unpooled.buffer();
+        rntbdResponse.encode(out);
+        return out;
+    }
+
     private static ThinClientStoreModel createModel() {
         return createModel(Mockito.mock(HttpClient.class));
     }
@@ -312,8 +492,11 @@ public class ThinClientRangeHeadersTest {
         Mockito.when(account.getId()).thenReturn("test-account");
         GlobalEndpointManager endpoints = Mockito.mock(GlobalEndpointManager.class);
         Mockito.when(endpoints.getLatestDatabaseAccount()).thenReturn(account);
-        return new ThinClientStoreModel(context, Mockito.mock(ISessionContainer.class), ConsistencyLevel.SESSION,
-            new UserAgentContainer(), endpoints, httpClient, null);
+        ThinClientStoreModel model = new ThinClientStoreModel(context, Mockito.mock(ISessionContainer.class),
+            ConsistencyLevel.SESSION, new UserAgentContainer(), endpoints, httpClient, null);
+        model.setCollectionCache(Mockito.mock(RxClientCollectionCache.class));
+        model.setPartitionKeyRangeCache(Mockito.mock(RxPartitionKeyRangeCache.class));
+        return model;
     }
 
     private static RxDocumentServiceRequest createRequest(OperationType operation, String min, String max) {
@@ -331,6 +514,10 @@ public class ThinClientRangeHeadersTest {
         throws Exception {
         byte[] body = model.wrapInHttpRequest(request, new URI("https://localhost:10250"))
             .body().single().block();
+        return decodeRntbdTokens(body, request);
+    }
+
+    private static Map<Short, byte[]> decodeRntbdTokens(byte[] body, RxDocumentServiceRequest request) {
         ByteBuf buffer = Unpooled.wrappedBuffer(body);
         try {
             int headerLength = buffer.readIntLE();

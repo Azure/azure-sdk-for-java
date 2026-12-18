@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,6 +36,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 public final class FeedRangeTestData implements AutoCloseable {
     public static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(60);
     private final CosmosAsyncDatabase database;
+    private final boolean ownsDatabase;
+    private final List<CosmosAsyncContainer> createdContainers = new ArrayList<>();
     private final Map<String, String> idsByEpk = new TreeMap<>();
     private final CosmosAsyncContainer container;
     private Range<String> subRange;
@@ -42,12 +45,21 @@ public final class FeedRangeTestData implements AutoCloseable {
     private Range<String> crossPartitionRange;
 
     public FeedRangeTestData(CosmosAsyncClient client, String label) {
-        database = TestSuiteBase.createTestDatabase(client, label);
-        container = database.getContainer("ranges");
+        String sharedDbId = TestSuiteBase.getSharedDatabaseId();
+        if (sharedDbId != null) {
+            database = client.getDatabase(sharedDbId);
+            ownsDatabase = false;
+            container = database.getContainer("ranges-" + UUID.randomUUID());
+        } else {
+            database = TestSuiteBase.createTestDatabase(client, label);
+            ownsDatabase = true;
+            container = database.getContainer("ranges");
+        }
         try {
             PartitionKeyDefinition definition = new PartitionKeyDefinition();
             definition.setPaths(Collections.singletonList("/pk"));
             definition.setVersion(PartitionKeyDefinitionVersion.V2);
+            createdContainers.add(container);
             TestSuiteBase.createCollection(database, new CosmosContainerProperties(container.getId(), definition),
                 new CosmosContainerRequestOptions(), 12000);
             for (int i = 0; i < 32; i++) {
@@ -99,8 +111,10 @@ public final class FeedRangeTestData implements AutoCloseable {
         definition.setKind(PartitionKind.MULTI_HASH);
         definition.setVersion(PartitionKeyDefinitionVersion.V2);
         definition.setPaths(Arrays.asList("/tenantId", "/userId"));
+        String hierarchicalContainerId = ownsDatabase ? "hierarchical" : "hierarchical-" + UUID.randomUUID();
+        createdContainers.add(database.getContainer(hierarchicalContainerId));
         CosmosAsyncContainer hierarchicalContainer = TestSuiteBase.createCollection(
-            database, new CosmosContainerProperties("hierarchical", definition),
+            database, new CosmosContainerProperties(hierarchicalContainerId, definition),
             new CosmosContainerRequestOptions(), 12000);
         assertThat(TestSuiteBase.getFeedRangesWithRetry(
             hierarchicalContainer, "hierarchical range regression fixture topology"))
@@ -142,6 +156,12 @@ public final class FeedRangeTestData implements AutoCloseable {
 
     @Override
     public void close() {
-        TestSuiteBase.safeDeleteDatabase(database);
+        if (ownsDatabase) {
+            TestSuiteBase.safeDeleteDatabase(database);
+        } else {
+            for (CosmosAsyncContainer createdContainer : createdContainers) {
+                TestSuiteBase.safeDeleteCollection(createdContainer);
+            }
+        }
     }
 }

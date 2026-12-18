@@ -898,8 +898,11 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
         try (CosmosAsyncClient houseKeepingClient = createGatewayHouseKeepingDocumentClient(true).buildAsyncClient()) {
             String sharedDatabaseId = SHARED_DATABASE.getId();
-            safeDeleteDatabase(SHARED_DATABASE);
-            waitForDatabaseDeletion(houseKeepingClient, sharedDatabaseId);
+            if (safeDeleteDatabaseInternal(houseKeepingClient.getDatabase(sharedDatabaseId))) {
+                waitForDatabaseDeletion(houseKeepingClient, sharedDatabaseId);
+            } else {
+                logger.error("Skipping waitForDatabaseDeletion for {} because database delete did not succeed.", sharedDatabaseId);
+            }
         }
     }
 
@@ -907,7 +910,13 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     public void afterSuitEmulatorVNext() {
         // can not use the after suite method directly as for vnext, query databases is not implemented, so it will error out
         logger.info("afterSuite for emulator vnext group started. ");
-        safeDeleteDatabase(SHARED_DATABASE);
+        if (SHARED_DATABASE == null) {
+            logger.info("No shared database was created; skipping emulator-vnext cleanup.");
+            return;
+        }
+        try (CosmosAsyncClient houseKeepingClient = createGatewayHouseKeepingDocumentClient(true).buildAsyncClient()) {
+            safeDeleteDatabase(houseKeepingClient.getDatabase(SHARED_DATABASE.getId()));
+        }
     }
 
     protected static void cleanUpContainer(CosmosAsyncContainer cosmosContainer) {
@@ -1845,7 +1854,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
     public static CosmosAsyncUser createUser(CosmosAsyncClient client, String databaseId, CosmosUserProperties userSettings) {
         CosmosAsyncDatabase database = client.getDatabase(databaseId);
-        CosmosUserResponse userResponse = database.createUser(userSettings).block();
+        CosmosUserResponse userResponse = executeControlPlaneWithRetry(() -> database.createUser(userSettings).block());
         return database.getUser(userResponse.getProperties().getId());
     }
 
@@ -2004,18 +2013,25 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     }
 
     public static void deleteUserIfExists(CosmosAsyncClient client, String databaseId, String userId) {
-        CosmosAsyncDatabase database = client.getDatabase(databaseId);
-        client.getDatabase(databaseId).read().block();
-        List<CosmosUserProperties> res = database
-            .queryUsers(String.format("SELECT * FROM root r where r.id = '%s'", userId), null)
-            .collectList().block();
-        if (!res.isEmpty()) {
-            deleteUser(database, userId);
+        if (client == null || databaseId == null || userId == null) {
+            return;
         }
+        deleteUser(client.getDatabase(databaseId), userId);
     }
 
     public static void deleteUser(CosmosAsyncDatabase database, String userId) {
-        database.getUser(userId).delete().block();
+        if (database == null || userId == null) {
+            return;
+        }
+        try {
+            retryOnTransientResourceDeleteFailure(database.getUser(userId).delete()).block();
+        } catch (Exception e) {
+            if (isNotFoundException(e)) {
+                logger.info("User {}.{} does not exist anymore.", database.getId(), userId);
+            } else {
+                throw e;
+            }
+        }
     }
 
     static private CosmosAsyncDatabase safeCreateDatabase(CosmosAsyncClient client, CosmosDatabaseProperties databaseSettings) {
@@ -2155,26 +2171,32 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     }
 
     static protected void safeDeleteDatabase(CosmosAsyncDatabase database) {
-        if (database != null) {
-            boolean deletedOrMissing = false;
-            try {
-                retryOnTransientResourceDeleteFailure(database.delete()).block();
+        safeDeleteDatabaseInternal(database);
+    }
+
+    private static boolean safeDeleteDatabaseInternal(CosmosAsyncDatabase database) {
+        if (database == null) {
+            return true;
+        }
+        boolean deletedOrMissing = false;
+        try {
+            retryOnTransientResourceDeleteFailure(database.delete()).block();
+            deletedOrMissing = true;
+        } catch (Exception e) {
+            CosmosException cosmosException = getCosmosException(e);
+            if (cosmosException != null
+                && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND) {
+                logger.info("Database {} does not exist anymore.", database.getId());
                 deletedOrMissing = true;
-            } catch (Exception e) {
-                CosmosException cosmosException = getCosmosException(e);
-                if (cosmosException != null
-                    && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND) {
-                    logger.info("Database {} does not exist anymore.", database.getId());
-                    deletedOrMissing = true;
-                } else {
-                    logger.error("Failed to delete database {}", database.getId(), e);
-                }
-            } finally {
-                if (deletedOrMissing) {
-                    CosmosTestResourceRegistry.unregisterDatabase(database.getId());
-                }
+            } else {
+                logger.error("Failed to delete database {}", database.getId(), e);
+            }
+        } finally {
+            if (deletedOrMissing) {
+                CosmosTestResourceRegistry.unregisterDatabase(database.getId());
             }
         }
+        return deletedOrMissing;
     }
 
     protected static void waitForDatabaseDeletion(CosmosAsyncClient client, String databaseId) {
@@ -3201,7 +3223,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     }
 
     public static User createUser(AsyncDocumentClient client, String databaseId, User user) {
-        return client.createUser("dbs/" + databaseId, user, null).block().getResource();
+        return executeControlPlaneWithRetry(() -> client.createUser("dbs/" + databaseId, user, null).block().getResource());
     }
 
     public static User safeCreateUser(AsyncDocumentClient client, String databaseId, User user) {
@@ -3221,24 +3243,43 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
     protected static void safeDeleteDatabase(AsyncDocumentClient client, Database database) {
         if (client != null && database != null) {
+            boolean deletedOrMissing = false;
             try {
-                client.deleteDatabase(database.getSelfLink(), null).block();
+                retryOnTransientResourceDeleteFailure(client.deleteDatabase(database.getSelfLink(), null)).block();
+                deletedOrMissing = true;
             } catch (Exception e) {
-                // Ignore deletion errors
+                if (isNotFoundException(e)) {
+                    logger.info("Database {} does not exist anymore.", database.getId());
+                    deletedOrMissing = true;
+                } else {
+                    logger.error("Failed to delete database {}", database.getId(), e);
+                }
             } finally {
-                CosmosTestResourceRegistry.unregisterDatabase(database.getId());
+                if (deletedOrMissing) {
+                    CosmosTestResourceRegistry.unregisterDatabase(database.getId());
+                }
             }
         }
     }
 
     protected static void safeDeleteDatabase(AsyncDocumentClient client, String databaseId) {
         if (client != null && databaseId != null) {
+            boolean deletedOrMissing = false;
             try {
-                client.deleteDatabase(TestUtils.getDatabaseNameLink(databaseId), null).block();
+                retryOnTransientResourceDeleteFailure(
+                    client.deleteDatabase(TestUtils.getDatabaseNameLink(databaseId), null)).block();
+                deletedOrMissing = true;
             } catch (Exception e) {
-                System.err.println("Failed to delete database '" + databaseId + "': " + e.getMessage());
+                if (isNotFoundException(e)) {
+                    logger.info("Database {} does not exist anymore.", databaseId);
+                    deletedOrMissing = true;
+                } else {
+                    logger.error("Failed to delete database {}", databaseId, e);
+                }
             } finally {
-                CosmosTestResourceRegistry.unregisterDatabase(databaseId);
+                if (deletedOrMissing) {
+                    CosmosTestResourceRegistry.unregisterDatabase(databaseId);
+                }
             }
         }
     }
@@ -3340,12 +3381,14 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     }
 
     protected static void deleteUserIfExists(AsyncDocumentClient client, String databaseId, String userId) {
-        if (client != null) {
+        if (client != null && databaseId != null && userId != null) {
             try {
-                client.readUser("/dbs/" + databaseId + "/users/" + userId, null).block();
-                client.deleteUser("/dbs/" + databaseId + "/users/" + userId, null).block();
+                retryOnTransientResourceDeleteFailure(
+                    client.deleteUser("/dbs/" + databaseId + "/users/" + userId, null)).block();
             } catch (Exception e) {
-                // Ignore if not found
+                if (!isNotFoundException(e)) {
+                    logger.warn("Failed to delete user {}.{}: {}", databaseId, userId, e.getMessage());
+                }
             }
         }
     }

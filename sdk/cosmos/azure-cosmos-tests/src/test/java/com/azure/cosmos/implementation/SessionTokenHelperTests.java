@@ -19,15 +19,27 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class SessionTokenHelperTests {
+    @Test(groups = "unit")
+    public void isCompoundSessionTokenRecognizesCommaAndSemicolonDelimiters() {
+        assertThat(SessionTokenHelper.isCompoundSessionToken("0:1#10#1=10,1:1#20#1=20")).isTrue();
+        assertThat(SessionTokenHelper.isCompoundSessionToken("0:1#10#1=10;1:1#20#1=20")).isTrue();
+        assertThat(SessionTokenHelper.isCompoundSessionToken("0:1#10#1=10,1:1#20#1=20;2:1#30#1=30")).isTrue();
+        assertThat(SessionTokenHelper.isCompoundSessionToken("0:1#10#1=10")).isFalse();
+        assertThat(SessionTokenHelper.isCompoundSessionToken("")).isFalse();
+        assertThat(SessionTokenHelper.isCompoundSessionToken(null)).isFalse();
+    }
+
     @DataProvider
     public Object[][] explicitTokenSelections() {
         return new Object[][] {
             {"0:1#10#1=10,1:1#20#1=20", null, "1#20#1=20"},
+            {"0:1#10#1=10;1:1#20#1=20", null, "1#20#1=20"},
+            {"0:1#10#1=10,1:1#20#1=20;2:1#30#1=30", null, "1#20#1=20"},
             {"1:1#20#1=20", Collections.emptyList(), "1#20#1=20"},
             {"0:1#10#1=10", Collections.singletonList("0"), null},
             {"0:1#10#1=10,1:1#20#1=20", Collections.singletonList("0"), "1#20#1=20"},
-            {"0:1#100#1=100#2=100,1:1#20#1=20", Collections.singletonList("0"), "1#20#1=20"},
-            {"1:1#20#1=20,0:2#100#2=100", Collections.singletonList("0"), "1#20#1=20"},
+            {"0:1#100#1=100,1:1#20#1=20", Collections.singletonList("0"), "1#100#1=100"},
+            {"1:1#20#1=20,0:2#100#2=100", Collections.singletonList("0"), "2#100#2=100"},
             {"0:1#100#1=10#2=20,2:1#120#1=15#2=10", Arrays.asList("0", "2"), null},
             {"9:1#999#1=999,1:1#20#1=20", null, "1#20#1=20"},
             {"9:1#999#1=999,9:1#998#2=998,1:1#20#1=20", null, "1#20#1=20"},
@@ -36,7 +48,9 @@ public class SessionTokenHelperTests {
     }
 
     @Test(groups = "unit", dataProvider = "explicitTokenSelections")
-    public void selectsOnlyUniqueExactTargetProgress(String compoundToken, List<String> parents, String expected) {
+    public void passOneRequiresExactTargetMatchAndMergesApplicableParents(
+        String compoundToken, List<String> parents, String expected) {
+
         PartitionKeyRange target = new PartitionKeyRange("1", "", "FF", parents);
         ISessionToken selected = SessionTokenHelper.scopeCompoundSessionToken(compoundToken, target);
 
@@ -52,10 +66,15 @@ public class SessionTokenHelperTests {
         return new Object[][] {
             {"malformed,1:1#20#1=20"},
             {"1:1#20#1=20,malformed"},
+            {"1:not-a-vector,0:1#10#1=10"},
             {"9:not-a-vector,1:1#20#1=20"},
             {"1:1#20#1=20,9:not-a-vector"},
+            {"1:1#20#1=20;9:not-a-vector"},
             {"1:1#20#1=20:extra"},
-            {"1:1#20#1=20,1:1#30#1=30,9:not-a-vector"}
+            {"1:1#20#1=20,1:1#30#1=30,9:not-a-vector"},
+            {"0:1#10#1=10,1:"},
+            {"1: 1#20#1=20,0:1#10#1=10"},
+            {"0:1#10#1=10, "}
         };
     }
 
@@ -63,24 +82,58 @@ public class SessionTokenHelperTests {
     public void validatesAllSegmentsIncludingNonmatchingOnes(String token) {
         assertThatThrownBy(() -> SessionTokenHelper.scopeCompoundSessionToken(
             token, new PartitionKeyRange("1", "", "FF")))
-            .isInstanceOf(RuntimeException.class);
+            .isInstanceOf(BadRequestException.class)
+            .isInstanceOfSatisfying(CosmosException.class,
+                ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpConstants.StatusCodes.BADREQUEST));
+    }
+
+    @DataProvider
+    public Object[][] delimiterEdgeCases() {
+        return new Object[][] {
+            // Trailing, leading, and duplicate comma/semicolon delimiters are ignored (RemoveEmptyEntries semantics)
+            {"1:1#20#1=20,", "1#20#1=20"},
+            {",1:1#20#1=20", "1#20#1=20"},
+            {"0:1#10#1=10,,1:1#20#1=20", "1#20#1=20"},
+            {"1:1#20#1=20;", "1#20#1=20"},
+            {";1:1#20#1=20", "1#20#1=20"},
+            {"0:1#10#1=10;;1:1#20#1=20", "1#20#1=20"},
+            {"0:1#10#1=10,;1:1#20#1=20", "1#20#1=20"},
+            // Delimiters only yields zero segments -> unmatched (null), not an exception
+            {",", null},
+            {",,,", null},
+            {";;;", null},
+            // Whitespace before a range ID is not trimmed -> does not match range "1"
+            {"0:1#10#1=10, 1:1#20#1=20", null}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "delimiterEdgeCases")
+    public void delimiterEdgeCasesMatchRemoveEmptyEntriesSemantics(String token, String expected) {
+        ISessionToken selected = SessionTokenHelper.scopeCompoundSessionToken(
+            token, new PartitionKeyRange("1", "", "FF"));
+        if (expected == null) {
+            assertThat(selected).isNull();
+        } else {
+            assertThat(selected).isEqualTo(SessionTokenHelper.parse(expected));
+        }
     }
 
     @DataProvider
     public Object[][] duplicateTargetProgress() {
         return new Object[][] {
-            {"1:1#20#1=20,1:1#20#1=20"},
-            {"1:1#20#1=20,1:1#30#1=30"},
-            {"1:1#20#1=20,1:1#30#2=30"},
-            {"1:1#20#1=20,1:1#30#1=30#2=30"},
-            {"1:1#20#1=20,1:2#30#2=30,1:3#40#3=40"}
+            {"1:1#20#1=20,1:1#20#1=20", "1#20#1=20"},
+            {"1:1#20#1=20,1:1#30#1=30", "1#30#1=30"},
+            {"1:1#20#1=20;1:1#30#1=30", "1#30#1=30"},
+            {"1:1#20#1=20#2=40,1:1#30#1=10#2=25", "1#30#1=20#2=40"},
+            {"1:1#20#1=20,1:2#30#2=30,1:3#40#3=40", "3#40#3=40"}
         };
     }
 
     @Test(groups = "unit", dataProvider = "duplicateTargetProgress")
-    public void duplicateExactMatchesCannotBeScoped(String token) {
+    public void mergesDuplicateExactMatches(String token, String expected) {
         assertThat(SessionTokenHelper.scopeCompoundSessionToken(
-            token, new PartitionKeyRange("1", "", "FF"))).isNull();
+            token, new PartitionKeyRange("1", "", "FF")))
+            .isEqualTo(SessionTokenHelper.parse(expected));
     }
 
     @Test(groups = "unit")
@@ -104,6 +157,54 @@ public class SessionTokenHelperTests {
 
         assertThat(SessionTokenHelper.scopeCompoundSessionToken(
             "0:1#10#1=10,2:1#999#1=999", target)).isNull();
+        assertThat(SessionTokenHelper.scopeCompoundSessionToken(
+            "0:1#10#1=10,2:1#999#1=999", target, false)).isNull();
+    }
+
+    @DataProvider
+    public Object[][] parentFallbackSelections() {
+        return new Object[][] {
+            // Single-parent split fallback (comma and semicolon)
+            {"0:1#10#1=10,2:1#999#1=999", Collections.singletonList("0"), "1#10#1=10"},
+            {"0:1#10#1=10;2:1#999#1=999", Collections.singletonList("0"), "1#10#1=10"},
+            // Multi-parent merge fallback
+            {"0:1#100#1=10#2=20,2:1#120#1=15#2=10", Arrays.asList("0", "2"), "1#120#1=15#2=20"},
+            // Child + higher parent progress merged
+            {"0:1#100#1=100,1:1#20#1=20", Collections.singletonList("0"), "1#100#1=100"},
+            // Child + parent differing versions merged
+            {"1:1#20#1=20,0:2#100#2=100", Collections.singletonList("0"), "2#100#2=100"},
+            // Duplicate exact target + parent merged
+            {"1:1#20#1=20,1:1#30#1=30,0:1#10#1=10", Collections.singletonList("0"), "1#30#1=30"},
+            // Duplicate parent IDs merged
+            {"0:1#10#1=10,0:1#20#1=20", Collections.singletonList("0"), "1#20#1=20"},
+            {"0:1#10#1=10,0:1#20#1=20,2:1#30#1=30", Arrays.asList("0", "2"), "1#30#1=30"},
+            // No matching target or parent
+            {"9:1#10#1=10,8:1#20#1=20", Collections.singletonList("0"), null},
+            {"0:1#10#1=10,2:1#20#1=20", null, null}
+        };
+    }
+
+    @Test(groups = "unit", dataProvider = "parentFallbackSelections")
+    public void compoundScopingWithParentFallbackSelectsExpectedProgress(
+        String compoundToken, List<String> parents, String expected) {
+
+        PartitionKeyRange target = new PartitionKeyRange("1", "", "FF", parents);
+        ISessionToken selected = SessionTokenHelper.scopeCompoundSessionToken(compoundToken, target, true);
+
+        if (expected == null) {
+            assertThat(selected).isNull();
+        } else {
+            assertThat(selected).isEqualTo(SessionTokenHelper.parse(expected));
+        }
+    }
+
+    @Test(groups = "unit", dataProvider = "malformedTokens")
+    public void parentFallbackStillValidatesAllSegments(String token) {
+        PartitionKeyRange target = new PartitionKeyRange("1", "", "FF", Collections.singletonList("0"));
+        assertThatThrownBy(() -> SessionTokenHelper.scopeCompoundSessionToken(token, target, true))
+            .isInstanceOf(BadRequestException.class)
+            .isInstanceOfSatisfying(CosmosException.class,
+                ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpConstants.StatusCodes.BADREQUEST));
     }
 
     @Test(groups = "unit")
@@ -112,6 +213,48 @@ public class SessionTokenHelperTests {
             "0:1#10#1=10,1:1#20#1=20", null)).isNull();
         assertThatThrownBy(() -> SessionTokenHelper.scopeCompoundSessionToken(
             "0:1#10#1=10,invalid", null)).isInstanceOf(BadRequestException.class);
+    }
+
+    @Test(groups = "unit")
+    public void recordUnmatchedSessionTokenRecordsShortTokenVerbatim() {
+        RxDocumentServiceRequest request = request();
+        request.requestContext.resolvedCollectionRid = "rid";
+        String shortToken = "0:1#10#1=10,2:1#20#1=20";
+
+        SessionTokenHelper.recordUnmatchedSessionToken(request, shortToken, "1");
+
+        assertThat(request.requestContext.getSessionTokenEvaluationResults()).hasSize(1)
+            .allSatisfy(result -> {
+                assertThat(result).contains(shortToken, "pkRangeId : 1", "collectionRid : rid", "could not be evaluated");
+                assertThat(result).doesNotContain("truncated");
+            });
+    }
+
+    @Test(groups = "unit")
+    public void recordUnmatchedSessionTokenTruncatesOversizedTokenInDiagnostics() {
+        RxDocumentServiceRequest request = request();
+        request.requestContext.resolvedCollectionRid = "rid";
+        StringBuilder sb = new StringBuilder(2048);
+        for (int i = 0; sb.length() < 2000; i++) {
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(i).append(":1#100#1=100#2=100");
+        }
+        String oversizedToken = sb.toString();
+
+        SessionTokenHelper.recordUnmatchedSessionToken(request, oversizedToken, "1");
+
+        assertThat(request.requestContext.getSessionTokenEvaluationResults()).hasSize(1)
+            .allSatisfy(result -> {
+                assertThat(result).contains(
+                    "could not be evaluated",
+                    "pkRangeId : 1",
+                    "collectionRid : rid",
+                    "truncated, length=" + oversizedToken.length());
+                assertThat(result).doesNotContain(oversizedToken);
+                assertThat(result.length()).isLessThan(1024);
+            });
     }
 
     @Test(groups = "unit")

@@ -25,9 +25,10 @@ import static com.azure.cosmos.implementation.Utils.ValueHolder;
 public class SessionTokenHelper {
 
     private static final Logger logger = LoggerFactory.getLogger(SessionTokenHelper.class);
+    static final int MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH = 512;
 
     public static boolean isCompoundSessionToken(String sessionToken) {
-        return sessionToken != null && sessionToken.indexOf(',') >= 0;
+        return sessionToken != null && (sessionToken.indexOf(',') >= 0 || sessionToken.indexOf(';') >= 0);
     }
 
     public static void setOriginalSessionToken(RxDocumentServiceRequest request, String originalSessionToken) {
@@ -142,38 +143,83 @@ public class SessionTokenHelper {
     public static void recordUnmatchedSessionToken(
         RxDocumentServiceRequest request, String globalSessionToken, String partitionKeyRangeId) {
 
-        String evaluationResult = "The session token : " + globalSessionToken + " for pkRangeId : " + partitionKeyRangeId +
-            " and collectionRid : " + request.requestContext.resolvedCollectionRid + " could not be evaluated, " +
-            "the request will fallback " +
-            "to eventual consistency.";
+        String diagnosticToken = globalSessionToken != null
+            && globalSessionToken.length() > MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH
+            ? globalSessionToken.substring(0, MAX_DIAGNOSTIC_SESSION_TOKEN_LENGTH)
+                + "... (truncated, length=" + globalSessionToken.length() + ")"
+            : globalSessionToken;
+
+        String evaluationResult = "The session token : " + diagnosticToken + " for pkRangeId : " + partitionKeyRangeId
+            + " and collectionRid : " + request.requestContext.resolvedCollectionRid + " could not be evaluated, "
+            + "the request will fallback to eventual consistency.";
         request.requestContext.getSessionTokenEvaluationResults().add(evaluationResult);
+
         if (Configs.shouldLogIncorrectlyMappedSessionToken()) {
-            logger.warn(evaluationResult);
+            logger.warn(
+                "The session token : {} for pkRangeId : {} and collectionRid : {} could not be evaluated, "
+                    + "the request will fallback to eventual consistency.",
+                globalSessionToken,
+                partitionKeyRangeId,
+                request.requestContext.resolvedCollectionRid);
         }
     }
 
-    // Selects a unique exact-range token. Missing or duplicate matches cannot be scoped.
+    // Pass 1 (includeParents=false): requires at least one exact target.getId() match before merging
+    // all matching target and parent segments (so stale caches still trigger a routing-map refresh).
     public static ISessionToken scopeCompoundSessionToken(String originalToken, PartitionKeyRange target) {
-        ISessionToken selected = null;
-        boolean duplicateMatch = false;
-        for (String segment : StringUtils.split(originalToken, ",")) {
+        return scopeCompoundSessionToken(originalToken, target, false);
+    }
+
+    // Validates every segment upfront and merges all matching target and parent segments.
+    // When includeParents is false, returns null unless at least one exact target.getId() match exists.
+    public static ISessionToken scopeCompoundSessionToken(
+        String originalToken, PartitionKeyRange target, boolean includeParents) {
+
+        Set<String> partitionKeyRangeSet = null;
+        if (target != null && target.getParents() != null && !target.getParents().isEmpty()) {
+            partitionKeyRangeSet = new HashSet<>(target.getParents().size() + 1);
+            partitionKeyRangeSet.add(target.getId());
+            partitionKeyRangeSet.addAll(target.getParents());
+        }
+
+        boolean matchedTarget = false;
+        List<ISessionToken> matchedTokens = null;
+        ValueHolder<ISessionToken> parsedHolder = ValueHolder.initialize(null);
+
+        for (String segment : StringUtils.split(originalToken, ",;")) {
             String[] items = StringUtils.split(segment, ":");
             if (items.length != 2) {
                 throw new BadRequestException(String.format(
                     RMResources.InvalidSessionToken, target != null ? target.getId() : ""));
             }
 
-            ISessionToken parsed = SessionTokenHelper.parse(items[1]);
-            if (target != null && items[0].equals(target.getId())) {
-                if (selected == null) {
-                    selected = parsed;
-                } else {
-                    duplicateMatch = true;
+            if (!SessionTokenHelper.tryParse(items[1], parsedHolder)) {
+                throw new BadRequestException(String.format(RMResources.InvalidSessionToken, items[1]));
+            }
+            ISessionToken parsed = parsedHolder.v;
+            if (target != null) {
+                boolean isTarget = items[0].equals(target.getId());
+                if (isTarget || (partitionKeyRangeSet != null && partitionKeyRangeSet.contains(items[0]))) {
+                    if (isTarget) {
+                        matchedTarget = true;
+                    }
+                    if (matchedTokens == null) {
+                        matchedTokens = new ArrayList<>(2);
+                    }
+                    matchedTokens.add(parsed);
                 }
             }
         }
 
-        return duplicateMatch ? null : selected;
+        if (matchedTokens == null || (!includeParents && !matchedTarget)) {
+            return null;
+        }
+
+        ISessionToken highestSessionToken = null;
+        for (ISessionToken matched : matchedTokens) {
+            highestSessionToken = highestSessionToken == null ? matched : highestSessionToken.merge(matched);
+        }
+        return highestSessionToken;
     }
 
     static ISessionToken resolvePartitionLocalSessionToken(RxDocumentServiceRequest request,
@@ -284,7 +330,8 @@ public class SessionTokenHelper {
         parsedSessionToken.v = null;
         if (!Strings.isNullOrEmpty(sessionToken)) {
             String[] sessionTokenSegments = StringUtils.split(sessionToken,":");
-            return VectorSessionToken.tryCreate(sessionTokenSegments[sessionTokenSegments.length - 1], parsedSessionToken);
+            return sessionTokenSegments.length > 0
+                && VectorSessionToken.tryCreate(sessionTokenSegments[sessionTokenSegments.length - 1], parsedSessionToken);
         } else {
             return false;
         }
