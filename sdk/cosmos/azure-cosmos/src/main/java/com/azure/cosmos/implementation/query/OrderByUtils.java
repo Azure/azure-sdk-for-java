@@ -171,7 +171,7 @@ class OrderByUtils {
                 Flux<Document> x = Flux.fromIterable(results);
 
                 return x.map(r -> new OrderByRowResult<Document>(
-                        r.toJson(),
+                        r.getPropertyBag(),
                         documentProducerFeedResponse.sourceFeedRange,
                         documentProducerFeedResponse.pageResult.getContinuationToken()));
             }, 1);

@@ -89,7 +89,7 @@ public class NonStreamingOrderByUtils {
                     List<Document> results = documentProducerFeedResponse.pageResult.getResults();
                     results.forEach(r -> {
                         OrderByRowResult<Document> orderByRowResult = new OrderByRowResult<Document>(
-                            r.toJson(),
+                            r.getPropertyBag(),
                             documentProducerFeedResponse.sourceFeedRange,
                             null);
                         priorityQueue.add(orderByRowResult);

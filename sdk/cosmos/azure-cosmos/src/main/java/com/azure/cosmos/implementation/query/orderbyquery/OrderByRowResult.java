@@ -29,6 +29,25 @@ public final class OrderByRowResult<T> extends Document {
         this.backendContinuationToken = backendContinuationToken;
     }
 
+    /**
+     * Creates an {@link OrderByRowResult} that wraps an already-parsed JSON tree.
+     * <p>
+     * The {@link ObjectNode} is used as-is and is not copied, so the caller must not
+     * modify it after handing it over.
+     *
+     * @param objectNode the JSON tree of the query result row (with "orderByItems" and "payload").
+     * @param targetRange the feed range that produced the row.
+     * @param backendContinuationToken the backend continuation token of the page that held the row.
+     */
+    public OrderByRowResult(
+            ObjectNode objectNode,
+            FeedRangeEpkImpl targetRange,
+            String backendContinuationToken) {
+        super(objectNode);
+        this.targetRange = targetRange;
+        this.backendContinuationToken = backendContinuationToken;
+    }
+
     public List<QueryItem> getOrderByItems() {
         return this.orderByItems != null ? this.orderByItems
                 : (this.orderByItems = super.getList("orderByItems", QueryItem.class));

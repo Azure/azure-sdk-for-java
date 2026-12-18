@@ -25,6 +25,7 @@
 
 * Updated Netty to `4.2.19.Final`, Reactor Netty to `1.3.7`, and Reactor Core to `3.8.7`. Migrated direct TCP event loops to the Netty 4.2 I/O handler API while preserving pooled buffers and explicit TLS validation settings.
 * Added a compact `ppaf` bookmark to each data-plane attempt in `CosmosDiagnostics`, containing the current per-partition write region, failed regions, and the time it was designated, or an empty object when no override is active.
+* Reduced CPU usage and allocations of `ORDER BY` queries: each result row is no longer written to a JSON string and parsed again before it is merged. - See [Issue 51754](https://github.com/Azure/azure-sdk-for-java/issues/51754)
 
 ### 4.83.0 (2026-09-22)
 
