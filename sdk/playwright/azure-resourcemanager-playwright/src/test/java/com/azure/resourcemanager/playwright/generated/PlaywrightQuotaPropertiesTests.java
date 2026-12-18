@@ -12,7 +12,7 @@ public final class PlaywrightQuotaPropertiesTests {
     public void testDeserialize() throws Exception {
         PlaywrightQuotaProperties model = BinaryData
             .fromString(
-                "{\"freeTrial\":{\"workspaceId\":\"igeho\",\"state\":\"Expired\"},\"provisioningState\":\"Creating\"}")
+                "{\"freeTrial\":{\"workspaceId\":\"cukjf\",\"state\":\"Expired\"},\"provisioningState\":\"Deleting\"}")
             .toObject(PlaywrightQuotaProperties.class);
     }
 }
