@@ -7,21 +7,18 @@ import com.azure.core.amqp.AmqpRetryOptions;
 import com.azure.core.amqp.AmqpTransportType;
 import com.azure.core.amqp.ProxyOptions;
 import com.azure.core.util.Configuration;
-import com.azure.core.util.IterableStream;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.messaging.eventhubs.models.EventPosition;
-import com.azure.messaging.eventhubs.models.PartitionEvent;
 import com.azure.messaging.eventhubs.models.SendOptions;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import reactor.test.StepVerifier;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
+import static com.azure.messaging.eventhubs.TestUtils.MESSAGE_ID;
 import static com.azure.messaging.eventhubs.TestUtils.getProxyConfiguration;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -34,6 +31,7 @@ class ProxyIntegrationTest extends IntegrationTestBase {
     private static final String PARTITION_ID = "4";
 
     private EventHubProducerClient sender;
+    private ProxyOptions proxyOptions;
     private SendOptions sendOptions;
 
     ProxyIntegrationTest() {
@@ -42,7 +40,7 @@ class ProxyIntegrationTest extends IntegrationTestBase {
 
     @Override
     protected void beforeTest() {
-        final ProxyOptions proxyOptions = getProxyConfiguration();
+        proxyOptions = getProxyConfiguration();
 
         Assumptions.assumeTrue(proxyOptions != null,
             "Cannot run proxy integration tests without setting proxy configuration.");
@@ -71,19 +69,21 @@ class ProxyIntegrationTest extends IntegrationTestBase {
         // Arrange
         final int numberOfEvents = 15;
         final String messageId = UUID.randomUUID().toString();
-        final EventHubProducerAsyncClient producer = toClose(createBuilder().buildAsyncProducerClient());
+        final EventHubProducerClient producer = toClose(createBuilder().buildProducerClient());
 
-        final EventHubConsumerClient receiver = toClose(
-            createBuilder().consumerGroup(EventHubClientBuilder.DEFAULT_CONSUMER_GROUP_NAME).buildConsumerClient());
-        producer.send(TestUtils.getEvents(numberOfEvents, messageId), sendOptions).block();
+        final EventHubConsumerAsyncClient receiver = toClose(createBuilder().proxyOptions(proxyOptions)
+            .transportType(AmqpTransportType.AMQP_WEB_SOCKETS)
+            .consumerGroup(EventHubClientBuilder.DEFAULT_CONSUMER_GROUP_NAME)
+            .buildAsyncConsumerClient());
 
-        // Act
-        final IterableStream<PartitionEvent> receive
-            = receiver.receiveFromPartition(PARTITION_ID, 15, EventPosition.earliest(), Duration.ofSeconds(30));
+        final PartitionProperties properties = producer.getPartitionProperties(PARTITION_ID);
+        final EventPosition position = properties.isEmpty()
+            ? EventPosition.earliest()
+            : EventPosition.fromSequenceNumber(properties.getLastEnqueuedSequenceNumber());
+        producer.send(TestUtils.getEvents(numberOfEvents, messageId), sendOptions);
 
-        // Assert
-        Assertions.assertNotNull(receive);
-        final List<PartitionEvent> results = receive.stream().collect(Collectors.toList());
-        Assertions.assertEquals(numberOfEvents, results.size());
+        StepVerifier.create(receiver.receiveFromPartition(PARTITION_ID, position)
+            .filter(event -> messageId.equals(event.getData().getProperties().get(MESSAGE_ID)))
+            .take(numberOfEvents)).expectNextCount(numberOfEvents).expectComplete().verify(Duration.ofSeconds(30));
     }
 }
