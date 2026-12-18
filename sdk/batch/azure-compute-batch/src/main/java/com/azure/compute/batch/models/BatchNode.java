@@ -47,27 +47,6 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
     private SchedulingState schedulingState;
 
     /*
-     * The time at which the Compute Node entered its current state.
-     */
-    @Generated
-    private OffsetDateTime stateTransitionTime;
-
-    /*
-     * The last time at which the Compute Node was started. This property may not be present if the Compute Node state
-     * is unusable.
-     */
-    @Generated
-    private OffsetDateTime lastBootTime;
-
-    /*
-     * The time at which this Compute Node was allocated to the Pool. This is the time when the Compute Node was
-     * initially allocated and doesn't change once set. It is not updated when the Compute Node is service healed or
-     * preempted.
-     */
-    @Generated
-    private OffsetDateTime allocationTime;
-
-    /*
      * The IP address that other Nodes can use to communicate with this Compute Node. Every Compute Node that is added
      * to a Pool is assigned a unique IP address. Whenever a Compute Node is removed from a Pool, all of its local files
      * are deleted, and the IP address is reclaimed and could be reused for new Compute Nodes.
@@ -133,12 +112,6 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
     private BatchStartTask startTask;
 
     /*
-     * Runtime information about the execution of the StartTask on the Compute Node.
-     */
-    @Generated
-    private BatchStartTaskDetails startTaskInfo;
-
-    /*
      * The list of errors that are currently being encountered by the Compute Node.
      */
     @Generated
@@ -156,12 +129,6 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
      */
     @Generated
     private BatchNodeEndpointConfiguration endpointConfiguration;
-
-    /*
-     * Information about the Compute Node agent version and the time the Compute Node upgraded to a new version.
-     */
-    @Generated
-    private BatchNodeAgentDetails nodeAgentInfo;
 
     /**
      * Creates an instance of BatchNode class.
@@ -213,36 +180,36 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
     }
 
     /**
-     * Get the stateTransitionTime property: The time at which the Compute Node entered its current state.
+     * Get the stateTransitionedAt property: The time at which the Compute Node entered its current state.
      *
-     * @return the stateTransitionTime value.
+     * @return the stateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
-        return this.stateTransitionTime;
+    public OffsetDateTime getStateTransitionedAt() {
+        return this.stateTransitionedAt;
     }
 
     /**
-     * Get the lastBootTime property: The last time at which the Compute Node was started. This property may not be
+     * Get the lastBootedAt property: The last time at which the Compute Node was started. This property may not be
      * present if the Compute Node state is unusable.
      *
-     * @return the lastBootTime value.
+     * @return the lastBootedAt value.
      */
     @Generated
-    public OffsetDateTime getLastBootTime() {
-        return this.lastBootTime;
+    public OffsetDateTime getLastBootedAt() {
+        return this.lastBootedAt;
     }
 
     /**
-     * Get the allocationTime property: The time at which this Compute Node was allocated to the Pool. This is the time
+     * Get the allocatedAt property: The time at which this Compute Node was allocated to the Pool. This is the time
      * when the Compute Node was initially allocated and doesn't change once set. It is not updated when the Compute
      * Node is service healed or preempted.
      *
-     * @return the allocationTime value.
+     * @return the allocatedAt value.
      */
     @Generated
-    public OffsetDateTime getAllocationTime() {
-        return this.allocationTime;
+    public OffsetDateTime getAllocatedAt() {
+        return this.allocatedAt;
     }
 
     /**
@@ -350,13 +317,13 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
     }
 
     /**
-     * Get the startTaskInfo property: Runtime information about the execution of the StartTask on the Compute Node.
+     * Get the startTaskDetails property: Runtime information about the execution of the StartTask on the Compute Node.
      *
-     * @return the startTaskInfo value.
+     * @return the startTaskDetails value.
      */
     @Generated
-    public BatchStartTaskDetails getStartTaskInfo() {
-        return this.startTaskInfo;
+    public BatchStartTaskDetails getStartTaskDetails() {
+        return this.startTaskDetails;
     }
 
     /**
@@ -391,14 +358,14 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
     }
 
     /**
-     * Get the nodeAgentInfo property: Information about the Compute Node agent version and the time the Compute Node
+     * Get the nodeAgentDetails property: Information about the Compute Node agent version and the time the Compute Node
      * upgraded to a new version.
      *
-     * @return the nodeAgentInfo value.
+     * @return the nodeAgentDetails value.
      */
     @Generated
-    public BatchNodeAgentDetails getNodeAgentInfo() {
-        return this.nodeAgentInfo;
+    public BatchNodeAgentDetails getNodeAgentDetails() {
+        return this.nodeAgentDetails;
     }
 
     /**
@@ -434,13 +401,13 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
                 } else if ("state".equals(fieldName)) {
                     deserializedBatchNode.state = BatchNodeState.fromString(reader.getString());
                 } else if ("stateTransitionTime".equals(fieldName)) {
-                    deserializedBatchNode.stateTransitionTime = reader
+                    deserializedBatchNode.stateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("lastBootTime".equals(fieldName)) {
-                    deserializedBatchNode.lastBootTime = reader
+                    deserializedBatchNode.lastBootedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("allocationTime".equals(fieldName)) {
-                    deserializedBatchNode.allocationTime = reader
+                    deserializedBatchNode.allocatedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("ipAddress".equals(fieldName)) {
                     deserializedBatchNode.ipAddress = reader.getString();
@@ -473,7 +440,7 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
                 } else if ("startTask".equals(fieldName)) {
                     deserializedBatchNode.startTask = BatchStartTask.fromJson(reader);
                 } else if ("startTaskInfo".equals(fieldName)) {
-                    deserializedBatchNode.startTaskInfo = BatchStartTaskDetails.fromJson(reader);
+                    deserializedBatchNode.startTaskDetails = BatchStartTaskDetails.fromJson(reader);
                 } else if ("errors".equals(fieldName)) {
                     List<BatchNodeError> errors = reader.readArray(reader1 -> BatchNodeError.fromJson(reader1));
                     deserializedBatchNode.errors = errors;
@@ -482,7 +449,7 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
                 } else if ("endpointConfiguration".equals(fieldName)) {
                     deserializedBatchNode.endpointConfiguration = BatchNodeEndpointConfiguration.fromJson(reader);
                 } else if ("nodeAgentInfo".equals(fieldName)) {
-                    deserializedBatchNode.nodeAgentInfo = BatchNodeAgentDetails.fromJson(reader);
+                    deserializedBatchNode.nodeAgentDetails = BatchNodeAgentDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
@@ -573,4 +540,37 @@ public final class BatchNode implements JsonSerializable<BatchNode> {
     public String getPublicIpv6Address() {
         return this.publicIpv6Address;
     }
+
+    /*
+     * The time at which the Compute Node entered its current state.
+     */
+    @Generated
+    private OffsetDateTime stateTransitionedAt;
+
+    /*
+     * The last time at which the Compute Node was started. This property may not be present if the Compute Node state
+     * is unusable.
+     */
+    @Generated
+    private OffsetDateTime lastBootedAt;
+
+    /*
+     * The time at which this Compute Node was allocated to the Pool. This is the time when the Compute Node was
+     * initially allocated and doesn't change once set. It is not updated when the Compute Node is service healed or
+     * preempted.
+     */
+    @Generated
+    private OffsetDateTime allocatedAt;
+
+    /*
+     * Runtime information about the execution of the StartTask on the Compute Node.
+     */
+    @Generated
+    private BatchStartTaskDetails startTaskDetails;
+
+    /*
+     * Information about the Compute Node agent version and the time the Compute Node upgraded to a new version.
+     */
+    @Generated
+    private BatchNodeAgentDetails nodeAgentDetails;
 }

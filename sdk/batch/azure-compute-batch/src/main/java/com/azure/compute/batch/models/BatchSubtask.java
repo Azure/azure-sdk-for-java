@@ -26,25 +26,6 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
     private Integer id;
 
     /*
-     * Information about the Compute Node on which the subtask ran.
-     */
-    @Generated
-    private BatchNodeDetails nodeInfo;
-
-    /*
-     * The time at which the subtask started running. If the subtask has been restarted or retried, this is the most
-     * recent time at which the subtask started running.
-     */
-    @Generated
-    private OffsetDateTime startTime;
-
-    /*
-     * The time at which the subtask completed. This property is set only if the subtask is in the Completed state.
-     */
-    @Generated
-    private OffsetDateTime endTime;
-
-    /*
      * The exit code of the program specified on the subtask command line. This property is set only if the subtask is
      * in the completed state. In general, the exit code for a process reflects the specific convention implemented by
      * the application developer for that process. If you use the exit code value to make decisions in your code, be
@@ -56,43 +37,16 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
     private Integer exitCode;
 
     /*
-     * Information about the container under which the Task is executing. This property is set only if the Task runs in
-     * a container context.
-     */
-    @Generated
-    private BatchTaskContainerExecutionDetails containerInfo;
-
-    /*
-     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
-     * and encountered a failure.
-     */
-    @Generated
-    private BatchTaskFailureDetails failureInfo;
-
-    /*
      * The current state of the subtask.
      */
     @Generated
     private BatchSubtaskState state;
 
     /*
-     * The time at which the subtask entered its current state.
-     */
-    @Generated
-    private OffsetDateTime stateTransitionTime;
-
-    /*
      * The previous state of the subtask. This property is not set if the subtask is in its initial running state.
      */
     @Generated
     private BatchSubtaskState previousState;
-
-    /*
-     * The time at which the subtask entered its previous state. This property is not set if the subtask is in its
-     * initial running state.
-     */
-    @Generated
-    private OffsetDateTime previousStateTransitionTime;
 
     /*
      * The result of the Task execution. If the value is 'failed', then the details of the failure can be found in the
@@ -119,35 +73,35 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
     }
 
     /**
-     * Get the nodeInfo property: Information about the Compute Node on which the subtask ran.
+     * Get the nodeDetails property: Information about the Compute Node on which the subtask ran.
      *
-     * @return the nodeInfo value.
+     * @return the nodeDetails value.
      */
     @Generated
-    public BatchNodeDetails getNodeInfo() {
-        return this.nodeInfo;
+    public BatchNodeDetails getNodeDetails() {
+        return this.nodeDetails;
     }
 
     /**
-     * Get the startTime property: The time at which the subtask started running. If the subtask has been restarted or
+     * Get the startedAt property: The time at which the subtask started running. If the subtask has been restarted or
      * retried, this is the most recent time at which the subtask started running.
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
-     * Get the endTime property: The time at which the subtask completed. This property is set only if the subtask is in
+     * Get the endedAt property: The time at which the subtask completed. This property is set only if the subtask is in
      * the Completed state.
      *
-     * @return the endTime value.
+     * @return the endedAt value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
-        return this.endTime;
+    public OffsetDateTime getEndedAt() {
+        return this.endedAt;
     }
 
     /**
@@ -166,25 +120,25 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
     }
 
     /**
-     * Get the containerInfo property: Information about the container under which the Task is executing. This property
-     * is set only if the Task runs in a container context.
+     * Get the containerDetails property: Information about the container under which the Task is executing. This
+     * property is set only if the Task runs in a container context.
      *
-     * @return the containerInfo value.
+     * @return the containerDetails value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
-        return this.containerInfo;
+    public BatchTaskContainerExecutionDetails getContainerDetails() {
+        return this.containerDetails;
     }
 
     /**
-     * Get the failureInfo property: Information describing the Task failure, if any. This property is set only if the
-     * Task is in the completed state and encountered a failure.
+     * Get the failureDetails property: Information describing the Task failure, if any. This property is set only if
+     * the Task is in the completed state and encountered a failure.
      *
-     * @return the failureInfo value.
+     * @return the failureDetails value.
      */
     @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
-        return this.failureInfo;
+    public BatchTaskFailureDetails getFailureDetails() {
+        return this.failureDetails;
     }
 
     /**
@@ -198,13 +152,13 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
     }
 
     /**
-     * Get the stateTransitionTime property: The time at which the subtask entered its current state.
+     * Get the stateTransitionedAt property: The time at which the subtask entered its current state.
      *
-     * @return the stateTransitionTime value.
+     * @return the stateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
-        return this.stateTransitionTime;
+    public OffsetDateTime getStateTransitionedAt() {
+        return this.stateTransitionedAt;
     }
 
     /**
@@ -219,14 +173,14 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
     }
 
     /**
-     * Get the previousStateTransitionTime property: The time at which the subtask entered its previous state. This
+     * Get the previousStateTransitionedAt property: The time at which the subtask entered its previous state. This
      * property is not set if the subtask is in its initial running state.
      *
-     * @return the previousStateTransitionTime value.
+     * @return the previousStateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getPreviousStateTransitionTime() {
-        return this.previousStateTransitionTime;
+    public OffsetDateTime getPreviousStateTransitionedAt() {
+        return this.previousStateTransitionedAt;
     }
 
     /**
@@ -248,24 +202,24 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeNumberField("id", this.id);
-        jsonWriter.writeJsonField("nodeInfo", this.nodeInfo);
+        jsonWriter.writeJsonField("nodeInfo", this.nodeDetails);
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("endTime",
-            this.endTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endTime));
+            this.endedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endedAt));
         jsonWriter.writeNumberField("exitCode", this.exitCode);
-        jsonWriter.writeJsonField("containerInfo", this.containerInfo);
-        jsonWriter.writeJsonField("failureInfo", this.failureInfo);
+        jsonWriter.writeJsonField("containerInfo", this.containerDetails);
+        jsonWriter.writeJsonField("failureInfo", this.failureDetails);
         jsonWriter.writeStringField("state", this.state == null ? null : this.state.toString());
         jsonWriter.writeStringField("stateTransitionTime",
-            this.stateTransitionTime == null
+            this.stateTransitionedAt == null
                 ? null
-                : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.stateTransitionTime));
+                : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.stateTransitionedAt));
         jsonWriter.writeStringField("previousState", this.previousState == null ? null : this.previousState.toString());
         jsonWriter.writeStringField("previousStateTransitionTime",
-            this.previousStateTransitionTime == null
+            this.previousStateTransitionedAt == null
                 ? null
-                : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.previousStateTransitionTime));
+                : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.previousStateTransitionedAt));
         jsonWriter.writeStringField("result", this.result == null ? null : this.result.toString());
         return jsonWriter.writeEndObject();
     }
@@ -285,28 +239,28 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
                 if ("id".equals(fieldName)) {
                     deserializedBatchSubtask.id = reader.getNullable(JsonReader::getInt);
                 } else if ("nodeInfo".equals(fieldName)) {
-                    deserializedBatchSubtask.nodeInfo = BatchNodeDetails.fromJson(reader);
+                    deserializedBatchSubtask.nodeDetails = BatchNodeDetails.fromJson(reader);
                 } else if ("startTime".equals(fieldName)) {
-                    deserializedBatchSubtask.startTime = reader
+                    deserializedBatchSubtask.startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("endTime".equals(fieldName)) {
-                    deserializedBatchSubtask.endTime = reader
+                    deserializedBatchSubtask.endedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("exitCode".equals(fieldName)) {
                     deserializedBatchSubtask.exitCode = reader.getNullable(JsonReader::getInt);
                 } else if ("containerInfo".equals(fieldName)) {
-                    deserializedBatchSubtask.containerInfo = BatchTaskContainerExecutionDetails.fromJson(reader);
+                    deserializedBatchSubtask.containerDetails = BatchTaskContainerExecutionDetails.fromJson(reader);
                 } else if ("failureInfo".equals(fieldName)) {
-                    deserializedBatchSubtask.failureInfo = BatchTaskFailureDetails.fromJson(reader);
+                    deserializedBatchSubtask.failureDetails = BatchTaskFailureDetails.fromJson(reader);
                 } else if ("state".equals(fieldName)) {
                     deserializedBatchSubtask.state = BatchSubtaskState.fromString(reader.getString());
                 } else if ("stateTransitionTime".equals(fieldName)) {
-                    deserializedBatchSubtask.stateTransitionTime = reader
+                    deserializedBatchSubtask.stateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("previousState".equals(fieldName)) {
                     deserializedBatchSubtask.previousState = BatchSubtaskState.fromString(reader.getString());
                 } else if ("previousStateTransitionTime".equals(fieldName)) {
-                    deserializedBatchSubtask.previousStateTransitionTime = reader
+                    deserializedBatchSubtask.previousStateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("result".equals(fieldName)) {
                     deserializedBatchSubtask.result = BatchTaskExecutionResult.fromString(reader.getString());
@@ -315,4 +269,50 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
                 }
             });
     }
+
+    /*
+     * Information about the Compute Node on which the subtask ran.
+     */
+    @Generated
+    private BatchNodeDetails nodeDetails;
+
+    /*
+     * The time at which the subtask started running. If the subtask has been restarted or retried, this is the most
+     * recent time at which the subtask started running.
+     */
+    @Generated
+    private OffsetDateTime startedAt;
+
+    /*
+     * The time at which the subtask completed. This property is set only if the subtask is in the Completed state.
+     */
+    @Generated
+    private OffsetDateTime endedAt;
+
+    /*
+     * Information about the container under which the Task is executing. This property is set only if the Task runs in
+     * a container context.
+     */
+    @Generated
+    private BatchTaskContainerExecutionDetails containerDetails;
+
+    /*
+     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
+     * and encountered a failure.
+     */
+    @Generated
+    private BatchTaskFailureDetails failureDetails;
+
+    /*
+     * The time at which the subtask entered its current state.
+     */
+    @Generated
+    private OffsetDateTime stateTransitionedAt;
+
+    /*
+     * The time at which the subtask entered its previous state. This property is not set if the subtask is in its
+     * initial running state.
+     */
+    @Generated
+    private OffsetDateTime previousStateTransitionedAt;
 }

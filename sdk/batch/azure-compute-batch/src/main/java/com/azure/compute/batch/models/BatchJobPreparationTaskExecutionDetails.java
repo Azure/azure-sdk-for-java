@@ -23,20 +23,6 @@ public final class BatchJobPreparationTaskExecutionDetails
     implements JsonSerializable<BatchJobPreparationTaskExecutionDetails> {
 
     /*
-     * The time at which the Task started running. If the Task has been restarted or retried, this is the most recent
-     * time at which the Task started running.
-     */
-    @Generated
-    private final OffsetDateTime startTime;
-
-    /*
-     * The time at which the Job Preparation Task completed. This property is set only if the Task is in the Completed
-     * state.
-     */
-    @Generated
-    private OffsetDateTime endTime;
-
-    /*
      * The current state of the Job Preparation Task on the Compute Node.
      */
     @Generated
@@ -73,13 +59,6 @@ public final class BatchJobPreparationTaskExecutionDetails
     private BatchTaskContainerExecutionDetails containerInfo;
 
     /*
-     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
-     * and encountered a failure.
-     */
-    @Generated
-    private BatchTaskFailureDetails failureInfo;
-
-    /*
      * The number of times the Task has been retried by the Batch service. Task application failures (non-zero exit
      * code) are retried, pre-processing errors (the Task could not be run) and file upload errors are not retried. The
      * Batch service will retry the Task up to the limit specified by the constraints. Task application failures
@@ -88,15 +67,6 @@ public final class BatchJobPreparationTaskExecutionDetails
      */
     @Generated
     private final int retryCount;
-
-    /*
-     * The most recent time at which a retry of the Job Preparation Task started running. This property is set only if
-     * the Task was retried (i.e. retryCount is nonzero). If present, this is typically the same as startTime, but may
-     * be different if the Task has been restarted for reasons other than retry; for example, if the Compute Node was
-     * rebooted during a retry, then the startTime is updated but the lastRetryTime is not.
-     */
-    @Generated
-    private OffsetDateTime lastRetryTime;
 
     /*
      * The result of the Task execution. If the value is 'failed', then the details of the failure can be found in the
@@ -108,38 +78,38 @@ public final class BatchJobPreparationTaskExecutionDetails
     /**
      * Creates an instance of BatchJobPreparationTaskExecutionDetails class.
      *
-     * @param startTime the startTime value to set.
+     * @param startedAt the startedAt value to set.
      * @param state the state value to set.
      * @param retryCount the retryCount value to set.
      */
     @Generated
-    private BatchJobPreparationTaskExecutionDetails(OffsetDateTime startTime, BatchJobPreparationTaskState state,
+    private BatchJobPreparationTaskExecutionDetails(OffsetDateTime startedAt, BatchJobPreparationTaskState state,
         int retryCount) {
-        this.startTime = startTime;
+        this.startedAt = startedAt;
         this.state = state;
         this.retryCount = retryCount;
     }
 
     /**
-     * Get the startTime property: The time at which the Task started running. If the Task has been restarted or
+     * Get the startedAt property: The time at which the Task started running. If the Task has been restarted or
      * retried, this is the most recent time at which the Task started running.
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
-     * Get the endTime property: The time at which the Job Preparation Task completed. This property is set only if the
+     * Get the endedAt property: The time at which the Job Preparation Task completed. This property is set only if the
      * Task is in the Completed state.
      *
-     * @return the endTime value.
+     * @return the endedAt value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
-        return this.endTime;
+    public OffsetDateTime getEndedAt() {
+        return this.endedAt;
     }
 
     /**
@@ -189,25 +159,14 @@ public final class BatchJobPreparationTaskExecutionDetails
     }
 
     /**
-     * Get the containerInfo property: Information about the container under which the Task is executing. This property
-     * is set only if the Task runs in a container context.
+     * Get the failureDetails property: Information describing the Task failure, if any. This property is set only if
+     * the Task is in the completed state and encountered a failure.
      *
-     * @return the containerInfo value.
+     * @return the failureDetails value.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
-        return this.containerInfo;
-    }
-
-    /**
-     * Get the failureInfo property: Information describing the Task failure, if any. This property is set only if the
-     * Task is in the completed state and encountered a failure.
-     *
-     * @return the failureInfo value.
-     */
-    @Generated
-    public BatchTaskFailureDetails getFailureInfo() {
-        return this.failureInfo;
+    public BatchTaskFailureDetails getFailureDetails() {
+        return this.failureDetails;
     }
 
     /**
@@ -226,17 +185,17 @@ public final class BatchJobPreparationTaskExecutionDetails
     }
 
     /**
-     * Get the lastRetryTime property: The most recent time at which a retry of the Job Preparation Task started
+     * Get the lastRetriedAt property: The most recent time at which a retry of the Job Preparation Task started
      * running. This property is set only if the Task was retried (i.e. retryCount is nonzero). If present, this is
      * typically the same as startTime, but may be different if the Task has been restarted for reasons other than
      * retry; for example, if the Compute Node was rebooted during a retry, then the startTime is updated but the
      * lastRetryTime is not.
      *
-     * @return the lastRetryTime value.
+     * @return the lastRetriedAt value.
      */
     @Generated
-    public OffsetDateTime getLastRetryTime() {
-        return this.lastRetryTime;
+    public OffsetDateTime getLastRetriedAt() {
+        return this.lastRetriedAt;
     }
 
     /**
@@ -258,18 +217,18 @@ public final class BatchJobPreparationTaskExecutionDetails
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("state", this.state == null ? null : this.state.toString());
         jsonWriter.writeIntField("retryCount", this.retryCount);
         jsonWriter.writeStringField("endTime",
-            this.endTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endTime));
+            this.endedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endedAt));
         jsonWriter.writeStringField("taskRootDirectory", this.taskRootDirectory);
         jsonWriter.writeStringField("taskRootDirectoryUrl", this.taskRootDirectoryUrl);
         jsonWriter.writeNumberField("exitCode", this.exitCode);
         jsonWriter.writeJsonField("containerInfo", this.containerInfo);
-        jsonWriter.writeJsonField("failureInfo", this.failureInfo);
+        jsonWriter.writeJsonField("failureInfo", this.failureDetails);
         jsonWriter.writeStringField("lastRetryTime",
-            this.lastRetryTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastRetryTime));
+            this.lastRetriedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastRetriedAt));
         jsonWriter.writeStringField("result", this.result == null ? null : this.result.toString());
         return jsonWriter.writeEndObject();
     }
@@ -286,29 +245,29 @@ public final class BatchJobPreparationTaskExecutionDetails
     @Generated
     public static BatchJobPreparationTaskExecutionDetails fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            OffsetDateTime startTime = null;
+            OffsetDateTime startedAt = null;
             BatchJobPreparationTaskState state = null;
             int retryCount = 0;
-            OffsetDateTime endTime = null;
+            OffsetDateTime endedAt = null;
             String taskRootDirectory = null;
             String taskRootDirectoryUrl = null;
             Integer exitCode = null;
             BatchTaskContainerExecutionDetails containerInfo = null;
-            BatchTaskFailureDetails failureInfo = null;
-            OffsetDateTime lastRetryTime = null;
+            BatchTaskFailureDetails failureDetails = null;
+            OffsetDateTime lastRetriedAt = null;
             BatchTaskExecutionResult result = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("startTime".equals(fieldName)) {
-                    startTime = reader
+                    startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("state".equals(fieldName)) {
                     state = BatchJobPreparationTaskState.fromString(reader.getString());
                 } else if ("retryCount".equals(fieldName)) {
                     retryCount = reader.getInt();
                 } else if ("endTime".equals(fieldName)) {
-                    endTime = reader
+                    endedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("taskRootDirectory".equals(fieldName)) {
                     taskRootDirectory = reader.getString();
@@ -319,9 +278,9 @@ public final class BatchJobPreparationTaskExecutionDetails
                 } else if ("containerInfo".equals(fieldName)) {
                     containerInfo = BatchTaskContainerExecutionDetails.fromJson(reader);
                 } else if ("failureInfo".equals(fieldName)) {
-                    failureInfo = BatchTaskFailureDetails.fromJson(reader);
+                    failureDetails = BatchTaskFailureDetails.fromJson(reader);
                 } else if ("lastRetryTime".equals(fieldName)) {
-                    lastRetryTime = reader
+                    lastRetriedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("result".equals(fieldName)) {
                     result = BatchTaskExecutionResult.fromString(reader.getString());
@@ -330,16 +289,57 @@ public final class BatchJobPreparationTaskExecutionDetails
                 }
             }
             BatchJobPreparationTaskExecutionDetails deserializedBatchJobPreparationTaskExecutionDetails
-                = new BatchJobPreparationTaskExecutionDetails(startTime, state, retryCount);
-            deserializedBatchJobPreparationTaskExecutionDetails.endTime = endTime;
+                = new BatchJobPreparationTaskExecutionDetails(startedAt, state, retryCount);
+            deserializedBatchJobPreparationTaskExecutionDetails.endedAt = endedAt;
             deserializedBatchJobPreparationTaskExecutionDetails.taskRootDirectory = taskRootDirectory;
             deserializedBatchJobPreparationTaskExecutionDetails.taskRootDirectoryUrl = taskRootDirectoryUrl;
             deserializedBatchJobPreparationTaskExecutionDetails.exitCode = exitCode;
             deserializedBatchJobPreparationTaskExecutionDetails.containerInfo = containerInfo;
-            deserializedBatchJobPreparationTaskExecutionDetails.failureInfo = failureInfo;
-            deserializedBatchJobPreparationTaskExecutionDetails.lastRetryTime = lastRetryTime;
+            deserializedBatchJobPreparationTaskExecutionDetails.failureDetails = failureDetails;
+            deserializedBatchJobPreparationTaskExecutionDetails.lastRetriedAt = lastRetriedAt;
             deserializedBatchJobPreparationTaskExecutionDetails.result = result;
             return deserializedBatchJobPreparationTaskExecutionDetails;
         });
+    }
+
+    /*
+     * The time at which the Task started running. If the Task has been restarted or retried, this is the most recent
+     * time at which the Task started running.
+     */
+    @Generated
+    private final OffsetDateTime startedAt;
+
+    /*
+     * The time at which the Job Preparation Task completed. This property is set only if the Task is in the Completed
+     * state.
+     */
+    @Generated
+    private OffsetDateTime endedAt;
+
+    /*
+     * Information describing the Task failure, if any. This property is set only if the Task is in the completed state
+     * and encountered a failure.
+     */
+    @Generated
+    private BatchTaskFailureDetails failureDetails;
+
+    /*
+     * The most recent time at which a retry of the Job Preparation Task started running. This property is set only if
+     * the Task was retried (i.e. retryCount is nonzero). If present, this is typically the same as startTime, but may
+     * be different if the Task has been restarted for reasons other than retry; for example, if the Compute Node was
+     * rebooted during a retry, then the startTime is updated but the lastRetryTime is not.
+     */
+    @Generated
+    private OffsetDateTime lastRetriedAt;
+
+    /**
+     * Get the containerInfo property: Information about the container under which the Task is executing. This property
+     * is set only if the Task runs in a container context.
+     *
+     * @return the containerInfo value.
+     */
+    @Generated
+    public BatchTaskContainerExecutionDetails getContainerInfo() {
+        return this.containerInfo;
     }
 }

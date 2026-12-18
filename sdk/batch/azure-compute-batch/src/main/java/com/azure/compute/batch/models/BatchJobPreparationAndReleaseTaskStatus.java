@@ -86,28 +86,6 @@ public final class BatchJobPreparationAndReleaseTaskStatus
     }
 
     /**
-     * Get the jobPreparationTaskExecutionInfo property: Information about the execution status of the Job Preparation
-     * Task on this Compute Node.
-     *
-     * @return the jobPreparationTaskExecutionInfo value.
-     */
-    @Generated
-    public BatchJobPreparationTaskExecutionDetails getJobPreparationTaskExecutionInfo() {
-        return this.jobPreparationTaskExecutionInfo;
-    }
-
-    /**
-     * Get the jobReleaseTaskExecutionInfo property: Information about the execution status of the Job Release Task on
-     * this Compute Node. This property is set only if the Job Release Task has run on the Compute Node.
-     *
-     * @return the jobReleaseTaskExecutionInfo value.
-     */
-    @Generated
-    public BatchJobReleaseTaskExecutionDetails getJobReleaseTaskExecutionInfo() {
-        return this.jobReleaseTaskExecutionInfo;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -151,5 +129,27 @@ public final class BatchJobPreparationAndReleaseTaskStatus
                     reader.skipChildren();
                 }
             });
+    }
+
+    /**
+     * Get the jobPreparationTaskExecutionInfo property: Information about the execution status of the Job Preparation
+     * Task on this Compute Node.
+     *
+     * @return the jobPreparationTaskExecutionInfo value.
+     */
+    @Generated
+    public BatchJobPreparationTaskExecutionDetails getJobPreparationTaskExecutionInfo() {
+        return this.jobPreparationTaskExecutionInfo;
+    }
+
+    /**
+     * Get the jobReleaseTaskExecutionInfo property: Information about the execution status of the Job Release Task on
+     * this Compute Node. This property is set only if the Job Release Task has run on the Compute Node.
+     *
+     * @return the jobReleaseTaskExecutionInfo value.
+     */
+    @Generated
+    public BatchJobReleaseTaskExecutionDetails getJobReleaseTaskExecutionInfo() {
+        return this.jobReleaseTaskExecutionInfo;
     }
 }

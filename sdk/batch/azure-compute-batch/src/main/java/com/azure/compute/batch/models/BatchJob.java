@@ -54,42 +54,16 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
     private String eTag;
 
     /*
-     * The last modified time of the Job. This is the last time at which the Job level data, such as the Job state or
-     * priority, changed. It does not factor in task-level changes such as adding new Tasks or Tasks changing state.
-     */
-    @Generated
-    private OffsetDateTime lastModified;
-
-    /*
-     * The creation time of the Job.
-     */
-    @Generated
-    private OffsetDateTime creationTime;
-
-    /*
      * The current state of the Job.
      */
     @Generated
     private BatchJobState state;
 
     /*
-     * The time at which the Job entered its current state.
-     */
-    @Generated
-    private OffsetDateTime stateTransitionTime;
-
-    /*
      * The previous state of the Job. This property is not set if the Job is in its initial Active state.
      */
     @Generated
     private BatchJobState previousState;
-
-    /*
-     * The time at which the Job entered its previous state. This property is not set if the Job is in its initial
-     * Active state.
-     */
-    @Generated
-    private OffsetDateTime previousStateTransitionTime;
 
     /*
      * The priority of the Job. Priority values can range from -1000 to 1000, with -1000 being the lowest priority and
@@ -164,12 +138,6 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
     @Generated
     private List<BatchMetadataItem> metadata;
 
-    /*
-     * The execution information for the Job.
-     */
-    @Generated
-    private BatchJobExecutionDetails executionInfo;
-
     /**
      * Get the id property: A string that uniquely identifies the Job within the Account. The ID is case-preserving and
      * case-insensitive (that is, you may not have two IDs within an Account that differ only by case).
@@ -225,25 +193,25 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
     }
 
     /**
-     * Get the lastModified property: The last modified time of the Job. This is the last time at which the Job level
+     * Get the lastModifiedAt property: The last modified time of the Job. This is the last time at which the Job level
      * data, such as the Job state or priority, changed. It does not factor in task-level changes such as adding new
      * Tasks or Tasks changing state.
      *
-     * @return the lastModified value.
+     * @return the lastModifiedAt value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
-        return this.lastModified;
+    public OffsetDateTime getLastModifiedAt() {
+        return this.lastModifiedAt;
     }
 
     /**
-     * Get the creationTime property: The creation time of the Job.
+     * Get the createdAt property: The creation time of the Job.
      *
-     * @return the creationTime value.
+     * @return the createdAt value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
-        return this.creationTime;
+    public OffsetDateTime getCreatedAt() {
+        return this.createdAt;
     }
 
     /**
@@ -257,13 +225,13 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
     }
 
     /**
-     * Get the stateTransitionTime property: The time at which the Job entered its current state.
+     * Get the stateTransitionedAt property: The time at which the Job entered its current state.
      *
-     * @return the stateTransitionTime value.
+     * @return the stateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
-        return this.stateTransitionTime;
+    public OffsetDateTime getStateTransitionedAt() {
+        return this.stateTransitionedAt;
     }
 
     /**
@@ -278,14 +246,14 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
     }
 
     /**
-     * Get the previousStateTransitionTime property: The time at which the Job entered its previous state. This property
+     * Get the previousStateTransitionedAt property: The time at which the Job entered its previous state. This property
      * is not set if the Job is in its initial Active state.
      *
-     * @return the previousStateTransitionTime value.
+     * @return the previousStateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getPreviousStateTransitionTime() {
-        return this.previousStateTransitionTime;
+    public OffsetDateTime getPreviousStateTransitionedAt() {
+        return this.previousStateTransitionedAt;
     }
 
     /**
@@ -473,13 +441,13 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
     }
 
     /**
-     * Get the executionInfo property: The execution information for the Job.
+     * Get the executionDetails property: The execution information for the Job.
      *
-     * @return the executionInfo value.
+     * @return the executionDetails value.
      */
     @Generated
-    public BatchJobExecutionDetails getExecutionInfo() {
-        return this.executionInfo;
+    public BatchJobExecutionDetails getExecutionDetails() {
+        return this.executionDetails;
     }
 
     /**
@@ -515,15 +483,15 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
             String id = null;
             String url = null;
             String eTag = null;
-            OffsetDateTime lastModified = null;
-            OffsetDateTime creationTime = null;
+            OffsetDateTime lastModifiedAt = null;
+            OffsetDateTime createdAt = null;
             BatchJobState state = null;
-            OffsetDateTime stateTransitionTime = null;
+            OffsetDateTime stateTransitionedAt = null;
             BatchPoolDetails poolDetails = null;
             String displayName = null;
             Boolean usesTaskDependencies = null;
             BatchJobState previousState = null;
-            OffsetDateTime previousStateTransitionTime = null;
+            OffsetDateTime previousStateTransitionedAt = null;
             Integer priority = null;
             Boolean allowTaskPreemption = null;
             Integer maxParallelTasks = null;
@@ -536,7 +504,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
             BatchTaskFailureMode taskFailureMode = null;
             BatchJobNetworkConfiguration networkConfiguration = null;
             List<BatchMetadataItem> metadata = null;
-            BatchJobExecutionDetails executionInfo = null;
+            BatchJobExecutionDetails executionDetails = null;
             BatchJobStatistics jobStatistics = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -548,15 +516,15 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
                 } else if ("eTag".equals(fieldName)) {
                     eTag = reader.getString();
                 } else if ("lastModified".equals(fieldName)) {
-                    lastModified = reader
+                    lastModifiedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("creationTime".equals(fieldName)) {
-                    creationTime = reader
+                    createdAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("state".equals(fieldName)) {
                     state = BatchJobState.fromString(reader.getString());
                 } else if ("stateTransitionTime".equals(fieldName)) {
-                    stateTransitionTime = reader
+                    stateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("poolInfo".equals(fieldName)) {
                     poolDetails = BatchPoolDetails.fromJson(reader);
@@ -567,7 +535,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
                 } else if ("previousState".equals(fieldName)) {
                     previousState = BatchJobState.fromString(reader.getString());
                 } else if ("previousStateTransitionTime".equals(fieldName)) {
-                    previousStateTransitionTime = reader
+                    previousStateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("priority".equals(fieldName)) {
                     priority = reader.getNullable(JsonReader::getInt);
@@ -594,7 +562,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
                 } else if ("metadata".equals(fieldName)) {
                     metadata = reader.readArray(reader1 -> BatchMetadataItem.fromJson(reader1));
                 } else if ("executionInfo".equals(fieldName)) {
-                    executionInfo = BatchJobExecutionDetails.fromJson(reader);
+                    executionDetails = BatchJobExecutionDetails.fromJson(reader);
                 } else if ("stats".equals(fieldName)) {
                     jobStatistics = BatchJobStatistics.fromJson(reader);
                 } else {
@@ -605,14 +573,14 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
             deserializedBatchJob.id = id;
             deserializedBatchJob.url = url;
             deserializedBatchJob.eTag = eTag;
-            deserializedBatchJob.lastModified = lastModified;
-            deserializedBatchJob.creationTime = creationTime;
+            deserializedBatchJob.lastModifiedAt = lastModifiedAt;
+            deserializedBatchJob.createdAt = createdAt;
             deserializedBatchJob.state = state;
-            deserializedBatchJob.stateTransitionTime = stateTransitionTime;
+            deserializedBatchJob.stateTransitionedAt = stateTransitionedAt;
             deserializedBatchJob.displayName = displayName;
             deserializedBatchJob.usesTaskDependencies = usesTaskDependencies;
             deserializedBatchJob.previousState = previousState;
-            deserializedBatchJob.previousStateTransitionTime = previousStateTransitionTime;
+            deserializedBatchJob.previousStateTransitionedAt = previousStateTransitionedAt;
             deserializedBatchJob.priority = priority;
             deserializedBatchJob.allowTaskPreemption = allowTaskPreemption;
             deserializedBatchJob.maxParallelTasks = maxParallelTasks;
@@ -625,7 +593,7 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
             deserializedBatchJob.taskFailureMode = taskFailureMode;
             deserializedBatchJob.networkConfiguration = networkConfiguration;
             deserializedBatchJob.metadata = metadata;
-            deserializedBatchJob.executionInfo = executionInfo;
+            deserializedBatchJob.executionDetails = executionDetails;
             deserializedBatchJob.jobStatistics = jobStatistics;
             return deserializedBatchJob;
         });
@@ -731,4 +699,36 @@ public final class BatchJob implements JsonSerializable<BatchJob> {
     public BatchPoolDetails getPoolDetails() {
         return this.poolDetails;
     }
+
+    /*
+     * The last modified time of the Job. This is the last time at which the Job level data, such as the Job state or
+     * priority, changed. It does not factor in task-level changes such as adding new Tasks or Tasks changing state.
+     */
+    @Generated
+    private OffsetDateTime lastModifiedAt;
+
+    /*
+     * The creation time of the Job.
+     */
+    @Generated
+    private OffsetDateTime createdAt;
+
+    /*
+     * The time at which the Job entered its current state.
+     */
+    @Generated
+    private OffsetDateTime stateTransitionedAt;
+
+    /*
+     * The time at which the Job entered its previous state. This property is not set if the Job is in its initial
+     * Active state.
+     */
+    @Generated
+    private OffsetDateTime previousStateTransitionedAt;
+
+    /*
+     * The execution information for the Job.
+     */
+    @Generated
+    private BatchJobExecutionDetails executionDetails;
 }

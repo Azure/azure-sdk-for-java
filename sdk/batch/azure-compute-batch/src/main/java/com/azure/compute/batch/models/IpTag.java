@@ -14,7 +14,7 @@ import java.io.IOException;
  * Contains the IP tag associated with the public IP address.
  */
 @Fluent
-public final class IPTag implements JsonSerializable<IPTag> {
+public final class IpTag implements JsonSerializable<IpTag> {
 
     /*
      * The IP Tag type. Example: FirstPartyUsage.
@@ -29,10 +29,10 @@ public final class IPTag implements JsonSerializable<IPTag> {
     private String tag;
 
     /**
-     * Creates an instance of IPTag class.
+     * Creates an instance of IpTag class.
      */
     @Generated
-    public IPTag() {
+    public IpTag() {
     }
 
     /**
@@ -49,10 +49,10 @@ public final class IPTag implements JsonSerializable<IPTag> {
      * Set the ipTagType property: The IP Tag type. Example: FirstPartyUsage.
      *
      * @param ipTagType the ipTagType value to set.
-     * @return the IPTag object itself.
+     * @return the IpTag object itself.
      */
     @Generated
-    public IPTag setIpTagType(String ipTagType) {
+    public IpTag setIpTagType(String ipTagType) {
         this.ipTagType = ipTagType;
         return this;
     }
@@ -71,10 +71,10 @@ public final class IPTag implements JsonSerializable<IPTag> {
      * Set the tag property: The value of the IP tag associated with the public IP. Example: SQL.
      *
      * @param tag the tag value to set.
-     * @return the IPTag object itself.
+     * @return the IpTag object itself.
      */
     @Generated
-    public IPTag setTag(String tag) {
+    public IpTag setTag(String tag) {
         this.tag = tag;
         return this;
     }
@@ -92,21 +92,21 @@ public final class IPTag implements JsonSerializable<IPTag> {
     }
 
     /**
-     * Reads an instance of IPTag from the JsonReader.
+     * Reads an instance of IpTag from the JsonReader.
      *
      * @param jsonReader The JsonReader being read.
-     * @return An instance of IPTag if the JsonReader was pointing to an instance of it, or null if it was pointing to
+     * @return An instance of IpTag if the JsonReader was pointing to an instance of it, or null if it was pointing to
      * JSON null.
-     * @throws IOException If an error occurs while reading the IPTag.
+     * @throws IOException If an error occurs while reading the IpTag.
      */
     @Generated
-    public static IPTag fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, IPTag::new,
-            (deserializedIPTag, fieldName, reader) -> {
+    public static IpTag fromJson(JsonReader jsonReader) throws IOException {
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, IpTag::new,
+            (deserializedIpTag, fieldName, reader) -> {
                 if ("ipTagType".equals(fieldName)) {
-                    deserializedIPTag.ipTagType = reader.getString();
+                    deserializedIpTag.ipTagType = reader.getString();
                 } else if ("tag".equals(fieldName)) {
-                    deserializedIPTag.tag = reader.getString();
+                    deserializedIpTag.tag = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

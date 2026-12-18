@@ -41,12 +41,6 @@ public final class BatchTaskCreateResult implements JsonSerializable<BatchTaskCr
     private String eTag;
 
     /*
-     * The last modified time of the Task.
-     */
-    @Generated
-    private OffsetDateTime lastModified;
-
-    /*
      * The URL of the Task, if the Task was successfully added.
      */
     @Generated
@@ -103,13 +97,13 @@ public final class BatchTaskCreateResult implements JsonSerializable<BatchTaskCr
     }
 
     /**
-     * Get the lastModified property: The last modified time of the Task.
+     * Get the lastModifiedAt property: The last modified time of the Task.
      *
-     * @return the lastModified value.
+     * @return the lastModifiedAt value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
-        return this.lastModified;
+    public OffsetDateTime getLastModifiedAt() {
+        return this.lastModifiedAt;
     }
 
     /**
@@ -143,7 +137,7 @@ public final class BatchTaskCreateResult implements JsonSerializable<BatchTaskCr
         jsonWriter.writeStringField("taskId", this.taskId);
         jsonWriter.writeStringField("eTag", this.eTag);
         jsonWriter.writeStringField("lastModified",
-            this.lastModified == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastModified));
+            this.lastModifiedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastModifiedAt));
         jsonWriter.writeStringField("location", this.location);
         jsonWriter.writeJsonField("error", this.error);
         return jsonWriter.writeEndObject();
@@ -164,7 +158,7 @@ public final class BatchTaskCreateResult implements JsonSerializable<BatchTaskCr
             BatchTaskAddStatus status = null;
             String taskId = null;
             String eTag = null;
-            OffsetDateTime lastModified = null;
+            OffsetDateTime lastModifiedAt = null;
             String location = null;
             BatchError error = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
@@ -177,7 +171,7 @@ public final class BatchTaskCreateResult implements JsonSerializable<BatchTaskCr
                 } else if ("eTag".equals(fieldName)) {
                     eTag = reader.getString();
                 } else if ("lastModified".equals(fieldName)) {
-                    lastModified = reader
+                    lastModifiedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("location".equals(fieldName)) {
                     location = reader.getString();
@@ -189,10 +183,16 @@ public final class BatchTaskCreateResult implements JsonSerializable<BatchTaskCr
             }
             BatchTaskCreateResult deserializedBatchTaskCreateResult = new BatchTaskCreateResult(status, taskId);
             deserializedBatchTaskCreateResult.eTag = eTag;
-            deserializedBatchTaskCreateResult.lastModified = lastModified;
+            deserializedBatchTaskCreateResult.lastModifiedAt = lastModifiedAt;
             deserializedBatchTaskCreateResult.location = location;
             deserializedBatchTaskCreateResult.error = error;
             return deserializedBatchTaskCreateResult;
         });
     }
+
+    /*
+     * The last modified time of the Task.
+     */
+    @Generated
+    private OffsetDateTime lastModifiedAt;
 }
