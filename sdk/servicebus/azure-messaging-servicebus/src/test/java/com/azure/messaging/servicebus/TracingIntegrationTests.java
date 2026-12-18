@@ -41,7 +41,9 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.CountDownLatch;
@@ -759,18 +761,20 @@ public class TracingIntegrationTests extends IntegrationTestBase {
     @Test
     public void sendAndProcessParallel() throws InterruptedException {
         int messageCount = 10;
-        StepVerifier.create(sender.createMessageBatch().doOnNext(batch -> {
-            for (int i = 0; i < messageCount; i++) {
-                batch.tryAddMessage(new ServiceBusMessage(CONTENTS_BYTES).setMessageId(UUID.randomUUID().toString()));
-            }
-        }).flatMap(batch -> {
-            logMessages(batch.getMessages(), sender.getEntityPath(), "sending");
-            return sender.sendMessages(batch);
-        })).expectComplete().verify(TIMEOUT);
+        List<ServiceBusMessage> messages = createMessages(messageCount);
+        StepVerifier
+            .create(sender.createMessageBatch().doOnNext(batch -> addMessages(batch, messages)).flatMap(batch -> {
+                logMessages(batch.getMessages(), sender.getEntityPath(), "sending");
+                return sender.sendMessages(batch);
+            }))
+            .expectComplete()
+            .verify(TIMEOUT);
 
+        // queue-0 is shared with other tests, so only count spans for the messages sent by this test.
+        Set<String> messageIds = getMessageIds(messages);
+        Set<String> messageSpanIds = getMessageSpanIds(messages);
         CountDownLatch processedFound = new CountDownLatch(messageCount * 2);
-        spanProcessor.notifyIfCondition(processedFound,
-            span -> span.getName().equals("ServiceBus.process") || span.getName().equals("ServiceBus.complete"));
+        countOwnProcessAndCompleteSpans(processedFound, messageSpanIds);
 
         final ServiceBusClientBuilder processorBuilder = getAuthenticatedBuilder();
         processor = toClose(processorBuilder.clientOptions(clientOptions)
@@ -778,6 +782,10 @@ public class TracingIntegrationTests extends IntegrationTestBase {
             .queueName(getQueueName(0))
             .maxConcurrentCalls(messageCount)
             .processMessage(mc -> {
+                if (!messageIds.contains(mc.getMessage().getMessageId())) {
+                    return;
+                }
+
                 logMessage(mc.getMessage(), processor.getQueueName(), "processing");
                 String traceparent = (String) mc.getMessage().getApplicationProperties().get("traceparent");
                 String traceId = Span.current().getSpanContext().getTraceId();
@@ -793,22 +801,22 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         assertTrue(processedFound.await(30, TimeUnit.SECONDS));
         processor.stop();
 
-        List<ReadableSpan> spans = spanProcessor.getEndedSpans();
-        assertSettledVsProcessed(findSpans(spans, "ServiceBus.complete"), findSpans(spans, "ServiceBus.process"),
-            messageCount);
+        assertOwnSettledVsProcessed(spanProcessor.getEndedSpans(), messageSpanIds, messageCount);
     }
 
     @Test
     public void sendAndProcessParallelNoAutoComplete() throws InterruptedException {
         int messageCount = 5;
-        StepVerifier.create(sender.createMessageBatch().doOnNext(batch -> {
-            for (int i = 0; i < messageCount; i++) {
-                batch.tryAddMessage(new ServiceBusMessage(CONTENTS_BYTES));
-            }
-        }).flatMap(batch -> sender.sendMessages(batch))).expectComplete().verify(TIMEOUT);
+        List<ServiceBusMessage> messages = createMessages(messageCount);
+        StepVerifier.create(sender.createMessageBatch()
+            .doOnNext(batch -> addMessages(batch, messages))
+            .flatMap(batch -> sender.sendMessages(batch))).expectComplete().verify(TIMEOUT);
 
+        // queue-0 is shared with other tests, so only count spans for the messages sent by this test.
+        Set<String> messageIds = getMessageIds(messages);
+        Set<String> messageSpanIds = getMessageSpanIds(messages);
         CountDownLatch processedFound = new CountDownLatch(messageCount);
-        spanProcessor.notifyIfCondition(processedFound, span -> span.getName().equals("ServiceBus.process"));
+        spanProcessor.notifyIfCondition(processedFound, span -> isProcessSpanFor(span, messageSpanIds));
 
         final ServiceBusClientBuilder processorBuilder = getAuthenticatedBuilder();
         processor = toClose(processorBuilder.clientOptions(clientOptions)
@@ -817,11 +825,13 @@ public class TracingIntegrationTests extends IntegrationTestBase {
             .maxConcurrentCalls(messageCount)
             .disableAutoComplete()
             .processMessage(mc -> {
-                String traceparent = (String) mc.getMessage().getApplicationProperties().get("traceparent");
-                String traceId = Span.current().getSpanContext().getTraceId();
+                if (messageIds.contains(mc.getMessage().getMessageId())) {
+                    String traceparent = (String) mc.getMessage().getApplicationProperties().get("traceparent");
+                    String traceId = Span.current().getSpanContext().getTraceId();
 
-                // context created for the message and current are the same
-                assertTrue(traceparent.startsWith("00-" + traceId));
+                    // context created for the message and current are the same
+                    assertTrue(traceparent.startsWith("00-" + traceId));
+                }
                 mc.complete();
             })
             .processError(e -> fail("unexpected error", e.getException()))
@@ -831,9 +841,78 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         assertTrue(processedFound.await(20, TimeUnit.SECONDS));
         processor.stop();
 
-        List<ReadableSpan> spans = spanProcessor.getEndedSpans();
-        assertSettledVsProcessed(findSpans(spans, "ServiceBus.complete"), findSpans(spans, "ServiceBus.process"),
-            messageCount);
+        assertOwnSettledVsProcessed(spanProcessor.getEndedSpans(), messageSpanIds, messageCount);
+    }
+
+    private static List<ServiceBusMessage> createMessages(int messageCount) {
+        List<ServiceBusMessage> messages = new ArrayList<>(messageCount);
+        for (int i = 0; i < messageCount; i++) {
+            messages.add(new ServiceBusMessage(CONTENTS_BYTES).setMessageId(UUID.randomUUID().toString()));
+        }
+        return messages;
+    }
+
+    private static void addMessages(ServiceBusMessageBatch batch, List<ServiceBusMessage> messages) {
+        for (ServiceBusMessage message : messages) {
+            assertTrue(batch.tryAddMessage(message), "Message should fit in the batch.");
+        }
+    }
+
+    private static Set<String> getMessageIds(List<ServiceBusMessage> messages) {
+        return messages.stream().map(ServiceBusMessage::getMessageId).collect(Collectors.toSet());
+    }
+
+    private static Set<String> getMessageSpanIds(List<ServiceBusMessage> messages) {
+        return messages.stream()
+            .map(m -> m.getApplicationProperties().get("traceparent").toString().substring(36, 52))
+            .collect(Collectors.toSet());
+    }
+
+    private static boolean isProcessSpanFor(ReadableSpan span, Set<String> messageSpanIds) {
+        return span.getName().equals("ServiceBus.process")
+            && messageSpanIds.contains(span.getParentSpanContext().getSpanId());
+    }
+
+    /**
+     * Counts down once for each process span of the given messages and once for the first complete span under each
+     * of them. A complete span can end before or after its process span, so both orders are matched. Duplicate
+     * settlements are left to {@link #assertSettledVsProcessed(List, List, int)}.
+     */
+    private void countOwnProcessAndCompleteSpans(CountDownLatch latch, Set<String> messageSpanIds) {
+        Set<String> ownProcessSpanIds = new HashSet<>();
+        Set<String> countedCompleteParentIds = new HashSet<>();
+        Set<String> pendingCompleteParentIds = new HashSet<>();
+        spanProcessor.notifyIfCondition(latch, span -> {
+            synchronized (ownProcessSpanIds) {
+                if (isProcessSpanFor(span, messageSpanIds)) {
+                    String spanId = span.getSpanContext().getSpanId();
+                    ownProcessSpanIds.add(spanId);
+                    if (pendingCompleteParentIds.remove(spanId) && countedCompleteParentIds.add(spanId)) {
+                        latch.countDown();
+                    }
+                    return true;
+                }
+
+                if (span.getName().equals("ServiceBus.complete")) {
+                    String parentId = span.getParentSpanContext().getSpanId();
+                    if (ownProcessSpanIds.contains(parentId)) {
+                        return countedCompleteParentIds.add(parentId);
+                    }
+                    pendingCompleteParentIds.add(parentId);
+                }
+                return false;
+            }
+        });
+    }
+
+    private void assertOwnSettledVsProcessed(List<ReadableSpan> spans, Set<String> messageSpanIds, int expectedCount) {
+        List<ReadableSpan> processed
+            = spans.stream().filter(span -> isProcessSpanFor(span, messageSpanIds)).collect(Collectors.toList());
+        List<ReadableSpan> settled = findSpans(spans, "ServiceBus.complete").stream()
+            .filter(span -> findParent(span, processed) != null)
+            .collect(Collectors.toList());
+
+        assertSettledVsProcessed(settled, processed, expectedCount);
     }
 
     @Test

@@ -54,6 +54,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -343,8 +344,20 @@ public final class TestUtils {
             assumeTrue(tokenCredential != null,
                 "Test required to run on Azure Pipelines that is configured with service connections federated identity.");
 
-            return request -> Mono.defer(() -> tokenCredential.getToken(request))
-                .subscribeOn(Schedulers.boundedElastic());
+            // Use the sync token path so each request blocks only its own worker. The async path can run a sibling's
+            // blocking OIDC request on this worker, which subscribeOn interrupts when this token completes.
+            // Serialize requests so concurrent cold-start callers reuse the first token instead of each replacing
+            // the credential's MSAL client. Cancellation, such as an AMQP try timeout, is not propagated, so an
+            // in-flight request still caches its token for the retry instead of being interrupted.
+            final ReentrantLock tokenLock = new ReentrantLock();
+            return request -> Mono.fromFuture(() -> Mono.fromCallable(() -> {
+                tokenLock.lock();
+                try {
+                    return tokenCredential.getTokenSync(request);
+                } finally {
+                    tokenLock.unlock();
+                }
+            }).subscribeOn(Schedulers.boundedElastic()).toFuture(), true);
         });
     }
 

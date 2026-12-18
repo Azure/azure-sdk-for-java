@@ -72,7 +72,8 @@ public abstract class IntegrationTestBase extends TestProxyTestBase {
     private List<AutoCloseable> toClose = new ArrayList<>();
     private String testName;
     private final Scheduler scheduler = Schedulers.parallel();
-    private final AtomicReference<TokenCredential> credentialCached = new AtomicReference<>();
+    // Shared so tests reuse cached tokens instead of exchanging a new OIDC assertion within each AMQP try timeout.
+    private static final AtomicReference<TokenCredential> CREDENTIAL_CACHED = new AtomicReference<>();
 
     protected static final byte[] CONTENTS_BYTES = "Some-contents".getBytes(StandardCharsets.UTF_8);
     protected String sessionId;
@@ -184,7 +185,7 @@ public abstract class IntegrationTestBase extends TestProxyTestBase {
         if (mode == TestMode.LIVE) {
             final String fullyQualifiedDomainName = TestUtils.getFullyQualifiedDomainName(false);
             assumeTrue(!CoreUtils.isNullOrEmpty(fullyQualifiedDomainName), "FullyQualifiedDomainName is not set.");
-            final TokenCredential credential = TestUtils.getPipelineCredential(credentialCached);
+            final TokenCredential credential = TestUtils.getPipelineCredential(CREDENTIAL_CACHED);
             return builder.credential(fullyQualifiedDomainName, credential);
         } else if (mode == TestMode.RECORD) {
             final String connectionString = TestUtils.getConnectionString(false);

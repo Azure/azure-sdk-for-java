@@ -79,7 +79,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
     private static final AtomicLong OWNER_LEVEL = new AtomicLong();
 
-    private final AtomicReference<TokenCredential> cachedCredential = new AtomicReference<>();
+    private static final AtomicReference<TokenCredential> CACHED_CREDENTIAL = new AtomicReference<>();
     private static final AttributeKey<String> OPERATION_NAME_ATTRIBUTE
         = AttributeKey.stringKey("messaging.operation.name");
     private static final AttributeKey<String> OPERATION_TYPE_ATTRIBUTE
@@ -258,7 +258,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
 
         EventHubBufferedProducerAsyncClient bufferedProducer
             = toClose(new EventHubBufferedProducerClientBuilder().clientOptions(getClientOptions())
-                .credential(TestUtils.getPipelineCredential(cachedCredential))
+                .credential(TestUtils.getPipelineCredential(CACHED_CREDENTIAL))
                 .eventHubName(getEventHubName())
                 .fullyQualifiedNamespace(getFullyQualifiedDomainName())
                 .onSendBatchFailed(failed -> fail("Exception occurred while sending messages." + failed.getThrowable()))
