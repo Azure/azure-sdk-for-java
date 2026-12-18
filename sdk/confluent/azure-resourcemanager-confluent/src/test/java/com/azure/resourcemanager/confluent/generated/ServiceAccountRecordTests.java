@@ -12,16 +12,16 @@ public final class ServiceAccountRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceAccountRecord model = BinaryData.fromString(
-            "{\"kind\":\"kvtkkg\",\"id\":\"qwjygvja\",\"metadata\":{\"self\":\"lmhvkzuhbxv\",\"resource_name\":\"hgsopbyrqufegx\",\"created_at\":\"wz\",\"updated_at\":\"nhlmctlpdng\",\"deleted_at\":\"vgbmhr\"},\"display_name\":\"kw\",\"description\":\"ijejvegrhbpn\"}")
+            "{\"kind\":\"nhlmctlpdng\",\"id\":\"vgbmhr\",\"metadata\":{\"self\":\"wmyijejveg\",\"resource_name\":\"bpnaixexccbdre\",\"created_at\":\"hcexdrrvqa\",\"updated_at\":\"kghtpwijnh\",\"deleted_at\":\"svfycxzbfv\"},\"display_name\":\"wvrvmtg\",\"description\":\"ppyostronzmyhgf\"}")
             .toObject(ServiceAccountRecord.class);
-        Assertions.assertEquals("kvtkkg", model.kind());
-        Assertions.assertEquals("qwjygvja", model.id());
-        Assertions.assertEquals("lmhvkzuhbxv", model.metadata().self());
-        Assertions.assertEquals("hgsopbyrqufegx", model.metadata().resourceName());
-        Assertions.assertEquals("wz", model.metadata().createdAt());
-        Assertions.assertEquals("nhlmctlpdng", model.metadata().updatedAt());
-        Assertions.assertEquals("vgbmhr", model.metadata().deletedAt());
-        Assertions.assertEquals("kw", model.displayName());
-        Assertions.assertEquals("ijejvegrhbpn", model.description());
+        Assertions.assertEquals("nhlmctlpdng", model.kind());
+        Assertions.assertEquals("vgbmhr", model.id());
+        Assertions.assertEquals("wmyijejveg", model.metadata().self());
+        Assertions.assertEquals("bpnaixexccbdre", model.metadata().resourceName());
+        Assertions.assertEquals("hcexdrrvqa", model.metadata().createdAt());
+        Assertions.assertEquals("kghtpwijnh", model.metadata().updatedAt());
+        Assertions.assertEquals("svfycxzbfv", model.metadata().deletedAt());
+        Assertions.assertEquals("wvrvmtg", model.displayName());
+        Assertions.assertEquals("ppyostronzmyhgf", model.description());
     }
 }

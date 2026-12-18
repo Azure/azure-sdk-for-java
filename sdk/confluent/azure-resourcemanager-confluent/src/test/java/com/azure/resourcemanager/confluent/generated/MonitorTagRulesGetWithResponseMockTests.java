@@ -22,7 +22,7 @@ public final class MonitorTagRulesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":false,\"sendActivityLogs\":false,\"filteringTags\":[{\"name\":\"wexjkmfxapjwogq\",\"value\":\"o\",\"action\":\"Include\"}]}},\"id\":\"dcdab\",\"name\":\"qwpwyawbzasqbuc\",\"type\":\"jg\"}";
+            = "{\"properties\":{\"provisioningState\":\"Creating\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":true,\"sendActivityLogs\":false,\"filteringTags\":[{\"name\":\"izakak\",\"value\":\"kjpdnjzhajo\",\"action\":\"Exclude\"},{\"name\":\"hjlmu\",\"value\":\"xprimrsop\",\"action\":\"Include\"}]}},\"id\":\"cjmeislstvasy\",\"name\":\"wxdzaumweoohgu\",\"type\":\"fuzboyjathwtzolb\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,15 +32,14 @@ public final class MonitorTagRulesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MonitorTagRule response = manager.monitorTagRules()
-            .getWithResponse("nmokayzejnhlbk", "bzpcpiljhahzvec", "ndbnwieh", "lewjwiuubwef",
-                com.azure.core.util.Context.NONE)
+            .getWithResponse("ucb", "qtgdqohmcwsl", "riz", "tpwb", com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertTrue(response.properties().logRules().sendAadLogs());
-        Assertions.assertFalse(response.properties().logRules().sendSubscriptionLogs());
+        Assertions.assertTrue(response.properties().logRules().sendSubscriptionLogs());
         Assertions.assertFalse(response.properties().logRules().sendActivityLogs());
-        Assertions.assertEquals("wexjkmfxapjwogq", response.properties().logRules().filteringTags().get(0).name());
-        Assertions.assertEquals("o", response.properties().logRules().filteringTags().get(0).value());
-        Assertions.assertEquals(TagAction.INCLUDE, response.properties().logRules().filteringTags().get(0).action());
+        Assertions.assertEquals("izakak", response.properties().logRules().filteringTags().get(0).name());
+        Assertions.assertEquals("kjpdnjzhajo", response.properties().logRules().filteringTags().get(0).value());
+        Assertions.assertEquals(TagAction.EXCLUDE, response.properties().logRules().filteringTags().get(0).action());
     }
 }

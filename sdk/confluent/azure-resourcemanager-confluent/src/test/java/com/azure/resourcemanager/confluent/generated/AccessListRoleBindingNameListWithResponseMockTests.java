@@ -24,7 +24,7 @@ public final class AccessListRoleBindingNameListWithResponseMockTests {
     @Test
     public void testListRoleBindingNameListWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"mlbemy\",\"metadata\":{\"first\":\"riuxegthortuda\",\"last\":\"pjfe\",\"prev\":\"erppt\",\"next\":\"gqnzm\",\"total_size\":2012519510},\"data\":[\"ialwc\",\"gckbb\",\"ccgzpraoxnyu\",\"fa\"]}";
+            = "{\"kind\":\"vodrrslblxydkxr\",\"metadata\":{\"first\":\"bxiwkgfbqljn\",\"last\":\"hychocokuleh\",\"prev\":\"qlrqffaweyurk\",\"next\":\"y\",\"total_size\":662993818},\"data\":[\"vjuqdbrxmrgchb\"]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,18 +34,19 @@ public final class AccessListRoleBindingNameListWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AccessRoleBindingNameListSuccessResponse response = manager.access()
-            .listRoleBindingNameListWithResponse("jpds", "zakuejk",
-                new ListAccessRequestModel().withSearchFilters(mapOf("cvovjufyc", "iztjof")),
+            .listRoleBindingNameListWithResponse("ookrtalvnbw", "pbeme",
+                new ListAccessRequestModel().withSearchFilters(mapOf("nqodxahhxhq", "lvdjjukyr", "v",
+                    "aqnvzoqgyipemchg", "h", "czuejdtxptl", "qawmoaianc", "zhomewjjstliu")),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("mlbemy", response.kind());
-        Assertions.assertEquals("riuxegthortuda", response.metadata().first());
-        Assertions.assertEquals("pjfe", response.metadata().last());
-        Assertions.assertEquals("erppt", response.metadata().prev());
-        Assertions.assertEquals("gqnzm", response.metadata().next());
-        Assertions.assertEquals(2012519510, response.metadata().totalSize());
-        Assertions.assertEquals("ialwc", response.data().get(0));
+        Assertions.assertEquals("vodrrslblxydkxr", response.kind());
+        Assertions.assertEquals("bxiwkgfbqljn", response.metadata().first());
+        Assertions.assertEquals("hychocokuleh", response.metadata().last());
+        Assertions.assertEquals("qlrqffaweyurk", response.metadata().prev());
+        Assertions.assertEquals("y", response.metadata().next());
+        Assertions.assertEquals(662993818, response.metadata().totalSize());
+        Assertions.assertEquals("vjuqdbrxmrgchb", response.data().get(0));
     }
 
     // Use "Map.of" if available

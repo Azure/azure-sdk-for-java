@@ -22,7 +22,7 @@ public final class OrganizationsGetEnvironmentByIdWithResponseMockTests {
     @Test
     public void testGetEnvironmentByIdWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"fg\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"bbnz\",\"resourceName\":\"yknapqofyuicdh\",\"createdTimestamp\":\"dyb\",\"updatedTimestamp\":\"gbdvibidmhmwff\",\"deletedTimestamp\":\"fmuvapckccr\"}},\"id\":\"weyoxoy\",\"name\":\"ukphaimmoiroq\",\"type\":\"oshbragapyy\"}";
+            = "{\"kind\":\"c\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"sp\",\"resourceName\":\"ssdfpp\",\"createdTimestamp\":\"gt\",\"updatedTimestamp\":\"yujtvczkcnyx\",\"deletedTimestamp\":\"munjdxvglnkvx\"}},\"id\":\"paglqivbgk\",\"name\":\"vkhpzvuqdflvo\",\"type\":\"iypfp\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,15 +32,15 @@ public final class OrganizationsGetEnvironmentByIdWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SCEnvironmentRecord response = manager.organizations()
-            .getEnvironmentByIdWithResponse("op", "hbzxli", "hrdd", com.azure.core.util.Context.NONE)
+            .getEnvironmentByIdWithResponse("huxy", "rjvmtygjbmzyosp", "p", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("fg", response.kind());
+        Assertions.assertEquals("c", response.kind());
         Assertions.assertEquals(Package.ADVANCED, response.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("bbnz", response.metadata().self());
-        Assertions.assertEquals("yknapqofyuicdh", response.metadata().resourceName());
-        Assertions.assertEquals("dyb", response.metadata().createdTimestamp());
-        Assertions.assertEquals("gbdvibidmhmwff", response.metadata().updatedTimestamp());
-        Assertions.assertEquals("fmuvapckccr", response.metadata().deletedTimestamp());
+        Assertions.assertEquals("sp", response.metadata().self());
+        Assertions.assertEquals("ssdfpp", response.metadata().resourceName());
+        Assertions.assertEquals("gt", response.metadata().createdTimestamp());
+        Assertions.assertEquals("yujtvczkcnyx", response.metadata().updatedTimestamp());
+        Assertions.assertEquals("munjdxvglnkvx", response.metadata().deletedTimestamp());
     }
 }

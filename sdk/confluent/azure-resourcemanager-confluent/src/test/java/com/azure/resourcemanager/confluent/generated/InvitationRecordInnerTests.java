@@ -12,19 +12,19 @@ public final class InvitationRecordInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InvitationRecordInner model = BinaryData.fromString(
-            "{\"kind\":\"uswdv\",\"id\":\"ybycnunvj\",\"metadata\":{\"self\":\"kfawnopqgikyz\",\"resource_name\":\"txdyuxzejntpsew\",\"created_at\":\"oi\",\"updated_at\":\"ukry\",\"deleted_at\":\"tqmieox\"},\"email\":\"ggufhyaomtb\",\"auth_type\":\"havgrvk\",\"status\":\"ovjzhpjbibgjmfx\",\"accepted_at\":\"vfcluyovwxnbkfe\",\"expires_at\":\"xscyhwzdgirujbz\"}")
+            "{\"kind\":\"ffiakp\",\"id\":\"qqmtedltmmji\",\"metadata\":{\"self\":\"ozphvwauyqncygu\",\"resource_name\":\"vipmdscwxqupevzh\",\"created_at\":\"totxhojujb\",\"updated_at\":\"elmcuvhixbjxyfw\",\"deleted_at\":\"lrcoolsttpki\"},\"email\":\"kbnujr\",\"auth_type\":\"vtylbfpncu\",\"status\":\"oiwiithtywub\",\"accepted_at\":\"bihwqknfdnt\",\"expires_at\":\"chrdgoihxumwcto\"}")
             .toObject(InvitationRecordInner.class);
-        Assertions.assertEquals("uswdv", model.kind());
-        Assertions.assertEquals("ybycnunvj", model.id());
-        Assertions.assertEquals("kfawnopqgikyz", model.metadata().self());
-        Assertions.assertEquals("txdyuxzejntpsew", model.metadata().resourceName());
-        Assertions.assertEquals("oi", model.metadata().createdAt());
-        Assertions.assertEquals("ukry", model.metadata().updatedAt());
-        Assertions.assertEquals("tqmieox", model.metadata().deletedAt());
-        Assertions.assertEquals("ggufhyaomtb", model.email());
-        Assertions.assertEquals("havgrvk", model.authType());
-        Assertions.assertEquals("ovjzhpjbibgjmfx", model.status());
-        Assertions.assertEquals("vfcluyovwxnbkfe", model.acceptedAt());
-        Assertions.assertEquals("xscyhwzdgirujbz", model.expiresAt());
+        Assertions.assertEquals("ffiakp", model.kind());
+        Assertions.assertEquals("qqmtedltmmji", model.id());
+        Assertions.assertEquals("ozphvwauyqncygu", model.metadata().self());
+        Assertions.assertEquals("vipmdscwxqupevzh", model.metadata().resourceName());
+        Assertions.assertEquals("totxhojujb", model.metadata().createdAt());
+        Assertions.assertEquals("elmcuvhixbjxyfw", model.metadata().updatedAt());
+        Assertions.assertEquals("lrcoolsttpki", model.metadata().deletedAt());
+        Assertions.assertEquals("kbnujr", model.email());
+        Assertions.assertEquals("vtylbfpncu", model.authType());
+        Assertions.assertEquals("oiwiithtywub", model.status());
+        Assertions.assertEquals("bihwqknfdnt", model.acceptedAt());
+        Assertions.assertEquals("chrdgoihxumwcto", model.expiresAt());
     }
 }

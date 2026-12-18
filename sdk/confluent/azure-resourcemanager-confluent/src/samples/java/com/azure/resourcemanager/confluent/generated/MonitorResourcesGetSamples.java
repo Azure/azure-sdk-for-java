@@ -9,7 +9,7 @@ package com.azure.resourcemanager.confluent.generated;
  */
 public final class MonitorResourcesGetSamples {
     /*
-     * x-ms-original-file: 2026-10-21-preview/MonitorResources_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-10-preview/MonitorResources_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: MonitorResources_Get_MaximumSet.

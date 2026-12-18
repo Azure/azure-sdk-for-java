@@ -13,27 +13,26 @@ public final class AccessInviteUserAccountModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessInviteUserAccountModel model = BinaryData.fromString(
-            "{\"organizationId\":\"mvzzbtdcqvp\",\"email\":\"yujviylwdshfssn\",\"upn\":\"gy\",\"invitedUserDetails\":{\"invitedEmail\":\"ymsgaojfmwnc\",\"auth_type\":\"mrfhirctymox\"}}")
+            "{\"organizationId\":\"zj\",\"email\":\"udfdlwgg\",\"upn\":\"sb\",\"invitedUserDetails\":{\"invitedEmail\":\"vvt\",\"auth_type\":\"einqf\"}}")
             .toObject(AccessInviteUserAccountModel.class);
-        Assertions.assertEquals("mvzzbtdcqvp", model.organizationId());
-        Assertions.assertEquals("yujviylwdshfssn", model.email());
-        Assertions.assertEquals("gy", model.upn());
-        Assertions.assertEquals("ymsgaojfmwnc", model.invitedUserDetails().invitedEmail());
-        Assertions.assertEquals("mrfhirctymox", model.invitedUserDetails().authType());
+        Assertions.assertEquals("zj", model.organizationId());
+        Assertions.assertEquals("udfdlwgg", model.email());
+        Assertions.assertEquals("sb", model.upn());
+        Assertions.assertEquals("vvt", model.invitedUserDetails().invitedEmail());
+        Assertions.assertEquals("einqf", model.invitedUserDetails().authType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AccessInviteUserAccountModel model = new AccessInviteUserAccountModel().withOrganizationId("mvzzbtdcqvp")
-            .withEmail("yujviylwdshfssn")
-            .withUpn("gy")
-            .withInvitedUserDetails(
-                new AccessInvitedUserDetails().withInvitedEmail("ymsgaojfmwnc").withAuthType("mrfhirctymox"));
+        AccessInviteUserAccountModel model = new AccessInviteUserAccountModel().withOrganizationId("zj")
+            .withEmail("udfdlwgg")
+            .withUpn("sb")
+            .withInvitedUserDetails(new AccessInvitedUserDetails().withInvitedEmail("vvt").withAuthType("einqf"));
         model = BinaryData.fromObject(model).toObject(AccessInviteUserAccountModel.class);
-        Assertions.assertEquals("mvzzbtdcqvp", model.organizationId());
-        Assertions.assertEquals("yujviylwdshfssn", model.email());
-        Assertions.assertEquals("gy", model.upn());
-        Assertions.assertEquals("ymsgaojfmwnc", model.invitedUserDetails().invitedEmail());
-        Assertions.assertEquals("mrfhirctymox", model.invitedUserDetails().authType());
+        Assertions.assertEquals("zj", model.organizationId());
+        Assertions.assertEquals("udfdlwgg", model.email());
+        Assertions.assertEquals("sb", model.upn());
+        Assertions.assertEquals("vvt", model.invitedUserDetails().invitedEmail());
+        Assertions.assertEquals("einqf", model.invitedUserDetails().authType());
     }
 }

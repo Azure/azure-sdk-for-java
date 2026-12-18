@@ -1,14 +1,17 @@
 # Release History
 
-## 1.3.0-beta.4 (Unreleased)
+## 1.3.0-beta.4 (2026-12-17)
+
+- Azure Resource Manager Confluent client library for Java. This package contains Microsoft Azure SDK for Confluent Management SDK.  Package api-version 2026-12-10-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.Confluent to `2026-12-10-preview`.
 
-### Bugs Fixed
+#### `models.OfferDetail` was modified
 
-### Other Changes
+* `saasResourceId()` was added
+* `withSaasResourceId(java.lang.String)` was added
 
 ## 1.3.0-beta.3 (2026-12-08)
 
