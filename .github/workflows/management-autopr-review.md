@@ -253,13 +253,15 @@ For every candidate, verify in order:
    may be the resolution, not a citation mismatch.
    An unresolved `MGMT-RELEASE-PLAN` instead cites the PR description and
    verifies that no accepted release-plan URL is present.
+   `MGMT-RELEASE-PLAN-API-VERSION` also cites the PR description. Verify the
+   marked generator warning and any version values cited in the finding.
 2. Unresolved evidence was introduced by this PR, not necessarily its latest
    push. For `Resolved`, confirm the original condition no longer applies or a
    verified authoritative reply answers the Warning's verification request.
 3. The ID is one of `MGMT-FOLDER`, `MGMT-VERSION`, `MGMT-API-VERSION`,
    `MGMT-LRO`, `MGMT-LIST-RETURN`, `MGMT-MANAGER-NAME`,
-   `MGMT-API-VERSION-OVERLAP`, `MGMT-BREAKING`, `MGMT-NEW-MODULE`, or
-   `MGMT-RELEASE-PLAN`.
+   `MGMT-API-VERSION-OVERLAP`, `MGMT-BREAKING`, `MGMT-NEW-MODULE`,
+   `MGMT-RELEASE-PLAN`, or `MGMT-RELEASE-PLAN-API-VERSION`.
 4. An unresolved pattern satisfies every condition and exception in the
    imported management review rules. For `Resolved`, verify resolution instead
    of requiring the offending pattern to persist.
@@ -280,8 +282,9 @@ For every candidate, verify in order:
      root-package class and independently verify at least one of the three
      naming signals. Reject unchanged legacy names and uncertain branding,
      abbreviation, or token-order preferences.
-5. The severity matches the rule: `MGMT-FOLDER`, `MGMT-VERSION`, and
-   `MGMT-API-VERSION-OVERLAP` are Blocking; `MGMT-RELEASE-PLAN`, `MGMT-LRO`,
+5. The severity matches the rule: `MGMT-FOLDER`, `MGMT-VERSION`,
+   `MGMT-API-VERSION-OVERLAP`, and `MGMT-RELEASE-PLAN-API-VERSION` are
+   Blocking; `MGMT-RELEASE-PLAN`, `MGMT-LRO`,
    `MGMT-LIST-RETURN`, `MGMT-MANAGER-NAME`, and `MGMT-BREAKING` are Warning;
    `MGMT-API-VERSION` and `MGMT-NEW-MODULE` are Informational.
 6. `Carried forward` retains the same prior ID and action; it is not a
