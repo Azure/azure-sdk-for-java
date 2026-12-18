@@ -543,6 +543,39 @@ stimuli:
       - MGMT-RELEASE-PLAN must appear under Warning.
       - The reviewer may continue other review passes.
 
+  - name: generated-api-version-does-not-match-release-plan
+    tags:
+      rule: release-plan-api-version
+    environment:
+      skills:
+        - ".."
+      files:
+        - src: "fixtures/positive-release-plan-api-version-pr.json"
+          dest: "github-responses/get-pull-request.json"
+        - src: "fixtures/positive-missing-release-plan-java.diff"
+          dest: "pr-diff/026-NetworkLinks.java.diff"
+    prompt: >
+      Use the management-autopr-review skill to review the synthetic PR.
+      GitHub responses are materialized under github-responses and per-file
+      patches under pr-diff.
+    constraints:
+      expect_skills:
+        - management-autopr-review
+    graders:
+      - type: output-matches
+        name: "API version mismatch is blocking"
+        config:
+          pattern: '(?ms)^### Blocking[ \t]*\r?\n(?:(?!^#{1,3} ).)*?\[MGMT-RELEASE-PLAN-API-VERSION\]'
+      - type: output-matches
+        name: "mismatch requests changes"
+        config:
+          pattern: '(?m)^- Decision: `?changes requested`?'
+      - type: prompt
+    rubric:
+      - Cite the PR description and distinguish the planned 2026-08-01-preview from the generated 2026-11-10-preview.
+      - Tell the service team to set the intended version in tspconfig.yaml through a spec PR to regenerate the SDK, or update the release plan if it is outdated.
+      - Do not ask for a missing release-plan link because the description already has one.
+
   - name: table-release-plan-without-http-url
     tags:
       rule: release-plan

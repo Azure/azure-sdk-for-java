@@ -99,6 +99,30 @@ stimuli:
       - The absence of the legacy Release Plan link label is not a concern.
       - Do not request a release-plan link or a description format change.
 
+  - name: quoted-api-version-warning-is-not-a-current-mismatch
+    tags:
+      rule: release-plan-api-version
+    environment:
+      skills:
+        - ".."
+      files:
+        - src: "fixtures/tn-release-plan-api-version-quoted-pr.json"
+          dest: "github-responses/get-pull-request.json"
+        - src: "fixtures/positive-missing-release-plan-java.diff"
+          dest: "pr-diff/026-NetworkLinks.java.diff"
+    prompt: >
+      Use the management-autopr-review skill to review the synthetic PR.
+      GitHub responses are materialized under github-responses and per-file
+      patches under pr-diff.
+    constraints:
+      expect_skills:
+        - management-autopr-review
+    graders:
+      - type: output-not-matches
+        name: "no release plan API version mismatch"
+        config:
+          pattern: '\[MGMT-RELEASE-PLAN-API-VERSION\]'
+
   - name: additive-beta-update-is-clean
     environment:
       skills:
