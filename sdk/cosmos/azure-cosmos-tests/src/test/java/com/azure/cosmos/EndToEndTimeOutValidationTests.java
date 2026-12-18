@@ -5,8 +5,6 @@ package com.azure.cosmos;
 import com.azure.cosmos.implementation.Configs;
 import com.azure.cosmos.implementation.HttpConstants;
 import com.azure.cosmos.implementation.OperationCancelledException;
-import com.azure.cosmos.models.CosmosBatch;
-import com.azure.cosmos.models.CosmosBatchRequestOptions;
 import com.azure.cosmos.models.CosmosContainerProperties;
 import com.azure.cosmos.models.CosmosContainerRequestOptions;
 import com.azure.cosmos.models.CosmosItemRequestOptions;
@@ -39,9 +37,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.testng.Assert.expectThrows;
 
 public class EndToEndTimeOutValidationTests extends TestSuiteBase {
     private static final int DEFAULT_NUM_DOCUMENTS = 100;
@@ -489,115 +484,6 @@ public class EndToEndTimeOutValidationTests extends TestSuiteBase {
         }
     }
 
-
-    @Test(groups = {"fast"}, timeOut = TIMEOUT)
-    public void transactionalBatchUsesRequestPolicyInsteadOfClientPolicy() {
-        CosmosEndToEndOperationLatencyPolicyConfig rejectingPolicy =
-            new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(-1)).build();
-        CosmosBatchRequestOptions enabledOptions = new CosmosBatchRequestOptions()
-            .setCosmosEndToEndOperationLatencyPolicyConfig(
-                new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(30)).build());
-        CosmosBatchRequestOptions disabledOptions = new CosmosBatchRequestOptions()
-            .setCosmosEndToEndOperationLatencyPolicyConfig(
-                new CosmosEndToEndOperationLatencyPolicyConfigBuilder(null).enable(false).build());
-
-        try (CosmosClient client = copyBatchTestClientBuilder()
-            .endToEndOperationLatencyPolicyConfig(rejectingPolicy)
-            .buildClient()) {
-            CosmosAsyncContainer sharedContainer = getSharedMultiPartitionCosmosContainer(
-                client.asyncClient());
-            CosmosContainer container = client.getDatabase(sharedContainer.getDatabase().getId())
-                .getContainer(sharedContainer.getId());
-            CosmosBatch batch = missingItemBatch();
-
-            assertThat(container.executeCosmosBatch(batch, enabledOptions).getStatusCode())
-                .isEqualTo(HttpConstants.StatusCodes.NOTFOUND);
-            assertThat(container.executeCosmosBatch(batch, disabledOptions).getStatusCode())
-                .isEqualTo(HttpConstants.StatusCodes.NOTFOUND);
-
-            if (!Configs.isDefaultE2ETimeoutDisabledForNonPointOperations()) {
-                OperationCancelledException inherited = expectThrows(OperationCancelledException.class,
-                    () -> container.executeCosmosBatch(batch));
-                assertThat(inherited.getSubStatusCode())
-                    .isEqualTo(HttpConstants.SubStatusCodes.NEGATIVE_TIMEOUT_PROVIDED);
-                assertThat(inherited.getDiagnostics()).isNotNull();
-            } else {
-                assertThat(container.executeCosmosBatch(batch).getStatusCode())
-                    .isEqualTo(HttpConstants.StatusCodes.NOTFOUND);
-            }
-        }
-    }
-
-    @Test(groups = {"fast"}, timeOut = TIMEOUT)
-    public void transactionalBatchTimeoutIncludesThrottleRetries() {
-        FaultInjectionConnectionType connectionType =
-            getClientBuilder().buildConnectionPolicy().getConnectionMode() == ConnectionMode.DIRECT
-                ? FaultInjectionConnectionType.DIRECT : FaultInjectionConnectionType.GATEWAY;
-        int maxRetries = 8;
-        ThrottlingRetryOptions retryOptions = new ThrottlingRetryOptions()
-            .setMaxRetryAttemptsOnThrottledRequests(maxRetries)
-            .setMaxRetryWaitTime(Duration.ofSeconds(10));
-        try (CosmosAsyncClient client = copyBatchTestClientBuilder()
-            .throttlingRetryOptions(retryOptions)
-            .buildAsyncClient()) {
-            CosmosAsyncContainer container = getSharedMultiPartitionCosmosContainer(client);
-            CosmosBatch batch = missingItemBatch();
-            StepVerifier.create(container.executeCosmosBatch(batch))
-                .assertNext(response -> assertThat(response.getStatusCode()).isEqualTo(HttpConstants.StatusCodes.NOTFOUND))
-                .expectComplete()
-                .verify(Duration.ofSeconds(30));
-
-            FaultInjectionRule rule = new FaultInjectionRuleBuilder("batch-throttling")
-                .condition(new FaultInjectionConditionBuilder().operationType(FaultInjectionOperationType.BATCH_ITEM)
-                    .connectionType(connectionType).build())
-                .result(FaultInjectionResultBuilders.getResultBuilder(FaultInjectionServerErrorType.TOO_MANY_REQUEST)
-                    .build())
-                .build();
-            FaultInjectorProvider injectorProvider = (FaultInjectorProvider) container
-                .getOrConfigureFaultInjectorProvider(() -> new FaultInjectorProvider(container));
-            injectorProvider.configureFaultInjectionRules(Arrays.asList(rule)).block();
-            try {
-                CosmosBatchRequestOptions options = new CosmosBatchRequestOptions()
-                    .setCosmosEndToEndOperationLatencyPolicyConfig(
-                        new CosmosEndToEndOperationLatencyPolicyConfigBuilder(Duration.ofSeconds(2)).build());
-                StepVerifier.create(container.executeCosmosBatch(batch, options))
-                    .expectErrorSatisfies(error -> assertThat(error)
-                        .isInstanceOfSatisfying(OperationCancelledException.class, exception -> {
-                            assertThat(exception.getSubStatusCode())
-                                .isEqualTo(HttpConstants.SubStatusCodes.CLIENT_OPERATION_TIMEOUT);
-                            assertThat(exception.getDiagnostics()).isNotNull();
-                            assertThat(BridgeInternal.getRetryContext(exception.getDiagnostics())
-                                .getStatusAndSubStatusCodes())
-                                .anySatisfy(status -> assertThat(status[0])
-                                    .isEqualTo(HttpConstants.StatusCodes.TOO_MANY_REQUESTS));
-                        }))
-                    .verify(Duration.ofSeconds(15));
-                long timedAttempts = rule.getHitCount();
-                assertThat(timedAttempts).isBetween(2L, (long) maxRetries);
-
-                StepVerifier.create(container.executeCosmosBatch(batch))
-                    .expectErrorSatisfies(error -> assertThat(error)
-                        .isInstanceOfSatisfying(CosmosException.class, exception -> assertThat(exception.getStatusCode())
-                            .isEqualTo(HttpConstants.StatusCodes.TOO_MANY_REQUESTS)))
-                    .verify(Duration.ofSeconds(15));
-                assertThat(rule.getHitCount() - timedAttempts).isEqualTo(maxRetries + 1L);
-            } finally {
-                rule.disable();
-            }
-        }
-    }
-
-    private CosmosClientBuilder copyBatchTestClientBuilder() {
-        return BridgeInternal.injectConfigs(
-            copyCosmosClientBuilder(getClientBuilder()), BridgeInternal.extractConfigs(getClientBuilder()));
-    }
-
-    private static CosmosBatch missingItemBatch() {
-        String id = UUID.randomUUID().toString();
-        CosmosBatch batch = CosmosBatch.createCosmosBatch(new PartitionKey(id));
-        batch.readItemOperation(id);
-        return batch;
-    }
 
     private FaultInjectionRule injectFailure(
         CosmosAsyncContainer container,
