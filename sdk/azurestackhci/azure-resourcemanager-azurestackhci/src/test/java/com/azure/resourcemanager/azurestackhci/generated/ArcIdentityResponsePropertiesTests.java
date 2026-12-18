@@ -12,11 +12,11 @@ public final class ArcIdentityResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcIdentityResponseProperties model = BinaryData.fromString(
-            "{\"arcApplicationClientId\":\"uigdtopbobjog\",\"arcApplicationTenantId\":\"e\",\"arcServicePrincipalObjectId\":\"a\",\"arcApplicationObjectId\":\"uhrzayvvt\"}")
+            "{\"arcApplicationClientId\":\"dxob\",\"arcApplicationTenantId\":\"dxkqpx\",\"arcServicePrincipalObjectId\":\"ajionpimexgstxg\",\"arcApplicationObjectId\":\"odgmaajrmvdjwz\"}")
             .toObject(ArcIdentityResponseProperties.class);
-        Assertions.assertEquals("uigdtopbobjog", model.arcApplicationClientId());
-        Assertions.assertEquals("e", model.arcApplicationTenantId());
-        Assertions.assertEquals("a", model.arcServicePrincipalObjectId());
-        Assertions.assertEquals("uhrzayvvt", model.arcApplicationObjectId());
+        Assertions.assertEquals("dxob", model.arcApplicationClientId());
+        Assertions.assertEquals("dxkqpx", model.arcApplicationTenantId());
+        Assertions.assertEquals("ajionpimexgstxg", model.arcServicePrincipalObjectId());
+        Assertions.assertEquals("odgmaajrmvdjwz", model.arcApplicationObjectId());
     }
 }

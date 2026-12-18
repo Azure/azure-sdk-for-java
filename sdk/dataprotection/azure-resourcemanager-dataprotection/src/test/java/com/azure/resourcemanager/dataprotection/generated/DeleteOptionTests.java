@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class DeleteOptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DeleteOption model = BinaryData.fromString("{\"objectType\":\"DeleteOption\",\"duration\":\"npwzcjaes\"}")
+        DeleteOption model = BinaryData.fromString("{\"objectType\":\"DeleteOption\",\"duration\":\"tzbsrgnowcjhf\"}")
             .toObject(DeleteOption.class);
-        Assertions.assertEquals("npwzcjaes", model.duration());
+        Assertions.assertEquals("tzbsrgnowcjhf", model.duration());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeleteOption model = new DeleteOption().withDuration("npwzcjaes");
+        DeleteOption model = new DeleteOption().withDuration("tzbsrgnowcjhf");
         model = BinaryData.fromObject(model).toObject(DeleteOption.class);
-        Assertions.assertEquals("npwzcjaes", model.duration());
+        Assertions.assertEquals("tzbsrgnowcjhf", model.duration());
     }
 }

@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Assertions;
 public final class IscsiChapSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IscsiChapSettings model = BinaryData.fromString("{\"chapType\":\"NoChap\"}").toObject(IscsiChapSettings.class);
-        Assertions.assertEquals(IscsiChapType.NO_CHAP, model.chapType());
+        IscsiChapSettings model = BinaryData.fromString("{\"chapType\":\"OneWay\"}").toObject(IscsiChapSettings.class);
+        Assertions.assertEquals(IscsiChapType.ONE_WAY, model.chapType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IscsiChapSettings model = new IscsiChapSettings().withChapType(IscsiChapType.NO_CHAP);
+        IscsiChapSettings model = new IscsiChapSettings().withChapType(IscsiChapType.ONE_WAY);
         model = BinaryData.fromObject(model).toObject(IscsiChapSettings.class);
-        Assertions.assertEquals(IscsiChapType.NO_CHAP, model.chapType());
+        Assertions.assertEquals(IscsiChapType.ONE_WAY, model.chapType());
     }
 }

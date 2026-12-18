@@ -15,33 +15,33 @@ public final class SCEnvironmentRecordInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SCEnvironmentRecordInner model = BinaryData.fromString(
-            "{\"kind\":\"gidyjrrf\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"xc\",\"resourceName\":\"npc\",\"createdTimestamp\":\"ocohslkevleg\",\"updatedTimestamp\":\"fbuhfmvfaxkffe\",\"deletedTimestamp\":\"th\"}},\"id\":\"m\",\"name\":\"zy\",\"type\":\"shxmzsbbzoggigrx\"}")
+            "{\"kind\":\"hoxus\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"epsbjtazqu\",\"resourceName\":\"ywpmueefjzwfqkq\",\"createdTimestamp\":\"ids\",\"updatedTimestamp\":\"onobglaocqx\",\"deletedTimestamp\":\"cmgyud\"}},\"id\":\"tlmoyrx\",\"name\":\"wfudwpzntxhdzhl\",\"type\":\"qj\"}")
             .toObject(SCEnvironmentRecordInner.class);
-        Assertions.assertEquals("gidyjrrf", model.kind());
-        Assertions.assertEquals(Package.ADVANCED, model.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("xc", model.metadata().self());
-        Assertions.assertEquals("npc", model.metadata().resourceName());
-        Assertions.assertEquals("ocohslkevleg", model.metadata().createdTimestamp());
-        Assertions.assertEquals("fbuhfmvfaxkffe", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("th", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("hoxus", model.kind());
+        Assertions.assertEquals(Package.ESSENTIALS, model.streamGovernanceConfig().packageProperty());
+        Assertions.assertEquals("epsbjtazqu", model.metadata().self());
+        Assertions.assertEquals("ywpmueefjzwfqkq", model.metadata().resourceName());
+        Assertions.assertEquals("ids", model.metadata().createdTimestamp());
+        Assertions.assertEquals("onobglaocqx", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("cmgyud", model.metadata().deletedTimestamp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SCEnvironmentRecordInner model = new SCEnvironmentRecordInner().withKind("gidyjrrf")
-            .withStreamGovernanceConfig(new StreamGovernanceConfig().withPackageProperty(Package.ADVANCED))
-            .withMetadata(new SCMetadataEntity().withSelf("xc")
-                .withResourceName("npc")
-                .withCreatedTimestamp("ocohslkevleg")
-                .withUpdatedTimestamp("fbuhfmvfaxkffe")
-                .withDeletedTimestamp("th"));
+        SCEnvironmentRecordInner model = new SCEnvironmentRecordInner().withKind("hoxus")
+            .withStreamGovernanceConfig(new StreamGovernanceConfig().withPackageProperty(Package.ESSENTIALS))
+            .withMetadata(new SCMetadataEntity().withSelf("epsbjtazqu")
+                .withResourceName("ywpmueefjzwfqkq")
+                .withCreatedTimestamp("ids")
+                .withUpdatedTimestamp("onobglaocqx")
+                .withDeletedTimestamp("cmgyud"));
         model = BinaryData.fromObject(model).toObject(SCEnvironmentRecordInner.class);
-        Assertions.assertEquals("gidyjrrf", model.kind());
-        Assertions.assertEquals(Package.ADVANCED, model.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("xc", model.metadata().self());
-        Assertions.assertEquals("npc", model.metadata().resourceName());
-        Assertions.assertEquals("ocohslkevleg", model.metadata().createdTimestamp());
-        Assertions.assertEquals("fbuhfmvfaxkffe", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("th", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("hoxus", model.kind());
+        Assertions.assertEquals(Package.ESSENTIALS, model.streamGovernanceConfig().packageProperty());
+        Assertions.assertEquals("epsbjtazqu", model.metadata().self());
+        Assertions.assertEquals("ywpmueefjzwfqkq", model.metadata().resourceName());
+        Assertions.assertEquals("ids", model.metadata().createdTimestamp());
+        Assertions.assertEquals("onobglaocqx", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("cmgyud", model.metadata().deletedTimestamp());
     }
 }

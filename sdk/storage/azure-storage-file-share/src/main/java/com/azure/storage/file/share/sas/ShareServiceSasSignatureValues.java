@@ -10,6 +10,7 @@ import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.sas.SasIpRange;
 import com.azure.storage.common.sas.SasProtocol;
+import com.azure.storage.common.implementation.SasStringToSignBuilder;
 import com.azure.storage.file.share.ShareServiceVersion;
 
 import java.time.OffsetDateTime;
@@ -528,14 +529,19 @@ public final class ShareServiceSasSignatureValues {
     }
 
     private String stringToSign(String canonicalName) {
-        return String.join("\n", this.permissions == null ? "" : this.permissions,
-            this.startTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.startTime),
-            this.expiryTime == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(this.expiryTime), canonicalName,
-            this.identifier == null ? "" : this.identifier, this.sasIpRange == null ? "" : this.sasIpRange.toString(),
-            this.protocol == null ? "" : protocol.toString(), VERSION == null ? "" : VERSION,
-            this.cacheControl == null ? "" : this.cacheControl,
-            this.contentDisposition == null ? "" : this.contentDisposition,
-            this.contentEncoding == null ? "" : this.contentEncoding,
-            this.contentLanguage == null ? "" : this.contentLanguage, this.contentType == null ? "" : this.contentType);
+        return new SasStringToSignBuilder().add("permissions", this.permissions)
+            .add("startTime", this.startTime)
+            .add("expiryTime", this.expiryTime)
+            .add("resourceName", canonicalName)
+            .add("identifier", this.identifier)
+            .add("sasIpRange", this.sasIpRange)
+            .add("protocol", this.protocol)
+            .add("version", VERSION)
+            .add("cacheControl", this.cacheControl)
+            .add("contentDisposition", this.contentDisposition)
+            .add("contentEncoding", this.contentEncoding)
+            .add("contentLanguage", this.contentLanguage)
+            .add("contentType", this.contentType)
+            .build();
     }
 }

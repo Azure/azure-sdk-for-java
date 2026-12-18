@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class UpdatesPostSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PostUpdates.json
+     * x-ms-original-file: 2027-01-01/PostUpdates.json
      */
     /**
      * Sample code: List available updates.

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Assertions;
 public final class DppResourceListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DppResourceList model = BinaryData.fromString("{\"nextLink\":\"avwhheunm\"}").toObject(DppResourceList.class);
-        Assertions.assertEquals("avwhheunm", model.nextLink());
+        DppResourceList model = BinaryData.fromString("{\"nextLink\":\"cwsvlxotog\"}").toObject(DppResourceList.class);
+        Assertions.assertEquals("cwsvlxotog", model.nextLink());
     }
 }

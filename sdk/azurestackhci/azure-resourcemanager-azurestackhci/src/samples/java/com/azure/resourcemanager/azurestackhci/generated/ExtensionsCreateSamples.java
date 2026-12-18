@@ -13,7 +13,7 @@ import java.io.IOException;
  */
 public final class ExtensionsCreateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/PutExtension.json
+     * x-ms-original-file: 2027-01-01/PutExtension.json
      */
     /**
      * Sample code: Create Arc Extension.

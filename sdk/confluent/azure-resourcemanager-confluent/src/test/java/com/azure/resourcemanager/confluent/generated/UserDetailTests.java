@@ -12,27 +12,27 @@ public final class UserDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UserDetail model = BinaryData.fromString(
-            "{\"firstName\":\"qeojnxqbzvddntw\",\"lastName\":\"eic\",\"emailAddress\":\"twnpzaoqvuhrhcf\",\"userPrincipalName\":\"yd\",\"aadEmail\":\"lmjthjq\"}")
+            "{\"firstName\":\"zoggigrxwburvjxx\",\"lastName\":\"spyd\",\"emailAddress\":\"tko\",\"userPrincipalName\":\"kouknvudwtiu\",\"aadEmail\":\"ldngkpoci\"}")
             .toObject(UserDetail.class);
-        Assertions.assertEquals("qeojnxqbzvddntw", model.firstName());
-        Assertions.assertEquals("eic", model.lastName());
-        Assertions.assertEquals("twnpzaoqvuhrhcf", model.emailAddress());
-        Assertions.assertEquals("yd", model.userPrincipalName());
-        Assertions.assertEquals("lmjthjq", model.aadEmail());
+        Assertions.assertEquals("zoggigrxwburvjxx", model.firstName());
+        Assertions.assertEquals("spyd", model.lastName());
+        Assertions.assertEquals("tko", model.emailAddress());
+        Assertions.assertEquals("kouknvudwtiu", model.userPrincipalName());
+        Assertions.assertEquals("ldngkpoci", model.aadEmail());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UserDetail model = new UserDetail().withFirstName("qeojnxqbzvddntw")
-            .withLastName("eic")
-            .withEmailAddress("twnpzaoqvuhrhcf")
-            .withUserPrincipalName("yd")
-            .withAadEmail("lmjthjq");
+        UserDetail model = new UserDetail().withFirstName("zoggigrxwburvjxx")
+            .withLastName("spyd")
+            .withEmailAddress("tko")
+            .withUserPrincipalName("kouknvudwtiu")
+            .withAadEmail("ldngkpoci");
         model = BinaryData.fromObject(model).toObject(UserDetail.class);
-        Assertions.assertEquals("qeojnxqbzvddntw", model.firstName());
-        Assertions.assertEquals("eic", model.lastName());
-        Assertions.assertEquals("twnpzaoqvuhrhcf", model.emailAddress());
-        Assertions.assertEquals("yd", model.userPrincipalName());
-        Assertions.assertEquals("lmjthjq", model.aadEmail());
+        Assertions.assertEquals("zoggigrxwburvjxx", model.firstName());
+        Assertions.assertEquals("spyd", model.lastName());
+        Assertions.assertEquals("tko", model.emailAddress());
+        Assertions.assertEquals("kouknvudwtiu", model.userPrincipalName());
+        Assertions.assertEquals("ldngkpoci", model.aadEmail());
     }
 }

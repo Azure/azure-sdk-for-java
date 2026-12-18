@@ -11,6 +11,11 @@
 - When session authentication is enabled, session acquisition failures other than HTTP 403, 5xx, or HTTP 400 with the
   `FeatureNotEnabled` error code are now thrown to the caller. Previously, the request silently fell back to bearer
   token authentication.
+- Shared key SAS generation now throws `IllegalArgumentException` if `requestHeaders` (`srh`) or
+  `requestQueryParameters` (`srq`) contains entries. Use a user delegation SAS to require these headers or query
+  parameters. Shared key SAS tokens generated previously did not enforce them.
+- SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
+  This includes resource names and the names and values of signed request headers and query parameters.
 
 ### Bugs Fixed
 - Fixed missing access-tier information on downloads. Added `getAccessTier()`, `isAccessTierInferred()`,
@@ -57,6 +62,17 @@
 
 - Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
 - Upgraded `azure-storage-internal-avro` from `12.22.2` to version `12.23.0-beta.1`.
+
+## 12.37.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
+- Upgraded `azure-storage-internal-avro` from `12.22.2` to version `12.22.3`.
 
 ## 12.37.2 (2026-11-03)
 

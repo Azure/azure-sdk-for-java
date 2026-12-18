@@ -12,17 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class SuspendBackupRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SuspendBackupRequest model = BinaryData.fromString(
-            "{\"resourceGuardOperationRequests\":[\"lauwzizxbmpgcjef\",\"zmuvpbttdumorppx\",\"bmnzbtbhjpgl\",\"fgohdneuelfphs\"]}")
+        SuspendBackupRequest model = BinaryData
+            .fromString("{\"resourceGuardOperationRequests\":[\"cikhnv\",\"amqgxqquezikyw\",\"gxk\",\"lla\"]}")
             .toObject(SuspendBackupRequest.class);
-        Assertions.assertEquals("lauwzizxbmpgcjef", model.resourceGuardOperationRequests().get(0));
+        Assertions.assertEquals("cikhnv", model.resourceGuardOperationRequests().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SuspendBackupRequest model = new SuspendBackupRequest().withResourceGuardOperationRequests(
-            Arrays.asList("lauwzizxbmpgcjef", "zmuvpbttdumorppx", "bmnzbtbhjpgl", "fgohdneuelfphs"));
+        SuspendBackupRequest model = new SuspendBackupRequest()
+            .withResourceGuardOperationRequests(Arrays.asList("cikhnv", "amqgxqquezikyw", "gxk", "lla"));
         model = BinaryData.fromObject(model).toObject(SuspendBackupRequest.class);
-        Assertions.assertEquals("lauwzizxbmpgcjef", model.resourceGuardOperationRequests().get(0));
+        Assertions.assertEquals("cikhnv", model.resourceGuardOperationRequests().get(0));
     }
 }

@@ -11,7 +11,7 @@ public final class ClusterSdnPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterSdnProperties model = BinaryData.fromString(
-            "{\"sdnStatus\":\"Enabled\",\"sdnDomainName\":\"mgucna\",\"sdnApiAddress\":\"t\",\"sdnIntegrationIntent\":\"Disable\"}")
+            "{\"sdnStatus\":\"Enabled\",\"sdnDomainName\":\"c\",\"sdnApiAddress\":\"xzvlvqhjkbegib\",\"sdnIntegrationIntent\":\"Enable\"}")
             .toObject(ClusterSdnProperties.class);
     }
 }
