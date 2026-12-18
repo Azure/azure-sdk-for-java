@@ -8,6 +8,9 @@
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
 
 ### Breaking Changes
+- Shared key SAS generation now throws `IllegalArgumentException` if `requestHeaders` (`srh`) or
+  `requestQueryParameters` (`srq`) contains entries. Use a user delegation SAS to require these headers or query
+  parameters. Shared key SAS tokens generated previously did not enforce them.
 - SAS generation now throws `IllegalArgumentException` if a signed field contains a line feed (`\n`).
   This includes resource names and the names and values of signed request headers and query parameters.
 

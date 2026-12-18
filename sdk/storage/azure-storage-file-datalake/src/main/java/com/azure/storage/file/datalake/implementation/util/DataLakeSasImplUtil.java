@@ -29,6 +29,7 @@ import static com.azure.storage.common.implementation.SasImplUtils.formatQueryPa
 import static com.azure.storage.common.implementation.SasImplUtils.formatRequestHeaders;
 import static com.azure.storage.common.implementation.SasImplUtils.formatRequestQueryParameters;
 import static com.azure.storage.common.implementation.SasImplUtils.tryAppendQueryParameter;
+import static com.azure.storage.common.implementation.SasImplUtils.validateSharedKeySasRequestFields;
 
 /**
  * This class provides helper methods for common datalake service sas patterns.
@@ -147,6 +148,7 @@ public class DataLakeSasImplUtil {
     public String generateSas(StorageSharedKeyCredential storageSharedKeyCredentials,
         Consumer<String> stringToSignHandler, Context context) {
         StorageImplUtils.assertNotNull("storageSharedKeyCredentials", storageSharedKeyCredentials);
+        validateSharedKeySasRequestFields(requestHeaders, requestQueryParameters);
 
         ensureState();
 

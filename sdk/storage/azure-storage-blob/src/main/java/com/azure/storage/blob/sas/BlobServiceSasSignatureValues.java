@@ -11,6 +11,7 @@ import com.azure.storage.blob.models.UserDelegationKey;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
+import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.common.sas.SasIpRange;
 import com.azure.storage.common.sas.SasProtocol;
@@ -621,7 +622,8 @@ public final class BlobServiceSasSignatureValues {
      * Optional. Beginning in version 2026-04-06, this value specifies Custom Request Headers to include in the SAS.
      * Any usage of the SAS must include these headers and values in the request.
      *
-     * <p>Note: This parameter is only valid for user delegation SAS. </p>
+     * <p>Only supported for user delegation SAS. Signing with a shared key throws {@link IllegalArgumentException}
+     * if this map contains entries.</p>
      *
      * @param requestHeaders The custom request headers to be set when the SAS is used.
      * @return the updated BlobServiceSasSignatureValues object
@@ -647,7 +649,8 @@ public final class BlobServiceSasSignatureValues {
      * Optional. Beginning in version 2026-04-06, this value specifies Custom Request Query Parameters to include in
      * the SAS. Any usage of the SAS must include these query parameters and values in the request.
      *
-     * <p>Note: This parameter is only valid for user delegation SAS. </p>
+     * <p>Only supported for user delegation SAS. Signing with a shared key throws {@link IllegalArgumentException}
+     * if this map contains entries.</p>
      *
      * @param requestQueryParameters The custom query parameters to be set when the SAS is used.
      * @return the updated BlobServiceSasSignatureValues object
@@ -705,7 +708,8 @@ public final class BlobServiceSasSignatureValues {
      * @return {@link BlobServiceSasQueryParameters}
      * @throws IllegalStateException If the HMAC-SHA256 algorithm isn't supported, if the key isn't a valid Base64
      * encoded string, or the UTF-8 charset isn't supported.
-     * @throws IllegalArgumentException if {@link #getPermissions()} contains an invalid character for the SAS resource.
+     * @throws IllegalArgumentException if {@link #getPermissions()} contains an invalid character for the SAS resource,
+     * or if {@link #getRequestHeaders()} or {@link #getRequestQueryParameters()} contains entries.
      * @throws NullPointerException if {@code storageSharedKeyCredentials} is null.
      * @deprecated Please use the generateSas(BlobServiceSasSignatureValues) method on the desired container/blob client
      * after initializing {@link BlobServiceSasSignatureValues}.
@@ -714,6 +718,7 @@ public final class BlobServiceSasSignatureValues {
     public BlobServiceSasQueryParameters
         generateSasQueryParameters(StorageSharedKeyCredential storageSharedKeyCredentials) {
         StorageImplUtils.assertNotNull("storageSharedKeyCredentials", storageSharedKeyCredentials);
+        SasImplUtils.validateSharedKeySasRequestFields(requestHeaders, requestQueryParameters);
 
         ensureState();
 
