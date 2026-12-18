@@ -3,6 +3,7 @@
 
 package com.azure.ai.contentunderstanding.tests.samples;
 
+import com.azure.ai.contentunderstanding.models.AnalyzeBinaryOptions;
 import com.azure.ai.contentunderstanding.models.ContentAnalyzer;
 import com.azure.ai.contentunderstanding.models.ContentAnalyzerConfig;
 import com.azure.ai.contentunderstanding.models.ContentAnalyzerWorkflow;
@@ -10,8 +11,10 @@ import com.azure.ai.contentunderstanding.models.ContentCategoryDefinition;
 import com.azure.ai.contentunderstanding.models.ContentFieldDefinition;
 import com.azure.ai.contentunderstanding.models.ContentFieldSchema;
 import com.azure.ai.contentunderstanding.models.ContentFieldType;
+import com.azure.ai.contentunderstanding.models.ContentRange;
 import com.azure.ai.contentunderstanding.models.GenerationMethod;
 import com.azure.ai.contentunderstanding.models.SemanticChunkingStrategy;
+import com.azure.core.test.TestMode;
 import com.azure.core.util.BinaryData;
 
 import java.io.IOException;
@@ -24,6 +27,12 @@ import java.util.Map;
 
 final class PreviewSampleTestSupport {
     private PreviewSampleTestSupport() {
+    }
+
+    static AnalyzeBinaryOptions overLimitInlineOptions(TestMode testMode) {
+        AnalyzeBinaryOptions options = new AnalyzeBinaryOptions().setContentRange(ContentRange.pagesFrom(3));
+        // The pinned playback recordings captured the rejection without a truncation override.
+        return testMode == TestMode.PLAYBACK ? options : options.setInputTruncationAllowed(false);
     }
 
     static ContentAnalyzer createDefaultWorkflowAnalyzer(String completionModel) {

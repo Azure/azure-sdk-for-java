@@ -10,6 +10,7 @@ import com.azure.ai.contentunderstanding.models.ContentRange;
 import com.azure.ai.contentunderstanding.models.DocumentContent;
 import com.azure.ai.contentunderstanding.models.UsageDetails;
 import com.azure.core.exception.HttpResponseException;
+import com.azure.core.test.TestMode;
 import com.azure.core.util.BinaryData;
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +50,7 @@ public class Sample20_AnalyzeBinaryInlineTest extends ContentUnderstandingPrevie
         assertNull(usage.getDocumentPagesMinimalInline());
         assertNull(usage.getDocumentPagesBasicInline());
 
-        AnalyzeBinaryOptions overLimit = new AnalyzeBinaryOptions().setContentRange(ContentRange.pagesFrom(3));
+        AnalyzeBinaryOptions overLimit = PreviewSampleTestSupport.overLimitInlineOptions(getTestMode());
         HttpResponseException exception = assertThrows(HttpResponseException.class,
             () -> contentUnderstandingClient.analyzeBinaryInline("prebuilt-layout", input, overLimit));
         assertEquals(400, exception.getResponse().getStatusCode());
