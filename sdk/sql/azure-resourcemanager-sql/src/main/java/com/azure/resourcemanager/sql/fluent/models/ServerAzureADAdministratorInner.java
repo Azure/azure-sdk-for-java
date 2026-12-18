@@ -11,6 +11,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AdministratorType;
+import com.azure.resourcemanager.sql.models.ExternalAdminStatus;
 import java.io.IOException;
 import java.util.UUID;
 
@@ -197,6 +198,15 @@ public final class ServerAzureADAdministratorInner extends ProxyResource {
      */
     public Boolean azureADOnlyAuthentication() {
         return this.innerProperties() == null ? null : this.innerProperties().azureADOnlyAuthentication();
+    }
+
+    /**
+     * Get the status property: The status of the external administrator.
+     * 
+     * @return the status value.
+     */
+    public ExternalAdminStatus status() {
+        return this.innerProperties() == null ? null : this.innerProperties().status();
     }
 
     /**

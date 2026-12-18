@@ -9,7 +9,7 @@ package com.azure.resourcemanager.sql.generated;
  */
 public final class RestorableDroppedDatabasesListByServerSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/ListRestorableDroppedDatabasesByServerWithOdata.json
+     * x-ms-original-file: 2026-11-01-preview/ListRestorableDroppedDatabasesByServerWithOdata.json
      */
     /**
      * Sample code: Gets a list of restorable dropped databases with OData filtering.
@@ -25,7 +25,7 @@ public final class RestorableDroppedDatabasesListByServerSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/ListRestorableDroppedDatabasesByServer.json
+     * x-ms-original-file: 2026-11-01-preview/ListRestorableDroppedDatabasesByServer.json
      */
     /**
      * Sample code: Gets a list of restorable dropped databases.
