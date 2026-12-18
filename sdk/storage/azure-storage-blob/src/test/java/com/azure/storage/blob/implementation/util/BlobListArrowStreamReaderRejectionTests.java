@@ -22,6 +22,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -237,6 +238,37 @@ public class BlobListArrowStreamReaderRejectionTests {
     private static void assertBodyLengthRejected(Runnable decode) {
         BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class, decode::run);
         assertEquals("ListBlobs Arrow parse failure: message body length is out of bounds.", ex.getMessage());
+    }
+
+    @Test
+    public void rejectsOverflowingMapSpan() {
+        BlobListArrowStreamReader.StringColumn child = stringColumn(new int[] { 0, 1 }, new byte[] { 1 }, 1);
+        BlobListArrowStreamReader.MapColumn map = mapColumn(-1_000_000_000, 2_000_000_000, child);
+        assertThrows(BlobListArrowParseException.class, () -> map.get(0));
+    }
+
+    @Test
+    public void decodesAllMapEntriesBeyondInitialCapacityHint() {
+        byte[] data = "abcdefghijklm".getBytes(StandardCharsets.UTF_8);
+        int[] offsets = new int[data.length + 1];
+        for (int i = 0; i < offsets.length; i++) {
+            offsets[i] = i;
+        }
+        BlobListArrowStreamReader.StringColumn child = stringColumn(offsets, data, data.length);
+        Map<String, String> result = mapColumn(0, data.length, child).get(0);
+        assertEquals(data.length, result.size());
+        for (byte entry : data) {
+            String key = String.valueOf((char) entry);
+            assertEquals(key, result.get(key));
+        }
+    }
+
+    private static BlobListArrowStreamReader.MapColumn mapColumn(int start, int end,
+        BlobListArrowStreamReader.StringColumn child) {
+        ByteBuffer offsets = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+        offsets.putInt(start).putInt(end);
+        return new BlobListArrowStreamReader.MapColumn(1, null, new BlobListArrowStreamReader.BufferRegion(0, 8), child,
+            child, offsets, 0);
     }
 
     private static BlobListArrowStreamReader.StringColumn stringColumn(int[] offsets, byte[] data,

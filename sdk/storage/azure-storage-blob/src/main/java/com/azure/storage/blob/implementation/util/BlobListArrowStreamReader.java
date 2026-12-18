@@ -618,7 +618,7 @@ final class BlobListArrowStreamReader {
             if (start >= end) {
                 return null;
             }
-            int entries = Math.min(12, end - start);
+            int entries = (int) Math.min(12L, (long) end - start);
             Map<String, String> map = new HashMap<>((entries * 4 + 2) / 3);
             for (int entry = start; entry < end; entry++) {
                 map.put(keys.get(entry), values.get(entry));
