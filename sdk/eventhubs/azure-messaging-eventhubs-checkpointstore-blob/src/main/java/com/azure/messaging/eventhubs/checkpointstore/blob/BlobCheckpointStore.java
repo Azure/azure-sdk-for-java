@@ -7,16 +7,19 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.ClientOptions;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
+import com.azure.core.util.logging.LogLevel;
 import com.azure.messaging.eventhubs.CheckpointStore;
 import com.azure.messaging.eventhubs.EventProcessorClient;
 import com.azure.messaging.eventhubs.models.Checkpoint;
 import com.azure.messaging.eventhubs.models.PartitionOwnership;
 import com.azure.storage.blob.BlobAsyncClient;
 import com.azure.storage.blob.BlobContainerAsyncClient;
+import com.azure.storage.blob.models.BlobErrorCode;
 import com.azure.storage.blob.models.BlobItem;
 import com.azure.storage.blob.models.BlobItemProperties;
 import com.azure.storage.blob.models.BlobListDetails;
 import com.azure.storage.blob.models.BlobRequestConditions;
+import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.ListBlobsOptions;
 import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
@@ -199,29 +202,25 @@ public class BlobCheckpointStore implements CheckpointStore {
                 metadata.put(OWNER_ID, partitionOwnership.getOwnerId());
 
                 BlobRequestConditions blobRequestConditions = new BlobRequestConditions();
+                Mono<? extends Response<?>> claim;
                 if (CoreUtils.isNullOrEmpty(partitionOwnership.getETag())) {
                     // New blob should be created
                     blobRequestConditions.setIfNoneMatch("*");
-                    return blobAsyncClient.getBlockBlobAsyncClient()
+                    claim = blobAsyncClient.getBlockBlobAsyncClient()
                         .uploadWithResponse(Flux.just(UPLOAD_DATA), 0, null, metadata, null, null,
-                            blobRequestConditions)
-                        .flatMapMany(response -> updateOwnershipETag(response, partitionOwnership), error -> {
-                            LOGGER.atVerbose()
-                                .addKeyValue(PARTITION_ID_LOG_KEY, partitionId)
-                                .log(Messages.CLAIM_ERROR, error);
-                            return Mono.empty();
-                        }, Mono::empty);
+                            blobRequestConditions);
                 } else {
                     // update existing blob
                     blobRequestConditions.setIfMatch(partitionOwnership.getETag());
-                    return blobAsyncClient.setMetadataWithResponse(metadata, blobRequestConditions)
-                        .flatMapMany(response -> updateOwnershipETag(response, partitionOwnership), error -> {
-                            LOGGER.atVerbose()
-                                .addKeyValue(PARTITION_ID_LOG_KEY, partitionId)
-                                .log(Messages.CLAIM_ERROR, error);
-                            return Mono.empty();
-                        }, Mono::empty);
+                    claim = blobAsyncClient.setMetadataWithResponse(metadata, blobRequestConditions);
                 }
+
+                return claim.flatMapMany(response -> updateOwnershipETag(response, partitionOwnership), error -> {
+                    LOGGER.atLevel(getClaimFailureLogLevel(error))
+                        .addKeyValue(PARTITION_ID_LOG_KEY, partitionId)
+                        .log(Messages.CLAIM_ERROR, error);
+                    return Mono.empty();
+                }, Mono::empty);
             } catch (Exception ex) {
                 LOGGER.atWarning()
                     .addKeyValue(PARTITION_ID_LOG_KEY, partitionOwnership.getPartitionId())
@@ -229,6 +228,18 @@ public class BlobCheckpointStore implements CheckpointStore {
                 return Mono.empty();
             }
         });
+    }
+
+    static LogLevel getClaimFailureLogLevel(Throwable error) {
+        if (error instanceof BlobStorageException && ((BlobStorageException) error).getResponse() != null) {
+            BlobErrorCode code = ((BlobStorageException) error).getErrorCode();
+            // Another processor can create the ownership blob or change its ETag before the claim completes.
+            if (BlobErrorCode.BLOB_ALREADY_EXISTS.equals(code) || BlobErrorCode.CONDITION_NOT_MET.equals(code)) {
+                return LogLevel.VERBOSE;
+            }
+        }
+
+        return LogLevel.WARNING;
     }
 
     private Mono<PartitionOwnership> updateOwnershipETag(Response<?> response, PartitionOwnership ownership) {
