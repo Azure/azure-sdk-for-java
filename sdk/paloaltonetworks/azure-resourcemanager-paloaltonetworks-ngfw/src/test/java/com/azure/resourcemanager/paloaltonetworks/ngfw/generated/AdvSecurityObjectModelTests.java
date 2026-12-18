@@ -12,10 +12,10 @@ public final class AdvSecurityObjectModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdvSecurityObjectModel model = BinaryData.fromString(
-            "{\"type\":\"ckhsmtxpsieb\",\"entry\":[{\"name\":\"hvpesapskrdqm\",\"description\":\"jdhtldwkyzxu\"},{\"name\":\"tkncwsc\",\"description\":\"vlxotogtwrupqsx\"},{\"name\":\"nmic\",\"description\":\"vce\"}]}")
+            "{\"type\":\"pycanuzbpz\",\"entry\":[{\"name\":\"fkuwbcrnwbmehhse\",\"description\":\"jusrtslhspk\"},{\"name\":\"eemaofmxagkvtme\",\"description\":\"qkrhahvljua\"}]}")
             .toObject(AdvSecurityObjectModel.class);
-        Assertions.assertEquals("ckhsmtxpsieb", model.type());
-        Assertions.assertEquals("hvpesapskrdqm", model.entry().get(0).name());
-        Assertions.assertEquals("jdhtldwkyzxu", model.entry().get(0).description());
+        Assertions.assertEquals("pycanuzbpz", model.type());
+        Assertions.assertEquals("fkuwbcrnwbmehhse", model.entry().get(0).name());
+        Assertions.assertEquals("jusrtslhspk", model.entry().get(0).description());
     }
 }

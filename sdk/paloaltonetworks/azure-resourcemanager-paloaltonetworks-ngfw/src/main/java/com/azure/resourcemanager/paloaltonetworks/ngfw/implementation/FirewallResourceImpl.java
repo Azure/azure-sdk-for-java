@@ -10,9 +10,11 @@ import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.FirewallResourceInner;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.models.LogSettingsInner;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AzureResourceManagerManagedIdentityProperties;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BooleanEnum;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.DnsSettings;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallMode;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallResource;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallResourceUpdate;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallResourceUpdateProperties;
@@ -78,6 +80,10 @@ public final class FirewallResourceImpl
         return this.innerModel().firewallSku();
     }
 
+    public Integer sessionDrainTimeoutInMinutes() {
+        return this.innerModel().sessionDrainTimeoutInMinutes();
+    }
+
     public NetworkProfile networkProfile() {
         return this.innerModel().networkProfile();
     }
@@ -96,6 +102,14 @@ public final class FirewallResourceImpl
 
     public StrataCloudManagerConfig strataCloudManagerConfig() {
         return this.innerModel().strataCloudManagerConfig();
+    }
+
+    public FirewallMode firewallMode() {
+        return this.innerModel().firewallMode();
+    }
+
+    public AiGatewayConfig aigwConfig() {
+        return this.innerModel().aigwConfig();
     }
 
     public RulestackDetails associatedRulestack() {
@@ -310,6 +324,11 @@ public final class FirewallResourceImpl
         return this;
     }
 
+    public FirewallResourceImpl withSessionDrainTimeoutInMinutes(Integer sessionDrainTimeoutInMinutes) {
+        this.innerModel().withSessionDrainTimeoutInMinutes(sessionDrainTimeoutInMinutes);
+        return this;
+    }
+
     public FirewallResourceImpl withIsPanoramaManaged(BooleanEnum isPanoramaManaged) {
         this.innerModel().withIsPanoramaManaged(isPanoramaManaged);
         return this;
@@ -327,6 +346,11 @@ public final class FirewallResourceImpl
 
     public FirewallResourceImpl withStrataCloudManagerConfig(StrataCloudManagerConfig strataCloudManagerConfig) {
         this.innerModel().withStrataCloudManagerConfig(strataCloudManagerConfig);
+        return this;
+    }
+
+    public FirewallResourceImpl withAigwConfig(AiGatewayConfig aigwConfig) {
+        this.innerModel().withAigwConfig(aigwConfig);
         return this;
     }
 

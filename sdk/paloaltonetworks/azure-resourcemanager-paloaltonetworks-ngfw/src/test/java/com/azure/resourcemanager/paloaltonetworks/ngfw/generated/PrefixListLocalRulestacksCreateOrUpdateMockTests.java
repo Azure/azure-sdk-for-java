@@ -22,7 +22,7 @@ public final class PrefixListLocalRulestacksCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"description\":\"buubpyrowt\",\"prefixList\":[\"xztfwfqchvczevj\",\"nctagfyvrtpqpem\",\"z\"],\"etag\":\"krepdqhqyhwqwem\",\"auditComment\":\"qabckmzeoxin\",\"provisioningState\":\"Succeeded\"},\"id\":\"ohtwhlpuzj\",\"name\":\"ceezn\",\"type\":\"angp\"}";
+            = "{\"properties\":{\"description\":\"jckhmocgj\",\"prefixList\":[\"gouarhwvixqq\",\"gljkybsj\"],\"etag\":\"lrvtz\",\"auditComment\":\"rbctbhpjhxpcvrd\",\"provisioningState\":\"Succeeded\"},\"id\":\"taneqadynzja\",\"name\":\"wriuomzczfkic\",\"type\":\"evsaa\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,17 +32,17 @@ public final class PrefixListLocalRulestacksCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PrefixListResource response = manager.prefixListLocalRulestacks()
-            .define("fgmwd")
-            .withExistingLocalRulestack("ftksd", "gdnk")
-            .withPrefixList(Arrays.asList("czldbglzoutbaaqg", "ekaj"))
-            .withDescription("eb")
-            .withEtag("yzgsnorbjgmnz")
-            .withAuditComment("t")
+            .define("w")
+            .withExistingLocalRulestack("yv", "jw")
+            .withPrefixList(Arrays.asList("ijh", "rzgdkkagvw", "khsusmmorf"))
+            .withDescription("sratjhdhzyb")
+            .withEtag("hwilz")
+            .withAuditComment("nijmriprlkdne")
             .create();
 
-        Assertions.assertEquals("buubpyrowt", response.description());
-        Assertions.assertEquals("xztfwfqchvczevj", response.prefixList().get(0));
-        Assertions.assertEquals("krepdqhqyhwqwem", response.etag());
-        Assertions.assertEquals("qabckmzeoxin", response.auditComment());
+        Assertions.assertEquals("jckhmocgj", response.description());
+        Assertions.assertEquals("gouarhwvixqq", response.prefixList().get(0));
+        Assertions.assertEquals("lrvtz", response.etag());
+        Assertions.assertEquals("rbctbhpjhxpcvrd", response.auditComment());
     }
 }

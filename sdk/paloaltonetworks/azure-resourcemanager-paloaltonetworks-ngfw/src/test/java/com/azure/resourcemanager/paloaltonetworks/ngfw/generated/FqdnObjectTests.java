@@ -13,24 +13,24 @@ public final class FqdnObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnObject model = BinaryData.fromString(
-            "{\"description\":\"ouwaboekqvkeln\",\"fqdnList\":[\"vbxwyjsflhh\"],\"etag\":\"aln\",\"auditComment\":\"xisxyawjoyaqcsl\",\"provisioningState\":\"Succeeded\"}")
+            "{\"description\":\"uhpigvp\",\"fqdnList\":[\"lgqg\",\"txmedj\",\"c\",\"lynqwwncwzzh\"],\"etag\":\"ktrmgucnapkt\",\"auditComment\":\"ellwptfdy\",\"provisioningState\":\"Canceled\"}")
             .toObject(FqdnObject.class);
-        Assertions.assertEquals("ouwaboekqvkeln", model.description());
-        Assertions.assertEquals("vbxwyjsflhh", model.fqdnList().get(0));
-        Assertions.assertEquals("aln", model.etag());
-        Assertions.assertEquals("xisxyawjoyaqcsl", model.auditComment());
+        Assertions.assertEquals("uhpigvp", model.description());
+        Assertions.assertEquals("lgqg", model.fqdnList().get(0));
+        Assertions.assertEquals("ktrmgucnapkt", model.etag());
+        Assertions.assertEquals("ellwptfdy", model.auditComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FqdnObject model = new FqdnObject().withDescription("ouwaboekqvkeln")
-            .withFqdnList(Arrays.asList("vbxwyjsflhh"))
-            .withEtag("aln")
-            .withAuditComment("xisxyawjoyaqcsl");
+        FqdnObject model = new FqdnObject().withDescription("uhpigvp")
+            .withFqdnList(Arrays.asList("lgqg", "txmedj", "c", "lynqwwncwzzh"))
+            .withEtag("ktrmgucnapkt")
+            .withAuditComment("ellwptfdy");
         model = BinaryData.fromObject(model).toObject(FqdnObject.class);
-        Assertions.assertEquals("ouwaboekqvkeln", model.description());
-        Assertions.assertEquals("vbxwyjsflhh", model.fqdnList().get(0));
-        Assertions.assertEquals("aln", model.etag());
-        Assertions.assertEquals("xisxyawjoyaqcsl", model.auditComment());
+        Assertions.assertEquals("uhpigvp", model.description());
+        Assertions.assertEquals("lgqg", model.fqdnList().get(0));
+        Assertions.assertEquals("ktrmgucnapkt", model.etag());
+        Assertions.assertEquals("ellwptfdy", model.auditComment());
     }
 }

@@ -12,12 +12,12 @@ public final class FqdnListGlobalRulestackResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnListGlobalRulestackResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"description\":\"llwptfdy\",\"fqdnList\":[\"fqbuaceopzf\",\"rhhuaopppcqeqx\",\"lzdahzxctobgbkdm\"],\"etag\":\"zpostmgrcfbu\",\"auditComment\":\"mfqjhhkxbp\",\"provisioningState\":\"Deleted\"},\"id\":\"jhxxjyn\",\"name\":\"u\",\"type\":\"ivkrtsw\"},{\"properties\":{\"description\":\"qzvszjf\",\"fqdnList\":[\"vjfdx\",\"ivetvtcq\",\"qtdo\"],\"etag\":\"cbxvwvxyslqbh\",\"auditComment\":\"xoblytkbl\",\"provisioningState\":\"Updating\"},\"id\":\"wwfbkrvrnsvshq\",\"name\":\"ohxcrsbfova\",\"type\":\"rruvwbhsq\"}],\"nextLink\":\"ubcgjbirxb\"}")
+            "{\"value\":[{\"properties\":{\"description\":\"xxjyngudivkrtsw\",\"fqdnList\":[\"qzvszjf\",\"uvjfdxxive\",\"vtcqaqtdo\"],\"etag\":\"cbxvwvxyslqbh\",\"auditComment\":\"xoblytkbl\",\"provisioningState\":\"Updating\"},\"id\":\"wwfbkrvrnsvshq\",\"name\":\"ohxcrsbfova\",\"type\":\"rruvwbhsq\"},{\"properties\":{\"description\":\"ubcgjbirxb\",\"fqdnList\":[\"bsrfbj\",\"dtws\",\"otftpvjzbexilz\",\"nfqqnvwp\"],\"etag\":\"taruoujmkcj\",\"auditComment\":\"qytjrybnwjewgd\",\"provisioningState\":\"Deleted\"},\"id\":\"vnaenqpehindoyg\",\"name\":\"ifthnz\",\"type\":\"ndslgnayqigynduh\"}],\"nextLink\":\"hqlkthumaqo\"}")
             .toObject(FqdnListGlobalRulestackResourceListResult.class);
-        Assertions.assertEquals("llwptfdy", model.value().get(0).description());
-        Assertions.assertEquals("fqbuaceopzf", model.value().get(0).fqdnList().get(0));
-        Assertions.assertEquals("zpostmgrcfbu", model.value().get(0).etag());
-        Assertions.assertEquals("mfqjhhkxbp", model.value().get(0).auditComment());
-        Assertions.assertEquals("ubcgjbirxb", model.nextLink());
+        Assertions.assertEquals("xxjyngudivkrtsw", model.value().get(0).description());
+        Assertions.assertEquals("qzvszjf", model.value().get(0).fqdnList().get(0));
+        Assertions.assertEquals("cbxvwvxyslqbh", model.value().get(0).etag());
+        Assertions.assertEquals("xoblytkbl", model.value().get(0).auditComment());
+        Assertions.assertEquals("hqlkthumaqo", model.nextLink());
     }
 }

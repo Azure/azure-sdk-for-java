@@ -12,10 +12,10 @@ public final class FirewallStatusResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FirewallStatusResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"isPanoramaManaged\":\"TRUE\",\"healthStatus\":\"YELLOW\",\"healthReason\":\"bdkelvidizo\",\"panoramaStatus\":{\"panoramaServerStatus\":\"DOWN\",\"panoramaServer2Status\":\"DOWN\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"dgnwncypuuwwlt\",\"hubUrl\":\"qjctzenkeif\"}},\"id\":\"hmkdasvfl\",\"name\":\"hbxcu\",\"type\":\"chxgs\"},{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"GREEN\",\"healthReason\":\"or\",\"panoramaStatus\":{\"panoramaServerStatus\":\"DOWN\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"ovvacqpbt\",\"hubUrl\":\"dxe\"}},\"id\":\"abbelawumuaslzk\",\"name\":\"rrwoycqucwyhahn\",\"type\":\"mdr\"}],\"nextLink\":\"wuhpsvfuur\"}")
+            "{\"value\":[{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"GREEN\",\"healthReason\":\"bzqgqqi\",\"panoramaStatus\":{\"panoramaServerStatus\":\"DOWN\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"ibcysihsgqc\",\"hubUrl\":\"hohsd\"}},\"id\":\"cdzsu\",\"name\":\"cohdx\",\"type\":\"zlmcmuapcvhdb\"}],\"nextLink\":\"wqqxeysko\"}")
             .toObject(FirewallStatusResourceListResult.class);
-        Assertions.assertEquals("dgnwncypuuwwlt", model.value().get(0).strataCloudManagerInfo().folderName());
-        Assertions.assertEquals("qjctzenkeif", model.value().get(0).strataCloudManagerInfo().hubUrl());
-        Assertions.assertEquals("wuhpsvfuur", model.nextLink());
+        Assertions.assertEquals("ibcysihsgqc", model.value().get(0).strataCloudManagerInfo().folderName());
+        Assertions.assertEquals("hohsd", model.value().get(0).strataCloudManagerInfo().hubUrl());
+        Assertions.assertEquals("wqqxeysko", model.nextLink());
     }
 }

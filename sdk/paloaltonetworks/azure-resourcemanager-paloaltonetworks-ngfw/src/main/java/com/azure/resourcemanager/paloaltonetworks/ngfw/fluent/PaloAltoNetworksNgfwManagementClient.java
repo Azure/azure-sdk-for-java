@@ -68,6 +68,27 @@ public interface PaloAltoNetworksNgfwManagementClient {
     LogIngestionSettingsResourcesClient getLogIngestionSettingsResources();
 
     /**
+     * Gets the AiGatewayLogSettingsResourcesClient object to access its operations.
+     * 
+     * @return the AiGatewayLogSettingsResourcesClient object.
+     */
+    AiGatewayLogSettingsResourcesClient getAiGatewayLogSettingsResources();
+
+    /**
+     * Gets the PaloAltoNetworksCloudngfwOperationsOperationGroupsClient object to access its operations.
+     * 
+     * @return the PaloAltoNetworksCloudngfwOperationsOperationGroupsClient object.
+     */
+    PaloAltoNetworksCloudngfwOperationsOperationGroupsClient getPaloAltoNetworksCloudngfwOperationsOperationGroups();
+
+    /**
+     * Gets the MarketplaceOffersClient object to access its operations.
+     * 
+     * @return the MarketplaceOffersClient object.
+     */
+    MarketplaceOffersClient getMarketplaceOffers();
+
+    /**
      * Gets the GlobalRulestacksClient object to access its operations.
      * 
      * @return the GlobalRulestacksClient object.

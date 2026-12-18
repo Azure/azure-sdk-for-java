@@ -21,6 +21,12 @@ public final class StrataCloudManagerConfig implements JsonSerializable<StrataCl
      */
     private String cloudManagerName;
 
+    /*
+     * The Strata Cloud Manager link code supplied by the customer and validated through the
+     * resolveStrataCloudManager provider action.
+     */
+    private String scmLinkCode;
+
     /**
      * Creates an instance of StrataCloudManagerConfig class.
      */
@@ -50,12 +56,37 @@ public final class StrataCloudManagerConfig implements JsonSerializable<StrataCl
     }
 
     /**
+     * Get the scmLinkCode property: The Strata Cloud Manager link code supplied by the customer and validated through
+     * the
+     * resolveStrataCloudManager provider action.
+     * 
+     * @return the scmLinkCode value.
+     */
+    public String scmLinkCode() {
+        return this.scmLinkCode;
+    }
+
+    /**
+     * Set the scmLinkCode property: The Strata Cloud Manager link code supplied by the customer and validated through
+     * the
+     * resolveStrataCloudManager provider action.
+     * 
+     * @param scmLinkCode the scmLinkCode value to set.
+     * @return the StrataCloudManagerConfig object itself.
+     */
+    public StrataCloudManagerConfig withScmLinkCode(String scmLinkCode) {
+        this.scmLinkCode = scmLinkCode;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("cloudManagerName", this.cloudManagerName);
+        jsonWriter.writeStringField("scmLinkCode", this.scmLinkCode);
         return jsonWriter.writeEndObject();
     }
 
@@ -77,6 +108,8 @@ public final class StrataCloudManagerConfig implements JsonSerializable<StrataCl
 
                 if ("cloudManagerName".equals(fieldName)) {
                     deserializedStrataCloudManagerConfig.cloudManagerName = reader.getString();
+                } else if ("scmLinkCode".equals(fieldName)) {
+                    deserializedStrataCloudManagerConfig.scmLinkCode = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

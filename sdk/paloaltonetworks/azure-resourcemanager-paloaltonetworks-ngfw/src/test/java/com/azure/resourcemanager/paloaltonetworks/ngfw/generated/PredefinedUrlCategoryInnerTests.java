@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class PredefinedUrlCategoryInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PredefinedUrlCategoryInner model = BinaryData.fromString("{\"action\":\"rlhrxs\",\"name\":\"kyv\"}")
+        PredefinedUrlCategoryInner model = BinaryData.fromString("{\"action\":\"qwgxhniskx\",\"name\":\"bkpyc\"}")
             .toObject(PredefinedUrlCategoryInner.class);
-        Assertions.assertEquals("rlhrxs", model.action());
-        Assertions.assertEquals("kyv", model.name());
+        Assertions.assertEquals("qwgxhniskx", model.action());
+        Assertions.assertEquals("bkpyc", model.name());
     }
 }
