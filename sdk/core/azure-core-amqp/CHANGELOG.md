@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed a livelock when an AMQP connection closes during an endpoint state notification.
+
 ### Other Changes
 
 ## 2.13.1 (2026-12-02)
