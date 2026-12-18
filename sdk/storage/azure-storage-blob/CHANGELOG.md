@@ -35,6 +35,7 @@
   downloaded range when range MD5 was requested, instead of the blob's MD5. It now matches `getProperties()`.
 
 ### Other Changes
+- Reduced allocations and per-row decoding overhead when listing blobs using Apache Arrow responses.
 
 ## 12.38.0-beta.1 (2026-11-05)
 
