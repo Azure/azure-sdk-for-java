@@ -139,7 +139,7 @@ class ConfidentialLedgerClientTestBase extends TestProxyTestBase {
         confidentialLedgerClient = confidentialLedgerClientBuilder.buildClient();
     }
 
-    static AzurePipelinesCredential createPipelineCredential(Configuration configuration) {
+    private static AzurePipelinesCredential createPipelineCredential(Configuration configuration) {
         // AzurePowerShell@5 exports this ID when it authenticates with workload identity federation.
         String serviceConnectionId = configuration.get("AZURESUBSCRIPTION_SERVICE_CONNECTION_ID");
         if (CoreUtils.isNullOrEmpty(serviceConnectionId)) {
