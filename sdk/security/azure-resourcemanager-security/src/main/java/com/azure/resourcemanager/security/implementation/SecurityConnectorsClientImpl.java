@@ -140,7 +140,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW = "2024-08-01-preview";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW = "2026-08-01-preview";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -180,7 +180,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             return Mono.error(validationError);
         }
         return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
             securityConnectorName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -209,7 +209,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
             this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, APPLICATION_JSON, context);
     }
 
@@ -274,7 +274,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             securityConnector.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
             securityConnectorName, APPLICATION_JSON, APPLICATION_JSON, securityConnector, context),
             () -> this.client.getContext());
     }
@@ -311,7 +311,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             securityConnector.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
             this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, APPLICATION_JSON,
             APPLICATION_JSON, securityConnector, context);
     }
@@ -381,7 +381,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             securityConnector.validate();
         }
         return withContext(context -> service.update(this.client.getEndpoint(),
-            TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
             securityConnectorName, APPLICATION_JSON, APPLICATION_JSON, securityConnector, context),
             () -> this.client.getContext());
     }
@@ -417,7 +417,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             securityConnector.validate();
         }
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
             this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, APPLICATION_JSON,
             APPLICATION_JSON, securityConnector, context);
     }
@@ -477,7 +477,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
                 this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, context),
             () -> this.client.getContext());
     }
@@ -507,7 +507,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
             this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, context);
     }
 
@@ -560,7 +560,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -590,7 +590,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -657,7 +657,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
                     this.client.getSubscriptionId(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -682,7 +682,7 @@ public final class SecurityConnectorsClientImpl implements SecurityConnectorsCli
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_EIGHT_ZERO_ONE_PREVIEW,
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_EIGHT_ZERO_ONE_PREVIEW,
                 this.client.getSubscriptionId(), APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
