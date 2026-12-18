@@ -618,6 +618,9 @@ final class BlobListArrowStreamReader {
             if (start >= end) {
                 return null;
             }
+            // Size small maps to avoid rehashing: (n * 4 + 2) / 3 is ceil(n / 0.75), HashMap's default load factor.
+            // The hint is capped at 12 (the resize threshold of a default 16-bucket HashMap) so malformed or very
+            // large spans don't over-allocate; larger maps grow normally. The long math prevents offset overflow.
             int entries = (int) Math.min(12L, (long) end - start);
             Map<String, String> map = new HashMap<>((entries * 4 + 2) / 3);
             for (int entry = start; entry < end; entry++) {
