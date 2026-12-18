@@ -125,6 +125,7 @@ public final class GroupDataMessage extends WebPubSubMessage {
             String group = null;
             WebPubSubDataFormat dataType = null;
             String rawData = null;
+            boolean isStringData = false;
             String fromUserId = null;
             Long sequenceId = null;
 
@@ -136,6 +137,7 @@ public final class GroupDataMessage extends WebPubSubMessage {
                 } else if ("dataType".equals(fieldName)) {
                     dataType = WebPubSubDataFormat.fromString(reader.getString());
                 } else if ("data".equals(fieldName)) {
+                    isStringData = reader.currentToken() == JsonToken.STRING;
                     if (reader.isStartArrayOrObject()) {
                         rawData = reader.readChildren();
                     } else if (reader.currentToken() != JsonToken.NULL) {
@@ -157,6 +159,10 @@ public final class GroupDataMessage extends WebPubSubMessage {
                 data = BinaryData.fromString(rawData);
             } else if (dataType == WebPubSubDataFormat.BINARY || dataType == WebPubSubDataFormat.PROTOBUF) {
                 data = BinaryData.fromBytes(Base64.getDecoder().decode(rawData));
+            } else if (isStringData) {
+                // WebPubSubDataType.JSON with a JSON string value. The value is already unquoted, so keep it as a
+                // string rather than parsing its content as JSON.
+                data = BinaryData.fromObject(rawData);
             } else {
                 // WebPubSubDataType.JSON
                 try (JsonReader jsonReaderData = JsonProviders.createReader(rawData)) {
