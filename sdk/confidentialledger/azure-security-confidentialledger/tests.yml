@@ -11,6 +11,9 @@ extends:
     EnvVars:
       LEDGERURI: $(LEDGER_URI)
       IDENTITYSERVICEURI: https://identity.confidential-ledger.core.azure.com/ledgerIdentity/$(LEDGER_NAME)
+    # The ledger data-plane endpoint (*.confidential-ledger.azure.com) is blocked by DefaultDeny network
+    # isolation, so run the live tests as a 1ES validation job.
+    ValidationJob: true
     # Confidential Ledger test resources are expensive to provision: every matrix leg stands
     # up a dedicated three-replica CCF cluster on confidential (SNP) hardware, which takes
     # roughly eight minutes. Run one representative leg on the nightly pipeline and keep the

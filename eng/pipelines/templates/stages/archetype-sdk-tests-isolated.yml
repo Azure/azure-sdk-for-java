@@ -122,6 +122,9 @@ parameters:
 - name: PersistOidcToken
   type: boolean
   default: false
+- name: ValidationJob
+  type: boolean
+  default: false
 
 stages:
 - ${{ each cloud in parameters.CloudConfig }}:
@@ -176,6 +179,7 @@ stages:
               UseHttpFaultInjector: ${{ parameters.UseHttpFaultInjector }}
               UseFederatedAuth: ${{ parameters.UseFederatedAuth }}
               PersistOidcToken: ${{ parameters.PersistOidcToken }}
+              ValidationJob: ${{ parameters.ValidationJob }}
 
             MatrixConfigs:
               # Enumerate platforms and additional platforms based on supported clouds (sparse platform<-->cloud matrix).

@@ -110,6 +110,9 @@ parameters:
   - name: PersistOidcToken
     type: boolean
     default: false
+  - name: ValidationJob
+    type: boolean
+    default: false
 
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
