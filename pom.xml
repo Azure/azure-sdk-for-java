@@ -293,5 +293,6 @@
     <module>sdk/workloadorchestration</module>
     <module>sdk/workloads</module>
     <module>sdk/workloadssapvirtualinstance</module>
+    <module>sdk/poc22</module>
   </modules>
 </project>

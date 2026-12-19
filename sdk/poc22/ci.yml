@@ -1,0 +1,7 @@
+extends:
+  template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
+  parameters:
+    ServiceDirectory: poc22
+    Artifacts:
+      - name: azure-poc
+        groupId: com.azure
