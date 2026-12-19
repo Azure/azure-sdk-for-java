@@ -15,6 +15,7 @@
   Configure reverse proxies to return continuation links with the client-facing scheme, host, and effective port.
 - Isolate cached access tokens by endpoint origin and authentication context when acquisitions fail or are retried.
 - Preserve request-local challenge claims when retrying failed token acquisitions.
+- Match challenge resources using ASCII DNS labels, including punycode, and ignore a trailing DNS root dot.
 
 ### Other Changes
 
