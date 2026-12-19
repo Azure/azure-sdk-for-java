@@ -8,6 +8,7 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.UrlBuilder;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.messaging.webpubsub.client.implementation.LoggingUtils;
+import com.azure.messaging.webpubsub.client.implementation.MessageEncoder;
 import com.azure.messaging.webpubsub.client.implementation.WebPubSubClientState;
 import com.azure.messaging.webpubsub.client.implementation.WebPubSubConnection;
 import com.azure.messaging.webpubsub.client.implementation.WebPubSubGroup;
@@ -62,10 +63,15 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import static com.azure.core.util.FluxUtil.monoError;
+
 /**
  * The WebPubSubAsync client.
  */
 final class WebPubSubAsyncClient implements Closeable {
+
+    private static final String INVALID_JSON_CONTENT_MESSAGE
+        = "'content' must be a single valid JSON value when 'dataFormat' is JSON.";
 
     // logging
     private ClientLogger logger;
@@ -405,6 +411,9 @@ final class WebPubSubAsyncClient implements Closeable {
         Objects.requireNonNull(content);
         Objects.requireNonNull(dataFormat);
         Objects.requireNonNull(options);
+        if (isInvalidJsonContent(content, dataFormat)) {
+            return monoError(logger, new IllegalArgumentException(INVALID_JSON_CONTENT_MESSAGE));
+        }
 
         Long ackId = options.isFireAndForget() ? null : (options.getAckId() != null ? options.getAckId() : nextAckId());
 
@@ -445,6 +454,9 @@ final class WebPubSubAsyncClient implements Closeable {
         Objects.requireNonNull(content);
         Objects.requireNonNull(dataFormat);
         Objects.requireNonNull(options);
+        if (isInvalidJsonContent(content, dataFormat)) {
+            return monoError(logger, new IllegalArgumentException(INVALID_JSON_CONTENT_MESSAGE));
+        }
 
         Long ackId = options.isFireAndForget() ? null : (options.getAckId() != null ? options.getAckId() : nextAckId());
 
@@ -509,6 +521,10 @@ final class WebPubSubAsyncClient implements Closeable {
      */
     public Flux<RejoinGroupFailedEvent> receiveRejoinGroupFailedEvents() {
         return rejoinGroupFailedEventSink.asFlux();
+    }
+
+    private static boolean isInvalidJsonContent(BinaryData content, WebPubSubDataFormat dataFormat) {
+        return WebPubSubDataFormat.JSON.equals(dataFormat) && MessageEncoder.normalizeJson(content.toString()) == null;
     }
 
     private long nextAckId() {

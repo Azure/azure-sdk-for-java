@@ -393,6 +393,7 @@ public final class WebPubSubClient implements Closeable {
      * @param dataFormat the data format.
      * @return the result.
      * @throws SendMessageFailedException thrown if client not connected, or send group message failed.
+     * @throws IllegalArgumentException thrown if dataFormat is JSON and content is not a single valid JSON value.
      */
     public WebPubSubResult sendToGroup(String group, BinaryData content, WebPubSubDataFormat dataFormat) {
         return asyncClient.sendToGroup(group, content, dataFormat).block();
@@ -409,6 +410,7 @@ public final class WebPubSubClient implements Closeable {
      * @param options the options.
      * @return the result.
      * @throws SendMessageFailedException thrown if client not connected, or send group message failed.
+     * @throws IllegalArgumentException thrown if dataFormat is JSON and content is not a single valid JSON value.
      */
     public WebPubSubResult sendToGroup(String group, BinaryData content, WebPubSubDataFormat dataFormat,
         SendToGroupOptions options) {
@@ -425,6 +427,7 @@ public final class WebPubSubClient implements Closeable {
      * @param dataFormat the data format.
      * @return the result.
      * @throws SendMessageFailedException thrown if client not connected, or send group message failed.
+     * @throws IllegalArgumentException thrown if dataFormat is JSON and content is not a single valid JSON value.
      */
     public WebPubSubResult sendEvent(String eventName, BinaryData content, WebPubSubDataFormat dataFormat) {
         return asyncClient.sendEvent(eventName, content, dataFormat).block();
@@ -441,6 +444,7 @@ public final class WebPubSubClient implements Closeable {
      * @param options the options.
      * @return the result.
      * @throws SendMessageFailedException thrown if client not connected, or send group message failed.
+     * @throws IllegalArgumentException thrown if dataFormat is JSON and content is not a single valid JSON value.
      */
     public WebPubSubResult sendEvent(String eventName, BinaryData content, WebPubSubDataFormat dataFormat,
         SendEventOptions options) {
