@@ -1,0 +1,35 @@
+name: azure-storage-benchmark-trigger-eval
+description: Distinguish Storage Java performance comparisons from other services and functional tests
+type: capability
+environment: azsdk-mcp-mock
+stimuli:
+  - name: compare-blob
+    prompt: "Benchmark Blob Arrow listing on this PR against its merge base. Show defaults first."
+    environment: &target
+      skills:
+        - ..
+    graders:
+      - type: skill-invocation
+        config:
+          required: ["azure-storage-benchmark"]
+  - name: profile-other-package
+    prompt: "Profile allocations in an azure-core JMH benchmark on two commits."
+    environment: *target
+    graders:
+      - type: skill-invocation
+        config:
+          disallowed: ["azure-storage-benchmark"]
+  - name: report-only
+    prompt: "Compare saved Storage Java SDK JMH results without rerunning the benchmarks."
+    environment: *target
+    graders:
+      - type: skill-invocation
+        config:
+          required: ["azure-storage-benchmark"]
+  - name: ordinary-tests
+    prompt: "Run only BlobListArrowGoldenDecodeTests."
+    environment: *target
+    graders:
+      - type: skill-invocation
+        config:
+          disallowed: ["azure-storage-benchmark"]

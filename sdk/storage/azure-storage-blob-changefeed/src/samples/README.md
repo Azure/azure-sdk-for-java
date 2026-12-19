@@ -22,6 +22,9 @@ Getting started explained in detail [here][SDK_README_GETTING_STARTED].
 ## Examples
    Following section document various examples.
 
+- [ChangefeedEventsExample][samples_events]: makes changes to a container and a blob, then reads the resulting
+  events back from the change feed and prints what each one describes.
+
 ## Troubleshooting
 When interacting with blobs using this Java client library, errors returned by the service correspond to the same HTTP
 status codes returned for [REST API][error_codes] requests. For example, if you try to retrieve a container or blob that
@@ -42,6 +45,7 @@ This project welcomes contributions and suggestions. Find [more contributing][SD
 [CHANGEFEED_SDK_README]: https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/storage/azure-storage-blob-changefeed/README.md
 [SDK_README_CONTRIBUTING]: https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/storage/azure-storage-blob-changefeed/README.md#contributing
 [samples_basic]: java/com/azure/storage/blob/changefeed/ReadmeCodeSamples.java
+[samples_events]: java/com/azure/storage/blob/changefeed/ChangefeedEventsExample.java
 [storageblob_rest]: https://learn.microsoft.com/rest/api/storageservices/blob-service-rest-api
 [error_codes]: https://learn.microsoft.com/rest/api/storageservices/blob-service-error-codes
 

@@ -284,7 +284,7 @@ public class ChunkTests {
     private static Map<String, Object> getMockChangefeedEventRecord(BlobChangefeedEvent event) {
         Map<String, Object> cfEvent = new HashMap<>();
         cfEvent.put("$record", "BlobChangeEvent");
-        cfEvent.put("schemaVersion", 1);
+        cfEvent.put("schemaVersion", event.getSchemaVersion());
         cfEvent.put("topic", event.getTopic());
         cfEvent.put("subject", event.getSubject());
         cfEvent.put("eventType", event.getEventType().toString());
