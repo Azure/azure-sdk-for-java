@@ -408,6 +408,45 @@ public class KeyVaultCredentialPolicyTest {
     }
 
     @SyncAsyncTest
+    public void challengeRejectsInvalidOrUnrelatedHostsBeforeTokenAcquisition() {
+        AtomicInteger tokenRequests = new AtomicInteger();
+        KeyVaultCredentialPolicy policy = new KeyVaultCredentialPolicy(context -> {
+            tokenRequests.incrementAndGet();
+            return credential.getToken(context);
+        }, false);
+
+        String[][] cases = {
+            { "unit.b\u00fccher.example", "https://xn--bcher-kva.example" },
+            { "b\u00fccher.service.example", "https://service.example" },
+            { "unit.null", "https:///missing-host" },
+            { "unit.null", "https://b\u00fccher.example" },
+            { "service.example", "https://service.example" },
+            { "unitservice.example", "https://service.example" } };
+        for (String[] hosts : cases) {
+            HttpRequest request = new HttpRequest(HttpMethod.GET, "https://" + hosts[0]);
+            HttpPipelineCallContext context = createCallContext(request, Context.NONE);
+            HttpResponse response = tokenCacheChallenge(request, "tenant", hosts[1] + "/.default", null);
+            assertThrows(RuntimeException.class,
+                () -> SyncAsyncExtension.execute(() -> policy.authorizeRequestOnChallengeSync(context, response),
+                    () -> policy.authorizeRequestOnChallenge(context, response)),
+                hosts[0]);
+            assertEquals(0, tokenRequests.get());
+            assertNull(request.getHeaders().getValue(AUTHORIZATION));
+        }
+    }
+
+    @SyncAsyncTest
+    public void challengeMatchesAsciiDnsLabels() {
+        KeyVaultCredentialPolicy policy = new KeyVaultCredentialPolicy(credential, false);
+        HttpRequest request = new HttpRequest(HttpMethod.GET, "https://unit_dev.XN--BCHER-KVA.example.");
+        HttpPipelineCallContext context = createCallContext(request, Context.NONE);
+        HttpResponse response = tokenCacheChallenge(request, "tenant", "https://xn--bcher-kva.EXAMPLE/.default", null);
+        assertTrue(SyncAsyncExtension.execute(() -> policy.authorizeRequestOnChallengeSync(context, response),
+            () -> policy.authorizeRequestOnChallenge(context, response)));
+        assertNotNull(request.getHeaders().getValue(AUTHORIZATION));
+    }
+
+    @SyncAsyncTest
     public void cachedChallengeIsBoundToRequestOrigin() {
         AtomicInteger tokenRequests = new AtomicInteger();
         KeyVaultCredentialPolicy policy = new KeyVaultCredentialPolicy(context -> {
