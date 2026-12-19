@@ -31,7 +31,17 @@ final class KeyVaultEndpointValidation {
         // Like origin validation, require internationalized names in ASCII (punycode) form.
         // Unicode case folding can equate distinct DNS labels.
         for (int i = 0; i < host.length(); i++) {
-            if (host.charAt(i) > 0x7F) {
+            char c = host.charAt(i);
+            if ((c < 'a' || c > 'z')
+                && (c < 'A' || c > 'Z')
+                && (c < '0' || c > '9')
+                && c != '-'
+                && c != '_'
+                && c != '.') {
+                return null;
+            }
+            if (c == '-'
+                && (i == 0 || i == host.length() - 1 || host.charAt(i - 1) == '.' || host.charAt(i + 1) == '.')) {
                 return null;
             }
         }

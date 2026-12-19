@@ -465,7 +465,9 @@ public class KeyVaultCredentialPolicyTest {
         String[][] cases = {
             { "unit.b\u00fccher.example", "https://xn--bcher-kva.example" },
             { "b\u00fccher.service.example", "https://service.example" },
+            { "unit.\u212Aey.example", "https://key.example" },
             { "unit.null", "https:///missing-host" },
+            { "unit.null", "https://service.example:invalid" },
             { "unit.null", "https://b\u00fccher.example" },
             { "service.example", "https://service.example" },
             { "unitservice.example", "https://service.example" } };
@@ -473,13 +475,34 @@ public class KeyVaultCredentialPolicyTest {
             HttpRequest request = new HttpRequest(HttpMethod.GET, "https://" + hosts[0]);
             HttpPipelineCallContext context = createCallContext(request, Context.NONE);
             HttpResponse response = tokenCacheChallenge(request, "tenant", hosts[1] + "/.default", null);
-            assertThrows(RuntimeException.class,
+            RuntimeException failure = assertThrows(RuntimeException.class,
                 () -> SyncAsyncExtension.execute(() -> policy.authorizeRequestOnChallengeSync(context, response),
                     () -> policy.authorizeRequestOnChallenge(context, response)),
                 hosts[0]);
+            String expected = hosts[0].chars().anyMatch(c -> c > 0x7F)
+                ? "Invalid Key Vault URL."
+                : "does not match the requested domain";
+            assertTrue(failure.getMessage().contains(expected), hosts[0]);
             assertEquals(0, tokenRequests.get());
             assertNull(request.getHeaders().getValue(AUTHORIZATION));
         }
+    }
+
+    @SyncAsyncTest
+    public void challengeVerificationOptOutStillBypassesOnlyHostMatching() {
+        AtomicInteger tokenRequests = new AtomicInteger();
+        KeyVaultCredentialPolicy policy = new KeyVaultCredentialPolicy(context -> {
+            tokenRequests.incrementAndGet();
+            assertEquals(Arrays.asList("https://b\u00fccher.example/.default"), context.getScopes());
+            return credential.getToken(context);
+        }, true);
+        HttpRequest request = new HttpRequest(HttpMethod.GET, "https://unit.null");
+        HttpPipelineCallContext context = createCallContext(request, Context.NONE);
+        HttpResponse response = tokenCacheChallenge(request, "tenant", "https://b\u00fccher.example/.default", null);
+        assertTrue(SyncAsyncExtension.execute(() -> policy.authorizeRequestOnChallengeSync(context, response),
+            () -> policy.authorizeRequestOnChallenge(context, response)));
+        assertEquals(1, tokenRequests.get());
+        assertNotNull(request.getHeaders().getValue(AUTHORIZATION));
     }
 
     @SyncAsyncTest
@@ -491,6 +514,13 @@ public class KeyVaultCredentialPolicyTest {
         assertTrue(SyncAsyncExtension.execute(() -> policy.authorizeRequestOnChallengeSync(context, response),
             () -> policy.authorizeRequestOnChallenge(context, response)));
         assertNotNull(request.getHeaders().getValue(AUTHORIZATION));
+        HttpRequest undotted = new HttpRequest(HttpMethod.GET, "https://unit_dev.XN--BCHER-KVA.example");
+        HttpPipelineCallContext otherContext = createCallContext(undotted, Context.NONE);
+        HttpResponse dottedScope
+            = tokenCacheChallenge(undotted, "tenant", "https://xn--bcher-kva.EXAMPLE./.default", null);
+        assertTrue(SyncAsyncExtension.execute(() -> policy.authorizeRequestOnChallengeSync(otherContext, dottedScope),
+            () -> policy.authorizeRequestOnChallenge(otherContext, dottedScope)));
+        assertNotNull(undotted.getHeaders().getValue(AUTHORIZATION));
     }
 
     @SyncAsyncTest
