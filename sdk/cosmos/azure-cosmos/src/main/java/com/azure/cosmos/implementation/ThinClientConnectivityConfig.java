@@ -43,6 +43,47 @@ public final class ThinClientConnectivityConfig {
     }
 
     /**
+     * Client-level gate for whether thin-client (Gateway V2) routing is currently active. Pure
+     * function of its inputs (zero I/O, unit-testable without a live client).
+     * <ul>
+     *   <li>{@code canThinClientBeUsed} — see {@link #canThinClientBeUsed()};</li>
+     *   <li>{@code hasThinClientReadLocations} — whether the service still advertises thin-client
+     *       regional endpoints;</li>
+     *   <li>{@code isThinClientEnabled} — tri-state {@code COSMOS.THINCLIENT_ENABLED}: non-{@code null}
+     *       is a hard contract bypassing the probe ({@code TRUE}→V2, {@code FALSE}→V1, already
+     *       excluded upstream); {@code null} defers to {@code proxyProbeDecision};</li>
+     *   <li>{@code proxyProbeDecision} — probe verdict ({@link GlobalEndpointManager#getProxyProbeDecision()}):
+     *       {@code TRUE}=proxy routable; {@code FALSE}/{@code null}=stay on Gateway V1. Consulted only
+     *       when {@code isThinClientEnabled} is {@code null}.</li>
+     * </ul>
+     *
+     * @param canThinClientBeUsed whether client-side configuration allows thin-client usage.
+     * @param hasThinClientReadLocations whether the service advertises thin-client regional endpoints.
+     * @param isThinClientEnabled tri-state {@code COSMOS.THINCLIENT_ENABLED} override, or {@code null}.
+     * @param proxyProbeDecision tri-state connectivity-probe verdict, or {@code null}.
+     * @return {@code true} if Gateway V2 (thin client) is active for the client, {@code false} otherwise.
+     */
+    public static boolean isThinClientActiveForClient(
+        boolean canThinClientBeUsed,
+        boolean hasThinClientReadLocations,
+        Boolean isThinClientEnabled,
+        Boolean proxyProbeDecision) {
+
+        if (!canThinClientBeUsed || !hasThinClientReadLocations) {
+            return false;
+        }
+
+        // Explicit setting is a hard contract bypassing the probe (TRUE→V2, FALSE→V1, FALSE already
+        // filtered upstream).
+        if (isThinClientEnabled != null) {
+            return isThinClientEnabled;
+        }
+
+        // Unset: route to V2 only on an affirmative probe verdict; null/FALSE stay on Gateway V1.
+        return Boolean.TRUE.equals(proxyProbeDecision);
+    }
+
+    /**
      * Per-request routing gate for the thin-client (Gateway V2) store model. Pure function of its
      * inputs (unit-testable without a live client). Client-level signals supplied by the caller:
      * <ul>

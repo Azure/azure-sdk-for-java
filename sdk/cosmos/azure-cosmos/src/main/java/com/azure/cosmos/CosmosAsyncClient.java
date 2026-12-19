@@ -27,6 +27,7 @@ import com.azure.cosmos.implementation.clienttelemetry.ClientMetricsDiagnosticsH
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetry;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.CosmosMeterOptions;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.clienttelemetry.MetricCategory;
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdMetrics;
@@ -117,6 +118,7 @@ public final class CosmosAsyncClient implements Closeable {
     private final Tag clientCorrelationTag;
     private final String accountTagValue;
     private final MeterRegistry clientMetricRegistrySnapshot;
+    private final GatewayVersionMetrics gatewayVersionMetrics;
     private final CosmosContainerProactiveInitConfig proactiveContainerInitConfig;
     private final ConsistencyLevel accountConsistencyLevel;
     private final WriteRetryPolicy nonIdempotentWriteRetryPolicy;
@@ -230,6 +232,7 @@ public final class CosmosAsyncClient implements Closeable {
             ".documents.azure.com", ""
         );
 
+        GatewayVersionMetrics gwVersionMetrics = null;
         if (this.clientMetricRegistrySnapshot != null) {
             if (this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker() != null) {
                 this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker().setMetrics(
@@ -239,6 +242,15 @@ public final class CosmosAsyncClient implements Closeable {
                         this.accountTagValue,
                         this.asyncDocumentClient.getCollectionCache(),
                         effectiveTelemetryConfig));
+            }
+            try {
+                gwVersionMetrics = GatewayVersionMetrics.create(
+                    this.clientMetricRegistrySnapshot,
+                    this.clientCorrelationTag,
+                    effectiveTelemetryConfig,
+                    this.asyncDocumentClient::isGatewayV2Active);
+            } catch (Throwable t) {
+                logger.warn("Could not initialize Gateway V2 enabled metric", t);
             }
             clientTelemetryConfigAccessor().setClientCorrelationTag(
                 effectiveTelemetryConfig,
@@ -253,6 +265,7 @@ public final class CosmosAsyncClient implements Closeable {
                 new ClientMetricsDiagnosticsHandler(this)
             );
         }
+        this.gatewayVersionMetrics = gwVersionMetrics;
 
         this.diagnosticsProvider = new DiagnosticsProvider(
             effectiveTelemetryConfig,
@@ -576,6 +589,13 @@ public final class CosmosAsyncClient implements Closeable {
         try {
             asyncDocumentClient.close();
         } finally {
+            if (this.gatewayVersionMetrics != null) {
+                try {
+                    this.gatewayVersionMetrics.close();
+                } catch (Throwable t) {
+                    logger.warn("Could not close Gateway V2 enabled metric", t);
+                }
+            }
             if (this.clientMetricRegistrySnapshot != null) {
                 ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
             }

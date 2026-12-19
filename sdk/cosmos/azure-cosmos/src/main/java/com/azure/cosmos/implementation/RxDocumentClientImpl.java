@@ -9160,6 +9160,24 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
         return this.thinClientConnectivityConfig.canThinClientBeUsed();
     }
 
+    @Override
+    public boolean isGatewayV2Active() {
+        if (this.authorizationTokenType == AuthorizationTokenType.ResourceToken || this.resourceTokensMap != null) {
+            return false;
+        }
+
+        // The routing decision is a pure function of these live signals (zero I/O, no extra cache).
+        // The connectivity-probe verdict is forwarded as a tri-state (null = no decision rendered)
+        // so ThinClientConnectivityConfig remains the single authority interpreting it.
+        return this.thinClientConnectivityConfig != null
+            && this.globalEndpointManager != null
+            && ThinClientConnectivityConfig.isThinClientActiveForClient(
+                this.thinClientConnectivityConfig.canThinClientBeUsed(),
+                this.globalEndpointManager.hasThinClientReadLocations(),
+                Configs.isThinClientEnabled(),
+                this.globalEndpointManager.getProxyProbeDecision());
+    }
+
     private boolean useThinClientStoreModel(RxDocumentServiceRequest request) {
         if (this.authorizationTokenType == AuthorizationTokenType.ResourceToken || this.resourceTokensMap != null) {
             return false;
