@@ -193,8 +193,11 @@ public class DocumentQueryExecutionContextFactory {
         if (isScopedToSinglePartition(cosmosQueryRequestOptions)) {
             PartitionKeyInternal internalPartitionKey =
                 BridgeInternal.getPartitionKeyInternal(cosmosQueryRequestOptions.getPartitionKey());
-            Range<String> range = Range.getPointRange(
-                internalPartitionKey.getEffectivePartitionKeyString(internalPartitionKey, collection.getPartitionKey()));
+            Range<String> range = PartitionKeyInternal.isPartialPartitionKeyQuery(collection,
+                cosmosQueryRequestOptions.getPartitionKey())
+                ? internalPartitionKey.getEPKRangeForPrefixPartitionKey(collection.getPartitionKey())
+                : Range.getPointRange(internalPartitionKey.getEffectivePartitionKeyString(
+                    internalPartitionKey, collection.getPartitionKey()));
             queryRanges = Collections.singletonList(range);
         }
 
@@ -322,12 +325,14 @@ public class DocumentQueryExecutionContextFactory {
         if (partitionKeyInternal.getComponents().size() >= partitionKeyDefinition.getPaths().size()) {
             return feedRanges;
         }
-        List<FeedRangeEpkImpl> feedRanges2 = new ArrayList<>();
-        for (int i = 0; i < feedRanges.size(); i++) {
-            feedRanges2.add(new FeedRangeEpkImpl(partitionKeyInternal
-                .getEPKRangeForPrefixPartitionKey(partitionKeyDefinition)));
-        }
-        return feedRanges2;
+        Range<String> prefix = partitionKeyInternal.getEPKRangeForPrefixPartitionKey(partitionKeyDefinition);
+        return feedRanges.stream()
+            .map(FeedRangeEpkImpl::getRange)
+            .filter(range -> Range.checkOverlapping(prefix, range))
+            .map(range -> FeedRangeEpkImpl.intersect(prefix, range))
+            .filter(range -> !FeedRangeEpkImpl.sameHpkBoundary(range.getMin(), range.getMax()))
+            .map(FeedRangeEpkImpl::new)
+            .collect(Collectors.toList());
     }
 
     private static List<FeedRangeEpkImpl> getFeedRangeEpks(List<Range<String>> ranges, DocumentCollection collection, CosmosQueryRequestOptions cosmosQueryRequestOptions) {

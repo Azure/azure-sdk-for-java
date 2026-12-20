@@ -510,17 +510,22 @@ public class ThinClientSessionTokenE2ETest {
                         buffer.writerIndex(buffer.getIntLE(0));
                         RntbdRequest decoded = RntbdRequest.decode(buffer);
                         assertThat(decoded.<String>getHeader(RntbdRequestHeader.SessionToken)).isEqualTo(expectedToken);
+                        PartitionKeyRange leaf = request.requestContext.resolvedPartitionKeyRange;
+                        if (request.getPartialPartitionKey() != null) {
+                            assertThat(decoded.<String>getHeader(RntbdRequestHeader.PartialPartitionKey))
+                                .isEqualTo(request.getPartialPartitionKey().toJson());
+                        }
                         ByteBuf start = decoded.getHeader(RntbdRequestHeader.StartEpkHash);
                         try {
                             assertThat(ByteBufUtil.getBytes(start))
-                                .containsExactly(HexConvert.hexToBytes(request.getEffectiveRange().getMin()));
+                                .containsExactly(HexConvert.hexToBytes(leaf.getMinInclusive()));
                         } finally {
                             start.release();
                         }
                         ByteBuf end = decoded.getHeader(RntbdRequestHeader.EndEpkHash);
                         try {
                             assertThat(ByteBufUtil.getBytes(end))
-                                .containsExactly(HexConvert.hexToBytes(request.getEffectiveRange().getMax()));
+                                .containsExactly(HexConvert.hexToBytes(leaf.getMaxExclusive()));
                         } finally {
                             end.release();
                         }

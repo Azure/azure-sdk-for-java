@@ -84,6 +84,7 @@ public class RxGatewayStoreModel implements RxStoreModel, HttpTransportSerialize
     private static final int STRONG_GATEWAY_RETRY_WITH_TIMEOUT_IN_SECONDS = 60;
     private static final List<String> headersNeedToBeEscaped = Arrays.asList(
         HttpConstants.HttpHeaders.PARTITION_KEY,
+        HttpConstants.HttpHeaders.PARTIAL_PARTITION_KEY,
         HttpConstants.HttpHeaders.POST_TRIGGER_EXCLUDE,
         HttpConstants.HttpHeaders.POST_TRIGGER_INCLUDE,
         HttpConstants.HttpHeaders.PRE_TRIGGER_EXCLUDE,

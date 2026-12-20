@@ -4,6 +4,7 @@
 package com.azure.cosmos.implementation.directconnectivity.rntbd;
 
 import com.azure.cosmos.ConsistencyLevel;
+import com.azure.cosmos.implementation.ApiType;
 import com.azure.cosmos.implementation.DatabaseAccount;
 import com.azure.cosmos.implementation.DiagnosticsClientContext;
 import com.azure.cosmos.implementation.DocumentCollection;
@@ -14,7 +15,9 @@ import com.azure.cosmos.implementation.OperationType;
 import com.azure.cosmos.implementation.PartitionKeyRange;
 import com.azure.cosmos.implementation.ReadFeedKeyType;
 import com.azure.cosmos.implementation.ResourceType;
+import com.azure.cosmos.implementation.QueryCompatibilityMode;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
+import com.azure.cosmos.implementation.RxGatewayStoreModel;
 import com.azure.cosmos.implementation.SessionTokenHelper;
 import com.azure.cosmos.implementation.ThinClientStoreModel;
 import com.azure.cosmos.implementation.UserAgentContainer;
@@ -23,6 +26,7 @@ import com.azure.cosmos.implementation.caches.RxClientCollectionCache;
 import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
 import com.azure.cosmos.implementation.directconnectivity.WFConstants;
 import com.azure.cosmos.implementation.http.HttpClient;
+import com.azure.cosmos.implementation.http.HttpHeaders;
 import com.azure.cosmos.implementation.routing.CollectionRoutingMap;
 import com.azure.cosmos.implementation.routing.HexConvert;
 import com.azure.cosmos.implementation.routing.PartitionKeyInternal;
@@ -166,6 +170,72 @@ public class ThinClientRangeHeadersTest {
     }
 
     @Test(groups = "unit")
+    public void sqlPredicatesOnPhysicalLeavesDoNotAcquireBackendFilters() throws Exception {
+        ThinClientStoreModel model = createModel();
+        RxGatewayStoreModel gateway = createGatewayModel();
+        for (String predicate : Arrays.asList("c.pk = 'a'", "c.pk IN ('a', 'b')")) {
+            RxDocumentServiceRequest request = createRequest(OperationType.Query, "10", "20");
+            request.setContentBytes(("{\"query\":\"SELECT VALUE COUNT(1) FROM c WHERE " + predicate + "\"}")
+                .getBytes(StandardCharsets.UTF_8));
+            HttpHeaders headers = gateway.wrapInHttpRequest(request, new URI("https://localhost")).headers();
+            assertThat(headers.value(HttpConstants.HttpHeaders.START_EPK)).isNull();
+            assertThat(headers.value(HttpConstants.HttpHeaders.END_EPK)).isNull();
+            assertThat(headers.value(HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE)).isNull();
+            Map<Short, byte[]> tokens = serialize(model, request);
+            assertThat(tokens.get(RntbdRequestHeader.StartEpkHash.id())).containsExactly(HexConvert.hexToBytes("10"));
+            assertThat(tokens.get(RntbdRequestHeader.EndEpkHash.id())).containsExactly(HexConvert.hexToBytes("20"));
+            assertThat(tokens).doesNotContainKeys(RntbdRequestHeader.StartEpk.id(), RntbdRequestHeader.EndEpk.id(),
+                RntbdRequestHeader.ReadFeedKeyType.id(), RntbdRequestHeader.PartialPartitionKey.id());
+        }
+    }
+
+    @Test(groups = "unit")
+    public void partialKeyRoutesToPhysicalLeafWithFullPrefixFallback() throws Exception {
+        RxDocumentServiceRequest request = createRequest(OperationType.Query, "1020", "20");
+        String prefix = "[\"tenant\"]";
+        request.getHeaders().put(HttpConstants.HttpHeaders.PARTIAL_PARTITION_KEY, prefix);
+        request.getHeaders().put(HttpConstants.HttpHeaders.START_EPK, "10");
+        request.getHeaders().put(HttpConstants.HttpHeaders.END_EPK, "10FF");
+        request.getHeaders().put(HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE,
+            ReadFeedKeyType.EffectivePartitionKeyRange.name());
+
+        HttpHeaders gateway = createGatewayModel()
+            .wrapInHttpRequest(request, new URI("https://localhost")).headers();
+        assertThat(gateway.value(HttpConstants.HttpHeaders.PARTIAL_PARTITION_KEY)).isEqualTo(prefix);
+        assertThat(gateway.value(HttpConstants.HttpHeaders.PARTITION_KEY)).isNull();
+        assertThat(gateway.value(HttpConstants.HttpHeaders.START_EPK)).isEqualTo("10");
+        assertThat(gateway.value(HttpConstants.HttpHeaders.END_EPK)).isEqualTo("10FF");
+
+        RntbdRequest direct = RntbdRequest.from(new RntbdRequestArgs(request));
+        assertThat(direct.<String>getHeader(RntbdRequestHeader.PartialPartitionKey)).isEqualTo(prefix);
+        Map<Short, byte[]> tokens = serialize(createModel(), request);
+        assertThat(tokens.get((short) 0x0108)).containsExactly(prefix.getBytes(StandardCharsets.UTF_8));
+        assertThat(tokens.get(RntbdRequestHeader.StartEpkHash.id())).containsExactly(HexConvert.hexToBytes("1020"));
+        assertThat(tokens.get(RntbdRequestHeader.EndEpkHash.id())).containsExactly(HexConvert.hexToBytes("20"));
+        assertThat(tokens.get(RntbdRequestHeader.StartEpk.id())).containsExactly("10".getBytes(StandardCharsets.UTF_8));
+        assertThat(tokens.get(RntbdRequestHeader.EndEpk.id())).containsExactly("10FF".getBytes(StandardCharsets.UTF_8));
+        assertThat(tokens).doesNotContainKeys(RntbdRequestHeader.PartitionKey.id(),
+            RntbdRequestHeader.EffectivePartitionKey.id());
+    }
+
+    @Test(groups = "unit")
+    public void fullKeyUsesPointRoutingWithoutRangeFilters() throws Exception {
+        RxDocumentServiceRequest request = createRequest(OperationType.Query, "", "FF");
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setPaths(Arrays.asList("/tenant"));
+        PartitionKeyInternal key = PartitionKeyInternal.fromObjectArray(Arrays.asList("tenant"), true);
+        request.setPartitionKeyDefinition(definition);
+        request.setPartitionKeyInternal(key);
+        request.getHeaders().put(HttpConstants.HttpHeaders.PARTITION_KEY, key.toJson());
+        Map<Short, byte[]> tokens = serialize(createModel(), request);
+        assertThat(tokens.get(RntbdRequestHeader.EffectivePartitionKey.id()))
+            .containsExactly(key.getEffectivePartitionKeyBytes(key, definition));
+        assertThat(tokens).doesNotContainKeys(RntbdRequestHeader.StartEpkHash.id(), RntbdRequestHeader.EndEpkHash.id(),
+            RntbdRequestHeader.StartEpk.id(), RntbdRequestHeader.EndEpk.id(), RntbdRequestHeader.ReadFeedKeyType.id(),
+            RntbdRequestHeader.PartialPartitionKey.id());
+    }
+
+    @Test(groups = "unit")
     public void queryPlanDoesNotAcquirePhysicalRoutingHashes() throws Exception {
         Map<Short, byte[]> tokens = serialize(createModel(), createRequest(OperationType.QueryPlan, "", "FF"));
         assertThat(tokens).doesNotContainKeys(RntbdRequestHeader.StartEpkHash.id(),
@@ -299,6 +369,14 @@ public class ThinClientRangeHeadersTest {
             assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.SESSION_TOKEN)).isEqualTo(originalToken);
         }
         Mockito.verify(request, Mockito.never()).clone();
+    }
+
+    private static RxGatewayStoreModel createGatewayModel() {
+        DiagnosticsClientContext context = Mockito.mock(DiagnosticsClientContext.class);
+        Mockito.when(context.getConfig()).thenReturn(new DiagnosticsClientContext.DiagnosticsClientConfig());
+        return new RxGatewayStoreModel(context, Mockito.mock(ISessionContainer.class), ConsistencyLevel.SESSION,
+            QueryCompatibilityMode.Default, new UserAgentContainer(), Mockito.mock(GlobalEndpointManager.class),
+            Mockito.mock(HttpClient.class), ApiType.SQL, null);
     }
 
     private static ThinClientStoreModel createModel() {
