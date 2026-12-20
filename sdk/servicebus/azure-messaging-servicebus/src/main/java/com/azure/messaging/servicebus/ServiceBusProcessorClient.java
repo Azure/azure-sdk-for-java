@@ -735,7 +735,7 @@ public final class ServiceBusProcessorClient implements AutoCloseable {
     private void abandonMessage(ServiceBusMessageContext serviceBusMessageContext,
         ServiceBusReceiverAsyncClient receiverClient) {
         try {
-            receiverClient.abandon(serviceBusMessageContext.getMessage()).block();
+            receiverClient.abandon(serviceBusMessageContext.getMessage()).block(receiverClient.getSettlementTimeout());
         } catch (Exception exception) {
             LOGGER.verbose("Failed to abandon message", exception);
         }

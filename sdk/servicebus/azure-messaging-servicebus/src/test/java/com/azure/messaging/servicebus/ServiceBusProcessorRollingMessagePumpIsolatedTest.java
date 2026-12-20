@@ -300,6 +300,25 @@ public class ServiceBusProcessorRollingMessagePumpIsolatedTest {
     }
 
     @Test
+    public void shouldCancelStalledManualSettlements() {
+        final ServiceBusReceivedMessage message = mock(ServiceBusReceivedMessage.class);
+        final ServiceBusReceiverAsyncClient client = mock(ServiceBusReceiverAsyncClient.class);
+        final ServiceBusReceivedMessageContext context
+            = new ServiceBusReceivedMessageContext(client, new ServiceBusMessageContext(message));
+        final AtomicInteger cancellations = new AtomicInteger();
+        final Mono<Void> stalled = Mono.<Void>never().doOnCancel(cancellations::incrementAndGet);
+        when(client.getSettlementTimeout()).thenReturn(Duration.ofMillis(10));
+        when(client.complete(message)).thenReturn(stalled);
+        when(client.abandon(message)).thenReturn(stalled);
+
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            Assertions.assertThrows(IllegalStateException.class, context::complete);
+            Assertions.assertThrows(IllegalStateException.class, context::abandon);
+        });
+        Assertions.assertEquals(2, cancellations.get());
+    }
+
+    @Test
     @Execution(ExecutionMode.SAME_THREAD)
     public void shouldCompleteMessageOnSuccessfulProcessing() {
         final ServiceBusReceivedMessage message = mock(ServiceBusReceivedMessage.class);
@@ -309,6 +328,7 @@ public class ServiceBusProcessorRollingMessagePumpIsolatedTest {
         when(builder.buildAsyncClientForProcessor()).thenReturn(client);
         when(client.getInstrumentation()).thenReturn(INSTRUMENTATION);
         when(client.nonSessionProcessorReceiveV2()).thenReturn(Flux.concat(Flux.just(message), Flux.never()));
+        when(client.getSettlementTimeout()).thenReturn(Duration.ofSeconds(30));
         when(client.complete(any())).thenReturn(Mono.empty());
         doNothing().when(client).close();
 
@@ -342,6 +362,7 @@ public class ServiceBusProcessorRollingMessagePumpIsolatedTest {
         when(builder.buildAsyncClientForProcessor()).thenReturn(client);
         when(client.getInstrumentation()).thenReturn(INSTRUMENTATION);
         when(client.nonSessionProcessorReceiveV2()).thenReturn(Flux.concat(Flux.just(message), Flux.never()));
+        when(client.getSettlementTimeout()).thenReturn(Duration.ofSeconds(30));
         when(client.abandon(any())).thenReturn(Mono.empty());
         doNothing().when(client).close();
 
