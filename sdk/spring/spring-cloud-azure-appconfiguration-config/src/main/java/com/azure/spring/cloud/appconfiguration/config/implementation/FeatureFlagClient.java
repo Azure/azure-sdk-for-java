@@ -4,6 +4,7 @@ package com.azure.spring.cloud.appconfiguration.config.implementation;
 
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.CONDITIONS;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.DEFAULT_REQUIREMENT_TYPE;
+import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.E_TAG;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_CONTENT_TYPE;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_PREFIX;
@@ -42,10 +43,14 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.feature.ent
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Variant;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.FeatureFlagTracing;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.SerializableString;
+import tools.jackson.core.io.CharacterEscapes;
+import tools.jackson.core.json.JsonWriteFeature;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectWriter;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -64,6 +69,34 @@ class FeatureFlagClient {
     private static final ObjectMapper CASE_INSENSITIVE_MAPPER = JsonMapper.builder()
         .configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true).build();
     
+    private static final ObjectWriter ALLOCATION_VALUE_WRITER = CASE_INSENSITIVE_MAPPER.writer()
+        .with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+        .with(JsonWriteFeature.ESCAPE_NON_ASCII)
+        .without(JsonWriteFeature.ESCAPE_FORWARD_SLASHES)
+        .with(new AllocationValueEscapes());
+
+    // Match the default Utf8JsonWriter escaping used by the .NET provider before hashing.
+    private static final class AllocationValueEscapes extends CharacterEscapes {
+        private static final long serialVersionUID = 1L;
+        private final int[] escapes = standardAsciiEscapesForJSON();
+
+        AllocationValueEscapes() {
+            for (char c : "\"&'<>+`\u007f".toCharArray()) {
+                escapes[c] = ESCAPE_STANDARD;
+            }
+        }
+
+        @Override
+        public int[] getEscapeCodesForAscii() {
+            return escapes;
+        }
+
+        @Override
+        public SerializableString getEscapeSequence(int ch) {
+            return null;
+        }
+    }
+
     private final FeatureFlagTracing tracing = new FeatureFlagTracing();
 
     /**
@@ -172,8 +205,9 @@ class FeatureFlagClient {
                     final Map<String, String> originMetadata = telemetry.getMetadata();
                     originMetadata.put(E_TAG, item.getETag());
                     if (originEndpoint != null && !originEndpoint.isEmpty()) {
-                        final String labelPart = !StringUtils.hasText(item.getLabel()) ? ""
-                            : String.format("?label=%s", item.getLabel());
+                        final String label = item.getLabel();
+                        final String labelPart = !StringUtils.hasText(label) || EMPTY_LABEL.equals(label) ? ""
+                            : String.format("?label=%s", label);
                         originMetadata.put(FEATURE_FLAG_REFERENCE,
                             String.format("%s/kv/%s%s", originEndpoint, item.getKey(), labelPart));
                     }
@@ -315,8 +349,7 @@ class FeatureFlagClient {
                 allocationId.append(Base64.getEncoder().encodeToString(((String) variant.get("name")).getBytes(StandardCharsets.UTF_8))).append(",");
                 Object configValue = variant.get("configuration_value");
                 if (configValue != null) {
-                    allocationId.append(CASE_INSENSITIVE_MAPPER.writer()
-                        .with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsString(configValue));
+                    allocationId.append(ALLOCATION_VALUE_WRITER.writeValueAsString(configValue));
                 }
                 allocationId.append(";");
             }
