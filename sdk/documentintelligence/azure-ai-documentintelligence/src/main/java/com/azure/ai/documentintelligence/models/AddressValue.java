@@ -7,6 +7,7 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -283,8 +284,11 @@ public final class AddressValue implements JsonSerializable<AddressValue> {
      */
     @Generated
     public static AddressValue fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.ai.documentintelligence.implementation.ClientUtils.readObject(jsonReader, AddressValue::new,
-            (deserializedAddressValue, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            AddressValue deserializedAddressValue = new AddressValue();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("houseNumber".equals(fieldName)) {
                     deserializedAddressValue.houseNumber = reader.getString();
                 } else if ("poBox".equals(fieldName)) {
@@ -316,6 +320,8 @@ public final class AddressValue implements JsonSerializable<AddressValue> {
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedAddressValue;
+        });
     }
 }

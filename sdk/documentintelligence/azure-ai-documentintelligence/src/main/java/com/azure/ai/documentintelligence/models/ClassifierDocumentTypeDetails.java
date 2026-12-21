@@ -7,6 +7,7 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
+import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -145,8 +146,12 @@ public final class ClassifierDocumentTypeDetails implements JsonSerializable<Cla
      */
     @Generated
     public static ClassifierDocumentTypeDetails fromJson(JsonReader jsonReader) throws IOException {
-        return com.azure.ai.documentintelligence.implementation.ClientUtils.readObject(jsonReader,
-            ClassifierDocumentTypeDetails::new, (deserializedClassifierDocumentTypeDetails, fieldName, reader) -> {
+        return jsonReader.readObject(reader -> {
+            ClassifierDocumentTypeDetails deserializedClassifierDocumentTypeDetails
+                = new ClassifierDocumentTypeDetails();
+            while (reader.nextToken() != JsonToken.END_OBJECT) {
+                String fieldName = reader.getFieldName();
+                reader.nextToken();
                 if ("sourceKind".equals(fieldName)) {
                     deserializedClassifierDocumentTypeDetails.sourceKind
                         = ContentSourceKind.fromString(reader.getString());
@@ -158,6 +163,8 @@ public final class ClassifierDocumentTypeDetails implements JsonSerializable<Cla
                 } else {
                     reader.skipChildren();
                 }
-            });
+            }
+            return deserializedClassifierDocumentTypeDetails;
+        });
     }
 }
