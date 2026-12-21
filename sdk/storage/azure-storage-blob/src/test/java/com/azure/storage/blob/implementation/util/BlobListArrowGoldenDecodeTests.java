@@ -182,6 +182,7 @@ public class BlobListArrowGoldenDecodeTests {
             : ArrowBlobListDeserializer.deserialize(new ByteArrayInputStream(bytes));
         Arrays.fill(bytes, (byte) 0);
         assertEquals("\u00e9\u732b", result.getBlobItems().get(0).getName().getContent());
+        assertFalse(result.getBlobItems().get(0).isDeleted());
         assertEquals("dir/", result.getBlobItems().get(1).getName().getContent());
         assertEquals("\u00fc", result.getBlobItems().get(0).getMetadata().get("\u00e9"));
     }
@@ -281,63 +282,17 @@ public class BlobListArrowGoldenDecodeTests {
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
-    public void decodesRepresentativePayload(boolean buffered) throws IOException {
-        ArrowBlobListDeserializer.ArrowListBlobsResult result
-            = deserializeFixture("representative.arrow.base64", buffered);
-
-        // Schema metadata.
-        assertEquals("nextPage", result.getNextMarker());
-        assertEquals(Integer.valueOf(2), result.getNumberOfRecords());
-
-        // Two rows: one blob, one prefix.
-        List<BlobItemInternal> items = result.getBlobItems();
-        assertEquals(2, items.size());
-
-        BlobItemInternal blob = items.get(0);
-        assertNotNull(blob.getName());
-        assertEquals("blob1", blob.getName().getContent());
-        assertNull(blob.isPrefix());
-        assertEquals(Boolean.FALSE, blob.isDeleted());
-        assertNotNull(blob.getProperties());
-        assertEquals(7L, (long) blob.getProperties().getContentLength());
-        assertEquals("application/octet-stream", blob.getProperties().getContentType());
-        assertNotNull(blob.getProperties().getCreationTime());
-        assertEquals(1000L, blob.getProperties().getCreationTime().toEpochSecond());
-
-        Map<String, String> metadata = blob.getMetadata();
-        assertNotNull(metadata);
-        assertEquals("v1", metadata.get("k1"));
-        assertEquals("v2", metadata.get("k2"));
-
-        BlobItemInternal prefix = items.get(1);
-        assertNotNull(prefix.getName());
-        assertEquals("dir/", prefix.getName().getContent());
-        assertTrue(prefix.isPrefix());
-        // The prefix row had no metadata entries; the reader must not surface an (empty) map for it.
-        assertNull(prefix.getMetadata());
-        assertFalse(items.isEmpty());
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = { false, true })
-    public void allColumnsFixtureDecodesWithoutRejection(boolean buffered) throws IOException {
-        // Every column the SDK claims to handle is present in this full-schema fixture and must decode without the
-        // unknown-column guard firing (no false positives) and without a type-mismatch error.
+    public void allColumnsFixturePopulatesEveryModelProperty(boolean buffered) throws Exception {
         ArrowBlobListDeserializer.ArrowListBlobsResult result = deserializeFixture("allcolumns.arrow.base64", buffered);
 
         assertEquals("nextPage", result.getNextMarker());
         assertEquals(Integer.valueOf(2), result.getNumberOfRecords());
         List<BlobItemInternal> items = result.getBlobItems();
         assertEquals(2, items.size());
-        BlobItemInternal blob = items.get(0);
 
-        assertEquals("blob1", blob.getName().getContent());
-        assertNull(blob.isPrefix());
-        assertTrue(blob.isDeleted());
-        assertEquals(7L, (long) blob.getProperties().getContentLength());
-        assertEquals(1000L, blob.getProperties().getCreationTime().toEpochSecond());
-        assertEquals("v1", blob.getMetadata().get("k1"));
-        assertEquals("v2", blob.getMetadata().get("k2"));
+        Set<String> unmatchedExclusions = new HashSet<>(NOT_IN_ARROW);
+        assertModelProperties(expectedBlobItem(), items.get(0), unmatchedExclusions);
+        assertTrue(unmatchedExclusions.isEmpty(), "Stale Arrow exclusions: " + unmatchedExclusions);
 
         BlobItemInternal prefix = items.get(1);
         assertEquals("dir/", prefix.getName().getContent());
@@ -359,17 +314,8 @@ public class BlobListArrowGoldenDecodeTests {
     }
 
     @Test
-    public void allColumnsFixturePopulatesEveryModelProperty() throws Exception {
-        BlobItemInternal blob = deserializeFixture("allcolumns.arrow.base64").getBlobItems().get(0);
-        Set<String> unmatchedExclusions = new HashSet<>(NOT_IN_ARROW);
-        assertModelProperties(expectedBlobItem(), blob, unmatchedExclusions);
-
-        assertTrue(unmatchedExclusions.isEmpty(), "Stale Arrow exclusions: " + unmatchedExclusions);
-    }
-
-    @Test
     public void modelPropertyGuardRejectsWrongColumnValue() throws Exception {
-        BlobItemInternal blob = deserializeFixture("allcolumns.arrow.base64").getBlobItems().get(0);
+        BlobItemInternal blob = deserializeFixture("allcolumns.arrow.base64", false).getBlobItems().get(0);
         blob.getProperties().setContentEncoding(blob.getProperties().getContentType());
 
         AssertionError error = assertThrows(AssertionError.class,
@@ -380,7 +326,7 @@ public class BlobListArrowGoldenDecodeTests {
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
     public void modelPropertyGuardRequiresIndependentExpectedValue(boolean primitive) throws Exception {
-        BlobItemInternal blob = deserializeFixture("allcolumns.arrow.base64").getBlobItems().get(0);
+        BlobItemInternal blob = deserializeFixture("allcolumns.arrow.base64", false).getBlobItems().get(0);
         BlobItemInternal expected = expectedBlobItem();
         if (primitive) {
             expected.setDeleted(false);
@@ -500,16 +446,12 @@ public class BlobListArrowGoldenDecodeTests {
         }
     }
 
-    @Test
-    public void rejectsUnknownColumn() throws IOException {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void rejectsUnknownColumn(boolean buffered) {
         // The service added a column a future SDK understands; this SDK must reject loudly and name the offender.
-        try (InputStream stream = openFixture("reject-unknown-column.arrow.base64")) {
-            BlobListArrowParseException ex
-                = assertThrows(BlobListArrowParseException.class, () -> ArrowBlobListDeserializer.deserialize(stream));
-            assertTrue(ex.getMessage().contains("FutureField"), "Unexpected message: " + ex.getMessage());
-        }
         BlobListArrowParseException ex = assertThrows(BlobListArrowParseException.class,
-            () -> deserializeFixture("reject-unknown-column.arrow.base64", true));
+            () -> deserializeFixture("reject-unknown-column.arrow.base64", buffered));
         assertTrue(ex.getMessage().contains("FutureField"), "Unexpected message: " + ex.getMessage());
     }
 
@@ -519,12 +461,6 @@ public class BlobListArrowGoldenDecodeTests {
             return buffered
                 ? ArrowBlobListDeserializer.deserializeBytes(readAll(stream))
                 : ArrowBlobListDeserializer.deserialize(stream);
-        }
-    }
-
-    private static ArrowBlobListDeserializer.ArrowListBlobsResult deserializeFixture(String name) throws IOException {
-        try (InputStream stream = openFixture(name)) {
-            return ArrowBlobListDeserializer.deserialize(stream);
         }
     }
 
