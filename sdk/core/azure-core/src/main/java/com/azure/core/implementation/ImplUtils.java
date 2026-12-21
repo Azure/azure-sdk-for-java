@@ -58,8 +58,6 @@ public final class ImplUtils {
      */
     public static final int MAX_CACHE_SIZE = 10000;
 
-    private static final Charset UTF_32BE = Charset.forName("UTF-32BE");
-    private static final Charset UTF_32LE = Charset.forName("UTF-32LE");
     private static final ClientLogger LOGGER = new ClientLogger(ImplUtils.class);
     private static final byte ZERO = (byte) 0x00;
     private static final byte BB = (byte) 0xBB;
@@ -329,13 +327,16 @@ public final class ImplUtils {
             && bytes[offset + 1] == ZERO
             && bytes[offset + 2] == FE
             && bytes[offset + 3] == FF) {
-            return new String(bytes, 4, bytes.length - 4, UTF_32BE);
+            // Look up UTF-32 per call instead of caching it in a static field: it may be missing (for example, in
+            // GraalVM native images without -H:+AddAllCharsets), and a failed static lookup would surface as a
+            // LinkageError rather than UnsupportedCharsetException.
+            return new String(bytes, 4, bytes.length - 4, Charset.forName("UTF-32BE"));
         } else if (count >= 4
             && bytes[offset] == FF
             && bytes[offset + 1] == FE
             && bytes[offset + 2] == ZERO
             && bytes[offset + 3] == ZERO) {
-            return new String(bytes, 4, bytes.length - 4, UTF_32LE);
+            return new String(bytes, 4, bytes.length - 4, Charset.forName("UTF-32LE"));
         } else if (count >= 2 && bytes[offset] == FE && bytes[offset + 1] == FF) {
             return new String(bytes, 2, bytes.length - 2, StandardCharsets.UTF_16BE);
         } else if (count >= 2 && bytes[offset] == FF && bytes[offset + 1] == FE) {
