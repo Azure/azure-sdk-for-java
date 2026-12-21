@@ -160,18 +160,34 @@ public final class TestUtils {
         try {
             URI uri = new URI(address.contains("://") ? address : "http://" + address);
             int port = uri.getPort();
+            String host = uri.getHost();
+            if (host == null && uri.getRawAuthority() != null) {
+                String authority = uri.getRawAuthority();
+                int portSeparator = authority.lastIndexOf(':');
+                if (portSeparator > 0 && authority.indexOf(':') == portSeparator && authority.indexOf('@') < 0) {
+                    String rawHost = authority.substring(0, portSeparator);
+                    String rawPort = authority.substring(portSeparator + 1);
+                    if (rawHost.indexOf('_') >= 0
+                        && rawHost.matches(
+                            "(?i)[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?(?:\\.[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?)*\\.?")
+                        && rawPort.matches("[0-9]+")) {
+                        host = rawHost;
+                        port = Integer.parseInt(rawPort);
+                    }
+                }
+            }
             if ("http".equalsIgnoreCase(uri.getScheme())
-                && uri.getHost() != null
+                && host != null
                 && port > 0
                 && port <= 65535
                 && uri.getUserInfo() == null
                 && (uri.getPath().isEmpty() || "/".equals(uri.getPath()))
                 && uri.getQuery() == null
                 && uri.getFragment() == null) {
-                return InetSocketAddress.createUnresolved(uri.getHost(), port);
+                return InetSocketAddress.createUnresolved(host, port);
             }
-        } catch (URISyntaxException ignored) {
-            // A URI exception can contain credentials from the environment variable.
+        } catch (URISyntaxException | NumberFormatException ignored) {
+            // Avoid logging the invalid proxy address, which may contain credentials.
         }
         throw LOGGER.logExceptionAsError(new IllegalArgumentException(Configuration.PROPERTY_HTTP_PROXY
             + " must be an HTTP proxy address in host:port or http://host:port form."));

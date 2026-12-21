@@ -64,6 +64,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 @Execution(ExecutionMode.SAME_THREAD)
 public class TracingIntegrationTests extends IntegrationTestBase {
     private static final String FORWARDING_QUEUE = "queue-tracing-forwarding";
+    private static final String PARALLEL_TRACING_QUEUE = "queue-tracing-parallel";
 
     private ClientOptions clientOptions;
     private TestSpanProcessor spanProcessor;
@@ -760,6 +761,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
 
     @Test
     public void sendAndProcessParallel() throws InterruptedException {
+        useParallelTracingQueue();
         int messageCount = 10;
         List<ServiceBusMessage> messages = createMessages(messageCount);
         StepVerifier
@@ -770,7 +772,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
             .expectComplete()
             .verify(TIMEOUT);
 
-        // queue-0 is shared with other tests, so only count spans for the messages sent by this test.
+        // Only count spans for the messages sent by this test.
         Set<String> messageIds = getMessageIds(messages);
         Set<String> messageSpanIds = getMessageSpanIds(messages);
         CountDownLatch processedFound = new CountDownLatch(messageCount * 2);
@@ -779,7 +781,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         final ServiceBusClientBuilder processorBuilder = getAuthenticatedBuilder();
         processor = toClose(processorBuilder.clientOptions(clientOptions)
             .processor()
-            .queueName(getQueueName(0))
+            .queueName(PARALLEL_TRACING_QUEUE)
             .maxConcurrentCalls(messageCount)
             .processMessage(mc -> {
                 if (!messageIds.contains(mc.getMessage().getMessageId())) {
@@ -806,13 +808,14 @@ public class TracingIntegrationTests extends IntegrationTestBase {
 
     @Test
     public void sendAndProcessParallelNoAutoComplete() throws InterruptedException {
+        useParallelTracingQueue();
         int messageCount = 5;
         List<ServiceBusMessage> messages = createMessages(messageCount);
         StepVerifier.create(sender.createMessageBatch()
             .doOnNext(batch -> addMessages(batch, messages))
             .flatMap(batch -> sender.sendMessages(batch))).expectComplete().verify(TIMEOUT);
 
-        // queue-0 is shared with other tests, so only count spans for the messages sent by this test.
+        // Only count spans for the messages sent by this test.
         Set<String> messageIds = getMessageIds(messages);
         Set<String> messageSpanIds = getMessageSpanIds(messages);
         CountDownLatch processedFound = new CountDownLatch(messageCount);
@@ -821,7 +824,7 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         final ServiceBusClientBuilder processorBuilder = getAuthenticatedBuilder();
         processor = toClose(processorBuilder.clientOptions(clientOptions)
             .processor()
-            .queueName(getQueueName(0))
+            .queueName(PARALLEL_TRACING_QUEUE)
             .maxConcurrentCalls(messageCount)
             .disableAutoComplete()
             .processMessage(mc -> {
@@ -842,6 +845,20 @@ public class TracingIntegrationTests extends IntegrationTestBase {
         processor.stop();
 
         assertOwnSettledVsProcessed(spanProcessor.getEndedSpans(), messageSpanIds, messageCount);
+    }
+
+    private void useParallelTracingQueue() {
+        spanProcessor = new TestSpanProcessor(TestUtils.getFullyQualifiedDomainName(true), PARALLEL_TRACING_QUEUE);
+        OpenTelemetryTracingOptions tracingOptions
+            = new OpenTelemetryTracingOptions().setOpenTelemetry(OpenTelemetrySdk.builder()
+                .setTracerProvider(SdkTracerProvider.builder().addSpanProcessor(spanProcessor).build())
+                .build());
+        clientOptions = new ClientOptions().setTracingOptions(tracingOptions);
+
+        sender = toClose(getAuthenticatedBuilder().clientOptions(clientOptions)
+            .sender()
+            .queueName(PARALLEL_TRACING_QUEUE)
+            .buildAsyncClient());
     }
 
     private static List<ServiceBusMessage> createMessages(int messageCount) {

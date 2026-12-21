@@ -100,6 +100,15 @@ resource tracingForwardingQueue 'Microsoft.ServiceBus/namespaces/queues@2026-01-
   }
 }
 
+resource parallelTracingQueue 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = {
+  parent: namespace
+  name: 'queue-tracing-parallel'
+  properties: {
+    maxDeliveryCount: 5
+    lockDuration: 'PT15S'
+  }
+}
+
 resource sessionQueues 'Microsoft.ServiceBus/namespaces/queues@2026-01-01' = [
   for i in range(0, numberOfInstances): {
     parent: namespace
