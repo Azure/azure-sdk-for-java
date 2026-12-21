@@ -1111,7 +1111,7 @@ public class SessionTests {
             SessionContext options = new SessionContext().setSessionMode(SessionMode.ENABLED);
             TokenCredentialSessionCache realCache = new TokenCredentialSessionCache(Clock.systemUTC());
             SessionCache observedCache = mock(SessionCache.class);
-            CountDownLatch subscribed = new CountDownLatch(2);
+            CountDownLatch subscribed = new CountDownLatch(3);
             when(observedCache.getSessionAsync(any())).thenAnswer(invocation -> Mono.defer(() -> {
                 // Signal only after this request has subscribed to the real cache's shared acquisition.
                 CompletableFuture<SessionCredential> result
@@ -1139,10 +1139,11 @@ public class SessionTests {
                 .credential(context -> Mono.just(new AccessToken("second-token", OffsetDateTime.now().plusHours(1))))
                 .httpClient(secondTransport), async);
 
-            ExecutorService executor = Executors.newFixedThreadPool(2);
+            ExecutorService executor = Executors.newFixedThreadPool(3);
             try {
                 Future<String> firstDownload = executor.submit(first::get);
                 assertTrue(createSessionStarted.await(10, TimeUnit.SECONDS));
+                Future<String> sameClientDownload = executor.submit(first::get);
                 Future<String> secondDownload = executor.submit(second::get);
                 assertTrue(subscribed.await(10, TimeUnit.SECONDS));
                 assertEquals(0, secondTransport.getRequestCount(),
@@ -1154,6 +1155,9 @@ public class SessionTests {
                 BlobStorageException acquisitionFailure
                     = assertInstanceOf(BlobStorageException.class, failure.getCause());
                 assertEquals(404, acquisitionFailure.getStatusCode());
+                ExecutionException sameClientFailure
+                    = assertThrows(ExecutionException.class, () -> sameClientDownload.get(10, TimeUnit.SECONDS));
+                assertSame(acquisitionFailure, sameClientFailure.getCause());
                 assertEquals(1, firstTransport.getRequestCount());
                 assertEquals("data", secondDownload.get(10, TimeUnit.SECONDS));
                 assertEquals(1, secondTransport.getRequestCount());

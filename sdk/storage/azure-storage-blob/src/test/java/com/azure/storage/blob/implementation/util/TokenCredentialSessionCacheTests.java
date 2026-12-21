@@ -60,6 +60,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
@@ -553,6 +554,33 @@ public class TokenCredentialSessionCacheTests {
         } finally {
             pending.tryEmitError(new IllegalStateException("Test finished."));
         }
+    }
+
+    @Test
+    public void backgroundTimeoutOnlyFailsWaitersUsingTheRefreshingPipeline() {
+        SessionRequestContext first = contextFor(CONTAINER_A);
+        SessionRequestContext second = contextFor(CONTAINER_A, ACCOUNT_NAME);
+        StepVerifier.withVirtualTime(() -> {
+            enqueueSessionResponse(CONTAINER_A, FIRST_TOKEN, now().plus(SESSION_LIFETIME));
+            assertEquals(FIRST_TOKEN, sessionCache.getSession(first).getSessionToken());
+            httpClient.enqueueResponse(CONTAINER_A, request -> Mono.never());
+            sessionCache.refreshSession(first);
+            clock.advance(SESSION_LIFETIME);
+
+            // Both requests must join the pending refresh before the cache's timeout fires.
+            return Mono.zip(sessionCache.getSessionAsync(first).materialize(),
+                sessionCache.getSessionAsync(second).materialize());
+        }).expectSubscription().thenAwait(Duration.ofSeconds(30)).assertNext(results -> {
+            assertTrue(results.getT1().getThrowable() instanceof TimeoutException);
+            assertTrue(results.getT2().isOnComplete());
+            assertEquals(2, httpClient.getRequestCount(CONTAINER_A));
+        }).expectComplete().verify(Duration.ofSeconds(10));
+
+        enqueueSessionResponse(CONTAINER_A, SECOND_TOKEN, now().plus(SESSION_LIFETIME));
+        StepVerifier.create(sessionCache.getSessionAsync(second))
+            .assertNext(session -> assertEquals(SECOND_TOKEN, session.getSessionToken()))
+            .expectComplete()
+            .verify(Duration.ofSeconds(10));
     }
 
     @Test

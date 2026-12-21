@@ -232,7 +232,7 @@ final class TokenCredentialSessionCache extends SessionCache {
             String resolvedAccountName, SessionRequestContext requestContext) {
             this.clock = clock;
             this.latestRequestContext = requestContext;
-            this.cache = new AutoRefreshingCache<>(() -> Mono.using(this::retain, ignored -> {
+            this.cache = new AutoRefreshingCache<>(applyTimeout -> Mono.using(this::retain, ignored -> {
                 SessionCredential currentFallback = fallback;
                 Mono<SessionCredential> acquisition;
                 if (currentFallback != null && OffsetDateTime.now(clock).isBefore(currentFallback.getExpiresAt())) {
@@ -242,6 +242,7 @@ final class TokenCredentialSessionCache extends SessionCache {
                     SessionRequestContext latestContext = latestRequestContext;
                     acquisition
                         = Mono.defer(() -> owner.createSessionAsync(latestContext, containerName, resolvedAccountName))
+                            .transform(applyTimeout)
                             .doOnNext(credential -> fallback = null)
                             .onErrorResume(error -> {
                                 if (!shouldFallback(error)) {
