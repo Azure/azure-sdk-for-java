@@ -3,12 +3,13 @@
 
 package com.azure.messaging.eventhubs.checkpointstore.blob;
 
-import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.ResponseBase;
+import com.azure.core.test.http.MockHttpResponse;
+import com.azure.core.util.logging.LogLevel;
 import com.azure.messaging.eventhubs.CheckpointStore;
 import com.azure.messaging.eventhubs.models.Checkpoint;
 import com.azure.messaging.eventhubs.models.PartitionOwnership;
@@ -17,6 +18,7 @@ import com.azure.storage.blob.BlobContainerAsyncClient;
 import com.azure.storage.blob.models.BlobItem;
 import com.azure.storage.blob.models.BlobItemProperties;
 import com.azure.storage.blob.models.BlobRequestConditions;
+import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.ListBlobsOptions;
 import com.azure.storage.blob.specialized.BlockBlobAsyncClient;
 import org.junit.jupiter.api.AfterEach;
@@ -24,6 +26,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnJre;
 import org.junit.jupiter.api.condition.JRE;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
@@ -480,7 +484,7 @@ public class BlobCheckpointStoreTests {
         when(blobAsyncClient.getBlockBlobAsyncClient()).thenReturn(blockBlobAsyncClient);
         when(blockBlobAsyncClient.uploadWithResponse(ArgumentMatchers.<Flux<ByteBuffer>>any(), eq(0L), isNull(),
             ArgumentMatchers.<Map<String, String>>any(), isNull(), isNull(), any(BlobRequestConditions.class)))
-                .thenReturn(Mono.error(new ResourceModifiedException("Etag did not match", null)));
+                .thenReturn(Mono.error(storageException(409, "BlobAlreadyExists")));
 
         final BlobCheckpointStore blobCheckpointStore = new BlobCheckpointStore(blobContainerAsyncClient);
 
@@ -492,8 +496,7 @@ public class BlobCheckpointStoreTests {
             = createPartitionOwnership(namespace, eventHubName, consumerGroup, partitionId, ownerId).setETag("1");
 
         when(blobAsyncClient.setMetadataWithResponse(ArgumentMatchers.<Map<String, String>>any(),
-            any(BlobRequestConditions.class)))
-                .thenReturn(Mono.error(new ResourceModifiedException("Etag did not match", null)));
+            any(BlobRequestConditions.class))).thenReturn(Mono.error(storageException(412, "ConditionNotMet")));
 
         // Act & Assert
         StepVerifier.create(blobCheckpointStore.claimOwnership(Collections.singletonList(po2))).verifyComplete();
@@ -506,6 +509,27 @@ public class BlobCheckpointStoreTests {
 
         // Act & Assert
         StepVerifier.create(anotherCheckpointStore.claimOwnership(Collections.singletonList(po))).verifyComplete();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "409, BlobAlreadyExists, VERBOSE",
+        "412, ConditionNotMet, VERBOSE",
+        "409, InvalidBlobType, WARNING",
+        "404, ContainerNotFound, WARNING" })
+    public void claimStorageFailureLogLevel(int statusCode, String errorCode, LogLevel expectedLevel) {
+        assertEquals(expectedLevel,
+            BlobCheckpointStore.getClaimFailureLogLevel(storageException(statusCode, errorCode)));
+    }
+
+    @Test
+    public void claimNetworkFailureLogLevel() {
+        assertEquals(LogLevel.WARNING, BlobCheckpointStore.getClaimFailureLogLevel(new SocketTimeoutException()));
+    }
+
+    private static BlobStorageException storageException(int statusCode, String errorCode) {
+        HttpHeaders headers = new HttpHeaders().set(HttpHeaderName.fromString("x-ms-error-code"), errorCode);
+        return new BlobStorageException(errorCode, new MockHttpResponse(null, statusCode, headers), null);
     }
 
     /**
