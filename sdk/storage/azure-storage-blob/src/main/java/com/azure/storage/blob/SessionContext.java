@@ -20,7 +20,9 @@ import java.util.function.Supplier;
  * currently disables sessions. Set {@link #setSessionMode(SessionMode)} to {@link SessionMode#ENABLED} to enable them.
  * Session authentication applies only to eligible GET blob requests. Other requests use bearer token authentication,
  * as do eligible requests for a container whose session acquisition failed with HTTP 403, 5xx, or HTTP 400 with the
- * {@code FeatureNotEnabled} error code. Other session acquisition failures are thrown to the caller. Session-signed
+ * {@code FeatureNotEnabled} error code. Other session acquisition failures are propagated only to requests using the
+ * pipeline that attempted acquisition. Requests from other pipelines waiting on that acquisition use their own bearer
+ * token authentication without starting a cooldown. Session-signed
  * requests rejected with HTTP 401 are retried with bearer token authentication. Data Lake clients use sessions only
  * through their underlying Blob pipeline, not the DFS pipeline.
  * <p>
